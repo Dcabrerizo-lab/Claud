@@ -12,8 +12,8 @@ const fs = require('fs');
 const path = require('path');
 const fz = require('../tools/fragen-zaehlen.js');
 const Rules = require('../src/rules.js');
-const I18N = require('../dist/i18n.js');
-const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
+const I18N = require('../dist/i18n-start.js');
+const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'solo-start.html'), 'utf8');
 const ALT = require('./daten/kurzcheck-alt.json');
 
 let fails = 0;

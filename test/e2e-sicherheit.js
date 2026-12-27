@@ -7,7 +7,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const { warteGespeichert, leereSeite } = require('./warten.js');
-const APP = 'file://' + path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html');
+const APP = 'file://' + path.join(__dirname, '..', 'dist', 'solo-start.html');
 let n = 0, fails = 0;
 const ok = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x === undefined ? '' : String(JSON.stringify(x)).slice(0, 600)); } else console.log('ok  ', name); };
 const warte = (p, fn, arg, ms) => p.waitForFunction(fn, arg, { timeout: ms || 15000 });

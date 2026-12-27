@@ -26,7 +26,7 @@
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
 const { testLizenzen, lizenzEinlesen, webcrypto } = require('./profi-testlizenz.js');
-const DATEI = path.join(__dirname, '..', 'dist', process.env.SOLO_DATEI || 'solo-start.html');
+const DATEI = path.join(__dirname, '..', 'dist', 'solo-start.html');
 let fehler = 0, n = 0;
 const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FEHLER ' + name + (info !== undefined ? ' -> ' + JSON.stringify(info).slice(0, 700) : '')); } };
 const warte = (ms) => new Promise((r) => setTimeout(r, ms || 0));

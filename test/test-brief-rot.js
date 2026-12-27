@@ -56,7 +56,7 @@ function app(html) {
 }
 
 (async () => {
-  for (const [name, opt] of [['SoLo Start', { variante: 'solo', umfang: 'start' }], ['SoLo Pflege & Rente', { variante: 'pflege' }]]) {
+  for (const [name, opt] of [['SoLo Start', { variante: 'solo', umfang: 'start' }]]) {
     const html = render(opt).html, T = (x) => `[brief-rot] ${name}: ${x}`;
     const sie = opt.variante === 'pflege';
 

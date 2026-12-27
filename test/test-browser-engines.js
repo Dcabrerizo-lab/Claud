@@ -29,12 +29,12 @@ const ENGINES = (argv.find((a) => /^(webkit|firefox|chromium)(,(webkit|firefox|c
 const ti = argv.indexOf('--teil');
 const TEILE = ti >= 0 ? argv[ti + 1].split(',') : ['seiten', 'ablaeufe', 'e2e'];
 const WURZEL = path.join(__dirname, '..');
-const DATEI = { start: 'solo-start.html', voll: 'sozialleistungslotse.html', pflege: 'solo-pflege.html' };
+const DATEI = { start: 'solo-start.html' };
 let fails = 0;
 const funde = [];
 const check = (name, c, x) => { if (!c) { fails++; funde.push(name); console.log('FAIL [engines] ' + name + (x === undefined ? '' : ' -> ' + String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300))); } else console.log('ok   [engines] ' + name); };
 
-for (const f of Object.keys(DATEI)) if (!fs.existsSync(path.join(WURZEL, 'dist', DATEI[f]))) { console.log('FEHLER: dist/' + DATEI[f] + ' fehlt (zuerst alle drei Fassungen bauen)'); process.exit(2); }
+for (const f of Object.keys(DATEI)) if (!fs.existsSync(path.join(WURZEL, 'dist', DATEI[f]))) { console.log('FEHLER: dist/' + DATEI[f] + ' fehlt (zuerst node scripts/build.js)'); process.exit(2); }
 
 // Datum in n Tagen als TT.MM.JJJJ (Brief) bzw. JJJJ-MM-TT (Datumsfeld)
 const tag = (n) => new Date(Date.now() + n * 864e5);
@@ -86,7 +86,7 @@ const tippe = async (p, sel) => { const l = p.locator(sel).first(); if (await l.
 async function ablaeufe(engine) {
   const browser = await PW[engine].launch();
   const dateien = {};
-  for (const f of ['start', 'voll', 'pflege']) {
+  for (const f of ['start']) {
     const T = '[' + engine + '][' + f + '] ';
     const { ctx, page: p, fehler } = await fenster(browser, f);
     try {
@@ -148,7 +148,7 @@ async function ablaeufe(engine) {
     await ctx.close();
   }
   // 6. Beratungsmodus und Empfang: Start/Voll nehmen ihre eigene Datei an, die Pflege-Datei nimmt die Vollversion an (Beratungsstellen nutzen SoLo)
-  for (const [von, bei] of [['start', 'start'], ['voll', 'voll'], ['pflege', 'voll']]) {
+  for (const [von, bei] of [['start', 'start']]) {
     const T = '[' + engine + '][' + von + ' → Beratung ' + bei + '] ';
     if (!dateien[von]) { check(T + 'Datei zum Empfangen vorhanden', false); continue; }
     const { ctx, page: p, fehler } = await fenster(browser, bei, { lizenz: true });
@@ -197,7 +197,7 @@ async function seiten(engine) {
   delete require.cache[require.resolve('./pruefbibliothek/seiten.js')];
   const P = require('./pruefbibliothek/seiten.js');
   const browser = await P.starte();
-  for (const f of ['start', 'voll', 'pflege']) {
+  for (const f of ['start']) {
     const s = await P.sitzung(browser, f, { breite: 390, sprache: 'de' });
     const liste = P.seiten(f);
     let n = 0;

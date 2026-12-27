@@ -25,7 +25,7 @@ ok('App: Plugin nicht in Android-Gradle', !/text-to-speech/.test(lies('app/andro
 ok('App: Plugin nicht im iOS-Paket', !/TextToSpeech/.test(lies('app/ios/App/CapApp-SPM/Package.swift')));
 ok('Lizenzen: Plugin nicht mehr genannt', !/text-to-speech/.test(lies('src/lizenzen.html') + lies('src/template.html')));
 
-const FASSUNGEN = [['SoLo', { variante: 'solo', umfang: 'voll' }], ['SoLo Start', { variante: 'solo', umfang: 'start' }], ['SoLo Pflege & Rente', { variante: 'pflege' }]];
+const FASSUNGEN = [['SoLo Start', { variante: 'solo', umfang: 'start' }]];
 
 (async () => {
   for (const [name, opt] of FASSUNGEN) {

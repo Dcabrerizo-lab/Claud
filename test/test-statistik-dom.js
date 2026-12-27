@@ -226,15 +226,6 @@ const fach = async (A) => { A.w.__solo.unterseite('einst', 'fach'); await warte(
     check('Ansicht für Ratsuchende: keine Skriptfehler', A.errors.length === 0, A.errors);
   }
 
-  // ---------- 4. SoLo Pflege & Rente: nie ----------
-  {
-    const P = fs.readFileSync(path.join(DIST, 'solo-pflege.html'), 'utf8');
-    const A = starte(T.html(P), { 'lotse.beratung': '1', 'lotse.profi': T.gueltig });
-    await warte(400);
-    A.w.Statistik.zaehle('beratung', 'neu');
-    check('Pflege & Rente: Schalter unsichtbar, nichts gezählt', !sichtbar(A.$('stAnBtn')) && (!A.w.__solo.statRoh || A.w.__solo.statRoh() === null));
-  }
-
   console.log((fehler ? 'FEHLER' : 'OK') + ' [statistik-dom] ' + (n - fehler) + '/' + n);
   process.exit(fehler ? 1 : 0);
 })().catch((e) => { console.log('FAIL [statistik-dom] Ausnahme', e); process.exit(1); });

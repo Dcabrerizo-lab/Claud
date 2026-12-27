@@ -6,7 +6,7 @@ const SF_ALLES = () => { try { if (!localStorage.getItem('lotse.checkWeg')) { lo
 const { vorbelegen, warteGespeichert } = require('./warten.js');
 const SHARD = require('./shard.js'); // SHARD=k/n: nur jede n-te Sprache (Fälle davor laufen in jedem Teil)
 const out = []; const ok = (n, c, x) => out.push((c ? 'ok   ' : 'FAIL ') + n + (c ? '' : ' ' + (x || '')));
-const file = process.argv[2] || (__dirname + '/../dist/sozialleistungslotse.html');
+const file = process.argv[2] || (__dirname + '/../dist/solo-start.html');
 
 // Antworten nacheinander geben: Zahl (string mit #) oder Knopf (data-es) oder Buchstaben-Liste (mz:...)
 async function durchlauf(p, antworten) {

@@ -197,7 +197,7 @@ function app(html) {
 }
 
 (async () => {
-  for (const [name, opt] of [['SoLo Start', { variante: 'solo', umfang: 'start' }], ['SoLo Pflege & Rente', { variante: 'pflege' }]]) {
+  for (const [name, opt] of [['SoLo Start', { variante: 'solo', umfang: 'start' }]]) {
     const a = app(render(opt).html); await warte(60);
     for (const x of FAELLE) {
       const T = (s) => `[${name}] ${x.id} (${x.norm}): ${s}`;

@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
 const K = require('./kette-hilfe.js'), T = require('./profi-testlizenz.js'), W = require('../src/weitergabe.js'), V = require('../src/vorgaenge.js');
 global.Pflege = require('../erweiterungen/pflege.js'); global.PflegeFragen = require('../erweiterungen/pflege-fragen.js');
 const PA = require('../erweiterungen/pflege-assistent.js');
-const I18N = require('../dist/i18n.js'), DE = I18N.de;
+const I18N = require('../dist/i18n-start.js'), DE = I18N.de;
 const { ck, ende } = K.pruefer('pruefung-fall2');
 const J = JSON.stringify, txt = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : '');
 const UHR = new Date('2026-11-25T10:00:00').getTime();

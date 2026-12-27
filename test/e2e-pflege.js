@@ -5,7 +5,7 @@ const chromium = require('playwright')[process.env.BROWSER || 'chromium']; // BR
 // Leistungs-Check: Weg „Alles auf einer Seite“ vorwählen (sonst erscheint zuerst die Auswahl Schritt für Schritt / Alles auf einer Seite)
 const SF_ALLES = () => { try { if (!localStorage.getItem('lotse.checkWeg')) { localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('CapacitorStorage.lotse.checkWeg', 'alles'); } } catch (e) {} };
 const path = require('path');
-const APP = 'file://' + path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html');
+const APP = 'file://' + path.join(__dirname, '..', 'dist', 'solo-start.html');
 let n = 0, f = 0;
 const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, info !== undefined ? JSON.stringify(info) : ''); } };
 (async () => {

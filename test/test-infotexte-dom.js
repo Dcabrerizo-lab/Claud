@@ -3,8 +3,8 @@
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const path = require('path');
-const I18N = require('../dist/i18n.js');
-const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
+const I18N = require('../dist/i18n-start.js');
+const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'solo-start.html'), 'utf8');
 const errors = [], store = {};
 const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
   runScripts: 'dangerously', pretendToBeVisual: true,
@@ -61,7 +61,7 @@ setTimeout(() => {
   check('Gemeinsame Kachel: Einlesen oben, darunter „Brief mit Frist oder Mahnung“ und „Antragsformular ausfüllen“', !$('abWahl').hidden && $('abWahl').contains($('einlesen')) && !$('einlesen').hidden && $('abWahl').compareDocumentPosition($('abUnter')) & w.Node.DOCUMENT_POSITION_CONTAINED_BY && $('einlesen').compareDocumentPosition($('abUnter')) & w.Node.DOCUMENT_POSITION_FOLLOWING && $('brief-an').textContent.includes(de['briefe.andere']) && $('brief-af').textContent.includes(de['briefe.formular']));
   $('elPaste').click(); $('elText').value = 'Antrag auf Wohngeld\nBitte ankreuzen\nFamilienname, Vorname\nGeburtsdatum\nIBAN\nOrt, Datum\nUnterschrift des Antragstellers'; $('elLesen').click();
   check('Bestätigungsschritt: „Das ist wahrscheinlich: Antragsformular“', !!$('elJa') && $('elVsWas').textContent === de['el.art.af'], $('elErg').textContent); $('elJa').click();
-  check('Gemeinsame Kachel: ein Formular wird erkannt und erklärt (Formular-Teil offen)', !$('scan').hidden && $('abWahl').hidden, $('elMsg').textContent);
+  check('Gemeinsame Kachel: ein Formular wird erkannt, die Seite sagt, wie es weitergeht (keine Sackgasse)', $('abWahl').hidden && /Das ist ein Antragsformular/.test($('v-briefe').textContent) && [...$('v-briefe').querySelectorAll('button, a')].some((b) => sichtbar(b) && b.textContent.trim() === 'Antrag vorbereiten'), $('elMsg').textContent);
   $('briefZurueck').click();
   check('Zurück aus dem Formular: wieder die gemeinsame Kachel, Fokus auf der Unterkarte', !$('abWahl').hidden && d.activeElement === $('brief-af'));
   $('briefZurueck').click();
@@ -109,7 +109,7 @@ setTimeout(() => {
   check('Mappe: oben keine Hinweiskästen (Deutsch-Hinweis nur bei anderer Sprache)', $('mappeDeNote').hidden && !d.querySelector('#mappe .mappe-bar .notice:not([hidden])'));
   check('Mappe: jedes Empfängerfeld steht in seinem eigenen Brief (nie unter dem vorigen)', [...d.querySelectorAll('#mappe textarea[data-empf]')].every((x) => x.closest('.page') && x.closest('.page').id === 'm-brief-' + x.getAttribute('data-empf')) && d.querySelectorAll('#mappeBody > .empf-edit').length === 0);
   const fk = d.querySelector('#aufAntraege .ant-form');
-  check('Mappe: Formular-Link groß direkt unter dem Titel', !fk || (fk.children[1] && fk.children[1].querySelector('a.btn[target="_blank"]')));
+  check('Mappe: direkt unter dem Titel „Antrag ausfüllen lassen“, gleich danach der Link zum amtlichen Formular', !fk || (!!fk.children[1].querySelector('button[data-aw-start]') && !!fk.children[2].querySelector('a.btn[target="_blank"]')), fk && fk.innerHTML.slice(0, 700));
   check('Mappe: „Keine Rechtsberatung“ auf dem Ausdruck (Unterlagenliste)', $('m-unterlagen').textContent.indexOf(de['rb.satz']) >= 0);
   // Prüfvermerk PR #67, Punkte 5–7
   const letzt = auf[auf.length - 1], mitAlg = !!$('m-brief-alg1'), mitSr = !!$('m-brief-srente');

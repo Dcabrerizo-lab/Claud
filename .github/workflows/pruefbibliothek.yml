@@ -76,11 +76,9 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - name: Vollversion, Start-Version, SoLo Pflege & Rente bauen
+      - name: Auslieferfassung bauen
         run: |
           node scripts/build.js
-          UMFANG=start node scripts/build.js
-          VARIANTE=pflege node scripts/build.js
           ls -l dist/*.html
       - name: Katalog prüfen
         run: node test/test-pruefbibliothek-katalog.js

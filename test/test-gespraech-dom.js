@@ -5,13 +5,11 @@
 //    keine doppelten IDs. Deutsch als App-Sprache, Beratungsmodus aus, abgelaufene Lizenz, Demo-Lizenz: aus.
 // 3. Brief-Erklärung, Fristen-Übersicht und Pflege-Leistungen ebenfalls zweispaltig.
 'use strict';
-// Fassung: ohne Argument die Vollversion, mit Argument „start“ die ausgelieferte Start-Version (test/listen/oberflaeche.txt: „… start“, Landkarte A-Abläufe)
-const FASSUNG_START = process.argv.includes('start');
-const FASSUNG_DATEI = FASSUNG_START ? 'solo-start.html' : 'sozialleistungslotse.html';
+const FASSUNG_DATEI = 'solo-start.html';
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
 const { testLizenzen, alsCode, webcrypto } = require('./profi-testlizenz.js');
-const I18N = require('../dist/i18n.js');
+const I18N = require('../dist/i18n-start.js');
 const ROH = fs.readFileSync(path.join(__dirname, '..', 'dist', FASSUNG_DATEI), 'utf8');
 let fehler = 0, n = 0;
 const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FAIL ' + name + (info !== undefined ? ' -> ' + JSON.stringify(info).slice(0, 400) : '')); } };

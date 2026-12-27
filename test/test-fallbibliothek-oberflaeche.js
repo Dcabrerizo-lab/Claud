@@ -31,7 +31,7 @@ const NUR = arg('--nur') ? arg('--nur').split(',') : null;
 // --trennung: Durchlauf mit weichen Trennstellen an (src/trennung.js, in JSDOM sonst aus); Texte werden ohne U+00AD verglichen (sauber)
 const TRENNUNG = process.argv.includes('--trennung');
 const FASSUNGEN = arg('--fassung') ? [arg('--fassung')] : P.FASSUNGEN;
-const BAU = { start: { umfang: 'start' }, voll: { umfang: 'voll' }, pflege: { variante: 'pflege' } };
+const BAU = { start: { umfang: 'start' } };
 
 // Bekannte Fehler der Anzeige: Schlüssel „Fall|Fassung|Prüfung“ (Prüfung wie in der Meldung, z. B. „betrag:kiz“), Fall „*“ = jeder Fall.
 // Wert = was falsch ist. Hier nur eintragen, wenn der Fehler gemeldet ist (Bericht/Issue) und nicht im selben PR behoben wird.

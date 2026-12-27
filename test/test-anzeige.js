@@ -6,12 +6,12 @@ const { lcg } = require('./zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), v
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const path = require('path');
-const I18N = require('../dist/i18n.js');
+const I18N = require('../dist/i18n-start.js');
 const Fmt = require('../src/fmt.js');
 const Rules = require('../src/rules.js');
 const N = Number(process.argv[2]) || 240;
 const LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
-const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'solo-start.html'), 'utf8');
 const fehler = [];
 const errors = [];
 // Beratungsmodus nur mit gültiger Profi-Lizenz (13.12.2026): Testlizenz gespeichert, App erst nach dem Erzeugen der Lizenz starten

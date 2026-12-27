@@ -1,9 +1,7 @@
 // Fristen in der echten Oberfläche (dist, JSDOM): Karte in „Mein Ordner“, Unterseite mit Worten und Rechenweg, Hinweis beim Öffnen
 // höchstens einmal am Tag (Merker lotse.fristTag nur JJJJ-MM-TT), Erledigt/Später/Ansehen, Schalter, PIN, „Frist merken“ nur auf Knopfdruck, XSS.
 'use strict';
-// Fassung: ohne Argument die Vollversion, mit Argument „start“ die ausgelieferte Start-Version (test/listen/oberflaeche.txt: „… start“, Landkarte A-Abläufe)
-const FASSUNG_START = process.argv.includes('start');
-const FASSUNG_DATEI = FASSUNG_START ? 'solo-start.html' : 'sozialleistungslotse.html';
+const FASSUNG_DATEI = 'solo-start.html';
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
 const { webcrypto } = require('crypto');

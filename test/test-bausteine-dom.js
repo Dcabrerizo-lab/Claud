@@ -23,7 +23,7 @@ const ein = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'einfach',
 KEYS.forEach((k) => check('Einfache Sprache: ' + k, typeof ein[k] === 'string' && ein[k].trim()));
 
 // ---------- DOM ----------
-const dist = fs.readFileSync(path.join(ROOT, 'dist', 'sozialleistungslotse.html'), 'utf8');
+const dist = fs.readFileSync(path.join(ROOT, 'dist', 'solo-start.html'), 'utf8');
 function starte() {
   const errors = [], mem = {};
   const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + dist + '</body></html>', {

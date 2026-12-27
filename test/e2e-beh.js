@@ -5,7 +5,7 @@ const KARTEN = require('./karten.js');
 const { warteAppBereit } = require('./warten.js');
 const SHARD = require('./shard.js'); // SHARD=k/n: nur jede n-te Sprache (Fälle davor laufen in jedem Teil)
 const out = []; const ok = (n, c, x) => out.push((c ? 'ok   ' : 'FAIL ') + n + (c ? '' : ' ' + (x || '')));
-const file = process.argv[2] || (__dirname + '/../dist/sozialleistungslotse.html');
+const file = process.argv[2] || (__dirname + '/../dist/solo-start.html');
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 900 }, locale: 'de-DE', deviceScaleFactor: 1 });

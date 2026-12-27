@@ -1,4 +1,4 @@
-// Baut die Web-Version: dist/i18n.js und dist/sozialleistungslotse.html
+// Baut die Web-Version der Auslieferfassung: dist/i18n-start.js und dist/solo-start.html (UMFANG=voll nur noch für den Update-Test)
 // aus src/template.html, src/sprachladen.js, src/rules.js, src/fmt.js, src/plz.js, src/vorgaenge.js, src/app.js und src/lang/*.json.
 'use strict';
 const fs = require('fs');
@@ -48,7 +48,7 @@ const VARIANTEN = {
 };
 // Umfang der App SoLo (Entscheidung David 02.12.2026): UMFANG=start baut die schlanke Fassung zum Markteintritt im Store mit den Bereichen
 // „Welche Hilfen stehen mir zu?“, „Ich habe einen Brief bekommen“, „Pflege“ und „Mein Ordner“. Seit 13.12.2026 (Entscheidung David) wird als SoLo
-// nur noch diese Fassung ausgeliefert (dazu SoLo Pflege & Rente); UMFANG=voll bleibt Standard des Builds für die bestehenden Tests, Code bleibt im Repo.
+// nur noch diese Fassung ausgeliefert (dazu SoLo Pflege & Rente); Standard ist seit 27.12.2026 start; UMFANG=voll nur noch für den Update-Test von 1.10.0, Code bleibt bis nach dem Pilot.
 //  - aus: Bereiche, die diese Fassung ausblendet (Startkachel, Suche, Querverweise, Ordner-Zeilen, Adressen; src/app.js BEREICHE_AUS).
 //    Bekannte Bereiche: 'geld' (Geld und Schulden mit Schulden-Liste, Pfändung, Haushaltsplan/Haushaltsbuch, Spartipps), 'ausziehen' („Ich ziehe aus“).
 //    WIEDER EINBAUEN: Bereich aus „aus“ und die Module aus „ohne“ (unten) streichen, neu bauen.
@@ -87,7 +87,7 @@ const ANTRAGSWEG = ['gleich.js', 'gehoert.js', 'formular-stand.js', 'personen-st
 // bis David es dort freigibt. test/test-scanner-schalter.js prüft Schalter, Datenschutz-Absätze und Paketinhalt.
 const ORDNER_TEILE_ALLE = ['fristen', 'antraege', 'aenderung', 'ergebnis', 'pflege', 'vorgaenge', 'haushalt', 'schulden', 'pfaendung', 'ausziehen'];
 function umfang(u) {
-  const name = u || process.env.UMFANG || 'voll';
+  const name = u || process.env.UMFANG || 'start';
   if (!UMFAENGE[name]) throw new Error('Unbekannter UMFANG: ' + name + ' (bekannt: ' + Object.keys(UMFAENGE).join(', ') + ')');
   const x = UMFAENGE[name];
   x.aus.forEach((b) => { if (!BEREICHE.includes(b)) throw new Error('UMFANG ' + name + ': unbekannter Bereich ' + b); });

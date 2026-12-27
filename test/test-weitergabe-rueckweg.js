@@ -18,7 +18,7 @@ const W = require('../src/weitergabe.js');
 let fails = 0;
 const check = (n, c, x) => { if (!c) { fails++; console.log('FAIL', n, x === undefined ? '' : x); } else console.log('ok  ', n); };
 const DIST = __dirname + '/../dist/';
-const FASSUNG = { voll: ['sozialleistungslotse.html', 'i18n.js'], start: ['solo-start.html', 'i18n-start.js'], pflege: ['solo-pflege.html', 'i18n-pflege.js'] };
+const FASSUNG = { start: ['solo-start.html', 'i18n-start.js'] };
 const HTML = {}, I18N = {};
 Object.keys(FASSUNG).forEach((f) => { HTML[f] = fs.readFileSync(DIST + FASSUNG[f][0], 'utf8'); I18N[f] = require(DIST + FASSUNG[f][1]); });
 
@@ -84,7 +84,7 @@ const kwAusAuf = async (A) => { const d = A.$('kwAus'); d.open = true; fire(A.w,
 
 // Grundstand: Haushalt aus dem Beispiel p3 der Vollversion (Paar, ein Kind, Lohn, Miete)
 async function grundStand() {
-  const A = app('voll', { 'lotse.ack': '1', 'lotse-lang': 'de' });
+  const A = app('start', { 'lotse.ack': '1', 'lotse-lang': 'de' });
   await warte(300); zuCheck(A); A.$('p3').click(); await warte(300);
   zuOrdner(A); await warte(200); await gespeichert(A, (st) => st.s && st.s.adults === 2); // entprellt gespeichert (save, 300 ms)
   const st = JSON.parse(A.store['lotse.state']);
@@ -106,7 +106,7 @@ function fristen(n, mitAr) {
   check('Grundstand: Beispiel-Haushalt gespeichert', st0 && st0.s && st0.s.adults === 2 && +st0.s.miete > 0, st0 && st0.s);
 
   // ================= 1. Arabisch → Deutsch, je Fassung =================
-  for (const fassung of ['voll', 'start', 'pflege']) {
+  for (const fassung of ['start']) {
     const T = (l) => I18N[fassung][l];
     // Texte: Ratsuchende T(l), Beratung DEB (bei Pflege die SoLo-Start-App)
     const R = app(fassung, { 'lotse.ack': '1', 'lotse-lang': 'ar' });
@@ -198,7 +198,7 @@ function fristen(n, mitAr) {
   // ================= 2. Großer Vorgang =================
   {
     const buch = []; for (let i = 0; i < 1500; i++) buch.push({ d: '2026-11-' + String(1 + (i % 28)).padStart(2, '0'), b: 12.5 + i, k: 'essen', n: 'Einkauf ' + i });
-    const G = app('voll', { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.haushalt': JSON.stringify({ v: 1, buch }) });
+    const G = app('start', { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.haushalt': JSON.stringify({ v: 1, buch }) });
     await warte(400); await befuellen(G, { fristen: fristen(50, false) }); await kwAusAuf(G);
     const teile = [...G.d.querySelectorAll('#kwAusT-Teile input[data-teil]')].map((x) => x.getAttribute('data-teil'));
     check('[wg-gross] Haushaltsbuch mit 1500 Buchungen und 50 Fristen sind wählbar', teile.includes('haushalt') && teile.includes('fristliste'), teile);
@@ -232,7 +232,7 @@ function fristen(n, mitAr) {
     G.w.close();
     // Über der Prüfgrenze: wird genannt statt angeboten
     const buch2 = []; for (let i = 0; i <= W.MAX_LISTE; i++) buch2.push({ d: '2026-11-01', b: 1, k: 'essen' });
-    const H = app('voll', { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.haushalt': JSON.stringify({ v: 1, buch: buch2 }) });
+    const H = app('start', { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.haushalt': JSON.stringify({ v: 1, buch: buch2 }) });
     await warte(400); await befuellen(H, {}); await kwAusAuf(H);
     check(`[wg-gross] Haushaltsbuch mit ${W.MAX_LISTE + 1} Buchungen: nicht als Haken, sondern „zu groß, bleibt hier“`, !H.$('kwAusT-haushalt') && H.$('kwAusT-Gross') && H.$('kwAusT-Gross').textContent.includes(I18N.voll.de['kw.teil.haushalt']));
     check('[wg-gross] übriger Vorgang bleibt weitergebbar', !!H.$('kwAusT-state') && !!H.w.Klient.rsInhalt());
@@ -242,7 +242,7 @@ function fristen(n, mitAr) {
   }
 
   // ================= 2b. Widerspruch als Teil der Weitergabe (Beratung → Ratsuchende, je Fassung) =================
-  for (const fassung of ['voll', 'start', 'pflege']) {
+  for (const fassung of ['start']) {
     const DE = I18N[fassung].de;
     const WID = 'Widerspruch gegen den Bescheid vom 01.12.2026\nAktenzeichen 123\nHiermit lege ich Widerspruch ein.\nDie Begründung reiche ich nach.';
     const B = app(berF(fassung), { 'lotse.ack': '1', 'lotse-lang': 'de' }); // Pflege: Beratung mit SoLo Start
@@ -303,7 +303,7 @@ function fristen(n, mitAr) {
       JSON.stringify(fr) === JSON.stringify([{ id: 'name', n: 1 }, { id: 'p', n: 1 }, { id: 'fristliste', n: 1 }]), fr);
     check('[wg-rs-boese] Richtungszeichen werden aus Namen entfernt', W.ohneRichtung('A⁧B‎C⁩') === 'ABC');
     // Herkunft mit fremden Werten: unbekannte Stellen und unsinnige Zahlen werden ignoriert, kein HTML
-    const A = app('voll', { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.herkunft': JSON.stringify({ v: 1, von: 'rs', l: '<b>x</b>', datum: '2026-12-13', fremd: [{ id: '__proto__', n: 1 }, { id: 'p', n: 1e9 }, { id: 'fristliste', n: 2 }, { id: '<img>', n: 1 }] }) });
+    const A = app('start', { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.herkunft': JSON.stringify({ v: 1, von: 'rs', l: '<b>x</b>', datum: '2026-12-13', fremd: [{ id: '__proto__', n: 1 }, { id: 'p', n: 1e9 }, { id: 'fristliste', n: 2 }, { id: '<img>', n: 1 }] }) });
     await warte(400); await lizenzEinlesen(A.w, TL.gueltig); A.$('beratungBtn').click(); zuOrdner(A); await warte(300); // Hinweis „von Ratsuchenden“ nur im Beratungsmodus
     const hk = A.$('kwHerkunft');
     check('[wg-rs-boese] Herkunft: nur bekannte Stellen mit gültiger Anzahl, keine Sprache bei unbekanntem Code, kein HTML', !hk.hidden && !hk.querySelector('img') && !hk.innerHTML.includes('<b>x') && !A.$('kwHerkunftFremdSprache') && hk.textContent.includes(I18N.voll.de['kw.ft.fristliste'].replace('{n}', '2')) && !hk.textContent.includes(I18N.voll.de['kw.ft.p']), hk.textContent);

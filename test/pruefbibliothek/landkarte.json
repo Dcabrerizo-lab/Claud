@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
- "stand": "2026-12-26",
- "testdateien": 483,
+ "stand": "2026-12-27",
+ "testdateien": 461,
  "ausgeliefert": [
   "start"
  ],
@@ -95,190 +95,32 @@
      "prozent": 100
     }
    }
-  },
-  "voll": {
-   "name": "Vollversion",
-   "ausgeliefert": false,
-   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/sozialleistungslotse.html)",
-   "funktionen": {
-    "gesamt": 572,
-    "getestet": 563,
-    "prozent": 98.4,
-    "ausgeblendet": 0,
-    "ausnahmen": 0
-   },
-   "ablaeufe": {
-    "gesamt": 28,
-    "abgedeckt": 22,
-    "prozent": 78.6
-   },
-   "bereiche": {
-    "Start": {
-     "gesamt": 9,
-     "getestet": 9,
-     "prozent": 100
-    },
-    "Leistungs-Check": {
-     "gesamt": 119,
-     "getestet": 119,
-     "prozent": 100
-    },
-    "Brief prüfen": {
-     "gesamt": 225,
-     "getestet": 225,
-     "prozent": 100
-    },
-    "Pflege": {
-     "gesamt": 4,
-     "getestet": 4,
-     "prozent": 100
-    },
-    "Einstellungen": {
-     "gesamt": 41,
-     "getestet": 41,
-     "prozent": 100
-    },
-    "Mein Ordner": {
-     "gesamt": 18,
-     "getestet": 18,
-     "prozent": 100
-    },
-    "Geld und Schulden": {
-     "gesamt": 34,
-     "getestet": 25,
-     "prozent": 73.5
-    },
-    "Ich ziehe aus": {
-     "gesamt": 3,
-     "getestet": 3,
-     "prozent": 100
-    },
-    "Rahmen (Kopf, Leiste, Blätter)": {
-     "gesamt": 50,
-     "getestet": 50,
-     "prozent": 100
-    },
-    "Allgemein (src/app.js)": {
-     "gesamt": 34,
-     "getestet": 34,
-     "prozent": 100
-    },
-    "Beratung und Weitergabe": {
-     "gesamt": 28,
-     "getestet": 28,
-     "prozent": 100
-    },
-    "Allgemein (src/stat-beratung.js)": {
-     "gesamt": 6,
-     "getestet": 6,
-     "prozent": 100
-    },
-    "Suche": {
-     "gesamt": 1,
-     "getestet": 1,
-     "prozent": 100
-    }
-   }
-  },
-  "pflege": {
-   "name": "SoLo Pflege & Rente",
-   "ausgeliefert": false,
-   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-pflege.html)",
-   "funktionen": {
-    "gesamt": 499,
-    "getestet": 498,
-    "prozent": 99.8,
-    "ausgeblendet": 34,
-    "ausnahmen": 0
-   },
-   "ablaeufe": {
-    "gesamt": 17,
-    "abgedeckt": 11,
-    "prozent": 64.7
-   },
-   "bereiche": {
-    "Start": {
-     "gesamt": 5,
-     "getestet": 5,
-     "prozent": 100
-    },
-    "Leistungs-Check": {
-     "gesamt": 103,
-     "getestet": 103,
-     "prozent": 100
-    },
-    "Brief prüfen": {
-     "gesamt": 228,
-     "getestet": 228,
-     "prozent": 100
-    },
-    "Pflege": {
-     "gesamt": 4,
-     "getestet": 4,
-     "prozent": 100
-    },
-    "Einstellungen": {
-     "gesamt": 41,
-     "getestet": 41,
-     "prozent": 100
-    },
-    "Mein Ordner": {
-     "gesamt": 15,
-     "getestet": 15,
-     "prozent": 100
-    },
-    "Rahmen (Kopf, Leiste, Blätter)": {
-     "gesamt": 47,
-     "getestet": 47,
-     "prozent": 100
-    },
-    "Allgemein (src/app.js)": {
-     "gesamt": 37,
-     "getestet": 36,
-     "prozent": 97.3
-    },
-    "Beratung und Weitergabe": {
-     "gesamt": 17,
-     "getestet": 17,
-     "prozent": 100
-    },
-    "Suche": {
-     "gesamt": 1,
-     "getestet": 1,
-     "prozent": 100
-    },
-    "Pflege & Rente (Einstieg)": {
-     "gesamt": 1,
-     "getestet": 1,
-     "prozent": 100
-    }
-   }
   }
  },
  "arten": {
   "Ansicht": {
-   "gesamt": 14,
-   "getestet": 14
+   "gesamt": 13,
+   "getestet": 13
   },
   "Unterseite": {
    "gesamt": 8,
    "getestet": 8
   },
   "Startkachel": {
-   "gesamt": 9,
-   "getestet": 9
+   "gesamt": 7,
+   "getestet": 7
   },
   "Bedienelement": {
    "gesamt": 379,
-   "getestet": 379
+   "getestet": 376
   },
   "Bedienelement (dynamisch)": {
-   "gesamt": 122,
-   "getestet": 112
+   "gesamt": 94,
+   "getestet": 90
   },
   "Briefart": {
-   "gesamt": 12,
-   "getestet": 12
+   "gesamt": 9,
+   "getestet": 9
   },
   "Leistung (Karte)": {
    "gesamt": 32,
@@ -299,29 +141,16 @@
     "privat"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true,
-    "pflege": true
+    "start": true
    },
    "tests": [
     {
      "ziel": "test/e2e-rundgang.js",
-     "fassungen": [
-      "voll"
-     ],
+     "fassungen": null,
      "datei": "test/e2e-rundgang.js"
-    },
-    {
-     "ziel": "test/e2e-variante-kinder.js",
-     "fassungen": [
-      "pflege"
-     ],
-     "datei": "test/e2e-variante-kinder.js"
     },
     {
      "ziel": "test/test-kette-check.js",
@@ -339,14 +168,10 @@
     "privat"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true,
-    "pflege": true
+    "start": true
    },
    "tests": [
     {
@@ -363,12 +188,10 @@
     "berater"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true
+    "start": true
    },
    "tests": [
     {
@@ -385,14 +208,10 @@
     "privat"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true,
-    "pflege": true
+    "start": true
    },
    "tests": [
     {
@@ -416,21 +235,15 @@
     "privat"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true,
-    "pflege": false
+    "start": true
    },
    "tests": [
     {
      "ziel": "test/e2e-pdf.js",
-     "fassungen": [
-      "voll"
-     ],
+     "fassungen": null,
      "datei": "test/e2e-pdf.js"
     },
     {
@@ -457,12 +270,10 @@
     "weitergabe"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true
+    "start": true
    },
    "tests": [
     {
@@ -480,14 +291,10 @@
     "berater"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true,
-    "pflege": true
+    "start": true
    },
    "tests": [
     {
@@ -505,14 +312,10 @@
     "berater"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true,
-    "pflege": true
+    "start": true
    },
    "tests": [
     {
@@ -529,14 +332,10 @@
     "privat"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true,
-    "pflege": true
+    "start": true
    },
    "tests": [
     {
@@ -553,29 +352,20 @@
     "privat"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true,
-    "pflege": true
+    "start": true
    },
    "tests": [
     {
      "ziel": "test/e2e-pflege.js",
-     "fassungen": [
-      "voll"
-     ],
+     "fassungen": null,
      "datei": "test/e2e-pflege.js"
     },
     {
      "ziel": "[kette-pflege]",
-     "fassungen": [
-      "start",
-      "pflege"
-     ],
+     "fassungen": null,
      "datei": "test/test-kette-pflege.js"
     }
    ]
@@ -587,21 +377,15 @@
     "privat"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true,
-    "pflege": false
+    "start": true
    },
    "tests": [
     {
      "ziel": "[pflege-ergebnis]",
-     "fassungen": [
-      "voll"
-     ],
+     "fassungen": null,
      "datei": "test/test-pflege-start.js"
     },
     {
@@ -614,28 +398,6 @@
    ]
   },
   {
-   "id": "A12",
-   "ablauf": "Pflege & Rente: Einstieg",
-   "rollen": [
-    "privat"
-   ],
-   "fassungen": [
-    "pflege"
-   ],
-   "abgedeckt": {
-    "pflege": true
-   },
-   "tests": [
-    {
-     "ziel": "test/e2e-variante-kinder.js",
-     "fassungen": [
-      "pflege"
-     ],
-     "datei": "test/e2e-variante-kinder.js"
-    }
-   ]
-  },
-  {
    "id": "A13",
    "ablauf": "Vorgänge verwalten",
    "rollen": [
@@ -643,28 +405,20 @@
     "berater"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true,
-    "pflege": false
+    "start": true
    },
    "tests": [
     {
      "ziel": "[vorgaenge]",
-     "fassungen": [
-      "voll"
-     ],
+     "fassungen": null,
      "datei": "test/test-vorgaenge-app.js"
     },
     {
      "ziel": "[vorgang-pin-dom]",
-     "fassungen": [
-      "voll"
-     ],
+     "fassungen": null,
      "datei": "test/test-vorgang-pin-dom.js"
     },
     {
@@ -683,12 +437,10 @@
     "berater"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true
+    "start": true
    },
    "tests": [
     {
@@ -710,12 +462,10 @@
     "berater"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true
+    "start": true
    },
    "tests": [
     {
@@ -726,84 +476,16 @@
    ]
   },
   {
-   "id": "A16",
-   "ablauf": "Geld und Schulden: Krise bis Haushalt",
-   "rollen": [
-    "privat"
-   ],
-   "fassungen": [
-    "voll"
-   ],
-   "abgedeckt": {
-    "voll": false
-   },
-   "tests": []
-  },
-  {
-   "id": "A17",
-   "ablauf": "Pfändung",
-   "rollen": [
-    "privat"
-   ],
-   "fassungen": [
-    "voll"
-   ],
-   "abgedeckt": {
-    "voll": false
-   },
-   "tests": []
-  },
-  {
-   "id": "A18",
-   "ablauf": "Haushaltsbuch und Spartipps",
-   "rollen": [
-    "privat"
-   ],
-   "fassungen": [
-    "voll"
-   ],
-   "abgedeckt": {
-    "voll": false
-   },
-   "tests": []
-  },
-  {
-   "id": "A19",
-   "ablauf": "Ich ziehe aus",
-   "rollen": [
-    "privat"
-   ],
-   "fassungen": [
-    "voll"
-   ],
-   "abgedeckt": {
-    "voll": true
-   },
-   "tests": [
-    {
-     "ziel": "[az-oberflaeche]",
-     "fassungen": [
-      "voll"
-     ],
-     "datei": "test/test-ausziehen-dom.js"
-    }
-   ]
-  },
-  {
    "id": "A20",
    "ablauf": "Suche",
    "rollen": [
     "privat"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true,
-    "pflege": true
+    "start": true
    },
    "tests": [
     {
@@ -820,21 +502,15 @@
     "privat"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true,
-    "pflege": false
+    "start": true
    },
    "tests": [
     {
      "ziel": "test/test-anzeige.js",
-     "fassungen": [
-      "voll"
-     ],
+     "fassungen": null,
      "datei": "test/test-anzeige.js"
     },
     {
@@ -860,21 +536,15 @@
     "privat"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true,
-    "pflege": false
+    "start": true
    },
    "tests": [
     {
      "ziel": "test/e2e-einfach.js",
-     "fassungen": [
-      "voll"
-     ],
+     "fassungen": null,
      "datei": "test/e2e-einfach.js"
     },
     {
@@ -893,14 +563,10 @@
     "privat"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true,
-    "pflege": true
+    "start": true
    },
    "tests": [
     {
@@ -917,22 +583,15 @@
     "privat"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true,
-    "pflege": false
+    "start": true
    },
    "tests": [
     {
      "ziel": "test/test-sicherheit-dom.js",
-     "fassungen": [
-      "voll",
-      "start"
-     ],
+     "fassungen": null,
      "datei": "test/test-sicherheit-dom.js"
     },
     {
@@ -958,12 +617,10 @@
     "privat"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": false
+    "start": true
    },
    "tests": [
     {
@@ -1004,30 +661,16 @@
     "privat"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true,
-    "pflege": true
+    "start": true
    },
    "tests": [
     {
      "ziel": "test/app-test.js",
-     "fassungen": [
-      "voll",
-      "start"
-     ],
+     "fassungen": null,
      "datei": "test/app-test.js"
-    },
-    {
-     "ziel": "test/app-test-pflege.js",
-     "fassungen": [
-      "pflege"
-     ],
-     "datei": "test/app-test-pflege.js"
     }
    ]
   },
@@ -1061,12 +704,10 @@
     "privat"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": false
+    "start": true
    },
    "tests": [
     {
@@ -1085,12 +726,10 @@
     "privat"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": false
+    "start": true
    },
    "tests": [
     {
@@ -1132,12 +771,10 @@
     "weitergabe"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "abgedeckt": {
-    "start": true,
-    "voll": true
+    "start": true
    },
    "tests": [
     {
@@ -1251,18 +888,16 @@
    "art": "Ansicht",
    "bereich": "Start",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/app-test-pflege.js",
     "test/app-test.js",
     "test/dom-test.js",
     "test/e2e-briefe.js",
-    "test/e2e-pwa.js"
+    "test/e2e-pwa.js",
+    "test/e2e-rundgang.js"
    ]
   },
   {
@@ -1270,9 +905,7 @@
    "art": "Ansicht",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -1289,9 +922,7 @@
    "art": "Ansicht",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -1300,7 +931,7 @@
     "test/e2e-briefe.js",
     "test/e2e-pdf.js",
     "test/e2e-pflege.js",
-    "test/pflege-seiten.js"
+    "test/test-ansicht-rs-leck.js"
    ]
   },
   {
@@ -1308,18 +939,16 @@
    "art": "Ansicht",
    "bereich": "Pflege",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/app-test-pflege.js",
     "test/dom-test.js",
     "test/e2e-pflege.js",
-    "test/e2e-variante-kinder.js",
-    "test/erweiterungen/test-bescheid.js"
+    "test/erweiterungen/test-bescheid.js",
+    "test/erweiterungen/test-brief-briefe.js",
+    "test/fallbibliothek/pruefe.js"
    ]
   },
   {
@@ -1327,9 +956,7 @@
    "art": "Ansicht",
    "bereich": "Pflege",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -1344,9 +971,7 @@
    "art": "Ansicht",
    "bereich": "Pflege",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -1363,18 +988,16 @@
    "art": "Ansicht",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/app-test-pflege.js",
     "test/dom-test.js",
     "test/e2e-einfach.js",
     "test/e2e-rundgang.js",
-    "test/pflege-seiten.js"
+    "test/test-aenderung-rs.js",
+    "test/test-akte-check-app.js"
    ]
   },
   {
@@ -1382,70 +1005,59 @@
    "art": "Ansicht",
    "bereich": "Mein Ordner",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
     "test/e2e-rundgang.js",
-    "test/pflege-seiten.js",
     "test/pruefbibliothek/oberflaeche-listen.js",
-    "test/pruefbibliothek/seiten.js"
+    "test/pruefbibliothek/seiten.js",
+    "test/test-aenderung-app-browser.js"
    ]
   },
   {
    "schluessel": "ansicht:pfaendung",
    "art": "Ansicht",
    "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
+   "fassungen": [],
    "ausgeblendet": [
-    "start",
-    "pflege"
+    "start"
    ],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
-    "test/test-beratung.js",
-    "test/test-haushalt-dom.js",
-    "test/test-kette-geld.js",
-    "test/test-kette-weitergabe-modul.js"
+    "test/test-kette-weitergabe-modul.js",
+    "test/test-navigation.js",
+    "test/test-ohne-geld.js",
+    "test/test-rechtsmatrix-schulden.js"
    ]
   },
   {
    "schluessel": "ansicht:sparen",
    "art": "Ansicht",
    "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
+   "fassungen": [],
    "ausgeblendet": [
-    "start",
-    "pflege"
+    "start"
    ],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
     "test/test-antragsweg-bekannt.js",
-    "test/test-beratung.js",
-    "test/test-energie-dom.js",
-    "test/test-haushalt-dom.js"
+    "test/test-navigation.js",
+    "test/test-ohne-geld.js",
+    "test/test-suche.js"
    ]
   },
   {
    "schluessel": "ansicht:haushalt",
    "art": "Ansicht",
    "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
+   "fassungen": [],
    "ausgeblendet": [
-    "start",
-    "pflege"
+    "start"
    ],
    "getestet": true,
    "tests": [
@@ -1460,40 +1072,34 @@
    "schluessel": "ansicht:ausziehen",
    "art": "Ansicht",
    "bereich": "Ich ziehe aus",
-   "fassungen": [
-    "voll"
-   ],
+   "fassungen": [],
    "ausgeblendet": [
-    "start",
-    "pflege"
+    "start"
    ],
    "getestet": true,
    "tests": [
-    "test/test-ausziehen-dom.js",
-    "test/test-ausziehen.js",
     "test/test-einfach-vollstaendig.js",
     "test/test-fallbibliothek.js",
-    "test/test-kette-geld.js"
+    "test/test-navigation.js",
+    "test/test-ohne-geld.js",
+    "test/test-sprachen-je-app.js"
    ]
   },
   {
    "schluessel": "ansicht:schulden",
    "art": "Ansicht",
    "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
+   "fassungen": [],
    "ausgeblendet": [
-    "start",
-    "pflege"
+    "start"
    ],
    "getestet": true,
    "tests": [
-    "test/test-beratung.js",
     "test/test-cache-reste.js",
     "test/test-einfach-vollstaendig.js",
     "test/test-fragen-bafoeg.js",
-    "test/test-geld.js"
+    "test/test-navigation.js",
+    "test/test-ohne-geld.js"
    ]
   },
   {
@@ -1501,9 +1107,7 @@
    "art": "Unterseite",
    "bereich": "Mein Ordner",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -1520,18 +1124,16 @@
    "art": "Unterseite",
    "bereich": "Mein Ordner",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/a11y.js",
     "test/pruefbibliothek/oberflaeche-listen.js",
+    "test/test-abgabe.js",
     "test/test-aenderung-app-browser.js",
-    "test/test-aenderung-rs.js",
-    "test/test-aenderung-zustaende.js"
+    "test/test-aenderung-rs.js"
    ]
   },
   {
@@ -1539,9 +1141,7 @@
    "art": "Unterseite",
    "bereich": "Mein Ordner",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -1558,18 +1158,16 @@
    "art": "Unterseite",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/a11y-pflege.js",
     "test/a11y.js",
-    "test/pflege-seiten.js",
     "test/test-ansicht-rs-leck.js",
-    "test/test-beratung.js"
+    "test/test-beratung.js",
+    "test/test-kette-ordner.js",
+    "test/test-kette-start.js"
    ]
   },
   {
@@ -1577,18 +1175,16 @@
    "art": "Unterseite",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/a11y-pflege.js",
     "test/test-ansicht-rs-leck.js",
     "test/test-kette-ordner.js",
     "test/test-navigation.js",
-    "tools/bildvergleich.js"
+    "tools/bildvergleich.js",
+    "tools/freigabe/design.js"
    ]
   },
   {
@@ -1596,18 +1192,16 @@
    "art": "Unterseite",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/a11y-pflege.js",
     "test/a11y.js",
     "test/test-alg-antrag.js",
     "test/test-ansicht-ratsuchende.js",
-    "test/test-ansicht-rs-leck.js"
+    "test/test-ansicht-rs-leck.js",
+    "test/test-berater-faelle.js"
    ]
   },
   {
@@ -1615,9 +1209,7 @@
    "art": "Unterseite",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -1634,18 +1226,16 @@
    "art": "Unterseite",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/a11y-pflege.js",
     "test/a11y.js",
-    "test/app-test-pflege.js",
     "test/e2e-pflege.js",
-    "test/test-aenderung-app-browser.js"
+    "test/test-aenderung-app-browser.js",
+    "test/test-ansicht-ratsuchende.js",
+    "test/test-ansicht-rs-leck.js"
    ]
   },
   {
@@ -1653,12 +1243,9 @@
    "art": "Startkachel",
    "bereich": "Start",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/a11y.js",
@@ -1673,9 +1260,7 @@
    "art": "Startkachel",
    "bereich": "Start",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -1689,12 +1274,9 @@
    "art": "Startkachel",
    "bereich": "Start",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
@@ -1709,12 +1291,9 @@
    "art": "Startkachel",
    "bereich": "Start",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/a11y.js",
@@ -1729,9 +1308,7 @@
    "art": "Startkachel",
    "bereich": "Start",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -1747,37 +1324,30 @@
    "schluessel": "kachel:goGeld",
    "art": "Startkachel",
    "bereich": "Start",
-   "fassungen": [
-    "voll"
-   ],
+   "fassungen": [],
    "ausgeblendet": [
-    "start",
-    "pflege"
+    "start"
    ],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
-    "test/test-altstaende.js",
-    "test/test-beratung.js",
-    "test/test-denetz-dom.js",
-    "test/test-energie-dom.js"
+    "test/test-navigation.js",
+    "test/test-ohne-geld.js",
+    "test/test-suche.js",
+    "test/test-umfang-start-dom.js"
    ]
   },
   {
    "schluessel": "kachel:goAusziehen",
    "art": "Startkachel",
    "bereich": "Start",
-   "fassungen": [
-    "voll"
-   ],
+   "fassungen": [],
    "ausgeblendet": [
-    "start",
-    "pflege"
+    "start"
    ],
    "getestet": true,
    "tests": [
-    "test/test-ausziehen-dom.js",
-    "test/test-kette-geld.js",
+    "test/dom-test.js",
     "test/test-navigation.js",
     "test/test-ohne-geld.js",
     "test/test-umfang-start-dom.js"
@@ -1788,8 +1358,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -1806,8 +1375,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -1823,9 +1391,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -1840,18 +1406,14 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-kette-geld.js",
     "test/test-ohne-geld.js",
     "test/test-suche.js",
-    "test/test-umfang-start-dom.js",
-    "test/test-variante-pfad.js"
+    "test/test-umfang-start-dom.js"
    ]
   },
   {
@@ -1859,14 +1421,11 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/app-test-pflege.js",
     "test/test-menue-browser.js"
    ]
   },
@@ -1875,9 +1434,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -1890,14 +1447,12 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-sie-dom.js"
+    "test/test-rechtslinks.js"
    ]
   },
   {
@@ -1905,18 +1460,16 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/a11y-pflege.js",
-    "test/app-test-pflege.js",
     "test/app-test-scanner.js",
     "test/e2e-briefe.js",
-    "test/e2e-rundgang.js"
+    "test/e2e-rundgang.js",
+    "test/e2e-zufall.js",
+    "test/pruefbibliothek/seiten.js"
    ]
   },
   {
@@ -1924,16 +1477,12 @@
    "art": "Bedienelement",
    "bereich": "Start",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-umfang-start-dom.js",
-    "test/test-variante-pflege.js"
+    "test/test-umfang-start-dom.js"
    ]
   },
   {
@@ -1941,9 +1490,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -1960,9 +1507,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -1976,9 +1521,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -1995,15 +1538,12 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/e2e-pdf.js",
-    "test/test-gruen-bedienung.js",
     "test/test-kette-async-wechsel.js",
     "test/test-stelle-behalten-browser.js",
     "tools/freigabe/design.js"
@@ -2014,9 +1554,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2033,9 +1571,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2052,9 +1588,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2069,9 +1603,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2087,9 +1619,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2104,9 +1634,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2123,9 +1651,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2142,18 +1668,16 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/brief-wahl.js",
     "test/e2e-briefe.js",
-    "test/pflege-seiten.js",
     "test/pruefbibliothek/seiten.js",
-    "test/test-fachsprache.js"
+    "test/test-fachsprache.js",
+    "test/test-infotexte-dom.js"
    ]
   },
   {
@@ -2161,9 +1685,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2179,9 +1701,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2197,9 +1717,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2216,9 +1734,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2235,9 +1751,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2254,9 +1768,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2273,9 +1785,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2288,9 +1798,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2306,9 +1814,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2322,9 +1828,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2340,9 +1844,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2356,9 +1858,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2375,9 +1875,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2394,9 +1892,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2413,9 +1909,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2432,9 +1926,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2451,9 +1943,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2470,9 +1960,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2489,9 +1977,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2508,9 +1994,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2527,9 +2011,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2546,9 +2028,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2562,9 +2042,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2578,9 +2056,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2597,9 +2073,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2616,9 +2090,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2635,9 +2107,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2654,9 +2124,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2673,9 +2141,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2689,9 +2155,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2708,9 +2172,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2719,7 +2181,7 @@
     "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
     "test/test-pflege-r8.js",
-    "test/test-variante-gruen.js"
+    "test/test-vertriebsreife-app.js"
    ]
   },
   {
@@ -2727,9 +2189,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2742,9 +2202,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2759,9 +2217,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2777,9 +2233,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2794,9 +2248,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2812,9 +2264,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2831,9 +2281,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2850,9 +2298,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2869,9 +2315,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2888,9 +2332,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2903,9 +2345,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2920,9 +2360,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2939,9 +2377,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2958,9 +2394,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2977,9 +2411,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -2996,9 +2428,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3015,9 +2445,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3034,9 +2462,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3053,9 +2479,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3069,9 +2493,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3088,9 +2510,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3107,9 +2527,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3125,9 +2543,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3144,9 +2560,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3163,9 +2577,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3182,9 +2594,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3201,9 +2611,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3220,9 +2628,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3235,9 +2641,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3251,9 +2655,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3270,9 +2672,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3289,9 +2689,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3308,9 +2706,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3325,9 +2721,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3344,9 +2738,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3362,9 +2754,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3379,9 +2769,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3398,9 +2786,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3414,9 +2800,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3431,9 +2815,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3446,9 +2828,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3463,9 +2843,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3480,9 +2858,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3496,9 +2872,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3511,9 +2885,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3526,9 +2898,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3541,9 +2911,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3556,9 +2924,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3572,9 +2938,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3587,9 +2951,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3603,9 +2965,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3618,9 +2978,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3637,9 +2995,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3656,9 +3012,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3672,9 +3026,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3691,9 +3043,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3710,9 +3060,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3729,9 +3077,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3748,9 +3094,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3767,9 +3111,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3782,9 +3124,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3797,9 +3137,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3812,9 +3150,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3827,9 +3163,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3842,9 +3176,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3859,9 +3191,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3875,9 +3205,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3890,9 +3218,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3909,9 +3235,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3927,9 +3251,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3942,9 +3264,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3960,9 +3280,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3979,9 +3297,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -3998,9 +3314,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4017,9 +3331,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4033,9 +3345,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4052,9 +3362,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4071,9 +3379,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4086,9 +3392,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4105,9 +3409,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4124,9 +3426,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4143,9 +3443,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4162,9 +3460,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4178,9 +3474,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4193,9 +3487,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4209,9 +3501,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4224,9 +3514,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4239,9 +3527,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4256,9 +3542,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4274,9 +3558,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4293,9 +3575,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4312,9 +3592,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4330,9 +3608,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4345,9 +3621,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4361,9 +3635,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4380,9 +3652,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4399,9 +3669,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4417,9 +3685,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4436,9 +3702,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4453,9 +3717,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4471,9 +3733,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4488,9 +3748,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4506,9 +3764,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4525,9 +3781,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4544,9 +3798,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4563,9 +3815,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4582,9 +3832,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4601,9 +3849,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4616,9 +3862,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4631,9 +3875,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4647,9 +3889,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4662,9 +3902,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4677,9 +3915,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4695,9 +3931,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4711,9 +3945,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4729,9 +3961,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4747,9 +3977,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4762,9 +3990,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4780,9 +4006,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4799,9 +4023,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4818,9 +4040,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4834,9 +4054,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4853,9 +4071,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4872,9 +4088,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4891,9 +4105,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4907,9 +4119,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4926,9 +4136,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4942,9 +4150,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4957,9 +4163,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4973,9 +4177,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -4988,9 +4190,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5003,9 +4203,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5019,9 +4217,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5034,9 +4230,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5049,9 +4243,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5064,9 +4256,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5080,9 +4270,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5095,9 +4283,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5110,9 +4296,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5125,9 +4309,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5144,9 +4326,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5161,9 +4341,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5180,9 +4358,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5196,9 +4372,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5211,9 +4385,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5226,9 +4398,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5242,9 +4412,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5258,9 +4426,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5274,9 +4440,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5293,9 +4457,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5310,9 +4472,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5325,9 +4485,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5344,9 +4502,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5363,9 +4519,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5379,9 +4533,7 @@
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5396,61 +4548,41 @@
    "schluessel": "id:hb-tab-plan",
    "art": "Bedienelement",
    "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
+   "fassungen": [],
    "ausgeblendet": [
-    "start",
-    "pflege"
+    "start"
    ],
-   "getestet": true,
-   "tests": [
-    "test/test-haushalt-dom.js",
-    "test/test-haushalt-geld-dom.js"
-   ]
+   "getestet": false,
+   "tests": []
   },
   {
    "schluessel": "id:hb-tab-buch",
    "art": "Bedienelement",
    "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
+   "fassungen": [],
    "ausgeblendet": [
-    "start",
-    "pflege"
+    "start"
    ],
-   "getestet": true,
-   "tests": [
-    "test/test-haushalt-dom.js",
-    "test/test-haushalt-geld-dom.js"
-   ]
+   "getestet": false,
+   "tests": []
   },
   {
    "schluessel": "id:hb-tab-ausw",
    "art": "Bedienelement",
    "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
+   "fassungen": [],
    "ausgeblendet": [
-    "start",
-    "pflege"
+    "start"
    ],
-   "getestet": true,
-   "tests": [
-    "test/test-haushalt-dom.js",
-    "test/test-haushalt-geld-dom.js"
-   ]
+   "getestet": false,
+   "tests": []
   },
   {
    "schluessel": "id:piZurueck",
    "art": "Bedienelement",
    "bereich": "Pflege",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5464,9 +4596,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5480,9 +4610,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5495,17 +4623,14 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
     "test/test-akte-check-app.js",
-    "test/test-schritte.js",
-    "test/test-variante-pfad.js"
+    "test/test-schritte.js"
    ]
   },
   {
@@ -5513,15 +4638,12 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/dom-test.js",
-    "test/test-variante-pflege.js"
+    "test/dom-test.js"
    ]
   },
   {
@@ -5529,18 +4651,14 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
     "test/test-haushalt-derive.js",
-    "test/test-kette-bescheid-abgleich.js",
-    "test/test-variante-pfad.js",
-    "test/test-variante-pflege.js"
+    "test/test-kette-bescheid-abgleich.js"
    ]
   },
   {
@@ -5548,18 +4666,14 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
     "test/test-kette-bescheid-abgleich.js",
-    "test/test-schritte.js",
-    "test/test-variante-pfad.js",
-    "test/test-variante-pflege.js"
+    "test/test-schritte.js"
    ]
   },
   {
@@ -5567,9 +4681,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5584,9 +4696,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5603,9 +4713,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5622,9 +4730,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5632,8 +4738,7 @@
     "test/dom-test.js",
     "test/test-pflege-alter.js",
     "test/test-rechenweg-dom.js",
-    "test/test-variante-pfad.js",
-    "test/test-variante-pflege.js"
+    "tools/fragen-zaehlen.js"
    ]
   },
   {
@@ -5641,16 +4746,12 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
-    "test/test-variante-pfad.js",
-    "test/test-variante-pflege.js",
     "test/test-weitergabe-werte.js"
    ]
   },
@@ -5659,15 +4760,12 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
-    "test/test-variante-pfad.js",
     "tools/fragen-zaehlen.js"
    ]
   },
@@ -5676,15 +4774,12 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
-    "test/test-variante-pfad.js",
     "test/test-weitergabe-werte.js"
    ]
   },
@@ -5693,9 +4788,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5712,9 +4805,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5727,9 +4818,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5742,9 +4831,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5752,8 +4839,7 @@
     "test/dom-test.js",
     "test/test-akte.js",
     "test/test-antragsweg-bekannt.js",
-    "test/test-kette-bescheid-abgleich.js",
-    "test/test-variante-pfad.js"
+    "test/test-kette-bescheid-abgleich.js"
    ]
   },
   {
@@ -5761,9 +4847,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5780,9 +4864,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5791,7 +4873,7 @@
     "test/e2e-pflege.js",
     "test/test-leer-einheitlich.js",
     "test/test-pflege-start.js",
-    "test/test-variante-pfad.js"
+    "test/test-weitergabe-boese.js"
    ]
   },
   {
@@ -5799,9 +4881,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5818,9 +4898,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5835,9 +4913,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5854,9 +4930,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5873,9 +4947,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5892,9 +4964,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5908,9 +4978,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5924,9 +4992,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5940,9 +5006,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5959,9 +5023,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5974,9 +5036,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -5993,9 +5053,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6012,16 +5070,12 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/dom-test.js",
-    "test/test-variante-pfad.js",
-    "test/test-variante-pflege.js"
+    "test/dom-test.js"
    ]
   },
   {
@@ -6029,15 +5083,12 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/dom-test.js",
-    "test/test-variante-pfad.js"
+    "test/dom-test.js"
    ]
   },
   {
@@ -6045,15 +5096,12 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/dom-test.js",
-    "test/test-variante-pfad.js"
+    "test/dom-test.js"
    ]
   },
   {
@@ -6061,15 +5109,12 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/dom-test.js",
-    "test/test-variante-pfad.js"
+    "test/dom-test.js"
    ]
   },
   {
@@ -6077,15 +5122,12 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
-    "test/test-variante-pfad.js",
     "test/test-weitergabe-werte.js"
    ]
   },
@@ -6094,9 +5136,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6113,9 +5153,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6129,9 +5167,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6145,9 +5181,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6164,9 +5198,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6183,9 +5215,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6198,9 +5228,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6217,9 +5245,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6236,9 +5262,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6254,9 +5278,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6273,9 +5295,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6292,9 +5312,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6311,9 +5329,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6326,9 +5342,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6345,9 +5359,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6360,9 +5372,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6371,7 +5381,7 @@
     "test/dom-test.js",
     "test/e2e-beh.js",
     "test/test-altstaende.js",
-    "test/test-haushalt-dom.js"
+    "test/test-kontoauszug.js"
    ]
   },
   {
@@ -6379,9 +5389,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6395,9 +5403,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6405,8 +5411,8 @@
     "test/dom-test.js",
     "test/test-altstaende.js",
     "test/test-elterngeld-art-dom.js",
-    "test/test-haushalt-dom.js",
-    "test/test-kette-start.js"
+    "test/test-kette-start.js",
+    "test/test-kleine-listen-2.js"
    ]
   },
   {
@@ -6414,9 +5420,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6429,9 +5433,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6445,9 +5447,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6461,9 +5461,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6478,9 +5476,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6494,15 +5490,12 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/dom-test.js",
-    "test/test-variante-pfad.js"
+    "test/dom-test.js"
    ]
   },
   {
@@ -6510,9 +5503,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6529,9 +5520,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6544,9 +5533,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6561,9 +5548,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6576,9 +5561,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6595,9 +5578,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6610,9 +5591,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6626,9 +5605,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6644,9 +5621,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6660,9 +5635,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6679,9 +5652,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6698,17 +5669,13 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
     "test/test-akte-check.js",
-    "test/test-variante-pfad.js",
-    "test/test-variante-pflege.js",
     "test/test-weitergabe-werte.js"
    ]
   },
@@ -6717,9 +5684,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6734,9 +5699,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6749,9 +5712,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6764,9 +5725,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6783,9 +5742,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6798,9 +5755,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6814,9 +5769,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6829,9 +5782,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6844,9 +5795,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6859,9 +5808,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6874,9 +5821,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6889,9 +5834,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6906,9 +5849,7 @@
    "art": "Bedienelement",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6925,9 +5866,7 @@
    "art": "Bedienelement",
    "bereich": "Mein Ordner",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6944,9 +5883,7 @@
    "art": "Bedienelement",
    "bereich": "Mein Ordner",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6963,9 +5900,7 @@
    "art": "Bedienelement",
    "bereich": "Mein Ordner",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6980,9 +5915,7 @@
    "art": "Bedienelement",
    "bereich": "Mein Ordner",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -6999,9 +5932,7 @@
    "art": "Bedienelement",
    "bereich": "Mein Ordner",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7018,9 +5949,7 @@
    "art": "Bedienelement",
    "bereich": "Mein Ordner",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7034,9 +5963,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7052,9 +5979,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7068,9 +5993,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7084,9 +6007,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7100,18 +6021,16 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/a11y-pflege.js",
     "test/a11y.js",
     "test/app-test.js",
     "test/dom-test.js",
-    "test/e2e-beh.js"
+    "test/e2e-beh.js",
+    "test/e2e-briefe.js"
    ]
   },
   {
@@ -7119,18 +6038,16 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
     "test/test-beratung.js",
-    "test/test-gruen-bedienung.js",
     "test/test-kette-ordner.js",
-    "test/test-ohne-vorlesen.js"
+    "test/test-ohne-vorlesen.js",
+    "test/test-zufallsreisen.js"
    ]
   },
   {
@@ -7138,9 +6055,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7157,9 +6072,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7172,9 +6085,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7188,9 +6099,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7203,9 +6112,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7220,9 +6127,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7239,9 +6144,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7258,9 +6161,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7277,9 +6178,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7296,9 +6195,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7312,9 +6209,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7330,9 +6225,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7349,9 +6242,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7368,9 +6259,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7383,9 +6272,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7398,9 +6285,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7414,9 +6299,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7430,9 +6313,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7446,9 +6327,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7461,9 +6340,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7477,9 +6354,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7492,9 +6367,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7507,9 +6380,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7526,14 +6397,11 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/app-test-pflege.js",
     "test/test-kette-ordner.js",
     "test/test-navigation.js",
     "test/test-seiten-aufbau.js"
@@ -7544,17 +6412,14 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/app-test-pflege.js",
     "test/test-kette-ordner.js",
     "test/test-oberflaeche-vr.js",
-    "test/test-variante-recht.js"
+    "test/test-rechtslinks.js"
    ]
   },
   {
@@ -7562,16 +6427,14 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/test-kette-ordner.js",
     "test/test-oberflaeche-vr.js",
-    "test/test-variante-recht.js"
+    "test/test-rechtslinks.js"
    ]
   },
   {
@@ -7579,9 +6442,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7595,9 +6456,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7610,9 +6469,7 @@
    "art": "Bedienelement",
    "bereich": "Einstellungen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7628,14 +6485,11 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/app-test-pflege.js",
     "test/app-test.js",
     "test/e2e-rundgang.js",
     "test/e2e-zufall.js",
@@ -7647,15 +6501,12 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/app-test-pflege.js",
-    "test/test-variante-recht.js"
+    "test/test-rechtslinks.js"
    ]
   },
   {
@@ -7663,13 +6514,12 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-variante-recht.js"
+    "test/test-rechtslinks.js"
    ]
   },
   {
@@ -7677,9 +6527,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7692,9 +6540,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7711,9 +6557,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7726,9 +6570,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7745,9 +6587,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7764,9 +6604,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7783,9 +6621,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7802,9 +6638,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7819,9 +6653,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7834,9 +6666,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7850,9 +6680,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7865,9 +6693,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7884,9 +6710,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7900,9 +6724,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7915,9 +6737,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7934,9 +6754,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7951,9 +6769,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7970,9 +6786,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -7987,9 +6801,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8004,9 +6816,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8019,9 +6829,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8038,9 +6846,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8057,9 +6863,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8075,9 +6879,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8092,9 +6894,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8107,9 +6907,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8122,9 +6920,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8141,9 +6937,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8157,18 +6951,16 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/test-ansicht-ratsuchende.js",
     "test/test-ansicht-rs-leck.js",
-    "test/test-kette-geld.js",
     "test/test-ohne-geld.js",
-    "test/test-pc-knoepfe-browser.js"
+    "test/test-pc-knoepfe-browser.js",
+    "test/test-rechenweg-dom.js"
    ]
   },
   {
@@ -8176,9 +6968,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8191,16 +6981,13 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/e2e-zufall.js",
-    "test/test-bausteine-dom.js",
-    "test/test-sie-dom.js"
+    "test/test-bausteine-dom.js"
    ]
   },
   {
@@ -8208,9 +6995,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8223,14 +7008,11 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/app-test-pflege.js",
     "test/test-oberflaeche-vr.js"
    ]
   },
@@ -8239,9 +7021,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8257,9 +7037,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8276,9 +7054,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8294,9 +7070,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8311,9 +7085,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8330,9 +7102,7 @@
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8375,8 +7145,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Mein Ordner",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8391,8 +7160,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Mein Ordner",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8409,8 +7177,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Mein Ordner",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8427,9 +7194,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Mein Ordner",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8442,9 +7207,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8457,15 +7220,12 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-mietgrenze-dom.js",
-    "test/test-variante-pfad.js"
+    "test/test-mietgrenze-dom.js"
    ]
   },
   {
@@ -8473,9 +7233,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8492,9 +7250,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8502,20 +7258,17 @@
     "test/app-test.js",
     "test/dom-test.js",
     "test/pruefbibliothek/inhalte-technik.js",
-    "test/test-ausziehen-dom.js",
-    "test/test-berater-faelle.js"
+    "test/test-berater-faelle.js",
+    "test/test-kette-bild-ordner.js"
    ]
   },
   {
    "schluessel": "id:gs-klient-wechseln",
    "art": "Bedienelement (dynamisch)",
    "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
+   "fassungen": [],
    "ausgeblendet": [
-    "start",
-    "pflege"
+    "start"
    ],
    "getestet": false,
    "tests": []
@@ -8524,12 +7277,9 @@
    "schluessel": "id:gs-e-*",
    "art": "Bedienelement (dynamisch)",
    "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
+   "fassungen": [],
    "ausgeblendet": [
-    "start",
-    "pflege"
+    "start"
    ],
    "getestet": false,
    "tests": []
@@ -8539,9 +7289,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8558,9 +7306,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8574,9 +7320,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8589,9 +7333,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8608,9 +7350,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8624,9 +7364,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8643,9 +7381,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8662,9 +7398,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8678,9 +7412,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8694,9 +7426,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8710,9 +7440,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8726,9 +7454,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8745,9 +7471,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8764,9 +7488,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8779,9 +7501,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8798,9 +7518,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8817,9 +7535,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8836,9 +7552,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8851,9 +7565,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8867,9 +7579,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8886,9 +7596,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8905,9 +7613,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8923,9 +7629,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8942,9 +7646,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8958,9 +7660,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8977,9 +7677,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8993,9 +7691,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9009,9 +7705,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9024,9 +7718,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9038,29 +7730,20 @@
    "schluessel": "id:pfNetto",
    "art": "Bedienelement (dynamisch)",
    "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
+   "fassungen": [],
    "ausgeblendet": [
-    "start",
-    "pflege"
+    "start"
    ],
-   "getestet": true,
-   "tests": [
-    "test/test-haushalt-dom.js",
-    "test/test-kette-geld.js"
-   ]
+   "getestet": false,
+   "tests": []
   },
   {
    "schluessel": "id:pfKiz",
    "art": "Bedienelement (dynamisch)",
    "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
+   "fassungen": [],
    "ausgeblendet": [
-    "start",
-    "pflege"
+    "start"
    ],
    "getestet": false,
    "tests": []
@@ -9070,9 +7753,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9140,8 +7821,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9156,8 +7836,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9171,8 +7850,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9185,8 +7863,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9199,8 +7876,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9213,8 +7889,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9227,8 +7902,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9243,8 +7917,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9258,8 +7931,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9274,8 +7946,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9289,8 +7960,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9303,9 +7973,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Mein Ordner",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9318,9 +7986,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Mein Ordner",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9333,9 +7999,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Mein Ordner",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9352,9 +8016,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Mein Ordner",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9371,9 +8033,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9386,9 +8046,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9403,9 +8061,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9422,9 +8078,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9441,9 +8095,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9459,9 +8111,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9476,9 +8126,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9493,9 +8141,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9511,9 +8157,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9528,9 +8172,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9544,9 +8186,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9561,9 +8201,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9579,9 +8217,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9598,9 +8234,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9641,18 +8275,16 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/e2e-variante-kinder.js",
     "test/test-ergebnis-dom.js",
     "test/test-kette-check.js",
     "test/test-kette-start.js",
-    "test/test-pc-ansicht.js"
+    "test/test-pc-ansicht.js",
+    "test/test-schritte.js"
    ]
   },
   {
@@ -9660,8 +8292,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/stat-beratung.js)",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9674,8 +8305,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/stat-beratung.js)",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9688,8 +8318,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/stat-beratung.js)",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9702,8 +8331,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/stat-beratung.js)",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9716,8 +8344,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/stat-beratung.js)",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9730,8 +8357,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/stat-beratung.js)",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9744,14 +8370,11 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Suche",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-kette-geld.js",
     "test/test-suche.js"
    ]
   },
@@ -9760,9 +8383,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9779,9 +8400,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9798,9 +8417,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9817,9 +8434,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9832,9 +8447,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9847,9 +8460,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9862,9 +8473,7 @@
    "art": "Bedienelement (dynamisch)",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9877,9 +8486,7 @@
    "art": "Briefart",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9896,9 +8503,7 @@
    "art": "Briefart",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9915,9 +8520,7 @@
    "art": "Briefart",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9934,9 +8537,7 @@
    "art": "Briefart",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9953,9 +8554,7 @@
    "art": "Briefart",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9972,9 +8571,7 @@
    "art": "Briefart",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -9991,9 +8588,7 @@
    "art": "Briefart",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10010,9 +8605,7 @@
    "art": "Briefart",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10029,9 +8622,7 @@
    "art": "Briefart",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10048,19 +8639,16 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
-    "test/e2e-variante-kinder.js",
     "test/erweiterungen/test-bescheid.js",
     "test/fragen-wohnen-ersatz.js",
-    "test/kette-antraege-hilfe.js"
+    "test/kette-antraege-hilfe.js",
+    "test/test-aenderung-app-browser.js"
    ]
   },
   {
@@ -10068,18 +8656,16 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
-    "test/e2e-variante-kinder.js",
     "test/erweiterungen/test-bescheid.js",
     "test/erweiterungen/test-lizenz.js",
-    "test/erweiterungen/test-wohngeld.js"
+    "test/erweiterungen/test-wohngeld.js",
+    "test/pruefbibliothek/seiten.js"
    ]
   },
   {
@@ -10087,19 +8673,16 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
-    "test/e2e-variante-kinder.js",
     "test/erweiterungen/test-kiz.js",
     "test/fallbibliothek/pruefe.js",
-    "test/referenz.js"
+    "test/referenz.js",
+    "test/test-aenderung-app-browser.js"
    ]
   },
   {
@@ -10107,12 +8690,9 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/app-test-vordruck.js",
@@ -10127,19 +8707,16 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
-    "test/e2e-variante-kinder.js",
     "test/test-antraege-einbau-browser.js",
     "test/test-antrag-fertig.js",
-    "test/test-antrag-sprache-browser.js"
+    "test/test-antrag-sprache-browser.js",
+    "test/test-anzeige.js"
    ]
   },
   {
@@ -10147,19 +8724,16 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
-    "test/e2e-variante-kinder.js",
     "test/test-aenderung-app-browser.js",
     "test/test-aenderung.js",
-    "test/test-altstaende.js"
+    "test/test-altstaende.js",
+    "test/test-antraege-einbau-browser.js"
    ]
   },
   {
@@ -10167,9 +8741,7 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10186,12 +8758,9 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/fragen-ersatz.js",
@@ -10206,18 +8775,16 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/app-test-pflege.js",
     "test/dom-test.js",
     "test/e2e-pflege.js",
-    "test/e2e-variante-kinder.js",
-    "test/erweiterungen/test-bescheid.js"
+    "test/erweiterungen/test-bescheid.js",
+    "test/erweiterungen/test-brief-briefe.js",
+    "test/fallbibliothek/pruefe.js"
    ]
   },
   {
@@ -10225,9 +8792,7 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10244,9 +8809,7 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10263,12 +8826,9 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/test-antraege.js",
@@ -10283,9 +8843,7 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10302,9 +8860,7 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10321,9 +8877,7 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10340,9 +8894,7 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10359,9 +8911,7 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10378,12 +8928,9 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/test-abhaengigkeiten.js",
@@ -10398,9 +8945,7 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10417,9 +8962,7 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10436,12 +8979,9 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/test-abhaengigkeiten.js",
@@ -10456,12 +8996,9 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
@@ -10476,12 +9013,9 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/referenz.js",
@@ -10496,12 +9030,9 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/test-aenderung-app-browser.js",
@@ -10516,9 +9047,7 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10527,7 +9056,7 @@
     "test/test-faelle.js",
     "test/test-musterbescheide-2.js",
     "test/test-statistik.js",
-    "test/test-variante-pfad.js"
+    "test/test-verkaufsreife-regeln.js"
    ]
   },
   {
@@ -10535,12 +9064,9 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/test-aenderung.js",
@@ -10555,9 +9081,7 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10574,9 +9098,7 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10593,12 +9115,9 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/test-elterngeld-antrag.js",
@@ -10613,12 +9132,9 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/test-faelle.js",
@@ -10630,12 +9146,9 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
-   "ausgeblendet": [
-    "pflege"
-   ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
     "test/dom-test.js",
@@ -10650,9 +9163,7 @@
    "art": "Leistung (Karte)",
    "bereich": "Leistungs-Check",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10669,9 +9180,7 @@
    "art": "Brief-Erweiterung",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10688,9 +9197,7 @@
    "art": "Brief-Erweiterung",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10707,9 +9214,7 @@
    "art": "Brief-Erweiterung",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10726,9 +9231,7 @@
    "art": "Brief-Erweiterung",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10745,9 +9248,7 @@
    "art": "Brief-Erweiterung",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10764,9 +9265,7 @@
    "art": "Brief-Erweiterung",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10780,9 +9279,7 @@
    "art": "Brief-Erweiterung",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10797,9 +9294,7 @@
    "art": "Brief-Erweiterung",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10816,9 +9311,7 @@
    "art": "Brief-Erweiterung",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10835,9 +9328,7 @@
    "art": "Brief-Erweiterung",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10854,9 +9345,7 @@
    "art": "Brief-Erweiterung",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10873,9 +9362,7 @@
    "art": "Brief-Erweiterung",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10890,9 +9377,7 @@
    "art": "Brief-Erweiterung",
    "bereich": "Brief prüfen",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -10902,462 +9387,6 @@
     "test/erweiterungen/test-lizenz.js",
     "test/erweiterungen/test-wohngeld.js",
     "test/test-grundregeln.js"
-   ]
-  },
-  {
-   "schluessel": "id:azQuellen",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Ich ziehe aus",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-ausziehen-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:azNotiz",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Ich ziehe aus",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-ausziehen-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:kc-c-*",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": false,
-   "tests": []
-  },
-  {
-   "schluessel": "id:ip-*",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/dom-test.js"
-   ]
-  },
-  {
-   "schluessel": "id:ms-von",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/dom-test.js",
-    "test/test-kette-geld.js",
-    "test/test-rate-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:ms-text",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/dom-test.js",
-    "test/test-altstaende.js",
-    "test/test-kette-geld.js",
-    "test/test-rate-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:ra-trotz",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-rate-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:sb-w-*",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/dom-test.js"
-   ]
-  },
-  {
-   "schluessel": "id:sb-u-*",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": false,
-   "tests": []
-  },
-  {
-   "schluessel": "id:hb-ek*",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-haushalt-dom.js",
-    "test/test-kette-geld.js"
-   ]
-  },
-  {
-   "schluessel": "id:hb-kat-*",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-energie-dom.js",
-    "test/test-haushalt-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:hb-brief",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": false,
-   "tests": []
-  },
-  {
-   "schluessel": "id:hb-frage-*",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-haushalt-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:hb-betrag",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-haushalt-dom.js",
-    "test/test-haushalt-geld-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:hb-wahl-*",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-haushalt-dom.js",
-    "test/test-haushalt-geld-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:hb-datum",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": false,
-   "tests": []
-  },
-  {
-   "schluessel": "id:hb-notiz",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-haushalt-dom.js",
-    "test/test-haushalt-geld-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:hb-wieder",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": false,
-   "tests": []
-  },
-  {
-   "schluessel": "id:hbFile",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": false,
-   "tests": []
-  },
-  {
-   "schluessel": "id:hbBelege",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-haushalt-geld-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:hb-bl-sum",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-haushalt-geld-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:sl-sort",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-beratung.js"
-   ]
-  },
-  {
-   "schluessel": "id:sl-csv-notiz",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-schulden-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:slKuerzel",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-schulden-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:slMitHh",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Geld und Schulden",
-   "fassungen": [
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-schulden-dom.js"
-   ]
-  },
-  {
-   "schluessel": "ansicht:sen",
-   "art": "Ansicht",
-   "bereich": "Pflege & Rente (Einstieg)",
-   "fassungen": [
-    "pflege"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/app-test-pflege.js",
-    "test/pflege-seiten.js",
-    "test/test-ohne-geld.js",
-    "test/test-reife-pflege-1213.js",
-    "test/test-senioren.js"
-   ]
-  },
-  {
-   "schluessel": "kachel:goSelbst",
-   "art": "Startkachel",
-   "bereich": "Start",
-   "fassungen": [
-    "pflege"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/a11y-pflege.js",
-    "test/app-test-pflege.js",
-    "test/e2e-variante-kinder.js",
-    "test/pflege-seiten.js",
-    "test/test-gruen-bedienung.js"
-   ]
-  },
-  {
-   "schluessel": "kachel:goAngeh",
-   "art": "Startkachel",
-   "bereich": "Start",
-   "fassungen": [
-    "pflege"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/a11y-pflege.js",
-    "test/app-test-pflege.js",
-    "test/pflege-seiten.js",
-    "test/test-gruen-bedienung.js",
-    "test/test-kette-pflege.js"
-   ]
-  },
-  {
-   "schluessel": "id:varSprechenMehr",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Allgemein (src/app.js)",
-   "fassungen": [
-    "pflege"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-variante-pflege.js"
-   ]
-  },
-  {
-   "schluessel": "id:sen-*",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Allgemein (src/app.js)",
-   "fassungen": [
-    "pflege"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/a11y-pflege.js",
-    "test/e2e-variante-kinder.js",
-    "test/pflege-seiten.js",
-    "test/test-einfach-vollstaendig.js",
-    "test/test-gruen-bedienung.js"
-   ]
-  },
-  {
-   "schluessel": "id:varErgMehr",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Allgemein (src/app.js)",
-   "fassungen": [
-    "pflege"
-   ],
-   "ausgeblendet": [],
-   "getestet": false,
-   "tests": []
-  },
-  {
-   "schluessel": "brief:rv",
-   "art": "Briefart",
-   "bereich": "Brief prüfen",
-   "fassungen": [
-    "pflege"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-reife-pflege-1213.js",
-    "test/test-variante-pfad.js"
-   ]
-  },
-  {
-   "schluessel": "brief:va",
-   "art": "Briefart",
-   "bereich": "Brief prüfen",
-   "fassungen": [
-    "pflege"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-reife-pflege-1213.js",
-    "test/test-variante-pfad.js"
-   ]
-  },
-  {
-   "schluessel": "brief:kk",
-   "art": "Briefart",
-   "bereich": "Brief prüfen",
-   "fassungen": [
-    "pflege"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-variante-pfad.js"
    ]
   }
  ]

@@ -342,40 +342,20 @@ async function rbLauf(html, fassung, rolle, lic) {
   check(`[kb-rb] ${fassung}/${rolle}: keine Skriptfehler`, A.errors.length === 0, A.errors);
 }
 
-// Pflege-Fassung (Sie-Form): Grundsicherung im Alter mit gekürzter Heizung, eigene Angabe „Ihre Angabe“
-async function pflegeLauf(html, rolle, lic) {
-  const A = starte(html); await warte(30);
-  if (rolle === 'profi') await A.profiAn(lic);
-  A.w.__solo.set({ adults: 1, kids: 0, ek1Art: 'rente', ek1Brutto: 1300, ek1Netto: 1150, brutto: 1300, netto: 1150, miete: 600, heizkosten: 80, vermoegen: 5000, gebJahr: 1944, pflegegrad: '2' });
-  A.lies(B.sa({ regel: 563, gm: 520, heiz: 50, eink: 1150 })); A.bestaetige('ga');
-  await warte(20); // Sie-Ebene ersetzt Texte über einen MutationObserver (asynchron)
-  const e = A.txt('ga-erg');
-  check(`[kb1] Pflege/${rolle}: eigene Heizung 80 bleibt, Bescheid 50 daneben`, A.$('ga-heiz').value === '80' && A.$('ga-b-heiz').value === '50', [A.$('ga-heiz').value, A.$('ga-b-heiz').value]);
-  check(`[kb1] Pflege/${rolle}: Sie-Form „Ihre Angabe“, keine Du-Anrede`, /Ihre Angabe: 600,00 €/.test(e) && !/\b(Deine|deine|dein|du)\b/.test(e.replace(/Nicht geprüft:.*$/, '')), e.slice(0, 500));
-  if (rolle === 'privat') check(`Pflege/privat: neutraler Hinweis in Sie-Form`, /Nehmen Sie Ihre Unterlagen mit zur Beratung/.test(e), e.slice(0, 500));
-  A.klick(A.$('ga-wid-mach'));
-  check(`[kb4] Pflege/${rolle}: keine Prüffragen im Widerspruch`, !/\?|Bitte prüfen/.test(A.$('ga-wid-text').value));
-  const hin = A.d.querySelector('#p-gsa .pp-eigen-hinweis');
-  check(`Pflege: Hinweis an den eigenen Feldern in Sie-Form`, hin && /^Tragen Sie hier ein, was Sie wirklich zahlen/.test(hin.textContent.trim()), hin && hin.textContent);
-  check(`Pflege/${rolle}: keine Skriptfehler`, A.errors.length === 0, A.errors);
-}
-
 (async () => {
   const T = await testLizenzen();
   const lese = (f) => fs.readFileSync(path.join(DIST, f), 'utf8');
-  const VOLL = lese('sozialleistungslotse.html'), START = lese('solo-start.html'), PFLEGE = lese('solo-pflege.html');
-  for (const [fassung, html] of [['Voll', VOLL], ['Start', START]]) {
+  const START = lese('solo-start.html');
+  for (const [fassung, html] of [['Start', START]]) {
     await jcLauf(html, fassung, 'privat');
     await jcLauf(T.html(html), fassung, 'profi', T.gueltig);
     await andereLauf(html, fassung, 'privat');
     await andereLauf(T.html(html), fassung, 'profi', T.gueltig);
   }
-  await pflegeLauf(PFLEGE, 'privat');
-  await pflegeLauf(T.html(PFLEGE), 'profi', T.gueltig);
   // KB-RB in der ausgelieferten Fassung Start (Entscheidung David 13.12.2026: nur Start wird ausgeliefert), privat und mit Profi-Lizenz
   for (const [fassung, html] of [['Start', START]]) { await rbLauf(html, fassung, 'privat'); await rbLauf(T.html(html), fassung, 'profi', T.gueltig); }
   // Pflegeantrag: „Bescheid da“ → Knopf „Bescheid prüfen“ öffnet die Pflege-Prüfung mit dem Datum (Lücke zwischen Bescheid- und Pflege-Kette, 13.12.2026)
-  for (const [fassung, html] of [['Voll', VOLL], ['Start', START]]) {
+  for (const [fassung, html] of [['Start', START]]) {
     const A = starte(html); await warte(30);
     const { $, d, klick, setze, txt } = A;
     A.w.__solo.set({ adults: 1, kids: 0, ek1Art: 'rente', ek1Brutto: 1100, ek1Netto: 1000, miete: 500, heizkosten: 60, mietstufe: '3', vermoegen: 1000, gebJahr: 1948, pflegegrad: 'antrag', plz: '90419' });
@@ -400,7 +380,7 @@ async function pflegeLauf(html, rolle, lic) {
   }
   // Lizenzprüfung bleibt: eine fremd signierte Lizenz gibt keine Profi-Ansicht
   {
-    const A = starte(T.html(VOLL)); for (let i = 0; i < 200 && !A.$('plCode'); i++) await warte(10); // Lizenzfeld entsteht erst nach dem Start der App
+    const A = starte(T.html(START)); for (let i = 0; i < 200 && !A.$('plCode'); i++) await warte(10); // Lizenzfeld entsteht erst nach dem Start der App
     A.klick(A.$('beratungBtn')); A.$('plCode').value = T.fremd; A.klick(A.$('plEinlesen')); await warte(300);
     A.w.__solo.set(JC_STATE); A.lies(B.jc(Object.assign({}, JC_OK, { heiz: 50 }))); A.bestaetige('bs'); A.klick(A.$('bs-wid-mach'));
     check('Fremde Lizenz: Privatansicht, fristwahrender Widerspruch', !/zu deinen Lasten/.test(A.txt('bs-erg')) && A.$('bs-wid-text').value.includes('Die Begründung reiche ich nach.'));

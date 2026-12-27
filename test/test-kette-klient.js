@@ -7,7 +7,7 @@
 // Aufruf: node test/test-kette-klient.js
 'use strict';
 const K = require('./kette-hilfe.js');
-const I18N = require('../dist/i18n.js');
+const I18N = require('../dist/i18n-start.js');
 const { ck, ende } = K.pruefer('kette-klient');
 const DE = I18N.de;
 

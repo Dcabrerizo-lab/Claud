@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const SF_ALLES = () => { try { if (!localStorage.getItem('lotse.checkWeg')) { localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('CapacitorStorage.lotse.checkWeg', 'alles'); } } catch (e) {} };
 const path = require('path'), fs = require('fs'), os = require('os');
 const { digital } = require('./hilfe-pdf');
-const APP = 'file://' + path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html');
+const APP = 'file://' + path.join(__dirname, '..', 'dist', 'solo-start.html');
 const PDFJS = path.join(__dirname, '..', 'app', 'node_modules', 'pdfjs-dist', 'legacy', 'build');
 let n = 0, f = 0;
 const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, info !== undefined ? JSON.stringify(info) : ''); } };

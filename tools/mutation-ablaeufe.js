@@ -211,7 +211,7 @@ const TESTS = fs.readdirSync(path.join(tmp, 'test')).filter((f) => (ANTRAEGE ? K
   .sort((a, b) => { const L = ['test-ansicht-rs-leck.js', 'test-zufallsreisen.js', 'test-weitergabe-rueckweg.js', 'test-grundregeln.js', 'test-kette-pflege.js']; const x = (t) => (L.indexOf(t) < 0 ? 99 : L.indexOf(t)); return x(a) - x(b); });
 const nachtests = (datei) => (NACHTESTS[datei] || []).filter((t) => !NUR_TESTS || NUR_TESTS.has(t.split(' ')[0]));
 for (const t of [].concat(...Object.values(NACHTESTS))) if (!fs.existsSync(path.join(tmp, 'test', t.split(' ')[0]))) { console.log('FEHLER: Nachtest fehlt: ' + t); process.exit(2); }
-const bauen = () => { for (const env of ANTRAEGE ? [{ UMFANG: 'start' }] : [{}, { UMFANG: 'start' }, { VARIANTE: 'pflege' }]) execSync('node scripts/build.js', { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, env) }); };
+const bauen = () => { for (const env of [{ UMFANG: 'start' }]) execSync('node scripts/build.js', { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, env) }); };
 function testLauf(t, zeit = ZEIT) {
   return new Promise((res) => {
     const k = spawn(process.execPath, ['-r', './test/haenger.js', ...('test/' + t).split(' ')], { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, TEST_ENV) });

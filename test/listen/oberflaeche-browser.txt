@@ -2,8 +2,6 @@
 # Läuft in CI im Job „Tests b (Prüfbibliothek Oberfläche …)“ über npm run test:pb-oberflaeche (baut alle drei Fassungen, dann diese Liste mit -j 2).
 # Nicht in oberflaeche.txt, weil der JSDOM-Job keinen Browser installiert. Anleitung: docs/PRUEFUNGEN.md, Abschnitt „Prüfbibliothek Oberfläche“.
 node test/pruefbibliothek/oberflaeche-seiten.js start
-node test/pruefbibliothek/oberflaeche-seiten.js voll
-node test/pruefbibliothek/oberflaeche-seiten.js pflege
 node test/pruefbibliothek/oberflaeche-listen.js
 node test/test-trennung-browser.js
 node test/test-menue-browser.js

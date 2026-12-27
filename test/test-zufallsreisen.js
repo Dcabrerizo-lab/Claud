@@ -22,9 +22,7 @@ const { zufall } = require('./zufall.js');
 
 const DIST = path.join(__dirname, '..', 'dist');
 const FASSUNGEN = {
-  voll: { html: 'sozialleistungslotse.html', i18n: 'i18n.js', beratung: true },
-  start: { html: 'solo-start.html', i18n: 'i18n-start.js', beratung: true },
-  pflege: { html: 'solo-pflege.html', i18n: 'i18n-pflege.js', beratung: false } // Beratungsmodus gibt es in Pflege & Rente bewusst nicht
+  start: { html: 'solo-start.html', i18n: 'i18n-start.js', beratung: true }
 };
 const arg = process.argv.slice(2);
 const NUR = arg[0] && FASSUNGEN[arg[0]] ? [arg[0]] : Object.keys(FASSUNGEN);

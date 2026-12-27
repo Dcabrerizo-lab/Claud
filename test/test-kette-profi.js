@@ -10,7 +10,7 @@
 'use strict';
 const K = require('./kette-hilfe.js');
 process.env.SOLO_EINZELPIN = '1'; // alter Weg: einzeln gesperrte Vorgänge lassen sich weiter öffnen (seit 26.12.2026 nicht mehr neu sperren)
-const I18N = require('../dist/i18n.js');
+const I18N = require('../dist/i18n-start.js');
 const { testLizenzen, alsCode } = require('./profi-testlizenz.js');
 const ZUSATZ = require('../src/lang/zusatz/de.json');
 const KL = require('../src/lang/klient/de.json');
@@ -36,7 +36,7 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
 
   // ---------- Lizenz einlesen/entfernen (Voll, PC) ----------
   const mem = { 'lotse.ack': '1' };
-  const s = K.seite(mem, { html: fassung('voll'), breite: 1280 });
+  const s = K.seite(mem, { html: fassung('start'), breite: 1280 });
   await K.warte(50);
   K.nav(s, 'einst');
   ck('ohne Lizenz: Status „keine“, kein Entfernen-Knopf', s.$('plStatus').textContent === pl('pl.keine') && s.$('plEntfernen').hidden);
@@ -122,7 +122,7 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
   // ---------- Gesprächsansicht zweisprachig ----------
   for (const [l, breite] of [['ar', 390], ['fr', 1280], ['ar', 1280]]) {
     const m2 = { 'lotse.ack': '1', 'lotse.profi': mem['lotse.profi'] };
-    const g = K.seite(m2, { html: fassung('voll'), breite });
+    const g = K.seite(m2, { html: fassung('start'), breite });
     await K.warte(80);
     await K.bis(() => g.w.SoloProfi && g.w.SoloProfi.frei(), 3000); // Beratungsmodus erst, wenn die gespeicherte Lizenz geprüft ist (13.12.2026)
     K.nav(g, 'einst'); beratung(g, true);
@@ -154,7 +154,7 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
 
   // ---------- Gespeicherte, inzwischen abgelaufene Lizenz beim Start ----------
   const m3 = { 'lotse.ack': '1', 'lotse.profi': JSON.parse(JSON.stringify(T.abgelaufen)) };
-  const a = K.seite(m3, { html: fassung('voll'), breite: 390 });
+  const a = K.seite(m3, { html: fassung('start'), breite: 390 });
   K.nav(a, 'einst');
   await K.bis(() => a.$('plStatus') && a.$('plStatus').textContent === pl('pl.abgelaufen', { bis: '31.12.2021' }), 5000);
   ck('gespeicherte abgelaufene Lizenz: Meldung „abgelaufen“, Profi nicht aktiv', a.$('plStatus').textContent === pl('pl.abgelaufen', { bis: '31.12.2021' }) && !a.w.SoloProfi.aktiv());

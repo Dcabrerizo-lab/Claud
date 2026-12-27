@@ -31,7 +31,7 @@ ok('Mindestens 80 eigene einfache Texte', Object.values(W).filter((v) => v !== '
 
 // 3. In der App (gebaute Datei)
 const { JSDOM } = require('jsdom');
-const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'solo-start.html'), 'utf8');
 const errors = [], store = {};
 const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
   runScripts: 'dangerously', pretendToBeVisual: true,

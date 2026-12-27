@@ -4,7 +4,7 @@ const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const path = require('path');
 const R = require('../src/rules.js');
-const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'solo-start.html'), 'utf8');
 let fails = 0;
 const ck = (name, c, x) => { if (!c) { fails++; console.log('FAIL', name, x === undefined ? '' : JSON.stringify(x)); } else console.log('ok  ', name); };
 const errors = [];

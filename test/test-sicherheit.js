@@ -4,7 +4,7 @@
 'use strict';
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
-const html = fs.readFileSync(__dirname + '/../dist/sozialleistungslotse.html', 'utf8');
+const html = fs.readFileSync(__dirname + '/../dist/solo-start.html', 'utf8');
 
 let n = 0, fails = 0;
 const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x === undefined ? '' : x); } };
@@ -141,7 +141,7 @@ async function weitere() {
   const such = [...d.querySelectorAll('a[href*="duckduckgo"]')].map((a) => decodeURIComponent(a.getAttribute('href')));
   ck('[suchlink] keine Postleitzahl und kein Ort aus den Angaben in der Suchadresse', such.length > 0 && such.every((u) => !/80331|img|__xss/.test(u)), such.slice(0, 3));
 
-  const T = require('../dist/i18n.js');
+  const T = require('../dist/i18n-start.js');
   const LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
   ck('[texte] neue Texte in allen 13 Sprachen, alte Angabe „4 bis …“ entfernt', LANGS.every((l) => ['vg.pin.einfach', 'vg.lesefehler', 'f.empfSucheOrt'].every((k) => typeof T[l][k] === 'string' && T[l][k].length > 20) && ['vg.pin.label', 'vg.pin.kurz', 'vgp.pinNeu', 'vgp.format'].every((k) => /6/.test(T[l][k]) && !/\b4\b/.test(T[l][k]))));
   const E = Object.assign({}, ...fs.readdirSync(path.join(ROOT, 'src', 'lang', 'einfach')).filter((x) => x.endsWith('.json')).map((x) => require(path.join(ROOT, 'src', 'lang', 'einfach', x))));
@@ -206,9 +206,9 @@ async function weitere() {
       }
     });
     await warte(400);
-    const d3 = dom3.window.document, T3 = require('../dist/i18n.js').de;
+    const d3 = dom3.window.document, T3 = require('../dist/i18n-start.js').de;
     const hinweis = () => d3.getElementById('vgFehler');
-    ck('[lesefehler] Hinweis „gerade nicht lesbar“ statt leerer App', !!hinweis() && !hinweis().hidden && Object.values(require('../dist/i18n.js')).some((l) => l['vg.lesefehler'] === hinweis().textContent) && T3['vg.lesefehler'].length > 20, hinweis() && hinweis().textContent);
+    ck('[lesefehler] Hinweis „gerade nicht lesbar“ statt leerer App', !!hinweis() && !hinweis().hidden && Object.values(require('../dist/i18n-start.js')).some((l) => l['vg.lesefehler'] === hinweis().textContent) && T3['vg.lesefehler'].length > 20, hinweis() && hinweis().textContent);
     ck('[lesefehler] nichts überschrieben, keine Angaben gelöscht', JSON.stringify(mem) === vorher && !geschrieben.some((k) => /lotse\.(vorgaenge|state)/.test(k)), geschrieben);
     kaputt = false;
     d3.dispatchEvent(new dom3.window.Event('visibilitychange'));

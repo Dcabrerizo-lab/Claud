@@ -7,7 +7,7 @@ const SF_ALLES = () => { try { if (!localStorage.getItem('lotse.checkWeg')) { lo
 const path = require('path');
 const { axePfad, pruefeSeite, bericht } = require('./a11y-pruefen.js');
 // Aufruf: node test/a11y.js [Datei]; ohne Angabe die Vollversion, in CI zusätzlich dist/solo-start.html (Start-Version, UMFANG=start)
-const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'));
+const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'dist', 'solo-start.html'));
 (async () => {
   const b = await chromium.launch();
   const out = [];

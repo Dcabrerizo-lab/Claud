@@ -99,9 +99,6 @@ jobs:
       # Dieselben Testlisten (test/listen/*.txt); rot, sobald ein Test rot ist, abstürzt oder beendet wird (Tabelle im Log).
       - name: Web-Version bauen
         run: npm run build:web
-      # Start- und Pflege-Fassung: test/test-grundregeln.js (a) vergleicht das Ergebnis in allen drei Fassungen und Sprachen
-      - name: Start-Version und Pflege-Fassung bauen
-        run: npm run build:web:start && npm run build:web:pflege
       - name: Regeltests (3 gleichzeitig)
         run: node tools/tests.js regeln -j 3
       - name: Erweiterungen (Prüfpaket, mit Browsertest der Vorschau)
@@ -135,12 +132,6 @@ jobs:
           echo "Teile = Liste ($(wc -l < "$RUNNER_TEMP/alle.txt") Tests)"
       - name: Web-Version bauen
         run: npm run build:web
-      # Start-Version (UMFANG=start, dist/solo-start.html): Store-Fassung zum Markteintritt; geprüft von test/test-umfang-start-dom.js
-      - name: Start-Version bauen
-        run: npm run build:web:start
-      # Pflege-Fassung: test/test-zufallsreisen.js und test/test-weitergabe-rueckweg.js prüfen alle drei Fassungen
-      - name: Pflege-Fassung bauen
-        run: npm run build:web:pflege
       - name: Oberflächentests Teil ${{ matrix.teil }}/4 (2 gleichzeitig)
         run: node tools/tests.js oberflaeche --teil ${{ matrix.teil }}/4 -j 2
 
@@ -159,7 +150,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - teil: Browser – Fälle, einfach, klein, Briefe, Pflege, PDF, Barrierefreiheit (voll, Start, Pflege)
+          - teil: Browser – Fälle, einfach, klein, Briefe, Pflege, PDF, Barrierefreiheit
             skript: e2e:basis
             web: true
             shard: ''
@@ -219,10 +210,6 @@ jobs:
       - name: Web-Version bauen
         if: matrix.web
         run: npm run build:web
-      # Barrierefreiheit auch für die Start-Version (dist/solo-start.html) und SoLo Pflege & Rente (dist/solo-pflege.html), siehe e2e:basis
-      - name: Start-Version und Pflege-Fassung bauen (Barrierefreiheit)
-        if: matrix.skript == 'e2e:basis'
-        run: npm run build:web:start && npm run build:web:pflege
       # Wackelschutz: bei Fehlschlag genau einmal wiederholen, mit Warnung im Log, in der Zusammenfassung und als Hinweis
       # am Pull Request. Ein echter Fehler (Startwerte fest) scheitert auch im zweiten Versuch. Lokal gibt es keine Wiederholung.
       - name: Test ${{ matrix.skript }} (bei Fehlschlag einmal wiederholt)
@@ -242,7 +229,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: sozialleistungslotse-web
-          path: dist/sozialleistungslotse.html
+          path: dist/solo-start.html
 
   # 390-px-Browsertest bei Pull Requests mit Oberflächenänderung (Auftrag David 05.12.2026, B1): nur wenn der PR Oberflächendateien
   # ändert (git diff gegen die Basis; Liste im Schritt „Oberfläche geändert?“), sonst sofort fertig. Dann beide Apps (SoLo voll und

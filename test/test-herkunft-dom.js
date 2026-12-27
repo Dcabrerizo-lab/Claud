@@ -111,7 +111,7 @@ async function lauf(html, variante) {
   }
   ok('Stile: Knopf mindestens 48 px hoch, gelb und mit Rand', /\.pp-hk-knopf\s*\{[^}]*min-height:\s*48px[^}]*border:\s*2px solid var\(--warn\)/.test(solo));
   await lauf(solo, 'SoLo Start');
-  await lauf(fs.readFileSync(path.join(ROOT, 'dist', 'sozialleistungslotse.html'), 'utf8'), 'SoLo voll');
+  await lauf(fs.readFileSync(path.join(ROOT, 'dist', 'solo-start.html'), 'utf8'), 'SoLo voll');
   const { render } = require('../scripts/build.js');
   const { d } = await lauf(render({ variante: 'pflege' }).html, 'Pflege & Rente');
   const t = [...d.querySelectorAll('#p-gsa .pp-hk, #p-gsa .pp-hk-knopf, #p-gsa .pp-hk-box')].map((x) => x.textContent).join(' ');

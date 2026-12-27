@@ -46,9 +46,7 @@ const AUSNAHMEN_MAX = 3;
 const APP_FUNKTION_BEREICH = { spRender: 'Geld und Schulden', pfRender: 'Geld und Schulden' };
 
 const FASSUNGEN = {
-  start: { name: 'Start-Version', datei: 'solo-start.html', opts: { umfang: 'start' } },
-  voll: { name: 'Vollversion', datei: 'sozialleistungslotse.html', opts: { umfang: 'voll' } },
-  pflege: { name: 'SoLo Pflege & Rente', datei: 'solo-pflege.html', opts: { variante: 'pflege' } }
+  start: { name: 'Start-Version', datei: 'solo-start.html', opts: { umfang: 'start' } }
 };
 const FASSUNG_IDS = Object.keys(FASSUNGEN);
 // Dateien, die selbst Listen der Funktionen sind (zählen nicht als Test) und dieses Werkzeug mit seinem Test

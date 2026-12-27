@@ -30,7 +30,7 @@ let fails = 0, warnungen = 0, n = 0;
 const check = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL [grundregeln] ' + name + (x === undefined ? '' : ' ' + (typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 600))); } };
 const warnOder = (name, c, x) => { if (!WARTET_AUF_KETTE_BESCHEID) return check(name, c, x); n++; if (!c) { warnungen++; console.log('::warning title=Grundregeln (c) wartet auf kette-bescheid::' + name + ' ' + JSON.stringify(x).slice(0, 400)); } };
 const DIST = path.join(__dirname, '..', 'dist');
-const FASSUNGEN = { voll: 'sozialleistungslotse.html', start: 'solo-start.html', pflege: 'solo-pflege.html' };
+const FASSUNGEN = { start: 'solo-start.html' };
 
 // Zufallshaushalt in der Form der gespeicherten Angaben (wie test/test-einkommen-app.js, test/test-anzeige.js)
 function haushalt(rnd) {

@@ -5,8 +5,8 @@
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const path = require('path');
-const I18N = require('../dist/i18n.js');
-const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
+const I18N = require('../dist/i18n-start.js');
+const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'solo-start.html'), 'utf8');
 const errors = [];
 const store = {};
 const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
@@ -28,13 +28,11 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 const LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
 const DN = ['dn.vorsilbe', 'dn.set.label', 'dn.set.t', 'dn.set.nurFremd'];
 
-const box = () => $('spInhalt');
-const kacheln = () => [...box().querySelectorAll('.uk-raster > button.uk-karte')];
-function mahnbescheid() {
+// Seite mit wichtigen Sätzen in der Auslieferfassung: Ergebnis des Leistungs-Checks (früher „Mahnbescheid“ in Geld und Schulden)
+const box = () => $('v-leistungen');
+function ergebnisseite() {
   d.querySelector('#appnav button[data-ansicht="start"]').click();
-  $('goGeld').click();
-  kacheln()[0].click(); // Es ist dringend
-  kacheln()[3].click(); // Mahnbescheid
+  $('goLeistungen').click();
 }
 const zeilen = (root) => [...(root || d).querySelectorAll('.de-netz')];
 
@@ -50,37 +48,33 @@ const zeilen = (root) => [...(root || d).querySelectorAll('.de-netz')];
 
   // Deutsch: keine Zeile
   $('p1').click(); await tick();
-  mahnbescheid(); await tick();
+  ergebnisseite(); await tick();
   check('Deutsch: keine deutsche Zeile', zeilen().length === 0, zeilen().length);
 
   // Arabisch (RTL): Zeile unter Frist und Schritt
   setLang('ar'); await tick();
-  mahnbescheid(); await tick();
-  const fr = box().querySelector('.gs-frist');
-  const zf = zeilen(fr);
-  check('Fremdsprache: deutsche Zeile in der Frist (kurzer Satz)', zf.some((z) => z.getAttribute('data-de') === I18N.de['gs.d.mahn.frist.kurz']), zf.map((z) => z.textContent).join(' | '));
-  check('Fremdsprache: deutsche Zeile auch beim ausführlichen Frist-Text (mit oder ohne Paragrafen, UX-Audit C Nr. 18)', zf.some((z) => [I18N.de['gs.d.mahn.frist'], require('../src/fmt.js').ohnePara(I18N.de['gs.d.mahn.frist'])].includes(z.getAttribute('data-de'))));
-  check('Frist: kein Satz doppelt', new Set(zf.map((z) => z.getAttribute('data-de'))).size === zf.length);
-  check('Es ist dringend: Schritt mit deutscher Zeile', zeilen(box().querySelector('.gs-schritt')).some((z) => z.getAttribute('data-de') === I18N.de['gs.d.mahn.schritt.kurz']));
+  ergebnisseite(); await tick();
+  const zf = zeilen(box());
+  check('Fremdsprache: deutsche Zeilen auf der Ergebnisseite', zf.length > 0, zf.length);
+  check('Kein Satz doppelt an derselben Stelle', zf.every((z) => !(z.nextElementSibling && z.nextElementSibling.classList.contains('de-netz') && z.nextElementSibling.getAttribute('data-de') === z.getAttribute('data-de'))));
   const z0 = zf[0];
   check('RTL: Zeile lang="de" dir="ltr", Vorsilbe arabisch mit lang="ar" dir="rtl"', z0 && z0.getAttribute('lang') === 'de' && z0.getAttribute('dir') === 'ltr' && z0.querySelector('.de-netz-v').textContent === 'بالألمانية:' && z0.querySelector('.de-netz-v').getAttribute('lang') === 'ar' && z0.querySelector('.de-netz-v').getAttribute('dir') === 'rtl');
   check('Zeile ist ein kleines <small>, kein Kasten, nur Text', z0 && z0.tagName === 'SMALL' && z0.children.length === 2 && !z0.querySelector('button, a, svg'));
-  check('Überschrift „Frist“ ohne deutsche Zeile', !fr.querySelector('h3 + .de-netz'));
   check('Rechtshinweis „keine Rechtsberatung“ mit deutscher Zeile', $('resRb').nextElementSibling && $('resRb').nextElementSibling.classList.contains('de-netz') && $('resRb').nextElementSibling.getAttribute('data-de') === I18N.de['rb.satz']);
   check('Keine Zeile in Bedienelementen (Knöpfe, Beschriftungen)', !d.querySelector('button .de-netz, label .de-netz, select .de-netz'));
   check('Keine Zeile im Blatt „Für Klient zusammenstellen“ (dort steht Deutsch schon daneben)', !d.querySelector('#klientBlatt .de-netz, #mappe .de-netz, #ergBlatt .de-netz'));
 
   // Englisch: Sprache wechseln ersetzt Vorsilbe
   setLang('en'); await tick();
-  mahnbescheid(); await tick();
-  check('Sprachwechsel: Vorsilbe in der neuen Sprache („German:“)', zeilen(box()).length > 0 && zeilen(box()).every((z) => z.querySelector('.de-netz-v').textContent === 'German:'));
+  ergebnisseite(); await tick();
+  check('[denetz-wechsel] Sprachwechsel: Vorsilbe überall in der neuen Sprache („German:“)', zeilen(box()).length > 0 && zeilen(box()).every((z) => z.querySelector('.de-netz-v').textContent === 'German:'), zeilen(box()).map((z) => z.querySelector('.de-netz-v').textContent + ' ' + z.getAttribute('data-de').slice(0, 60) + ' in ' + (z.closest('[id]') || {}).id).join(' | ').slice(0, 1500));
 
   // Schalter aus → keine Zeile; an → wieder da
   const btn = $('deNetzBtn');
   check('Schalter vorhanden, Standard an', btn && btn.getAttribute('aria-checked') === 'true' && btn.getAttribute('role') === 'switch');
   btn.click(); await tick();
   check('Schalter aus: keine deutsche Zeile, gespeichert', zeilen().length === 0 && store['lotse.deNetz'] === '0' && btn.getAttribute('aria-checked') === 'false');
-  mahnbescheid(); await tick();
+  ergebnisseite(); await tick();
   check('Schalter aus: auch nach neuem Zeichnen keine Zeile', zeilen().length === 0);
   btn.click(); await tick();
   check('Schalter wieder an: Zeilen wieder da', zeilen(box()).length > 0 && store['lotse.deNetz'] === '1');
@@ -103,7 +97,7 @@ const zeilen = (root) => [...(root || d).querySelectorAll('.de-netz')];
 
   // Zurück auf Deutsch → keine Zeile
   setLang('de'); await tick();
-  mahnbescheid(); await tick();
+  ergebnisseite(); await tick();
   check('Zurück auf Deutsch: keine Zeile', zeilen().length === 0, zeilen().length);
   check('Deutsch: Schalter erklärt „nur bei anderen Sprachen“', $('deNetzT').textContent === I18N.de['dn.set.nurFremd']);
   check('Keine Fehler im Fenster', errors.length === 0, errors.join(' | '));

@@ -18,7 +18,7 @@ const zahl = (x) => typeof x === 'number' && x >= 0;
 check('[fb-abdeckung] Mindestwerte vollständig (mutation, grenzen, karten je Fassung)',
   zahl(M.mutation.altQuoteMin) && M.mutation.altQuoteMin <= 100 && zahl(M.mutation.eigenQuoteMin) && M.mutation.eigenQuoteMin <= 100 &&
   (M.mutation.altEchtMin == null || (zahl(M.mutation.altEchtMin) && M.mutation.altEchtMin <= 100)) && (M.mutation.eigenEchtMin == null || (zahl(M.mutation.eigenEchtMin) && M.mutation.eigenEchtMin <= 100)) &&
-  zahl(M.grenzen.mitFall) && zahl(M.grenzen.beideSeiten) && ['start', 'voll', 'pflege'].every((f) => zahl(M.karten[f])), M);
+  zahl(M.grenzen.mitFall) && zahl(M.grenzen.beideSeiten) && ['start'].every((f) => zahl(M.karten[f])), M);
 
 const f = A.messeFaelle();
 const g = f.grenzen;

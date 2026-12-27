@@ -120,7 +120,7 @@ const karten = (A) => [...A.$('pf-wid-liste').children].map((z) => z.dataset.id)
 
 (async () => {
   const lic = await T.testLizenzen();
-  const fassungen = [['sozialleistungslotse.html', 'voll'], ['solo-start.html', 'start'], ['solo-pflege.html', 'pflege']];
+  const fassungen = [['solo-start.html', 'start']];
   for (const [datei, name] of fassungen) {
     const sie = name === 'pflege';
     // ================= Rolle 1: privat (SoLo voll/Start) bzw. pflegender Angehöriger (SoLo Pflege & Rente) =================
@@ -277,7 +277,7 @@ const karten = (A) => [...A.$('pf-wid-liste').children].map((z) => z.dataset.id)
       check(`[kette-pflege-rest] ${name}: keine Skriptfehler`, R.errors.length === 0, R.errors.join('; '));
     }
     // ================= Kinder unter 18 Monaten und Sonderregel Pflegegrad 5 (nur einmal in der Vollversion, Rechnung gleich in allen) =================
-    if (name === 'voll' || name === 'pflege') {
+    if (name === 'start') {
       const K = app(datei); await warte(200);
       if (sie) { K.$('goAngeh').click(); await warte(30); }
       K.$('goPflege').click(); await warte(30); (K.$('pu-schaetzen') || K.$('pu-schaetzen-knopf')).click(); await warte(30);

@@ -110,7 +110,8 @@
     var de = ctx.de(e.k, e.p, e.o);
     de = String(de || '').replace(/\s+/g, ' ').trim();
     if (!de || de === txt) return weg(); // Übersetzung fehlt (deutscher Text steht schon da)
-    if (alt && alt.getAttribute('data-de') === de) return;
+    // Gleicher Satz, andere App-Sprache (z. B. Arabisch → Englisch): neu bauen, sonst bleibt die Vorsilbe in der alten Sprache stehen
+    if (alt && alt.getAttribute('data-de') === de && alt.querySelector('.de-netz-v').getAttribute('lang') === ctx.lang()) return;
     weg();
     var z = zeileBauen(de);
     if (el.tagName === 'SUMMARY') { // Summary ist eine Flex-Zeile: Zeile in das innerste Element mit dem Satz (z. B. .tipp-kurz), damit sie darunter steht

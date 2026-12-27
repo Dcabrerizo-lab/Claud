@@ -57,7 +57,7 @@ function app(html, mem) {
 }
 
 (async () => {
-  const FASSUNGEN = [['Voll', {}, false], ['Start', { variante: 'solo', umfang: 'start' }, false], ['Pflege & Rente', { variante: 'pflege' }, true]];
+  const FASSUNGEN = [['Start', { variante: 'solo', umfang: 'start' }, false]];
   for (const [name, opt, sie] of FASSUNGEN) {
     const T = (x) => `[kette-brief] ${name}: ${x}`;
     const mem = { 'lotse.ack': '1' }, html = render(opt).html;

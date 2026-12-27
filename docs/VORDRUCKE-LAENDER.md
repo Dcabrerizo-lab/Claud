@@ -39,7 +39,7 @@ Am PC füllt SoLo die Formulare ohne Herunterladen aus: Die leeren Dateien liege
 | 2. Größe ansehen | `node tools/vordrucke-mitliefern.js --zahlen <Ordner>` |
 | 3. Bauen | `VORDRUCKE_MITLIEFERN=daneben VORDRUCKE_ORDNER=<Ordner> npm run build:pwa` (oder `UMFANG=start node scripts/build.js`) |
 | Nur ein Bundesland | zusätzlich `VORDRUCKE_LAND=BY` |
-| In die Einzeldatei | `VORDRUCKE_MITLIEFERN=innen` (sprengt die Grenze von 8 MB, siehe Zahlen) |
+| In die Einzeldatei | `VORDRUCKE_MITLIEFERN=innen` (sprengt die Grenze, siehe Zahlen) |
 
 - **Haltbarkeit:** Jede Datei gilt höchstens 60 Tage ab Abruf, bei bekanntem Enddatum nur bis dahin (Bayern Wohngeld 28.02.2027; `ENDE` in `tools/vordrucke-mitliefern.js`). Danach nimmt die App sie nicht mehr und zeigt „Formulare vom Amt holen“. Also mindestens alle 60 Tage neu holen und bauen.
 - **Meldet der Vordruck-Wächter eine Änderung: Datei sofort vom Server nehmen.** Dateiname steht in `liste.json` (gleiche Datei kann bei mehreren Ländern stehen). Aus `vordrucke/` löschen genügt: SoLo zeigt dann den Weg mit eigenem Herunterladen. Erst nach Prüfung neu holen, bauen und hochladen.
@@ -59,7 +59,7 @@ Am PC füllt SoLo die Formulare ohne Herunterladen aus: Die leeren Dateien liege
 | Bayern | 27 | 16,5 MB | 12,7 MB |
 | ein Land, größte (Berlin) | 26 | 28,2 MB | 23,0 MB |
 
-Startgrenze 4 MB: daneben gelegt nicht berührt. Browser-Datei höchstens 8 MB, heute schon 7,0 MB: Auch ein einzelnes Land passt nicht hinein.
+Startgrenze 4 MB: daneben gelegt nicht berührt. Browser-Datei höchstens 12 MB (David 27.12.2026, vorher 8 MB), heute schon 9,3 MB: Auch ein einzelnes Land passt nicht hinein.
 
 **Nachweis (26.12.2026):** Jeder Eintrag „vorhanden“ mit Datei-Adresse entsteht am PC im echten Browser ohne eigene Datei, Feld für Feld wie im Ausfüll-Nachweis; bei der Familienkasse stimmen auch die eingebetteten Daten (XFA), die Acrobat zeigt. Die Sperre `nurApp` in `src/wohngeld-antrag.js` greift nur noch mit unrepariertem pdf.js und bleibt als Schutz. Saarland: saarland.de antwortete auf GitHub mal mit einer Sperre (403), mal mit der Datei (zuletzt 26.12.2026, 69 von 69 geholt). Fehlt sie beim Holen, gilt dort der Weg mit eigenem Herunterladen.
 

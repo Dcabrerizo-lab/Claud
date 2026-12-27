@@ -31,8 +31,7 @@ const BERATER_IDS = ['beratungBtn', 'beratungT', 'sfAllesBtn', 'sfAllesT', 'zsBt
   'bwStart', 'bwKzBtn', 'bwKzT']; // Berater-Startseite „Fälle“ und Schalter „nur Kürzel“ (src/faelle.js, 13.12.2026; eigener Test test/test-berater-faelle.js [bw-faelle])
 const FASSUNGEN = [
   // Vollversion wird seit 13.12.2026 nicht mehr ausgeliefert (Entscheidung David): neue Tests nur für Start und Pflege
-  { id: 'start', datei: 'solo-start.html', lizenz: true },
-  { id: 'pflege', datei: 'solo-pflege.html', lizenz: false } // kein Beratungsmodus in Pflege (Entscheidung David 13.12.2026)
+  { id: 'start', datei: 'solo-start.html', lizenz: true }
 ];
 
 function starte(html, mem) {

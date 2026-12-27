@@ -202,7 +202,7 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: node scripts/build.js && UMFANG=start node scripts/build.js && VARIANTE=pflege node scripts/build.js
+      - run: node scripts/build.js
       - name: Grundregeln (300 Zufallsfälle je Teil)
         env:
           GRUNDREGELN_SEED: ${{ github.run_number }}

@@ -3,8 +3,8 @@
 // Läuft mit der fertigen Web-Version (dist) in JSDOM. Aufruf: node test/test-schritte.js
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
-const I18N = require('../dist/i18n.js');
-const html = fs.readFileSync(__dirname + '/../dist/sozialleistungslotse.html', 'utf8');
+const I18N = require('../dist/i18n-start.js');
+const html = fs.readFileSync(__dirname + '/../dist/solo-start.html', 'utf8');
 const { testLizenzen, webcrypto } = require('./profi-testlizenz.js'); // Beratungsmodus nur mit gültiger Profi-Lizenz (13.12.2026)
 const LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
 let fails = 0;

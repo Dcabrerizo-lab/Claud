@@ -1,5 +1,7 @@
 # Prüfbibliothek
 
+> **Seit 27.12.2026 (David): Alle Prüfungen laufen nur noch auf der Auslieferfassung** (`node scripts/build.js` → `dist/solo-start.html`). Wo unten „drei Fassungen“, „Vollversion“ oder „SoLo Pflege & Rente“ steht, gilt das nur für ältere Stände. Ausnahme: Der Update-Test baut die veröffentlichte 1.10.0 als Vollversion.
+
 > „Qualitätstor Punkt n“ ist die alte Nummerierung vom 13.12.2026. Verbindlich sind seit 27.12.2026 die fünf Tore in `docs/ABGABE-PRUEFUNG.md`.
 
 Stand 12.12.2026 (Auftrag David: „Übernehme alles in eine Prüfbibliothek, was es besser und günstiger macht“).

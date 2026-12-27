@@ -6,7 +6,7 @@
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
 const { webcrypto } = require('crypto');
-let html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
+let html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'solo-start.html'), 'utf8');
 const { testLizenzen } = require('./profi-testlizenz.js'); // Beratungsmodus nur mit gültiger Profi-Lizenz (13.12.2026)
 const BRIEF = fs.readFileSync(path.join(__dirname, 'erweiterungen', 'muster', 'jc-buergergeld-nuernberg.txt'), 'utf8');
 let n = 0, fails = 0;

@@ -7,7 +7,7 @@
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
 const Navigation = require('../src/navigation.js');
-const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'solo-start.html'), 'utf8');
 let fehler = 0, n = 0;
 const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FAIL [nav] ' + name + (info !== undefined ? ' -> ' + JSON.stringify(info) : '')); } };
 const warte = (ms) => new Promise((r) => setTimeout(r, ms || 30));

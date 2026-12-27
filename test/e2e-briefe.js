@@ -8,7 +8,7 @@ const chromium = require('playwright')[process.env.BROWSER || 'chromium']; // BR
 // Leistungs-Check: Weg „Alles auf einer Seite“ vorwählen (sonst erscheint zuerst die Auswahl Schritt für Schritt / Alles auf einer Seite)
 const SF_ALLES = () => { try { if (!localStorage.getItem('lotse.checkWeg')) { localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('CapacitorStorage.lotse.checkWeg', 'alles'); } } catch (e) {} };
 const path = require('path');
-const APP = 'file://' + path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html');
+const APP = 'file://' + path.join(__dirname, '..', 'dist', 'solo-start.html');
 let n = 0, f = 0;
 const FR = require('../erweiterungen/fristen.js'); // Bescheid immer vor 10 Tagen (feste Daten kippen mit der Zeit)
 const BESCHEID = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10), BIS = FR.widerspruch({ datum: BESCHEID }).fristende.split('-').reverse().join('.');

@@ -21,7 +21,7 @@ let n = 0, f = 0;
 const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER ' + name, info !== undefined ? JSON.stringify(info).slice(0, 500) : ''); } };
 const warte = (ms) => new Promise((r) => setTimeout(r, ms || 10));
 const bis = async (fn, ms) => { const ende = Date.now() + (ms || 4000); while (Date.now() < ende) { try { if (fn()) return true; } catch (e) { /* noch nicht */ } await warte(20); } try { return !!fn(); } catch (e) { return false; } };
-const FASSUNGEN = [['Start', { variante: 'solo', umfang: 'start' }], ['Voll', { variante: 'solo', umfang: 'voll' }], ['Pflege', { variante: 'pflege' }]];
+const FASSUNGEN = [['Start', { variante: 'solo', umfang: 'start' }]];
 const i18n = (b) => new Function(b.i18n.replace('if (typeof module !== "undefined") module.exports = I18N;', '') + '; return { I18N, E: typeof I18N_EINFACH !== "undefined" ? I18N_EINFACH : {} };')();
 
 // Kleinste IndexedDB-Nachbildung für src/geraet.js (wie test/test-sicherheit-dom.js)

@@ -5,8 +5,8 @@
 'use strict';
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
-const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
-const I18N = require('../dist/i18n.js');
+const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'solo-start.html'), 'utf8');
+const I18N = require('../dist/i18n-start.js');
 let fehler = 0, n = 0;
 const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FAIL ' + name + (info !== undefined ? ' -> ' + JSON.stringify(info) : '')); } };
 const mem = { 'lotse.checkWeg': 'alles' };
@@ -50,7 +50,7 @@ setTimeout(() => {
     w.__solo.set({ adults: 1, ek1Art: 'lohn', ek1Netto: 1500, egArt2: 'plus' });
     check('[eg-art] allein: Antwort der zweiten Person zählt nicht und wird gelöscht', !sichtbar('egArt2') && w.__solo.state().egArt2 === '');
     // Texte: 13 Sprachen, Einfache Sprache
-    const K = ['egArt.label', 'egArt.label2', 'egArt.0', 'egArt.basis', 'egArt.plus', 'egArt.hint', 'sf.q.egArt', 'sf.q.egArt2', 'sf.h.egArt', 'ra.wer.q', 'ra.wer.ich', 'ra.wer.partner', 'ra.wer.beide', 'ra.wer.hint', 'ra.so.3partner', 'ra.so.3beide'];
+    const K = ['egArt.label', 'egArt.label2', 'egArt.0', 'egArt.basis', 'egArt.plus', 'egArt.hint', 'sf.q.egArt', 'sf.q.egArt2', 'sf.h.egArt'];
     const fehlt = [];
     LANGS.forEach((l) => K.forEach((k) => { if (!I18N[l] || typeof I18N[l][k] !== 'string' || !I18N[l][k].trim()) fehlt.push(l + ':' + k); }));
     check('[eg-art] neue Texte in allen 13 Sprachen', !fehlt.length, fehlt.slice(0, 10));

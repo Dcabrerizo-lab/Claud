@@ -26,9 +26,7 @@ const KARTE_DATEI = path.join(__dirname, 'oberflaeche-karte.json');
 const FUNDE_DATEI = path.join(__dirname, 'oberflaeche-bekannte-funde.json');
 
 const FASSUNGEN = {
-  start: { id: 'start', name: 'SoLo Start-Version', datei: 'solo-start.html', bau: 'UMFANG=start node scripts/build.js', anrede: 'du', tipp: 44, woerter: 400, wortStreng: false },
-  voll: { id: 'voll', name: 'SoLo (Vollversion)', datei: 'sozialleistungslotse.html', bau: 'node scripts/build.js', anrede: 'du', tipp: 44, woerter: 400, wortStreng: false },
-  pflege: { id: 'pflege', name: 'SoLo Pflege & Rente', datei: 'solo-pflege.html', bau: 'VARIANTE=pflege node scripts/build.js', anrede: 'sie', tipp: 48, woerter: 250, wortStreng: true }
+  start: { id: 'start', name: 'SoLo Start-Version', datei: 'solo-start.html', bau: 'UMFANG=start node scripts/build.js', anrede: 'du', tipp: 44, woerter: 400, wortStreng: false }
 };
 const RTL = ['ar', 'fa', 'fa-AF', 'ps'];
 // Haushalt für Zusatzseiten (wie tools/bildvergleich.js, tools/freigabe/design.js)
@@ -87,7 +85,7 @@ function seiten(f) {
 }
 const fassungenAusArgs = (argv) => {
   const a = argv.find((x) => /^(start|voll|pflege)(,(start|voll|pflege))*$/.test(x));
-  return a ? a.split(',') : ['start', 'voll', 'pflege'];
+  return a ? a.split(',') : ['start'];
 };
 const appDatei = (f) => path.join(WURZEL, 'dist', FASSUNGEN[f].datei);
 function pruefeDist(fs_) {

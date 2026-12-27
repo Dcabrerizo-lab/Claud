@@ -2,10 +2,10 @@
 // Läuft mit der fertigen Web-Version (dist) in JSDOM. Aufruf: node test/test-beratung.js
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
-const I18N = require('../dist/i18n.js');
+const I18N = require('../dist/i18n-start.js');
 const Fmt = require('../src/fmt.js');
 const { testLizenzen, webcrypto } = require('./profi-testlizenz.js');
-const ROH = fs.readFileSync(__dirname + '/../dist/sozialleistungslotse.html', 'utf8');
+const ROH = fs.readFileSync(__dirname + '/../dist/solo-start.html', 'utf8');
 (async () => {
 // Beratungsmodus nur mit gültiger Profi-Lizenz (Entscheidung David 13.12.2026): Testlizenz (test/profi-testlizenz.js), eingelesen über #plCode/#plEinlesen
 const T = await testLizenzen();
@@ -184,17 +184,17 @@ const nGew = d.querySelectorAll('#aufAntraege .ant-zeile').length;
 $('mappeClose').click();
 // ---------- Mein Ordner ----------
 d.querySelector('#appnav [data-ansicht="ordner"]').click();
-check('Mein Ordner mit Beispiel (nicht eigene Angaben): kein Kasten „Los geht\'s“, keine Inhaltszeilen, Vorgänge sichtbar', !$('ordnerLeer') && !$('ordnerLos') && $('ordnerKarten').hidden && !$('setHaushalte').hidden && !!$('vgH'));
+// Auslieferfassung, Ansicht für Ratsuchende: „Fristen“ und „Meine Anträge“ stehen immer da, Vorgänge-Liste nur in der Beratung
+check('Mein Ordner mit Beispiel (nicht eigene Angaben): kein Kasten „Los geht\'s“, nur Fristen und Meine Anträge, keine Vorgänge-Liste', !$('ordnerLeer') && !$('ordnerLos') && [...d.querySelectorAll('#ordnerKarten .zeile')].map((b) => b.id).join() === 'or-fristliste,or-antraege' && $('setHaushalte').hidden);
 $('miete').value = '700'; fire($('miete'), 'input'); fire($('miete'), 'change');
 d.querySelector('#appnav [data-ansicht="ordner"]').click();
 const orZ = () => [...d.querySelectorAll('#ordnerKarten .zeile')].map((b) => b.id);
 check('Mein Ordner: Leiste markiert Mein Ordner, kein Kopftext', navAkt() === 'ordner' && !$('v-ordner').hidden && w.getComputedStyle(d.querySelector('header.top')).position === 'absolute');
 // Neuer Aufbau (30.11.2026): ein Vorgang -> nichts zu wählen, „+ Weiteren Vorgang anlegen“ unten; Inhalte unter „Gespeichert“; PIN-Link ganz unten
-check('[navigation] Mein Ordner: ein Vorgang – Inhalte unter „Gespeichert“ oben, Vorgänge unten, ohne Kopfzeile „Geöffnet“ und ohne „Wechseln“', !$('ordnerKopf') && $('ordnerKarten').compareDocumentPosition($('setHaushalte')) === 4 && !!$('setHaushalte').closest('#ordnerUnten')
-  && !$('orInhaltH').hidden && $('orInhaltH').textContent === I18N.de['or.inhalt.h'] && !$('vgZuSicher') && !$('ordnerIntro')); // kein Link „PIN-Sperre …“ mehr im Ordner (13.12.2026)
+check('[navigation] Mein Ordner: ein Vorgang – ohne Kopfzeile „Geöffnet“ und ohne „Wechseln“, Vorgänge-Liste ausgeblendet', !$('ordnerKopf') && $('setHaushalte').hidden && !$('vgZuSicher') && !$('ordnerIntro'));
 // „Meine Anträge“ (src/antraege.js, 01.12.2026) statt der Zeile „Antragsmappe“: gewählte Leistungen gelten als „Vorbereitet“
-check('Mein Ordner: letztes Ergebnis mit Zähler und „Meine Anträge“ mit Stand', orZ()[0] === 'or-ergebnis' && /wahrscheinlich|möglich/.test($('or-ergebnis').textContent) && new RegExp('Vorbereitet: ' + nGew).test(($('or-antraege') || {}).textContent || '') && !$('or-mappe'), orZ().join());
-check('Mein Ordner: keine Fristen-Karte, kein leerer Bereich (Pflege, Pfändung ohne Angaben)', !$('or-fristen') && !/Frist/.test($('ordnerKarten').textContent) && !$('or-pflege') && !$('or-pfaendung'));
+check('Mein Ordner: letztes Ergebnis mit Zähler und „Meine Anträge“ mit Stand', orZ().join() === 'or-fristliste,or-antraege,or-ergebnis' && /wahrscheinlich|möglich/.test($('or-ergebnis').textContent) && new RegExp('Vorbereitet: ' + nGew).test(($('or-antraege') || {}).textContent || '') && !$('or-mappe'), orZ().join());
+check('Mein Ordner: Zeile „Fristen“ sagt „Keine offene Frist“, kein leerer Bereich (Pflege, Pfändung ohne Angaben)', !$('or-fristen') && /Keine offene Frist/.test($('or-fristliste').textContent) && !$('or-pflege') && !$('or-pfaendung'));
 check('Mein Ordner: „Frist eintragen“ immer erreichbar (ohne Platzhalter-Karte), öffnet die eigene Frist', !!$('orFristNeu') && $('orFristNeu').textContent === I18N.de['or.fristNeu'] && (($('orFristNeu').click(), !$('ordnerFristen').hidden && !!d.querySelector('#friListe .fri-eigen[open]'))));
 d.querySelector('#appnav [data-ansicht="ordner"]').click();
 $('or-ergebnis').click();
@@ -207,46 +207,6 @@ d.querySelector('#appnav [data-ansicht="ordner"]').click();
 setLang('ar');
 check('Arabisch: Leiste und Ordner übersetzt, rechts nach links', $('app').getAttribute('dir') === 'rtl' && d.querySelector('#appnav [data-ansicht="ordner"]').textContent === I18N.ar['nav.ordner'] && $('or-ergebnis').querySelector('b').textContent === I18N.ar['ordner.ergebnis']);
 setLang('de');
-// ---------- Geld und Schulden: Beratungsmodus als dichtere Sicht (Konzept g, U8); Privatnutzer sieht NICHTS Zusätzliches ----------
-{
-  const navZur = (v) => d.querySelector('#v-' + v + ' [data-nav-zurueck]').click();
-  const sp = () => $('spInhalt');
-  const zuGeld = () => { d.querySelector('#appnav [data-ansicht="start"]').click(); $('goGeld').click(); };
-  const k = (sel) => { const e = sp().querySelector(sel); if (!e) throw new Error('fehlt: ' + sel); e.click(); };
-  // ein Eintrag in der Schulden-Liste (für Tabelle und Auswahl im Schreiben)
-  w.location.hash = '#schulden'; w.dispatchEvent(new w.HashChangeEvent('hashchange'));
-  if (!d.querySelector('#slInhalt .sl-eintrag')) { $('sl-neu').click(); $('sl-f-g').value = 'Beispiel Inkasso'; fire($('sl-f-g'), 'input'); $('sl-speichern').click(); }
-  const seiten = () => {
-    const o = {};
-    zuGeld(); o.kacheln = sp().innerHTML;
-    k('.gs-dringend'); o.dringend = sp().innerHTML; k('.gs-d-check'); o.check = sp().innerHTML; navZur('sparen'); navZur('sparen');
-    k('.gs-inkasso'); k('.gs-i-pruef'); o.pruef = sp().innerHTML; navZur('sparen');
-    k('.gs-i-schreiben'); k('.ms-geduld'); o.schreiben = sp().innerHTML; navZur('sparen'); navZur('sparen'); navZur('sparen');
-    k('.gs-hilfe'); k('.gs-h-termin'); o.termin = sp().innerHTML; navZur('sparen'); k('.gs-h-mappe'); o.mappe = sp().innerHTML; navZur('sparen'); navZur('sparen');
-    k('.gs-bleibt'); let n = 0; while (!d.querySelector('#pfInhalt .pf-w-lohn') && n++ < 5) navZur('pfaendung'); o.pfaendung = $('pfInhalt').innerHTML;
-    w.location.hash = '#schulden'; w.dispatchEvent(new w.HashChangeEvent('hashchange')); o.schulden = $('slInhalt').innerHTML;
-    return o;
-  };
-  check('[ber-geld] Beratungsmodus ist aus', $('beratungBtn').getAttribute('aria-checked') === 'false');
-  const vorher = seiten();
-  const mitBer = (o) => Object.keys(o).filter((x) => /ber-nur/.test(o[x]));
-  const VERBOTEN = /Gesprächsnotiz|Klient|Handzettel|13a Abs\. 1 Nr|Pfändung auf einer Seite|sl-tabelle|sl-ansicht/;
-  check('[ber-geld] Privatmodus: auf keiner Seite ein Element für Fachkräfte (ber-nur), keine Fundstelle, keine Gesprächsnotiz, kein Klient', mitBer(vorher).length === 0 && !Object.values(vorher).some((h) => VERBOTEN.test(h)), mitBer(vorher).concat(Object.keys(vorher).filter((x) => VERBOTEN.test(vorher[x]))));
-  $('beratungBtn').click();
-  const an = seiten();
-  check('[ber-geld] Beratungsmodus: zusätzliche Sicht auf Kacheln (Klient), Krisen-Check (alle Fragen, Notiz), Prüfliste (Fundstellen), Schreiben (Absender), Bis zum Termin (Handzettel), Pfändung (eine Seite), Schulden-Liste (Tabelle)',
-    ['kacheln', 'check', 'pruef', 'schreiben', 'termin', 'mappe', 'pfaendung', 'schulden'].every((x) => /ber-nur/.test(an[x])) && /Klient/.test(an.kacheln) && /kc-notiz/.test(an.check) && /§ 13a Abs\. 1 Nr\. 1 RDG/.test(an.pruef) && /pf-maske/.test(an.pfaendung) && /sl-ansicht-tabelle/.test(an.schulden), mitBer(an));
-  zuGeld(); k('.gs-dringend'); k('.gs-d-check');
-  check('[ber-geld] Krisen-Check im Beratungsmodus: alle 7 Fragen auf einer Seite', sp().querySelectorAll('.kc-alle input[type=checkbox]').length === 7);
-  w.location.hash = '#schulden'; w.dispatchEvent(new w.HashChangeEvent('hashchange')); $('sl-ansicht-tabelle').click();
-  check('[ber-geld] Schulden-Liste: Tabelle mit Gläubiger und Sortierung', !!d.querySelector('#slInhalt .sl-tabelle') && /Beispiel Inkasso/.test(d.querySelector('#slInhalt .sl-tabelle').textContent) && !!$('sl-sort'));
-  $('sl-ansicht-karten').click();
-  $('beratungBtn').click();
-  const nachher = seiten();
-  const anders = Object.keys(vorher).filter((x) => vorher[x] !== nachher[x]);
-  check('[ber-geld] Nach dem Ausschalten: jede Seite wieder genau wie vorher (DOM-Vergleich)', anders.length === 0, anders);
-  d.querySelector('#appnav [data-ansicht="start"]').click();
-}
 check('Keine Skriptfehler', errors.length === 0, errors.join('; '));
 console.log(fails ? '\n' + fails + ' FEHLER' : '\nAlle Tests (Beratungsmodus, Ergebnisblatt, Checkliste, Mappe) bestanden');
 process.exit(fails ? 1 : 0);

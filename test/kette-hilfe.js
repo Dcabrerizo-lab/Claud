@@ -4,10 +4,10 @@
 const fs = require('fs');
 const path = require('path');
 const { webcrypto } = require('crypto');
-const DATEI = { voll: 'sozialleistungslotse.html', start: 'solo-start.html', pflege: 'solo-pflege.html' };
+const DATEI = { start: 'solo-start.html' };
 const cache = {};
-function roh(fassung) { const f = DATEI[fassung || 'voll']; return cache[f] || (cache[f] = fs.readFileSync(path.join(__dirname, '..', 'dist', f), 'utf8')); }
-// opt: fassung (voll|start|pflege), breite (390|1280), lang (Gerätesprache), html (eigenes HTML, z. B. mit Testlizenz), confirm, uhr (ms Versatz),
+function roh(fassung) { const f = DATEI[fassung || 'start']; return cache[f] || (cache[f] = fs.readFileSync(path.join(__dirname, '..', 'dist', f), 'utf8')); }
+// opt: fassung (start), breite (390|1280), lang (Gerätesprache), html (eigenes HTML, z. B. mit Testlizenz), confirm, uhr (ms Versatz),
 //      clip ('ok' = Zwischenablage nimmt den Text an, aus.clip; 'fehler' = Kopieren scheitert; sonst keine Zwischenablage), ohneTeilen (kein navigator.share)
 function seite(mem, opt) {
   opt = opt || {};

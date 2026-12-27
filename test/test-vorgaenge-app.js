@@ -5,7 +5,7 @@ const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const path = require('path');
 const { webcrypto } = require('crypto');
-const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'solo-start.html'), 'utf8');
 let n = 0, fails = 0;
 const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x === undefined ? '' : x); } };
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -141,7 +141,7 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
     ck('[vorgaenge] PIN festlegen: Erklärung direkt unter dem Feld (Hinweiszeile, kein Kasten)', hw && p1.nextElementSibling === hw && hw.className === 'hint' && p1.getAttribute('aria-describedby') === 'vgPinHinweis');
     ck('[vorgaenge] PIN-Erklärung: ganze App gesperrt, Verschlüsselung, vergessen = kein Zugang, Sichtschutz (kein Versprechen „auch wir nicht“)', hw && /sperrt die ganze App/.test(hw.textContent) && /verschlüsselt/.test(hw.textContent) && /Vergisst du sie, kommst du nicht mehr an deine Angaben/.test(hw.textContent) && /Sichtschutz, kein Schutz gegen Fachleute/.test(hw.textContent) && !/auch wir nicht|niemand/.test(hw.textContent));
     ck('[vorgaenge] PIN-Erklärung nicht dauerhaft in Sicherheit sichtbar', !/Vergisst du sie, kommst du/.test(d.getElementById('setSicher').textContent.replace(d.getElementById('vgPinForm').textContent, '')));
-    const I = require('../dist/i18n.js'), texte = Object.keys(I).map((l) => [l, I[l]['vg.pin.erkl']]);
+    const I = require('../dist/i18n-start.js'), texte = Object.keys(I).map((l) => [l, I[l]['vg.pin.erkl']]);
     texte.push(['einfach', JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'lang', 'einfach', 'e.json'), 'utf8'))['vg.pin.erkl']]);
     texte.forEach(([l, tx]) => {
       const sae = String(tx || '').split(/(?<=[.!?])\s+/);
@@ -165,7 +165,7 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
   ck('[vorgaenge] mit PIN: nichts Lesbares im Speicher, PIN nicht gespeichert', !/Erika|Muster|Familie|(?<![A-Za-z0-9+/=])640(?![A-Za-z0-9+/=])|miete/.test(roh) && !roh.includes('258013') && !mem['lotse.state'] && !mem['lotse.haushalt'] && !mem['lotse.haken'] && !mem['lotse.ausziehen'], roh.slice(0, 300));
   { const V = require('../src/vorgaenge.js'); ck('[vorgaenge] Korrektur 6: Haken, Haushalt und Ausziehen gehören zum Vorgang (DATEN), Beratungsmodus nicht', ['lotse.haken', 'lotse.haushalt', 'lotse.ausziehen'].every((k) => V.DATEN.includes(k)) && !V.DATEN.includes('lotse.beratung')); }
   ck('[vorgaenge] PIN-Sperre als „an“ angezeigt', /PIN-Sperre ist an/.test(d.getElementById('setSicher').textContent));
-  ck('[vorgaenge] PIN: mindestens 6 Ziffern, Selbstsperre ehrlich im Text', /6 bis 12 Ziffern/.test(require('../dist/i18n.js').de['vg.pin.label']) && /2 Minuten im Hintergrund/.test(d.getElementById('setSicher').textContent));
+  ck('[vorgaenge] PIN: mindestens 6 Ziffern, Selbstsperre ehrlich im Text', /6 bis 12 Ziffern/.test(require('../dist/i18n-start.js').de['vg.pin.label']) && /2 Minuten im Hintergrund/.test(d.getElementById('setSicher').textContent));
   // PIN ändern und ausschalten fragen die bisherige PIN ab
   knopf(s, d.getElementById('setSicher'), 'PIN ändern').click();
   ck('[vorgaenge] PIN ändern: Feld „Bisherige PIN“', !!d.getElementById('vgPin0'));
@@ -292,7 +292,7 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
   ck('[vorgaenge] Speicherfehler: sichtbare Meldung, kein Skriptfehler', f && !f.hidden && /Speicher voll oder gesperrt/.test(f.textContent) && s4.errors.length === 0, s4.errors.join(' | '));
 
   // Alle Sprachen: Texte vorhanden, kein „Profil“
-  const I18N = require('../dist/i18n.js');
+  const I18N = require('../dist/i18n-start.js');
   const keys = Object.keys(I18N.de).filter((k) => k.startsWith('vg.'));
   Object.keys(I18N).forEach((l) => ck('[vorgaenge] alle Texte übersetzt: ' + l, keys.every((k) => typeof I18N[l][k] === 'string' && I18N[l][k]), keys.filter((k) => !I18N[l][k])));
   ck('[vorgaenge] deutsche Texte ohne „Profil“', keys.every((k) => !/Profil/i.test(I18N.de[k])));

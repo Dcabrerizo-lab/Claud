@@ -60,7 +60,7 @@ function zuordnung(d) {
   for (let i = start - 1; i >= 0; i--) { const t = quelle[i].trim(); if (!t) continue; const a = d.lastIndexOf(t, c - 1); if (a < 0 || c - a > 20000) continue; pos[i + 1] = a; c = a; }
   return pos;
 }
-const DIST = ['sozialleistungslotse.html', 'solo-start.html', 'solo-pflege.html'].filter((d) => fs.existsSync(path.join(ROOT, 'dist', d)));
+const DIST = ['solo-start.html'].filter((d) => fs.existsSync(path.join(ROOT, 'dist', d)));
 const distText = {}, distPos = {};
 for (const d of DIST) { distText[d] = fs.readFileSync(path.join(ROOT, 'dist', d), 'utf8'); distPos[d] = zuordnung(distText[d]); }
 

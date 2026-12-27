@@ -52,7 +52,7 @@ check('[faq-datennutzung] App: Frage nur auf Android (plattform), nicht in Web u
 check('[info-links] Deutsch: Links benannt', /Datenschutzerklärung/.test(deH['info.datenschutz']) && /Nutzungsbedingungen/.test(deH['info.nutzung']));
 
 // ---------- DOM ----------
-const dist = fs.readFileSync(path.join(ROOT, 'dist', 'sozialleistungslotse.html'), 'utf8');
+const dist = fs.readFileSync(path.join(ROOT, 'dist', 'solo-start.html'), 'utf8');
 function starte() {
   const errors = [], mem = {};
   const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + dist + '</body></html>', {

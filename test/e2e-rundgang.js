@@ -9,7 +9,7 @@
 const pw = require('playwright');
 const path = require('path');
 const SF_ALLES = () => { try { if (!localStorage.getItem('lotse.checkWeg')) { localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('CapacitorStorage.lotse.checkWeg', 'alles'); } } catch (e) {} };
-const APP = 'file://' + path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html');
+const APP = 'file://' + path.join(__dirname, '..', 'dist', 'solo-start.html');
 let n = 0, fails = 0;
 const ok = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL Rundgang: ' + name + (x === undefined ? '' : ' -> ' + String(x).slice(0, 300))); } };
 

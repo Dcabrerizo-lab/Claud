@@ -5,7 +5,7 @@ require('./stichtag-2026.js'); // Sollwerte 2026
 'use strict';
 const R = require('../src/rules.js');
 const BGSA = require('../erweiterungen/bescheid-gsa.js');
-const I18N = require('../dist/i18n.js');
+const I18N = require('../dist/i18n-start.js');
 const U = R.RULES, HEUTE = 2026.9;
 let n = 0, f = 0;
 const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FAIL', name, info !== undefined ? JSON.stringify(info) : ''); } };

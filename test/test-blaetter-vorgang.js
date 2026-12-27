@@ -10,7 +10,7 @@
 'use strict';
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
-const DATEI = path.join(__dirname, '..', 'dist', process.env.SOLO_DATEI || 'solo-start.html');
+const DATEI = path.join(__dirname, '..', 'dist', 'solo-start.html');
 let fehler = 0, n = 0;
 let neuNr = 0; // fortlaufende Namen statt Zufall (wiederholbar)
 const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FEHLER [blaetter-vorgang] ' + name + (info !== undefined ? ' -> ' + JSON.stringify(info).slice(0, 500) : '')); } };

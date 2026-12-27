@@ -8,8 +8,8 @@
 // Läuft mit der fertigen Web-Version (dist) in JSDOM. Aufruf: node test/test-ergebnis-dom.js
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
-const I18N = require('../dist/i18n.js');
-const html = fs.readFileSync(__dirname + '/../dist/sozialleistungslotse.html', 'utf8');
+const I18N = require('../dist/i18n-start.js');
+const html = fs.readFileSync(__dirname + '/../dist/solo-start.html', 'utf8');
 let fails = 0;
 const check = (n, c, x) => { if (!c) { fails++; console.log('FAIL', n, x === undefined ? '' : x); } else console.log('ok  ', n); };
 const L = I18N.de;

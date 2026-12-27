@@ -35,11 +35,11 @@ NIE.forEach(([w, falsch]) => { const r = T.trennen(w, '·'); check(w + ' nie „
 check('kurze Wörter unverändert', T.stellen('Wohngeld').length === 0 && T.stellen('Krankengeld'.slice(0, 9)).length === 0);
 ['Grundsicherungsgeld', 'Arbeitsunfähigkeitsbescheinigung', 'Mietschuldenfreiheitsbescheinigung'].forEach((w) => check(w + ': Stellen mit 3 Buchstaben Abstand zum Rand', T.stellen(w).every((p) => p >= 3 && w.length - p >= 3), T.stellen(w).join(',')));
 
-// Gebaute Apps (alle drei Fassungen): Tabelle eingesetzt, Beobachter gestartet, Titel-Stile ohne hyphens: none
+// Gebaute App: Tabelle eingesetzt, Beobachter gestartet, Titel-Stile ohne hyphens: none
 const DIST = path.join(__dirname, '..', 'dist');
-['sozialleistungslotse.html', 'solo-start.html', 'solo-pflege.html'].forEach((f) => {
+['solo-start.html'].forEach((f) => {
   const p = path.join(DIST, f);
-  if (!fs.existsSync(p)) { if (f === 'sozialleistungslotse.html') check(f + ' gebaut', false, 'npm run build:web'); else console.log('-    [trennstellen] ' + f + ' nicht gebaut: übersprungen (test/test-trennung-browser.js prüft alle drei)'); return; }
+  if (!fs.existsSync(p)) { if (f === 'solo-start.html') check(f + ' gebaut', false, 'npm run build:web'); else console.log('-    [trennstellen] ' + f + ' nicht gebaut: übersprungen (test/test-trennung-browser.js prüft alle drei)'); return; }
   const h = fs.readFileSync(p, 'utf8');
   check(f + ': Trennstellen-Tabelle mit Grund·sicherungs·geld', h.includes('Grund·sicherungs·geld') && !h.includes("/*TRENNSTELLEN*/''"));
   check(f + ': Trennung.init beim Start', h.includes('window.Trennung.init(document.body)'));

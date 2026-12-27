@@ -42,7 +42,7 @@ const check = (name, ok, info) => { console.log((ok ? 'ok   ' : 'FAIL ') + '[tre
 
   // 2. Gebaute Apps
   const DIST = path.join(__dirname, '..', 'dist');
-  for (const datei of ['sozialleistungslotse.html', 'solo-start.html', 'solo-pflege.html']) {
+  for (const datei of ['solo-start.html']) {
     const p = path.join(DIST, datei);
     if (!fs.existsSync(p)) { check(datei + ' gebaut', false, 'npm run build:web …'); continue; }
     const ctx = await browser.newContext({ viewport: { width: 320, height: 700 }, locale: 'de-DE' });

@@ -8,7 +8,7 @@ require('./stichtag-2026.js'); // Sollwerte 2026
 //  - Art. 11 BayWoFG: 28.300 € / 43.200 € / +10.700 € je weitere Person / +3.200 € je Kind
 //  - § 208 SGB IX: 5 Arbeitstage Zusatzurlaub; § 61 SGB IX: Lohnkostenzuschuss bis 75 %
 const R = require('./rules-de.js');
-const I18N = require('../dist/i18n.js');
+const I18N = require('../dist/i18n-start.js');
 const KARTEN = require('./karten.js');
 let fails = 0, n = 0;
 function check(name, cond, extra) { n++; if (!cond) { fails++; console.log('FAIL', name, extra === undefined ? '' : extra); } }

@@ -1,5 +1,7 @@
 # Automatische Prüfungen
 
+> **Seit 27.12.2026 (David): Alle Prüfungen laufen nur noch auf der Auslieferfassung** (`node scripts/build.js` → `dist/solo-start.html`). Wo unten „drei Fassungen“, „Vollversion“ oder „SoLo Pflege & Rente“ steht, gilt das nur für ältere Stände. Ausnahme: Der Update-Test baut die veröffentlichte 1.10.0 als Vollversion.
+
 > „Qualitätstor Punkt n“ in dieser Datei und in Testkommentaren ist die alte Nummerierung vom 13.12.2026. Verbindlich sind seit 27.12.2026 die fünf Tore in `docs/ABGABE-PRUEFUNG.md`.
 
 > **Prüfpyramide nach Risiko (verbindlich seit 12.12.2026, ersetzt „Fable pausiert“ vom 12.12.2026 und „Fable sparsam“ vom 06.12.2026):** (1) GitHub: Tests, Fall- und Prüfbibliothek, amtliche Rechner bei jeder Änderung; (2) je PR ein Opus-Prüfer nur für die Änderung (Diff + betroffene Regeln/Fälle, keine Testwiederholung); (3) Fable nur für die Rechtsprüfung (Regeln, Beträge, Grenzen, Fristen, Rechtsaussagen) bei Gesetzesänderung und einmal vor jeder Version; (4) Urteilsfragen Opus nur vor einer Version mit Rest-Prüfauftrag; (5) Geräte, Nutzer, Muttersprachler: David. Risiko niedrig = nur Tests. Wo unten „Fable“ für andere Prüfungen steht, gilt Opus. Einzelheiten, Katalog aller Prüfungen und Wochenlauf: Abschnitt „Prüfbibliothek“ und `docs/PRUEFBIBLIOTHEK.md`.

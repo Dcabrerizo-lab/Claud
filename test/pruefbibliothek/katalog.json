@@ -14,9 +14,7 @@
     "workflow:schwer.yml#raster"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung, sonntags",
    "wer": [
@@ -36,9 +34,7 @@
     "workflow:schwer.yml#eigenschaften"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung, sonntags",
    "wer": [
@@ -57,9 +53,7 @@
     "test/test-abhaengigkeiten.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -79,9 +73,7 @@
     "test/test-faelle.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -100,9 +92,7 @@
     "test/test-fallbibliothek.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -121,9 +111,7 @@
     "test/test-fallbibliothek-oberflaeche.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -142,9 +130,7 @@
     "test/test-fallbibliothek-abdeckung.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -164,9 +150,7 @@
     "workflow:schwer.yml#mutation"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung, sonntags",
    "wer": [
@@ -185,9 +169,7 @@
     "workflow:fallbibliothek-mutation.yml#messung"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "sonntags",
    "wer": [
@@ -209,9 +191,7 @@
     "test/test-amtlich-wohngeld.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -230,9 +210,7 @@
     "workflow:amtliche-rechner.yml#pruefen"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "monatlich (3.) und 2. Januar",
    "wer": [
@@ -253,9 +231,7 @@
     "workflow:gross-elterngeld.yml#auswerten"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "vor jeder Version und nach jeder Werte-Umstellung (Claude startet)",
    "wer": [
@@ -276,9 +252,7 @@
     "workflow:amtlich-bafoeg-eg.yml#auswerten"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "bei Bedarf (Claude startet)",
    "wer": [
@@ -299,9 +273,7 @@
     "test/test-musterbescheide-2.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -320,12 +292,11 @@
     "test/test-grenzen.js",
     "test/test.js",
     "test/test-wohngeld-grenz10.js",
-    "test/test-mietgrenze.js"
+    "test/test-mietgrenze.js",
+    "test/test-mietgrenze-dom.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -348,9 +319,7 @@
     "test/test-rechtsmatrix-mehrarbeit.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -367,9 +336,7 @@
    "risiko": "hoch",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 3,
    "wer": [
@@ -389,9 +356,7 @@
     "test/test-pruefliste.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -412,9 +377,7 @@
     "test/test-feste-zahlen.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -431,9 +394,7 @@
    "risiko": "hoch",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 3,
    "wer": [
@@ -446,9 +407,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -475,9 +434,7 @@
     "workflow:gesetze-waechter.yml#pruefen"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "montags",
    "label": "pruefung-gesetze",
@@ -499,9 +456,7 @@
     "test/test-jahreswechsel.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -518,9 +473,7 @@
    "risiko": "hoch",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 3,
    "wer": [
@@ -538,9 +491,7 @@
    "risiko": "hoch",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 2,
    "wer": [
@@ -560,9 +511,7 @@
     "test/test-netto.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -581,9 +530,7 @@
     "test/test-ersparnis.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -602,9 +549,7 @@
     "test/test-beh.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -623,9 +568,7 @@
     "test/test-eingaben.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -644,8 +587,7 @@
     "test/test-einfach-gleich.js"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -665,9 +607,7 @@
     "test/test-alter-paar.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -686,9 +626,7 @@
     "test/test-einkommen-app.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -708,9 +646,7 @@
     "test/test-kind-werkstatt.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -729,9 +665,7 @@
     "test/test-verkaufsreife-regeln.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -743,9 +677,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -772,51 +704,7 @@
     "test/test-verbaende.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
-   ],
-   "turnus": "jede Änderung",
-   "wer": [
-    "github"
-   ],
-   "stufe": 1
-  },
-  {
-   "id": "rr-geld",
-   "bereich": "Rechnen/Recht",
-   "pruefung": "Geld und Schulden: Krisen-Check, Schulden-Liste, Haushaltsplan und -buch, Energie-Abschlag",
-   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
-   "art": "automatisch",
-   "risiko": "mittel",
-   "test": [
-    "test/test-geld.js",
-    "test/test-schulden.js",
-    "test/test-haushalt.js",
-    "test/test-haushalt-geld.js",
-    "test/test-energie.js"
-   ],
-   "fassungen": [
-    "voll"
-   ],
-   "turnus": "jede Änderung",
-   "wer": [
-    "github"
-   ],
-   "stufe": 1
-  },
-  {
-   "id": "rr-ausziehen",
-   "bereich": "Rechnen/Recht",
-   "pruefung": "„Ich ziehe aus“: Inhalte, Quellen, alle Sprachen ohne Rohschlüssel",
-   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
-   "art": "automatisch",
-   "risiko": "mittel",
-   "test": [
-    "test/test-ausziehen.js"
-   ],
-   "fassungen": [
-    "voll"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -835,9 +723,7 @@
     "test/test-rechtsbehelf-matrix.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -858,9 +744,7 @@
     "test/erweiterungen/test-muster-bescheide.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -872,8 +756,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "fassungen": [
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -885,7 +768,8 @@
    "bereich": "Brief/Fristen",
    "pruefung": "Brief lesen: weitere Schreibweisen des Briefdatums (Wochentag, abgekürzter Monat, zweistelliges Jahr); Briefe ohne Entscheidung sind kein Bescheid (keine Widerspruchsfrist)",
    "test": [
-    "test/pruefbibliothek/inhalte-brief.js"
+    "test/pruefbibliothek/inhalte-brief.js",
+    "test/test-verkaufsreife-d.js"
    ]
   },
   {
@@ -900,9 +784,7 @@
     "test/test-brief-rot.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -927,9 +809,7 @@
     "test/test-kostensenkung-dom.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -950,9 +830,7 @@
     "test/test-fotos-ocr.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -972,9 +850,7 @@
     "test/test-herkunft-dom.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -993,9 +869,7 @@
     "test/test-abgeleitet.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1014,9 +888,7 @@
     "test/test-briefdatum-zeitraum.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1036,9 +908,7 @@
     "test/app-test-scanner.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1057,9 +927,7 @@
     "workflow:schwer.yml#android-fotos"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "sonntags",
    "wer": [
@@ -1081,9 +949,7 @@
     "test/test-fristen-dom.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1102,9 +968,7 @@
     "test/test-fristen-sprachneutral.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1123,9 +987,7 @@
     "test/test-antraege.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1144,8 +1006,7 @@
     "test/test-brief-einfach.js"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1164,9 +1025,7 @@
     "test/test-erw-rechtstexte.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1183,9 +1042,7 @@
    "risiko": "hoch",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 3,
    "wer": [
@@ -1205,9 +1062,7 @@
     "test/test-pflege-referenz.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung, sonntags",
    "wer": [
@@ -1227,9 +1082,7 @@
     "test/test-gutachten-vollstaendig.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1250,9 +1103,7 @@
     "test/test-pflege-einfach-dom.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1272,69 +1123,7 @@
     "test/test-pflege-start.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
-   ],
-   "turnus": "jede Änderung",
-   "wer": [
-    "github"
-   ],
-   "stufe": 1
-  },
-  {
-   "id": "pf-variante-rechnen",
-   "bereich": "Pflege",
-   "pruefung": "Pflege & Rente: Funde Rechnen/Recht der Verkaufsreife 05.12.2026 bleiben behoben (Heim, Erwerbsminderung, Paaralter, Jobcenter, Widerspruch ohne Profi-Lizenz)",
-   "herkunft": "Verkaufsreife Pflege 05.12.2026",
-   "art": "automatisch",
-   "risiko": "hoch",
-   "test": [
-    "test/test-variante-gruen.js",
-    "test/test-verkaufsreife-d.js"
-   ],
-   "fassungen": [
-    "pflege"
-   ],
-   "turnus": "jede Änderung",
-   "wer": [
-    "github"
-   ],
-   "stufe": 1
-  },
-  {
-   "id": "pf-senioren",
-   "bereich": "Pflege",
-   "pruefung": "Seiten für Rente & Pflege (Antrag, Angehörige, selbst einschätzen)",
-   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
-   "art": "automatisch",
-   "risiko": "mittel",
-   "test": [
-    "test/test-senioren.js"
-   ],
-   "fassungen": [
-    "pflege"
-   ],
-   "turnus": "jede Änderung",
-   "wer": [
-    "github"
-   ],
-   "stufe": 1
-  },
-  {
-   "id": "pf-variante-app",
-   "bereich": "Pflege",
-   "pruefung": "SoLo Pflege & Rente baut richtig: kurzer Fragepfad, eigene Kacheln, Kinderfrage im Browser; Seiten „Ich brauche selbst Hilfe“/„Ich pflege einen Angehörigen“ nach Sprachwechsel neu gezeichnet ([pflege-sprache], Fund Zufallsreise pflege 20269132, 13.12.2026)",
-   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt); npm run e2e:basis",
-   "art": "automatisch",
-   "risiko": "mittel",
-   "test": [
-    "test/test-variante-pflege.js",
-    "test/test-variante-pfad.js",
-    "test/e2e-variante-kinder.js"
-   ],
-   "fassungen": [
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1353,9 +1142,7 @@
     "test/e2e-pflege.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1372,9 +1159,7 @@
    "risiko": "hoch",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 3,
    "wer": [
@@ -1382,24 +1167,6 @@
    ],
    "turnus": "bei neuer Fassung der Richtlinien und vor jeder Version",
    "warumManuell": "Richtlinientext lesen und gegen die Hilfetexte halten ist Rechtsprüfung (Fable). Offene Punkte aus dem Prüfvermerk 03.12.2026 sind noch nicht umgesetzt."
-  },
-  {
-   "id": "pf-zweckbestimmung",
-   "bereich": "Pflege",
-   "pruefung": "Pflege & Rente bleibt Orientierungshilfe, kein Medizinprodukt (Zweckbestimmung, keine Diagnose-Aussagen)",
-   "herkunft": "Verkaufsreife Pflege 05.12.2026 (MDR)",
-   "art": "manuell",
-   "risiko": "hoch",
-   "test": [],
-   "fassungen": [
-    "pflege"
-   ],
-   "stufe": 3,
-   "wer": [
-    "fable"
-   ],
-   "turnus": "vor jeder Version",
-   "warumManuell": "Rechtliche Einordnung (MDR) nach docs/ZWECKBESTIMMUNG-PFLEGE.md; Urteilsfrage über neue Texte und Funktionen."
   },
   {
    "id": "be-dom",
@@ -1412,9 +1179,7 @@
     "test/dom-test.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1433,9 +1198,7 @@
     "test/test-anzeige.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1456,9 +1219,7 @@
     "test/test-elterngeld-art-dom.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1478,9 +1239,7 @@
     "test/test-suche.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1520,9 +1279,7 @@
     "test/test-bausteine-dom.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1562,9 +1319,7 @@
     "test/test-vorgang-pin-dom.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1583,34 +1338,7 @@
     "test/test-altstaende.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
-   ],
-   "turnus": "jede Änderung",
-   "wer": [
-    "github"
-   ],
-   "stufe": 1
-  },
-  {
-   "id": "be-geld-oberflaeche",
-   "bereich": "Bedienung",
-   "pruefung": "Geld und Schulden, Haushalt, Energie, Ausziehen in der echten Oberfläche",
-   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
-   "art": "automatisch",
-   "risiko": "mittel",
-   "test": [
-    "test/test-haushalt-dom.js",
-    "test/test-haushalt-geld-dom.js",
-    "test/test-schulden-dom.js",
-    "test/test-rate-dom.js",
-    "test/test-energie-dom.js",
-    "test/test-ausziehen-dom.js",
-    "test/test-mietgrenze-dom.js"
-   ],
-   "fassungen": [
-    "voll"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1632,7 +1360,7 @@
     "test/test-profi-dom.js"
    ],
    "fassungen": [
-    "voll"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1651,7 +1379,7 @@
     "test/test-funktionen-dom.js"
    ],
    "fassungen": [
-    "voll"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1670,9 +1398,7 @@
     "test/test-frisch-dom.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1691,9 +1417,7 @@
     "test/test-oberflaeche-vr.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1705,9 +1429,7 @@
    "art": "automatisch",
    "risiko": "mittel",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1722,25 +1444,6 @@
     "test/test-vertriebsreife-app.js#vr-umfang-daten",
     "test/test-vertriebsreife-app.js#vr-faq-handy"
    ]
-  },
-  {
-   "id": "be-60plus",
-   "bereich": "Bedienung",
-   "pruefung": "Pflege & Rente für Menschen über 60: Tippziele mindestens 48 px, große Schrift deutlich größer, kurze Seiten",
-   "herkunft": "Verkaufsreife Pflege 05.12.2026",
-   "art": "automatisch",
-   "risiko": "mittel",
-   "test": [
-    "test/test-gruen-bedienung.js"
-   ],
-   "fassungen": [
-    "pflege"
-   ],
-   "turnus": "jede Änderung",
-   "wer": [
-    "github"
-   ],
-   "stufe": 1
   },
   {
    "id": "be-lizenz-neustart",
@@ -1776,9 +1479,7 @@
     "test/erweiterungen/e2e-vorschau.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1798,8 +1499,7 @@
     "workflow:schwer.yml#browser"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "turnus": "jede Änderung, sonntags",
    "wer": [
@@ -1818,8 +1518,7 @@
     "test/e2e-klein.js"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1835,13 +1534,10 @@
    "art": "automatisch",
    "risiko": "mittel",
    "test": [
-    "test/a11y.js",
-    "test/a11y-pflege.js"
+    "test/a11y.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "hinweis": "a11y.js prüft Voll und Start (dist/solo-start.html), a11y-pflege.js die Pflege-Fassung (alle in e2e:basis, CI baut Start und Pflege vorher, PR #334)",
@@ -1861,9 +1557,7 @@
     "test/pruefbibliothek/oberflaeche-seiten.js#pb-seiten"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1882,9 +1576,7 @@
     "test/pruefbibliothek/oberflaeche-listen.js#pb-listen"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1903,9 +1595,7 @@
     "test/pruefbibliothek/oberflaeche-schwer.js#pb-schwer"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "sonntags, vor jeder Version",
    "wer": [
@@ -1924,9 +1614,7 @@
     "test/test-browser-engines.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung an App-Dateien (eigener Check, nicht Pflicht), sonntags",
    "label": "pruefung-engines",
@@ -1967,9 +1655,7 @@
     "test/test-trennung-browser.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -1988,9 +1674,7 @@
     "test/pruefbibliothek/oberflaeche-zeitangaben.js#pb-zeit-sprachen"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -2165,9 +1849,7 @@
     "tools/kontrast-pruefen.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -2184,9 +1866,7 @@
    "risiko": "mittel",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 5,
    "wer": [
@@ -2204,9 +1884,7 @@
    "risiko": "mittel",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 5,
    "wer": [
@@ -2224,9 +1902,7 @@
    "risiko": "niedrig",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 4,
    "wer": [
@@ -2244,9 +1920,7 @@
    "risiko": "hoch",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 2,
    "wer": [
@@ -2265,9 +1939,7 @@
    "risiko": "mittel",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 2,
    "wer": [
@@ -2286,9 +1958,7 @@
    "risiko": "mittel",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 2,
    "wer": [
@@ -2307,9 +1977,7 @@
    "risiko": "niedrig",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 2,
    "wer": [
@@ -2328,9 +1996,7 @@
    "risiko": "hoch",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 2,
    "wer": [
@@ -2349,9 +2015,7 @@
    "risiko": "mittel",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 2,
    "wer": [
@@ -2370,9 +2034,7 @@
    "risiko": "niedrig",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 2,
    "wer": [
@@ -2391,9 +2053,7 @@
    "risiko": "niedrig",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 2,
    "wer": [
@@ -2412,9 +2072,7 @@
    "risiko": "niedrig",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 2,
    "wer": [
@@ -2433,9 +2091,7 @@
    "risiko": "hoch",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 2,
    "wer": [
@@ -2454,9 +2110,7 @@
    "risiko": "mittel",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 2,
    "wer": [
@@ -2475,9 +2129,7 @@
    "risiko": "mittel",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 2,
    "wer": [
@@ -2496,9 +2148,7 @@
    "risiko": "hoch",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 2,
    "wer": [
@@ -2517,9 +2167,7 @@
    "risiko": "niedrig",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 2,
    "wer": [
@@ -2538,9 +2186,7 @@
    "risiko": "hoch",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 2,
    "wer": [
@@ -2559,9 +2205,7 @@
    "risiko": "hoch",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 2,
    "wer": [
@@ -2582,9 +2226,7 @@
     "test/test-sprachen-zahlen.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -2603,9 +2245,7 @@
     "test/test-sprachen-je-app.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -2624,8 +2264,7 @@
     "test/test-einfach-vollstaendig.js"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -2644,29 +2283,7 @@
     "test/test-lesbarkeit.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
-   ],
-   "turnus": "jede Änderung",
-   "wer": [
-    "github"
-   ],
-   "stufe": 1
-  },
-  {
-   "id": "sp-sie",
-   "bereich": "Sprachen",
-   "pruefung": "Pflege & Rente spricht überall mit „Sie“ (Texte und laufende App, auch Brief prüfen)",
-   "herkunft": "Verkaufsreife Pflege 05.12.2026",
-   "art": "automatisch",
-   "risiko": "mittel",
-   "test": [
-    "test/test-sie-ebene.js",
-    "test/test-sie-dom.js"
-   ],
-   "fassungen": [
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -2685,9 +2302,7 @@
     "test/test-rechtsmatrix-texte.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -2698,7 +2313,7 @@
   {
    "id": "sp-denetz",
    "bereich": "Sprachen",
-   "pruefung": "Sicherheitsnetz: bei wichtigen Texten (Fristen, Warnungen) steht in Fremdsprachen der deutsche Text darunter",
+   "pruefung": "Sicherheitsnetz: bei wichtigen Texten (Fristen, Warnungen) steht in Fremdsprachen der deutsche Text darunter; beim Sprachwechsel steht die Vorsilbe überall in der neuen Sprache ([denetz-wechsel], Fund 27.12.2026: blieb auf der Ergebnisseite arabisch)",
    "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -2706,9 +2321,7 @@
     "test/test-denetz-dom.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -2746,9 +2359,7 @@
     "test/pruefbibliothek/inhalte-sprachen.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -2765,9 +2376,7 @@
    "risiko": "mittel",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 5,
    "wer": [
@@ -2785,9 +2394,7 @@
    "risiko": "mittel",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 4,
    "wer": [
@@ -2807,9 +2414,7 @@
     "workflow:ci.yml#regeln"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -2829,9 +2434,7 @@
     "test/test-sicherheit-dom.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -2853,9 +2456,7 @@
     "test/test-vorgang-pin.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -2876,8 +2477,7 @@
     "test/test-weitergabe-boese.js"
    ],
    "fassungen": [
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -2896,9 +2496,7 @@
     "test/test-weitergabe-rueckweg.js"
    ],
    "fassungen": [
-    "voll",
-    "start",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -2917,9 +2515,7 @@
     "test/test-cache-reste.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -2938,9 +2534,7 @@
     "test/e2e-sicherheit.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -2956,13 +2550,10 @@
    "art": "automatisch",
    "risiko": "mittel",
    "test": [
-    "test/app-test.js",
-    "test/app-test-pflege.js"
+    "test/app-test.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -2982,9 +2573,7 @@
     "test/test-variante-nativ.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -3003,8 +2592,7 @@
     "workflow:ci.yml#android"
    ],
    "fassungen": [
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -3042,9 +2630,7 @@
     "workflow:schwer.yml#android-geraete"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "sonntags",
    "label": "pruefung-netz",
@@ -3125,9 +2711,7 @@
     "workflow:ios-build-check.yml#kompilieren"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "sonntags",
    "wer": [
@@ -3146,9 +2730,7 @@
     "workflow:sicherheit-abhaengigkeiten.yml#scan"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "montags",
    "label": "pruefung-sicherheit",
@@ -3169,9 +2751,7 @@
     "test/test-behoerden-pvog-dom.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -3183,9 +2763,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -3213,9 +2791,7 @@
     "test/test-ohne-vorlesen.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -3235,9 +2811,7 @@
     "test/test-shell-pipefail.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -3256,9 +2830,7 @@
     "test/test-pruefbibliothek-katalog.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -3277,9 +2849,7 @@
     "workflow:pruefbibliothek.yml#fassungen"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "sonntags",
    "wer": [
@@ -3303,9 +2873,7 @@
     "test/test-beratung-plz.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -3324,9 +2892,7 @@
     "workflow:behoerden-pvog.yml#abrufen"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "monatlich (3.)",
    "label": "pruefung-pvog",
@@ -3420,9 +2986,7 @@
     "workflow:link-pruefung.yml#pruefen"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "montags",
    "label": "pruefung-links",
@@ -3444,9 +3008,7 @@
     "test/test-formulare.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -3463,9 +3025,7 @@
    "risiko": "mittel",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -3483,9 +3043,7 @@
    "risiko": "mittel",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 5,
    "wer": [
@@ -3509,9 +3067,7 @@
     "workflow:freigabe.yml#pruefen"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung, vor jeder Version",
    "wer": [
@@ -3531,8 +3087,7 @@
     "test/test-store-start.js"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -3544,9 +3099,7 @@
    "art": "automatisch",
    "risiko": "mittel",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -3562,25 +3115,6 @@
    ]
   },
   {
-   "id": "st-pflege",
-   "bereich": "Store",
-   "pruefung": "Store-Unterlagen Pflege & Rente",
-   "herkunft": "Verkaufsreife Pflege 05.12.2026",
-   "art": "automatisch",
-   "risiko": "mittel",
-   "test": [
-    "test/test-variante-recht.js#store-pflege"
-   ],
-   "fassungen": [
-    "pflege"
-   ],
-   "turnus": "jede Änderung",
-   "wer": [
-    "github"
-   ],
-   "stufe": 1
-  },
-  {
    "id": "st-apple",
    "bereich": "Store",
    "pruefung": "Apple-Prüfnotizen führen nur zu sichtbaren Bereichen; Profi-Lizenz richtig beschrieben",
@@ -3591,9 +3125,7 @@
     "test/test-apple-notizen.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -3610,9 +3142,7 @@
    "risiko": "mittel",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 5,
    "wer": [
@@ -3631,9 +3161,7 @@
    "risiko": "niedrig",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 5,
    "wer": [
@@ -3651,9 +3179,7 @@
    "risiko": "hoch",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 4,
    "wer": [
@@ -3673,9 +3199,7 @@
     "workflow:schwer.yml#android-geraete"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "sonntags",
    "wer": [
@@ -3696,9 +3220,7 @@
     "test/test-anbieter.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -3717,28 +3239,7 @@
     "test/test-seiten-online.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
-   ],
-   "turnus": "jede Änderung",
-   "wer": [
-    "github"
-   ],
-   "stufe": 1
-  },
-  {
-   "id": "rv-pflege",
-   "bereich": "Rechtstexte/Vertrieb",
-   "pruefung": "Rechtstexte der Pflege-App (Datenschutz, Nutzungsbedingungen, Impressum, Sie-Form)",
-   "herkunft": "Verkaufsreife Pflege 05.12.2026",
-   "art": "automatisch",
-   "risiko": "hoch",
-   "test": [
-    "test/test-variante-recht.js#recht-pflege"
-   ],
-   "fassungen": [
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -3755,9 +3256,7 @@
    "risiko": "hoch",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 3,
    "wer": [
@@ -3782,8 +3281,7 @@
     "test/pruefbibliothek/inhalte-technik.js#pb-bauwaechter"
    ],
    "fassungen": [
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -3795,9 +3293,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -3809,7 +3305,8 @@
    "bereich": "Rechtstexte/Vertrieb",
    "pruefung": "Rechtstexte je Fassung: Impressum vollständig, Anbietername und Anschrift überall gleich, Anrede, jede Datenverarbeitung des Codes in der Datenschutzerklärung, Nutzungsbedingungen passen zur App",
    "test": [
-    "test/pruefbibliothek/inhalte-recht.js"
+    "test/pruefbibliothek/inhalte-recht.js",
+    "test/test-rechtslinks.js"
    ]
   },
   {
@@ -3821,9 +3318,7 @@
    "risiko": "hoch",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 3,
    "wer": [
@@ -3841,9 +3336,7 @@
    "risiko": "mittel",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 5,
    "wer": [
@@ -3861,9 +3354,7 @@
    "risiko": "mittel",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 4,
    "wer": [
@@ -3881,9 +3372,7 @@
    "risiko": "niedrig",
    "test": [],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 4,
    "wer": [
@@ -3903,9 +3392,7 @@
     "test/test-reife-pflege-1213.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -3924,9 +3411,7 @@
     "test/test-kette-pflege.js#kette-pflege"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -3945,9 +3430,7 @@
     "test/test-kette-pflege.js#kette-pflege-ink"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -3966,9 +3449,7 @@
     "test/test-kette-pflege.js#kette-pflege-kopf"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -3987,9 +3468,7 @@
     "test/test-kette-pflege.js#kette-pflege-leer"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -4008,9 +3487,7 @@
     "test/test-kette-pflege.js#kette-pflege-summe"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -4029,9 +3506,7 @@
     "test/test-kette-pflege.js#kette-pflege-alt"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -4050,9 +3525,7 @@
     "test/test-landkarte.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung, sonntags (Wochenbericht)",
    "wer": [
@@ -4072,9 +3545,7 @@
     "test/test-kette-bescheid.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -4093,9 +3564,7 @@
     "test/test-kette-check.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -4114,9 +3583,7 @@
     "test/test-kette-brief.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -4135,9 +3602,7 @@
     "test/test-kette-ordner.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -4156,30 +3621,7 @@
     "test/test-kette-profi.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
-   ],
-   "stufe": 1,
-   "wer": [
-    "github"
-   ],
-   "turnus": "jede Änderung"
-  },
-  {
-   "id": "kt-geld",
-   "bereich": "Bedienung",
-   "pruefung": "Prozesskette Geld und Schulden: Krisen-Check mit Zurück je Frage und Gegenprobe „alles Nein“, Schulden-Liste (fremde Schrift, Tausenderpunkt, Zählung ohne Grammatikfehler), Raten aus der Liste, Musterschreiben, Pfändung Lohn mit Zurück, Haushaltsplan, Ausziehen, Vorgangswechsel ohne Reste, Sprachwechsel im Formular, Suche; Start und Pflege: Bereiche nicht im Paket (Kachel, Adresse, Suche, kein Hinweis „Behalten/Löschen“; David 13.12.2026)",
-   "herkunft": "Prüfkette Ordner/Profi/Geld 13.12.2026 (Funde: Zurück im Krisen-Check verließ den Check, „1 offene Forderungen“, Du-Form in Pflege über die Suche)",
-   "art": "automatisch",
-   "risiko": "mittel",
-   "test": [
-    "test/test-kette-geld.js"
-   ],
-   "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -4199,9 +3641,7 @@
     "workflow:mutation-ablaeufe.yml#zufallsreisen-gross"
    ],
    "fassungen": [
-    "voll",
-    "start",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung, sonntags",
    "wer": [
@@ -4221,9 +3661,7 @@
     "workflow:mutation-ablaeufe.yml#grundregeln-gross"
    ],
    "fassungen": [
-    "voll",
-    "start",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung, sonntags",
    "wer": [
@@ -4251,9 +3689,7 @@
     "test/test-kette-leeren.js"
    ],
    "fassungen": [
-    "voll",
-    "start",
-    "pflege"
+    "start"
    ],
    "turnus": "sonntags",
    "wer": [
@@ -4382,9 +3818,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -4429,9 +3863,7 @@
     "test/test-ohne-geld.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -4661,8 +4093,7 @@
     "test/test-kette-einkommen.js#kette-einkommen"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -4681,8 +4112,7 @@
     "test/test-kette-einkommen.js#kette-einkommen-wfbm"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -4701,8 +4131,7 @@
     "test/test-kette-einkommen.js#kette-einkommen-mini"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -4721,8 +4150,7 @@
     "test/test-kette-einkommen.js#kette-einkommen-kg"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -4741,9 +4169,7 @@
     "test/test-kette-pflege.js#kette-pflege-summe-luecke"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -4765,9 +4191,7 @@
     "test/test-rechtssaetze-1312.js#recht-datenschutz"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -4845,8 +4269,7 @@
     "test/test-kette-einkommen.js#kette-elterngeld"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -4865,8 +4288,7 @@
     "test/test-kette-einkommen.js#kette-leer"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -4885,9 +4307,7 @@
     "test/test-kette-pflege.js#kette-pflege-stille-luecke"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -4906,9 +4326,7 @@
     "test/test-kette-pflege.js#kette-pflege-vor-nein"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -4928,8 +4346,7 @@
     "test/test-kette-einkommen.js#recht-datenschutz-netz"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -6237,9 +5654,7 @@
     "test/test-pflege-alter.js#alter-check"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -6258,8 +5673,7 @@
     "test/test-rechtssaetze-1312.js#recht-wg-minijob-werbung"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -6355,9 +5769,7 @@
     "test/test-pflege-grenzen-dom.js#pflege-naechster-ui"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -6395,8 +5807,7 @@
     "test/test-statistik.js#stat-text-1412"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -7227,9 +6638,7 @@
     "test/test-testguete.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -7248,9 +6657,7 @@
     "test/test-folgekarte.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -7269,9 +6676,7 @@
     "test/test-kette-tresor-schutz.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -7347,9 +6752,7 @@
     "test/test-kette-klient-modul.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -7368,9 +6771,7 @@
     "test/test-kette-fristen-modul.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -7448,9 +6849,7 @@
     "test/test-kette-weitergabe-modul.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -7469,9 +6868,7 @@
     "test/test-haenger.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -7490,9 +6887,7 @@
     "tools/mutationstest.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -7511,9 +6906,7 @@
     "test/test-pflege-r8.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -7627,8 +7020,7 @@
     "test/test-kontoauszug.js#kto-r8b"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
@@ -7647,8 +7039,7 @@
     "test/test-statistik-dom.js#stat-neuer"
    ],
    "fassungen": [
-    "start",
-    "voll"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [

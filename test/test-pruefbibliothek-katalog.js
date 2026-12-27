@@ -54,7 +54,7 @@ const fc = fs.readFileSync(path.join(__dirname, '..', 'docs', 'FREIGABE-CHECKLIS
 
 // Wochenlauf: Workflow baut alle drei Fassungen, ruft ci.yml (nichts doppelt), meldet per Issue
 const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'pruefbibliothek.yml'), 'utf8');
-ck('[pb-katalog] Wochenlauf baut Start-, Voll- und Pflege-Fassung', /UMFANG=start node scripts\/build\.js/.test(wf) && /VARIANTE=pflege node scripts\/build\.js/.test(wf) && /node scripts\/build\.js/.test(wf));
+ck('[pb-katalog] Wochenlauf baut nur die Auslieferfassung', /node scripts\/build\.js/.test(wf) && !/VARIANTE=pflege|UMFANG=voll/.test(wf));
 ck('[pb-katalog] Wochenlauf nutzt ci.yml wieder (keine eigene Testkopie)', /uses: \.\/\.github\/workflows\/ci\.yml/.test(wf) && !/tools\/tests\.js/.test(wf));
 ck('[pb-katalog] ci.yml ist aufrufbar (workflow_call), iOS nur bei CI selbst', (() => { const c = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'ci.yml'), 'utf8'); return /workflow_call:/.test(c) && /github\.workflow == 'CI'/.test(c); })());
 ck('[pb-katalog] Wochenlauf: Issue mit Label pruefung-bibliothek, sonntags nach schwer.yml', /pruefung-bibliothek/.test(wf) && /cron: '\d+ [4-9] \* \* 0'/.test(wf));
