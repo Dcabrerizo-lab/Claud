@@ -3,6 +3,7 @@
 //    Fund: Ordner und Startseite zählten den Rundfunkbeitrag mit, der im Ergebnis nur eine Zeile in einer anderen Karte ist.
 //  - [af-start] Seite „Antragsformular“: ein Hauptknopf „Antrag ausfüllen lassen“ (öffnet die Auswahl der Anträge), kein Knopf mit dem Namen der Seite, keine überholte Aussage
 //    „SoLo erklärt keine einzelnen Felder“; in 13 Sprachen, Einfacher Sprache und Fachsprache.
+//  - [bw-karte-frist] Fallliste am Handy: Fall ohne Frist zeigt „Nächste Frist: keine“, nicht nur „keine“.
 // Aufruf: node test/test-pc-handy-funde.js (vorher node scripts/build.js)
 'use strict';
 const fs = require('fs'), path = require('path'), K = require('./kette-hilfe.js'), TL = require('./profi-testlizenz.js'), FACH = require('../src/lang/fach/de.json');
@@ -38,5 +39,8 @@ const formular = async (s) => { s.$('goBriefe').click(); await K.warte(10); s.$(
     for (const [f, o] of t) ck('[af-start] ' + f + ': eigene Texte, Knöpfe verschieden', ['af.start.t', 'af.start.antrag', 'af.start.selbst', 'af.start.finden'].every((k) => o[k] && (f === 'de.json' || o[k] !== lies('de.json')[k])) && new Set(['af.start.antrag', 'af.start.selbst', 'af.start.finden'].map((k) => o[k])).size === 3); }
   { const L = await TL.testLizenzen(), s = K.seite({ 'lotse.ack': '1', 'lotse.checkWeg': 'alles' }, { breite: 1280, html: L.html(K.roh('start')) }); await K.warte(80); await TL.lizenzEinlesen(s.w, L.gueltig); K.nav(s, 'einst'); if (s.$('beratungBtn').getAttribute('aria-checked') !== 'true') s.$('beratungBtn').click(); await K.warte(40);
     s.$('goBriefe').click(); await K.warte(20); await formular(s); const x = rein(s.$('afStart')); ck('[af-start] Beratung am PC: Fachsprache ohne „du“', x.includes(FACH['af.start.t']) && !DU.test(x), x); s.w.close(); }
+  // ---------- bw-karte-frist ----------
+  { const L = await TL.testLizenzen(), F = { 'lotse.vorgaenge': JSON.stringify({ v: 1, tage: 0, zuletzt: 0, klar: { aktiv: '0000000000a1', liste: [['0000000000a1', 'Fall Mira', { 'lotse.state': JSON.stringify({ s: HAUSHALTE.allein, p: {}, e: true }) }], ['0000000000b2', 'Fall Okan', { 'lotse.fristliste': JSON.stringify({ v: 1, e: [{ id: 'f1', art: 'eigen', titel: 'Unterlagen', basis: { fest: new Date(Date.now() + 9e8).toISOString().slice(0, 10) }, neu: 1 }] }) }]].map(([id, name, daten]) => ({ id, name, erstellt: 1, geaendert: 1, daten })) } }) }, s = K.seite(Object.assign({ 'lotse.ack': '1', 'lotse.checkWeg': 'alles' }, F), { breite: 390, html: L.html(K.roh('start')) }); await K.warte(80); await TL.lizenzEinlesen(s.w, L.gueltig); K.nav(s, 'einst'); if (s.$('beratungBtn').getAttribute('aria-checked') !== 'true') s.$('beratungBtn').click(); K.nav(s, 'start'); await K.bis(() => s.d.querySelector('.bw-c3'));
+    const z = [...s.d.querySelectorAll('.bw-c3')], ohne = z.filter((c) => c.querySelector('.bw-f.keine')); ck('[bw-karte-frist] Fallkarte am Handy ohne Frist: „Nächste Frist: keine“ sichtbar beschriftet', ohne.length > 0 && ohne.length < z.length && ohne.every((c) => /^Nächste Frist: keine/.test(rein(c)) && !c.querySelector('.bw-lab.vh')), ohne.map(rein)); s.w.close(); }
   ende();
 })().catch((e) => { ck(e.stack.split('\n').slice(0, 5).join(' | '), false); ende(); });

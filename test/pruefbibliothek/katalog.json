@@ -8107,6 +8107,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "bw-karte-frist",
+   "bereich": "Bedienung",
+   "pruefung": "Fallliste am Handy: Fall ohne Frist zeigt „Nächste Frist: keine“, nicht nur „keine“ [bw-karte-frist]",
+   "herkunft": "Durchgang PC und Handy 27.12.2026 (Auftrag David)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-pc-handy-funde.js#bw-karte-frist"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "ui-af-start",
    "bereich": "Bedienung",
    "pruefung": "Seite „Antragsformular“: ein Hauptknopf „Antrag ausfüllen lassen“, eindeutige Knopfnamen, wahre Aussage in 13 Sprachen, Einfacher Sprache und Fachsprache [af-start]",
