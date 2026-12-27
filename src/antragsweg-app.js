@@ -359,7 +359,7 @@ var AntragswegApp = (function () {
       (k ? 'Du bekommst ' + (w ? 'auch ' : '') + 'Kinderzuschlag. Er läuft bis zum Ende der Bewilligung meist weiter. Ein Antrag beim ' + (antragId === 'ggeld' ? 'Jobcenter' : 'Sozialamt') + ' kann aber den nächsten Kinderzuschlag verhindern. ' + 'Reicht dein Geld nicht, kannst du trotzdem dort einen Antrag stellen. ' : '') + 'Lass dich vorher beraten.';
   }
   function vorabDaten() {
-    var id = vorabId(); if (!ctx.vorab || !offeneAkte || !Object.prototype.hasOwnProperty.call(VORAB, id)) return null;
+    var id = vorabId(); if (!ctx.vorab || !offeneAkte || !Object.prototype.hasOwnProperty.call(VORAB, id)) return null; if (PersonenStand.unklar(offeneAkte).length) return null; // erst klären, wer auf der Karte steht
     var l = laufend(); if (VORAB_LAEUFT[id].some(function (k) { return l.indexOf(k) >= 0; })) return null;
     // Unterhaltsvorschuss: nur für Kinder, für die er beantragt wird, mit Namen im Brief
     var kinder = id === 'uvg' ? offeneAkte.personen.filter(function (p, i) { return i && p.rolle === 'kind' && (p.uvg || {}).status === 'beantragen' && p.uvg.eigen !== 'nein'; }).map(function (p) { return !String(p.vor == null ? '' : p.vor).trim() ? '' : [p.vor, p.nach].map(function (v) { return String(v == null ? '' : v).trim(); }).filter(Boolean).join(' '); }) : null; if (kinder && (!kinder.length || !kinder.every(Boolean))) return null;

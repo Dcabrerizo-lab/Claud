@@ -3,8 +3,9 @@
 // Gespeichert wird bei jeder Eingabe; falsche Nummern bleiben sichtbar markiert und kommen nie in ein Formular.
 var AntragKonto = (function () {
   'use strict';
-  /* global Akte */
+  /* global Akte, PersonenStand */
   var A = function () { return typeof Akte !== 'undefined' ? Akte : typeof require === 'function' ? require('./akte.js') : null; }, nr = 0;
+  var PS = function () { return typeof PersonenStand !== 'undefined' ? PersonenStand : typeof require === 'function' ? require('./personen-stand.js') : null; };
   var GESCHLECHT = [['m', 'männlich'], ['w', 'weiblich'], ['d', 'divers'], ['k', 'keine Angabe']];
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function knopf(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
@@ -22,7 +23,12 @@ var AntragKonto = (function () {
     };
     // Name oder Geburtsdatum seit dem Eintippen geändert: nachfragen, ob die Nummern noch zu dieser Person gehören
     // Ist es ganz offen (Zwillinge, Vater und Sohn, anderer Name ohne Datum), zeigt die Karte erst nach der Antwort etwas: → true. Die Antwort gilt für alle Anträge (o.antwort)
-    var geaendert = function (karte, z, wem, weg) { if (!z.fuer || (A().menschKennt(z.fuer, wem) && A().passung(z.fuer, wem) === 'gleich') || JSON.stringify(z.fuer) === JSON.stringify(A().wer(wem))) return false; karte.appendChild(el('p', 'aw-klein aw-pruefen', 'Name oder Geburtsdatum wurde geändert. Prüfe, ob das hier noch zu ' + (txt(wem.vor) || 'dieser Person') + ' gehört.')); karte.appendChild(knopf('aw-chip', 'Ja, gehört noch dazu', function () { var f0 = z.fuer; if (o.antwort) o.antwort(wem, true, f0); z.fuer = A().wer(wem); merken(); nochmal(); }));
+    // Offen, ob noch derselbe Mensch auf der Karte steht (gemeinsamer Merker, src/personen-stand.js): dieselbe Frage wie in jedem Antrag, auch wenn noch keine Nummer da ist. Vorher nichts eintippen lassen
+    var unklar = PS().unklar(o.akte), frage = function (karte, z, wem, weg) {
+      var i = o.akte.personen.indexOf(wem), kk = { a: o.akte, p: wem, i: i, x: { person: i } }, q = PS().frage(); karte.appendChild(el('p', 'aw-fett', q.text(kk))); karte.appendChild(el('p', 'aw-klein', q.hilfe(kk)));
+      q.wahl(kk).forEach(function (x) { var b = knopf('aw-chip', x[1], function () { var f0 = z.fuer; if (x[0] === 'ja') weg(); if (o.antwort) o.antwort(wem, x[0] !== 'ja', f0); if (x[0] !== 'ja' && z.fuer) z.fuer = A().wer(wem); merken(); nochmal(); }); b.setAttribute('data-ak-person', x[0]); karte.appendChild(b); }); return true;
+    };
+    var geaendert = function (karte, z, wem, weg) { if (unklar.indexOf(wem.id) >= 0) return frage(karte, z, wem, weg); if (!z.fuer || (A().menschKennt(z.fuer, wem) && A().passung(z.fuer, wem) === 'gleich') || JSON.stringify(z.fuer) === JSON.stringify(A().wer(wem))) return false; karte.appendChild(el('p', 'aw-klein aw-pruefen', 'Name oder Geburtsdatum wurde geändert. Prüfe, ob das hier noch zu ' + (txt(wem.vor) || 'dieser Person') + ' gehört.')); karte.appendChild(knopf('aw-chip', 'Ja, gehört noch dazu', function () { var f0 = z.fuer; if (o.antwort) o.antwort(wem, true, f0); z.fuer = A().wer(wem); merken(); nochmal(); }));
       if (A().passung(z.fuer, wem) !== 'unklar') return false; karte.appendChild(knopf('aw-chip', 'Nein, eine andere Person', function () { weg(); merken(); if (o.antwort) o.antwort(wem, false); nochmal(); })); return true; };
     var b = o.brauch || {}, k;
     if (b.konto || txt(p.iban)) {
