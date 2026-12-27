@@ -204,7 +204,6 @@
   "pfl.ui.kopf.bereich": "Domeniul {m} din 6: {name}",
   "pfl.ui.kopf.frage": "Întrebarea {k} din {n}",
   "pfl.ui.weissNicht": "Nu știu",
-  "pfl.ui.spaeter": "Continui mai târziu",
   "pfl.ui.alter.frage": "Câți ani are persoana îngrijită?",
   "pfl.ui.alter.monate": "Vârsta totală în luni (de exemplu 1 an și 8 luni = 20)",
   "pfl.ui.alter.widerspruch": "Anii și lunile nu se potrivesc. Te rugăm să introduci vârsta totală în luni (de exemplu 1 an și 8 luni = 20 de luni).",

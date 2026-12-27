@@ -24,7 +24,7 @@ const ALT = 'const r=parseXFAPath(t);let s=i.documentElement.searchNode(r,0);!s&
 const ALT2 = 'if(m&&i&h)return{needAppearances:!0};';
 // datei: pdf.min.mjs (nur Kennzeichen, damit src/wohngeld-antrag.js solche Vordrucke nur mit der reparierten Fassung füllt) oder pdf.worker.min.mjs
 function repariere(code, datei) {
-  if (datei === 'pdf.min.mjs') return code + '\nexport const soloXfa=1;\n';
+  if (datei === 'pdf.min.mjs') return code + '\nexport const soloXfa=1;try{globalThis.pdfjsLib.soloXfa=1}catch(e){}\n'; // die App nimmt window.pdfjsLib, Tests das Modul
   if (datei !== 'pdf.worker.min.mjs') throw new Error('pdfjs-xfa: unbekannte Datei ' + datei);
   if (code.split(ALT).length !== 2) throw new Error('pdfjs-xfa: Stelle in pdf.js nicht gefunden (andere Fassung?)');
   if (code.split(ALT2).length !== 2) throw new Error('pdfjs-xfa: Stelle für fremde Buchstaben nicht gefunden (andere Fassung?)');

@@ -481,8 +481,8 @@ const BriefLesen = (function () {
       'bs-b-mehr': [[/Mehrbedarf/i], { ohne: [/Alleinerzieh|schwanger|Warmwasser|Summe|Regelbedarf/i, /Ernährung|Schul|Eingliederung|Teilhabe|unabweisbar|Hygiene/i] }],
       // auch die Zeile „Unterkunft 475,00“ allein neben „Heizung 85,00“ (Paket 1, Punkt 2, Test [p1-zeilen]), nur mit genau einem Betrag in der Zeile
       // („Unterkunft 475,00 Nebenkosten 60,00“ ist nie die Unterkunft; Prüfung PR #420, N-E1): zeilenSummen() behandelt sie wie
-      // „Kosten der Unterkunft“ ohne Heizung (Teilbetrag Miete, Summe nur mit bestätigtem Gesamtbedarf)
-      'bs-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft|^KdU\b|^Unterkunft(?:skosten)?\b(?![^\n]*\d,\d\d[^\n]*\d,\d\d)/i], { vor: [/^(?:anerkannte|berücksichtigte)\S* .*(?:KdU\b|Unterkunft)|^Gesamt-?KdU\b/i], ohne: [/zuzüglich|zzgl|Ihre tatsächlichen (?:Aufwendungen|Kosten)/i, GRENZE, ANDERS] }],
+      // „Kosten der Unterkunft“ ohne Heizung (Teilbetrag Miete, Summe nur mit bestätigtem Gesamtbedarf). Auch „Bedarf für Unterkunft“ und mit Aufzählungsstrich [kl3-brief]
+      'bs-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft|^KdU\b|^(?:[-–•*·]\s*)?(?:(?:Bedarf|Kosten|Leistungen|Aufwendungen) für (?:die )?)?Unterkunft(?:skosten)?\b(?![^\n]*\d,\d\d[^\n]*\d,\d\d)/i], { vor: [/^(?:anerkannte|berücksichtigte)\S* .*(?:KdU\b|Unterkunft)|^Gesamt-?KdU\b/i], ohne: [/zuzüglich|zzgl|Ihre tatsächlichen (?:Aufwendungen|Kosten)/i, GRENZE, ANDERS] }],
       'bs-b-eink': [[/(?:anzurechnende|zu berücksichtigende)[sn]? (Gesamt)?einkommen|Einkommen (gesamt|insgesamt)\b/i], { ohne: [/Kindergeld/i] }],
       'bs-b-kg': [[/Kindergeld/i]],
       'bs-b-zahl': [[/Zahlbetrag|Auszahlungsbetrag|Auszahlung an Sie|Gesamtanspruch|Leistungsanspruch|monatliche[rn]? Gesamtbetrag/i]],
@@ -493,7 +493,7 @@ const BriefLesen = (function () {
       'ga-b-g': [[/Merkzeichen G|Mehrbedarf.{0,20}\bG\b|Gehbehinderung/i]],
       'ga-b-ww': [[/Warmwasser/i]],
       'ga-b-mehr': [[/Mehrbedarf/i], { ohne: [/Merkzeichen G|Mehrbedarf.{0,20}\bG\b|Gehbehinderung|Warmwasser|Summe|Regelbedarf|Regelsatz/i, /Ernährung|Schul|Eingliederung|Teilhabe|unabweisbar|Hygiene/i] }],
-      'ga-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft|^Unterkunft(?:skosten)?\b(?![^\n]*\d,\d\d[^\n]*\d,\d\d)/i], { vor: [/^(?:anerkannte|berücksichtigte)\S* .*(?:KdU\b|Unterkunft)|^Gesamt-?KdU\b/i], ohne: [/zuzüglich|zzgl|Ihre tatsächlichen (?:Aufwendungen|Kosten)/i, GRENZE, ANDERS] }],
+      'ga-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft|^(?:[-–•*·]\s*)?(?:(?:Bedarf|Kosten|Leistungen|Aufwendungen) für (?:die )?)?Unterkunft(?:skosten)?\b(?![^\n]*\d,\d\d[^\n]*\d,\d\d)/i], { vor: [/^(?:anerkannte|berücksichtigte)\S* .*(?:KdU\b|Unterkunft)|^Gesamt-?KdU\b/i], ohne: [/zuzüglich|zzgl|Ihre tatsächlichen (?:Aufwendungen|Kosten)/i, GRENZE, ANDERS] }],
       'ga-b-eink': [[/anzurechnende[sn]? Einkommen|einzusetzende[sn]? Einkommen|Einkommen (gesamt|insgesamt)\b|Summe anrechenb(?:\.|are[sn]?) Einkommen/i]],
       // nicht „Altersrente (Zahlbetrag)“: Das ist Einkommen, nicht die Grundsicherung (Prüfung Musterbriefe 03.12.2026)
       'ga-b-zahl': [[/Zahlbetrag|Auszahlungsbetrag|Gesamtanspruch|monatliche[rn]? Leistung|^Lfd\.? Anspruch|laufende[rn]? Anspruch/i], { ohne: [/Rente|Pension|Einkommen/i] }],
@@ -1124,7 +1124,13 @@ const BriefLesen = (function () {
         // Haushalt mit mehreren Personen (Prüfung PR #420, M1/M2, Test [p1-aufr]): Grenze 30 % der Regelbedarfe aller Personen im Bescheid (gelesener
         // Regelbedarf; ohne ihn Stufe 1 für eine Person). Aufrechnung in Spalten je Person: Summe nur, wenn die Spalten zu denen des Regelbedarfs passen
         // (gleiche Zahl, Regelbedarf als Summe der Spalten gelesen oder mit eigener Spalte „Gesamt“); sonst kein Betrag und der Zahlbetrag wird nachgefragt
-        const rbS = regelbedarfe(), RG = out.felder[v + '-b-regel'], maxA = 0.3 * (RG > 0 ? RG : rbS ? rbS[0] : 563);
+        const rbS = regelbedarfe(), RG = out.felder[v + '-b-regel'], stufe1 = rbS ? rbS[0] : 563;
+        // Sozialamt: bis zu 30 % der Regelbedarfsstufe 1 je leistungsberechtigter Person, gleich welche Stufe sie hat (§ 26 Abs. 2 SGB XII,
+        // gesetze-im-internet.de/sgb_12/__26.html, abgerufen 25.12.2026; eine Summe der Regelbedarfe nennt das Gesetz nicht). Wie viele Personen es sind,
+        // sagt der Brief oft nicht: höchstens so viele, wie die kleinste Stufe in den Regelbedarf passt (Paar: 2 × Stufe 1; mit Kindern oder ohne
+        // gelesenen Regelbedarf großzügig). Darunter kein „mehr als üblich“, nur der Hinweis, die Aufrechnung prüfen zu lassen. Test [kl-aufr]
+        const personen = !(RG > 0) || !rbS ? 2 : Math.max(1, Math.floor(RG / Math.min(...rbS) + 0.001));
+        const maxA = 0.3 * (out.art === 'sa' ? personen * stufe1 : RG > 0 ? RG : stufe1);
         const bA = zeilenBetraege(zz[ai]).map(Math.abs), rbZ = zz.find((l) => /^Regel(?:bedarf|satz)\w*\b/i.test(l) && !/Mehrbedarf|Summe/i.test(l) && zeilenBetraege(l).length) || '', rbB = rbZ ? zeilenBetraege(rbZ) : [];
         const su = (x) => rund2(x.reduce((a, b) => a + b, 0));
         let A = bA.length === 1 ? bA[0] : null;

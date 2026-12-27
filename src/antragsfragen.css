@@ -1,0 +1,128 @@
+/* Zusätze zu den aw-Klassen des Antragswegs (src/template.html) für src/antragsfragen.js. scripts/build.js setzt sie an der Marke AFSTIL ein (nur SoLo Start). */
+.af .aw-fragen { gap: 24px; }
+.af .aw-fragen > .kurz { flex: 0 1 11em; }
+.aw-frage { display: grid; gap: 8px; min-width: 0; }
+.aw-feld textarea { box-sizing: border-box; width: 100%; min-height: 104px; border: 2px solid var(--field); border-radius: var(--r-ctl); padding: 12px 14px; background: var(--surface); color: var(--ink); font: inherit; resize: vertical; }
+.aw-schmal > input { max-width: 11em; }
+.aw .fehlt textarea { border-color: var(--bad); }
+.aw-wahl > .aw-klein { margin: 0 0 8px; }
+.aw-spalte { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+.aw-spalte > .aw-chip { width: 100%; }
+.aw-chip span { overflow-wrap: anywhere; }
+.aw-chip small { display: block; font-size: var(--fs-s); font-weight: 400; color: inherit; }
+.aw .aw-teil { font-weight: 470; color: var(--muted); padding-top: 8px; }
+.aw .aw-falsch:empty { display: none; }
+.aw .aw-streit { border: 2px solid var(--warn, var(--field)); border-radius: var(--r-ctl); padding: 12px; } /* beide Seiten eines Widerspruchs gleich umrandet */
+.aw .aw-warum { background: var(--warn-bg); color: var(--ink); border-radius: var(--r-ctl); padding: 12px 14px; font-weight: 470; }
+.aw-zeilen > .aw-karte { box-shadow: none; margin-bottom: 12px; gap: 18px; }
+.aw-zwei { flex: 1 1 12em; min-height: 56px; border-radius: 28px; text-align: center; }
+.aw-werte { margin: 0; display: grid; gap: 12px; }
+.aw-werte > div { border-top: 1px solid var(--line); padding-top: 12px; }
+.aw-werte > div:first-child { border-top: 0; padding-top: 0; }
+.aw-werte dt { color: var(--muted); font-size: var(--fs-s); }
+.aw-werte dd { margin: 0; font-weight: 470; overflow-wrap: anywhere; }
+.aw-werte .aw-leer { font-weight: 400; font-style: italic; }
+.aw-karte > .aw-chip { flex: 0 1 auto; }
+.aw li + li { margin-top: 6px; }
+.aw-weiter:disabled { opacity: .6; }
+.aw-blatt { background: var(--papier, #fff); color: var(--papier-ink, #111); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 14px; min-width: 0; }
+.aw-blatt dt { color: var(--papier-ink2, #333); }
+.aw-brief { display: grid; gap: 10px; }
+.aw-brief .aw-luft { margin-top: 28px; }
+.aw-fett { font-weight: 530; }
+@media (min-width: 700px) { .aw-werte > div { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .aw-karte .aw-weiter { max-width: 24em; } }
+@media print { .aw-blatt { border: 0; padding: 0; } .aw-blatt h3 { break-after: avoid; } .aw-werte > div { break-inside: avoid; } .aw-brief + .aw-brief { break-before: page; } }
+.af .aw-kopf { flex-wrap: wrap; }
+.af .aw-zurueck { white-space: nowrap; }
+.af .aw-balken { min-width: 48px; }
+.aw-folge { display: grid; gap: 16px; border-inline-start: 4px solid var(--accent); padding: 4px 0 4px 14px; margin: 4px 0 8px; min-width: 0; }
+.aw-reihe + .aw-folge { margin-top: 12px; }
+.aw-themen { display: none; }
+.aw-rechts { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+@media print { .aw-themen { display: none; } }
+/* Lange Listen, fertige Themen */
+.aw-weitere { flex: 1 1 100%; }
+.aw-weitere::before { content: "▾"; margin-inline-end: 8px; }
+.aw-spalte > .aw-link { flex: none; align-self: flex-start; }
+.aw-fertig { display: none; }
+/* PC: Platz nutzen. Lesereihenfolge bleibt zeilenweise, wie im Quelltext. Nur am Bildschirm: Breites Papier ist auch über 1024 px */
+@media screen and (min-width: 1024px) {
+  /* Rahmen wie überall (docs/SEITEN-AUFBAU.md): links die Schritte des Antrags bis zum Rand, rechts Zurück und eine Sache */
+  #aw .aw, #aw > :not(.aw) { max-width: 820px; width: 100%; margin-inline: 0; }
+  .app.pm #aw { position: relative; max-width: none; margin: 0; } #aw .aw-unten { position: static; background: none; border: 0; padding: 0; } #aw .aw-weiter { flex: 0 1 auto; min-width: 11em; padding-inline: 32px; border-radius: 10px; } #aw:has(.aw-zwei-spalten) { padding-inline-start: calc(19em + 64px); min-height: calc(100vh - 140px); }
+  .aw-themen { display: grid; align-content: start; gap: 12px; position: absolute; box-sizing: border-box; inset-block: -24px -48px; inset-inline-start: calc(0px - var(--pc-rand, 24px)); width: calc(19em + var(--pc-rand, 24px)); overflow: auto; padding: 32px 20px 32px calc(var(--pc-rand, 24px) - 12px); background: var(--accent-soft); background: color-mix(in srgb, var(--accent-soft) 50%, var(--surface)); }
+  [dir="rtl"] .aw-themen { left: auto; right: calc(0px - var(--pc-rand, 24px)); padding: 32px calc(var(--pc-rand, 24px) - 12px) 32px 20px; } /* Fragen sind deutsch (dir=ltr), die Spalte steht trotzdem auf der Seite der App-Sprache */ .aw .aw-themen > p, .aw .aw-themen .aw-klein { padding-inline: 12px; }
+  .aw-thema::before, .aw-pruefen::before { content: ""; display: inline-block; box-sizing: border-box; width: 18px; height: 18px; border: 2px solid var(--field); border-radius: 50%; vertical-align: -3px; margin-inline-end: 10px; } .aw-thema[aria-current]::before, .aw-pruefen.jetzt::before { border: 5px solid var(--accent); background: var(--surface); } .aw-fertig .aw-thema::before { content: "✓"; border-color: var(--accent); background: var(--accent); color: var(--accent-ink); font-size: 12px; line-height: 14px; text-align: center; font-weight: 540; }
+  .aw .aw-pruefen { border-top: 1px solid var(--line); padding-top: 14px; color: var(--muted); } .aw .aw-pruefen.jetzt { color: var(--accent); font-weight: 530; }
+  html.schrift-gross #aw:has(.aw-zwei-spalten) { padding-inline-start: 0; } html.schrift-gross .aw-themen { display: none; }
+  .aw .aw-themen ul { list-style: none; padding: 0; display: grid; gap: 2px; } .aw .aw-themen li + li { margin-top: 0; }
+  .aw-thema { width: 100%; min-height: 44px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: inherit; text-align: start; padding: 8px 12px; cursor: pointer; overflow-wrap: anywhere; }
+  .aw-thema:hover { background: var(--accent-soft); } .aw-thema[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: 530; }
+  .aw .aw-themen > .aw-fett { font-size: var(--fs-l); }
+  .aw-fertig { display: block; border-top: 1px solid var(--line); padding-top: 8px; }
+  .aw-fertig summary { min-height: 44px; display: flex; align-items: center; padding: 0 12px; font-weight: 530; cursor: pointer; }
+  .af .aw-fragen, .af .aw-zeilen > .aw-karte { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+  .af .aw-fragen > *, .af .aw-zeilen > .aw-karte > * { grid-column: 1 / -1; }
+  .af .aw-fragen > .aw-halb, .af .aw-zeilen > .aw-karte > .aw-halb { grid-column: auto; align-self: end; } /* Felder nebeneinander auf einer Höhe, auch wenn nur eines einen Hinweis hat */
+  .aw-spalte { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .aw-spalte > .aw-teil, .aw-spalte > .aw-folge, .aw-spalte > .aw-weitere { grid-column: 1 / -1; justify-self: start; } .aw-spalte > .aw-link { align-self: center; }
+  .aw-spalte > .aw-folge { justify-self: stretch; }
+}
+/* Fertiger Antrag ohne Formular (src/antrag-fertig.js): Brief, Angaben und Unterlagen auf eigenen Seiten */
+.aw-fertig, .aw-angaben { display: grid; gap: 14px; min-width: 0; }
+.aw-fertig + .aw-fertig, .aw-fertig .aw-angaben { border-top: 1px solid var(--line); padding-top: 20px; }
+.aw-fertig ul { margin: 0; padding-inline-start: 1.2em; }
+.aw-unterschrift { display: grid; gap: 10px; }
+@media print { .aw-fertig { display: block; } .aw-fertig .aw-angaben, .aw-fertig + .aw-fertig { border: 0; padding: 0; break-before: page; } .aw-unterschrift { break-inside: avoid; } }
+/* „Diese Angaben auch für den Check nutzen?“ (src/akte-check-app.js): Ende des Antrags, über dem Ergebnis, rechte Spalte am PC */
+.ac-karte { margin-bottom: 24px; }
+.ac .rahmen-rechts { display: grid; gap: 14px; min-width: 0; } .ac .rahmen-rechts > :is(h2, p) { margin: 0; } .ac .rahmen-fuss { margin-top: 6px; }
+@media (min-width: 1024px) { #aw .aw.ac-weit, #aw:has(> .ac-weit) > * { max-width: 1100px; } }
+.ac p, .ac h2, .ac h3 { margin: 0; }
+.ac h2 { font-size: var(--fs-l); }
+.ac h3 { font-size: inherit; }
+.ac-liste { display: grid; min-width: 0; }
+.ac-zeile { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; min-height: 48px; }
+.ac-zeile[hidden], .ac-streit[hidden] { display: none; }
+.ac-liste > :first-child { border-top: 0; }
+.ac input { width: 24px; height: 24px; flex: none; margin: 2px 0 0; accent-color: var(--accent); }
+.ac-text { display: grid; gap: 2px; min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.ac-titel { color: var(--muted); }
+.ac-klein { font-size: var(--fs-s); color: var(--muted); }
+.ac-streit { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 12px 0; min-width: 0; }
+#app .ac .ac-streit legend { padding: 0; float: left; width: 100%; font-size: inherit; font-weight: 400; color: var(--muted); margin: 0 0 8px; border: 0; }
+.ac .ac-frage { font-weight: 530; }
+.ac-streit legend + * { clear: both; }
+.ac-zwei { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr)); gap: 10px; }
+.ac-wahl { display: flex; gap: 10px; align-items: flex-start; border: 2px solid var(--field); border-radius: var(--r-ctl); padding: 12px; min-height: 48px; cursor: pointer; min-width: 0; }
+.ac-wahl > span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.ac-wahl:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.ac-streit.fehlt .ac-wahl { border-color: var(--bad); }
+#app .ac .ac-selbst, .ac .ac-selbst { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.ac-selbst li { display: grid; gap: 2px; justify-items: start; min-width: 0; margin: 0; }
+.ac-link { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 470; text-decoration: underline; min-height: 48px; padding: 0; cursor: pointer; text-align: start; }
+.ac-klein-satz { font-size: var(--fs-s); color: var(--muted); margin-bottom: 8px; }
+.ac-klein-satz .ac-link { font-size: inherit; }
+.ac-meldung { color: var(--bad); font-weight: 470; }
+.ac-meldung:empty { display: none; }
+.ac .ac-gruppe { display: grid; gap: 8px; }
+.results:has(> .ac-karte) .erg-fest, .app:has(#acKarte.ac-karte) .erg-fest { display: none; } /* solange die Seite offen ist: nur ein Hauptknopf */
+@media print { .ac-karte, .ac-klein-satz { display: none; } }
+/* Vom Papier übernehmen (src/belege-seite.js) */
+.aw .beleg-rahmen { display: flex; flex-direction: column; gap: 16px; } .aw .beleg-rahmen > .rahmen-links { margin-top: 0; } .aw .beleg-rahmen > .rahmen-links:not(:empty) { display: block; } .aw .beleg-rahmen > .rahmen-rechts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; } .aw .beleg-rahmen > .rahmen-rechts > * { margin: 0; }
+.beleg-papier { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 0 16px; } .beleg-papier summary { min-height: 48px; display: flex; align-items: center; font-weight: 530; cursor: pointer; } .beleg-papier[open] { padding-bottom: 16px; }
+.beleg-papier img { display: block; max-width: 100%; height: auto; } .beleg-text { max-height: 60vh; overflow: auto; } .aw .beleg-text p { margin: 0; padding: 4px 8px; font-size: var(--fs-s); overflow-wrap: anywhere; border-radius: 6px; } .aw .beleg-text .beleg-da { background: var(--warn-bg); color: var(--ink); font-weight: 530; }
+.beleg-schritt.unsicher { border-inline-start: 4px solid var(--warn); } .aw .beleg-gross { font-size: 1.6rem; font-weight: 530; overflow-wrap: anywhere; } .aw .beleg-tipp { background: var(--warn-bg); color: var(--ink); border-radius: var(--r-ctl); padding: 12px 14px; }
+.beleg-knoepfe { display: grid; gap: 12px; } .aw .beleg-knoepfe > button, .aw .beleg-schritt > button { width: 100%; max-width: none; } .beleg-rahmen .rahmen-fuss > :first-child { margin-inline-start: -4px; } .beleg-knoepfe b { display: block; overflow-wrap: anywhere; } [dir="rtl"] .beleg-gross, [dir="rtl"] .beleg-knoepfe b[data-nur-deutsch] { text-align: right; }
+.beleg-zeile { border-top: 1px solid var(--line); padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; } .beleg-zeile > div { min-width: 0; overflow-wrap: anywhere; } .beleg-zeile > button { flex: none; } .beleg-schritt > .beleg-zeile:first-child { border-top: 0; padding-top: 0; }
+.beleg-wahl { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; cursor: pointer; } .beleg-wahl input { width: 24px; height: 24px; margin: 2px 0 0; flex: none; accent-color: var(--accent); } .beleg-wahl > span { display: grid; min-width: 0; }
+@media (min-width: 1024px) { html:not(.schrift-gross) .aw .beleg-rahmen:has(> .rahmen-links:not(:empty)) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 32px; } #aw .af:has(> .beleg-rahmen > .rahmen-links:not(:empty)), #aw:has(.beleg-rahmen > .rahmen-links:not(:empty)) > :not(.aw) { max-width: 1040px; } .rahmen-links > .beleg-papier { background: none; border: 0; padding: 0; } }
+/* Lese-Blatt (src/antrag-leseblatt.js): links Deutsch, daneben die Übersetzung; am Handy untereinander */
+.aw-lese-paar { display: grid; gap: 2px 20px; min-width: 0; }
+.aw-lese-paar > * { min-width: 0; overflow-wrap: anywhere; }
+.aw-lese-zeile { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 10px; break-inside: avoid; }
+.aw-lese-uz { text-align: start; }
+.aw-lese-paar .aw-lese-punkt { padding-inline-start: 0; }
+.aw-lese-wahl { box-sizing: border-box; width: 100%; max-width: 22em; min-height: 52px; border: 2px solid var(--field); border-radius: var(--r-ctl); padding: 0 14px; background: var(--surface); color: var(--ink); font: inherit; }
+@media (min-width: 700px) { .aw-lese-paar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media print { .aw-lese-paar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); break-inside: avoid; } }

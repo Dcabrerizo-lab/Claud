@@ -291,7 +291,7 @@ var Ausfuellhilfe = (function () {
   // Einstieg in einer Karte (Brief „Antragsformular“: #scan bzw. #afStart): Knopf „Antragsformular ausfüllen“ → Auswahl
   function einstieg(ziel) {
     if (!ziel || ziel.querySelector('[data-afh-einstieg]')) return;
-    var b = knopf('btn primary afh-einstieg', t('briefe.formular'), function () { oeffnen(null); });
+    var b = knopf('btn ghost afh-einstieg', t('briefe.formular'), function () { oeffnen(null); });
     b.setAttribute('data-afh-einstieg', ''); b.setAttribute('data-t', 'briefe.formular');
     var box = el('div', 'btns afh-einstieg-box'); box.appendChild(b);
     var h = ziel.querySelector('h2'), c = ziel.querySelector('.card');

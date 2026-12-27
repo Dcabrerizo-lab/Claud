@@ -74,6 +74,7 @@
   "bp.datum.zukunft": "Ta data jest w przyszłości. Porównaj ją z pismem i wpisz właściwą datę.",
   "bp.vb.zugang.falsch": "Ten dzień nie może być prawidłowy. Musi przypadać między datą pisma a dniem dzisiejszym.",
   "bp.wid.alt": "Dane zostały zmienione. Pismo już do nich nie pasuje. Trzeba je utworzyć na nowo.",
+  "bp.wid.altEigen": "Najpierw trzeba skopiować własne zdania, inaczej przepadną.",
   "bp.an.frist": "Termin w piśmie: {frist}",
   "bp.an.zeile": "Tak jest napisane w piśmie: „{zeile}”",
   "bp.an.pruefen": "Sprawdź termin w piśmie samodzielnie. Rozpoznawanie tekstu może się mylić.",
@@ -381,5 +382,7 @@
   "pb.frage.netz": "Różnica odpowiada kwocie w decyzji (np. potrąceniu lub płatności na rzecz innych). Warto to sprawdzić.",
   "pb.direkt": "Część ({wert}) trafia bezpośrednio do innych, np. do wynajmującego. Na konto wpływa mniej.",
   "pb.aufr.hochSa": "W decyzji jest potrącenie (Aufrechnung) w wysokości {wert} miesięcznie. To więcej niż zwykle (w urzędzie socjalnym (Sozialamt) zwykle najwyżej 30 % stawki podstawowej 1). Warto sprawdzić to z poradnią. Powyżej trzeba wpisać kwotę przed potrąceniem.",
-  "pb.defekt": "Nie udało się odczytać zapisanych wpisów do tego pisma. Kopia została zachowana. Trzeba wpisać wartości ponownie albo wczytać pismo jeszcze raz."
+  "pb.defekt": "Nie udało się odczytać zapisanych wpisów do tego pisma. Kopia została zachowana. Trzeba wpisać wartości ponownie albo wczytać pismo jeszcze raz.",
+  "pf.st.wid": "Sprzeciw lub wyższy stopień opieki",
+  "pf.st.schreiben": "Pismo"
 }

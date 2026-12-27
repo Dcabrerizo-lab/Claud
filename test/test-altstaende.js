@@ -90,9 +90,9 @@ FAELLE.forEach((f) => {
   const geburt = d.querySelector('#aufUnterlagen input[data-haken="u|geburt"]');
   ck('[altstaende-mappe] Alter Haken „uvg|s.uvg.u1“ (Geburtsurkunde) zählt in der neuen Liste als abgehakt', !!geburt && geburt.checked, geburt && geburt.outerHTML.slice(0, 120));
   ck('[altstaende-mappe] Alte Schritte „Anschreiben“ und „Formular“ erledigt: Schritt „Anträge stellen“ erledigt; „Abschicken“ erledigt', d.querySelector('#aufAntraege input[data-haken="mappe|antraege"]').checked && /^✓/.test(d.getElementById('statAntraege').textContent) && /^✓/.test(d.getElementById('statAbschicken').textContent));
-  ck('[altstaende-mappe] Absender aus dem alten Stand: Status „eingetragen“, im Brief', /^✓/.test(d.getElementById('statAngaben').textContent) && /Erika Alt\nAltweg 2\n91054 Erlangen/.test(d.getElementById('mappeBody').textContent));
   geburt.checked = false; geburt.dispatchEvent(new alt.w.Event('change', { bubbles: true }));
   ck('[altstaende-mappe] Abwählen entfernt auch den alten Schlüssel', !d.querySelector('#aufUnterlagen input[data-haken="u|geburt"]').checked && !/uvg\|s\.uvg\.u1/.test(alt.w.localStorage.getItem('lotse.haken') || ''));
+  ck('[altstaende-mappe] Absender aus dem alten Stand: Status „eingetragen“, im Brief', /^✓/.test(d.getElementById('statAngaben').textContent) && /Erika Alt\nAltweg 2\n91054 Erlangen/.test(d.getElementById('mappeBody').textContent));
   d.getElementById('mappeClose').click();
   // Widerspruch Jobcenter (Brief prüfen): Absender eingesetzt
   klick(d.querySelector('#appnav [data-ansicht="start"]')); klick(d.getElementById('goBriefe')); klick(d.getElementById('brief-jc'));

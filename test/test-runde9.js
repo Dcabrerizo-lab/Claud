@@ -350,6 +350,13 @@ async function zusatz() {
     const blatt = (/Wohngeld.{0,200}/.exec([...t.d.querySelectorAll('#kbSeite *')].map((x) => (x.children.length ? '' : x.textContent)).filter(Boolean).join(' ')) || [''])[0];
     ck(`[r9-klient] Blatt im Januar für ${ort || plz}, Vorgang nicht geöffnet: neue Mietenstufe (ab ${neu} €)`, st === alt && blatt.includes(neu), [st, blatt]);
   }
+  { // [klient-unterhalt-bis] Unterhalt nicht beantwortet: Das Blatt nennt für einen nicht geöffneten Vorgang dieselbe Obergrenze wie für den geöffneten, nie eine Untergrenze (Prüferfund 26.12.2026)
+    const s = await app(JETZT, { profi: true }), OPT = { adults: 1, kids: 1, kidsU6: 0, kids14: 0, kidsAlter: true, young: 0, ek1Art: 'lohn', ek1Brutto: 1500, ek1Netto: 1200, miete: 620, vermoegen: 0, unterhalt: '', gebJahr: 1990 };
+    for (const n of ['Alt', 'Neu']) { K.nav(s, 'ordner'); K.anlegen(s, n); await K.warte(50); s.w.__solo.set(OPT); s.setze('plz', '91054'); s.w.__solo.speichern(); await K.warte(400); }
+    s.k('kbOpen'); await K.warte(50); const blatt = () => [...s.d.querySelectorAll('#kbSeite *')].map((x) => (x.children.length ? '' : x.textContent)).filter((x) => /€/.test(x)).join(' | '), offen = blatt();
+    const vs = [...s.d.querySelectorAll('#kbWahl select')].find((x) => /Alt/.test(x.textContent)); vs.value = [...vs.options].find((x) => /Alt/.test(x.textContent)).value; K.fire(s, vs, 'change'); await K.warte(200); const zu = blatt();
+    ck('[klient-unterhalt-bis] nicht geöffneter Vorgang: gleiches Blatt wie der geöffnete, Beträge als „bis“', /bis (etwa|ca\.)/.test(offen) && offen === zu, [offen.slice(0, 200), zu.slice(0, 200)]);
+  }
   { // Seiten der Pflege über Silvester offen
     const s = await app('2026-12-31T20:00:00'); s.w.__solo.set({ adults: 1, kids: 0, ek1Art: 'rente', ek1Brutto: 1100, ek1Netto: 980, miete: 500, gebJahr: 1950, pflegegrad: '3', plz: '90419' }); s.k(s.$('c-pflege').querySelectorAll('.pi-link')[2]);
     const a = f(s.$('pflegeInfo').textContent); s.uhr('2027-01-04T10:00:00'); s.d.dispatchEvent(new s.w.Event('visibilitychange')); await K.warte(30); const b = f(s.$('pflegeInfo').textContent);

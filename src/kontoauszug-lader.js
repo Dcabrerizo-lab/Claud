@@ -88,6 +88,7 @@ var Kontoauszug = (function () {
     init: function (c) { ctx = c; if (echt) echt.init(c); },
     oeffnen: oeffnen, einstieg: einstieg, laden: laden, sprache: neuZeichnen,
     offen: function () { return !!(echt && echt.offen()); },
+    bleibt: function () { return !!(echt && echt.bleibt()); },
     schliessen: function () { if (echt) echt.schliessen(); },
     // Vorgangswechsel u. Ä.: Blatt zu und Meldungen am Knopf leeren (auch die Ladefehler-Meldung des Laders)
     zuruecksetzen: function () { if (echt && echt.zuruecksetzen) echt.zuruecksetzen(); document.querySelectorAll('.ka-status').forEach(function (p) { p.textContent = ''; p.hidden = true; }); },

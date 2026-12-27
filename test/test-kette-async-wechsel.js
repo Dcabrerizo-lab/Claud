@@ -82,7 +82,20 @@ const WEGE = [
   { id: 'kontoauszug-pdf', name: 'Kontoauszug: PDF',
     start: async (A, st) => { pdfjs(A.w, st, AUSZUG); A.w.Kontoauszug.oeffnen(); await warte(5); datei(A, 'kaPdf', 'application/pdf'); },
     nachWechsel: (A) => { A.w.Kontoauszug.oeffnen(); },
-    sichtbar: (A) => A.d.querySelectorAll('#ka .ka-zeile').length > 0, frei: (A) => ![...A.d.querySelectorAll('#ka .ka-wege button')].some((b) => b.disabled) }
+    sichtbar: (A) => A.d.querySelectorAll('#ka .ka-zeile').length > 0, frei: (A) => ![...A.d.querySelectorAll('#ka .ka-wege button')].some((b) => b.disabled) },
+  { id: 'antragsweg-vordruck', name: 'Antrag ausfüllen lassen: Vordruck lesen',
+    start: async (A, st) => {
+      const felder = JSON.parse(fs.readFileSync(path.join(__dirname, 'daten', 'pdf-feldnamen-ba.json'), 'utf8')).vordrucke.KDU.felder, w = A.w;
+      const K = { T: class { getText() { return ''; } getMaxLength() { return 0; } }, C: class { isChecked() { return false; } }, R: class { getSelected() { return undefined; } } };
+      const leer = () => class {};
+      w.PDFLib = { PDFTextField: K.T, PDFCheckBox: K.C, PDFRadioGroup: K.R, PDFDropdown: leer(), PDFOptionList: leer(), PDFButton: leer(), PDFSignature: leer(),
+        PDFDocument: { load: () => st.spaeter({ getForm: () => ({ getFields: () => felder.map(([name, art]) => Object.assign(new K[art](), { getName: () => name })) }) }) } };
+      let k = null; w.AntragswegApp.oeffnen('ggeld'); await bis(() => w.AntragswegApp.offen(), 4000);
+      const W = w.Antragsweg, auf = W.oeffnen; W.oeffnen = (box, c, s) => { k = c; return auf(box, c, s); }; w.AntragswegApp.schliessen(); w.AntragswegApp.oeffnen('ggeld'); W.oeffnen = auf;
+      k.vordrucke(['KDU', 'HA'], () => {}); datei(A, 'awDateien', 'application/pdf');
+    },
+    nachWechsel: (A) => { A.w.AntragswegApp.oeffnen('ggeld'); },
+    sichtbar: (A) => !!A.d.querySelector('#aw .aw-holen li.da'), frei: (A) => !A.w.AntragswegApp.liest() }
 ];
 
 (async () => {

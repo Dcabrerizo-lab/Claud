@@ -46,8 +46,9 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   await tippe('Nein');
   ok('Fortschritt: Bereich 2 von 6', /Bereich 2 von 6/.test(await p.textContent('#pflegeAssist .es-prog')));
   // Später weitermachen: Stand bleibt
-  await p.click('text=Später weitermachen');
-  ok('Später weitermachen führt zurück zum Fragebogen', await p.isVisible('#v-leistungen'));
+  await p.click('text=Später weitermachen'); await sichtbar('#v-start');
+  ok('Später weitermachen führt zur Startseite', await p.isVisible('#v-start'));
+  await p.evaluate(() => { location.hash = '#leistungen'; }); await sichtbar('#paStart');
   await p.click('#paStart');
   ok('Beim nächsten Öffnen geht es an derselben Stelle weiter', /Verstehen, Erinnern/.test(await frage()), await frage());
   await tippe('Nein'); await tippe('Nein'); // Bereich 2 und 3
@@ -121,7 +122,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   ok('Mit Pflegegrad 1: Kachel „Höherstufung beantragen“', /Höherstufung beantragen/.test(await p.textContent('#pflegeAssist .pa-k-antrag')));
   await p.click('#pflegeAssist .pa-k-antrag');
   ok('Öffnet „Brief prüfen“ mit dem Pflegegutachten', await p.isVisible('#p-pflege'));
-  ok('Höherstufung ist gewählt', await p.isChecked('#pf-art-h'));
+  ok('Höherstufung ist gewählt und zu sehen, Weiter führt zu den eigenen Antworten', await p.isChecked('#pf-art-h') && await p.isVisible('#pf-art-h')); await p.click('#pfWeiter'); // eine Sache nach der anderen [pf-stufen]
   // Eigene Antworten stehen als Karten da, nie in den Feldern des Gutachtens (Prüfrunde 8, 19.12.2026)
   ok('Eigene Antworten als Karten ohne Haken (1.1 überwiegend unselbständig, Alter 84), Gutachten leer', (await p.inputValue('#pf-wid-liste .pw[data-id="1.1"] select')) === '2' && !(await p.isChecked('#pf-wid-liste .pw[data-id="1.1"] .pw-mit')) && (await p.inputValue('#pf-1\\.1')) === '' && (await p.inputValue('#pf-alter')) === '84' && await p.isVisible('#pf-hoch-ohne'));
   // Letztes Gutachten mit denselben Werten eintragen
@@ -133,18 +134,18 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   ok('Pflege: Bereiche zugeklappt mit Stand', await p.evaluate(() => document.querySelectorAll('#pf-module details.pf-bereich:not([open])').length === 6 && /von \d+ eingetragen/.test(document.querySelector('#pf-bereich-1 .pf-zahl').textContent)));
   // Gutachten bewertet niedriger: 1.1 und 1.2 „selbständig“ → zwei Abweichungen, Übernahme in den Widerspruch
   await p.evaluate(() => document.querySelectorAll('#pf-module details.pf-bereich').forEach((x) => { x.open = true; })); // Bereiche sind zugeklappt
-  await p.selectOption('#pf-1\\.1', '0'); await p.selectOption('#pf-1\\.2', '0'); await warte(() => /Bei 2 Fragen/.test(document.getElementById('pf-vergleich').textContent) && document.querySelectorAll('#pf-wid-liste .pw[data-auto="1"]').length === 2);
+  await p.evaluate(() => window.Stufen.geh('b1')); await p.selectOption('#pf-1\\.1', '0'); await p.selectOption('#pf-1\\.2', '0'); await warte(() => /Bei 2 Fragen/.test(document.getElementById('pf-vergleich').textContent) && document.querySelectorAll('#pf-wid-liste .pw[data-auto="1"]').length === 2);
   ok('Vergleich zeigt zwei Abweichungen', /Bei 2 Fragen/.test(await p.textContent('#pf-vergleich')), await p.textContent('#pf-vergleich'));
   ok('Abweichungen stehen von selbst als Karten mit Beschreibungsfeld da', (await p.locator('#pf-wid-liste .pw[data-auto="1"]').count()) === 2 && (await p.locator('#pf-wid-liste .pw[data-id="1.1"] textarea').count()) === 1);
   ok('Karte nennt den Wert aus dem Gutachten und die eigene Einschätzung', /Im Gutachten: „schafft es allein“/.test(await p.textContent('#pf-wid-liste .pw[data-id="1.1"]')) && (await p.inputValue('#pf-wid-liste .pw[data-id="1.1"] select')) === '2');
-  await p.fill('#pf-wid-liste .pw[data-id="1.1"] textarea', 'Sie kommt nachts nicht allein hoch und muss gedreht werden.');
+  await p.evaluate(() => window.Stufen.geh('abw')); await p.fill('#pf-wid-liste .pw[data-id="1.1"] textarea', 'Sie kommt nachts nicht allein hoch und muss gedreht werden.');
   await p.uncheck('#pf-wid-liste .pw[data-id="1.2"] .pw-mit');
   // Gutachten-Wert auf eigenen Wert: die leere Karte 1.2 verschwindet, die ausgefüllte 1.1 bleibt
-  await p.selectOption('#pf-1\\.2', '2'); await warte(() => !document.querySelector('#pf-wid-liste .pw[data-id="1.2"]'));
+  await p.evaluate(() => window.Stufen.geh('b1')); await p.selectOption('#pf-1\\.2', '2'); await warte(() => !document.querySelector('#pf-wid-liste .pw[data-id="1.2"]'));
   ok('Karte ohne Abweichung und ohne Text verschwindet', (await p.locator('#pf-wid-liste .pw[data-id="1.2"]').count()) === 0 && (await p.locator('#pf-wid-liste .pw[data-id="1.1"]').count()) === 1);
   ok('Beschreibung bleibt beim Neurechnen erhalten', /nachts nicht allein/.test(await p.inputValue('#pf-wid-liste .pw[data-id="1.1"] textarea')));
   // Ohne Profi-Lizenz (Vertriebsreife-Prüfung 12.12.2026, Recht ROT): reiner Antrag, die Abweichungen stehen in der Liste für die Beratung
-  await p.click('#pf-wid-mach');
+  await p.evaluate(() => window.Stufen.geh('abs')); await p.click('#pf-wid-mach');
   const schreiben = await p.inputValue('#pf-wid-text');
   ok('Antrag ohne Begründung (Privatansicht)', /Antrag auf Höherstufung/.test(schreiben) && !/nachts nicht allein/.test(schreiben), schreiben.slice(0, 600));
   await p.click('#pf-ber-mach');
@@ -152,13 +153,13 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   ok('Liste für die Beratung enthält die Abweichung mit der Beschreibung aus dem Alltag', /1\.1 .*„selbständig“, heute „überwiegend unselbständig“\.\s+Im Alltag: Sie kommt nachts nicht allein hoch/.test(liste1), liste1.slice(0, 600));
   // Jede Bewertung wird verglichen: auch Inkontinenz, Sonde, jede Maßnahme in Bereich 5 und 5.16
   await p.evaluate(() => window.PruefpaketPflege.eigene({ stufen: { '1.1': 2, '4.13': 1 }, m5: { '5.1': { tag: 3 }, '5.13': { monat: 3 }, '5.16': 2 }, inkontinenz: { harn: true, stuhl: false }, alterJahre: '84' }));
-  await sichtbar('#pf-m5-leer');
+  await p.evaluate(() => window.Stufen.geh('abw')); await sichtbar('#pf-m5-leer');
   ok('Bereich 5 leer: Hinweis, Häufigkeiten aus dem Gutachten einzutragen', await p.isVisible('#pf-m5-leer'));
-  await p.fill('#pf-5\\.1-tag', '1'); await p.dispatchEvent('#pf-5\\.1-tag', 'input'); await warte(() => !!document.querySelector('#pf-wid-liste [data-id="5.1"]'));
+  await p.evaluate(() => window.Stufen.geh('b5')); await p.fill('#pf-5\\.1-tag', '1'); await p.dispatchEvent('#pf-5\\.1-tag', 'input'); await warte(() => !!document.querySelector('#pf-wid-liste [data-id="5.1"]'));
   const karten = await p.evaluate(() => [...document.querySelectorAll('#pf-wid-liste .pw')].map((z) => z.dataset.id));
   ok('Vergleich umfasst Inkontinenz, Sonde, Medikamente, Arztbesuche und Diät', ['ink-harn', '4.13', '5.1', '5.13', '5.16'].every((x) => karten.includes(x)), karten);
   ok('Medikamente: Gutachten 1-mal, eigene Einschätzung 3-mal am Tag', /Im Gutachten: 1-mal am Tag/.test(await p.textContent('#pf-wid-liste [data-id="5.1"]')) && /3-mal am Tag/.test(await p.textContent('#pf-wid-liste [data-id="5.1"]')));
-  await p.fill('#pf-wid-liste [data-id="5.1"] textarea', 'Dreimal täglich Tabletten richten.');
+  await p.evaluate(() => window.Stufen.geh('abw')); await p.fill('#pf-wid-liste [data-id="5.1"] textarea', 'Dreimal täglich Tabletten richten.'); await p.evaluate(() => window.Stufen.geh('abs')); 
   await p.click('#pf-ber-mach');
   const s2 = await p.inputValue('#pf-ber-text');
   ok('Liste für die Beratung enthält Bereich 5 und Inkontinenz mit Beschreibung', /Medikamente richten und geben: .*1-mal am Tag, .*3-mal am Tag\.\s+Im Alltag: Dreimal täglich Tabletten richten\./.test(s2) && /Harninkontinenz/.test(s2), s2.slice(0, 900));
@@ -180,7 +181,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   ok('Kind 10 Monate: Frage zum Füttern statt Waschen', /Füttern/.test(await frage()), await frage());
   ok('Kind: Erklärungen erwähnen den Vergleich mit gesunden Kindern', true);
   // Fremde Sprache: Hinweis „nur auf Deutsch“
-  await p.click('text=Später weitermachen'); await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, 'tr'); await p.click('#paStart');
+  await p.click('text=Später weitermachen'); await sichtbar('#v-start'); await p.evaluate(() => { location.hash = '#leistungen'; }); await sichtbar('#paStart'); await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, 'tr'); await p.click('#paStart');
   ok('Türkisch: Einschätzung übersetzt, kein Hinweis „nur Deutsch“', !(await p.isVisible('#paNurDe')) && !/Wie alt|Wahrscheinlich|Bereich \d/.test(await p.textContent('#pflegeAssist')), await p.textContent('#pflegeAssist'));
   ok('Keine Skriptfehler', fehler.length === 0, fehler);
   await b.close();

@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1024" height="1024">
-  <!-- SoLo-Logo „Sprechblase mit Haken“, Design „Warm und menschlich“: Petrol #0f6b5c, Creme #fffaf3, Haken Koralle #ff7a59.
-       Im Kopf der App mit rx=30; als App-Symbol vollflächig ohne Rundung (die Stores runden selbst ab, siehe tools/mkicon.js). -->
-  <rect width="100" height="100" rx="30" fill="#0f6b5c"/>
-  <path d="M30 26h40a12 12 0 0 1 12 12v20a12 12 0 0 1-12 12H50L36 82V70h-6a12 12 0 0 1-12-12V38a12 12 0 0 1 12-12z" fill="#fffaf3"/>
-  <path d="M37 48l9 9 18-18" fill="none" stroke="#ff7a59" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>

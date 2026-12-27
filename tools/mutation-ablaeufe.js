@@ -42,7 +42,7 @@ const { execSync, spawn } = require('child_process');
 const { zufall } = require('../test/zufall.js');
 
 const ROOT = path.join(__dirname, '..');
-const DATEIEN = ['src/weitergabe.js', 'src/klient.js', 'erweiterungen/vorschau.js', 'erweiterungen/widerspruch.js', 'src/fristen.js', 'src/vorgaenge.js'];
+const DATEIEN = ['src/weitergabe.js', 'src/klient.js', 'erweiterungen/vorschau.js', 'erweiterungen/widerspruch.js', 'src/fristen.js', 'src/vorgaenge.js', 'src/antragsweg-app.js']; // antragsweg-app.js seit 25.12.2026 (Ketten test-kette-antraege*.js, test-kette-absender.js)
 const ANZAHL = process.env.MUT_ANZAHL === undefined ? 48 : Number(process.env.MUT_ANZAHL);
 const SEED = Number(process.env.MUT_SEED) || 20261213;
 const PARALLEL = Number(process.env.MUT_PARALLEL) || 4;

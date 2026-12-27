@@ -165,7 +165,7 @@ Vorschlag: „Wer pflegt? ◉ Angehörige → Pflegegeld 599 € ○ Pflegediens
 | „Dazu immer: Entlastungsbetrag 131 €“ | nur mit „bis“ und „kein Geld aufs Konto“ | „bis 131 € im Monat für anerkannte Hilfen“. „Immer“ stimmt nur für häusliche Pflege |
 | „Vertretung 3.539 €/Jahr“ | nur mit „bis“ | „bis 3.539 € im Jahr, die Pflegekasse bezahlt Rechnungen“. Nicht bei PG 1 zeigen |
 | Tagespflege „dazu“ | ja (§ 41 Abs. 3) | Betrag mit „bis“ |
-| Paragrafen nur im Beratungsmodus (Audit D Nr. 6) | zulässig | Quelle und Stand der Beträge bleiben sichtbar |
+| Paragrafen nur im Beratungsmodus (Audit D Nr. 6) | zulässig | Quelle und Stand der Beträge bleiben sichtbar (seit 26.12.2026 einmal unter „Über die App“, Entscheidung David) |
 
 **Textvorschlag:**
 

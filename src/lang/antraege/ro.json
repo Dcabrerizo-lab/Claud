@@ -47,5 +47,9 @@
   "ant.n.nachfragen": "Fără răspuns de mult timp: {name}",
   "f.onlineLink": "Deschide cererea online",
   "ant.bescheid": "Verifică decizia",
-  "ant.wid.vorbei": "Conform acestui calcul, ultima zi pentru a contesta decizia (Bescheid) a fost {datum}. Dacă scrisoarea a sosit mai târziu sau decizia nu explică cum o poți contesta (Rechtsbehelfsbelehrung), termenul poate fi încă în curs. Un centru de consiliere poate verifica acest lucru – și dacă decizia mai poate fi schimbată."
+  "ant.wid.vorbei": "Conform acestui calcul, ultima zi pentru a contesta decizia (Bescheid) a fost {datum}. Dacă scrisoarea a sosit mai târziu sau decizia nu explică cum o poți contesta (Rechtsbehelfsbelehrung), termenul poate fi încă în curs. Un centru de consiliere poate verifica acest lucru – și dacă decizia mai poate fi schimbată.",
+  "ant.ausfuellen": "Completează cererea cu SoLo",
+  "ant.nurDe": "Formularele sunt în germană. Deocamdată și aceste pagini sunt doar în germană.",
+  "ant.neuForm": "Formularele nu mai corespund cu datele tale. Creează-le din nou.",
+  "ant.teil": "datele din „Completează cererea cu SoLo”, cu cont, număr fiscal și număr de asigurare de pensie"
 }

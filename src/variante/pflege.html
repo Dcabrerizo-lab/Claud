@@ -141,7 +141,7 @@
   .var-pflege .var-weg-satz { font-weight: 600; margin: 0 0 10px; }
   .var-pflege .var-erg-mehr { margin-top: 14px; }
   .var-pflege .var-erg-mehr > summary { min-height: 48px; font-weight: 700; }
-  .var-pflege .app.sf-erg .kb-open:not(:has(button:not([hidden]))), .var-pflege .app.sf-erg #together:empty { display: none; }
+  .var-pflege .app.sf-erg .kb-open:not(:has(button:not([hidden]))) { display: none; }
   .var-pflege .app.sf-erg .summary { margin-bottom: 4px; padding-bottom: 0; }
   /* ===== Bedienungsprüfung 05.12.2026 (Funde 5, 10, 11, 12) ===== */
   /* Untere Leiste in rem (wächst mit großer Schrift und Systemschrift): 16,2 px statt 13,3 px bei 360 px; bei großer Schrift 20 px, Wörter
@@ -175,8 +175,6 @@
   .var-pflege a.sen-tel-knopf, .var-pflege a.var-tel { min-width: 0; max-width: 100%; }
   .var-pflege :is(.sen-tel-txt, .var-tel > span) { min-width: 0; overflow-wrap: anywhere; }
   .var-pflege :is(.sen-tel-nr, .var-tel-nr) { white-space: normal; }
-  /* „Geprüft“-Abzeichen nicht an jeder Karte (Fund 9): Stand und Quelle stehen in der Karte unter „Quelle und Stand“ */
-  .var-pflege #cards details.siegel { display: none; }
   /* „Ihre Angaben“ kurz (Fund 7): je Abschnitt eine Zeile, alle Antworten mit „ändern“ zugeklappt */
   .var-pflege .sf-ueb-kurz { list-style: none; margin: 4px 0 16px; padding: 12px 16px; display: grid; gap: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
   .var-pflege .sf-ueb-alle { margin-top: 12px; }

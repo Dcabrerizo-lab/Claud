@@ -145,7 +145,7 @@ const abbild = (A) => { try { return JSON.parse(A.mem['lotse.pruefung']); } catc
     ck('[wg-pruefung] Pflege-Einschätzung abgewählt: ihre Karten und ihr Merker gehen nicht mit, selbst ergänzte bleiben', mit.pf.st.pf.karten.some((k) => k.auto) && !!mit.pf.st.pf.eigen && !ohne.pf.st.pf.karten.some((k) => k.auto) && !ohne.pf.st.pf.eigen && ohne.pf.st.pf.karten.some((k) => k.t === 'Selbst ergänzt.')); }
   const paket = W.vorgangBauen(daten, { pruefung: true }, { name: 'B' }), CODE = W.codeVorschlag(), kode = await W.packen(paket, CODE), aus = await W.auspacken(kode, CODE);
   ck('[wg-pruefung] gepackt und wieder gelesen: gleich', J(aus.daten) === J(paket.daten));
-  { const alt = W.pruefen(Object.assign({}, paket, { fv: 3 })), neu = W.pruefen(Object.assign({}, paket, { fv: 4 })); ck('[wg-pruefung] Formatversion 3 bekannt, 4 nicht', W.FV === 3 && !!alt && !neu); }
+  { const alt = W.pruefen(Object.assign({}, paket, { fv: 5 })), neu = W.pruefen(Object.assign({}, paket, { fv: 6 })); ck('[wg-pruefung] Formatversion 5 bekannt, 6 nicht', W.FV === 5 && !!alt && !neu); }
   for (const [was, j] of [['unbekannter Teil', { v: 1, xy: {}, nk: { f: {} } }], ['falsche Version', { v: 2, nk: { f: {} } }], ['ohne Prüfung', { v: 1 }], ['Feld eines anderen Teils', { v: 1, nk: { f: { 'pf-datum': ['2026-01-01'] } } }], ['Text statt Liste', { v: 1, nk: { f: { 'nk-von': 'x' } } }], ['zu tief', { v: 1, nk: { f: {}, st: { a: { b: { c: { d: { e: { f: { g: { h: { i: 1 } } } } } } } } } } }], ['Prototyp', JSON.parse('{"v":1,"nk":{"f":{},"st":{"__proto__":{"a":1}}}}')]])
     ck(`[wg-pruefung] fremde Datei, ${was}: abgelehnt`, W.pruefen({ s: 1, typ: 'vorgang', name: '', datum: null, daten: { 'lotse.pruefung': J(j) } }) === null);
 

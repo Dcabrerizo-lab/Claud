@@ -3,16 +3,14 @@
   "erg.f.einkommen": "Revenus",
   "erg.f.vermoegen": "Épargne",
   "erg.f.miete": "Loyer",
+  "erg.f.unterhalt": "Pension alimentaire pour les enfants",
   "erg.angeben": "Indiquer maintenant",
-  "erg.siegel": "Source et date",
-  "erg.siegel.stand": "Chiffres à jour au : {stand}",
-  "erg.siegel.quelle": "Source : {q}",
-  "erg.abgl.wohngeld": "Comparé avec le calculateur officiel de l'aide au logement (Wohngeldrechner, BMWSB) le {datum}.",
-  "erg.abgl.kiz": "Comparé avec le KiZ-Lotse de la Familienkasse le {datum}.",
-  "erg.abgl.elterngeld": "Comparé avec le calculateur d'allocation parentale du Familienportal le {datum}.",
   "erg.de": "Afficher en allemand",
   "erg.next.h": "Prochaine étape",
   "erg.next.fehlt": "Encore à indiquer : {liste}. Avec ces informations, SoLo peut évaluer les aides plus précisément.",
   "erg.next.antrag": "D'abord : demander {was}.",
-  "erg.weg.h": "Soit l'un, soit l'autre : {a} ou {b}"
+  "erg.weg.h": "Soit l'un, soit l'autre : {a} ou {b}",
+  "rfk.mit": "Avec la décision (Bescheid), une exonération de la redevance audiovisuelle (Rundfunkbeitrag) est aussi possible.",
+  "rfk.knapp": "Avec la décision (Bescheid), une exonération de la redevance audiovisuelle (Rundfunkbeitrag) est aussi possible. C'est parfois possible aussi après un refus de très peu.",
+  "rfk.knopf": "Demande d'exonération"
 }

@@ -8,6 +8,12 @@ Für SoLo und SoLo Pflege & Rente. Erst die automatische Prüfung, dann die drei
 abgeglichen (`verkuendet: true` mit `fundstelle`). Steht irgendwo noch `beschlossen: true` ohne `verkuendet: true`, den Schalter vorher ausschalten.
 Abgleich-Liste: `docs/GESETZES-WAECHTER.md`.
 
+## Pflichtpunkt: Amtliche Vordrucke aktuell (David, 25.12.2026)
+
+☐ Vor jeder Version, besonders im **Januar und Juli** (dann ändern die Ämter ihre Vordrucke am häufigsten): GitHub → Actions → „Vordruck-Wächter“ → „Run workflow“.
+Alle Befunde (Issue `pruefung-vordrucke`) abgearbeitet; die im Bericht als „Datei nicht prüfbar“ genannten Vordrucke von Hand im Browser geladen und örtlich
+geprüft; Online-Formular zum Rundfunkbeitrag angesehen. Ablauf: `docs/PRUEFUNGEN.md`, Abschnitt „Vordruck-Wächter“.
+
 ## Schritt 1: Automatische Prüfung (Punkte 10–15)
 
 GitHub → Actions → „Freigabe-Prüfung“ → „Run workflow“ → App wählen (beide) → Start. Dauer etwa 45 Minuten.

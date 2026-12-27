@@ -340,6 +340,7 @@ async function fach() {
   await K.warte(30);
   await oeffne(s, 'goLeistungen', 'leistungen');
   s.$('p3').click(); await K.warte(150);
+  if (s.$('pcAngaben')) { s.$('pcAngaben').click(); await K.warte(30); } // PC: Der Fragebogen steht im Reiter „Ergebnis“ erst nach „Alle Fragen des Checks öffnen“
   ck('[ks-fach] Formular „Alles auf einer Seite“ an (Berater)', s.$('sfAllesBtn').getAttribute('aria-checked') === 'true' && !s.$('app').classList.contains('sf-an'), [s.$('sfAllesBtn').getAttribute('aria-checked'), s.$('app').className]);
   // Wohnort aus der PLZ: Mietstufe vorbelegt, „ändern“ öffnet das Feld; geänderte Stufe zählt
   K.tippe(s, 'plz', '90419'); await K.warte(80);

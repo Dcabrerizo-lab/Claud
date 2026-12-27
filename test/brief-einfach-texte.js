@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, '..');
 const ABSCHNITTE = ['p-pflege', 'p-bescheid', 'p-gsa', 'p-wg', 'p-kiz', 'p-nk', 'p-andere'];
 const norm = (s) => String(s).replace(/\s+/g, ' ').trim();
 // sichtbarer Text: enthält ein Wort mit Buchstaben; keine reinen Zahlen, Zeichen oder Kennungen
-const textig = (s) => /[A-Za-zÄÖÜäöüß]{2,}/.test(s) && !/^[a-z0-9_.#-]+$/.test(s);
+const textig = (s) => /[A-Za-zÄÖÜäöüß]{2,}/.test(s) && !/^[a-z0-9_.#-]+$/.test(s) && !/^#[a-z]/.test(s) && !/^[a-z]+[A-Z][A-Za-z]*$/.test(s); // auch keine Selektoren (#pf-wid …) und Kennungen (pfWeiter)
 
 function statisch() {
   const html = fs.readFileSync(path.join(ROOT, 'erweiterungen', 'vorschau.html'), 'utf8');

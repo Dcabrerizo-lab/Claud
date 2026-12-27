@@ -74,6 +74,7 @@
   "bp.datum.zukunft": "Această dată este în viitor. Te rog compar-o cu scrisoarea și introdu data corectă.",
   "bp.vb.zugang.falsch": "Această zi nu poate fi corectă. Trebuie să fie între data scrisorii și azi.",
   "bp.wid.alt": "Datele au fost modificate. Scrisoarea nu mai corespunde. Trebuie creată din nou.",
+  "bp.wid.altEigen": "Mai întâi trebuie copiate propozițiile proprii, altfel se pierd.",
   "bp.an.frist": "Termenul din scrisoare: {frist}",
   "bp.an.zeile": "Așa scrie în scrisoare: „{zeile}”",
   "bp.an.pruefen": "Te rog, verifică singur(ă) termenul în scrisoare. Recunoașterea textului poate greși.",
@@ -219,7 +220,7 @@
   "bp.abgeben.beratung": "Pașii următori: ia lista și decizia la centrul de consiliere. Acolo se poate verifica ce înseamnă diferențele. Fii atent la termenul pentru contestație.",
   "t.gsa.essenTag": "Necesarul suplimentar pentru prânz este de {betrag} pentru fiecare zi de lucru (valoare pentru {jahr}).",
   "t.gsa.antrag": "Cererea este valabilă de la prima zi a lunii în care este depusă, dacă în acea lună sunt îndeplinite condițiile. În caz de incapacitate de muncă sau de lucru într-un atelier (Werkstatt), cererea se depune deci cel mai bine în luna în care persoana împlinește 18 ani. De obicei se acordă pentru 12 luni.",
-  "t.gsa.erben": "Bine de știut: moștenitorii nu trebuie să ramburseze mai târziu Grundsicherung.",
+  "t.gsa.erben": "Bine de știut: moștenitorii nu sunt obligați să ramburseze mai târziu Grundsicherung.",
   "t.hzp.wohngeld": "Cine locuiește permanent într-un cămin (Heim) poate primi Wohngeld ca subvenție pentru chirie (Mietzuschuss), dacă nu se plătește Grundsicherung și nici Hilfe zum Lebensunterhalt. Wohngeldstelle verifică acest lucru.",
   "t.weg.kizBezug": "Primești deja Kinderzuschlag. Grundsicherungsgeld intră în discuție dacă banii tot nu ajung. Atunci Kinderzuschlag se socotește venit al copiilor; aplicația calculează aici fără el. Depune totuși cererea curând: Grundsicherungsgeld se plătește doar din luna cererii (§ 37 Abs. 2 SGB II).",
   "bp.esb.t": "Aceasta este o decizie asupra contestației (Einspruchsentscheidung): Familienkasse a decis asupra unei contestații. O nouă contestație (Einspruch) nu este posibilă. Este posibilă doar acțiunea (Klage) la Finanzgericht, în termen de o lună (§ 47 FGO). Ce Finanzgericht este competent scrie în Rechtsbehelfsbelehrung de la sfârșitul scrisorii. Cel mai bine mergeți repede la un centru de consiliere.",
@@ -381,5 +382,7 @@
   "pb.frage.netz": "Diferența corespunde unei sume din decizie (de exemplu o reținere sau o plată către alții). Trebuie verificat.",
   "pb.direkt": "O parte ({wert}) merge direct la alții, de exemplu la proprietar. În cont ajunge mai puțin.",
   "pb.aufr.hochSa": "În decizie apare o compensare (Aufrechnung) de {wert} pe lună. Este mai mult decât de obicei (la oficiul de asistență socială (Sozialamt) de regulă cel mult 30 % din nivelul de necesar standard 1). Trebuie verificat cu un serviciu de consiliere. Mai sus trebuie introdusă suma dinainte de compensare.",
-  "pb.defekt": "Datele salvate pentru această scrisoare nu au putut fi citite. O copie a fost păstrată. Valorile trebuie introduse din nou sau scrisoarea trebuie citită încă o dată."
+  "pb.defekt": "Datele salvate pentru această scrisoare nu au putut fi citite. O copie a fost păstrată. Valorile trebuie introduse din nou sau scrisoarea trebuie citită încă o dată.",
+  "pf.st.wid": "Contestație sau grad de îngrijire mai mare",
+  "pf.st.schreiben": "Scrisoare"
 }
