@@ -11,7 +11,6 @@ global.Akte = A; // spart das ständige Nachladen
 let n = 0, rot = 0; const ck = (t, ok, info) => { n++; if (!ok) { rot++; console.log('FAIL [wg-verneint] ' + t + (info === undefined ? '' : ' -> ' + JSON.stringify(info).slice(0, 1500))); } };
 const teil = (process.argv[2] || '').split('/').map(Number), E = process.env, liste = (v) => v && v.split(','), ganz = !E.NUR && !E.LAND && !teil[1];
 const ALLE = ['BW', 'BY', 'BE', 'BB', 'HB', 'HH', 'HE', 'MV', 'NI', 'NW', 'RP', 'SL', 'SN', 'ST', 'SH', 'TH'], LAND = { wohngeld: ALLE.concat('HE:eigentum', 'BY:eigentum'), wbs: ALLE, ausweis: ALLE, sozialhilfe: ['NI', 'BY'] }, FORM = { NI: 'H', BY: 'SR' }, START = (liste(E.START) || [5, 82, 159]).map(Number);
-// Länder mit denselben Fragen: ein Startwert genügt je Land, die übrigen Startwerte laufen reihum
 // Kein Leck, je mit Grund. Schalter und Einzelheit als Muster
 const BLEIBT = [
   // Tatsachen über die Person oder über mich: gelten auch ohne diesen Antrag
@@ -58,7 +57,7 @@ fs.readdirSync(path.join(SRC, 'fragen')).filter((x) => !/^(gemeinsam|verzeichnis
 });
 if (E.ZEIGE) console.log(Object.entries(lecks).map((x) => x[0] + '  ' + JSON.stringify(x[1]).slice(0, 80)).join('\n') + '\n--- Verlust\n' + Object.entries(verlust).map((x) => x[0] + '  ' + JSON.stringify(x[1]).slice(0, 160)).join('\n'));
 ck('was nicht mehr gilt, geht nicht mit', !Object.keys(lecks).length, lecks); ck('[wg-verneint-bleibt] was gilt, geht unverändert mit', !Object.keys(verlust).length, verlust);
-if (ganz) { ck('Test prüft etwas', faelle > 5000 && schalter.size > 90 && gleich > 5000, [faelle, schalter.size, gleich]); ck('jede Ausnahme wird gebraucht', BLEIBT.every((x) => benutzt.has(x)), BLEIBT.filter((x) => !benutzt.has(x)).map((x) => String(x[0]))); }
+if (ganz) { ck('Test prüft etwas', faelle > 9000 && schalter.size > 120 && gleich > 6000, [faelle, schalter.size, gleich]); ck('jede Ausnahme wird gebraucht', BLEIBT.every((x) => benutzt.has(x)), BLEIBT.filter((x) => !benutzt.has(x)).map((x) => String(x[0]))); }
 
 // ---------- 3. Hauptantrag Jobcenter (src/antragsweg.js) ----------
 if (!E.NUR && !E.LAND && (!teil[1] || teil[0] === 1)) {

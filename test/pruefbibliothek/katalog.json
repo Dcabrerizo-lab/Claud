@@ -9269,7 +9269,7 @@
   {
    "id": "wg-verneint",
    "bereich": "Bedienung",
-   "pruefung": "„Nein“ heißt weg, auch in der Weitergabe: Jede Ja/Nein-Frage jeder Fragen-Tabelle und jeder Schalter im Hauptantrag wird mit Einzelheiten beantwortet und dann verneint; keine Einzelheit geht mit oder steht im Vordruck. Neue Fragen findet der Lauf von selbst",
+   "pruefung": "„Nein“ heißt weg, auch in der Weitergabe: Jede Auswahlfrage (ja/nein, eine, mehrere) jeder Fragen-Tabelle und jeder Schalter im Hauptantrag wird mit Einzelheiten beantwortet und dann anders; keine Einzelheit geht mit, deren Frage in keinem Land mehr gilt. Wohngeld und Wohnberechtigungsschein in allen 16 Ländern. Neue Fragen findet der Lauf von selbst",
    "herkunft": "Nachprüfung 27.12.2026 (Zweig form-doppelt)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -9288,12 +9288,31 @@
   {
    "id": "wg-verneint-bleibt",
    "bereich": "Bedienung",
-   "pruefung": "Gegenprobe zur Weitergabe: Alles, was gilt, kommt unverändert an; eine offene Frage zählt nie als „nein“ und löscht nichts",
+   "pruefung": "Gegenprobe zur Weitergabe, in allen Ländern: Alles, was gilt, kommt unverändert an, auch wenn von mehreren Schaltern nur einer „ja“ sagt (Brandenburg: Raumbedarf erst später); eine offene Frage zählt nie als „nein“ und löscht nichts",
    "herkunft": "Nachprüfung 27.12.2026 (Zweig form-doppelt)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
     "test/test-weitergabe-verneint.js#wg-verneint-bleibt"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ohne-wohnung",
+   "bereich": "Bedienung",
+   "pruefung": "Kein fester Wohnsitz: Die alte Anschrift steht in keinem Antrag, Blatt, Brief und keiner Weitergabe; es gibt einen Hinweis statt einer Sackgasse; „feste Wohnung“ bringt die Eingabe am Gerät zurück",
+   "herkunft": "Nachprüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ohne-wohnung.js#ohne-wohnung"
    ],
    "fassungen": [
     "start"
