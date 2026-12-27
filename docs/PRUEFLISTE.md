@@ -1655,6 +1655,9 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Kinderzuschlag: „viel Vermögen“ neu, wenn jemand dazukommt, auszieht oder ein anderer Mensch ist; „zahlt zu wenig Unterhalt“ neu bei anderer erster Person | ✓ | `af-antwort-bindung` |
 | Hauptantrag beim Jobcenter: anderer Vorname auf derselben Karte → Frage auf der Haushaltsseite, bis dahin nichts vom alten Menschen in den Formularen und kein Speichern; „nur berichtigt“ lässt alles, auch Konto und Nummern, „andere Person“ leert die Karte. Akte ohne Merker: Seiten einmal neu zeigen, gelöscht wird nichts | ✓ | `af-antwort-bindung` |
 | Person entfernt: ihr Name bleibt auch in den Merkern nicht liegen; „Rückgängig“ bringt eine offene Frage zurück | ✓ | `af-antwort-bindung` |
+| Karte mit anderem Vornamen überschrieben: jeder Antrag (auch zum ersten Mal geöffnet), Konto und Nummern, PC-Arbeitsplatz und kurzer Brief fragen zuerst „Ist das eine andere Person?“, vorher wird nichts gefüllt; eine Antwort gilt überall | ✓ | `af-personenfrage` |
+| Weitergabe mit offener Personenfrage: der Empfänger wird gefragt, der alte Name geht nicht mit | ✓ | `af-personenfrage` |
+| Kein Wechsel: alle Anträge nacheinander, keine Frage mehr als vor den Bindungen, beim zweiten Öffnen keine neue | ✓ | `af-ohne-wechsel` |
 
 ## Angaben nur einmal eingeben, richtige Person, Weitergabe (Auftrag David 27.12.2026)
 

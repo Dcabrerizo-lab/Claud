@@ -20,7 +20,9 @@ const TAB = fs.readdirSync(path.join(SRC, 'fragen')).filter((x) => !/^(gemeinsam
   const offen = (a) => { auf(a); let l = M.fehlende(e(a)).filter((x) => !x.weiter); if (T.buendeln) l = T.buendeln(l, a); return l.filter((x) => !x.weiter); };
   const druck = (a, R) => { const x = e(auf(kopie(a))); return [].concat(...R.formulare(x).map((f, i) => (nur(() => R.eintraege(x, f)) || []).map((y) => [f.vordruck + (f.person == null ? i : f.person), y]))).concat((R.blatt(x) || []).filter((y) => y.wert).map((y) => ['blatt', y.gruppe, y.name, y.wert]), R.schreiben(x).map((y) => ['brief', y])); };
   const fuelle = (a, z) => { if (WILL[T.antrag]) WILL[T.antrag](a); let nr = 0; for (let s = 0; s < 260; s++) { const l = offen(a); if (!l.length) break; const x = l[0], q = T.fragen[x.id] || G.fragen[x.id], i = x.person == null ? null : x.person, k = { a, privat: { personen: {} }, tag: TAG, land: LAND, form: 'SR', x, i, p: i == null ? null : a.personen[i], name: '', namen: (j) => (a.personen[j] || {}).vor || '', eintrag: {} }; const v = q && nur(() => antwort(q, k, z)); if (v === undefined) break; q.setz(k, v); nr++; } return nr; };
-  return { name: T.antrag, auf, fuelle, fragt: (a) => M.fehlende(e(auf(a))), druck: (a) => druck(a, M), roh: (a) => druck(a, M.roh) };
+  // „Stimmen diese Angaben noch?“ bejahen: danach steht auch da, was zu den anderen Personen gehört
+  const stimmt = (a) => { offen(a).filter((x) => (T.fragen[x.id] || {}).art === 'stand').forEach((x) => { const i = x.person == null ? null : x.person; nur(() => T.fragen[x.id].setz({ a, privat: { personen: {} }, tag: TAG, land: LAND, form: 'SR', x, i, p: i == null ? null : a.personen[i], name: '', namen: () => '' }, true)); }); return a; };
+  return { name: T.antrag, stimmt, auf, fuelle, fragt: (a) => M.fehlende(e(auf(a))), druck: (a) => druck(a, M), roh: (a) => druck(a, M.roh) };
 });
 // Der Hauptantrag beim Jobcenter hat keine Fragen-Tabelle
 const HAFORM = ['HA', 'WEP', 'KI', 'KDU', 'EK', 'VM'];
@@ -32,15 +34,16 @@ TAB.forEach((T) => { T.antworte = (a, id, ja) => { const i = a.personen.findInde
 const NUR = (process.env.NUR || '').split(',').filter(Boolean); let paare = 0, neues = 0;
 TAB.forEach((T, t) => {
   if (NUR.length && !NUR.includes(T.name)) return; if (t % TEILE !== TEIL - 1) return; const voll = start(), nr = T.fuelle(voll, zufall(4711 + t * 31)); T.auf(voll); const v0 = ordne(T.druck(voll)); ck(T.name + ': ausgefüllt', nr > 2 && v0.length > 2, [nr, v0.length]);
+  let offenVoll = null;
   [0, 1, 2].forEach((i) => {
     const id = voll.personen[i].id, alt = voll.personen[i].vor, a0 = kopie(voll); a0.personen[i].vor = 'Olga'; const neu = (l) => ordne(l.map((x) => JSON.parse(J(x).split(alt).join('Olga'))));
     const ja = T.antworte(kopie(a0), id, true);
     TAB.forEach((U) => {
       paare++; const wo = T.name + ' ausgefüllt, Karte ' + (i + 1) + ' überschrieben, ' + U.name + ' geöffnet: ', a = kopie(a0), text = J(a), kern = (b) => { b = kopie(b); delete b.personenStand; delete b.menschNr; delete b.anlagenWer; b.personen.forEach((q) => { delete q.mensch; delete q.hiess; delete q.ekFuer; }); return b; };
       ck(wo + 'fragt nach der Person', fragt(U, a, i), U.fragt(a).slice(0, 4)); U.auf(a); alle(a); ck(wo + 'fragt auch nach dem Öffnen aller anderen noch', TAB.every((X) => fragt(X, a, i)));
-      if (U.name !== 'hauptantrag') ck(wo + 'füllt nichts', !U.druck(a).length, U.druck(a).slice(0, 3)); const soll = new Set(ordne(U.roh(ja))), zuviel = ordne(U.roh(a)).filter((x) => !soll.has(x) && !/fehlt/.test(x)); ck(wo + 'Rechenteil ohne etwas vom alten Menschen', !zuviel.length, zuviel.slice(0, 4)); void text; void kern;
+      if (U.name !== 'hauptantrag') ck(wo + 'füllt nichts', !U.druck(a).length, U.druck(a).slice(0, 3)); const soll = new Set(ordne(U.roh(ja)).concat(U.stimmt ? ordne(U.roh(U.stimmt(kopie(ja)))) : [])), zuviel = ordne(U.roh(a)).filter((x) => !soll.has(x) && !/fehlt/.test(x)); ck(wo + 'Rechenteil ohne etwas vom alten Menschen', !zuviel.length, zuviel.slice(0, 4)); void text; void kern;
       ANTWORT.forEach(([wer, gib]) => {
-        const b = gib(T, U, kopie(a), id, false); alle(b); ck(wo + '„nur berichtigt“ in ' + wer + ': alles wieder da', J(ordne(T.druck(b))) === J(neu(T.druck(voll))), ordne(T.druck(b)).filter((x) => !neu(T.druck(voll)).includes(x)).concat('---', neu(T.druck(voll)).filter((x) => !ordne(T.druck(b)).includes(x))).slice(0, 5)); ck(wo + '„nur berichtigt“ in ' + wer + ': niemand fragt noch einmal', !TAB.some((X) => fragt(X, b, i)));
+        const b = gib(T, U, kopie(a), id, false); alle(b); ck(wo + '„nur berichtigt“ in ' + wer + ': alles wieder da', J(ordne(T.druck(b))) === J(neu(T.druck(voll))), ordne(T.druck(b)).filter((x) => !neu(T.druck(voll)).includes(x)).concat('---', neu(T.druck(voll)).filter((x) => !ordne(T.druck(b)).includes(x))).slice(0, 5)); const mehr = (offenVoll = offenVoll || TAB.map((X) => X.fragt(kopie(alle(kopie(voll)))).map((x) => J(x)))) && TAB.map((X, y) => X.fragt(kopie(b)).filter((x) => !offenVoll[y].includes(J(x))).map((x) => X.name + ':' + x.id)).flat(); ck(wo + '„nur berichtigt“ in ' + wer + ': in keinem Antrag eine Frage mehr als ohne den Wechsel', !mehr.length, mehr.slice(0, 6));
         const c = gib(T, U, kopie(a), id, true); ck(wo + '„Ja“ in ' + wer + ': niemand fragt noch einmal', !TAB.some((X) => fragt(X, kopie(c), i))); const rest = ordne(U.roh(c)).filter((x) => !soll.has(x)); ck(wo + '„Ja“ in ' + wer + ': nichts Altes', !rest.length, rest.slice(0, 4));
         if (wer === 'B') { const d = kopie(c); if (U.fuelle(d, zufall(99 + t)) > 2) { neues++; U.auf(d); const vorher = J(ordne(U.druck(d))); alle(d); alle(d); ck(wo + '„Ja“, dann neu ausgefüllt: bleibt, wenn alle anderen geöffnet werden', J(ordne(U.druck(d))) === vorher, ordne(U.druck(d)).filter((x) => !vorher.includes(x)).slice(0, 4)); } }
       });
