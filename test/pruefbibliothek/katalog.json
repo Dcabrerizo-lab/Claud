@@ -4510,6 +4510,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-einmal-eingeben",
+   "bereich": "Bedienung",
+   "pruefung": "Übernahmen aus Check und Bescheid und „wie bei dir“ in beide Richtungen: kommt an, was passt (Postleitzahl, Miete, Heizkosten, Brutto, Pflegegrad, Nummer der Bedarfsgemeinschaft, Ende); nichts bei anderer Person, Umzug, Eigentum, Mitbewohnern, Netto, fremdem oder unbestätigtem Bescheid; geleert bleibt leer; ehrliche Herkunft [einmal-eingeben]",
+   "herkunft": "Auftrag David 27.12.2026 (einmal eingeben, überall übernehmen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-einmal-eingeben.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-liste-fehlt",
    "bereich": "Bedienung",
    "pruefung": "Fehlt in einer Gruppe von Feldern etwas, wird nur rot, was wirklich fehlt: nie „(freiwillig)“, nie eine schon beantwortete Auswahl; was „(freiwillig)“ heißt, hält nie auf (alle Anträge; Kindergeld: anderer Elternteil) [liste-fehlt]",

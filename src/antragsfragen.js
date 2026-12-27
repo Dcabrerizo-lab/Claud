@@ -361,7 +361,7 @@ var Antragsfragen = (function () {
   }
   // Geleert oder verworfen: Derselbe Vorschlag kommt auch auf der nächsten Seite und nach dem Öffnen nicht wieder
   function vorschlagWeg(e) { if (!FB() || !e.q || e.q.art === 'mehr') return; var a = kopie(c.akte), k, l; try { e.q.setz(kontext(a, e.x), e.q.art === 'liste' ? [] : ''); } catch (_) { /* nur zum Lesen */ } k = kontext(c.akte, e.x); l = FB().fuerFrage(e.T, e.x, k, e.frei); if (!l.length) return; FB().merkeWeg(c.akte, entwurfKey(e), l); if (S && S.vorher) { var o = JSON.parse(S.vorher); FB().merkeWeg(o, entwurfKey(e), l); S.vorher = JSON.stringify(o); } }
-  function schreibbar(e, l) { return l.length === 1 && !l[0].teile && !l[0].dazu && !e.frei && /^(text|zahl|datum|monat|betrag)$/.test(e.q.art); }
+  function schreibbar(e, l) { return l.length === 1 && !l[0].teile && !l[0].dazu && !l[0].knopf && !e.frei && /^(text|zahl|datum|monat|betrag)$/.test(e.q.art); }
   function schonDaBauen(w, e, k, l) {
     var von = l.map(function (y) { return y.aus; }).filter(function (y, i, z) { return z.indexOf(y) === i; }), b = el('div', 'aw-bekannt'), r = el('div', 'aw-reihe'); b.setAttribute('data-af-bekannt', e.x.id); b.appendChild(el('p', 'aw-klein', 'Schon angegeben bei „' + von.join(', ') + '“. Stimmt das noch?')); l.forEach(function (y) { if (y.fehlt) b.appendChild(el('p', 'aw-klein', 'Nicht vollständig: Angaben von ' + y.fehlt + ' fehlen noch.')); });
     if (!schreibbar(e, l)) l.forEach(function (y) {
