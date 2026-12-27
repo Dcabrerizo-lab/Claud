@@ -4510,6 +4510,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-reise-eingaben",
+   "bereich": "Bedienung",
+   "pruefung": "Drei Haushalte (allein mit Kind, Paar mit zwei Kindern, Rentnerin mit Pflegegrad) vom Check durch bis zu sechs Anträge: Wer etwas noch einmal tippen muss, macht den Test rot; Ausnahmen nur mit Grund; anderer Vorgang sieht nichts; am PC-Arbeitsplatz dieselben Vorschläge [reise-eingaben]",
+   "herkunft": "Auftrag David 27.12.2026 (einmal eingeben, überall übernehmen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-reise-eingaben.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-einmal-eingeben",
    "bereich": "Bedienung",
    "pruefung": "Übernahmen aus Check und Bescheid und „wie bei dir“ in beide Richtungen: kommt an, was passt (Postleitzahl, Miete, Heizkosten, Brutto, Pflegegrad, Nummer der Bedarfsgemeinschaft, Ende); nichts bei anderer Person, Umzug, Eigentum, Mitbewohnern, Netto, fremdem oder unbestätigtem Bescheid; geleert bleibt leer; ehrliche Herkunft [einmal-eingeben]",

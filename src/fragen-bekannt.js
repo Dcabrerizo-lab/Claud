@@ -356,7 +356,9 @@ var FragenBekannt = (function () {
   // „Wie bei dir“: Staatsangehörigkeit, Geburtsland und Krankenkasse der anderen im Haushalt. Nur ein Knopf mit deinem Namen, nie vorausgefüllt: Es kann anders sein
   function wieIch(k, id) { var ich = pp(k.a)[0] || {}, v = txt(ich[id]); return /^(staat|geburtsland|kasse)$/.test(id) && k.i > 0 && k.p && v && txt(ich.vor) && !personUnklar(k.a, 0) && !personUnklar(k.a, k.i) ? [{ wert: v, aus: txt(ich.vor), teile: '', dazu: false, knopf: true, fehlt: '' }] : []; }
   function vorschlaege(k, antrag, id) {
-    var l = [], da = {}, ohne = function (v) { return JSON.stringify(v); }; try { l = ausFakten(k, antrag, id).concat(RECHNEN[antrag + ':' + id] ? RECHNEN[antrag + ':' + id](k) : []); if (!l.length) l = AUS_CHECK[antrag + ':' + id] ? AUS_CHECK[antrag + ':' + id](k) : ausBrief(k, antrag, id); } catch (_) { return []; }
+    var l = [], da = {}, ohne = function (v) { return JSON.stringify(v); }; try { l = ausFakten(k, antrag, id).concat(RECHNEN[antrag + ':' + id] ? RECHNEN[antrag + ':' + id](k) : []); if (!l.length) l = AUS_CHECK[antrag + ':' + id] ? AUS_CHECK[antrag + ':' + id](k) : ausBrief(k, antrag, id); if (antrag === 'ausweis' && id === 'pflege') l.forEach(seitDazu); } catch (_) { return []; }
+    // Das Datum gehört zu genau diesem Pflegegrad: nur aus demselben Antrag, der Ausweis fragt Monat und Jahr
+    function seitDazu(v) { var d = v.aus === 'landespflegegeld' ? A().datum(lies(k, 'landespflegegeld', 'seit', k.i)) : ''; if (d) v.wert = [Object.assign({}, v.wert[0], { ab: d.slice(3) })]; }
     return l.filter(function (v) { if (leer(v.wert)) return false; var s = ohne(v.wert); if (da[s]) return false; return (da[s] = true); }).map(function (v) { return { wert: JSON.parse(JSON.stringify(v.wert)), aus: woher(k, antrag, v.aus, v.id), teile: v.teile || '', dazu: v.dazu === true, knopf: v.knopf === true || (v.aus === 'check' && !v.feld), fehlt: v.fehlt || '' }; });
   }
   // Frage auf dem Bildschirm → Ort hier. T = Fragen-Tabelle, x = Eintrag aus fehlende(), frei = Schlüssel der freiwilligen Frage. Gemeinsame Fragen und alles in der Akte selbst (Jobcenter) heißen '*'
