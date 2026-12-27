@@ -117,6 +117,14 @@ var Antragsweg = (function () {
     var p = c.akte.personen[i], k = karte(i, 'Weg zur Arbeit und Versicherungen von ' + rufname(i)); k.setAttribute('data-aw-ek', i); k.appendChild(el('p', '', 'Diese Angaben hast du eingetragen, als hier ein anderer Name oder ein anderes Geburtsdatum stand. Geht es um dieselbe Person?'));
     var r = el('div', 'aw-reihe'); [['Ja, dieselbe Person', true], ['Nein, eine andere Person', false]].forEach(function (x) { r.appendChild(knopf('aw-chip', x[0], function () { menschAntwort(p, x[1], p.ekFuer); sichern(); zeichnen('h'); })); }); k.appendChild(r); b.appendChild(k);
   }
+  // Anderer Vorname auf derselben Karte: dieselbe Frage wie in allen Anträgen (PersonenStand.frage). Die Antwort gilt überall
+  function PS() { return typeof PersonenStand !== 'undefined' ? PersonenStand : typeof require === 'function' ? require('./personen-stand.js') : null; }
+  function AN() { return typeof AkteAnlagen !== 'undefined' ? AkteAnlagen : typeof require === 'function' ? require('./akte-anlagen.js') : null; }
+  function wechselFrage(k, i) {
+    if (!PS() || !AN() || !AN().hauptOffene(c.akte).some(function (x) { return x.person === i; })) return; var q = PS().frage(), kk = { a: c.akte, p: c.akte.personen[i], i: i, x: { person: i } }, w = el('fieldset', 'aw-wer'), r = el('div', 'aw-reihe');
+    w.setAttribute('data-aw-frage', 'personGewechselt'); w.appendChild(el('legend', '', q.text(kk))); w.appendChild(el('p', 'aw-klein', q.hilfe(kk)));
+    q.wahl(kk).forEach(function (x) { r.appendChild(knopf('aw-chip', x[1], function () { q.setz(kk, x[0]); kk.p.ekFuer = A().wer(kk.p); sichern(); zeichnen('h'); })); }); w.appendChild(r); k.appendChild(w);
+  }
   function fahrtKarte(b, i) {
     var p = c.akte.personen[i], f = p.fahrt = p.fahrt || {}, k; p.ekFuer = p.ekFuer || A().wer(p); k = karte(i, 'Weg zur Arbeit von ' + rufname(i));
     k.appendChild(wahl(f, 'wo', 'Wo wird gearbeitet?', ['gleich', 'anders'], { gleich: 'An der Anschrift des Arbeitgebers', anders: 'An einem anderen Ort' }, i)); if (f.wo === 'anders') ['str', 'nr', 'plz', 'ort'].forEach(function (x) { k.appendChild(feld(f, x)); });
@@ -220,7 +228,7 @@ var Antragsweg = (function () {
   var S = {
     haushalt: { zeigen: function (b) {
       c.akte.personen.forEach(function (p, i) {
-        var k = karte(i, i ? ROLLE[p.rolle] : 'Du stellst den Antrag'); k.appendChild(feld(p, 'vor')); k.appendChild(feld(p, 'nach')); k.appendChild(feld(p, 'geb', null, 'datum')); belegKnopf(k, 'ausweis', i);
+        var k = karte(i, i ? ROLLE[p.rolle] : 'Du stellst den Antrag'); k.appendChild(feld(p, 'vor')); k.appendChild(feld(p, 'nach')); k.appendChild(feld(p, 'geb', null, 'datum')); wechselFrage(k, i); belegKnopf(k, 'ausweis', i);
         if (i) k.appendChild(knopf('aw-link', 'Entfernen', function () { weg = { person: p, stelle: i, allein: (c.akte.personen[0].jn || {}).alleinerziehend, zahl: c.akte.personenWohnung, privat: privat && privat.personen && privat.personen[p.id] ? JSON.parse(JSON.stringify(privat.personen[p.id])) : null }; c.akte.personen.splice(i, 1); weg.besitz = A().besitzWeg(c.akte, p); if (privat && privat.personen && privat.personen[p.id]) { delete privat.personen[p.id]; if (c.speichernPrivat) c.speichernPrivat(ablage()); } A().haushaltGeaendert(c.akte); sichern(); zeichnen('h'); })); b.appendChild(k);
       });
       if (weg) { var z = el('div', 'aw-karte aw-weg'); z.setAttribute('role', 'status'); z.appendChild(el('p', '', (String(weg.person.vor || '').trim() || 'Die Person') + ' ist aus dem Antrag entfernt.')); z.appendChild(knopf('aw-chip aw-rueck', 'Rückgängig', zurueckholen)); b.appendChild(z); }
@@ -328,7 +336,7 @@ var Antragsweg = (function () {
   function setzPrivat(p, feld1, wert1) { privat = privat || { personen: {} }; privat.personen = privat.personen || {}; if (A().passung((privat.personen[p.id] || {}).fuer, p) !== 'gleich') delete privat.personen[p.id]; var o = privat.personen[p.id] = privat.personen[p.id] || {}; o[feld1] = wert1; o.fuer = A().wer(p); if (c.speichernPrivat) c.speichernPrivat(ablage()); }
   // Seite für eine offene Angabe aus Akte.fehlende()
   function seiteVon(x) {
-    if (x.seite === 'person') return /^(vor|nach|geb)$/.test(x.id) ? 'haushalt' : /^geburts|^staat$/.test(x.id) ? 'herkunft' : 'adresse';
+    if (x.seite === 'person') return /^(vor|nach|geb|personGewechselt)$/.test(x.id) ? 'haushalt' : /^geburts|^staat$/.test(x.id) ? 'herkunft' : 'adresse';
     return x.seite === 'miete' || x.seite === 'heizung' ? 'wohnen' : x.seite;
   }
   // Offen: Angaben, die fehlen, und Seiten, die noch niemand bestätigt hat (Akte.bestaetigt)
@@ -346,6 +354,7 @@ var Antragsweg = (function () {
   // ---------- Zeichnen ----------
   function zeichnen(fokus) {
     A().menschMerken(c.akte); // steht auf einer Karte jetzt sicher jemand anderes?
+    if (seite !== 'haushalt' && AN()) AN().hauptAufraeumen(c.akte); // nicht, solange die Namen gerade getippt werden
     A().folgern(c.akte, tag(), privat); A().wohnungMerken(c.akte); if (seite !== 'haushalt') weg = null; vorbelegt = {};
     box.textContent = ''; box.className = 'aw';
     if (seite === 'paket') { paket(); return; }
@@ -363,7 +372,7 @@ var Antragsweg = (function () {
     Object.keys(vorbelegt).forEach(function (x) { var y = vorbelegt[x]; if (!String(y.o[y.id] || '').trim()) y.o[y.id] = y.wert; }); vorbelegt = {}; A().folgern(c.akte, tag(), privat); if (S[seite].fertig) S[seite].fertig();
     sichern(); var o = offenAuf(seite).filter(function (x) { return x.id !== 'wohnungPruefen'; }); // bestätigt erst, wenn sonst nichts fehlt oder die Person die Lücke bewusst lässt
     if (!o.length) { bestaetigen(); return; }
-    if (S[seite].fertig) zeichnen(); // Folgefragen können neu dazugekommen sein
+    if (S[seite].fertig || o.some(function (x) { return x.id === 'personGewechselt'; })) zeichnen(); // Folgefragen können neu dazugekommen sein
     m = box.querySelector('.aw-meldung');
     var erstes = null; o.forEach(function (x) {
       var n = [].slice.call(box.querySelectorAll('[data-aw="' + x.id + '"]')), ziel = null;
@@ -375,7 +384,7 @@ var Antragsweg = (function () {
       if (!ziel && x.id === 'autos') ziel = [].slice.call(box.querySelectorAll('[data-aw-besitz="auto"] input')).filter(function (y) { return !/^(baujahr|km)$/.test(y.getAttribute('data-aw')) && !y.value.trim(); })[0] || box.querySelector('[data-aw-besitz="auto"] [data-aw="wert"]');
       if (ziel) { if (ziel.tagName === 'INPUT') ziel.setAttribute('aria-invalid', 'true'); var e = ziel.closest('.aw-feld, .aw-wahl, .aw-wer, .aw-check, .aw-bekannt'); if (e) e.classList.add('fehlt'); erstes = erstes || ziel; } 
     });
-    if (o.some(function (x) { return x.grund; })) { m.textContent = o.some(function (x) { return x.id === 'umgezogen'; }) ? 'Sag zuerst, ob das eine andere Wohnung ist.' : o.some(function (x) { return x.fakt; }) ? 'Im Check steht etwas anderes. Tippe an, auf wen es zutrifft, oder „Stimmt nicht mehr“.' : o.some(function (x) { return x.grund && x.id === 'Kindergeld'; }) ? 'Tippe bei „Kindergeld“ an, wer es bekommt. Bekommt es jemand außerhalb, wähle das oben aus.' : o.some(function (x) { return x.grund && x.id === 'andereLeistung'; }) ? 'Kindergeld ist beantragt. Tippe bei „andere Leistungen“ an, wer es beantragt hat.' : o.some(function (x) { return x.grund && x.id === 'konto'; }) ? 'Du hast eine IBAN eingetragen. Dann gehört auch das Konto zum Vermögen. Ist es das Konto von jemand anderem, trage oben den Namen ein.' : 'Zwei Antworten passen nicht zusammen. Schau die markierte Stelle noch einmal an.'; if (erstes) erstes.focus(); return; }
+    if (o.some(function (x) { return x.grund; })) { m.textContent = o.some(function (x) { return x.id === 'personGewechselt'; }) ? 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.' : o.some(function (x) { return x.id === 'umgezogen'; }) ? 'Sag zuerst, ob das eine andere Wohnung ist.' : o.some(function (x) { return x.fakt; }) ? 'Im Check steht etwas anderes. Tippe an, auf wen es zutrifft, oder „Stimmt nicht mehr“.' : o.some(function (x) { return x.grund && x.id === 'Kindergeld'; }) ? 'Tippe bei „Kindergeld“ an, wer es bekommt. Bekommt es jemand außerhalb, wähle das oben aus.' : o.some(function (x) { return x.grund && x.id === 'andereLeistung'; }) ? 'Kindergeld ist beantragt. Tippe bei „andere Leistungen“ an, wer es beantragt hat.' : o.some(function (x) { return x.grund && x.id === 'konto'; }) ? 'Du hast eine IBAN eingetragen. Dann gehört auch das Konto zum Vermögen. Ist es das Konto von jemand anderem, trage oben den Namen ein.' : 'Zwei Antworten passen nicht zusammen. Schau die markierte Stelle noch einmal an.'; if (erstes) erstes.focus(); return; }
     // Keine Sackgasse: Was man nicht weiß, bleibt leer und steht am Ende in der Liste. Widersprüche müssen weg, Name, Geburtsdatum und Wohnform müssen da sein (davon hängen die Formulare ab).
     var tr = box.querySelector('.aw-trotzdem'); tr.textContent = ''; if (seite !== 'haushalt' && !o.some(function (x) { return x.grund || x.id === 'wohnen'; })) tr.appendChild(knopf('aw-link', 'Weiß ich gerade nicht, ich trage es später selbst ein', bestaetigen));
     var geld = seite === 'einnahmen' ? o.filter(function (x) { return x.id === 'einnahmen' && geldFehlt(x.person).length; }) : []; if (geld.length) { m.textContent = rufname(geld[0].person) + ': In einem anderen Antrag steht schon Geld (' + namenGeld(geldFehlt(geld[0].person)[0].wert) + '). Übernimm es oder tippe auf „Stimmt nicht mehr, keine Einnahmen“.'; if (erstes) erstes.focus(); return; }
@@ -460,7 +469,7 @@ var Antragsweg = (function () {
       }); }, Promise.resolve()).then(function () { if (!eine || !stapel.length || !gilt()) return null; return P().zusammen(r[0], stapel).then(function (b) { return gilt() ? ctx.pdf.ausgeben(b, fehlt.length || luecken ? 'Antrag-unvollstaendig.pdf' : 'Antrag-komplett.pdf') : null; }); });
     }).then(function () { if (gilt() && c.erzeugt && gemacht.length) c.erzeugt(null, gemacht, { a: stand, privat: geheim, tag: t }); if (gilt()) m.textContent = (fertig ? fertig + (fertig === 1 ? ' Formular' : ' Formulare') + (eine ? ' in einer Datei gespeichert.' : ' gespeichert.') : '') + (fehlt.length ? ' Nicht geklappt: ' + fehlt.join(', ') + '.' : ''); }, function () { if (gilt()) m.textContent = 'Das hat nicht geklappt. Versuch es noch einmal.'; });
   }
-  function oeffnen(ziel, ctx, s) { c = ctx; box = ziel; lauf++; privat = c.privat ? JSON.parse(JSON.stringify(c.privat)) : null; if (!c.akte.personen || !c.akte.personen.length) Object.assign(c.akte, A().leer()); A().kennungen(c.akte); if (c.check) A().ausCheck(c.akte, c.check.state, c.check.person, c.check.teile, tag()); A().wohnungOhneMerker(c.akte); weg = null; seite = s || naechste(); zeichnen('h'); }
+  function oeffnen(ziel, ctx, s) { c = ctx; box = ziel; lauf++; privat = c.privat ? JSON.parse(JSON.stringify(c.privat)) : null; if (!c.akte.personen || !c.akte.personen.length) Object.assign(c.akte, A().leer()); A().kennungen(c.akte); if (c.check) A().ausCheck(c.akte, c.check.state, c.check.person, c.check.teile, tag()); A().wohnungOhneMerker(c.akte); weg = null; if (AN()) AN().hauptAufraeumen(c.akte); seite = s || naechste(); zeichnen('h'); }
   // Eine Seite zurück; false auf der ersten Seite und auf dem Paket (dann schließt die App das Blatt)
   function zurueck() {
     if (!c || !box || seite === 'paket') return false;

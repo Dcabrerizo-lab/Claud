@@ -152,7 +152,7 @@ var Akte = (function () {
   // gelten. Ist die Anschrift jetzt eine andere, egal wo sie geändert wurde, fragt SoLo einmal: andere Wohnung oder nur anders geschrieben (src/gleich.js)? Bis zur Antwort und,
   // bei anderer Wohnung, bis zur Bestätigung (a.wohnungPruefen) steht nichts davon in HA, KDU, VM oder im Weiterbewilligungsantrag. Die Beträge bleiben sichtbar, gelöscht wird nichts.
   var WOHNKOSTEN = ['personenWohnung', 'pauschal', 'grundmiete', 'nebenkosten', 'heizkosten', 'sonstigeKosten', 'sonstigerBetrag', 'pauschalmiete'], WOHNUNG = WOHNKOSTEN.concat(['wohnen', 'warmwasser', 'flaeche', 'heizart']);
-  /* global Gleich */
+  /* global AkteAnlagen, Gleich */
   function gl() { return typeof Gleich !== 'undefined' ? Gleich : require('./gleich.js'); }
   function wohnort(a) { var p = (a.personen || [])[0] || {}; return jnVon(p.jn, 'keinWohnsitz') === 'ja' ? { ohne: true } : { str: txt(p.str), nr: txt(p.nr), plz: txt(p.plz), ort: txt(p.ort) }; }
   function wohnortText(o) { return !o ? '' : typeof o === 'string' ? o : o.ohne ? 'kein fester Wohnsitz' : [txt(o.str + ' ' + o.nr), txt(o.plz + ' ' + o.ort)].filter(Boolean).join(', '); }
@@ -214,8 +214,10 @@ var Akte = (function () {
 
   // Was noch fehlt: [{ id, seite, person? }] in fester Reihenfolge. Nichts, was für den Haushalt nicht gilt
   // privat (freiwillig): Konto und Nummern, nur für den Abgleich „IBAN eingetragen, aber kein Konto“
+  // Anderer Vorname auf derselben Karte (src/akte-anlagen.js haupt…): erst fragen, bis dahin nichts vom alten Menschen eintragen
+  function anlagen() { return typeof AkteAnlagen !== 'undefined' ? AkteAnlagen : typeof require === 'function' ? require('./akte-anlagen.js') : null; }
   function fehlende(a, tag, privat) {
-    var aus = [], personen = a.personen || [];
+    var aus = anlagen() ? anlagen().hauptOffene(a) : [], personen = a.personen || [];
     var pr = function (p, i, seite, liste) { liste.forEach(function (x) { if (!FORM[x[1]](p[x[0]])) aus.push({ id: x[0], seite: seite, person: i }); }); };
     personen.forEach(function (p, i) {
       pr(p, i, 'person', NAME.slice(0, 2)); if ((p.rolle !== 'andere' || txt(p.geb)) && !datumLage(p.geb, 'vor', tag)) aus.push({ id: 'geb', seite: 'person', person: i });
@@ -434,6 +436,7 @@ var Akte = (function () {
   var STAND = { ledig: 'Ledig', verheiratet: 'Verheiratet', verwitwet: 'Verwitwet', eingetragen: 'Eingetragen', getrennt: 'Getrennt', geschieden: 'Geschieden', aufgehoben: 'Aufgehoben' };
   var BEZIEHUNG = { leiblich: 'Adoptiv', partnerkind: 'Partner', geschwister: 'Bruder', sonstig: 'Sonstiges' };
   function eintraege(a, vordruck, person, tag) {
+    if (anlagen()) a = anlagen().hauptPassend(a);
     var aus = [], personen = a.personen || [], ich = personen[0] || {}, p = personen[person || 0]; if (!p) return [];
     var wohnt = wohnungGilt(a); if (!wohnt) a = ohneWohnung(a); // alte Wohnung: nichts davon eintragen
     var t = function (feld, v) { if (v) aus.push({ feld: feld, wert: v, aus: 'akte' }); };
@@ -504,6 +507,7 @@ var Akte = (function () {
   var nichts5 = function (p) { return ['angestellt5Jahre', 'selbst5Jahre', 'ersatzleistung5Jahre', 'dienst5Jahre', 'pflege5Jahre'].every(function (x) { return jnVon(p.jn, x) === 'nein'; }); };
   var FOLGE = ['schwanger', 'asylblg', 'schueler', 'andereLeistung', 'einrichtung', 'bezug3Jahre', 'angestellt5Jahre', 'lohnOffen', 'ersatzleistung5Jahre'];
   function vonHand(a, vordruck, person, tag, privat) {
+    if (anlagen()) a = anlagen().hauptPassend(a);
     var da = {}; privatEintraege(a, privat, vordruck, person, tag).forEach(function (e) { da[e.feld] = true; });
     var weg = { geburtsname: !!txt(((a.personen || [])[person || 0] || {}).geburtsname), konto: da.txtfKontoIBAN, nummern: da.numfStIDNr && (da.txtfRVNr || da.txtfBGRVNr || da.txtfKindRVNr), geschlecht: Object.keys(da).some(function (f) { return Object.keys(GESCHLECHT).some(function (g) { return GESCHLECHT[g].indexOf(f) >= 0; }); }) };
     var aus = [], personen = a.personen || [], p = personen[person || 0] || {}, bl = blatt(p, person || 0, tag);
@@ -703,9 +707,11 @@ var Akte = (function () {
     var weg = { besitz: {}, autos: [] }, voll = kern(txt(p.vor) + ' ' + txt(p.nach)), vor = kern(p.vor), rest = (a.personen || []).filter(function (y) { return y !== p && y.id !== p.id; }), bleibt = rest.some(function (y) { return vor && kern(y.vor) === vor; }), gleich = rest.some(function (y) { return kern(txt(y.vor) + ' ' + txt(y.nach)) === voll; });
     Object.keys(a.besitz || {}).forEach(function (art) { var l = a.besitz[art]; if (!Array.isArray(l)) return; var ihre = l.filter(function (z) { return z && p.id && z.wem === p.id; }); if (ihre.length) { weg.besitz[art] = ihre; a.besitz[art] = l.filter(function (z) { return ihre.indexOf(z) < 0; }); } });
     if (Array.isArray(a.autos)) { weg.autos = a.autos.filter(function (z) { var t = (z || {}).wem, w = kern(t); return w ? (voll && w === voll && !gleich) || (vor && w === vor && !bleibt) : p.rolle === 'partner' && worte(t).some(function (x) { return /partner|ehe|lebensgef|^(mann|frau)$/.test(x); }); }); a.autos = a.autos.filter(function (z) { return weg.autos.indexOf(z) < 0; }); }
+    // Auch der gemerkte Name auf der Karte (src/personen-stand.js) bleibt nicht liegen; eine offene Frage „Ist das eine andere Person?“ kommt mit „Rückgängig“ zurück
+    weg.id = p.id; weg.stand = {}; Object.keys(a.personenStand || {}).forEach(function (b) { var s = a.personenStand[b], k = s.karten || {}; if (!p.id || !k[p.id]) return; weg.stand[b] = { karte: k[p.id], anders: !!(s.anders || {})[p.id] }; delete k[p.id]; if (s.anders) delete s.anders[p.id]; });
     return weg;
   }
-  function besitzZurueck(a, weg) { if (!weg) return; Object.keys(weg.besitz).forEach(function (art) { a.besitz = a.besitz || {}; a.besitz[art] = (a.besitz[art] || []).concat(weg.besitz[art]); }); a.autos = (a.autos || []).concat(weg.autos); }
+  function besitzZurueck(a, weg) { if (!weg) return; Object.keys(weg.stand || {}).forEach(function (b) { var s = (a.personenStand || {})[b]; if (!s) return; (s.karten = s.karten || {})[weg.id] = weg.stand[b].karte; if (weg.stand[b].anders) (s.anders = s.anders || {})[weg.id] = true; }); Object.keys(weg.besitz).forEach(function (art) { a.besitz = a.besitz || {}; a.besitz[art] = (a.besitz[art] || []).concat(weg.besitz[art]); }); a.autos = (a.autos || []).concat(weg.autos); }
   // Weg zur Arbeit und Versicherungen gehören zu dem Menschen, der beim Eintragen auf der Karte stand (p.ekFuer); sonst gelten sie nicht mehr
   // → gleich | fremd | unklar; bei „unklar“ bleibt alles gespeichert, steht aber in keinem Vordruck, bis die Person antwortet (ekAntwort)
   function ekLage(p) { return p.fahrt || p.versicherungen ? passung(p.ekFuer, p) : 'gleich'; }

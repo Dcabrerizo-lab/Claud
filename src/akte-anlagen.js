@@ -223,6 +223,13 @@ var AkteAnlagen = (function () {
     if (p === a.personen[0]) delete a.bgNr; // die Nummer gehörte zur Bedarfsgemeinschaft des alten Menschen: neu fragen
     if (p.rolle === 'andere') return; if (a.vermoegen) a.vermoegen = {}; if (Array.isArray(a.autos)) a.autos = a.autos.filter(function (x) { return !(x && namen.indexOf(klein(x.wem)) >= 0); });
   }
+  // ---------- Hauptantrag beim Jobcenter (src/akte.js, src/antragsweg.js): anderer Vorname auf derselben Karte ----------
+  // Bis zur Antwort auf „Ist das eine andere Person?“ steht in den Formularen nur, was karteLeeren() übrig lässt; gespeichert bleibt alles. Bei „Ja“ leert dieselbePerson() die Karte, hier ist dann nur noch der Merker nachzuführen
+  // Akte aus einer früheren Fassung ohne Merker: Die Seiten werden noch einmal gezeigt (gesehen), gelöscht wird nichts
+  function haupt(leeren) { return [{ bereich: 'ha', weg: leeren ? function (a, w) { (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) < 0) return; var m = [p.mensch, p.hiess, p.ekFuer]; karteLeeren(a, p); ['mensch', 'hiess', 'ekFuer'].forEach(function (k, i) { if (m[i] !== undefined) p[k] = m[i]; }); if (p === a.personen[0]) PS().zuMirWeg(a); /* „mein leibliches Kind“ meint den alten Menschen */ }); } : function () { } }]; }
+  function hauptOffene(a) { return PS() ? PS().offene(a, haupt()) : []; }
+  function hauptPassend(a) { return PS() && (a.personenStand || {}).ha ? PS().passend(a, haupt(true)) : a; }
+  function hauptAufraeumen(a) { if (!PS() || !(a.personen || []).length) return a; K().kennungen(a); if (!(a.personenStand || {}).ha && a.gesehen) Object.keys(a.gesehen).forEach(function (s) { if (!/^(haushalt|beginn|wohnen)$/.test(s)) delete a.gesehen[s]; }); return PS().aufraeumen(a, haupt()); }
   // Dieselbe Antwort gilt auch für Kindergeld, Kinderzuschlag usw. (src/personen-stand.js), damit dort nicht noch einmal gefragt und nichts neu Beantwortetes gelöscht wird
   function dieselbePerson(a, person, ja) { var p = K().kennungen(a).personen[person || 0]; a.anlagenWer = a.anlagenWer || {}; if (ja) K().menschGleich(p, a.anlagenWer[p.id]); else { karteLeeren(a, p); putzen(a, p.id); K().menschNeu(a, p); /* erst leeren, dann die neue Kennung */ } a.anlagenWer[p.id] = K().wer(p); if (PS()) { if (ja) PS().antworte(a, p.id, false); else PS().andererMensch(a, p.id); } return a; }
   // Antwort kam aus Kindergeld, Kinderzuschlag usw.: „andere Person“ gilt hier immer, auch bei gleichem Geburtsdatum; „nur berichtigt“ nur, wenn dieses Blatt sonst selbst fragen würde
@@ -624,7 +631,7 @@ var AkteAnlagen = (function () {
   // Antworten, die für dieses Blatt gerade gelten (gleicher Lesweg wie eintraege())
   function gueltige(a, v, i, tag) { a = sauber(a); if (!a.personen[i] || sperren(a, v, i).length) return {}; var s = stand(a, v, i, tag), o = s.alt ? {} : Object.assign({}, s.o); if (s.zu) Object.keys(o).forEach(function (k) { if (ELTERN.test(k)) delete o[k]; }); return o; }
   function gueltigeWba(a, tag) { return wbaVon(sauber(a), tag); }
-  return { ortMerker: ortMerker, gueltige: gueltige, gueltigeWba: gueltigeWba, sauber: sauber, aufraeumen: aufraeumen, vonAussen: vonAussen, verwandt: verwandt, uh2Liste: uh2Liste, vaterHier: vaterHier, FRAGEN: FRAGEN, FRAGENWBA: FRAGENWBA, STIMMT: STIMMT, ABSEHBAR: ABSEHBAR, LEISTUNG: LEISTUNG, HAND: HAND, UNBEKANNT: UNBEKANNT, ablage: ablage, dieselbePerson: dieselbePerson, bestaetige: bestaetige, gleicheEltern: gleicheEltern, ablageWba: ablageWba, neuerWba: neuerWba, elternWahl: function (a, i, tag) { return elternWahl(sauber(a), i, tag); },
+  return { hauptOffene: hauptOffene, hauptPassend: hauptPassend, hauptAufraeumen: hauptAufraeumen, ortMerker: ortMerker, gueltige: gueltige, gueltigeWba: gueltigeWba, sauber: sauber, aufraeumen: aufraeumen, vonAussen: vonAussen, verwandt: verwandt, uh2Liste: uh2Liste, vaterHier: vaterHier, FRAGEN: FRAGEN, FRAGENWBA: FRAGENWBA, STIMMT: STIMMT, ABSEHBAR: ABSEHBAR, LEISTUNG: LEISTUNG, HAND: HAND, UNBEKANNT: UNBEKANNT, ablage: ablage, dieselbePerson: dieselbePerson, bestaetige: bestaetige, gleicheEltern: gleicheEltern, ablageWba: ablageWba, neuerWba: neuerWba, elternWahl: function (a, i, tag) { return elternWahl(sauber(a), i, tag); },
     formulare: formulare, formulareWba: formulareWba, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, fuellen: fuellen };
 })();
 if (typeof module !== 'undefined') module.exports = AkteAnlagen;
