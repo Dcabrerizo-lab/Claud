@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-27",
- "testdateien": 485,
+ "testdateien": 489,
  "ausgeliefert": [
   "start"
  ],
@@ -183,7 +183,7 @@
   "pflege": {
    "name": "SoLo Pflege & Rente",
    "ausgeliefert": false,
-   "quelle": "dist/solo-pflege.html",
+   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-pflege.html)",
    "funktionen": {
     "gesamt": 501,
     "getestet": 500,
@@ -10614,10 +10614,10 @@
    "getestet": true,
    "tests": [
     "test/test-aenderung.js",
+    "test/test-antraege-einbau-browser.js",
     "test/test-behoerden.js",
     "test/test-faelle.js",
-    "test/test-musterbescheide-2.js",
-    "test/test-statistik.js"
+    "test/test-lpg-antrag.js"
    ]
   },
   {

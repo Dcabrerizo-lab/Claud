@@ -365,7 +365,7 @@ Ein Vordruck für ganz Bayern: „Antrag auf Landespflegegeld“, Landesamt für
 - Fallen: Das Feld für die E-Mail der vertretenden Person heißt wie die Einwilligung zum KI-Training. Feldhilfe „Wohnort“ steht am Feld Straße. Felder in Kästchen: Nachname, Vorname höchstens 30, Straße und Ort höchstens 21 Zeichen; längeres steht in „selbst eintragen“.
 
 # Beratungshilfe und Prozess- oder Verfahrenskostenhilfe (Stand 27.12.2026, Anwaltsprüfung steht aus)
-**Schalter:** `GERICHT` in `src/antragsweg-app.js`. `false` nimmt beide Vordrucke, ihre Einträge und Adressen weg (Test `test/test-gericht-schalter.js`). `src/recht-antrag.js` (Rechenteil), `src/recht-fragen.js` (ein Wortlaut für beide), `src/fragen/beratungshilfe.js`, `src/fragen/prozesskostenhilfe.js`. Test am Original: `RECHT_PDF=<Ordner mit BH-BY.pdf, PKH.pdf> node test/test-recht-antrag.js`.
+**Schalter:** `GERICHT` in `src/antragsweg-app.js`, seit 27.12.2026 **aus**, bis der Anwalt zustimmt (die Browser-Tests überspringen beide dann mit Hinweis). `false` nimmt beide Vordrucke, ihre Einträge und Adressen weg (Test `test/test-gericht-schalter.js`). `src/recht-antrag.js` (Rechenteil), `src/recht-fragen.js` (ein Wortlaut für beide), `src/fragen/beratungshilfe.js`, `src/fragen/prozesskostenhilfe.js`. Test am Original: `RECHT_PDF=<Ordner mit BH-BY.pdf, PKH.pdf> node test/test-recht-antrag.js`.
 
 | Vordruck | Geltung | Datei | Felder | SoLo füllt | selbst | Quelle, geladen 27.12.2026 |
 |---|---|---|---|---|---|---|

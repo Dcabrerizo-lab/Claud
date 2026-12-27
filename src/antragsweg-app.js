@@ -72,7 +72,7 @@ var AntragswegApp = (function () {
   DATEIEN['VAEM-K'] = [['Veränderungsmitteilung', 'Jobcenter Köln'], { url: 'https://www.jobcenterkoeln.de/wp-content/uploads/2026/06/veraenderungsmitteilung-sgb2.pdf' }]; DATEIEN['VAEM-S'] = [['Veränderungsmitteilung', 'Jobcenter Stuttgart'], { url: 'https://www.stuttgart.de/medien/ibs/antrag_vaem.pdf' }];
   // SCHALTER Beratungshilfe und Prozess- oder Verfahrenskostenhilfe (src/recht-antrag.js): Die Anwaltsprüfung steht aus (Stand 27.12.2026). false = beide Vordrucke, ihre Einträge in der Auswahl und ihre Adressen sind weg.
   // Test für beide Stellungen: test/test-gericht-schalter.js. Beratungshilfe: Datei nur für Bayern, überall sonst Blatt und Amtsgericht (docs/VORDRUCKE-LAENDER.md)
-  var GERICHT = true;
+  var GERICHT = false;
   if (GERICHT) {
     DATEIEN['BH-BY'] = [['Antrag auf Bewilligung von Beratungshilfe', 'Bayern'], { land: ['BY'], url: 'https://www.justiz.bayern.de/media/pdf/lebenslagen/bayernportal/antrag_auf_bewilligung_von_beratungshilfe.pdf' }]; // geladen 27.12.2026
     DATEIEN.PKH = [['Erklärung über die persönlichen und wirtschaftlichen Verhältnisse', 'für Prozess- oder Verfahrenskostenhilfe'], { url: 'https://service.justiz.de/Erklaerung_Prozesskostenhilfe.pdf' }]; // geladen 27.12.2026, bundesweit (§ 1 PKHFV)

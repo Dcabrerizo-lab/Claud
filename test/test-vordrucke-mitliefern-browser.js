@@ -91,7 +91,9 @@ function jobcenter(v) {
   }
   const nur = (process.env.NUR || '').split(',').filter(Boolean), teil = /^(\d+)\/(\d+)$/.exec(process.env.TEIL || ''), wieviele = +(process.env.HAUSHALTE || 2);
   // JC-HA … und WBA#1/VM#1: gleiche Datei, zwei Anträge. Anlagen kommen über „Weitere Anlagen“ (Kürzel ohne JC-); die JC-Kürzel dafür nutzt der Hauptantrag nicht
-  const ids = Object.keys(liste).filter((id) => ANTRAG.some(([re]) => re.test(id))).filter((id, i) => (!nur.length || nur.includes(id.split('#')[0]) || nur.includes(id)) && (!teil || i % +teil[2] === +teil[1] - 1)); let ok = 0;
+  const ohneGericht = /var GERICHT = false;/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'antragsweg-app.js'), 'utf8')); // Schalter aus: Beratungshilfe und Prozesskostenhilfe gibt es in der App nicht
+  if (ohneGericht) console.log('Beratungshilfe und Prozesskostenhilfe: ausgeschaltet (GERICHT), nicht im Browser geprüft');
+  const ids = Object.keys(liste).filter((id) => !(ohneGericht && /^(BH-|PKH)/.test(id)) && ANTRAG.some(([re]) => re.test(id))).filter((id, i) => (!nur.length || nur.includes(id.split('#')[0]) || nur.includes(id)) && (!teil || i % +teil[2] === +teil[1] - 1)); let ok = 0;
   for (const id of ids) {
     const vorher = rot, antrag = ANTRAG.find(([re]) => re.test(id))[1], n0 = id.split('#')[0].replace(/^JC-/, ''), wid = /^(ggeld|wba|anlagen)$/.test(antrag) ? 'ggeld-' + n0 : n0; H.wohnt(...ort(id)); let l = antrag === 'ggeld' ? jobcenter(n0) : H.faelle(wid);
     if (antrag === 'wba') l = l.filter((f) => !f.tag); l = l.slice(0, wieviele); ck(id + ': Haushalt vorhanden', l.length > 0);

@@ -46,6 +46,8 @@ const FAELLE = [
   { id: 'lpg', check: Object.assign({}, ALT, { pflegegrad: 3, bundesland: 'BY', plz: '91054' }), personen: RENTE, plz: ER, weg: 'vordruck', antworten: { bayern: 'ja', schon: 'nein', pflegegrad: '3' } },
   { id: 'asylblg', check: Object.assign({}, AZUBI, { ausbildung: '', aufenthalt: 'asyl' }), personen: JUNG, plz: ['10115', 'Berlin'], weg: 'blatt', antworten: { staat: 'syrisch' } }
 ];
+// Schalter GERICHT aus (Anwaltsprüfung steht aus): die zwei Gerichts-Vordrucke gibt es in der App nicht; geht er an, laufen sie hier von selbst wieder mit
+if (/var GERICHT = false;/.test(fs.readFileSync(path.join(ROOT, 'src', 'antragsweg-app.js'), 'utf8'))) { for (let i = FAELLE.length - 1; i >= 0; i--) if (/^(beratungshilfe|pkh)$/.test(FAELLE[i].id)) FAELLE.splice(i, 1); console.log('Beratungshilfe und Prozesskostenhilfe: ausgeschaltet (GERICHT), nicht im Browser geprüft'); }
 
 (async () => {
   if (!fs.existsSync(DATEI)) { console.log('FAIL [antraege-einbau] dist/solo-start.html fehlt (UMFANG=start node scripts/build.js)'); process.exit(1); }
