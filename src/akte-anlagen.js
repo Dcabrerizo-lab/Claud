@@ -181,7 +181,8 @@ var AkteAnlagen = (function () {
     a.personen.forEach(function (p, i) {
       var s = an[p.id]; if (!s) return; Object.keys(HAUS).forEach(function (v) { if (s[v]) blatt(s[v], v, i); });
       if (s.verwandt && (jemand === (a.personen[0] || {}).id || (pa && jemand === pa) || (s.verwandtFuer !== undefined && s.verwandtFuer !== pa))) { delete s.verwandt; delete s.verwandtFuer; }
-      if (s.UH3 && p.beziehung === 'partnerkind' && ((pa && jemand === pa) || (s.UH3.partnerFuer !== undefined && s.UH3.partnerFuer !== pa))) { elternNeu(an, s.UH3); s.UH3.partnerFuer = pa; delete p.beziehung; }
+      if (s.UH3 && p.beziehung === 'partnerkind' && ((pa && jemand === pa) || (s.UH3.partnerFuer !== undefined && s.UH3.partnerFuer !== pa))) { elternNeu(an, s.UH3); delete p.beziehung; }
+      if (s.UH3 && s.UH3.partnerFuer !== undefined) s.UH3.partnerFuer = pa; // auch beim eigenen Kind nachführen: Wird es später Kind des neuen Partners, ist das kein zweiter Wechsel
     });
     if (a.wba) blatt(a.wba, 'WBA', -1);
   }
@@ -212,10 +213,18 @@ var AkteAnlagen = (function () {
   }
   function gesperrt(a, i) { var p = a.personen[i]; return !!p && fremd((a.anlagenWer || {})[p.id], K().wer(p)); }
   // Antwort auf „Ist das noch dieselbe Person?“: ja = neuer Stand, Antworten bleiben; nein = Antworten zu ihr löschen
+  // Anderer Mensch auf der Karte: Alles zum alten löschen, wie es die Frage verspricht (Familienstand, Arbeit, Geld, Ja/Nein-Antworten, Angaben für andere Anträge). Es bleiben nur, wer die Person ist, ihre Rolle und die Anschrift
+  // (sie gehört zum Haushalt). Besitz steht für alle zusammen: Ja/Nein neu fragen, nur das Auto des alten Menschen fällt weg
+  var BLEIBT = /^(id|rolle|vor|nach|geb|geburtsname|geburtsort|geburtsland|staat|str|nr|plz|ort|wohnland|lebtWoanders)$/;
+  function karteLeeren(a, p) {
+    var klein = function (v) { return txt(v).toLowerCase(); }, namen = [((a.anlagenWer || {})[p.id] || [])[0]], ps = a.personenStand || {}, ohneFest = jn((p.jn || {}).keinWohnsitz); Object.keys(ps).forEach(function (b) { var k = (ps[b].karten || {})[p.id]; if (k) namen.push(k[0] + ' ' + k[1]); }); namen = namen.map(klein).filter(Boolean);
+    Object.keys(p).forEach(function (k) { if (!BLEIBT.test(k)) delete p[k]; }); p.jn = {}; if (ohneFest && p === a.personen[0]) p.jn.keinWohnsitz = ohneFest;
+    if (p.rolle === 'andere') return; if (a.vermoegen) a.vermoegen = {}; if (Array.isArray(a.autos)) a.autos = a.autos.filter(function (x) { return !(x && namen.indexOf(klein(x.wem)) >= 0); });
+  }
   // Dieselbe Antwort gilt auch für Kindergeld, Kinderzuschlag usw. (src/personen-stand.js), damit dort nicht noch einmal gefragt und nichts neu Beantwortetes gelöscht wird
-  function dieselbePerson(a, person, ja) { var p = K().kennungen(a).personen[person || 0]; a.anlagenWer = a.anlagenWer || {}; if (!ja) putzen(a, p.id); a.anlagenWer[p.id] = K().wer(p); if (PS()) { if (ja) PS().antworte(a, p.id, false); else PS().andererMensch(a, p.id); } return a; }
-  // Antwort kam aus Kindergeld, Kinderzuschlag usw.: hier nur übernehmen, wenn dieses Blatt sonst selbst fragen würde
-  function vonAussen(a, id, ja) { var i = a.personen.map(function (p) { return p.id; }).indexOf(id); if (i >= 0 && a.anlagenWer && gesperrt(a, i)) dieselbePerson(a, i, ja); }
+  function dieselbePerson(a, person, ja) { var p = K().kennungen(a).personen[person || 0]; a.anlagenWer = a.anlagenWer || {}; if (!ja) { karteLeeren(a, p); putzen(a, p.id); } a.anlagenWer[p.id] = K().wer(p); if (PS()) { if (ja) PS().antworte(a, p.id, false); else PS().andererMensch(a, p.id); } return a; }
+  // Antwort kam aus Kindergeld, Kinderzuschlag usw.: „andere Person“ gilt hier immer, auch bei gleichem Geburtsdatum; „nur berichtigt“ nur, wenn dieses Blatt sonst selbst fragen würde
+  function vonAussen(a, id, ja) { var i = a.personen.map(function (p) { return p.id; }).indexOf(id); if (i >= 0 && (!ja || (a.anlagenWer && gesperrt(a, i)))) dieselbePerson(a, i, ja); }
   function aufraeumen(a) { return a.anlagenWer || a.wba ? merken(a) : a; }
   // Personen, deren offene Frage ein Blatt sperrt: antragstellende Person, die Person selbst und alle, auf die das Blatt verweist
   function sperren(a, v, i) {

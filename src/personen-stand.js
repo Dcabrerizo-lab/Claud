@@ -58,7 +58,7 @@ var PersonenStand = (function () {
     return { art: 'wahl', zurueckAnders: true, text: function (k) { return kind(k) ? 'Ist das ein anderes Kind als vorher?' : 'Ist das eine andere Person als vorher?'; },
       hilfe: function (k) { var v = alt(k), n = teile(karte(k).p), t = v ? 'Vorher: ' + v[0] + (v[2] ? ', geboren am ' + v[2] : '') + '. Jetzt: ' + n[0] + (n[2] ? ', geboren am ' + n[2] : '') + '.' : ''; return t.length > 140 ? 'Der Vorname ist anders als bei deinen letzten Antworten.' : t; },
       wahl: function (k) { return [['ja', kind(k) ? 'Ja, ein anderes Kind' : 'Ja, eine andere Person', 'Dann fragen wir die Angaben dazu neu'], ['nein', 'Nein, ich habe nur etwas berichtigt', 'Alle Antworten bleiben']]; },
-      lies: function () { return undefined; }, setz: function (k, v) { var c = karte(k); antworte(k.a, c.id, v === 'ja', c.z); if (c.z || !c.id) return; if (v === 'ja') sofort(k.a); var X = typeof AkteAnlagen !== 'undefined' ? AkteAnlagen : typeof require === 'function' ? require('./akte-anlagen.js') : null; if (X) X.vonAussen(k.a, c.id, v !== 'ja'); /* Jobcenter fragt dann nicht noch einmal */ } };
+      lies: function () { return undefined; }, setz: function (k, v) { var c = karte(k); antworte(k.a, c.id, v === 'ja', c.z); if (c.z || !c.id) return; var X = typeof AkteAnlagen !== 'undefined' ? AkteAnlagen : typeof require === 'function' ? require('./akte-anlagen.js') : null; if (X) X.vonAussen(k.a, c.id, v !== 'ja'); /* Jobcenter fragt dann nicht noch einmal */ if (v === 'ja') sofort(k.a); } };
   }
   // Andere Person auf der ersten Karte: Alles, was „zu mir“ meint, gehört zur alten (Verhältnis zum Kind und zu anderen, Wohnen, Arbeit der Eltern). „Zum Partner“ bleibt
   function zuMirWeg(a) {
