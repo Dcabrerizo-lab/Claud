@@ -1631,3 +1631,13 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Beratungs- und Prozesskostenhilfe: nach Umzug Fläche, Zimmer, Eigenanteil neu; nach Scheidung nichts mehr vom früheren Ehepartner; andere Rechtssache: Kreuze B 1 bis 4 neu | ✓ | `recht-umzug` `recht-scheidung` `recht-sache` |
 | Beratungs- und Prozesskostenhilfe: Lücken genannt („seit wann“ bei Schulden, Erklärung Abschnitt I; keine Wohnkosten); jährliches Geld zählt beim Einkommen mit einem Zwölftel (amtliches Hinweisblatt zur Beratungshilfe, Ausfüllhinweis C, AG Haßfurt 2023; gelesen 27.12.2026) | ✓ | `recht-hand` |
 | Alle vier: Jede Antwort gilt nur für das, wofür sie gegeben wurde; Eigenanteil, Netto, Steuern und Sozialbeiträge neu, wenn sich ein Betrag ändert, aus dem sie folgen | ✓ | `antwort-bezug` |
+
+## Angaben nur einmal eingeben, richtige Person, Weitergabe (Auftrag David 27.12.2026)
+
+| Regel | Status | Test |
+|---|---|---|
+| Bekanntes wird vorgeschlagen und gilt erst nach der Bestätigung; bei Einnahmen nur die Art, nie ein Betrag | ✓ | `doppel-keine` `doppel-ehrlich` |
+| Besitz, Arbeitsweg, Versicherungen, Konto und Nummern bleiben bei ihrer Person; ein echter Wechsel übernimmt nichts, im Zweifel wird gefragt; entfernte Personen gehen nicht mit | ✓ | `doppel-besitz` `doppel-ergaenzt` `doppel-entfernt` |
+| Von SoLo Ausgerechnetes ersetzt nie eine eigene Angabe | ✓ | `doppel-rechnen` |
+| Weitergabe: Was nach einer geänderten Antwort nicht mehr gilt, geht nicht mit; was gilt, kommt unverändert an | ✓ | `wg-verneint-bleibt` |
+| Weitergabe: Kindergeldnummer nur mit eigenem Haken, in jeder Sprache genannt | ✓ | `wg-kgnr` |
