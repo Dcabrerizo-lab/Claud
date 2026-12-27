@@ -1562,6 +1562,15 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Sprachwechsel friert die App nie ein: jeder Text gehört nur dem innersten Kasten, Bremse gegen fremde Beobachter; Rundgang durch 13 Sprachen (Fund 26.12.2026) | ✓ | `sprachwechsel-ruhe` `sprache-ruhe` |
 | Sprachwechsel bei offener Seite mit Eingaben (Belege, Klärung am Ende des Antrags): die ganze Seite wechselt, Auswahl und Eingaben bleiben; Bremse zählt Runden statt Sekunden, greift also auch auf langsamen Geräten | ✓ | `sprache-offen` `sprache-ruhe` |
 | Beratung am PC: jeder Knopf der Startseite „Fälle“ und des Fallkopfs zeigt sichtbar das Richtige, auch „Von Ratsuchenden bekommen“ (Fund 26.12.2026) | ✓ | `pc-knoepfe` |
+| Zahl der Hilfen („7 wahrscheinlich · 7 möglich“) im Ergebnis, in „Mein Ordner“ und auf der Startseite gleich und wie die Karten (Fund 27.12.2026) | ✓ | `erg-zahl` |
+| Seite „Antragsformular“: ein Hauptknopf „Antrag ausfüllen lassen“, eindeutige Knopfnamen, wahrer Text in 13 Sprachen, Einfacher Sprache und Fachsprache (Fund 27.12.2026) | ✓ | `af-start` |
+| Fallliste am Handy: Fall ohne Frist zeigt „Nächste Frist: keine“ (Fund 27.12.2026) | ✓ | `bw-karte-frist` |
+| Beratung am PC: Fall öffnen rollt die Seite nicht, solange die Überschrift zu sehen ist (Fund 27.12.2026) | ✓ | `ap-ruhig` |
+| Beratung am PC: der nächste Fall beginnt beim Reiter „Angaben“ (Fund 27.12.2026) | ✓ | `ap-reiter-fall` |
+| Weitermachen führt in den angefangenen Antrag und zu den Werten eines nur eingelesenen Briefs, nicht in einen leeren Ordner (Fund 27.12.2026) | ✓ | `spaeter-antrag`, `spaeter-gelesen` |
+| Weitermachen nach reinem Antippen: jeder Antrag, zweiter Antrag, alter Vorgang daneben, Sprachwechsel, PIN, gesperrter Vorgang, automatisch gelöscht, anderer Brief (Prüfer-Fund 27.12.2026) | ✓ | `spaeter-tippen` |
+| „Später weitermachen“, „Weitermachen“ und „Gespeichert.“ nach jedem Sprachwechsel in der gewählten Sprache (Zufallsreise, 27.12.2026) | ✓ | `spaeter-sprache` |
+| „Im Brief gelesen“ zeigt die Zeile, wie sie im Brief steht (Fund 27.12.2026) | ✓ | `gelesen-zeile` |
 | Ende der Bewilligung freiwillig; ohne Datum immer der Hinweis, im Bescheid nachzusehen | ✓ | `aend-bis` |
 | Ansicht für Ratsuchende im Beratungsmodus: ansehen ja, beantworten und wegklicken nein | ✓ | `aend-rs` |
 | „Könnte höher sein/sinken“ erst ab 20 € im Monat (Mitte der Schätzung), Hinweis 60 Tage vor dem Ende der Bewilligung (Produktentscheidungen) | ✓ | `aend-gleich` `aend-faelle` |
@@ -1644,3 +1653,13 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Wohngeld, Lastenzuschuss, Wohnberechtigungsschein: anderer Mensch, Zu- oder Auszug → Angaben zum Haushalt, Geld, Gründe und „mit dem Vermieter verwandt“ stehen erst nach „Stimmen diese Angaben noch?“ wieder im Antrag; was die Wohnung beschreibt, bleibt | ✓ | `af-antwort-bindung` |
 | Rundfunkbeitrag: anderer Mensch → Grund, Bescheid, Beitragsnummer neu; Umzug → „Wohnst du dort?“ und „bei den Eltern“ neu, die Beitragsnummer bleibt | ✓ | `af-antwort-bindung` |
 | Kinderzuschlag: „viel Vermögen“ neu, wenn jemand dazukommt, auszieht oder ein anderer Mensch ist; „zahlt zu wenig Unterhalt“ neu bei anderer erster Person | ✓ | `af-antwort-bindung` |
+
+## Angaben nur einmal eingeben, richtige Person, Weitergabe (Auftrag David 27.12.2026)
+
+| Regel | Status | Test |
+|---|---|---|
+| Bekanntes wird vorgeschlagen und gilt erst nach der Bestätigung; bei Einnahmen nur die Art, nie ein Betrag | ✓ | `doppel-keine` `doppel-ehrlich` |
+| Besitz, Arbeitsweg, Versicherungen, Konto und Nummern bleiben bei ihrer Person; ein echter Wechsel übernimmt nichts, im Zweifel wird gefragt; entfernte Personen gehen nicht mit | ✓ | `doppel-besitz` `doppel-ergaenzt` `doppel-entfernt` |
+| Von SoLo Ausgerechnetes ersetzt nie eine eigene Angabe | ✓ | `doppel-rechnen` |
+| Weitergabe: Was nach einer geänderten Antwort nicht mehr gilt, geht nicht mit; was gilt, kommt unverändert an | ✓ | `wg-verneint-bleibt` |
+| Weitergabe: Kindergeldnummer nur mit eigenem Haken, in jeder Sprache genannt | ✓ | `wg-kgnr` |

@@ -288,11 +288,12 @@ var Ausfuellhilfe = (function () {
     aktiv = null; vgId = null;
   }
   function neuZeichnen() { if (offen()) render(false); }
-  // Einstieg in einer Karte (Brief „Antragsformular“: #scan bzw. #afStart): Knopf „Antragsformular ausfüllen“ → Auswahl
+  // Einstieg in einer Karte (Brief „Antragsformular“: #scan bzw. #afStart) → Auswahl. In #afStart heißt der Knopf „Selbst ausfüllen, SoLo erklärt das Formular“:
+  // „Antragsformular“ steht dort schon als Überschrift, und der Hauptweg ist „Antrag ausfüllen lassen“ (Fund 27.12.2026, Test [af-start])
   function einstieg(ziel) {
     if (!ziel || ziel.querySelector('[data-afh-einstieg]')) return;
-    var b = knopf('btn ghost afh-einstieg', t('briefe.formular'), function () { oeffnen(null); });
-    b.setAttribute('data-afh-einstieg', ''); b.setAttribute('data-t', 'briefe.formular');
+    var k = ziel.id === 'afStart' ? 'af.start.selbst' : 'briefe.formular', b = knopf('btn ghost afh-einstieg', t(k), function () { oeffnen(null); });
+    b.setAttribute('data-afh-einstieg', ''); b.setAttribute('data-t', k);
     var box = el('div', 'btns afh-einstieg-box'); box.appendChild(b);
     var h = ziel.querySelector('h2'), c = ziel.querySelector('.card');
     if (h && h.parentNode === ziel) ziel.insertBefore(box, h.nextSibling); else (c || ziel).appendChild(box);

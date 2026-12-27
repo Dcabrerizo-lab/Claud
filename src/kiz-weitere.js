@@ -84,7 +84,7 @@ var KizWeitere = (function () {
   function eintraege(H, a, privat, tag, f) {
     var w = H.werkzeug(a, privat, f.vordruck), t = w.t, x = w.x, euro = function (v) { return A().betrag(v); };
     if (f.vordruck === 'KIZ6') {
-      if (!vermoegen(a)) return w.aus; var v = block(a, 'vm', tag); t('kopf', H.name(H.ich(a)));
+      if (!vermoegen(a)) return w.aus; var v = block(a, 'vm', tag); t('kopf', H.name(H.ich(a))); t('kgnr', w.nummer(H.ich(a)));
       (wahl(v.arten, ARTEN, true) || []).forEach(function (k) { x('vm_' + k); }); if ((v.arten || []).indexOf('bargeld') >= 0) { var b = zeilen(v.bargeld, 3, bargeldGut(a)); if (b) t('bargeld', b.map(function (z) { return voll(wem(a, z.wem)) + ' ' + euro(z.betrag); }).join('; ')); }
       if (jn(v.rente)) x('rente_' + v.rente); if (v.rente === 'ja') { (zeilen(v.renteWer, 3, renteGut(a)) || []).forEach(function (z, i) { t('r' + (i + 1) + 'name', voll(wem(a, z.wem))); t('r' + (i + 1) + 'jahre', jahre(z.jahre)); }); t('renteWas', v.renteWas); }
       if (jn(v.sonst)) x('sonst_' + v.sonst); if (v.sonst === 'ja') (zeilen(v.sonstWas, 3, sonstGut) || []).forEach(function (z, i) { t('s' + (i + 1) + 'was', z.was); t('s' + (i + 1) + 'wert', euro(z.wert)); });
@@ -93,7 +93,7 @@ var KizWeitere = (function () {
     }
     var q = kinder(H, a, tag).filter(function (y) { return y.i === f.person; })[0]; if (!q) return w.aus;
     var p = q.p, o = block(p, 'uh', tag), l = wahl(o.warum, q.art === 'keiner' ? KEINER : WENIG) || [], s = wahl(o.schritte, SCHRITTE, true) || [], v2 = q.art === 'keiner' ? 'k_' : 'w_';
-    t('kopf', H.name(H.kindergeldAn(a, p))); t('name', H.name(p)); t('geb', A().datumLage(p.geb, 'vor', tag));
+    t('kopf', H.name(H.kindergeldAn(a, p))); t('kgnr', w.nummer(H.kindergeldAn(a, p))); t('name', H.name(p)); t('geb', A().datumLage(p.geb, 'vor', tag));
     l.forEach(function (k) { x(v2 + k); }); if (l.indexOf('adresse') >= 0) t('k_adresseText', o.adresse); if (l.indexOf('vater') >= 0) t('k_vaterText', o.vater); if (l.indexOf('grund') >= 0) t(v2 + 'grundText', o.grund);
     s.forEach(function (k) { x('b_' + k); if (k === 'anderes') t('b_anderesText', o.schrittText); else t('b_' + k + 'Am', (o.am || {})[k] === 'weiss' ? '' : A().datumLage((o.am || {})[k], 'vor', tag)); if (k === 'beistand') t('b_jugendamt', o.jugendamt); });
     if (VORSCHUSS.indexOf(o.vorschuss) < 0 || (o.vorschuss === 'kein' && keinStreit(H, a, p, o, A().alter(p.geb, tag)))) return w.aus;
@@ -113,7 +113,7 @@ var KizWeitere = (function () {
 
   // ---------- Felder (am Seitenbild geprüft am 27.12.2026) ----------
   function kiz6() {
-    var P = 'topmostSubform[0].Page', a = P + '1[0].Punkt-1[0].', b = P + '2[0].Punkt-2[0].', c = P + '2[0].Punkt-3[0].', d = P + '2[0].Punkt-4[0].', f = { kopf: P + '1[0].Kopfangaben[0].Name_Vorname_KGB[0]', vm_giro: a + 'Giro-Konto[0].Girokonto-ja[0]', vm_spar: a + 'Spar-Konto[0].Sparkonto-ja[0]', vm_bauspar: a + 'Bausparvertrag[0].Bauspar-ja[0]', vm_aktien: a + 'Aktien[0].Aktien-ja[0]',
+    var P = 'topmostSubform[0].Page', a = P + '1[0].Punkt-1[0].', b = P + '2[0].Punkt-2[0].', c = P + '2[0].Punkt-3[0].', d = P + '2[0].Punkt-4[0].', f = { kopf: P + '1[0].Kopfangaben[0].Name_Vorname_KGB[0]', kgnr: P + '1[0].Kopfangaben[0].KG-Nr[0]', vm_giro: a + 'Giro-Konto[0].Girokonto-ja[0]', vm_spar: a + 'Spar-Konto[0].Sparkonto-ja[0]', vm_bauspar: a + 'Bausparvertrag[0].Bauspar-ja[0]', vm_aktien: a + 'Aktien[0].Aktien-ja[0]',
       vm_leben: a + 'Lebensversicherung[0].Lebensversich-ja[0]', vm_bargeld: a + 'Bargelder[0].Bargeld-ja[0]', bargeld: a + 'Bargelder[0].Bargeld-Betrag[0]', vm_riester: a + 'Altersvorsorge[0].Riester-ja[0]', vm_kfz: a + 'Kfz[0].Auto-ja[0]', vm_immo: a + 'Immobilien[0].Eigenheim-ja[0]',
       rente_ja: b + 'Befreiung-RV[0].RV-befreit-ja[0]', rente_nein: b + 'Befreiung-RV[0].RV-befreit-nein[0]', renteWas: b + 'Alterssicherung[0]', sonst_ja: c + 'sonst-Vermögen[0].sonst-VM-ja[0]', sonst_nein: c + 'sonst-Vermögen[0].sonst-VM-nein[0]',
       schenkung_ja: d + 'Verschenkt[0].Schenkung-ja[0]', schenkung_nein: d + 'Verschenkt[0].Schenkung-nein[0]', g_an: d + 'Empfänger[0]', g_wert: d + 'Wert[0]', g_zweck: d + 'Zweck[0]', g_zeit: d + 'Zeitpunkt[0]' };
@@ -122,7 +122,7 @@ var KizWeitere = (function () {
   }
   function kiz5c() {
     var a = 'Formular1[0].Seite-1[0].', b = a + 'Punkt-2[0].', c = 'Formular1[0].#subform[1].Punkt-', d = c + '4[0].#area[', e = c + '5[0].';
-    return { kopf: a + '#area[0].Name_Vorname_KGB_Kopf[0]', name: a + 'Punkt-1[0].Name_Vorname_Kind[0]', geb: a + 'Punkt-1[0].Geburtsdatum[0]', k_leistung: b + 'nicht-leistungsfähig[0]', k_adresse: b + 'Adresse-unbekannt[0]', k_adresseText: b + 'Textfeld-Adresse[0]', k_vater: b + 'Vaterschaft[0]', k_vaterText: b + 'Textfeld-Vaterschaft[0]',
+    return { kopf: a + '#area[0].Name_Vorname_KGB_Kopf[0]', kgnr: a + '#area[0].KG-Nr[0]', name: a + 'Punkt-1[0].Name_Vorname_Kind[0]', geb: a + 'Punkt-1[0].Geburtsdatum[0]', k_leistung: b + 'nicht-leistungsfähig[0]', k_adresse: b + 'Adresse-unbekannt[0]', k_adresseText: b + 'Textfeld-Adresse[0]', k_vater: b + 'Vaterschaft[0]', k_vaterText: b + 'Textfeld-Vaterschaft[0]',
       k_wechsel: b + 'private-Vereinbarung[0]', k_solo: b + 'Solomutterschaft[0]', k_grund: b + '#area[7].sonstige-Gründe[0]', k_grundText: b + '#area[7].Textfeld-sonst-Gründe[0]', w_leistung: c + '3[0].nicht-leistbar[0]', w_grund: c + '3[0].mangelnde-Bereitschaft[0]', w_grundText: c + '3[0].Textfeld-Erläuterung[0]',
       b_anwalt: d + '2].UH-über-RA[0]', b_anwaltAm: d + '2].Datum-4\\.1[0]', b_beistand: d + '3].Jugendamt[0]', b_jugendamt: d + '3].Jugendamt-in[0]', b_beistandAm: d + '3].Datum-4\\.2[0]', b_gericht: d + '4].Familiengericht[0]', b_gerichtAm: d + '4].Datum-4\\.3[0]', b_zwang: d + '5].Zwangsvollstreckung[0]', b_zwangAm: d + '5].Datum-4\\.4[0]', b_anderes: d + '6].Sonstiges[0]', b_anderesText: d + '6].Sonstiges-Erläuterungen[0]',
       v_abgelehnt: e + 'Antrag-abgelehnt[0]', v_offen: e + 'noch-nicht-entschieden[0]', v_kein: e + 'kein-Antrag-gestellt[0]', v_keinText: e + 'Erläuterung-kein-Antrag[0]', v_sonst: e + '#area[8].sonst-Gründe[0]', v_sonstText: e + '#area[8].Erläuterung-sonst-Gründe[0]' };

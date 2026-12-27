@@ -258,10 +258,10 @@ var KinderzuschlagAntrag = (function () {
   // 'anlage:kiz7': Text mit der Bedingung „bei Mehrbedarf wegen kostenaufwändiger Ernährung“ (Vordruck KiZ 7). 'kontoPartner': gemeinsamer Antrag, Konto der zweiten Person nur nötig,
   // wenn sie der Nutzung des Kontos aus der Kindergeldakte nicht zustimmt (Hinweise 1). ergebnis = Rückgabe von WohngeldAntrag.fuellen
   function vonHand(a, privat, tag, f, ergebnis) {
-    a = passend(a); var e = ergebnis || {}, i = steller(a); return liste(sicht(aktuell(a, tag)), sichtPrivat(a, privat), tag, f).map(function (k) { return i && k === 'telefon' ? 'telefonSteller' : k; }).concat((e.zuLang || []).map(function (k) { return 'zuLang:' + k; }), (e.ohneFeld || []).map(function (k) { return 'feld:' + k; }));
+    a = passend(a); var e = ergebnis || {}, i = steller(a); return liste(sicht(aktuell(a, tag)), tag, f, eintraege(a, privat, tag, f), sichtPrivat(a, privat)).map(function (k) { return i && k === 'telefon' ? 'telefonSteller' : k; }).concat((e.zuLang || []).map(function (k) { return 'zuLang:' + k; }), (e.ohneFeld || []).map(function (k) { return 'feld:' + k; }));
   }
-  // Bekannte Kindergeldnummern stehen im Vordruck, nicht in der Liste „selbst eintragen“
-  function liste(a, privat, tag, f) { var w = werkzeug(a, privat, ''), aus = liste0(a, privat, tag, f), da = { kindergeldnummer: !!w.nummer(ichVon(a)), kindergeldnummerPartner: !!w.nummer(partner(a)) }; return aus.filter(function (k) { return !da[k]; }); }
+  // Nur eine Kindergeldnummer, die wirklich in diesem Vordruck steht, fehlt in der Liste „selbst eintragen“ (KiZ 5c und 6 am 27.12.2026: leer und ohne Hinweis)
+  function liste(a, tag, f, da0, privat) { var aus = liste0(a, privat, tag, f), hat = function (k) { return da0.some(function (y) { return y.k === k; }); }, da = { kindergeldnummer: hat('kgnr'), kindergeldnummerPartner: hat(f.vordruck === 'KIZ1' ? 'p_kgnr' : 'kgnr') }; return aus.filter(function (k) { return !da[k]; }); }
   function liste0(a, privat, tag, f) {
     if (/^KIZ[56]/.test(f.vordruck)) return WV().hand(H, a, tag, f);
     var aus = ['unterschrift', 'datum', 'kindergeldnummer'], K = A(), ich = ichVon(a), p2 = partner(a), w = werkzeug(a, privat, ''), h = a.kiz || {}, dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); };

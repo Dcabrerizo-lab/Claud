@@ -8,7 +8,7 @@
 //   beleg: { foto(art) → Promise<Text> | null, datei(file, merk) → Promise<Text> | null, nurPdf } (Papier lesen: src/belege-seite.js), unterlage: { kann(sache), ab(sache) } (Unterlagenliste der Antragsmappe), lib() → Promise<pdf-lib>, schrift() → Promise<{ schrift, fontkit }>, ausgeben(bytes, name) → Promise }
 /* global AntragFertig, Akte, Antragsweg, PdfAusfuellen, Formulare, Navigation, Plz, Antragsfragen, AntragKonto, BelegeSeite, FragenVerzeichnis, Schriftzug, WohngeldAntrag, WbsFelder, AntragSprache, AntragLeseblatt */
 /* global AkteAnlagen, FragenWeiterbewilligung, FragenAnlagen, FragenKindergeld, FragenKinderzuschlag, FragenKizKurz, FragenElterngeld, FragenWohngeld, FragenWbs, FragenRundfunk, FragenSozialhilfe, FragenUnterhaltsvorschuss, FragenBildung, FragenBafoeg, FragenAusweis, FragenPflegegrad, FragenArbeitslosengeld, FragenAsylbewerberleistungen, FragenLandespflegegeld, FragenBeratungshilfe, FragenProzesskostenhilfe, FragenJcmeldung */
-/* global AkteCheck, AkteCheckApp */
+/* global AkteCheck, AkteCheckApp, PersonenStand */
 /* exported AntragswegApp */
 var AntragswegApp = (function () {
   'use strict';
@@ -179,6 +179,8 @@ var AntragswegApp = (function () {
     var s = salzVon(); if (s) return s; var z = new Uint8Array(16); try { window.crypto.getRandomValues(z); } catch (e) { return ''; } // ohne sicheren Zufall keine Prüfzahl
     s = [].map.call(z, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); var p = lies(PRIVAT, privatOk) || { personen: {} }; p.salz = s; schreibe(PRIVAT, p); return s;
   }
+  // „Mit den letzten Angaben weitermachen“ führt in den Antrag, in dem zuletzt geantwortet wurde (src/spaeter.js, Test [spaeter-tippen]). Bloßes Öffnen zählt nicht
+  function benutzt() { if (offen() && antragId && gilt() && window.Spaeter && window.Spaeter.antrag) window.Spaeter.antrag(antragId); }
   function schreibe(key, o) { if (!gilt()) return; if (key === PRIVAT) { var sz = salzVon(); if (sz && (!o || o.salz !== sz)) o = Object.assign({}, o || { personen: {} }, { salz: sz }); } var ok = ctx.schreiben(key, o == null ? null : JSON.stringify(o)); stand(ok); }
   // Ehrlich sagen, ob wirklich gespeichert ist (Speicher voll oder gesperrt): erst nach dem Schreiben, nur der neueste Lauf
   var standNr = 0, wartend = false; // wartend: Werte vom Papier sind gelesen, aber noch nicht übernommen
@@ -279,8 +281,8 @@ var AntragswegApp = (function () {
     // Jedes Öffnen bekommt seine eigene Nummer: Ein Rückruf von vorher (Speichern, Vordruck, fertige Datei) darf nach Schließen oder Vorgangswechsel nichts mehr schreiben oder ausgeben
     var meine = ++oeffnung, v0 = vgId, meins = function () { return meine === oeffnung && v0 === vgId && gilt(); };
     k = {
-      akte: akte, speichern: function (a) { if (meins()) { schreibe(AKTE, a); AkteCheckApp.nachAntwort(); } },
-      privat: privat, speichernPrivat: function (p) { if (!meins()) return; k.privat = kopie(p); schreibe(PRIVAT, p); },
+      akte: akte, speichern: function (a) { if (meins()) { schreibe(AKTE, a); benutzt(); AkteCheckApp.nachAntwort(); } },
+      privat: privat, speichernPrivat: function (p) { if (!meins()) return; k.privat = kopie(p); schreibe(PRIVAT, p); benutzt(); },
       tag: heute, vorgang: ctx.vorgang, kopf: true, vordrucke: function (n, w) { return meins() ? holen(n, function () { return meins() ? w() : null; }) : null; }, beleg: { kann: function (art) { return BelegeSeite.kann(ctx.beleg, art); }, oeffnen: function (art, person, ziele, weiter) { if (meins()) beleg(art, person, ziele, weiter); } },
       check: ch ? { state: ch.state, person: ch.person, teile: typeof Formulare !== 'undefined' ? Formulare : null } : null,
       pdf: { lib: antrag.werkzeug, fuellen: antrag.fuellen, schrift: function () { return sonderzeichen(k) ? ctx.schrift() : Promise.resolve(null); }, vordruck: function (n) { return Promise.resolve(meins() && daVon === vgId && da[n] ? da[n] : null); }, ausgeben: function (b, n) { return meins() ? ctx.ausgeben(b, n) : Promise.reject(new Error('gewechselt')); } }
@@ -321,7 +323,7 @@ var AntragswegApp = (function () {
   function konto(brauch, weiter) {
     var p = lies(PRIVAT, privatOk); holSeite = false; lauf++;
     neben = function (neu) { neben = null; lauf++; if (gilt()) weiter(neu === undefined ? lies(PRIVAT, privatOk) : neu); };
-    AntragKonto.zeigen(box, { akte: offeneAkte, privat: p, brauch: brauch, speichern: function (x) { schreibe(PRIVAT, x); }, antwort: function (p, gleich, frage) { PersonenStand.entscheide(offeneAkte, p.id, gleich, null, frage); schreibe(AKTE, offeneAkte); }, fertig: function (x) { if (neben) neben(x); } });
+    AntragKonto.zeigen(box, { akte: offeneAkte, privat: p, brauch: brauch, speichern: function (x) { schreibe(PRIVAT, x); benutzt(); }, antwort: function (p, gleich, frage) { PersonenStand.entscheide(offeneAkte, p.id, gleich, null, frage); schreibe(AKTE, offeneAkte); benutzt(); }, fertig: function (x) { if (neben) neben(x); } });
   }
   // Seite „Vom Papier übernehmen“ (src/belege-seite.js) im selben Blatt; weiter(tun, n): tun() schreibt die bestätigten Werte, null = nichts übernommen. Spätes Lesen nach Schließen oder Vorgangswechsel gilt nicht mehr
   function beleg(art, person, ziele, weiter) {
@@ -427,7 +429,7 @@ var AntragswegApp = (function () {
   // Für „Meine Anträge“ und den Arbeitsplatz am PC
   function veraltet(id) { var a = ctx && ctx.vorgang() ? lies(AKTE, akteOk) : null; return !!(((a || {}).erzeugt || {})[AUCH[id] || id] || {}).alt; }
   // Brief gedruckt: Der Antrag ohne Formular fragt dann, ob er schon abgeschickt ist, und reicht nur die Angaben nach (der Satz nennt die Kinder aus diesem Druck)
-  function vorabMerken() { if (!offeneAkte || !antrag.fragen || !gilt()) return; AntragFertig.vorabSetzen(antrag.tabelle().antrag, offeneAkte, 0, { gedruckt: heute() }, heute()); schreibe(AKTE, offeneAkte); }
+  function vorabMerken() { if (!offeneAkte || !antrag.fragen || !gilt()) return; AntragFertig.vorabSetzen(antrag.tabelle().antrag, offeneAkte, 0, { gedruckt: heute() }, heute()); schreibe(AKTE, offeneAkte); benutzt(); }
   function vorabZeigen() {
     var r = vorabDaten(), w = antrag.modul(), s = w.seite(); if (!r || !gilt() || neben || holSeite || box.querySelector('.aw-weiter:disabled')) return; // SoLo füllt gerade aus
     neben = function () { neben = null; lauf++; if (antrag.fragen && w.nochmal()) return; geruest(); starten(); if (s && s !== w.seite()) w.gehe(s); };
@@ -440,7 +442,7 @@ var AntragswegApp = (function () {
       var ok = el('div', 'aw-karte'), mehr = el('details', 'mehr'); ok.appendChild(el('p', '', 'In einigen Schreiben bleibt deine Anschrift leer.')); mehr.appendChild(el('summary', '', 'Mehr dazu')); ['Euer Wohnort soll geheim bleiben. Deine Anschrift steht deshalb nicht im Brief.', 'Selbst abgeben und dort sagen, wie das Jugendamt dich erreicht.', 'Kannst du nicht hingehen, ruf vorher beim Jugendamt an und frag, wie du deine Anschrift sicher mitteilst. Schreib sie nicht auf den Umschlag.', 'Bewahre den Brief so auf, dass der andere Elternteil ihn nicht findet.'].forEach(function (x) { mehr.appendChild(el('p', '', x)); }); ok.appendChild(mehr); box.appendChild(ok);
     }
     if (r.geheim === 'offen') {
-      var og = el('div', 'aw-karte aw-offen aw-og'), reihe = el('div', 'aw-reihe'), antwort = function (x) { return function () { if (!gilt()) return; OrtGeheim.setzen(offeneAkte, x); schreibe(AKTE, offeneAkte); neben = null; vorabZeigen(); }; };
+      var og = el('div', 'aw-karte aw-offen aw-og'), reihe = el('div', 'aw-reihe'), antwort = function (x) { return function () { if (!gilt()) return; OrtGeheim.setzen(offeneAkte, x); schreibe(AKTE, offeneAkte); benutzt(); neben = null; vorabZeigen(); }; };
       og.appendChild(el('h3', '', 'Muss euer Wohnort vor dem anderen Elternteil geheim bleiben?')); og.appendChild(el('p', '', 'Zum Beispiel, weil er oder sie Gewalt oder eine Entführung angedroht hat, dir nachstellt oder schon gewalttätig war. Hast du Angst davor, wähle „Ja“ und sprich mit dem Jugendamt darüber.')); og.appendChild(el('p', '', 'Bis du antwortest, bleibt deine Anschrift im Brief leer.'));
       reihe.appendChild(knopf('aw-chip', 'Ja, geheim halten', antwort('ja'))); reihe.appendChild(knopf('aw-chip', 'Nein', antwort('nein'))); og.appendChild(reihe); box.appendChild(og);
     }

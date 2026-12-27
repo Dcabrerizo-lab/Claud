@@ -50,7 +50,7 @@ var FragenBekannt = (function () {
   }
 
   // ---------- Dieselbe Tatsache an mehreren Orten ----------
-  var ja = function (v) { return v === 'ja' ? 'ja' : undefined; }, jn = function (v) { return v === 'ja' || v === 'nein' ? v : undefined; }, ohneWeiss = function (v) { return v === 'weiss' ? undefined : v; }, nie = function () { return undefined; };
+  var jn = function (v) { return v === 'ja' || v === 'nein' ? v : undefined; }, ohneWeiss = function (v) { return v === 'weiss' ? undefined : v; }, nie = function () { return undefined; };
   var ROLLEN = { keine: 'selbst', betreuung: 'betreuer' };
   // Name und Anschrift der Vertretung gelten nur, wenn in beiden Anträgen dieselbe Art gewählt ist (Vollmacht, Betreuung, Eltern …)
   function vertreterGleich(v, k) { var p = k.p || {}, a = ((p.sb || {}).vertretung || {}).art, b = (p.pg || {}).schreibt; return a && b && (ROLLEN[a] || a) === b ? v : undefined; }
@@ -138,7 +138,7 @@ var FragenBekannt = (function () {
   function heizungAn(a) { return WOHNT.sozialhilfe(a, 'heizungAn') ? (a.gs || {}).heizungAn || '' : ''; }
   function wgMiete(a) { return WOHNT.wohngeld(a) && W().wohnArt(a) === 'miete' && a.wg.ichBin !== 'eigenesMfh' ? cent(a.wg.gesamtmiete) : null; }
   function w1(wert, aus, teile) { return { wert: wert, aus: aus, teile: teile || '' }; }
-  var MITH = 'mit Heizung', OHNEH = 'ohne Heizung', RECH = 'von SoLo ausgerechnet', MITR = 'mit Heizung, ausgerechnet', OHNER = 'ohne Heizung, ausgerechnet'; // Ausgerechnetes übernimmt nur der Knopf
+  var MITH = 'mit Heizung', RECH = 'von SoLo ausgerechnet', MITR = 'mit Heizung, ausgerechnet', OHNER = 'ohne Heizung, ausgerechnet'; // Ausgerechnetes übernimmt nur der Knopf
   var RECHNEN = {
     // Wohngeld Punkt „Gesamtmiete“: alles, was an den Vermieter geht. Die Heizung gehört nur dazu, wenn sie an den Vermieter geht; weiß SoLo das nicht, stehen beide Beträge zur Wahl
     'wohngeld:gesamtmiete': function (k) {

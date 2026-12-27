@@ -4856,7 +4856,7 @@
   {
    "id": "af-antrag-vorab",
    "bereich": "Bedienung",
-   "pruefung": "„Heute schon Bescheid geben“: kurzer Antrag vorab nur für Jobcenter, Wohngeld, Sozialhilfe, Kinderzuschlag, Unterhaltsvorschuss; nie, wenn eine laufende Leistung enden könnte (jede Leistung × jede laufende aus dem Check und dem Antrag, stattdessen Hinweis zur Beratung); nicht, wenn sie laut Check nicht passt, schon abgeschickt oder der Weg offen ist; Datum leer, Unterschrift von Hand, unsicherer Empfänger nur Art der Stelle; dazu Rundfunk-Zeile in der Karte statt eigener Karte (Zahl der Hilfen, Mappe, Knopf)",
+   "pruefung": "„Heute schon Bescheid geben“: kurzer Antrag vorab nur für Jobcenter, Wohngeld, Sozialhilfe, Kinderzuschlag, Unterhaltsvorschuss; nie, wenn eine laufende Leistung enden könnte (jede Leistung × jede laufende aus dem Check und dem Antrag, stattdessen Hinweis zur Beratung); nicht, wenn sie laut Check nicht passt, schon abgeschickt oder der Weg offen ist; Datum leer, Unterschrift von Hand, unsicherer Empfänger und kein fester Wohnsitz nur Art der Stelle; dazu Rundfunk-Zeile in der Karte statt eigener Karte (Zahl der Hilfen, Mappe, Knopf)",
    "herkunft": "Auftrag David 25.12.2026 (Anschreiben und Rundfunkbeitrag)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -5160,7 +5160,7 @@
   {
    "id": "af-kiz-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Kinderzuschlag (KiZ 1, Anlage Antragsteller/Partner, je Kind Anlage Kind): jeder Schlüssel genau ein Feld; jede offene Angabe gemeldet und nichts dafür eingetragen; Einnahmen der letzten 6 Monate nicht aus „jetzt“ der Akte; ich/Partner/Kinder nicht vertauscht, Kindergeld an Partner → Name und Spalten aus dessen Sicht; keine halben oder abgeschnittenen Zeilen; Feldnamen Alg-1/Alg-2 in den Anlagen umgekehrt; Einnahmen, Ausgaben und Belege nur aus dem laufenden Kalendermonat, sonst neu bestätigen; Entbindungstermin nie vergangen; unbekannte, falsche oder benutzte Datei → nichts eintragen; Unterschrift, Datum, Kindergeldnummer nie; Partner stellt den Antrag: gleiche Einträge wie direkt so erfasst, Konto nur bei eigenem Inhaber; Familienstand „seit“ nie vom falschen Stand",
+   "pruefung": "Haushaltsakte → Kinderzuschlag (KiZ 1, Anlage Antragsteller/Partner, je Kind Anlage Kind): Kindergeldnummer in jedem Vordruck eingetragen oder als „selbst eintragen“ genannt; jeder Schlüssel genau ein Feld; jede offene Angabe gemeldet und nichts dafür eingetragen; Einnahmen der letzten 6 Monate nicht aus „jetzt“ der Akte; ich/Partner/Kinder nicht vertauscht, Kindergeld an Partner → Name und Spalten aus dessen Sicht; keine halben oder abgeschnittenen Zeilen; Feldnamen Alg-1/Alg-2 in den Anlagen umgekehrt; Einnahmen, Ausgaben und Belege nur aus dem laufenden Kalendermonat, sonst neu bestätigen; Entbindungstermin nie vergangen; unbekannte, falsche oder benutzte Datei → nichts eintragen; Unterschrift, Datum, Kindergeldnummer nie; Partner stellt den Antrag: gleiche Einträge wie direkt so erfasst, Konto nur bei eigenem Inhaber; Familienstand „seit“ nie vom falschen Stand",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -8423,6 +8423,101 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "ui-erg-zahl",
+   "bereich": "Bedienung",
+   "pruefung": "Zahl der Hilfen („7 wahrscheinlich · 7 möglich“) ist im Ergebnis, in „Mein Ordner“ und auf der Startseite gleich und stimmt mit den Karten überein, über viele Haushalte [erg-zahl]",
+   "herkunft": "Durchgang PC und Handy 27.12.2026 (Auftrag David)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-pc-handy-funde.js#erg-zahl"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "bw-karte-frist",
+   "bereich": "Bedienung",
+   "pruefung": "Fallliste am Handy: Fall ohne Frist zeigt „Nächste Frist: keine“, nicht nur „keine“ [bw-karte-frist]",
+   "herkunft": "Durchgang PC und Handy 27.12.2026 (Auftrag David)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-pc-handy-funde.js#bw-karte-frist"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ui-af-start",
+   "bereich": "Bedienung",
+   "pruefung": "Seite „Antragsformular“: ein Hauptknopf „Antrag ausfüllen lassen“, eindeutige Knopfnamen, wahre Aussage in 13 Sprachen, Einfacher Sprache und Fachsprache [af-start]",
+   "herkunft": "Durchgang PC und Handy 27.12.2026 (Auftrag David)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-pc-handy-funde.js#af-start"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "bw-ap-reiter-fall",
+   "bereich": "Bedienung",
+   "pruefung": "Beratung am PC: Ein anderer oder neuer Fall beginnt beim Reiter „Angaben“, nicht beim Reiter des vorigen Falls [ap-reiter-fall]",
+   "herkunft": "Durchgang PC und Handy 27.12.2026 (Auftrag David)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-pc-knoepfe-browser.js#ap-reiter-fall"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "bw-ap-ruhig",
+   "bereich": "Bedienung",
+   "pruefung": "Beratung am PC: Fall und Reiter „Angaben“ öffnen, ohne dass die Seite rollt, solange die Überschrift schon zu sehen ist [ap-ruhig]",
+   "herkunft": "Durchgang PC und Handy 27.12.2026 (Auftrag David)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-pc-knoepfe-browser.js#ap-ruhig"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "bw-pc-knoepfe",
    "bereich": "Bedienung",
    "pruefung": "PC für Beratungsstellen (1280 px, echter Browser): Jeder Knopf der Fälle-Startseite, des Menüs und des Fallkopfs öffnet sichtbar den richtigen Inhalt (das Ziel liegt an seiner Stelle wirklich oben), ohne Fall, mit Fällen und im offenen Fall; Datei von Ratsuchenden einlesen bis zum offenen Fall, kein zusätzlicher leerer Fall",
@@ -8430,7 +8525,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-pc-knoepfe-browser.js"
+    "test/test-pc-knoepfe-browser.js#pc-knoepfe"
    ],
    "fassungen": [
     "start"
@@ -8945,6 +9040,82 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "sp-antrag",
+   "bereich": "Bedienung",
+   "pruefung": "Angefangener Antrag: „Mit den letzten Angaben weitermachen“ führt wieder in denselben Antrag mit den Eingaben, in derselben Sitzung und nach dem Schließen [spaeter-antrag]",
+   "herkunft": "Durchgang PC und Handy 27.12.2026 (Auftrag David)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-spaeter.js#spaeter-antrag"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "sp-sprache",
+   "bereich": "Bedienung",
+   "pruefung": "„Später weitermachen“, „Mit den letzten Angaben weitermachen“ und die Meldung „Gespeichert.“ stehen nach jedem Sprachwechsel in der gewählten Sprache, auch wenn die Kopfzeile gerade neu gezeichnet wird [spaeter-sprache]",
+   "herkunft": "Zufallsreise 31702 auf GitHub, 27.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-pc-handy-funde.js#spaeter-sprache"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "sp-tippen",
+   "bereich": "Bedienung",
+   "pruefung": "Weitermachen führt in den zuletzt beantworteten Antrag, auch wenn nur angetippt wurde: jeder Antrag, zweiter Antrag, alter Vorgang daneben, Sprachwechsel, PIN, gesperrter Vorgang, automatisch gelöscht, danach anderer Brief [spaeter-tippen]",
+   "herkunft": "Durchgang PC und Handy 27.12.2026 (Auftrag David)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-spaeter.js#spaeter-tippen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "sp-gelesen",
+   "bereich": "Bedienung",
+   "pruefung": "Brief eingelesen, nichts getippt: Weitermachen führt zu den gelesenen Werten [spaeter-gelesen]",
+   "herkunft": "Durchgang PC und Handy 27.12.2026 (Auftrag David)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-spaeter.js#spaeter-gelesen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "be-spaeter",
    "bereich": "Bedienung",
    "pruefung": "„Später weitermachen“ steht oben rechts gegenüber „← Zurück“ auf jeder Seite mit Fragen (Check, sechs Brief-Prüfungen, Pflegegrad, Antrag) und führt auch nach dem Schließen an dieselbe Stelle mit denselben Eingaben zurück; ohne Eingabe keine Meldung „Gespeichert“; der Merker enthält nur den Ort",
@@ -9137,7 +9308,7 @@
   {
    "id": "af-andere-person",
    "bereich": "Bedienung",
-   "pruefung": "Die ausdrückliche Antwort „andere Person“ gilt immer, auch bei gleichem oder leerem Geburtsdatum und auf jedem Weg, auf dem SoLo fragt: Konto, Steuer-ID, Rentennummer, Kindergeldnummer, Arbeitsweg und Besitz der vorigen Person stehen nirgends mehr; bei „dieselbe Person“ bleibt alles",
+   "pruefung": "Die ausdrückliche Antwort „andere Person“ gilt immer, auch bei gleichem oder leerem Geburtsdatum und auf jedem Weg, auf dem SoLo fragt: Konto, Steuer-ID, Rentennummer, Kindergeldnummer, Arbeitsweg und Besitz der vorigen Person stehen nirgends mehr; bei „dieselbe Person“ bleibt alles. Auch über mehrere Wechsel: „dieselbe Person“ gibt nie Daten einer noch früheren Person frei",
    "herkunft": "Nachprüfung 27.12.2026 (Zweig form-doppelt)",
    "art": "automatisch",
    "risiko": "hoch",

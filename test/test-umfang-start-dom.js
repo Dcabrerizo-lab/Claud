@@ -217,7 +217,7 @@ const PFLEGE = { 'lotse.pflegecheck': JSON.stringify({ antworten: {}, schaetzung
   }
 
   // Formular-Hilfe (Entscheidung David 02.12.2026): „Formular erklären lassen“ ist in der Start-Version ausgeblendet. Ein Antragsformular
-  // (erkannt oder gewählt) führt zu einer kurzen Karte „Antrag vorbereiten“ / „Amtliches Formular und zuständige Stelle finden“; #scan → Brief-Startseite.
+  // (erkannt oder gewählt) führt zu einer kurzen Karte „Antrag ausfüllen lassen“ / „Amtliches Formular und zuständige Stelle finden“; #scan → Brief-Startseite.
   {
     const f = app(start.html, {});
     await warte(30); f.w.__solo.lang('de'); await warte(5);
@@ -243,7 +243,7 @@ const PFLEGE = { 'lotse.pflegecheck': JSON.stringify({ antworten: {}, schaetzung
     const v2 = app(voll.html, {}); await warte(25);
     check('Voll: „Formular erklären lassen“ unverändert (Abschnitt da, keine Karte afStart)', !!v2.$('scan') && !v2.$('afStart') && !v2.$('scan').classList.contains('umfang-aus'));
     v2.zu();
-    LANGS.forEach((l) => ['af.start.h', 'af.start.t', 'af.start.antrag', 'af.start.finden', 'briefe.formular.t'].forEach((k) => check('Texte ' + l + ': ' + k + ' gefüllt', typeof I18N[l][k] === 'string' && I18N[l][k].trim().length > 3)));
+    LANGS.forEach((l) => ['af.start.h', 'af.start.t', 'af.start.antrag', 'af.start.finden', 'af.start.selbst', 'briefe.formular.t'].forEach((k) => check('Texte ' + l + ': ' + k + ' gefüllt', typeof I18N[l][k] === 'string' && I18N[l][k].trim().length > 3)));
   }
 
   // Neue Instanz für die Seiten

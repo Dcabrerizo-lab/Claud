@@ -230,5 +230,11 @@ ok('„innerhalb eines Monats“: Rohwert bleibt für die Fristrechnung, Anzeige
 ok('Frist lesbar: „einer Woche“ → „1 Woche“, „Woche“ → „1 Woche“, „zwei Wochen“ und Datum unverändert', L.fristLesbar('einer Woche') === '1 Woche' && L.fristLesbar('Woche') === '1 Woche' && L.fristLesbar('zwei Wochen') === 'zwei Wochen' && L.fristLesbar('15.12.2026') === '15.12.2026' && L.fristLesbar('einem Monat') === '1 Monat');
 ok('Anhörung mit „innerhalb eines Monats“: frist() liefert den Rohwert, lesbar „1 Monat“', L.fristLesbar(L.frist('Anhörung\nSie haben Gelegenheit, sich innerhalb eines Monats zu äußern.')) === '1 Monat');
 
+// [gelesen-zeile] „Im Brief gelesen: …“ nennt die Zeile, wie sie im Brief steht, ohne die Überschrift darunter (Fund 27.12.2026); Gegenprobe: echter Umbruch bleibt zusammen
+{ const x = L.lies('Jobcenter Musterstadt\nDatum: 21.12.2026\nBescheid über Grundsicherungsgeld\nRegelbedarf 563,00\nKosten der Unterkunft und Heizung 540,00\nZahlbetrag     1.103,00\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann Widerspruch erhoben werden.', 'jc');
+  ok('[gelesen-zeile] Zahlbetrag ohne die nächste Überschrift, Wert gleich', x.felder['bs-b-zahl'] === 1103 && /^Zahlbetrag\s+1\.103,00$/.test(x.herkunft['bs-b-zahl']), x.herkunft);
+const y = L.lies('Jobcenter Musterstadt\nDatum: 21.12.2026\nBescheid über Grundsicherungsgeld\nRegelbedarf 563,00\nKosten der Unterkunft 540,00\nund Heizung\nZahlbetrag 1.103,00', 'jc'); ok('[gelesen-zeile] Gegenprobe: umgebrochene Bezeichnung wird weiter erkannt, gezeigt wird die Zeile mit dem Betrag', y.felder['bs-b-kdu'] === 540 && y.herkunft['bs-b-kdu'] === 'Kosten der Unterkunft 540,00', y.herkunft);
+  const w = L.lies('Jobcenter Musterstadt\nDatum: 21.12.2026\nBescheid über Grundsicherungsgeld\nKosten im Vorjahr 540,00\nKosten der Unterkunft 40,00\nund Heizung', 'jc'); ok('[gelesen-zeile] Betrag nur an der Zahlengrenze: 40,00 nie als Zeile mit 540,00', w.felder['bs-b-kdu'] === 40 && w.herkunft['bs-b-kdu'] === 'Kosten der Unterkunft 40,00', [w.felder, w.herkunft]); }
+
 console.log(f ? `\n${f} von ${n} Prüfungen fehlgeschlagen` : `Brief einlesen: alle ${n} Prüfungen bestanden`);
 process.exit(f ? 1 : 0);

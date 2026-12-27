@@ -145,3 +145,4 @@ node test/test-weitergabe-akte.js
 node test/test-pflege-schreiben-alt.js
 node test/test-rechtslinks.js
 node test/test-zusatzangaben.js
+node test/test-pc-handy-funde.js
