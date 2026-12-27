@@ -36,7 +36,7 @@ var Spaeter = (function () {
   // Zahl nicht lesbar („abc“): Die App leert das Feld. Dann nicht einfach gehen, sondern am Feld sagen, was fehlt; der zweite Tipp geht trotzdem
   function unlesbar() {
     var l = letzte; letzte = null; if (!l || !l.roh || l.el.value !== '' || /^\d/.test(l.roh) || !document.body.contains(l.el) || !/decimal|numeric/.test(l.el.inputMode)) return false;
-    if (window.Bausteine) window.Bausteine.feldFehler(l.el, window.SoloMehr.t('sf.warn.zahl', 'Bitte eine Zahl eintragen, zum Beispiel 450.')); else l.el.focus();
+    if (l.el.getAttribute('aria-invalid') === 'true') l.el.focus(); else if (window.Bausteine) window.Bausteine.feldFehler(l.el, window.SoloMehr.t('sf.warn.zahl', 'Bitte eine Zahl eintragen, zum Beispiel 450.')); else l.el.focus();
     return true;
   }
   function aufhoeren() {
@@ -56,6 +56,7 @@ var Spaeter = (function () {
   function hin(sonst) {
     var v = ort(); if (!v) { sonst(); return; }
     if (v === 'pflege' && $('paStart')) { $('paStart').click(); return; } // öffnet die Einschätzung bei der offenen Frage
+    if (v === 'einfach' && app) { location.hash = '#leistungen'; setTimeout(app.einfach, 60); return; }
     var x = v.split('/'); location.hash = '#' + x[0];
     if (x[1]) setTimeout(function () { var k = $('brief-' + x[1]); if (k) k.click(); }, 60);
   }

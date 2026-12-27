@@ -4967,7 +4967,7 @@
     // Ein leerer Vorgang ohne Namen (in KEINEM Bereich etwas: vgLeer) bekommt nur den Namen, statt einen zweiten leeren anzulegen.
     // Prüfrunde 5 F1 (ernst): vorher nur am Check gemessen – ein Vorgang mit Frist/Bescheid wurde zum neuen Fall umbenannt [leer-einheitlich]
     // Seit dem frischen Start (27.12.2026) ist der leere Vorgang meist nicht der einzige: auch dann nur benennen
-    if (!a.name && vgLeer(a)) { tresor.umbenennen(a.id, n); vgFormAuf = false; vgRender(); }
+    if (!a.name && vgLeer(a) && tresor.leer()) { /* tresor.leer: auch „Allein“ ist schon eine Antwort und gehört nicht in den neuen Vorgang */ tresor.umbenennen(a.id, n); vgFormAuf = false; vgRender(); }
     else { tresor.neu(n); vgFormAuf = false; vgNeuLaden(); }
     statZaehle('beratung', 'neu'); statZaehle('sprache', lang); // Statistik: eine Beratung mit der App-Sprache
     return n;
@@ -4996,7 +4996,7 @@
   // den letzten wieder; nicht für die Beratung (dort die Fallliste) und nie in der Ansicht für Ratsuchende. Test [frischer-start]
   // Auch ohne Schließen: nach „Aufhören und später weitermachen“ (src/spaeter.js) führt er zurück an dieselbe Stelle. Test [spaeter]
   function vgWeiterHier() { if (saveTimer) flush(); return !!(window.Spaeter && Spaeter.da() && !tresor.leer()); }
-  if (window.Spaeter) Spaeter.init({ zeigen: function () { vgWeiterZeigen(); }, sichern: function () { flush(); return tresor.fertig().then(function () { return !tresor.ungesichert() && !tresor.leer(); }); } });
+  if (window.Spaeter) Spaeter.init({ zeigen: function () { vgWeiterZeigen(); }, einfach: function () { if (!esModus) esUmschalten(true); }, sichern: function () { flush(); return tresor.fertig().then(function () { return !tresor.ungesichert() && !tresor.leer(); }); } });
   function vgWeiterZeigen() { var b = $('startWeiter'); if (b) b.hidden = !!rsAnsicht || faelleAn() || !(tresor && tresor.bereit && tresor.bereit() && (tresor.vorher() || (aktAnsicht === 'start' && vgWeiterHier()))); }
   if ($('startWeiter')) $('startWeiter').addEventListener('click', function () {
     flush(); var hier = vgWeiterHier(), id = hier ? '' : tresor.vorher(), ord = function () { bwZuOrdner(true); }; // eben Eingegebenes geht vor

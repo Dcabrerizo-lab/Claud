@@ -12,6 +12,7 @@ var Schritte = (function () {
   'use strict';
   var ctx = null, box = null;
   var weg = '';          // '' = noch nicht gewählt, 'schritt', 'alles'
+  var geladenJa = false; // gespeicherte Antworten geladen: auch „Allein“ (wie die Voreinstellung) ist beantwortet und bleibt beim Neuladen (Prüfer-Fund 27.12.2026)
   var pos = '';          // aktuelle Frage (id), 'uebersicht' oder 'ergebnis'
   var ja = {};           // beantwortete Fragen
   var zurUeb = false;    // nach „ändern“ zurück zur Übersicht
@@ -636,7 +637,7 @@ var Schritte = (function () {
     app.classList.remove('sf-frage'); // auf einer Frageseite (unten gesetzt): Übersetzungshinweis ausblenden (src/template.html)
     box.hidden = !!kurz;
     if (kurz) return;
-    if (!ctx.begonnen()) { ja = {}; if (pos === 'uebersicht' || pos === 'ergebnis') pos = ''; }
+    if (!ctx.begonnen() && !geladenJa) { ja = {}; if (pos === 'uebersicht' || pos === 'ergebnis') pos = ''; }
     else if (!Object.keys(ja).length) liste().forEach(function (f) { ja[f.id] = true; }); // Angaben aus dem Formular (oder Beispiel): alle gezeigten Fragen gelten als beantwortet
     if (wahl) renderWahl();
     else if (!schritt) {
@@ -699,11 +700,12 @@ var Schritte = (function () {
     stand: function () { var o = { pos: pos, ja: Object.keys(ja).filter(function (k) { return ja[k]; }) }; if (kurz) { var kk = Object.keys(km).filter(function (k) { return km[k]; }); if (kk.length) o.k = kk; if (tief) o.t = 1; } return o; },
     beantworten: function (ids) { ids.forEach(function (k) { if (fr(k)) ja[k] = true; }); }, // Angaben aus einem Antrag übernommen (src/akte-check-app.js): nur diese Fragen gelten als beantwortet
     laden: function (d) {
-      ja = {}; pos = ''; zurUeb = false; nurB = ''; eingabe = null; warnOk = ''; km = {}; tief = false; zurErg = null;
+      ja = {}; geladenJa = false; pos = ''; zurUeb = false; nurB = ''; eingabe = null; warnOk = ''; km = {}; tief = false; zurErg = null;
       if (d && typeof d === 'object') {
         if (Array.isArray(d.k)) d.k.forEach(function (k) { if (typeof k === 'string' && MERK[k]) km[k] = true; });
         tief = d.t === 1;
         if (Array.isArray(d.ja)) d.ja.forEach(function (k) { if (typeof k === 'string' && fr(k)) ja[k] = true; });
+        geladenJa = Object.keys(ja).length > 0;
         if (typeof d.pos === 'string' && (d.pos === 'uebersicht' || d.pos === 'ergebnis' || fr(d.pos))) pos = d.pos;
       }
       render(false);
