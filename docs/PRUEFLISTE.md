@@ -1559,6 +1559,13 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Sprachwechsel friert die App nie ein: jeder Text gehört nur dem innersten Kasten, Bremse gegen fremde Beobachter; Rundgang durch 13 Sprachen (Fund 26.12.2026) | ✓ | `sprachwechsel-ruhe` `sprache-ruhe` |
 | Sprachwechsel bei offener Seite mit Eingaben (Belege, Klärung am Ende des Antrags): die ganze Seite wechselt, Auswahl und Eingaben bleiben; Bremse zählt Runden statt Sekunden, greift also auch auf langsamen Geräten | ✓ | `sprache-offen` `sprache-ruhe` |
 | Beratung am PC: jeder Knopf der Startseite „Fälle“ und des Fallkopfs zeigt sichtbar das Richtige, auch „Von Ratsuchenden bekommen“ (Fund 26.12.2026) | ✓ | `pc-knoepfe` |
+| Zahl der Hilfen („7 wahrscheinlich · 7 möglich“) im Ergebnis, in „Mein Ordner“ und auf der Startseite gleich und wie die Karten (Fund 27.12.2026) | ✓ | `erg-zahl` |
+| Seite „Antragsformular“: ein Hauptknopf „Antrag ausfüllen lassen“, eindeutige Knopfnamen, wahrer Text in 13 Sprachen, Einfacher Sprache und Fachsprache (Fund 27.12.2026) | ✓ | `af-start` |
+| Fallliste am Handy: Fall ohne Frist zeigt „Nächste Frist: keine“ (Fund 27.12.2026) | ✓ | `bw-karte-frist` |
+| Beratung am PC: Fall öffnen rollt die Seite nicht, solange die Überschrift zu sehen ist (Fund 27.12.2026) | ✓ | `ap-ruhig` |
+| Beratung am PC: der nächste Fall beginnt beim Reiter „Angaben“ (Fund 27.12.2026) | ✓ | `ap-reiter-fall` |
+| Weitermachen führt in den angefangenen Antrag und zu den Werten eines nur eingelesenen Briefs, nicht in einen leeren Ordner (Fund 27.12.2026) | ✓ | `spaeter-antrag`, `spaeter-gelesen` |
+| „Im Brief gelesen“ zeigt die Zeile, wie sie im Brief steht (Fund 27.12.2026) | ✓ | `gelesen-zeile` |
 | Ende der Bewilligung freiwillig; ohne Datum immer der Hinweis, im Bescheid nachzusehen | ✓ | `aend-bis` |
 | Ansicht für Ratsuchende im Beratungsmodus: ansehen ja, beantworten und wegklicken nein | ✓ | `aend-rs` |
 | „Könnte höher sein/sinken“ erst ab 20 € im Monat (Mitte der Schätzung), Hinweis 60 Tage vor dem Ende der Bewilligung (Produktentscheidungen) | ✓ | `aend-gleich` `aend-faelle` |
