@@ -52,9 +52,16 @@ var PersonenStand = (function () {
       wahl: function (k) { return [['ja', kind(k) ? 'Ja, ein anderes Kind' : 'Ja, eine andere Person', 'Dann fragen wir die Angaben dazu neu'], ['nein', 'Nein, ich habe nur etwas berichtigt', 'Alle Antworten bleiben']]; },
       lies: function () { return undefined; }, setz: function (k, v) { var c = karte(k); antworte(k.a, c.id, v === 'ja', c.z); } };
   }
+  // Andere Person auf der ersten Karte: Alles, was „zu mir“ meint, gehört zur alten (Verhältnis zum Kind und zu anderen, Wohnen, Arbeit der Eltern). „Zum Partner“ bleibt
+  function zuMirWeg(a) {
+    (a.personen || []).forEach(function (p, i) {
+      if (!i) return; delete p.beziehung; delete p.geschwisterArt; if (p.kiz) delete p.kiz.verhMir; if (p.rolle !== 'kind') return;
+      var z = (p.kg || {}).zuPartner; delete p.kg; if (z) p.kg = { zuPartner: z }; if (p.kiz) { delete p.kiz.zuMir; delete p.kiz.elternteil; }
+    });
+  }
   // Bereich „familie“: das Verhältnis der Kinder und das Datum der Heirat, von Kindergeld und Kinderzuschlag gemeinsam genutzt
   var FAMILIE = { bereich: 'familie', weg: function (a, w) {
-    var ich = (a.personen || [])[0] || {}; if (w.karten.indexOf(ich.id) >= 0) a.personen.forEach(function (p) { if (p.rolle !== 'kind') return; delete p.kg; if (p.kiz) { delete p.kiz.zuMir; delete p.kiz.elternteil; } }); // andere Person stellt den Antrag: Verhältnis zum Kind, Wohnen und Arbeit gehören zur alten
+    var ich = (a.personen || [])[0] || {}; if (w.karten.indexOf(ich.id) >= 0) zuMirWeg(a); // andere Person stellt den Antrag
     (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) { delete p.kg; delete p.familienstandSeit; } if (!w.partner) return; if (p.kg) delete p.kg.zuPartner; if (p.kiz) delete p.kiz.zuPartner; if (/^(verheiratet|eingetragen)$/.test((p.familienstandSeit || {}).stand)) delete p.familienstandSeit; });
   } };
   // „seit“ beim Familienstand (KG 1 und KiZ 1: bei allem außer ledig): p.familienstandSeit = { stand, am } gilt nur für genau diesen Stand, sonst stünde nach einer Scheidung noch das Datum der Trennung da.
@@ -67,6 +74,6 @@ var PersonenStand = (function () {
   function hausNr(v) { return /^(ohne|keine|-)$/i.test(txt(v)) ? '' : txt(v); }
   function plzFehlt(p) { return A().plz(p.plz) || (txt(p.plz) && fremd(p.wohnland)) ? '' : txt(p.plz) && !txt(p.wohnland) ? 'wohnland' : 'plz'; }
   function anschrift(p) { return txt(p.str) && txt(p.nr) && !plzFehlt(p) && txt(p.ort) ? txt(p.str) + (hausNr(p.nr) ? ' ' + hausNr(p.nr) : '') + ', ' + txt(p.plz) + ' ' + txt(p.ort) + (fremd(p.wohnland) ? ', ' + fremd(p.wohnland) : '') : ''; }
-  return { frage: frage, offene: offene, antworte: antworte, partner: partner, wechsel: wechsel, aufraeumen: aufraeumen, passend: passend, kopie: kopie, FAMILIE: FAMILIE, seit: seit, seitFehlt: seitFehlt, fremd: fremd, hausNr: hausNr, plzFehlt: plzFehlt, anschrift: anschrift };
+  return { frage: frage, offene: offene, antworte: antworte, partner: partner, wechsel: wechsel, aufraeumen: aufraeumen, passend: passend, kopie: kopie, FAMILIE: FAMILIE, zuMirWeg: zuMirWeg, seit: seit, seitFehlt: seitFehlt, fremd: fremd, hausNr: hausNr, plzFehlt: plzFehlt, anschrift: anschrift };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PersonenStand;

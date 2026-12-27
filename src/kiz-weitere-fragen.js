@@ -7,7 +7,8 @@ var KizWeitereFragen = (function () {
   function teil(h) {
     var txt = h.txt, n = h.name, wo = function (k) { return k.p || k.a; }, blk = function (k) { return k.p ? 'uh' : 'vm'; };
     // Texte, Tage und Beträge aus einem früheren Monat werden wieder vorgeschlagen, Ja/Nein und Auswahl nie
-    function lies(k, id, auchAlt) { var v = W().block(wo(k), blk(k), k.tag)[id]; return v === undefined && auchAlt ? (((wo(k).kiz || {})[blk(k)] || {}).stand && !W().frisch(wo(k).kiz[blk(k)], k.tag) ? wo(k).kiz[blk(k)][id] : (W().block(wo(k), blk(k), k.tag).alt || {})[id]) : v; }
+    function lies(k, id, auchAlt) { var v = W().block(wo(k), blk(k), k.tag)[id]; if (v !== undefined || !auchAlt) return v; var o = (wo(k).kiz || {})[blk(k)] || {}; v = (W().gilt(wo(k), blk(k), k.tag) ? o.alt || {} : o)[id];
+      if (!Array.isArray(v) || !/^(bargeld|renteWer)$/.test(id)) return v; v = v.filter(function (z) { return z && k.a.personen.some(function (p) { return p.id === z.wem; }); }); return v.length ? v : undefined; } // nur Menschen, die noch da sind
     // Vorschläge für KiZ 5c, wenn dazu in diesem Monat noch nichts beantwortet ist: vom Geschwisterkind mit demselben anderen Elternteil (uh.wie), dann aus dem Antrag auf Unterhaltsvorschuss. Sichtbar, zählt erst nach „Weiter“
     var GLEICH = ['warum', 'adresse', 'grund', 'schritte', 'am', 'jugendamt', 'schrittText'], UVG = { mahnung: 'schriftliche Mahnung', beratung: 'Beratung im Jugendamt', anzeige: 'Strafanzeige', suche: 'Aufenthaltsort gesucht' };
     function vomAnderen(k, id) {

@@ -15,6 +15,8 @@
 | `src/kindergeld-weitere.js`, `src/kindergeld-weitere-fragen.js` | Pflegekind (KG 12a) und Anlage EU (KG 1-AnEU), Teil des Kindergelds |
 | `src/kizkurz-antrag.js`, `src/fragen/kiz-kurz.js` | Kurzantrag KiZ 1-K: eigener Eintrag `kizkurz` (`ZUSATZ`), nur bei laufendem Kinderzuschlag sichtbar |
 
+**Woran hängt die Antwort?** Jede neue Frage dieser Vordrucke braucht einen Eintrag in `BINDUNG` (`test/test-antwort-bindung.js`): Person, Partner, Kind, Haushalt, Anschrift, Staatsangehörigkeit, Monat. Ändert sich das, gilt die Antwort nicht mehr und wird neu gefragt.
+
 Ladereihenfolge (Liste `ANTRAGSWEG` in `scripts/build.js`, geprüft von `test/test-antraege-einbau.js`): `gleich.js`, `gehoert.js`, `personen-stand.js`, Akte und Rechenteile, dann `gemeinsam.js`, `verzeichnis.js`, die Tabellen (`unterhaltsvorschuss.js` vor `bildung.js`), zuletzt `antragsfragen.js`.
 
 ## Regeln, die leicht übersehen werden

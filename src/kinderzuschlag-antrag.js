@@ -93,9 +93,9 @@ var KinderzuschlagAntrag = (function () {
   // Neue Partnerin, neuer Partner, anderes Kind auf derselben Karte: was an der alten Person hängt, neu fragen. War sie die stellende Person, stelle wieder ich den Antrag
   var BEREICHE = function () { return [PS().FAMILIE, { bereich: 'kiz', weg: function (a, w) {
     var h = a.kiz || {}, l = a.personen || [], neu = function (id) { return w.karten.indexOf(id) >= 0; }, ich = neu((l[0] || {}).id); l.forEach(function (p) { if (neu(p.id)) delete p.kiz; });
-    if (h.vm) ['bargeld', 'renteWer'].forEach(function (k) { if (Array.isArray(h.vm[k]) && h.vm[k].some(function (z) { return neu(z.wem); })) h.vm[k] = h.vm[k].filter(function (z) { return !neu(z.wem); }); });
+    if (h.vm && w.karten.length) { delete h.vm.fuer; [h.vm, h.vm.alt || {}].forEach(function (v) { ['bargeld', 'renteWer'].forEach(function (k) { if (Array.isArray(v[k])) v[k] = v[k].filter(function (z) { return z && !neu(z.wem); }); }); }); } // Zeilen des alten Menschen weg, auch als Vorschlag; der Rest wird neu bestätigt
     if (!w.partner && !ich) return; // andere Person stellt den Antrag: Was an ihr hängt, neu fragen
-    delete h.steller; ['vermoegen', 'vm', 'mehrbedarf', 'schwanger', 'entbindung'].forEach(function (k) { delete h[k]; }); l.forEach(function (p) { var o = p.kiz; if (!o) return; delete o.uh; delete o.kgAn; delete o.verhPartner; if (o.elternteil === 'hier') delete o.elternteil; });
+    delete h.steller; if (ich) delete h.laeuft; ['vermoegen', 'vm', 'mehrbedarf', 'schwanger', 'entbindung'].forEach(function (k) { delete h[k]; }); l.forEach(function (p) { var o = p.kiz; if (!o) return; delete o.uh; delete o.kgAn; if (w.partner) delete o.verhPartner; if (o.elternteil === 'hier') delete o.elternteil; });
   } }]; };
   // Umzug: Einzug, Nachweise (Miete, Neben- und Heizkosten) und Warmwasser gelten für die Wohnung, für die sie angegeben wurden (kiz.wohnFuer = Anschrift, gemerkt in aufraeumen()). Weicht sie ab:
   // nichts davon im Vordruck und fehlende 'umgezogen' → wohnungNeu(a, true) = andere Wohnung, alles neu; false = nur anders geschrieben. Andere Schreibweise allein ist kein Umzug (src/gleich.js)

@@ -4,7 +4,7 @@
 //   KG 1-AnEU, „wenn die antragstellende Person Staatsangehörige eines anderen Mitgliedstaates der EU oder des EWR ist“. SoLo ordnet Staaten nicht selbst zu, sondern fragt (euStaat). Auch deutsch → nicht. „Wurde bereits eine Anlage Ausland ausgefüllt,
 //   ist die Anlage EU nicht erforderlich“ → nicht, sobald eine Antwort die Anlage Ausland nötig macht (die füllt SoLo nicht: 150 Felder, fast nur Einzelheiten zu Arbeit und Renten im Ausland).
 // Pflegeerlaubnis: nicht nötig bei Vermittlung durch das Jugendamt (Hilfe zur Erziehung) oder Verwandtschaft bis zum dritten Grad, § 44 Abs. 1 Satz 2 Nr. 1 und 3 SGB VIII; Pflegekind = „in seinen Haushalt aufgenommen“, § 32 Abs. 1 Nr. 2 EStG (gesetze-im-internet.de, Abruf 27.12.2026).
-// p.kg.pk: seit, dauer: kurz | lang | offen | adoption, bis, umfang: teil | ganz, erlaubnis: ja | nein, amt, erlaubnisAm | 'weiss', erlaubnisGrund, eltern: [bekannt | unbekannt | verstorben], namen, wo | 'weiss', bisher: vater | mutter | andere | niemand | weiss, bisherWer, bisherKasse | 'weiss', besuch: [nie | besuch | kontakt], besuchWie, kontaktWie
+// p.kg.pk: stand (dauer, bis, umfang, wo, besuch, besuchWie, kontaktWie gelten nur im Kalendermonat der Antwort; lesen über pkAngaben(), schreiben über setzPk()), seit, dauer: kurz | lang | offen | adoption, bis, umfang: teil | ganz, erlaubnis: ja | nein, amt, erlaubnisAm | 'weiss', erlaubnisGrund, eltern: [bekannt | unbekannt | verstorben], namen, wo | 'weiss', bisher: vater | mutter | andere | niemand | weiss, bisherWer, bisherKasse | 'weiss', besuch: [nie | besuch | kontakt], besuchWie, kontaktWie
 // ich.kgEu: stand, euStaat (gilt nur für die Staatsangehörigkeit in staatFuer), einreise (MM.JJJJ), aufenthaltDauer, angestellt, ohne (Punkt 2.1 d), arbeitMehr | betriebMehr | suchMehr | geldMehr (mehr, als in den Vordruck passt), arbeit: [{ ag, seit, bis | 'weiss' = bis heute, stunden, ort }], selbst, betrieb: [{ firma, ort, seit, bis, stunden }], kv, rv, svGrund, suche, suchZeit: [{ von, bis }], gemeldet, leben, pause: [Kürzel aus PAUSE] | ['Keine'], geld, geldWas: [{ art, stelle, von, bis }]
 // STAND: Der Vordruck fragt nach „derzeit“. Alles außer FEST gilt nur im Kalendermonat der Antwort (kgEu.stand); schreiben nur über setz(). Lesen nur über angaben().
 var KindergeldWeitere = (function () {
@@ -26,6 +26,10 @@ var KindergeldWeitere = (function () {
 
   // ---------- Wann? ----------
   function pflege(H, a) { return H.mit(a, 'beantragen').filter(function (x) { return x.p.kg.zuMir === 'pflege' && x.p.kg.beiMir === 'ja'; }); }
+  // Kann sich beim Pflegekind ändern; der Rest sind feste Tatsachen zu diesem Kind
+  var PKWECHSELT = ['dauer', 'bis', 'umfang', 'wo', 'besuch', 'besuchWie', 'kontaktWie'];
+  function pkAngaben(p, tag) { var o = ((p || {}).kg || {}).pk || {}, neu = frisch(o, tag), u = {}; Object.keys(o).forEach(function (k) { if (k !== 'alt' && k !== 'stand' && (neu || PKWECHSELT.indexOf(k) < 0)) u[k] = o[k]; }); return u; }
+  function setzPk(p, tag, id, v) { var g = p.kg = p.kg || {}, o = g.pk = g.pk || {}; if (!frisch(o, tag)) { var w = {}; PKWECHSELT.forEach(function (k) { if (o[k] !== undefined) { w[k] = o[k]; delete o[k]; } }); if (Object.keys(w).length) o.alt = w; o.stand = tag; } o[id] = v; return o; }
   function ich(a) { return (a.personen || [])[0] || {}; }
   function fremd(a) { var s = txt(ich(a).staat); return !!s && !/deutsch/i.test(s); }
   // Anlage Ausland nötig: dieselben Antworten, bei denen der Hauptteil sie nennt
@@ -48,7 +52,7 @@ var KindergeldWeitere = (function () {
   function offen(H, a, tag) {
     var aus = [], dazu = function (id, seite, i, grund) { var e = { id: id, seite: seite, person: i }; if (grund) e.grund = grund; aus.push(e); };
     pflege(H, a).forEach(function (x) {
-      var o = x.p.kg.pk || {}, f = function (id, g) { dazu(id, 'kgPflege', x.i, g); }, e = wahl(o.eltern, ELTERN), b = wahl(o.besuch, BESUCH);
+      var o = pkAngaben(x.p, tag), alt2 = (x.p.kg.pk || {}).stand && !frisch(x.p.kg.pk, tag) ? 'veraltet' : '', f = function (id, g) { dazu(id, 'kgPflege', x.i, g || (PKWECHSELT.indexOf(id.charAt(2).toLowerCase() + id.slice(3)) >= 0 ? alt2 : '')); }, e = wahl(o.eltern, ELTERN), b = wahl(o.besuch, BESUCH);
       if (!vor(o.seit, tag)) f('pkSeit'); if (!einer(o.dauer, DAUER)) f('pkDauer'); else if (/^(kurz|lang)$/.test(o.dauer) && !nach(o.bis, vor(o.seit, tag))) f('pkBis'); if (!einer(o.umfang, ['teil', 'ganz'])) f('pkUmfang');
       if (!jn(o.erlaubnis)) f('pkErlaubnis'); else { if (o.erlaubnis === 'ja' && !txt(o.amt)) f('pkAmt'); if (o.erlaubnis === 'ja' && o.erlaubnisAm !== 'weiss' && !vor(o.erlaubnisAm, tag)) f('pkErlaubnisAm'); if (o.erlaubnis === 'nein' && !txt(o.erlaubnisGrund)) f('pkErlaubnisGrund'); }
       if (!e) f('pkEltern'); else if (e.indexOf('bekannt') >= 0) { if (!txt(o.namen)) f('pkNamen'); if (!txt(o.wo)) f('pkWo'); }
@@ -72,7 +76,13 @@ var KindergeldWeitere = (function () {
   // Alles Genannte ist zu Ende, weitere Arbeitgeber oder Betriebe gibt es nicht: „nie ohne Arbeit“ kann nicht stimmen
   function ohneStreit(u, tag) {
     if (!taetig(u) || u.ohne !== 'nein') return false; var zu = function (an, gut, z, mehr) { return u[an] !== 'ja' || (gut(u, tag) && !laeuft(satz(u[z]), tag) && u[mehr] === 'nein'); };
-    return zu('angestellt', arbeitGut, 'arbeit', 'arbeitMehr') && zu('selbst', betriebGut, 'betrieb', 'betriebMehr');
+    return (zu('angestellt', arbeitGut, 'arbeit', 'arbeitMehr') && zu('selbst', betriebGut, 'betrieb', 'betriebMehr')) || luecke(u, tag);
+  }
+  // Mindestens ein ganzer Kalendermonat ohne genannte Tätigkeit zwischen Einreise und heute (die Einreise steht nur als Monat da), und weitere gibt es nicht
+  function luecke(u, tag) {
+    var nr = function (d) { var x = d.split('.'); return +x[x.length - 1] * 12 + +x[x.length - 2]; }, von = monat(u.einreise, tag), l = [], ende = +tag.slice(0, 4) * 12 + +tag.slice(5, 7); if (!von) return false;
+    if (![['angestellt', arbeitGut, 'arbeit', 'arbeitMehr'], ['selbst', betriebGut, 'betrieb', 'betriebMehr']].every(function (q) { if (u[q[0]] !== 'ja') return true; if (!q[1](u, tag) || u[q[3]] !== 'nein') return false; var z = satz(u[q[2]]); l.push([nr(vor(z.seit, tag)), laeuft(z, tag) ? ende : nr(A().datum(z.bis))]); return true; })) return false;
+    var bis = nr(von), offen1 = false; l.sort(function (x, y) { return x[0] - y[0]; }).forEach(function (x) { if (x[0] - bis > 1) offen1 = true; bis = Math.max(bis, x[1]); }); return offen1 || ende - bis > 1;
   }
   function ohneArbeit(u, tag) { return u.angestellt === 'nein' && u.selbst === 'nein' ? 'ja' : taetig(u) && !ohneStreit(u, tag) ? jn(u.ohne) : ''; }
 
@@ -80,7 +90,7 @@ var KindergeldWeitere = (function () {
   function eintraege(H, a, privat, tag, f) {
     var w = H.werkzeug(a, privat, f.vordruck), t = w.t, x = w.x, i0 = ich(a); t('kopf', w.name(i0));
     if (f.vordruck === 'KG12A') {
-      var q = pflege(H, a).filter(function (y) { return y.i === f.person; })[0]; if (!q) return w.aus; var p = q.p, o = p.kg.pk || {}, e = wahl(o.eltern, ELTERN) || [], b = wahl(o.besuch, BESUCH) || [];
+      var q = pflege(H, a).filter(function (y) { return y.i === f.person; })[0]; if (!q) return w.aus; var p = q.p, o = pkAngaben(p, tag), e = wahl(o.eltern, ELTERN) || [], b = wahl(o.besuch, BESUCH) || [];
       t('tel', i0.tel); t('nach', p.nach); t('vor', p.vor); t('geb', vor(p.geb, tag)); t('seit', vor(o.seit, tag));
       if (/^(kurz|lang)$/.test(o.dauer)) { if (nach(o.bis, vor(o.seit, tag))) { x('d_' + o.dauer); t('d_' + o.dauer + 'Bis', nach(o.bis, vor(o.seit, tag))); } } else if (einer(o.dauer, DAUER)) x('d_' + o.dauer);
       if (einer(o.umfang, ['teil', 'ganz'])) x('u_' + o.umfang);
@@ -104,7 +114,7 @@ var KindergeldWeitere = (function () {
   function hand(H, a, tag, f) {
     var aus = ['kindergeldnummer', 'unterschrift'], dazu = function (k) { if (aus.indexOf(k) < 0) aus.push(k); };
     if (f.vordruck === 'KG12A') {
-      var o = (((a.personen || [])[f.person] || {}).kg || {}).pk || {}; if (!txt(ich(a).tel)) dazu('telefon'); if (o.erlaubnisAm === 'weiss' && o.erlaubnis === 'ja') dazu('pkErlaubnisAm'); if (o.wo === 'weiss' && (o.eltern || []).indexOf('bekannt') >= 0) dazu('pkWo');
+      var o = pkAngaben((a.personen || [])[f.person], tag); if (!txt(ich(a).tel)) dazu('telefon'); if (o.erlaubnisAm === 'weiss' && o.erlaubnis === 'ja') dazu('pkErlaubnisAm'); if (o.wo === 'weiss' && (o.eltern || []).indexOf('bekannt') >= 0) dazu('pkWo');
       if (o.bisher === 'weiss') dazu('pkBisher'); if (/^(vater|mutter|andere)$/.test(o.bisher)) { dazu('pkNummer'); if (o.bisherKasse === 'weiss') dazu('pkKasse'); } if (o.dauer === 'kurz' || o.umfang === 'teil') dazu('pkMoeglich'); /* § 32 Abs. 1 Nr. 2 EStG: auf längere Dauer berechnetes Band, in den Haushalt aufgenommen */ dazu('pkSonst'); return aus;
     }
     var u = angaben(a, tag), voll = function (an, mehr) { if (u[an] === 'ja' && u[mehr] === 'ja') dazu('eu' + mehr.charAt(0).toUpperCase() + mehr.slice(1)); }; dazu('antragVomEu'); dazu('nachweis:wohnung'); if (u.aufenthaltDauer === 'ja') dazu('nachweis:dauer'); if (u.angestellt === 'ja') { if (arbeitGut(u, tag) && laeuft(satz(u.arbeit), tag)) { dazu('kg54'); dazu('nachweis:lohn'); } }
@@ -133,6 +143,6 @@ var KindergeldWeitere = (function () {
     { id: 'KG12A-2026-04', xfa: true, art: 'KG12A', name: 'Erklärung für ein Pflegekind (KG 12a)', stand: 'April 2026', pruef: [[39, '9d1f916c51678']], felder: kg12a() },
     { id: 'KG1ANEU-2026-07', xfa: true, art: 'KG1ANEU', name: 'Anlage EU (KG 1-AnEU)', stand: 'Juli 2026', pruef: [[54, '1e1ad6e5b16d34']], felder: aneu() }
   ];
-  return { FASSUNGEN: FASSUNGEN, DAUER: DAUER, ELTERN: ELTERN, BISHER: BISHER, BESUCH: BESUCH, PAUSE: PAUSE, frisch: frisch, angaben: angaben, setz: setz, ohneArbeit: ohneArbeit, taetig: taetig, fremd: fremd, ausland: ausland, eu: eu, pflege: pflege, formulare: formulare, offen: offen, eintraege: eintraege, hand: hand };
+  return { FASSUNGEN: FASSUNGEN, DAUER: DAUER, ELTERN: ELTERN, BISHER: BISHER, BESUCH: BESUCH, PAUSE: PAUSE, frisch: frisch, angaben: angaben, setz: setz, pkAngaben: pkAngaben, setzPk: setzPk, PKWECHSELT: PKWECHSELT, ohneArbeit: ohneArbeit, taetig: taetig, fremd: fremd, ausland: ausland, eu: eu, pflege: pflege, formulare: formulare, offen: offen, eintraege: eintraege, hand: hand };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = KindergeldWeitere;

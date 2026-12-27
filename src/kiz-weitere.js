@@ -18,9 +18,12 @@ var KizWeitere = (function () {
   var KEINGRUND = { achtzehn: 'Das Kind ist 18 Jahre alt oder älter.', verheiratet: 'Ich bin mit der Person verheiratet, mit der ich in meinem Haushalt lebe.', solo: 'Es handelt sich um eine Solomutterschaft (registrierte Samenspende oder Alleinadoption).', anders: '' };
 
   function frisch(o, tag) { var s = txt((o || {}).stand); return /^\d{4}-\d{2}-\d{2}$/.test(s) && !!tag && s <= tag && s.slice(0, 7) === tag.slice(0, 7); }
-  function block(h, name, tag) { var o = ((h || {}).kiz || {})[name]; return frisch(o, tag) ? o : {}; }
+  // Vermögen meint alle im Antrag: Die Antworten gelten nur für die Menschen, die bei der Antwort im Haushalt standen (vm.fuer, Kennungen)
+  function leute(a) { return ((a || {}).personen || []).filter(function (p) { return p.rolle !== 'andere' && !p.lebtWoanders; }).map(function (p) { return p.id || '?'; }).sort().join(); }
+  function gilt(h, name, tag) { var o = ((h || {}).kiz || {})[name]; return frisch(o, tag) && (name !== 'vm' || o.fuer === leute(h)); }
+  function block(h, name, tag) { return gilt(h, name, tag) ? h.kiz[name] : {}; }
   // Antwort schreiben. Erste Antwort in einem neuen Monat: Das Alte wandert nach alt (Texte und Beträge werden wieder vorgeschlagen)
-  function setz(h, name, tag, id, v) { var k = h.kiz = h.kiz || {}, o = k[name]; if (!frisch(o, tag)) { var alt = o ? JSON.parse(JSON.stringify(o)) : null; if (alt) { delete alt.alt; delete alt.stand; } o = k[name] = { stand: tag }; if (alt) o.alt = alt; } o[id] = v; return o; }
+  function setz(h, name, tag, id, v) { var k = h.kiz = h.kiz || {}, o = k[name]; if (!gilt(h, name, tag)) { var alt = o ? JSON.parse(JSON.stringify(o)) : null; if (alt) { delete alt.alt; delete alt.stand; delete alt.fuer; } o = k[name] = { stand: tag }; if (name === 'vm') { A().kennungen(h); o.fuer = leute(h); } if (alt) o.alt = alt; } o[id] = v; return o; }
   function wahl(v, erlaubt, keine) { var l = Array.isArray(v) ? v : [], g = erlaubt.filter(function (x) { return l.indexOf(x) >= 0; }), k = keine && l.indexOf('Keine') >= 0; return g.length && k ? null : g.length ? g : k ? [] : null; }
   function wem(a, id) { return (a.personen || []).filter(function (p) { return p.id === id; })[0] || null; }
   function voll(p) { return p ? txt(txt(p.vor) + ' ' + txt(p.nach)) : ''; }
@@ -128,6 +131,6 @@ var KizWeitere = (function () {
     { id: 'KIZ5C-2026-02', xfa: true, art: 'KIZ5C', name: 'Anlage zu Unterhalt und Unterhaltsvorschuss (KiZ 5c)', stand: 'Februar 2026', pruef: [[34, '1fcaac08231cf8']], felder: kiz5c() },
     { id: 'KIZ6-2024-09', xfa: true, art: 'KIZ6', name: 'Anlage zum erheblichen Vermögen (KiZ 6)', stand: 'September 2024', pruef: [[36, '1a66fe362274c8']], felder: kiz6() }
   ];
-  return { FASSUNGEN: FASSUNGEN, ARTEN: ARTEN, KEINER: KEINER, WENIG: WENIG, SCHRITTE: SCHRITTE, VORSCHUSS: VORSCHUSS, KEINGRUND: KEINGRUND, AM: AM, frisch: frisch, block: block, setz: setz, keinPasst: keinPasst, unterhalt: unterhalt, vorbilder: vorbilder, formulare: formulare, offen: offen, eintraege: eintraege, hand: hand };
+  return { FASSUNGEN: FASSUNGEN, ARTEN: ARTEN, KEINER: KEINER, WENIG: WENIG, SCHRITTE: SCHRITTE, VORSCHUSS: VORSCHUSS, KEINGRUND: KEINGRUND, AM: AM, frisch: frisch, gilt: gilt, block: block, setz: setz, keinPasst: keinPasst, unterhalt: unterhalt, vorbilder: vorbilder, formulare: formulare, offen: offen, eintraege: eintraege, hand: hand };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = KizWeitere;

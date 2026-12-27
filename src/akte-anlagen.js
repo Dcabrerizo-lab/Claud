@@ -167,6 +167,8 @@ var AkteAnlagen = (function () {
         if (u && u.elternWie === id) { delete u.elternWie; elternVon(eltern || {}, u); if (Object.keys(u).some(function (k) { return ELTERN.test(k); })) u.elternPruefen = true; }
       });
       ['lohn', 'leistungen', 'verhaeltnis'].forEach(function (y) { if (w2[y]) delete w2[y][id]; });
+      Object.keys(an).forEach(function (x) { if (an[x].UH2) { delete an[x].UH2.hierFuer; delete an[x].UH2.vaterHier; } }); // im Haushalt lebt jemand anderes als bei der Antwort
+      if (p && a.personen[0] === p) a.personen.forEach(function (x, j) { if (j) { delete x.beziehung; delete x.geschwisterArt; if (an[x.id]) delete an[x.id].verwandt; } }); // alles, was „zu mir“ meint
       delete w2.frueher; ['absetzungen', 'ehrenaemter', 'aenderungen'].forEach(function (y) { if (Array.isArray(w2[y])) w2[y].forEach(function (z) { if (z && z.wem === id) delete z.wem; }); });
     };
     Object.keys(an).concat(Object.keys(w), Object.keys(w2.lohn || {}), Object.keys(w2.leistungen || {}), Object.keys(w2.verhaeltnis || {}), jemand || []).filter(function (x, i, l) { return l.indexOf(x) === i; }).forEach(weg);
@@ -185,6 +187,7 @@ var AkteAnlagen = (function () {
   function sperren(a, v, i) {
     if (v === 'WBA') return a.personen.map(function (p, j) { return j; }).filter(function (j) { return gesperrt(a, j); });
     var p = a.personen[i] || {}, o = (a.anlagen[p.id] || {})[v] || {}, l = [0, i, i ? elternIndex(a, p) : 0]; [o.mitWem, o.hilfeWer, o.elternWie].forEach(function (id) { l.push(a.personen.indexOf(wem(a, id))); });
+    if (v === 'UH2' && o.hierFuer) l = l.concat(a.personen.map(function (x, j) { return j; })); // „Wohnt der Vater hier?“ meint alle im Haushalt
     return l.filter(function (j, k) { return j >= 0 && l.indexOf(j) === k && gesperrt(a, j); });
   }
   function personFragen(l) { return l.map(function (j) { return { id: 'person', seite: 'haushalt', person: j, grund: 'personenwechsel' }; }); }
@@ -241,10 +244,10 @@ var AkteAnlagen = (function () {
   }
   var bgIndex = function (a, id, tag) { for (var i = 0; i < a.personen.length; i++) if (a.personen[i].id === id && K().blatt(a.personen[i], i, tag)) return i; return -1; };
 
-  // UH2: Die Antwort „Wohnt der Vater hier?“ gilt nur für die Menschen, die damals hier lebten (hierFuer). Zieht jemand ein oder steht auf einer Karte ein anderer Vorname, wird neu gefragt
-  function hierLeben(a, i) { return a.personen.filter(function (p, j) { return j !== i; }).map(function (p) { return (p.id || '') + ':' + txt(p.vor).toLowerCase(); }).sort().join('|'); }
+  // UH2: Die Antwort „Wohnt der Vater hier?“ gilt nur für die Menschen, die damals hier lebten (hierFuer). Zieht jemand ein oder aus, wird neu gefragt; steht auf einer Karte jemand anderes, erst „Ist das noch dieselbe Person?“. Nur Kennungen: hierFuer geht mit der Weitergabe mit
+  function hierLeben(a, i) { return a.personen.filter(function (p, j) { return j !== i; }).map(function (p) { return p.id || '?'; }).sort().join(); }
   function vaterHier(a, i, wert, tag) { merken(a); var o = ablage(a, i, 'UH2', tag); o.vaterHier = wert; o.hierFuer = hierLeben(a, i); return o; }
-  function vaterGilt(a, i) { var o = (a.anlagen[(a.personen[i] || {}).id] || {}).UH2 || {}; return o.hierFuer === hierLeben(a, i) ? jn(o.vaterHier) : ''; }
+  function vaterGilt(a, i) { var o = (a.anlagen[(a.personen[i] || {}).id] || {}).UH2 || {}; return o.hierFuer === hierLeben(a, i) && !a.personen.some(function (p, j) { return gesperrt(a, j); }) ? jn(o.vaterHier) : ''; }
   // Hauptantrag und „Weitere Anlagen“ zeigen dieselbe Liste: Vater lebt hier → kein UH2; lebt sicher woanders oder niemand sonst kann es sein → ohne „nur, wenn“ (Antwort nur aus diesem Monat)
   function uh2Liste(a, l, tag) {
     a = sauber(a); return l.map(function (f) {
@@ -572,7 +575,9 @@ var AkteAnlagen = (function () {
     mehrAbsetzungen: 'Weitere geänderte Kosten', mehrEhrenamt: 'Weitere Ehrenämter', mehrAenderungen: 'Weitere Änderungen', anspruchAndere: 'Frage 24: Jemand in deinem Haushalt hat Ansprüche gegen andere', unfallAndere: 'Frage 25: Jemand in deinem Haushalt wurde durch andere verletzt', kontoauszuege: 'Kontoauszüge aller Konten der letzten drei Monate beilegen',
     mutterpass: 'Nachweise zur Schwangerschaft in Kopie beilegen, zum Beispiel vom Mutterpass die Seite mit dem Termin', anerkennung: 'Vaterschaftsanerkennung mit Zustimmung der Mutter in Kopie beilegen', unterhaltBelege: 'Nachweise über den Unterhalt beilegen, zum Beispiel Kontoauszüge oder Quittungen', bedarfBelege: 'Belege zum besonderen Bedarf beilegen, zum Beispiel einen Kostenvoranschlag. Das Geld ist nur für diesen Zweck, Quittungen aufheben' };
 
-  return { uh2Liste: uh2Liste, vaterHier: vaterHier, FRAGEN: FRAGEN, FRAGENWBA: FRAGENWBA, STIMMT: STIMMT, ABSEHBAR: ABSEHBAR, LEISTUNG: LEISTUNG, HAND: HAND, UNBEKANNT: UNBEKANNT, ablage: ablage, dieselbePerson: dieselbePerson, bestaetige: bestaetige, gleicheEltern: gleicheEltern, ablageWba: ablageWba, neuerWba: neuerWba, elternWahl: function (a, i, tag) { return elternWahl(sauber(a), i, tag); },
+  // Antworten, die für dieses Blatt gerade gelten (gleicher Lesweg wie eintraege())
+  function gueltige(a, v, i, tag) { a = sauber(a); if (!a.personen[i] || sperren(a, v, i).length) return {}; var s = stand(a, v, i, tag); return s.alt ? {} : s.o; }
+  return { gueltige: gueltige, uh2Liste: uh2Liste, vaterHier: vaterHier, FRAGEN: FRAGEN, FRAGENWBA: FRAGENWBA, STIMMT: STIMMT, ABSEHBAR: ABSEHBAR, LEISTUNG: LEISTUNG, HAND: HAND, UNBEKANNT: UNBEKANNT, ablage: ablage, dieselbePerson: dieselbePerson, bestaetige: bestaetige, gleicheEltern: gleicheEltern, ablageWba: ablageWba, neuerWba: neuerWba, elternWahl: function (a, i, tag) { return elternWahl(sauber(a), i, tag); },
     formulare: formulare, formulareWba: formulareWba, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, fuellen: fuellen };
 })();
 if (typeof module !== 'undefined') module.exports = AkteAnlagen;

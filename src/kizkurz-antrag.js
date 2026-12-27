@@ -3,30 +3,32 @@
 //   nur „im Wechsel zu einem vollständigen Antrag“, wenn schon Kinderzuschlag läuft und jede der fünf Fragen mit „Nein“ beantwortet ist: Größe der Bedarfsgemeinschaft, erhebliches Vermögen, Gesamtnettoeinkommen und Wohnkosten
 //   (je mehr als 15 % in den letzten 6 Monaten), letzter Antrag war ein Kurzantrag. Sonst „kann Ihr Antrag nicht bearbeitet werden“ → SoLo füllt ihn dann nicht, auch nicht bei „Weiß ich nicht“.
 // Angeboten nur, wenn der Check oder der Antrag sagt, dass Kinderzuschlag läuft (src/antragsweg-app.js).
-// Die Antworten gehören zu dem Haushalt und den Angaben, für die sie gegeben wurden: groesse merkt sich die Personen (fuer), vermoegen die Antwort im ganzen Antrag (kiz). Ändert sich das, wird neu gefragt.
-// a.kizk: antworten: { Kürzel: { v: ja | nein | weiss, am: jjjj-mm-tt, fuer, kiz } } (gilt nur im Kalendermonat der Antwort), wer: ich | partner, zwei: ja | nein (beide bekommen Kindergeld)
+// Die Antworten gehören zu dem Haushalt und den Angaben, für die sie gegeben wurden: groesse, vermoegen und einkommen merken sich die Personen (fuer), wohnkosten die Anschrift (fuer), vermoegen die Antwort im ganzen Antrag (kiz). Ändert sich das, wird neu gefragt.
+// a.kizk: antworten: { Kürzel: { v: ja | nein | weiss, am: jjjj-mm-tt, fuer, kiz } } (gilt nur im Kalendermonat der Antwort), wer: ich | partner, zwei: ja | nein (beide bekommen Kindergeld; gilt für die Personen in zweiFuer)
 // Wer den Antrag stellt, steht wie beim ganzen Antrag in a.kiz.steller; früherer Name in p.kiz (dieselbe Frage).
 var KizKurzAntrag = (function () {
   'use strict';
-  /* global Akte, KinderzuschlagAntrag, PersonenStand */
+  /* global Akte, Gleich, KinderzuschlagAntrag, PersonenStand */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
   var K = function () { return typeof KinderzuschlagAntrag !== 'undefined' ? KinderzuschlagAntrag : node ? require('./kinderzuschlag-antrag.js') : null; };
   var PS = function () { return typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('./personen-stand.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
-  var FRAGEN = ['groesse', 'vermoegen', 'einkommen', 'wohnkosten', 'letzter'];
+  var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : node ? require('./gleich.js') : null; };
+  var FUERLEUTE = /^(groesse|vermoegen|einkommen)$/, FRAGEN = ['groesse', 'vermoegen', 'einkommen', 'wohnkosten', 'letzter'];
 
   function partnerIndex(a) { return (a.personen || []).map(function (p, i) { return i && p.rolle === 'partner'; }).indexOf(true); }
   // Antwort dieses Monats; „läuft schon“ auch aus dem ganzen Antrag, wenn es dort in diesem Monat bestätigt ist
   function antwort(a, id, tag) {
     var o = ((a.kizk || {}).antworten || {})[id], h = a.kiz || {}, neu = K().frisch(h.stand, tag); if (id === 'laeuft' && neu && /^(ja|nein)$/.test(h.laeuft)) return h.laeuft; // setze() hält beide gleich: Abweichendes ist die spätere Antwort
-    if (!o || !K().frisch(o.am, tag) || !/^(ja|nein|weiss)$/.test(o.v)) return ''; if (id === 'groesse' && o.fuer !== familie(a)) return '';
+    if (!o || !K().frisch(o.am, tag) || !/^(ja|nein|weiss)$/.test(o.v)) return ''; if (FUERLEUTE.test(id) && o.fuer !== familie(a)) return '';
+    if (id === 'wohnkosten') { var ort = PS().anschrift((a.personen || [])[0] || {}); if (typeof o.fuer !== 'string' || (o.fuer && ort && !GL().anschrift(o.fuer, ort))) return ''; } // umgezogen
     if (id === 'vermoegen' && neu && h.vermoegen !== o.kiz && (h.vermoegen === 'ja' || (o.kiz === 'ja' && h.vermoegen))) return ''; return o.v;
   }
   // Wer gehört nach der Akte zur Familie? Kennungen von Partner und Kindern, die hier leben
   function zaehlt(p) { return p.rolle === 'partner' || (p.rolle === 'kind' && !p.lebtWoanders && !/^(nein|anders)$/.test((p.kiz || {}).status || '')); }
   function familie(a) { return (a.personen || []).filter(function (p, i) { return i && zaehlt(p); }).map(function (p) { return p.id || '?'; }).sort().join(); }
   function kinderDa(a, tag) { return (a.personen || []).some(function (p, i) { var n = A().alter(p.geb, tag); return i && p.rolle === 'kind' && zaehlt(p) && (n === null || n < 25); }); }
-  function setze(a, id, v, tag) { var o = a.kizk = a.kizk || {}; var w = (o.antworten = o.antworten || {})[id] = { v: v, am: tag }; if (id === 'groesse') { A().kennungen(a); w.fuer = familie(a); } if (id === 'vermoegen' && a.kiz && K().frisch(a.kiz.stand, tag) && a.kiz.vermoegen) w.kiz = a.kiz.vermoegen; if (id === 'laeuft' && a.kiz && a.kiz.laeuft && K().frisch(a.kiz.stand, tag)) a.kiz.laeuft = v; }
+  function setze(a, id, v, tag) { var o = a.kizk = a.kizk || {}; var w = (o.antworten = o.antworten || {})[id] = { v: v, am: tag }; if (FUERLEUTE.test(id)) { A().kennungen(a); w.fuer = familie(a); } if (id === 'wohnkosten') w.fuer = PS().anschrift((a.personen || [])[0] || {}); /* noch leer: aufraeumen() trägt sie nach */ if (id === 'vermoegen' && a.kiz && K().frisch(a.kiz.stand, tag) && a.kiz.vermoegen) w.kiz = a.kiz.vermoegen; if (id === 'laeuft' && a.kiz && a.kiz.laeuft && K().frisch(a.kiz.stand, tag)) a.kiz.laeuft = v; }
   // Aus dem ganzen Antrag bekannt, wer das Kindergeld für welches Kind bekommt? → { wer, zwei } oder null
   function bekannt(a) {
     if (partnerIndex(a) < 0) return { wer: 'ich', zwei: 'nein' }; var l = (a.personen || []).filter(function (p, i) { return i && p.rolle === 'kind' && (p.kiz || {}).status === 'beantragen'; }).map(function (p) { return p.kiz.kgAn; });
@@ -34,7 +36,8 @@ var KizKurzAntrag = (function () {
     return beide || l[0] === s ? { wer: s, zwei: beide ? 'ja' : 'nein' } : null; // Widerspruch → lieber fragen
   }
   function wer(a) { var o = a.kizk || {}, b = bekannt(a); return partnerIndex(a) < 0 ? 'ich' : o.wer === 'ich' || o.wer === 'partner' ? (K().steller(a) ? 'partner' : 'ich') : b ? b.wer : ''; }
-  function zwei(a) { var o = a.kizk || {}, b = bekannt(a); return partnerIndex(a) < 0 ? 'nein' : /^(ja|nein)$/.test(o.zwei || '') ? o.zwei : b ? b.zwei : ''; }
+  function zwei(a) { var o = a.kizk || {}, b = bekannt(a); return partnerIndex(a) < 0 ? 'nein' : /^(ja|nein)$/.test(o.zwei || '') && o.zweiFuer === familie(a) ? o.zwei : b ? b.zwei : ''; }
+  function setzeZwei(a, v) { A().kennungen(a); var o = a.kizk = a.kizk || {}; o.zwei = v; o.zweiFuer = familie(a); }
   function stellt(a, v) { A().kennungen(a); var o = a.kizk = a.kizk || {}, i = partnerIndex(a), h = a.kiz = a.kiz || {}; o.wer = v; if (v === 'partner' && i > 0) h.steller = a.personen[i].id; else delete h.steller; }
   // „Größe unverändert“, aber ein Kind ist in den letzten 6 Monaten geboren
   function neuesKind(a, tag) { var d = new Date(tag + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() - 6); var ab = d.toISOString().slice(0, 10); return (a.personen || []).some(function (p, i) { var g = A().datumLage(p.geb, 'vor', tag); return i && p.rolle === 'kind' && !p.lebtWoanders && (p.kiz || {}).status !== 'nein' && !!g && g.split('.').reverse().join('-') > ab; }); }
@@ -44,9 +47,9 @@ var KizKurzAntrag = (function () {
   function passt(a, tag) { return kinderDa(a, tag) && antwort(a, 'laeuft', tag) === 'ja' && FRAGEN.every(function (id) { return antwort(a, id, tag) === 'nein'; }) && !anders(a, tag); }
 
   var BEREICHE = function () { return [{ bereich: 'kizk', weg: function (a, w) {
-    var ich = (a.personen || [])[0] || {}; if (a.kizk && w.karten.indexOf(ich.id) >= 0) delete a.kizk; if (a.kizk && w.karten.length && a.kizk.antworten) delete a.kizk.antworten.groesse; // anderer Mensch auf einer Karte
+    var ich = (a.personen || [])[0] || {}; if (a.kizk && w.karten.indexOf(ich.id) >= 0) delete a.kizk; if (a.kizk && (a.personen || []).some(function (p, i) { return i && p.rolle !== 'andere' && w.karten.indexOf(p.id) >= 0; })) { delete a.kizk.zwei; ['groesse', 'vermoegen', 'einkommen'].forEach(function (k) { delete (a.kizk.antworten || {})[k]; }); } // anderer Mensch auf einer Karte
     if (w.partner && a.kizk) { delete a.kizk.wer; delete a.kizk.zwei; } (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) >= 0 && p.kiz) { delete p.kiz.frueher; delete p.kiz.frueherName; } }); } }]; };
-  function aufraeumen(a) { K().aufraeumen(a); return PS().aufraeumen(a, BEREICHE()); }
+  function aufraeumen(a) { K().aufraeumen(a); PS().aufraeumen(a, BEREICHE()); var w = ((a.kizk || {}).antworten || {}).wohnkosten; if (w && w.fuer === '') w.fuer = PS().anschrift((a.personen || [])[0] || {}); return a; }
   function passend(a, nurSicher) { return PS().passend(a, BEREICHE(), nurSicher); }
 
   function fehlende(a, tag) {
@@ -76,6 +79,6 @@ var KizKurzAntrag = (function () {
       name: a + 'Name-Antragsteller[0]', geb: a + 'Geburtsdatum[0]', frueher: a + 'Geburtsname[0]', anschrift: a + 'Anschrift[0]' };
   }
   var FASSUNGEN = [{ id: 'KIZ1K-2026-02', xfa: true, art: 'KIZ1K', name: 'Kurzantrag auf Kinderzuschlag (KiZ 1-K)', stand: 'Februar 2026', pruef: [[19, 'ab06fee633453']], felder: felder() }];
-  return { FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, antwort: antwort, setze: setze, wer: wer, zwei: zwei, stellt: stellt, neuesKind: neuesKind, wurde25: wurde25, kinderDa: kinderDa, passt: passt, partnerIndex: partnerIndex, aufraeumen: aufraeumen, fehlende: fehlende, formulare: formulare, eintraege: eintraege, vonHand: vonHand };
+  return { FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, antwort: antwort, setze: setze, wer: wer, zwei: zwei, setzeZwei: setzeZwei, stellt: stellt, neuesKind: neuesKind, wurde25: wurde25, kinderDa: kinderDa, passt: passt, partnerIndex: partnerIndex, aufraeumen: aufraeumen, fehlende: fehlende, formulare: formulare, eintraege: eintraege, vonHand: vonHand };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = KizKurzAntrag;
