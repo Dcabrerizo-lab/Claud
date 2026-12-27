@@ -163,7 +163,7 @@ var AkteAnlagen = (function () {
   var MERKER = /^(stand|bez|fam|seit|hierFuer|bgFuer|ortFuer|partnerFuer|elternPruefen)$/;
   function hierLeben(a, i, nurBg) { return a.personen.filter(function (p, j) { return j !== i && !(nurBg && p.rolle === 'andere'); }).map(function (p) { return p.id || '?'; }).sort().join(); }
   function partnerId(a) { var p = a.personen.filter(function (x, i) { return i && x.rolle === 'partner'; })[0]; return p ? p.id || '?' : ''; }
-  function ortMerker(a) { var p = a.personen[0] || {}, t = txt(p.str) && plz(p.plz) && txt(p.ort) ? GL().schluessel({ str: p.str, nr: p.nr, plz: p.plz, ort: p.ort }) : '', h = 5381; if (!t) return ''; for (var i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return h.toString(36); }
+  function ortMerker(a) { var p = a.personen[0] || {}, t = jn((p.jn || {}).keinWohnsitz) !== 'ja' && txt(p.str) && plz(p.plz) && txt(p.ort) ? GL().schluessel({ str: p.str, nr: p.nr, plz: p.plz, ort: p.ort }) : '', h = 5381; if (!t) return ''; for (var i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return h.toString(36); }
   function stempel(a, o, v, i) { if (HAUS[v]) o.hierFuer = hierLeben(a, i); if (BG[v]) o.bgFuer = hierLeben(a, i, true); if (ORT[v]) o.ortFuer = ortMerker(a); if (v === 'UH3') o.partnerFuer = partnerId(a); return o; }
   function ohne(o, l) { l.forEach(function (k) { delete o[k]; }); }
   // Die Eltern im Haushalt haben gewechselt: Wer „der eine“ und „der andere“ Elternteil ist, erst wieder bestätigen lassen (elternPruefen); Geld und Vertretung gegenüber dem alten Elternteil außerhalb neu fragen
@@ -224,7 +224,7 @@ var AkteAnlagen = (function () {
     if (p.rolle === 'andere') return; if (a.vermoegen) a.vermoegen = {}; if (Array.isArray(a.autos)) a.autos = a.autos.filter(function (x) { return !(x && namen.indexOf(klein(x.wem)) >= 0); });
   }
   // Dieselbe Antwort gilt auch für Kindergeld, Kinderzuschlag usw. (src/personen-stand.js), damit dort nicht noch einmal gefragt und nichts neu Beantwortetes gelöscht wird
-  function dieselbePerson(a, person, ja) { var p = K().kennungen(a).personen[person || 0]; a.anlagenWer = a.anlagenWer || {}; if (!ja) { karteLeeren(a, p); putzen(a, p.id); } a.anlagenWer[p.id] = K().wer(p); if (PS()) { if (ja) PS().antworte(a, p.id, false); else PS().andererMensch(a, p.id); } return a; }
+  function dieselbePerson(a, person, ja) { var p = K().kennungen(a).personen[person || 0]; a.anlagenWer = a.anlagenWer || {}; if (ja) K().menschGleich(p, a.anlagenWer[p.id]); else { karteLeeren(a, p); putzen(a, p.id); K().menschNeu(a, p); /* erst leeren, dann die neue Kennung */ } a.anlagenWer[p.id] = K().wer(p); if (PS()) { if (ja) PS().antworte(a, p.id, false); else PS().andererMensch(a, p.id); } return a; }
   // Antwort kam aus Kindergeld, Kinderzuschlag usw.: „andere Person“ gilt hier immer, auch bei gleichem Geburtsdatum; „nur berichtigt“ nur, wenn dieses Blatt sonst selbst fragen würde
   function vonAussen(a, id, ja) { var i = a.personen.map(function (p) { return p.id; }).indexOf(id); if (i >= 0 && (!ja || (a.anlagenWer && gesperrt(a, i)))) dieselbePerson(a, i, ja); }
   function aufraeumen(a) { return a.anlagenWer || a.wba ? merken(a) : a; }
@@ -440,7 +440,7 @@ var AkteAnlagen = (function () {
     var g = ergebnis || {}, lang = (g.zuLang || []).map(function (y) { return 'zuLang:' + y; }), l = g.leer ? ['ganz', 'unterschrift'] : handListe(sauber(a), v, person, tag); return l.slice(0, -1).concat(lang, l.slice(-1));
   }
   function handListe(a, v, person, tag) {
-    if (v === 'WBA') return vonHandWba(a, tag); if (v === 'VM') return vmStimmt(a, tag) ? K().vonHand(a, 'VM', 0, tag) : ['ganz', 'unterschrift'];
+    if (v === 'WBA') return vonHandWba(a, tag); if (v === 'VM') return vmStimmt(a, tag) ? K().vonHand(a, 'VM', 0, tag).map(function (h) { return K().BESITZLISTE[h.slice(3)] && h.slice(0, 3) === 'zu:' ? 'offen:besitz:' + h.slice(3) : h; }) : ['ganz', 'unterschrift']; // dazu gibt es eine freiwillige Frage
     var i = person || 0, f = KOPFPERSON[v] && a.personen[i] ? noetig(a, v, i, tag) : null, aus = []; if (!f || ungeklaert(a, f) || sperren(a, v, i).length) return ['ganz', 'unterschrift'];
     var st = stand(a, v, i, tag); if (st.alt) return ['ganz', 'unterschrift']; var x = st.x, w = st.w, dazu = function (k) { if (aus.indexOf(k) < 0) aus.push(k); };
     if (v === 'VE' && x.p.rolle !== 'partner' && w('partner') === 'ja') return ['ganz', 'unterschrift'];

@@ -25,6 +25,13 @@ const ALT = { adults: 1, kids: 0, ek1Art: 'rente', ek1Brutto: 700, ek1Netto: 650
     await p.goto('http://127.0.0.1:' + srv.address().port + '/'); await p.waitForFunction(() => window.__solo && window.__solo.vgListe().length);
     const SATZ = { wohngeld: 'hiermit beantrage ich Wohngeld', kiz: 'hiermit beantrage ich den Kinderzuschlag', ggeld: 'Leistungen zur Sicherung des Lebensunterhalts', gsa: 'hiermit beantrage ich Grundsicherung im Alter', uvg: 'hiermit beantrage ich Unterhaltsvorschuss für Leo Beispiel und Mia Beispiel.' };
     const KIND = (st) => ({ id: 'p2', rolle: 'kind', jn: {}, vor: 'Leo', nach: 'Beispiel', geb: '14.03.2020', uvg: { status: st, geheim: 'nein' } }); // Ort geheim: test/test-ort-geheim.js
+    // Kein fester Wohnsitz (Prüfer-Fund 27.12.2026): Die alte Postleitzahl bestimmt weder Empfänger noch Suche, nur die Art der Stelle; mit Wohnung (Gegenprobe) steht die Anschrift da
+    for (const id of ['wohngeld', 'ggeld', 'uvg']) for (const ohne of [false, true]) {
+      const s = Object.assign({}, FAM, id === 'uvg' ? { unterhaltFehlt: true, kidsU6: 1 } : id === 'ggeld' ? { ek1Brutto: 400, ek1Netto: 400 } : {}); await auf(s, id, ohne ? Object.assign({}, ICH, { jn: { keinWohnsitz: 'ja' } }) : ICH, id === 'uvg' ? { kinder: [KIND('beantragen')] } : null);
+      if (!(await knopf())) { ck(id + ': Knopf da, ohne Wohnung ' + ohne, false); continue; } await p.click('#aw .aw-vorab'); const t = await p.innerText('#aw'), brief = await p.innerText('#aw .aw-brief'), such = await p.$$eval('#aw a[href*="search"], #aw a[href*="?q="]', (l) => l.map((x) => x.href));
+      if (ohne) ck(id + ' ohne feste Wohnung: kein Empfänger und keine Suche zum alten Ort', !/30159|Hannover|Musterweg/.test(brief) && !such.some((x) => /30159|Hannover/i.test(x)) && /zurzeit ohne feste Wohnung/.test(brief) && /trägst du selbst ein/.test(t), [brief, such]); else ck(id + ' mit Wohnung: Anschrift im Brief', /30159 Hannover/.test(brief), brief);
+      await p.click('#awClose');
+    }
     for (const id of Object.keys(SATZ)) {
       const s = id === 'gsa' ? ALT : id === 'uvg' ? Object.assign({}, FAM, { unterhaltFehlt: true, kidsU6: 1 }) : id === 'ggeld' ? Object.assign({}, FAM, { ek1Brutto: 400, ek1Netto: 400 }) : FAM; await auf(s, id, ICH, id === 'uvg' ? { kinder: [KIND('beantragen'), Object.assign(KIND('beantragen'), { id: 'p3', vor: 'Mia' }), Object.assign(KIND('beziehe'), { id: 'p4', vor: 'Tom' })] } : null);
       ck(id + ': Knopf da', await knopf()); if (!(await knopf())) continue; const vorher = await p.textContent('#aw .aw h2'); await p.click('#aw .aw-vorab'); const t = await p.innerText('#aw .aw-brief');

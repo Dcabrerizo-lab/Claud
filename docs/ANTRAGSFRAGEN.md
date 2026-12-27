@@ -5,6 +5,7 @@
 | `src/antragsfragen.js` | Bildschirm: Haushalt → offene Fragen → „Stimmt alles?“ → Schluss-Seite, Füllen, Blatt zum Abschreiben, Brief |
 | `src/fragen/gemeinsam.js` | Fragen, die mehrere Anträge gleich stellen (Person, Anschrift, Familie, Wohnung, Krankenkasse, Einkommen) |
 | `src/fragen/<antrag>.js` | Texte und Speicherorte je Antrag; ihre Frage geht der gemeinsamen vor |
+| `src/fragen-bekannt.js` | „Schon angegeben“: welche Frage anderswo schon beantwortet ist; Vorschlag an der Frage, gilt erst nach der Bestätigung |
 | `src/fragen/verzeichnis.js` | gleicht die verschiedenen Aufrufe der Rechenteile an |
 | `src/frage-bau.js` | Baukasten für Tabellen, deren Rechenteil eine Liste `FRAGEN` hat (Landespflegegeld, Beratungs- und Prozesskostenhilfe, Änderung beim Jobcenter); `FrageBau.fuellen` behebt falsche Umlaute (`kodierung: true`) und zu große feste Schrift (`kleiner`) in amtlichen Dateien `FrageBau.bindung`: Jeder dieser Rechenteile sagt in `BINDUNG` je Frage, woran die Antwort hängt (Person, Rolle, Haushalt, Familienstand, Anschrift, Monat, Rechtssache); ändert es sich, wird neu gefragt. Neue Frage ohne Eintrag: `test/test-antwort-bezug.js` wird rot (`--tabelle` zeigt die Übersicht) |
 | `src/antragsfragen.css` | zusätzliche Stile, `scripts/build.js` setzt sie an der Marke `AFSTIL` in `src/template.html` ein |
@@ -21,6 +22,7 @@
 Ladereihenfolge (Liste `ANTRAGSWEG` in `scripts/build.js`, geprüft von `test/test-antraege-einbau.js`): `gleich.js`, `gehoert.js`, `personen-stand.js`, Akte und Rechenteile, dann `gemeinsam.js`, `verzeichnis.js`, die Tabellen (`unterhaltsvorschuss.js` vor `bildung.js`), zuletzt `antragsfragen.js`.
 
 ## Regeln, die leicht übersehen werden
+- **Nichts doppelt fragen (David 27.12.2026):** Fragt eine neue Frage eine Tatsache, die es schon gibt, bekommt sie einen Ort in `FAKTEN` oder `RECHNEN` (`src/fragen-bekannt.js`). `test/test-keine-doppelfrage.js` vergleicht jede Frage mit jeder; Ausnahmen mit Grund in `test/daten/doppelfragen-ausnahmen.json`. Ein Wert zum Schreiben steht im Feld und gilt mit „Weiter“; Auswahl, Listen und mehrere Möglichkeiten übernimmt nur der Knopf „Übernehmen“. Ausgerechnetes heißt „ausgerechnet“ und geht nur über den Knopf; Geleertes merkt sich `a.vorschlagWeg` (nie den Wert). Kein Vorschlag nach einem Umzug, bei einer vielleicht anderen Person, bei einer Summe mit unbekanntem Teil. Beträge von Einnahmen nie: Sie meinen je Vordruck brutto, netto oder Zahlbetrag.
 - **Umzug:** `umgezogen` (Wohngeld, Wohnberechtigungsschein, Kinderzuschlag) und `gleich:wohnung` (Sozialhilfe) sind dieselbe Frage. Eine Antwort gilt für alle Anträge mit derselben alten Anschrift, auch für nicht geöffnete (`umzug()` in `verzeichnis.js`). Die Miete der Akte bleibt sichtbar, der Stand der Sozialhilfe fällt weg: erst bestätigen, dann eintragen.
 - **Kind lebt nicht hier:** Der Rechenteil und jede Funktion der Tabelle sehen die Akte gleich (`tabelle()` in `verzeichnis.js`), außer bei `kinderAussen`. Sonst fragt „Stimmt das noch?“ endlos.
 - **Partnerin oder Partner dazu oder weg:** Der Familienstand wird bestätigt (`familienstandPruefen`).

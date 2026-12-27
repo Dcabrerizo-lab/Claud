@@ -29,7 +29,7 @@ var WohngeldEigentum = (function () {
   function zaehlt(w) { return w.eKredit === 'ja' && liste(w.eKredite).length && liste(w.eKredite).every(function (k) { return k.zweck === 'reparatur'; }) ? 'nein' : jn(w.eKredit); }
   function zweck(k) { return k.zweck === 'anders' ? txt(k.zweckText) : ZWECK[k.zweck] || ''; }
   function miteigentuemer(a) {
-    var p0 = (a.personen || [])[0] || {}, hier = [[p0.str, p0.nr], [p0.plz, p0.ort]].map(function (x) { return txt(txt(x[0]) + ' ' + txt(x[1])); }), an = txt(p0.str) && txt(p0.nr) && A().plz(p0.plz) && txt(p0.ort) ? hier.join(', ') : '';
+    var p0 = (a.personen || [])[0] || {}, hier = [[p0.str, p0.nr], [p0.plz, p0.ort]].map(function (x) { return txt(txt(x[0]) + ' ' + txt(x[1])); }), an = (p0.jn || {}).keinWohnsitz !== 'ja' && txt(p0.str) && txt(p0.nr) && A().plz(p0.plz) && txt(p0.ort) ? hier.join(', ') : '';
     return liste((a.wg || {}).eMit).filter(function (m, i, l) { return m.wer === 'andere' || l.findIndex(function (y) { return y.wer === m.wer; }) === i; }).map(function (m) { if (m.wer === 'andere') return { nach: txt(m.nach), vor: txt(m.vor), an: txt(m.anschrift) }; var p = (a.personen || []).filter(function (x, i) { return i && x.id && x.id === m.wer; })[0]; return p ? { nach: txt(p.nach), vor: txt(p.vor), an: an, haushalt: p.rolle !== 'andere' } : null; });
   }
   function kreditOk(k) { return k.zweck === 'reparatur' || (!!zweck(k) && !!txt(k.geber) && cent(k.rate) !== null && (!txt(k.ur) || cent(k.ur) !== null) && (!txt(k.rest) || cent(k.rest) !== null) && (!txt(k.ende) || !!ende(k.ende))); }
