@@ -650,7 +650,15 @@ var FristenOrdner = (function () {
     box.textContent = '';
     if (!bereit()) return;
     var h = heute(), alle = aktivListe(), offen = offeneSortiert(alle), fertig = alle.filter(function (e) { return e.erledigt; });
-    if (!offen.length) box.appendChild(el('p', 'muted', t('fri.karte.keine')));
+    var andere = andereOffene(h);
+    if (!offen.length && !andere.length) box.appendChild(el('p', 'muted', t('fri.karte.keine')));
+    // Fristen der anderen Vorgänge (Ratsuchende): Nach dem Öffnen ist der geöffnete Vorgang leer, eine laufende Frist darf nicht verschwinden (27.12.2026, [frischer-start])
+    andere.forEach(function (x) {
+      var k = el('div', 'fri-e fri-andere'); k.appendChild(el('p', 'fri-start-t', titelVon(x.e)));
+      k.appendChild(el('p', x.e.bis && diff(h, x.e.bis) <= BALD ? 'frist' : '', x.e.bis ? t('fri.bis', { datum: datumText(x.e.bis), rest: restText(x.e.bis, h) }) : t('fri.wort.offen')));
+      k.appendChild(el('p', 'small', t('fri.start.vorgang', { name: x.vg.name || t('fri.start.ohneName') })));
+      k.appendChild(knopfEl('btn klein', t('fri.start.ansehen'), function () { ctx.oeffneVorgang(x.vg.id); ctx.zeigeListe(); })); box.appendChild(k);
+    });
     offen.forEach(function (e) { box.appendChild(eintragEl(e, h)); });
     eigenForm(box);
     if (ctx.mitteilung && !pushPlugin()) box.appendChild(el('p', 'small muted fri-push-webhinweis', t('fri.push.web')));
@@ -666,15 +674,24 @@ var FristenOrdner = (function () {
       d.appendChild(ul); box.appendChild(d);
     }
   }
+  // Offene Fristen der übrigen Vorgänge, nur für Ratsuchende (ctx.andere): In der Beratung sind das andere Personen, dort zeigt sie die Fallliste
+  function andereOffene(h) {
+    if (!ctx.andere || !ctx.andere() || !ctx.alle) return [];
+    var out = []; ctx.alle().forEach(function (v) { if (!v.aktiv && !v.zu) offeneSortiert(normiere(v.fristliste, h).e).forEach(function (e) { out.push({ e: e, vg: v }); }); });
+    return offeneSortiert(out.map(function (x) { return x.e; })).map(function (e) { return out.filter(function (x) { return x.e === e; })[0]; });
+  }
   // Für die Karte in „Mein Ordner“: nächste offene Frist (oder null, wenn keine offen ist)
-  function stand() {
+  // mitAnderen: auch Fristen der übrigen eigenen Vorgänge („Mein Ordner“, mit Namen des Vorgangs). Startseite, PC-Startseite und Anträge zeigen nur den geöffneten
+  function stand(mitAnderen) {
     if (!bereit()) return null;
-    var offen = offeneSortiert(aktivListe());
+    var h = heute(), andere = mitAnderen === true ? andereOffene(h) : [], offen = offeneSortiert(aktivListe().concat(andere.map(function (x) { return x.e; })));
     if (!offen.length) return null;
-    var e = offen[0], h = heute(), lf = e.bis && e.bis < h ? offen.filter(function (x) { return x.bis && x.bis >= h; })[0] : null; // laufend: nächste Frist, wenn die erste schon vorbei ist
+    var e = offen[0], lf = e.bis && e.bis < h ? offen.filter(function (x) { return x.bis && x.bis >= h; })[0] : null; // laufend: nächste Frist, wenn die erste schon vorbei ist
     var text = e.bis ? t('fri.karte.naechste', { titel: titelVon(e), datum: datumText(e.bis), rest: restText(e.bis, h) }) : titelVon(e) + ': ' + t('fri.wort.offen');
     // titel/datum/vorbei: für die Karte „Als Nächstes“ in „Mein Ordner“ (datum: „Bis … (noch … Tage)“ oder „Datum fehlt“)
-    return { text: text, n: offen.length, bald: !!(e.bis && diff(h, e.bis) <= BALD), vorbei: !!(e.bis && e.bis < h), titel: titelVon(e), datum: e.bis ? t('fri.bis', { datum: datumText(e.bis), rest: restText(e.bis, h) }) : t('fri.wort.offen'),
+    // vorgang: gesetzt, wenn die Frist zu einem anderen als dem geöffneten Vorgang gehört (die Karte nennt sonst den falschen; Prüfer-Fund 27.12.2026)
+    var fremd = andere.filter(function (x) { return x.e === e; })[0];
+    return { vorgang: fremd ? { name: fremd.vg.name || '' } : null, text: text, n: offen.length, bald: !!(e.bis && diff(h, e.bis) <= BALD), vorbei: !!(e.bis && e.bis < h), titel: titelVon(e), datum: e.bis ? t('fri.bis', { datum: datumText(e.bis), rest: restText(e.bis, h) }) : t('fri.wort.offen'),
       laufend: lf ? { titel: titelVon(lf), datum: t('fri.bis', { datum: datumText(lf.bis), rest: restText(lf.bis, h) }) } : null };
   }
 

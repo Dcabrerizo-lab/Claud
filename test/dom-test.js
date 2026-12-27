@@ -256,7 +256,8 @@ check('Kopiertext enthält Briefe und Angabenblatt', /Betreff: Antrag auf Unterh
   check('[unterlagen] Keine Doppelungen', new Set(li).size === li.length, li.join(' | '));
   check('[unterlagen] „Für alle/mehrere Anträge“ zuerst, dann „Zusätzlich für …“', /^(Für alle Anträge|Für mehrere Anträge)$/.test(d.querySelector('#aufUnterlagen h4').textContent) && [...d.querySelectorAll('#aufUnterlagen h4')].slice(1).every((h) => /^Zusätzlich für /.test(h.textContent)), [...d.querySelectorAll('#aufUnterlagen h4')].map((h) => h.textContent).join(' | '));
   const cb = d.querySelector('#aufUnterlagen input[data-haken^="u|"]'); cb.checked = true; fire(cb, 'change');
-  check('[unterlagen] Haken zählt im Status („1 von n“) und wird gespeichert', /^1 von \d+$/.test(d.getElementById('statUnterlagen').textContent) && JSON.parse(store['lotse.haken'] || '{}')[cb.getAttribute('data-haken')] === true, d.getElementById('statUnterlagen').textContent);
+  check('[unterlagen] Haken zählt im Status („1 von n“)', /^1 von \d+$/.test(d.getElementById('statUnterlagen').textContent), d.getElementById('statUnterlagen').textContent);
+  check('[unterlagen] Haken gehört zum geöffneten Vorgang', JSON.stringify(w.SoloMehr ? (() => { let x = null; w.SoloMehr.speicher.get('lotse.haken', (v) => { x = v; }); return JSON.parse(x || '{}')[cb.getAttribute('data-haken')]; })() : null) === 'true'); // auf dem Gerät folgt er nach einem neuen Vorgang (Beispiel) erst nach lotse.vorgaenge
   cb.checked = false; fire(cb, 'change');
 }
 check('[drucken] Ein Knopf „Drucken oder teilen“ im Schritt „Abschicken“, nicht oben', d.getElementById('mappePrint').textContent === I18N.de['akt.drucken'] && !!d.getElementById('mappePrint').closest('#auf-abschicken') && [...d.querySelectorAll('#mappe button.btn:not(.ghost)')].filter((b) => b.textContent !== 'Antrag ausfüllen lassen').length === 1); // je Antrag kommt in der Auslieferfassung „Antrag ausfüllen lassen“ dazu

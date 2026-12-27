@@ -4719,7 +4719,7 @@
   // Mit PIN schneller speichern: beim Verlassen eines Feldes sofort
   document.addEventListener('focusout', function (e) { if (tresor && tresor.bereit() && (tresor.pinAn() || tresor.aktiv().gesperrt) && e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && saveTimer) flush(); });
   // Web: in einem anderen Fenster geändert -> neu laden, damit nichts überschrieben wird
-  window.addEventListener('storage', function (e) { if (e.key === Vorgaenge.SCHLUESSEL) { clearTimeout(saveTimer); saveTimer = null; vgNeuStart(); } });
+  window.addEventListener('storage', function (e) { if (e.key === Vorgaenge.SCHLUESSEL) { clearTimeout(saveTimer); saveTimer = null; if (tresor) tresor.stilllegen(); vgNeuStart(); } }); // stilllegen: sonst schriebe dieses Fenster beim Verlassen seinen alten Stand über den neuen
   // Angaben des geöffneten Vorgangs neu laden (nach Wechsel, neuem Vorgang, Löschen)
   function vgNeuLaden() {
     if (!$('mappe').hidden) closeMappe();
@@ -4966,7 +4966,8 @@
     var a = tresor.aktiv();
     // Ein leerer Vorgang ohne Namen (in KEINEM Bereich etwas: vgLeer) bekommt nur den Namen, statt einen zweiten leeren anzulegen.
     // Prüfrunde 5 F1 (ernst): vorher nur am Check gemessen – ein Vorgang mit Frist/Bescheid wurde zum neuen Fall umbenannt [leer-einheitlich]
-    if (!a.name && tresor.liste().length === 1 && vgLeer(a)) { tresor.umbenennen(a.id, n); vgFormAuf = false; vgRender(); }
+    // Seit dem frischen Start (27.12.2026) ist der leere Vorgang meist nicht der einzige: auch dann nur benennen
+    if (!a.name && vgLeer(a) && tresor.leer()) { /* tresor.leer: auch „Allein“ ist schon eine Antwort und gehört nicht in den neuen Vorgang */ tresor.umbenennen(a.id, n); vgFormAuf = false; vgRender(); }
     else { tresor.neu(n); vgFormAuf = false; vgNeuLaden(); }
     statZaehle('beratung', 'neu'); statZaehle('sprache', lang); // Statistik: eine Beratung mit der App-Sprache
     return n;
@@ -4978,7 +4979,7 @@
     var main = $('inhalt'); if (!main) return;
     var k = $('vgAktiv');
     var a = tresor && tresor.bereit && tresor.bereit() ? tresor.aktiv() : null;
-    var ende = !!(a && window.StatBeratung && StatBeratung.an()), zeigen = !!(beratung && a && (tresor.liste().length > 1 || (ende && a.name)) && !(a.gesperrt && !a.offen));
+    var ende = !!(a && window.StatBeratung && StatBeratung.an()), zeigen = !!(beratung && a && (tresor.liste().length > 1 || (ende && a.name)) && !(a.gesperrt && !a.offen) && (a.name || !vgLeer(a))); // leerer Vorgang nach dem Öffnen: noch kein Fall
     if (!zeigen) { if (k) { k.hidden = true; k.textContent = ''; } return; }
     if (!k) { k = document.createElement('p'); k.id = 'vgAktiv'; k.className = 'vg-aktiv'; main.insertBefore(k, main.firstChild); }
     k.textContent = ''; k.hidden = false;
@@ -4991,8 +4992,23 @@
     if (!window.Fallzeit || document.visibilityState === 'hidden' || !tresor || !tresor.bereit || !tresor.bereit()) return;
     var a = tresor.aktiv(); if (a && !Fallzeit.laeuft(a.id)) Fallzeit.oeffnen(a.id);
   }
+  // Nach dem Öffnen von SoLo beginnt immer ein leerer Vorgang (src/vorgaenge.js sitzungBeginnen, David 27.12.2026). Der Knopf auf der Startseite öffnet
+  // den letzten wieder; nicht für die Beratung (dort die Fallliste) und nie in der Ansicht für Ratsuchende. Test [frischer-start]
+  // Auch ohne Schließen: nach „Aufhören und später weitermachen“ (src/spaeter.js) führt er zurück an dieselbe Stelle. Test [spaeter]
+  function vgWeiterHier() { if (saveTimer) flush(); return !!(window.Spaeter && Spaeter.da() && !tresor.leer()); }
+  if (window.Spaeter) Spaeter.init({ zeigen: function () { vgWeiterZeigen(); }, einfach: function () { if (!esModus) esUmschalten(true); }, sichern: function () { flush(); return tresor.fertig().then(function () { return !tresor.ungesichert() && !tresor.leer(); }); } });
+  function vgWeiterZeigen() { var b = $('startWeiter'); if (b) b.hidden = !!rsAnsicht || faelleAn() || !(tresor && tresor.bereit && tresor.bereit() && (tresor.vorher() || (aktAnsicht === 'start' && vgWeiterHier()))); }
+  if ($('startWeiter')) $('startWeiter').addEventListener('click', function () {
+    flush(); var hier = vgWeiterHier(), id = hier ? '' : tresor.vorher(), ord = function () { bwZuOrdner(true); }; // eben Eingegebenes geht vor
+    if (id) vgOeffnen(id); else if (!hier) { vgWeiterZeigen(); return; }
+    if (window.Spaeter) Spaeter.hin(ord); else ord();
+  });
+  if (window.MutationObserver) new MutationObserver(function () {
+    if (aktAnsicht === 'einst' && !rsAnsicht && tresor && tresor.bereit() && !$('vgPinForm')) { if (saveTimer) flush(); if (!!$('clear2') !== !tresor.vorher()) vgRender(); } // Löschzeile passend zum Stand
+    vgWeiterZeigen();
+  }).observe($('app'), { attributes: true, attributeFilter: ['data-ansicht'] }); // zurück auf der Startseite: Knopf weg, sobald neue Angaben da sind
   function vgRender() {
-    schutzAnwenden();
+    schutzAnwenden(); vgWeiterZeigen();
     vgKopf(); fzOeffnen();
     if (window.Statistik) Statistik.zeichnen(); // Schalter und Übersicht der Statistik (Für Fachkräfte) nach Laden, Löschen, Entsperren
     if (window.Faelle) Faelle.zeichnen(); // Berater-Startseite „Fälle“ nach Anlegen, Öffnen, Löschen, Sperren
@@ -5028,7 +5044,9 @@
     if (!mehrere) h3.classList.add('vh'); // ein Vorgang: keine Liste, Überschrift nur für Screenreader
     var msg = vgEl('p', 'msg', msgAlt); msg.id = 'vgMsg'; msg.setAttribute('role', 'status');
     var ul = vgEl('ul', 'vg-liste');
+    var startLeer = !beratung && !!tresor.vorher(); // leerer Vorgang nach dem Öffnen: für Ratsuchende keine eigene Zeile „Ohne Namen“
     if (mehrere) liste.forEach(function (v) {
+      if (startLeer && v.id === a.id) return;
       var offen = v.id === a.id, zu = v.gesperrt && !v.offen, li = vgEl('li', (offen ? 'vg-offen' : '') + (v.gesperrt ? ' vg-gesperrt' : ''));
       var z = vgEl(offen ? 'div' : 'button', 'vg-zeile'); if (!offen) { z.type = 'button'; z.addEventListener('click', function () { if (zu) { vgGForm(li, z, v, 'oeffnen'); return; } vgOeffnen(v.id); var h = $('vgH'); if (h) h.focus(); }); }
       if (zu) z.setAttribute('aria-expanded', 'false');
@@ -5037,7 +5055,7 @@
       if (v.gesperrt) z.appendChild(vgSchloss()); else z.appendChild(vgEl('span', 'vg-kreis', vgKuerzel(v))).setAttribute('aria-hidden', 'true');
       // Gesperrt und zu: nur neutraler Titel (und ein freiwilliger Kurzname), kein Datum
       var tx = vgEl('span', 'vg-txt'); tx.appendChild(vgEl('b', null, zu ? t('vgp.titel') : vgName(v)));
-      var st = vgEl('span', 'vg-st', offen ? t(v.gesperrt ? 'vgp.st.offen' : 'vg.offen') : zu ? (v.name || t('vgp.st.zu')) : t('vg.geaendert', { datum: vgDatum(v.geaendert) }));
+      var st = vgEl('span', 'vg-st', offen ? t(v.gesperrt ? 'vgp.st.offen' : 'vg.offen') : zu ? (v.name || t('vgp.st.zu')) : t('vg.geaendert', { datum: vgDatum(v.geaendert) + (v.name ? '' : ', ' + new Date(v.geaendert).toTimeString().slice(0, 5)) })); // ohne Namen nur an der Uhrzeit zu unterscheiden
       tx.appendChild(st);
       if (v.ablauf && !zu) tx.appendChild(vgEl('span', 'vg-st vg-ablauf', t('vg.loeschtAm', { datum: vgDatum(v.ablauf) })));
       z.appendChild(tx);
@@ -5183,7 +5201,9 @@
     if (rsAnsicht) return;
     // Rückfrage nennt die Lizenz, wenn eine gespeichert ist (auch abgelaufen; Prüfer-Fund 13.12.2026), nicht nur in der Zeile
     var alleWas = function () { return t('l.alleWas') + (lizenzGespeichert() ? ' ' + t('l.alleWasProfi') : ''); };
-    lz('clear2', loeschEinsTitel(a), t('l.einsKurz'), function () { vgMsgLeer(); vgLoeschen(a.id, $('loeschMsg')); }, loeschWas());
+    // Leerer Vorgang nach dem Öffnen: hier gibt es nichts zu löschen, und „gelöscht“ klänge, als wären die letzten Angaben weg (Prüfer-Fund 27.12.2026).
+    // Der vorige Vorgang lässt sich in „Mein Ordner“ löschen, alles zusammen mit der Zeile darunter.
+    if (!tresor.vorher()) lz('clear2', loeschEinsTitel(a), t('l.einsKurz'), function () { vgMsgLeer(); vgLoeschen(a.id, $('loeschMsg')); }, loeschWas());
     lz('vgAlle', t('l.alle'), alleWas(), function () { angabenLoeschen(true); vgFormAuf = false; vgBearb = false; $('loeschMsg').textContent = t('l.okAlle'); var h = $('h-sicher'); if (h) h.focus(); }, alleWas);
     if (alt && $(alt) && alt !== 'vgMsg' && alt !== 'vgMsgS') { try { $(alt).focus({ preventScroll: true }); } catch (e) {} }
     else if (!$('es-sicher').hidden && (!document.activeElement || document.activeElement === document.body)) { var hs = $('h-sicher'); hs.tabIndex = -1; hs.focus({ preventScroll: true }); } // Knopf neu gezeichnet: Fokus auf die Überschrift
@@ -5367,7 +5387,7 @@
     };
     // „Als Nächstes“ ganz oben: die nächste offene Frist (src/fristen.js) als auffällige weiße Karte; Tippen öffnet die Fristen-Unterseite.
     // Ohne offene Frist kein Kasten. Bei mehreren Vorgängen steht dabei, zu welchem Vorgang die Frist gehört.
-    var fo = null; if (window.FristenOrdner) { try { fo = ordnerTeil('fristen') ? FristenOrdner.stand() : null; } catch (e) {} FristenOrdner.render(); zsFristen(); }
+    var fo = null; if (window.FristenOrdner) { try { fo = ordnerTeil('fristen') ? FristenOrdner.stand(true) : null; } catch (e) {} FristenOrdner.render(); zsFristen(); }
     if (window.Antraege) { Antraege.render(); if (window.AenderungApp) AenderungApp.render(); }
     // Vorgang von Ratsuchenden: Hinweis oben (Sprache, Text in anderer Schrift), bis er ausgeblendet wird (2-W1)
     if (window.Weitergabe && Weitergabe.herkunftHinweis && $('kwHerkunft')) Store.get('lotse.herkunft', function (v) { Weitergabe.herkunftHinweis($('kwHerkunft'), v, function () { if (/"von":"rs"/.test(v || '')) Store.set('lotse.herkunft', '{"v":1,"von":"rs","weg":true}'); else Store.remove('lotse.herkunft'); }); }); // ausgeblendet; dass der Vorgang von Ratsuchenden kam, bleibt gemerkt (kwNrErlaubt)
@@ -5382,7 +5402,7 @@
       nt.appendChild(vgEl('span', 'or-naechst-k', t('or.naechst')));
       nt.appendChild(vgEl('b', 'or-naechst-titel', fo.titel || fo.text));
       if (fo.datum) nt.appendChild(vgEl('span', 'or-naechst-d', fo.datum));
-      if (vgAkt) nt.appendChild(vgEl('span', 'zeile-st', t('fri.start.vorgang', { name: vgAkt.name || t('fri.start.ohneName') })));
+      if (vgAkt) nt.appendChild(vgEl('span', 'zeile-st', t('fri.start.vorgang', { name: (fo.vorgang || vgAkt).name || t('fri.start.ohneName') })));
       if (fo.n > 1) nt.appendChild(vgEl('span', 'zeile-st or-naechst-alle', t('or.alleFristen', { n: fo.n })));
       nb.appendChild(nt); nb.appendChild(vgEl('span', 'zeile-pfeil', '›')).setAttribute('aria-hidden', 'true');
       nb.addEventListener('click', function () { usZeigen('ordner', 'fristen', true); });
@@ -6405,6 +6425,7 @@
       t: tL, lang: function () { return lang; }, datum: function (d) { return Fmt.datum(d, lang); }, roh: StoreRoh, neu: ordnerRender,
       alle: function () { return friAlle(false); }, // Anzeige: in der Ansicht für Ratsuchende nur der geöffnete Vorgang (rsSicht)
       geraetAlle: function () { return friAlle(true); },
+      andere: function () { return !rsAnsicht && !beratung; }, // Fristen der übrigen eigenen Vorgänge mitzeigen (nie in der Beratung: andere Personen)
       nurLesen: function () { return !!rsAnsicht; }, // Ansicht für Ratsuchende: kein Erinnerungs-Schalter // nur für die Erinnerungen auf dem Handy (Texte ohne Namen): alle Vorgänge des Geräts
       mitteilung: function () { return NATIVE ? plug('LocalNotifications') : null; }, // Erinnerung auf dem Handy (nur App, freiwillig)
       ablauf: function () { var a = tresor && tresor.bereit() ? tresor.aktiv() : null; return a && a.ablauf ? new Date(a.ablauf) : null; },

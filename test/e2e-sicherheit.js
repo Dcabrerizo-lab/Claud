@@ -32,6 +32,9 @@ const warte = (p, fn, arg, ms) => p.waitForFunction(fn, arg, { timeout: ms || 15
   ok('[geraet-web] Umstellung: alle lotse.*-Werte in localStorage verschlüsselt (SOLOG1:)', Object.keys(roh).filter((k) => k.startsWith('lotse.')).length >= 3 && Object.entries(roh).filter(([k]) => k.startsWith('lotse.')).every(([, v]) => v.startsWith('SOLOG1:')), roh);
   ok('Umstellung: kein Klartext mehr im Speicher', !JSON.stringify(roh).includes('Erika') && !JSON.stringify(roh).includes('90542'));
   ok('Sprache bleibt lesbar vor dem Start (lotse-lang im Klartext, nichts Persönliches)', roh['lotse-lang'] === 'de');
+  // Nach dem Update öffnet SoLo leer (frischer Start, 27.12.2026); „Mit den letzten Angaben weitermachen“ holt die alten Angaben zurück
+  await warte(p, () => document.getElementById('startWeiter') && !document.getElementById('startWeiter').hidden);
+  await p.evaluate(() => document.getElementById('startWeiter').click());
   await warte(p, () => document.getElementById('miete') && document.getElementById('miete').value === '640');
   ok('Umstellung: alte Angaben sind nach dem Update da (Miete 640)', true);
   // Schlüssel: in IndexedDB, nicht exportierbar

@@ -17,6 +17,7 @@ const regeln = {
 const appNamen = Object.fromEntries([
   'Weitergabe', // src/weitergabe.js (QR-Code und SoLo-Datei)
   'AkteCheckApp', // src/akte-check-app.js (Angaben aus dem Antrag auch für den Check)
+  'Spaeter', // src/spaeter.js („Aufhören und später weitermachen“)
   'Arbeitsplatz', 'PcAnsicht', 'Rahmen', // src/arbeitsplatz.js, src/pc-ansicht.js, src/seitenrahmen.js
   'Faelle', // src/faelle.js (Berater-Startseite „Fälle“)
   'AntragFertig', // src/antrag-fertig.js (fertiger Antrag ohne amtliches Formular)

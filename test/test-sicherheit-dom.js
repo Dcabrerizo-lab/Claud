@@ -127,6 +127,8 @@ const anlegen = (A, name) => {
   ck('Keine Skriptfehler (mit Schlüsselablage)', D.errors.length === 0, D.errors);
   D.w.close();
   const E = app(mem3, fakeIdb(ablage));
+  // Neu geöffnet ist SoLo leer (frischer Start); „Mit den letzten Angaben weitermachen“ holt die Eingabe zurück
+  await bis(() => { const k = E.d.getElementById('startWeiter'); return !k || !k.hidden || E.d.getElementById('miete').value === '812'; }); if (E.d.getElementById('startWeiter') && !E.d.getElementById('startWeiter').hidden) E.d.getElementById('startWeiter').click();
   ck('[geraet] Neustart mit demselben Schlüssel: Eingabe wieder da', await bis(() => E.d.getElementById('miete').value === '812'));
   E.w.close();
   const F = app(Object.assign({}, mem3), fakeIdb({ stores: [], daten: {} }));

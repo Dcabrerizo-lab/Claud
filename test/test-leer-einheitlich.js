@@ -57,7 +57,8 @@ const ARTEN = {
 const schl = (k) => k.split('#')[0];
 
 function einheit() {
-  V.DATEN.forEach((k) => ck('[leer-einheitlich-einheit] Speicherschlüssel ' + k + ' hat einen Fall im Test (neue Datenart? hier und in vorgangLeer eintragen)', Object.keys(ARTEN).some((a) => schl(a) === k)));
+  ck('[leer-einheitlich-einheit] letzter Ort (lotse.ort, src/spaeter.js) ist keine Angabe → leer', W.vorgangLeer({ 'lotse.ort': 'briefe/jc' }) === true);
+  V.DATEN.filter((k) => k !== 'lotse.ort').forEach((k) => ck('[leer-einheitlich-einheit] Speicherschlüssel ' + k + ' hat einen Fall im Test (neue Datenart? hier und in vorgangLeer eintragen)', Object.keys(ARTEN).some((a) => schl(a) === k)));
   for (const [a, [voll, leer]] of Object.entries(ARTEN)) {
     ck('[leer-einheitlich-einheit] ' + a + ' mit Angabe → nicht leer', W.vorgangLeer({ [schl(a)]: voll }) === false, voll);
     if (leer != null) ck('[leer-einheitlich-einheit] ' + a + ' nur Standardwerte → leer', W.vorgangLeer({ [schl(a)]: leer }) === true, leer);

@@ -76,9 +76,10 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
   wechsel(s, 'Familie M.');
   ck('[vorgaenge] Wechsel lädt Angaben und Antragsdaten', d.getElementById('miete').value === '640' && d.getElementById('p-name').value === 'Erika Muster' && offenName(s) === 'Familie M.');
 
+  await new Promise((r) => setTimeout(r, 50)); // testguete: ok nach dem Wechsel folgen die bisherigen Schlüssel erst nach lotse.vorgaenge
   wechsel(s, 'Ohne Namen');
   ck('[vorgaenge] anderer Vorgang: eigene (leere) Miete und kein Name', d.getElementById('miete').value !== '640' && d.getElementById('p-name').value === '');
-  wechsel(s, 'Familie M.');
+  wechsel(s, 'Familie M.'); await new Promise((r) => setTimeout(r, 50)); // testguete: ok wie oben
   // Löschen: zwei klare Zeilen in Einstellungen → Sicherheit und Daten, jede sagt, was weg ist
   const c2 = d.getElementById('clear2'), va = d.getElementById('vgAlle');
   ck('[vorgaenge] Löschen: „Nur „Familie M.“ löschen“ nennt, was weg ist', /Nur „Familie M\.“ löschen/.test(c2.textContent) && /Fristen/.test(c2.textContent) && /Andere Vorgänge bleiben/.test(c2.textContent), c2.textContent);

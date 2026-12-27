@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-27",
- "testdateien": 462,
+ "testdateien": 464,
  "ausgeliefert": [
   "start"
  ],
@@ -10,10 +10,10 @@
   "start": {
    "name": "Start-Version",
    "ausgeliefert": true,
-   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-start.html)",
+   "quelle": "dist/solo-start.html",
    "funktionen": {
-    "gesamt": 540,
-    "getestet": 540,
+    "gesamt": 542,
+    "getestet": 542,
     "prozent": 100,
     "ausgeblendet": 14,
     "ausnahmen": 1
@@ -25,8 +25,8 @@
    },
    "bereiche": {
     "Start": {
-     "gesamt": 7,
-     "getestet": 7,
+     "gesamt": 8,
+     "getestet": 8,
      "prozent": 100
     },
     "Leistungs-Check": {
@@ -55,8 +55,8 @@
      "prozent": 100
     },
     "Rahmen (Kopf, Leiste, Blätter)": {
-     "gesamt": 50,
-     "getestet": 50,
+     "gesamt": 51,
+     "getestet": 51,
      "prozent": 100
     },
     "Allgemein (src/aenderung-app.js)": {
@@ -111,8 +111,8 @@
    "getestet": 7
   },
   "Bedienelement": {
-   "gesamt": 379,
-   "getestet": 375
+   "gesamt": 381,
+   "getestet": 377
   },
   "Bedienelement (dynamisch)": {
    "gesamt": 94,
@@ -901,8 +901,8 @@
     "test/app-test.js",
     "test/dom-test.js",
     "test/e2e-briefe.js",
-    "test/e2e-pwa.js",
-    "test/e2e-rundgang.js"
+    "test/e2e-pflege.js",
+    "test/e2e-pwa.js"
    ]
   },
   {
@@ -1474,6 +1474,22 @@
     "test/e2e-rundgang.js",
     "test/e2e-zufall.js",
     "test/pruefbibliothek/seiten.js"
+   ]
+  },
+  {
+   "schluessel": "id:startWeiter",
+   "art": "Bedienelement",
+   "bereich": "Start",
+   "fassungen": [
+    "start"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/e2e-sicherheit.js",
+    "test/test-frischer-start.js",
+    "test/test-sicherheit-dom.js",
+    "test/test-spaeter.js"
    ]
   },
   {
@@ -4875,7 +4891,7 @@
     "test/e2e-pflege.js",
     "test/test-leer-einheitlich.js",
     "test/test-pflege-start.js",
-    "test/test-weitergabe-boese.js"
+    "test/test-spaeter.js"
    ]
   },
   {
@@ -5861,6 +5877,19 @@
     "test/test-kette-klient-modul.js",
     "test/test-kette-profi.js",
     "test/test-klient-dom.js"
+   ]
+  },
+  {
+   "schluessel": "id:spaeterBtn",
+   "art": "Bedienelement",
+   "bereich": "Rahmen (Kopf, Leiste, Blätter)",
+   "fassungen": [
+    "start"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-spaeter.js"
    ]
   },
   {
@@ -7343,8 +7372,8 @@
     "test/kette-hilfe.js",
     "test/test-ansicht-ratsuchende.js",
     "test/test-beratung.js",
-    "test/test-kette-bild-klient.js",
-    "test/test-kette-bild-ordner.js"
+    "test/test-frischer-start.js",
+    "test/test-kette-bild-klient.js"
    ]
   },
   {
@@ -7481,8 +7510,8 @@
     "test/pruefbibliothek/oberflaeche-listen.js",
     "test/test-beratung.js",
     "test/test-browser-engines.js",
-    "test/test-fristen-dom.js",
-    "test/test-gespraech-dom.js"
+    "test/test-frischer-start.js",
+    "test/test-fristen-dom.js"
    ]
   },
   {

@@ -149,7 +149,7 @@
 @media (min-width: 64em) and (max-height: 640px) { html.ber-an #apKopf:not([hidden]) { position: static; } } /* starke Vergrößerung: nichts verdecken (WCAG 2.4.11) */
 @media (min-width: 64em) { html:has(#apKopf:not([hidden])) { scroll-padding-top: 190px; } }
 /* Arbeitsplatz: Beim Öffnen und Weiterblättern rollt die Seite zum Fragen-Kasten; die Themen-Überschrift darüber („Personen“) bleibt dabei unter dem festen Fallkopf ganz zu sehen [ap-ueberschrift] */
-#apFlaeche .aw { scroll-margin-top: 60px; }
+#apFlaeche .aw { scroll-margin-top: 60px; } #apFlaeche .pc-zs .aw { scroll-margin-top: 120px; } /* zweisprachig: dazwischen steht noch die Zeile mit den Sprachen */
 @media (min-width: 64em) {
   html.ber-an .app.ap-an #setHaushalte:has(.vg-offen) .vg-liste > li:not(.vg-offen):not(:has(form, input)) { display: none; } html.ber-an .app.ap-an #setHaushalte:has(.vg-offen) #vgH { visibility: hidden; } /* Reiter „Ordner und Weitergabe“: nur der geöffnete Fall, nie Namen anderer (außer der angeklickte gesperrte Fall mit seinem PIN-Feld); alle Fälle unter „← Alle Fälle“ (Test [ap-ordner-fall]) */
   html.ber-an .app.ap-an #rsAnBand { display: none; } /* im Fall gibt es dafür „Mit Klient ansehen“ */
