@@ -1,12 +1,13 @@
 // „Später weitermachen“ (David 27.12.2026: Aufhören und später weitermachen „sollte immer möglich sein“, nicht als Leiste ganz unten, sondern im Gesamtbild). Ein kleiner Knopf
-// oben rechts gegenüber „← Zurück“, auf jeder Seite mit Fragen: Leistungs-Check, Prüfung eines Briefs, Pflegegrad. Der Antrag hat ihn an derselben Stelle (src/antragsweg-app.js).
+// oben rechts gegenüber „← Zurück“, auf jeder Seite mit Fragen: Leistungs-Check, Prüfung eines Briefs, Pflegegrad. Der Antrag hat ihn an derselben Stelle (src/antragsweg-app.js); den Ort merkt sich auch dort dieses Modul.
 // Eingaben speichert die App ohnehin sofort. Dieses Modul merkt sich nur den Ort (lotse.ort im Vorgang: Pfad der Navigation, keine Angabe zur Person) und führt mit
 // „Mit den letzten Angaben weitermachen“ (#startWeiter, src/app.js) wieder genau dorthin. Gemerkt wird erst, wenn auf der Seite etwas getippt oder gewählt wurde:
 // bloßes Ansehen ändert keinen Vorgang. „Andere Briefe“ fehlt mit Absicht: Diese Felder werden nicht gespeichert. Test [spaeter]
+/* global AntragswegApp */
 /* exported Spaeter */
 var Spaeter = (function () {
   'use strict';
-  var KEY = 'lotse.ort', ORT = /^(leistungen|pflege|briefe\/(jc|sa|wg|fk|pk|vm)|einfach)$/, btn = null, app = null, letzte = null;
+  var KEY = 'lotse.ort', ORT = /^(leistungen|pflege|briefe\/(jc|sa|wg|fk|pk|vm)|einfach|antrag\/[a-zA-Z]{2,30})$/, btn = null, app = null, letzte = null, warBlatt = false;
   function $(id) { return document.getElementById(id); }
   function speicher() { return window.SoloMehr && window.SoloMehr.speicher; }
   function ansicht() { var a = $('app'); return a ? a.getAttribute('data-ansicht') : ''; }
@@ -22,15 +23,23 @@ var Spaeter = (function () {
     if (!btn) return;
     var h = hier(), k = h && kopf(h); if (btn.hidden !== !k) btn.hidden = !k;
     if (k && btn.parentNode !== k) k.appendChild(btn); // auch, wenn die Seite ihre Kopfzeile neu gezeichnet hat
+    // Antrag verlassen und auf der Startseite: „Mit den letzten Angaben weitermachen“ steht gleich da, nicht erst nach dem nächsten Öffnen
+    var b = blatt(); if (warBlatt && !b && ansicht() === 'start' && app && /^antrag/.test(ort() || '')) app.sichern().then(function () { if (ansicht() === 'start' && !blatt()) app.zeigen(); }); warBlatt = b;
     if (ansicht() !== 'start' && $('spaeterOk') && $('spaeterOk').textContent) $('spaeterOk').textContent = '';
   }
   function ort() { var o = null, s = speicher(); if (s) s.get(KEY, function (v) { o = v && ORT.test(v) ? v : null; }); return o; }
-  function merken() { var h = hier(), s = speicher(); if (h && s && h !== ort()) s.set(KEY, h); }
+  // Angefangener Antrag („Antrag ausfüllen lassen“, eigenes Blatt mit eigenem Knopf): Weitermachen führt wieder in diesen Antrag. Vorher landete man in „Mein Ordner“, und dort stand
+  // „Noch keine Anträge“ (Fund 27.12.2026, Test [spaeter-antrag])
+  function antrag() { var A = window.AntragswegApp, id = blatt() && A && A.offenId ? A.offenId() : ''; return id && id !== 'wahl' && ORT.test('antrag/' + id) ? 'antrag/' + id : ''; }
+  function merken() { var h = antrag() || hier(), s = speicher(); if (h && s && h !== ort()) s.set(KEY, h); }
   // Eingefügter Brieftext und Dateien werden nie gespeichert: kein Ort, und beim Aufhören steht das dabei
   var TEXT = ['elText', 'pf-text'];
   function eingabe(e) {
     var z = e.target; if (!z || !z.closest || z.type === 'file' || TEXT.indexOf(z.id) >= 0) return;
     if (e.type === 'input' && z.tagName === 'INPUT') letzte = { el: z, roh: String(z.value).trim() };
+    if (blatt()) { if (z.closest(e.type === 'click' ? '#aw .aw-chip, #aw .aw-weiter' : '#aw')) merken(); return; }
+    // Brief eingelesen und bestätigt: SoLo hat die Werte selbst eingetragen und gespeichert, auch ohne getippte Eingabe geht es dort weiter (Fund 27.12.2026, Test [spaeter-gelesen])
+    if (e.type === 'click' && z.closest('#elJa, #elWeiter')) { merken(); return; }
     if (z.closest(e.type === 'click' ? '#schritte .es-btn, #einfach .es-btn, #pflegeAssist .es-btn, #v-briefe .es-btn' : '#inhalt')) merken();
   }
   // Zahl nicht lesbar („abc“): Die App leert das Feld. Dann nicht einfach gehen, sondern am Feld sagen, was fehlt; der zweite Tipp geht trotzdem
@@ -57,7 +66,8 @@ var Spaeter = (function () {
     var v = ort(); if (!v) { sonst(); return; }
     if (v === 'pflege' && $('paStart')) { $('paStart').click(); return; } // öffnet die Einschätzung bei der offenen Frage
     if (v === 'einfach' && app) { location.hash = '#leistungen'; setTimeout(app.einfach, 60); return; }
-    var x = v.split('/'); location.hash = '#' + x[0];
+    var x = v.split('/'); if (x[0] === 'antrag') { if (window.AntragswegApp && AntragswegApp.kann(x[1])) AntragswegApp.oeffnen(x[1]); else sonst(); return; }
+    location.hash = '#' + x[0];
     if (x[1]) setTimeout(function () { var k = $('brief-' + x[1]); if (k) k.click(); }, 60);
   }
   function start() {

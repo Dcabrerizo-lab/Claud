@@ -8667,6 +8667,44 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "sp-antrag",
+   "bereich": "Bedienung",
+   "pruefung": "Angefangener Antrag: „Mit den letzten Angaben weitermachen“ führt wieder in denselben Antrag mit den Eingaben, in derselben Sitzung und nach dem Schließen [spaeter-antrag]",
+   "herkunft": "Durchgang PC und Handy 27.12.2026 (Auftrag David)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-spaeter.js#spaeter-antrag"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "sp-gelesen",
+   "bereich": "Bedienung",
+   "pruefung": "Brief eingelesen, nichts getippt: Weitermachen führt zu den gelesenen Werten [spaeter-gelesen]",
+   "herkunft": "Durchgang PC und Handy 27.12.2026 (Auftrag David)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-spaeter.js#spaeter-gelesen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "be-spaeter",
    "bereich": "Bedienung",
    "pruefung": "„Später weitermachen“ steht oben rechts gegenüber „← Zurück“ auf jeder Seite mit Fragen (Check, sechs Brief-Prüfungen, Pflegegrad, Antrag) und führt auch nach dem Schließen an dieselbe Stelle mit denselben Eingaben zurück; ohne Eingabe keine Meldung „Gespeichert“; der Merker enthält nur den Ort",
