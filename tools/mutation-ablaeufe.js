@@ -194,14 +194,17 @@ const ABLAUF_TESTS = /^test-(kette-.*|weitergabe-.*|zufallsreisen|grundregeln|fr
 const NACHTESTS = { 'erweiterungen/vorschau.js': ['test-reife-pflege-1213.js', 'test-miet-frage.js', 'test-fehlerarten-bescheid.js', 'test-pflege-r8.js', 'test-runde9-bescheid.js 1', 'test-runde9-bescheid.js 2', 'test-runde9.js'] };
 const NACH_ZEIT = Math.max(ZEIT, 1200 * 1000);
 // Satz „Anträge“: schnelle Modultests je Datei, der eigene Test der Datei zuerst; langsame ans Ende
-const VOR_ALLE = ['test-akte.js', 'test-akte-anlagen.js', 'test-antragsweg.js', 'test-pdf-ausfuellen.js', 'test-akte-auszug.js', 'test-fragen-jobcenter.js', 'test-antrag-fertig.js'];
+const VOR_ALLE = ['test-antrag-genau.js', 'test-akte.js', 'test-akte-anlagen.js', 'test-antragsweg.js', 'test-pdf-ausfuellen.js', 'test-akte-auszug.js', 'test-fragen-jobcenter.js', 'test-antrag-fertig.js'];
 const VOR_LANG = ['test-fragen-rueckzug.js', 'test-antragsfragen-schleife.js', 'test-antragsweg-umzug-zufall.js', 'test-antragsweg-bekannt.js', 'test-antragsfragen.js 1/5', 'test-antragsfragen.js 2/5', 'test-antragsfragen.js 3/5', 'test-antragsfragen.js 4/5', 'test-antragsfragen.js 5/5'];
+const REFERENZ = { alg: 'arbeitslosengeld', asylblg: 'asylbewerberleistungen', but: 'bildung', uvg: 'unterhaltsvorschuss', lpg: 'landespflegegeld', recht: 'beratungshilfe,prozesskostenhilfe', kinderzuschlag: 'kinderzuschlag,kizkurz' };
 const FRAGEN_TEST = { alg: 'arbeitslosengeld', asylblg: 'asylbewerberleistungen', but: 'bildung', uvg: 'unterhaltsvorschuss' };
 const vortests = (datei) => {
   if (!ANTRAEGE) return [];
   const k = path.basename(datei, '.js'), a = /^(\w+)-antrag$/.exec(k);
   const eigene = ['test-' + k + '.js'].concat(a ? ['test-fragen-' + (FRAGEN_TEST[a[1]] || a[1]) + '.js'] : []).filter((t) => fs.existsSync(path.join(tmp, 'test', t)));
-  return [...new Set(eigene.filter((t) => t !== 'test-antragsfragen.js').concat(VOR_ALLE, VOR_LANG))].filter((t) => !NUR_TESTS || NUR_TESTS.has(t.split(' ')[0]));
+  // Referenz-Haushalte (27.12.2026): der eigene Antrag, bei gemeinsam genutzten Dateien alle
+  const ref = 'test-antrag-referenz.js' + (a ? ' ' + (REFERENZ[a[1]] || a[1]) : '');
+  return [...new Set(eigene.filter((t) => t !== 'test-antragsfragen.js').concat(VOR_ALLE, ref, VOR_LANG))].filter((t) => !NUR_TESTS || NUR_TESTS.has(t.split(' ')[0]));
 };
 if (ANTRAEGE) for (const t of VOR_ALLE.concat(VOR_LANG)) if (!fs.existsSync(path.join(tmp, 'test', t.split(' ')[0]))) { console.log('FEHLER: Vortest fehlt: ' + t); process.exit(2); }
 const KETTEN_ANTRAEGE = /^test-kette-(antraege.*|absender)\.js$/;

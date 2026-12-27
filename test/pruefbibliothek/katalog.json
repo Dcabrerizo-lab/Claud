@@ -9194,6 +9194,44 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-antrag-referenz",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Referenz-Haushalte je Antrag (dazu Hauptantrag Jobcenter): Einträge, Kreuze, Blatt, Brief, „selbst eintragen“ und offene Fragen bleiben gleich, auch wenn eine Angabe fehlt oder anders lautet, ohne Wohnung, ohne Konto, mit fremdem Konto, bei jedem Familienstand; eine gewollte Änderung wird Zeile für Zeile angesehen und mit --neu übernommen",
+   "herkunft": "Mutationstest „Anträge“, Läufe 52115717837 und 52167483099 (27.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antrag-referenz.js#antrag-referenz"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antrag-genau",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Einzelne Stellen aus dem Mutationstest „Anträge“: Konto und Nummern bei der richtigen Person im Vordruck, „Eltern verheiratet: nein“ nur wenn sicher, Zahl 0 ist keine Angabe, Blatt ohne Namen bleibt leer, fehlendes Feld zur richtigen Datei gemeldet",
+   "herkunft": "Mutationstest „Anträge“, Läufe 52115717837 und 52167483099 (27.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antrag-genau.js#antrag-genau"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-keine-doppelfrage",
    "bereich": "Bedienung",
    "pruefung": "Keine Tatsache wird zweimal gefragt: Was in einem Antrag steht (Miete, Wohnfläche, Heizung, früherer Name, Pflegegrad, Behinderung, Geld vom Amt, Kindergeldnummer, Konten und anderer Besitz mit Betrag, Auto, Weg zur Arbeit, Versicherungen …), zeigt SoLo an derselben Frage der anderen Anträge mit Herkunft; es gilt erst nach der Bestätigung, eigene Antworten bleiben, nach Umzug, bei anderer Person oder fehlenden Teilbeträgen kein Vorschlag; jede neue Frage mit gleichem Wortlaut braucht einen gemeinsamen Ort oder eine Ausnahme mit Grund. Anlagen VM, EK und KDU: jede Tabellenzeile bei der richtigen Person, Unvollständiges bleibt unter „selbst eintragen“, Kontonummern und fremde IBAN trägt SoLo nicht ein",
