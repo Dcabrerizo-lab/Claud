@@ -19,12 +19,12 @@ var JcmeldungAntrag = (function () {
   var OHNE_KREUZ_S = /^(dritte|unfall)$/; // Der Vordruck aus Stuttgart hat dafür kein Kreuz
   var GRUPPEN = { vmStart: 'Mitteilung', vmKonto: 'Konto', vmWohnen: 'Wohnen', vmLeben: 'Lebenssituation', vmGeld: 'Einkommen und Vermögen' };
   var ART = { ab: 'da', von: 'da', bis: 'da', termin: 'dz', neu: 'jn', leute: 'z' }, NAME = { ab: 'am', wer: 'Person', art: 'Art', termin: 'voraussichtlicher Geburtstermin', von: 'von', bis: 'bis', name: 'Name der Krankenkasse', vnr: 'Versichertennummer', ag: 'bisheriger Arbeitgeber', traeger: 'Stelle', text: 'was sich ändert', vor: 'Vorname', nach: 'Nachname', anschrift: 'neue Anschrift', neu: 'Neues Konto ist in SoLo gespeichert', leute: 'Personen' };
-  var ANDERE = 'andere', leuteFelder = { wer: { art: 'wahl', text: 'Um wen geht es?', wahl: [] }, vor: { art: 'text', text: 'Vorname', wenn: fremd }, nach: { art: 'text', text: 'Nachname', wenn: fremd }, geb: { art: 'datum', text: 'Geburtsdatum', wenn: fremd }, verh: { art: 'text', text: 'Verwandtschaft mit dir, zum Beispiel Kind oder Mutter' }, ab: { art: 'datum', text: 'Tag des Einzugs' } };
+  var ANDERE = 'andere', leuteFelder = { aus: { art: 'datum', text: 'Tag des Auszugs' }, ein: { wer: { art: 'wahl', text: 'Um wen geht es?', wahl: [] }, vor: { art: 'text', text: 'Vorname', wenn: fremd }, nach: { art: 'text', text: 'Nachname', wenn: fremd }, geb: { art: 'datum', text: 'Geburtsdatum', wenn: fremd }, verh: { art: 'text', text: 'Verwandtschaft mit dir, zum Beispiel Kind oder Mutter' }, ab: { art: 'datum', text: 'Tag des Einzugs' } } };
   function fremd(k) { return k.eintrag.wer === ANDERE; }
   var FRAGEN = [B.frage('v', 'jc', 'vmStart', 'w', 'Jobcenter', { wahl: { koeln: 'Jobcenter Köln', stuttgart: 'Jobcenter Stuttgart', anderes: 'Ein anderes Jobcenter' } }), B.frage('v', 'was', 'vmStart', 'l', 'Das hat sich geändert', { wahl: Object.keys(ARTEN).reduce(function (o, k) { o[k] = ARTEN[k][0]; return o; }, {}) })];
   Object.keys(ARTEN).forEach(function (a) { ARTEN[a][2].forEach(function (f) {
     var mehr = { wenn: function (c) { return (c.v.was || []).indexOf(a) >= 0 && !nurAnders(c, a, f); }, art0: a, feld: f }; if (f === 'vnr') mehr.frei = true;
-    if (f === 'leute') { mehr.max = 4; mehr.neu = 'Weitere Person'; mehr.felder = a === 'einzug' ? leuteFelder : { wer: leuteFelder.wer, vor: leuteFelder.vor, nach: leuteFelder.nach, ab: { art: 'datum', text: 'Tag des Auszugs' } }; }
+    if (f === 'leute') { mehr.max = 4; mehr.neu = 'Weitere Person'; mehr.felder = a === 'einzug' ? leuteFelder.ein : { wer: leuteFelder.ein.wer, vor: leuteFelder.ein.vor, nach: leuteFelder.ein.nach, ab: leuteFelder.aus }; }
     FRAGEN.push(B.frage('v', a + '_' + f, ARTEN[a][1], ART[f] || 't', ARTEN[a][0] + (f === 'leute' ? '' : ', ' + NAME[f]), mehr));
   }); });
   // Nur fragen, was der eigene Weg braucht: neue Anschrift nur im Brief, Versichertennummer und Antragstag nicht in Stuttgart

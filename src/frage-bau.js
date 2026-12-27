@@ -3,7 +3,7 @@
 // Wortlaut: { Kürzel: [Frage an dich, Frage zu einer anderen Person ('' = gleich), Hilfe, { Wert: Text | [Text, Erklärung] }] }. {n} = Name der Person
 var FrageBau = (function () {
   'use strict';
-  /* global AntragBogen, WohngeldAntrag */
+  /* global AntragBogen, FragenGemeinsam, WohngeldAntrag */
   var node = typeof module !== 'undefined' && typeof require === 'function', B = function () { return typeof AntragBogen !== 'undefined' ? AntragBogen : node ? require('./antrag-bogen.js') : null; }, W = function () { return typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('./wohngeld-antrag.js') : null; };
   var ART = { jn: 'jn', w: 'wahl', l: 'mehr', t: 'text', d: 'datum', da: 'datum', dz: 'datum', b: 'betrag', z: 'liste' };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
@@ -21,10 +21,15 @@ var FrageBau = (function () {
     M.FRAGEN.forEach(function (q) { if (!T[q.k]) return; var f = frage(q, T[q.k], ort); aus.fragen[q.k] = f; if (q.frei) aus.freiwillig[q.k] = Object.assign({ seite: q.gruppe, bereich: '', id: q.k }, f); });
     return aus;
   }
-  // „Stimmen diese Angaben noch?“: zeilen(k) → [{ gruppe, name, wert }] aus dem Blatt, damit nichts fehlt, was im Antrag steht
+  // „Stimmen diese Angaben noch?“: jede beantwortete Frage mit ihrem eigenen Wortlaut (so gibt es keinen zweiten Text für dieselbe Sache). aendern(k) → [{ id, seite, person? }], fragen: eigene Tabelle; sonst die gemeinsame
   function stand(o) {
+    var G = function () { return typeof FragenGemeinsam !== 'undefined' ? FragenGemeinsam : node ? require('./fragen/gemeinsam.js') : null; }, w = function (v, k) { return typeof v === 'function' ? v(k) : v; };
+    var klar = function (q, k, v) {
+      if (v === undefined || v === null || v === '') return ''; if (q.art === 'betrag') return txt(v) + ' €'; if (q.art === 'liste') return v.map(function (z) { var kk = Object.assign({}, k, { eintrag: z }); return Object.keys(q.felder).filter(function (f) { return !q.felder[f].wenn || q.felder[f].wenn(kk); }).map(function (f) { return klar(q.felder[f], kk, z[f]); }).filter(Boolean).join(', '); }).join('; ');
+      return q.wahl ? [].concat(v).map(function (x) { var t = w(q.wahl, k).filter(function (y) { return y[0] === x; })[0]; return t ? t[1] : txt(x); }).join(', ') : txt(v);
+    };
     return { art: 'stand', text: 'Stimmen diese Angaben noch?', hilfe: 'Hat sich etwas geändert, ändere es zuerst.', ersteMalStill: true, lies: function (k) { return !!o.lies(k); }, setz: o.setz, aendern: o.aendern,
-      zeigt: function (k) { var da = {}; return o.zeilen(k).filter(function (z) { return txt(z.wert); }).map(function (z) { return [z.name, txt(z.wert)]; }).filter(function (z) { var s = z.join('|'); if (da[s]) return false; da[s] = true; return true; }); } };
+      zeigt: function (k) { return o.aendern(k).map(function (x) { var q = o.fragen()[x.id] || G().fragen[x.id], p = x.person == null ? null : k.a.personen[x.person], kk = Object.assign({}, k, { x: x, i: x.person == null ? null : x.person, p: p, name: p ? txt(p.vor) || 'Diese Person' : '' }); return [w(q.text, kk), klar(q, kk, q.lies(kk))]; }).filter(function (z) { return z[1]; }); } };
   }
   // Bezeichnung eines Eintrags („zu lang“, „kein Feld“)
   function heisst(M, namen) { return function (k) { var s = txt(k); if (namen[s]) return namen[s]; var q = M.FRAGEN.filter(function (x) { return s === x.k || s.indexOf(x.k + '_') === 0; })[0]; return q ? q.name : 'Eine Angabe im Vordruck'; }; }

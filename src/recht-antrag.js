@@ -17,6 +17,14 @@ var RechtAntrag = (function () {
   var ART = { arbeit: 'Lohn oder Gehalt', selbst: 'selbständige Arbeit', miete: 'Vermietung und Verpachtung', kapital: 'Kapitalvermögen (Zinsen)', kinder: 'Kindergeld und Kinderzuschlag', wohngeld: 'Wohngeld', unterhalt: 'Unterhalt', rente: 'Rente oder Pension', alg: 'Arbeitslosengeld', ggeld: 'Grundsicherungsgeld', krank: 'Krankengeld', eltern: 'Elterngeld', andere: 'andere Einnahmen', keine: 'keine' };
   var ABZUG = { steuer: 'Steuern', sv: 'Beiträge zur Sozialversicherung', vers: 'sonstige Versicherungen', fahrt: 'Fahrt zur Arbeit', werbung: 'andere Kosten für die Arbeit', keine: 'keine' };
   var HABEN = { konto: 'Konten', grund: 'Haus, Wohnung oder Grundstück', kfz: 'Kraftfahrzeuge', bar: 'Bargeld und Wertsachen', lv: 'Lebens- oder Rentenversicherung', sonst: 'sonstiges Vermögen' };
+  // Felder der Listen: stehen auf dem Bildschirm (tools/antrag-texte.js liest FRAGETEXT)
+  var FRAGETEXT = {
+    geld: { neu: 'Weitere Einnahme', felder: { was: { art: 'text', text: 'Was ist das für Geld?' }, turnus: { art: 'wahl', text: 'Wie oft kommt das Geld?', wahl: [['monat', 'Jeden Monat'], ['jahr', 'Einmal im Jahr'], ['einmal', 'Nur einmal']] }, betrag: { art: 'betrag', text: 'Betrag vor allen Abzügen' } } },
+    aussen: { neu: 'Weitere Person', felder: { name: { art: 'text', text: 'Nachname, Vorname' }, geb: { art: 'datum', text: 'Geburtsdatum' }, verh: { art: 'text', text: 'Verwandtschaft, zum Beispiel Kind' }, adresse: { art: 'text', text: 'Anschrift' }, betrag: { art: 'betrag', text: 'Wie viel zahlst du im Monat?' }, ein: { art: 'jn', text: 'Hat diese Person eigene Einnahmen?' }, einB: { art: 'betrag', text: 'Eigene Einnahmen netto im Monat', wenn: function (k) { return k.eintrag.ein === 'ja'; } } } },
+    besitz: { neu: 'Weiterer Eintrag', felder: { was: { art: 'text', text: 'Bezeichnung' }, wem: { art: 'wahl', text: 'Wem gehört es?', wahl: [] }, wert: { art: 'betrag', text: 'Wert' } } },
+    raten: { neu: 'Weiterer Kredit', felder: { was: { art: 'text', text: 'Art der Schulden, zum Beispiel Kredit' }, bei: { art: 'text', text: 'Bei wem?' }, zweck: { art: 'text', text: 'Wofür war das Geld?' }, bis: { art: 'datum', text: 'Letzte Rate am' }, rest: { art: 'betrag', text: 'Wie viel ist noch offen?' }, gesamt: { art: 'betrag', text: 'Rate im Monat insgesamt' }, ich: { art: 'betrag', text: 'Davon zahlst du selbst' } } },
+    lasten: { neu: 'Weitere Belastung', felder: { was: { art: 'text', text: 'Welche Kosten, und warum sind sie nötig?' }, ich: { art: 'betrag', text: 'Wie viel von diesen Kosten zahlst du im Monat?' } } }
+  };
   var FRAGEN = [], F = function (id, g, art, name, mehr) { var f = B.frage('r', id, g, art, name, mehr); FRAGEN.push(f); return f; };
   var ist = function (id, v) { return function (c) { return c.r[id] === v; }; }, hat = function (id, v) { return function (c) { return Array.isArray(c.r[id]) && c.r[id].indexOf(v) >= 0; }; }, und = function () { var l = arguments; return function (c) { return [].every.call(l, function (x) { return x(c); }); }; };
   var bh = function (c) { return c.v === BH; }, pkh = function (c) { return c.v === PKH; }, voll = function (c) { return c.r.sgb12 === 'nein'; }, ehe = function (c) { return c.ehe; }, geht = function (c) { return !bh(c) || ['rsv', 'andere', 'bisher', 'verfahren'].every(function (k) { return c.r[k] === 'nein'; }); };
@@ -30,7 +38,7 @@ var RechtAntrag = (function () {
   [['ein', '', null], ['pein', 'Partner: ', ehe]].forEach(function (x) {
     var w = x[2] || function () { return true; }; F(x[0], 'reGeld', 'l', x[1] + 'Einnahmen', { wahl: ART, wenn: mit(voll, w) });
     Object.keys(ART).filter(function (k) { return !/^(andere|keine)$/.test(k); }).forEach(function (k) { F(x[0] + '_' + k, 'reGeld', 'b', x[1] + ART[k] + ' brutto im Monat', { wenn: mit(voll, w, hat(x[0], k)) }); });
-    F(x[0] + 'Andere', 'reGeld', 'z', x[1] + 'andere Einnahmen', { wenn: mit(voll, w, hat(x[0], 'andere')), max: 2, neu: 'Weitere Einnahme', felder: { was: { art: 'text', text: 'Was ist das für Geld?' }, turnus: { art: 'wahl', text: 'Wie oft kommt das Geld?', wahl: [['monat', 'Jeden Monat'], ['jahr', 'Einmal im Jahr'], ['einmal', 'Nur einmal']] }, betrag: { art: 'betrag', text: 'Betrag vor allen Abzügen' } } });
+    F(x[0] + 'Andere', 'reGeld', 'z', x[1] + 'andere Einnahmen', { wenn: mit(voll, w, hat(x[0], 'andere')), max: 2, neu: FRAGETEXT.geld.neu, felder: FRAGETEXT.geld.felder });
   });
   F('netto', 'reGeld', 'b', 'Einkünfte netto im Monat', { wenn: mit(bh, voll, function (c) { return Array.isArray(c.r.ein) && c.r.ein.length && c.r.ein[0] !== 'keine'; }) });
   F('pnetto', 'reGeld', 'b', 'Partner: Einkünfte netto im Monat', { wenn: mit(voll, ehe, function (c) { return Array.isArray(c.r.pein) && c.r.pein.length && c.r.pein[0] !== 'keine'; }) });
@@ -43,14 +51,14 @@ var RechtAntrag = (function () {
   F('zahle', 'reWohnen', 'b', 'Davon zahle ich im Monat', { wenn: mit(voll, function (c) { return /^(miete|eigentum)$/.test(c.a.wohnen); }) });
   F('uhPflicht', 'reFamilie', 'jn', 'Jemand ist mir gegenüber zu Unterhalt verpflichtet', { wenn: pkh }); F('uhWer', 'reFamilie', 't', 'Name der unterhaltspflichtigen Person', { wenn: und(pkh, ist('uhPflicht', 'ja')) });
   F('uhAussen', 'reFamilie', 'jn', 'Unterhalt für Angehörige, die woanders wohnen', { wenn: function (c) { return pkh(c) || (geht(c) && voll(c)); } });
-  F('aussen', 'reFamilie', 'z', 'Angehörige, die woanders wohnen', { wenn: function (c) { return c.r.uhAussen === 'ja' && (pkh(c) || (geht(c) && voll(c))); }, max: 3, neu: 'Weitere Person', felder: { name: { art: 'text', text: 'Nachname, Vorname' }, geb: { art: 'datum', text: 'Geburtsdatum' }, verh: { art: 'text', text: 'Verwandtschaft, zum Beispiel Kind' }, adresse: { art: 'text', text: 'Anschrift' }, betrag: { art: 'betrag', text: 'Wie viel zahlst du im Monat?' }, ein: { art: 'jn', text: 'Hat diese Person eigene Einnahmen?' }, einB: { art: 'betrag', text: 'Eigene Einnahmen netto im Monat', wenn: function (k) { return k.eintrag.ein === 'ja'; } } } });
+  F('aussen', 'reFamilie', 'z', 'Angehörige, die woanders wohnen', { wenn: function (c) { return c.r.uhAussen === 'ja' && (pkh(c) || (geht(c) && voll(c))); }, max: 3, neu: FRAGETEXT.aussen.neu, felder: FRAGETEXT.aussen.felder });
   Object.keys(HABEN).forEach(function (k) {
     F('v_' + k, 'reVermoegen', 'jn', HABEN[k], { wenn: mit(voll) });
-    F('l_' + k, 'reVermoegen', 'z', HABEN[k] + ', Einzelheiten', { wenn: mit(voll, ist('v_' + k, 'ja')), max: 3, neu: 'Weiterer Eintrag', felder: { was: { art: 'text', text: 'Bezeichnung' }, wem: { art: 'wahl', text: 'Wem gehört es?', wahl: [] }, wert: { art: 'betrag', text: 'Wert' } } });
+    F('l_' + k, 'reVermoegen', 'z', HABEN[k] + ', Einzelheiten', { wenn: mit(voll, ist('v_' + k, 'ja')), max: 3, neu: FRAGETEXT.besitz.neu, felder: FRAGETEXT.besitz.felder });
   });
   F('schulden', 'reLast', 'jn', 'Kredite oder andere Schulden, die abgezahlt werden', { wenn: mit(voll) });
-  F('raten', 'reLast', 'z', 'Kredite und Schulden', { wenn: mit(voll, ist('schulden', 'ja')), max: 3, neu: 'Weiterer Kredit', felder: { was: { art: 'text', text: 'Art der Schulden, zum Beispiel Kredit' }, bei: { art: 'text', text: 'Bei wem?' }, zweck: { art: 'text', text: 'Wofür war das Geld?' }, bis: { art: 'datum', text: 'Letzte Rate am' }, rest: { art: 'betrag', text: 'Wie viel ist noch offen?' }, gesamt: { art: 'betrag', text: 'Rate im Monat insgesamt' }, ich: { art: 'betrag', text: 'Davon zahlst du selbst' } } });
-  F('belastung', 'reLast', 'jn', 'Besondere Belastungen', { wenn: mit(voll) }); F('lasten', 'reLast', 'z', 'Besondere Belastungen, Einzelheiten', { wenn: mit(voll, ist('belastung', 'ja')), max: 2, neu: 'Weitere Belastung', felder: { was: { art: 'text', text: 'Welche Kosten, und warum sind sie nötig?' }, ich: { art: 'betrag', text: 'Wie viel von diesen Kosten zahlst du im Monat?' } } });
+  F('raten', 'reLast', 'z', 'Kredite und Schulden', { wenn: mit(voll, ist('schulden', 'ja')), max: 3, neu: FRAGETEXT.raten.neu, felder: FRAGETEXT.raten.felder });
+  F('belastung', 'reLast', 'jn', 'Besondere Belastungen', { wenn: mit(voll) }); F('lasten', 'reLast', 'z', 'Besondere Belastungen, Einzelheiten', { wenn: mit(voll, ist('belastung', 'ja')), max: 2, neu: FRAGETEXT.lasten.neu, felder: FRAGETEXT.lasten.felder });
 
   // ---------- Kontext ----------
   function bestaetige(a, tag) { var r = a.recht = a.recht || {}; r.stand = tag; r.standFuer = W().haushaltKennung(a); if (!A().umzugOffen(a)) { A().wohnungBestaetigt(a); A().wohnungMerken(a); } }

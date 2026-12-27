@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
 const ROOT = path.join(__dirname, '..'), LAENDER = ['BW', 'BY', 'BE', 'BB', 'HB', 'HH', 'HE', 'MV', 'NI', 'NW', 'RP', 'SL', 'SN', 'ST', 'SH', 'TH'];
-const AGS = ['', 'SH', 'HH', 'NI', 'HB', 'NW', 'HE', 'RP', 'BW', 'BY', 'SL', 'BE', 'BB', 'MV', 'SN', 'ST', 'TH'], FEST = { 'SGB12-H': 'NI', 'SGB12-SR': 'BY' };
+const AGS = ['', 'SH', 'HH', 'NI', 'HB', 'NW', 'HE', 'RP', 'BW', 'BY', 'SL', 'BE', 'BB', 'MV', 'SN', 'ST', 'TH'], FEST = { 'SGB12-H': 'NI', 'SGB12-SR': 'BY', LPG: 'BY', 'VAEM-K': 'NW', 'VAEM-S': 'BW' };
 // Eine mitgelieferte Datei kann veralten: höchstens TAGE nach dem Abruf benutzen, bei bekanntem Enddatum des Vordrucks nur bis dahin. Danach gilt in der App der Weg ohne sie
 const TAGE = 60, ENDE = { 'WG-BY': '2027-02-28' /* Bekanntmachung BayMBl. 2022 Nr. 166, docs/VORDRUCKE-LAENDER.md; nach Prüfung der neuen Fassung anpassen */ };
 const giltBis = (id, abruf) => { const d = new Date(abruf + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + TAGE); return [d.toISOString().slice(0, 10), ENDE[id.split('#')[0]]].filter(Boolean).sort()[0]; };

@@ -43,9 +43,9 @@ var RechtFragen = (function () {
     f.anderesLand = { art: 'jn', text: 'Wohnst du in Hamburg oder Bremen?', hilfe: '', lies: function () { return undefined; }, setz: function () { /* nur Erklärung */ } };
     return f;
   }
-  function stand(v) {
+  function stand(v, f) {
     return FB.stand({ lies: function (k) { return (k.a.recht || {}).stand; }, setz: function (k) { M().bestaetige(k.a, k.tag); },
-      zeilen: function (k) { var a = JSON.parse(JSON.stringify(k.a)); delete a.wohnungPruefen; M().bestaetige(a, k.tag); return M().datenblatt(a, k.tag, v).filter(function (z) { return !/^(Nachname|Vorname|Geburtsname|Geburtsdatum|Anschrift|Telefon)$/.test(z.name); }); },
+      fragen: function () { return f; },
       aendern: function (k) {
         var c = M().kontext(k.a, v), l = M().FRAGEN.filter(function (q) { var w = c.r[q.id]; return (!q.wenn || q.wenn(c)) && (Array.isArray(w) ? w.length : txt(w)); }).map(function (q) { return { id: q.k, seite: q.gruppe }; });
         M().familie(k.a).forEach(function (x) { ['uh', 'uhVerh', 'uhEin', 'uhEinB'].forEach(function (id) { if (txt((x.p.recht || {})[id])) l.push({ id: id, seite: 'reFamilie', person: x.i }); }); });
@@ -70,7 +70,7 @@ var RechtFragen = (function () {
   }
   var NEIN = 'Das Formular verlangt dafür vier Kreuze. Eines davon passt nach deiner Antwort nicht: Dann ist Beratungshilfe laut Formular nicht möglich. Bist du unsicher, frag beim Amtsgericht.';
   function tabelle(v) {
-    var bh = v === M().BH, f = fragen(); f.stand = stand(v); var weg = V().weg(M(), { stelle: bh ? 'beim Amtsgericht' : 'beim Gericht', fehlende: function (e) { return M().fehlende(e.a, e.tag, v, e.land); }, formulare: function (e) { return M().formulare(e.a, v, e.land).map(function (x) { return { vordruck: x.vordruck, name: x.vordruck ? M().FASSUNGEN.filter(function (y) { return y.art === v; })[0].name : '', f: x }; }); }, eintraege: function (e) { return M().eintraege(e.a, e.tag, v); }, vonHand: function (e, x, erg) { return M().vonHand(e.a, e.tag, v, x.f, erg); }, blatt: function (e) { return M().datenblatt(e.a, e.tag, v); }, fuellen: FB.fuellen(M()) });
+    var bh = v === M().BH, f = fragen(); f.stand = stand(v, f); var weg = V().weg(M(), { stelle: bh ? 'beim Amtsgericht' : 'beim Gericht', fehlende: function (e) { return M().fehlende(e.a, e.tag, v, e.land); }, formulare: function (e) { return M().formulare(e.a, v, e.land).map(function (x) { return { vordruck: x.vordruck, name: x.vordruck ? M().FASSUNGEN.filter(function (y) { return y.art === v; })[0].name : '', f: x }; }); }, eintraege: function (e) { return M().eintraege(e.a, e.tag, v); }, vonHand: function (e, x, erg) { return M().vonHand(e.a, e.tag, v, x.f, erg); }, blatt: function (e) { return M().datenblatt(e.a, e.tag, v); }, fuellen: FB.fuellen(M()) });
     return {
       antrag: bh ? 'beratungshilfe' : 'prozesskostenhilfe', name: bh ? 'Beratungshilfe' : 'Prozess- oder Verfahrenskostenhilfe', kurz: bh ? 'Antrag beim Amtsgericht, wenn du anwaltlichen Rat brauchst und wenig Geld hast. Das Gericht entscheidet.' : 'Erklärung über dein Geld für ein Verfahren bei Gericht. Das Gericht entscheidet.', modul: M, laender: null, weg: weg,
       seiten: { reStart: { titel: 'Deine Angaben', hilfe: '' }, reSache: { titel: 'Worum es geht', hilfe: '' }, reKosten: { titel: 'Wer die Kosten bezahlt', hilfe: '' }, rePerson: { titel: 'Dein Beruf', hilfe: '' }, reGeld: { titel: 'Geld im Monat', hilfe: '' }, reAbzug: { titel: 'Was davon abgeht', hilfe: '' }, reWohnen: { titel: 'Kosten der Wohnung', hilfe: '' }, reFamilie: { titel: 'Unterhalt', hilfe: '' }, reVermoegen: { titel: 'Was dir gehört', hilfe: '' }, reLast: { titel: 'Schulden und besondere Kosten', hilfe: '' } },
