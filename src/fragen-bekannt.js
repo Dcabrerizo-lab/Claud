@@ -269,6 +269,45 @@ var FragenBekannt = (function () {
   }
 
   // Vorschläge zu einer offenen Frage: [{ wert, aus: Name des Antrags, teile: 'mit Heizung' | '', dazu: true = nur ein Teil der Antwort }], jede verschiedene Antwort einmal. k wie in den Fragen-Tabellen (a, p, i, x, tag, land, form)
+  // ---------- Besitz mit Betrag: Jobcenter (Anlage VM, a.besitz und a.autos) und Sozialhilfe (p.gs.vermoegen je Person) ----------
+  // Sozialhilfe → [Art beim Jobcenter, Bezeichnung]. Häuser, Lebens- und Sterbeversicherungen teilt das Jobcenter anders ein: nie zuordnen
+  var ALSBESITZ = { bargeld: ['bargeld', ''], giro: ['konto', 'Girokonto'], onlinekonto: ['konto', 'Online-Konto'], verwahr: ['konto', 'Konto im Heim'], spar: ['sparen', 'Sparkonto'], sparvertrag: ['sparen', 'Sparvertrag'], bauspar: ['bausparen', 'Bausparvertrag'], wertpapier: ['wertpapiere', 'Wertpapiere'], kfz: ['auto', ''], privatvorsorge: ['altersvorsorge', ''], vermSonst: ['sonstigesVermoegen', ''] };
+  var EINZELN = { bargeld: 1, onlinekonto: 1 }; // fragt dort nicht nach der Anzahl
+  function inBG(k) { return pp(k.a).map(function (p, i) { return { p: p, i: i }; }).filter(function (x) { return x.p.id && A().blatt(x.p, x.i, k.tag) && !personUnklar(k.a, x.i); }); }
+  function gsVerm(p, x) { return (((p.gs || {}).vermoegen || {})[x]) || {}; }
+  function besitzArten(k) { var l = []; inBG(k).forEach(function (y) { Object.keys(ALSBESITZ).forEach(function (x) { if (gsVerm(y.p, x).da === 'ja' && l.indexOf(ALSBESITZ[x][0]) < 0) l.push(ALSBESITZ[x][0]); }); }); return l.length ? [{ wert: l, aus: 'sozialhilfe', dazu: true }] : []; }
+  // Eine Zeile je Konto: Steht dort nur eine Summe für mehrere Konten, gibt es keinen Vorschlag, auch nicht für den Rest (sonst fehlte im Antrag etwas, das wie vollständig aussieht)
+  function besitzAus(k, art) {
+    var l = [], unklar = false; inBG(k).forEach(function (y) { Object.keys(ALSBESITZ).forEach(function (x) {
+      var e = gsVerm(y.p, x); if (ALSBESITZ[x][0] !== art || e.da !== 'ja') return; var b = A().betrag(e.betrag); if (!b || (!EINZELN[x] && txt(e.anzahl) !== '1')) { unklar = true; return; }
+      l.push(art === 'auto' ? { wem: txt(txt(y.p.vor) + ' ' + txt(y.p.nach)), wert: b } : ALSBESITZ[x][1] ? { wem: y.p.id, fuer: A().wer(y.p), art: ALSBESITZ[x][1], wert: b } : { wem: y.p.id, fuer: A().wer(y.p), wert: b });
+    }); }); return unklar || !l.length ? [] : [w1(l, 'sozialhilfe')];
+  }
+  ['konto', 'bargeld', 'sparen', 'auto', 'altersvorsorge', 'versicherung', 'bausparen', 'wertpapiere', 'eigenheim', 'weitereImmobilie', 'grundstueck', 'schenkung10Jahre', 'sonstigesVermoegen', 'selbstImHaushalt'].forEach(function (x) { RECHNEN['*:' + x] = besitzArten; }); // eine Ankreuzfrage für alle Arten
+  ['bargeld', 'konto', 'sparen', 'wertpapiere', 'bausparen'].forEach(function (x) { RECHNEN['*:besitz:' + x] = function (k) { return besitzAus(k, x); }; }); RECHNEN['*:autos'] = function (k) { return besitzAus(k, 'auto'); };
+  // Umgekehrt je Person: Summe aller Zeilen dieser Person, nur wenn jede vollständig ist und zu genau dieser Art gehört
+  function zeilenVon(k, art) {
+    var a = k.a, p = k.p; if (!p || !p.id || personUnklar(a, k.i) || (a.vermoegen || {})[art] !== 'ja') return []; if (art !== 'auto') return A().besitzZeilen(a, art, k.tag).filter(function (z) { return z.p === p; });
+    var gl = function (v) { return txt(v).toLowerCase(); }; return (a.autos || []).filter(function (z) { return gl(z.wem) === gl(txt(p.vor) + ' ' + txt(p.nach)); }).map(function (z) { return { art: '', wert: A().betrag(z.wert) }; });
+  }
+  function summe(k, art, x, mitZahl) {
+    var l = zeilenVon(k, art), nur = { giro: /giro/i, spar: /sparkonto|sparbuch|tagesgeld/i }[x]; if (!l.length || l.some(function (z) { return !z.wert || z.wert.charAt(0) === '-' || (nur && !nur.test(z.art)); })) return [];
+    var o = { da: 'ja', betrag: euro(l.reduce(function (s, z) { return s + cent(z.wert); }, 0)) }; if (mitZahl) o.anzahl = String(l.length); return [w1([o], '*')];
+  }
+  [['bargeld', 'bargeld'], ['konto', 'giro', 1], ['sparen', 'spar', 1], ['bausparen', 'bauspar', 1], ['wertpapiere', 'wertpapier', 1], ['auto', 'kfz', 1]].forEach(function (x) { RECHNEN['sozialhilfe:verm:' + x[1]] = function (k) { return summe(k, x[0], x[1], !!x[2]); }; });
+  // Arten, die bei dieser Person schon mit Namen stehen (auch bei mehreren im Haushalt)
+  function besitzVon(k, o, l0) { var l = l0.length ? l0[0].wert.slice() : []; Object.keys(o).forEach(function (art) { if (l.indexOf(o[art]) < 0 && zeilenVon(k, art).some(function (z) { return art !== 'konto' || /giro/i.test(z.art); })) l.push(o[art]); }); return l.length ? [{ wert: l, aus: '*', dazu: true }] : []; }
+  var konten0 = RECHNEN['sozialhilfe:alle:konten'], besitz0 = RECHNEN['sozialhilfe:alle:besitz'];
+  RECHNEN['sozialhilfe:alle:konten'] = function (k) { return besitzVon(k, { bargeld: 'bargeld', konto: 'giro', sparen: 'spar', bausparen: 'bauspar', wertpapiere: 'wertpapier' }, konten0(k)); }; RECHNEN['sozialhilfe:alle:besitz'] = function (k) { return besitzVon(k, { auto: 'kfz' }, besitz0(k)); };
+  // ---------- Weg zur Arbeit und Versicherungen: Jobcenter (Anlage EK), Kinderzuschlag, Sozialhilfe ----------
+  function kizAus(k) { var l = ((k.p || {}).kiz || {}).aus; return Array.isArray(l) && k.i != null && !personUnklar(k.a, k.i) ? l : []; }
+  function weg(k) { return k.p && k.p.arbeit === 'ja' && (k.p.jn || {}).fahrtkosten === 'ja' ? A().fahrt(k.p) : { wie: [] }; }
+  RECHNEN['*:fahrtKm'] = function (k) { return kizAus(k).indexOf('kfz') >= 0 ? [w1(txt(k.p.kiz.km), 'kinderzuschlag')] : []; }; RECHNEN['*:fahrtTage'] = function (k) { return kizAus(k).indexOf('kfz') >= 0 ? [w1(txt(k.p.kiz.tage), 'kinderzuschlag')] : []; };
+  RECHNEN['*:fahrtWie'] = function (k) { var l = kizAus(k), o = []; if (l.indexOf('kfz') >= 0) o.push('kfz'); if (l.indexOf('bahn') >= 0) o.push('oeffis'); return o.length ? [w1(o, 'kinderzuschlag')] : []; };
+  RECHNEN['kinderzuschlag:km'] = function (k) { var f = weg(k); return f.wie.join() === 'kfz' && f.km ? [w1(f.km, '*')] : []; }; RECHNEN['kinderzuschlag:tage'] = function (k) { var f = weg(k); return f.wie.join() === 'kfz' && f.tage ? [w1(f.tage, '*')] : []; };
+  RECHNEN['kinderzuschlag:aus'] = function (k) { var f = weg(k), v = (k.p || {}).versicherungen || [], l = []; if (f.wie.indexOf('kfz') >= 0) l.push('kfz'); if (f.wie.indexOf('oeffis') >= 0) l.push('bahn'); if (v.indexOf('kfz') >= 0) l.push('kfzVersicherung'); if (v.indexOf('altersvorsorge') >= 0) l.push('altersvorsorge'); return l.length ? [{ wert: l, aus: '*', dazu: true }] : []; };
+  RECHNEN['*:versicherungen'] = function (k) { var l = kizAus(k), o = [], aus = [], ab = ((k.p || {}).gs || {}).abzug || {}; if (l.indexOf('kfzVersicherung') >= 0) o.push('kfz'); if (l.indexOf('altersvorsorge') >= 0) o.push('altersvorsorge'); if (o.length) aus.push({ wert: o, aus: 'kinderzuschlag', dazu: true }); if ((ab.kfz || {}).da === 'ja' && o.indexOf('kfz') < 0) aus.push({ wert: ['kfz'], aus: 'sozialhilfe', dazu: true }); return aus; };
+  RECHNEN['sozialhilfe:alle:versicherung'] = function (k) { var v = (k.p || {}).versicherungen || [], l = ['kfz', 'altersvorsorge'].filter(function (x) { return v.indexOf(x) >= 0; }); return l.length ? [{ wert: l, aus: '*', dazu: true }] : []; };
   function vorschlaege(k, antrag, id) {
     var l = [], da = {}, ohne = function (v) { return JSON.stringify(v); }; try { l = ausFakten(k, antrag, id).concat(RECHNEN[antrag + ':' + id] ? RECHNEN[antrag + ':' + id](k) : []); } catch (_) { return []; }
     return l.filter(function (v) { if (leer(v.wert)) return false; var s = ohne(v.wert); if (da[s]) return false; return (da[s] = true); }).map(function (v) { return { wert: JSON.parse(JSON.stringify(v.wert)), aus: name(v.aus), teile: v.teile || '', dazu: v.dazu === true }; });

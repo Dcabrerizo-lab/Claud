@@ -354,7 +354,7 @@ var AkteAnlagen = (function () {
     var g = ergebnis || {}, lang = (g.zuLang || []).map(function (y) { return 'zuLang:' + y; }), l = g.leer ? ['ganz', 'unterschrift'] : handListe(sauber(a), v, person, tag); return l.slice(0, -1).concat(lang, l.slice(-1));
   }
   function handListe(a, v, person, tag) {
-    if (v === 'WBA') return vonHandWba(a, tag); if (v === 'VM') return vmStimmt(a, tag) ? K().vonHand(a, 'VM', 0, tag) : ['ganz', 'unterschrift'];
+    if (v === 'WBA') return vonHandWba(a, tag); if (v === 'VM') return vmStimmt(a, tag) ? K().vonHand(a, 'VM', 0, tag).map(function (h) { return K().BESITZLISTE[h.slice(3)] && h.slice(0, 3) === 'zu:' ? 'offen:besitz:' + h.slice(3) : h; }) : ['ganz', 'unterschrift']; // dazu gibt es eine freiwillige Frage
     var i = person || 0, f = KOPFPERSON[v] && a.personen[i] ? noetig(a, v, i, tag) : null, aus = []; if (!f || ungeklaert(a, f) || sperren(a, v, i).length) return ['ganz', 'unterschrift'];
     var st = stand(a, v, i, tag); if (st.alt) return ['ganz', 'unterschrift']; var x = st.x, w = st.w, dazu = function (k) { if (aus.indexOf(k) < 0) aus.push(k); };
     if (v === 'VE' && x.p.rolle !== 'partner' && w('partner') === 'ja') return ['ganz', 'unterschrift'];

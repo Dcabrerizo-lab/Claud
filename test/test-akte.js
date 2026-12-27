@@ -101,7 +101,7 @@ ck('von Hand: Einzelheiten nach „ja“ werden genannt', A.vonHand(voll(), 'WEP
 const BLATT = { HA: 0, WEP: 1, KI: 2, KDU: 0, EK: 0, VM: 0 };
 Object.keys(BLATT).forEach((v) => {
   const fa = P.FASSUNGEN.find((x) => x.vordruck === v), a = arten(v), kn = fa.knoepfe || [];
-  ck(v + ': freigegebene Felder gibt es im Vordruck, richtige Art, nichts Verbotenes', fa.akte.every((x) => a[x] === 'T') && fa.kreuze.every((x) => a[x] === 'C') && kn.every((x) => a[x] === 'R') && !fa.akte.concat(fa.kreuze).some((x) => /IBAN|KontoNr|txtfKonto|StID|RVNr|Unterschrift/.test(x)), fa.kreuze.concat(fa.akte, kn).filter((x) => !a[x]));
+  ck(v + ': freigegebene Felder gibt es im Vordruck, richtige Art, nichts Verbotenes', fa.akte.every((x) => a[x] === 'T') && fa.kreuze.every((x) => a[x] === 'C') && kn.every((x) => a[x] === 'R') && !fa.akte.concat(fa.kreuze).some((x) => /IBAN|KontoNr|txtfKonto|StID|RVNr|Unterschrift/.test(x) && !(v === 'VM' && /^txtf(Konto(Name|Nr)|(SparEinlage|SparBrief)KontoNr)Z\d+$/.test(x))), fa.kreuze.concat(fa.akte, kn).filter((x) => !a[x]));
   ck(v + ': jeder Eintrag ist freigegeben, kein Feld doppelt', (() => { const l = A.eintraege(voll(), v, BLATT[v], TAG); return new Set(l.map((x) => x.feld)).size === l.length && l.every((x) => (x.kreuz ? fa.kreuze : typeof x.ja === 'boolean' ? kn : fa.sicher.concat(fa.akte)).includes(x.feld)); })());
   ck(v + ': Unterschrift immer von Hand', A.vonHand(voll(), v, BLATT[v], TAG).includes('unterschrift'));
 });
@@ -203,7 +203,7 @@ ck('von Hand: Erledigtes fällt weg, Unterschrift bleibt', A.vonHand(voll(), 'HA
     const kduPdf = await pdf('KDU'), code = async (x1) => { try { await P.fuellen(L, kduPdf, 'KDU-2026-10', [x1]); return ''; } catch (x) { return x.code; } };
     ck('Betrag ohne Antwort aus der Akte bleibt gesperrt (Check-Wert)', await code({ feld: 'numfBedarfHeizkosten', wert: '90,00' }) === 'nichtErlaubt');
     ck('Kreuz ohne Antwort aus der Akte bleibt gesperrt', await code({ feld: 'chbxWohnenMiete', kreuz: true }) === 'nichtErlaubt');
-    ck('Miete direkt an Vermieter, IBAN und Unterschrift auch mit Akte gesperrt', await code({ feld: 'rbtnMieteDirekt', ja: true, aus: 'akte' }) === 'nichtErlaubt' && await code({ feld: 'txtfVermieterIBAN', wert: 'DE00', aus: 'akte' }) === 'nichtErlaubt' && await code({ feld: 'dateUnterschriftPerson', wert: '01.01.2027', aus: 'akte' }) === 'nichtErlaubt');
+    ck('Miete direkt an Vermieter nur mit eigener Antwort, IBAN und Unterschrift auch mit Akte gesperrt', await code({ feld: 'rbtnMieteDirekt', ja: true }) === 'nichtErlaubt' && await code({ feld: 'rbtnMieteDirekt', ja: true, aus: 'akte' }) === '' && await code({ feld: 'txtfVermieterIBAN', wert: 'DE00', aus: 'akte' }) === 'nichtErlaubt' && await code({ feld: 'dateUnterschriftPerson', wert: '01.01.2027', aus: 'akte' }) === 'nichtErlaubt');
     ck('ungültiger Betrag aus der Akte wird abgelehnt', await code({ feld: 'numfBedarfHeizkosten', wert: '90 Euro', aus: 'akte' }) === 'ungueltig');
   }
   // Was SoLo selbst setzt, nimmt SoLo auch zurück (Prüferfund G1, 25.12.2026): Auslöser an → aus, danach steht wieder, was vorher dastand

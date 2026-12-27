@@ -57,7 +57,7 @@ var Antragsweg = (function () {
     MEB: 'Anlage MEB: teureres Essen aus medizinischen Gründen', BB: 'Anlage BB: besonderer Bedarf', UF: 'Anlage UF: Unfall', HG: 'Anlage HG: Verwandte im Haushalt', '?': 'Frag das Jobcenter, welche Anlage nötig ist' };
   var HAND = { wohnungAlt: 'Alles zur Wohnung: Die Angaben sind noch nicht für die neue Anschrift bestätigt', konto: 'Kontoverbindung', nummern: 'Rentenversicherungsnummer und Steuer-ID', geschlecht: 'Geschlecht', postfach: 'Postfach, wenn deine Post dorthin kommen soll', kontoGrund: 'Nur ohne Konto: warum du kein Konto eröffnen kannst', auslaenderNummern: 'Falls vorhanden: Nummer im Ausländerzentralregister (AZR-Nummer) und persönliche Nummer aus dem Herkunftsland', mitbewohner: 'Mit wem du sonst noch zusammenwohnst', kindRest: 'Schulbedarf, Einnahmen und eine Schwangerschaft des Kindes', geburtsname: 'Früherer Name, falls es einen gibt', wohnhaftBei: 'Bei wem du gerade wohnst', einreise: 'Datum der Einreise nach Deutschland, falls vorher im Ausland gelebt',
     kindergeld: 'Ob jemand Kindergeld bekommt', lebensunterhalt: 'Wovon du in den letzten 5 Jahren gelebt hast', ausbildungsfoerderung: 'Ob BAföG oder Ähnliches für ein Kind vom Elterneinkommen abhängt', flaeche: 'Größe und Räume der Wohnung', raeume: 'Baujahr, Zahl der Räume und welche Flächen ihr selbst nutzt', heizartRest: 'Art der Heizung, wer den Brennstoff kauft und womit gekocht wird',
-    heizart: 'Womit geheizt und gekocht wird', eigentum: 'Kosten des Eigenheims', warmwasserBrennstoff: 'Womit das Wasser warm wird', direktzahlung: 'Ob die Miete direkt an den Vermieter gehen soll', versicherungen: 'Beiträge zu Versicherungen', mehrAutos: 'Weitere Fahrzeuge',
+    heizart: 'Womit geheizt und gekocht wird', eigentum: 'Kosten des Eigenheims', warmwasserBrennstoff: 'Womit das Wasser warm wird', direktzahlung: 'Ob die Miete direkt an den Vermieter gehen soll', vermieter: 'Name und Anschrift des Vermieters', vermieterIban: 'IBAN des Vermieters (steht oft im Mietvertrag)', kontonummern: 'Kontonummern zu den Konten und Verträgen', versicherungen: 'Beiträge zu Versicherungen', mehrAutos: 'Weitere Fahrzeuge',
     unterschrift: 'Datum und Unterschrift', 'zu:konto': 'Konten mit Kontostand', 'zu:auto': 'Baujahr und Kilometerstand', 'zu:zweiteStelle': 'Zweiter Arbeitgeber', 'zu:fahrtkosten': 'Weg zur Arbeit', 'zu:sonstigeEinnahmen': 'Welches andere Geld' };
 
   // ---------- Bausteine ----------
@@ -81,10 +81,47 @@ var Antragsweg = (function () {
     var b = el('div', 'aw-bekannt'), r = el('div', 'aw-reihe'); b.appendChild(el('p', 'aw-klein', (zu ? zu + ': ' : '') + 'Schon angegeben bei „' + l.map(function (y) { return y.aus; }).filter(function (y, n, z) { return z.indexOf(y) === n; }).join(', ') + '“. Stimmt das noch?'));
     knoepfe.forEach(function (y) { r.appendChild(knopf('aw-chip', 'Übernehmen: ' + y[0], function () { y[1](); sichern(); zeichnen('h'); })); }); if (knoepfe.length) b.appendChild(r); return b;
   }
-  function feldBekannt(k, id, art, i) {
-    if (i === undefined) i = null; var a = i == null ? c.akte : c.akte.personen[i], key = id + ':' + i, l = schonDa(id, i, a), w = feld(a, id, null, art), n = w.querySelector('input'), eins = l.length === 1 && !l[0].teile; k.appendChild(w); if (!l.length) return;
-    if (eins) { n.value = l[0].wert; vorbelegt[key] = { o: a, id: id, wert: l[0].wert }; } n.addEventListener('input', function () { delete vorbelegt[key]; abgelehnt[key] = true; });
-    w.insertBefore(schonDaBauen(l, '', eins ? [] : l.map(function (y) { return [y.wert + ' €' + (y.teile ? ' (' + y.teile + ')' : ''), function () { a[id] = y.wert; }]; })), w.firstChild.nextSibling);
+  // bei: Objekt, in dem der Wert steht (sonst Akte oder Person); name und text: Schlüssel und Beschriftung dort
+  function feldBekannt(k, id, art, i, bei, name, text) {
+    if (i === undefined) i = null; name = name || id; var a = bei || (i == null ? c.akte : c.akte.personen[i]), key = id + ':' + i, alt = {}; alt[id] = a[name]; var l = schonDa(id, i, alt), w = feld(a, name, text, art), n = w.querySelector('input'), eins = l.length === 1 && !l[0].teile; k.appendChild(w); if (!l.length) return;
+    if (eins) { n.value = l[0].wert; vorbelegt[key] = { o: a, id: name, wert: l[0].wert }; } n.addEventListener('input', function () { delete vorbelegt[key]; abgelehnt[key] = true; });
+    w.insertBefore(schonDaBauen(l, '', eins ? [] : l.map(function (y) { return [y.wert + ' €' + (y.teile ? ' (' + y.teile + ')' : ''), function () { a[name] = y.wert; }]; })), w.firstChild.nextSibling);
+  }
+  // Mehreres antippen: liste [[Wert, Text]], gespeichert als Liste
+  function mehrere(frage, liste, l, setz, id) {
+    var w = el('fieldset', 'aw-wer'), r = el('div', 'aw-reihe'); w.setAttribute('data-aw-mehr', id); w.appendChild(el('legend', '', frage)); liste.forEach(function (x) { var an = l.indexOf(x[0]) >= 0, b = knopf('aw-chip', x[1], function () { setz(an ? l.filter(function (y) { return y !== x[0]; }) : l.filter(function (y) { return y !== 'Keine'; }).concat(x[0])); sichern(); zeichnen(b.getAttribute('data-aw-id')); }); b.setAttribute('aria-pressed', String(an)); b.setAttribute('data-aw-id', id + ':' + x[0]); r.appendChild(b); }); w.appendChild(r); return w;
+  }
+  // Weg zur Arbeit (Anlage EK Nr. 25 bis 32)
+  var FAHRT = [['kfz', 'Mit dem Auto oder Motorrad'], ['oeffis', 'Mit Bus oder Bahn'], ['sonst', 'Anders, zum Beispiel mit dem Fahrrad']], VERS = [['kfz', 'Haftpflicht für ein Auto oder Motorrad'], ['altersvorsorge', 'Geförderte Altersvorsorge, zum Beispiel Riester-Rente'], ['kinder', 'Private Versicherung für Kinder unter 18'], ['gesetzlich', 'Versicherung, die für den Beruf vorgeschrieben ist']];
+  function namen(liste, l) { return l.map(function (z) { return liste.filter(function (q) { return q[0] === z; })[0][1]; }).join(', '); }
+  function fahrtKarte(b, i) {
+    var p = c.akte.personen[i], f = p.fahrt = p.fahrt || {}, k = karte(i, 'Weg zur Arbeit von ' + rufname(i));
+    k.appendChild(wahl(f, 'wo', 'Wo wird gearbeitet?', ['gleich', 'anders'], { gleich: 'An der Anschrift des Arbeitgebers', anders: 'An einem anderen Ort' }, i)); if (f.wo === 'anders') ['str', 'nr', 'plz', 'ort'].forEach(function (x) { k.appendChild(feld(f, x)); });
+    feldBekannt(k, 'fahrtKm', 'zahl', i, f, 'km', 'Kilometer zur Arbeit, nur der Hinweg'); feldBekannt(k, 'fahrtTage', 'zahl', i, f, 'tage', 'An wie vielen Tagen in der Woche?');
+    var l = Array.isArray(f.wie) ? f.wie : [], da = l.length ? [] : schonDa('fahrtWie', i, {}); if (da.length) k.appendChild(schonDaBauen(da, '', da.map(function (y) { return [namen(FAHRT, y.wert), function () { f.wie = y.wert.slice(); }]; })));
+    k.appendChild(mehrere('Wie ist der Weg zur Arbeit?', FAHRT, l, function (n) { f.wie = n; }, 'fahrtWie:' + i)); if (l.indexOf('sonst') >= 0) k.appendChild(feld(f, 'sonst', 'Womit?')); k.appendChild(wahl(f, 'zuschuss', 'Zahlt jemand etwas zu den Fahrtkosten dazu?', ['nein', 'ja'], { nein: 'Nein', ja: 'Ja' }, i)); b.appendChild(k);
+  }
+  function versicherungen(b, i) {
+    var p = c.akte.personen[i], l = Array.isArray(p.versicherungen) ? p.versicherungen : [], da = l.length ? [] : schonDa('versicherungen', i, {}), k = el('div', 'aw-karte'); if (da.length) k.appendChild(schonDaBauen(da, '', da.map(function (y) { return [namen(VERS, y.wert), function () { p.versicherungen = y.wert.slice(); }]; })));
+    k.appendChild(mehrere(i ? 'Welche dieser Versicherungen zahlt ' + rufname(i) + '?' : 'Welche dieser Versicherungen zahlst du?', VERS, l, function (n) { p.versicherungen = n; }, 'versicherungen:' + i)); b.appendChild(k);
+  }
+  // Besitz mit Einzelheiten (Anlage VM): Titel der Karte, Frage nach der Bezeichnung, Betrag, Knopf für mehr
+  var BESITZ = { bargeld: ['Bargeld', '', 'Betrag in Euro', '+ Bargeld einer weiteren Person'], konto: ['Konto', 'Welches Konto? Zum Beispiel Girokonto bei der Sparkasse', 'Kontostand in Euro', '+ Weiteres Konto'], sparen: ['Erspartes', 'Welches Konto? Zum Beispiel Sparbuch bei der Volksbank', 'Kontostand in Euro', '+ Weiteres Sparkonto'],
+    wertpapiere: ['Wertpapiere', 'Was genau? Zum Beispiel Depot bei der Hausbank', 'Wert in Euro', '+ Weitere Wertpapiere'], bausparen: ['Bausparvertrag', 'Bei welcher Bausparkasse?', 'Guthaben in Euro', '+ Weiterer Bausparvertrag'], altersvorsorge: ['Altersvorsorge', 'Was genau? Zum Beispiel Riester-Rente', 'Wert in Euro', '+ Weitere Altersvorsorge'],
+    versicherung: ['Versicherung', 'Welche Versicherung? Zum Beispiel Sterbegeldversicherung', 'Wert in Euro', '+ Weitere Versicherung'], sonstigesVermoegen: ['Anderes Wertvolles', 'Was genau? Zum Beispiel Goldschmuck', 'Wert in Euro', '+ Weiteres'] };
+  function inBG() { return blaetter().map(function (x, i) { return x || x === null ? i : -1; }).filter(function (i) { return i >= 0; }); }
+  function gehoert(z, i) { z.wem = c.akte.personen[i].id; z.fuer = A().wer(c.akte.personen[i]); }
+  function besitzNeu() { var l = inBG(), z = {}; if (l.length === 1) gehoert(z, l[0]); return z; }
+  function besitzText(z, mitName) { var y = A().besitzZeilen({ personen: c.akte.personen, besitz: { konto: [z] } }, 'konto', tag())[0]; return [mitName ? y.name : '', y.art, y.wert ? y.wert + ' €' : ''].filter(Boolean).join(', '); }
+  function besitzKarten(b, art) {
+    var B = BESITZ[art], a = c.akte, alle = a.besitz = a.besitz || {}, l = alle[art] = Array.isArray(alle[art]) ? alle[art] : [], leute = inBG(), viele = leute.length > 1, da = l.some(function (z) { return z.art || z.wert; }) ? [] : schonDa('besitz:' + art, null, {});
+    if (!l.length) l.push(besitzNeu()); if (da.length) b.appendChild(schonDaBauen(da, B[0], da.map(function (y) { return [y.wert.map(function (z) { return besitzText(z, viele); }).join('; '), function () { alle[art] = y.wert; }]; })));
+    var stand = A().besitzZeilen(a, art, tag()), texte = {}; leute.forEach(function (i) { texte[a.personen[i].id] = rufname(i); });
+    l.forEach(function (z, n) {
+      var k = karte(0, B[0] + (l.length > 1 ? ' ' + (n + 1) : '')); k.setAttribute('data-aw-besitz', art); if (viele || !stand[n].p) k.appendChild(wahl({ wem: stand[n].p ? z.wem : '' }, 'wem', 'Wem gehört es?', Object.keys(texte), texte, art + n, function (id) { gehoert(z, a.personen.map(function (p) { return p.id; }).indexOf(id)); }));
+      if (B[1]) { var af = feld(z, 'art', B[1]); af.querySelector('input').maxLength = 36; k.appendChild(af); } k.appendChild(feld(z, 'wert', B[2])); if (l.length > 1) k.appendChild(knopf('aw-link', 'Entfernen', function () { l.splice(n, 1); sichern(); zeichnen('h'); })); b.appendChild(k);
+    });
+    if (l.length < A().BESITZLISTE[art][0] && (art !== 'bargeld' || leute.length > l.length)) b.appendChild(knopf('aw-plus', B[3], function () { l.push(besitzNeu()); sichern(); zeichnen('h'); }));
   }
   // Auswahl als große Knöpfe; danach Seite neu zeichnen, weil Folgefragen davon abhängen
   function wahl(o, id, frage, optionen, texte, wer, danach) {
@@ -97,7 +134,7 @@ var Antragsweg = (function () {
     var t = text || FRAGE[id], w = el('fieldset', 'aw-wer'); w.setAttribute('data-aw-frage', id); var l = el('legend', '', t[0]); w.appendChild(l); if (t[1]) w.appendChild(el('p', 'aw-klein', t[1]));
     var r = el('div', 'aw-reihe');
     liste.forEach(function (i) {
-      var b = knopf('aw-chip', i < 0 ? 'Ja' : rufname(i), function () { var an = !lies(i); setz(i, an); b.setAttribute('aria-pressed', String(an)); sichern(); if (box.querySelector('[data-aw-fakt]') || /^(behinderung|erwerbsfaehig|angestellt5Jahre|arbeit|auto|keinWohnsitz|alleinerziehend|wechselmodell|elternteilAussen|elternteilTot)$/.test(id)) zeichnen(b.getAttribute('data-aw-id')); });
+      var b = knopf('aw-chip', i < 0 ? 'Ja' : rufname(i), function () { var an = !lies(i); setz(i, an); b.setAttribute('aria-pressed', String(an)); sichern(); if (box.querySelector('[data-aw-fakt]') || /^(behinderung|erwerbsfaehig|angestellt5Jahre|arbeit|auto|bargeld|konto|sparen|wertpapiere|bausparen|altersvorsorge|versicherung|sonstigesVermoegen|fahrtkosten|keinWohnsitz|alleinerziehend|wechselmodell|elternteilAussen|elternteilTot)$/.test(id)) zeichnen(b.getAttribute('data-aw-id')); });
       b.setAttribute('aria-pressed', String(!!lies(i))); b.setAttribute('data-aw-id', id + ':' + i); r.appendChild(b);
     });
     w.appendChild(r); return w;
@@ -202,8 +239,9 @@ var Antragsweg = (function () {
       b.appendChild(werTrifft('arbeit', erwachsene(), function (i) { return c.akte.personen[i].arbeit === 'ja'; }, function (i, an) { c.akte.personen[i].arbeit = an ? 'ja' : 'nein'; }, ['Wer arbeitet gerade bei einem Arbeitgeber?', 'Auch Minijob, Ausbildung oder Ferienjob']));
       erwachsene().forEach(function (i) { var p = c.akte.personen[i]; if (p.arbeit !== 'ja') return; var k = karte(i, 'Arbeit von ' + rufname(i)); ['ag', 'agStr', 'agNr', 'agPlz', 'agOrt'].forEach(function (x) { k.appendChild(feld(p, x)); });
         k.appendChild(wahl(p, 'lohnMonat', 'Wann kommt der Lohn?', ['laufend', 'folge'], { laufend: 'Im selben Monat', folge: 'Erst im nächsten Monat' })); b.appendChild(k); });
-      ekListe().forEach(function (x) { b.appendChild(jnFrage(x)); });
-    }, fertig: function () { erwachsene().forEach(function (i) { if (c.akte.personen[i].arbeit !== 'ja') c.akte.personen[i].arbeit = 'nein'; }); restNein(ekListe()); } },
+      ekListe().forEach(function (x) { b.appendChild(jnFrage(x)); if (x.id === 'fahrtkosten') x.wer.forEach(function (i) { if (ja(c.akte.personen[i].jn, 'fahrtkosten')) fahrtKarte(b, i); }); });
+      erwachsene().forEach(function (i) { versicherungen(b, i); });
+    }, fertig: function () { erwachsene().forEach(function (i) { if (c.akte.personen[i].arbeit !== 'ja') c.akte.personen[i].arbeit = 'nein'; if (!(c.akte.personen[i].versicherungen || []).length && !schonDa('versicherungen', i, {}).length) c.akte.personen[i].versicherungen = ['Keine']; }); restNein(ekListe()); } },
     einnahmen: { rest: true, zeigen: function (b) {
       // Kindergeld je Kind ausdrücklich, solange es weder im Check steht noch bei jemandem angetippt ist (oder schon beantwortet wurde)
       var du = A().elternVon(c.akte, tag()).length === 1, KG = { ja: 'Ja', aussen: du ? 'Nein, aber jemand außerhalb' : 'Ja, aber jemand außerhalb', nein: 'Nein', beantragt: 'Beantragt', unklar: 'Weiß ich nicht' }, kf = A().kindergeldFragen(c.akte, tag()).filter(function (i) { return c.akte.personen[i].kindergeld || !A().bekommtKindergeld(c.akte); });
@@ -215,7 +253,7 @@ var Antragsweg = (function () {
         var f = werTrifft(x, w, function (i) { return l(i).indexOf(x) >= 0; }, function (i, an) { c.akte.personen[i].einnahmen = l(i).filter(function (y) { return y !== x && y !== 'Keine'; }).concat(an ? [x] : []); }, [EIN[x]]);
         if (n >= EIN_OFT && w.some(function (i) { return l(i).indexOf(x) >= 0; })) m.open = true; (n < EIN_OFT ? b : m).appendChild(f); });
       b.appendChild(m);
-    }, fertig: function () { erwachsene().forEach(function (i) { var p = c.akte.personen[i]; if (!(p.einnahmen || []).length) p.einnahmen = ['Keine']; }); } },
+    }, fertig: function () { erwachsene().forEach(function (i) { var p = c.akte.personen[i], key = 'einnahmen:' + i; if ((p.einnahmen || []).length) return; if (schonDa('einnahmen', i, p).length) { abgelehnt[key] = true; return; } p.einnahmen = ['Keine']; }); } }, // steht woanders ein „ja“, macht erst das zweite „Weiter“ daraus „keine Einnahmen“
     wohnen: { zeigen: function (b) {
       var a = c.akte;
       if (A().umzugOffen(a)) { // Anschrift geändert: erst klären, dann die Angaben zeigen
@@ -233,6 +271,7 @@ var Antragsweg = (function () {
         if (a.pauschal === 'nein') { ['grundmiete', 'nebenkosten', 'heizkosten'].forEach(function (x) { feldBekannt(k, x, 'betrag'); }); k.appendChild(wahl(a, 'sonstigeKosten', 'Gibt es weitere Wohnkosten?', ['nein', 'ja'], { nein: 'Nein', ja: 'Ja' })); if (a.sonstigeKosten === 'ja') k.appendChild(feld(a, 'sonstigerBetrag', null, 'betrag')); }
       }
       if (a.wohnen !== 'keine') k.appendChild(wahl(a, 'warmwasser', 'Woher kommt das warme Wasser?', ['zentral', 'dezentral'], { zentral: 'Über die Heizung im Haus', dezentral: 'Boiler oder Durchlauferhitzer in der Wohnung' }));
+      if (a.wohnen === 'miete') { k.appendChild(wahl(a, 'mieteDirekt', 'Soll das Jobcenter die Miete direkt an deinen Vermieter überweisen?', ['nein', 'ja'], { nein: 'Nein, an mich', ja: 'Ja, direkt an den Vermieter' })); if (a.mieteDirekt === 'ja') { var vm = a.vermieter = a.vermieter || {}; k.appendChild(feld(vm, 'name', 'Name des Vermieters')); [['str', 'Straße des Vermieters'], ['nr', 'Hausnummer des Vermieters'], ['plz', 'Postleitzahl des Vermieters'], ['ort', 'Ort des Vermieters']].forEach(function (x) { k.appendChild(feld(vm, x[0], x[1])); }); } }
       if (a.wohnen !== 'keine') { feldBekannt(k, 'flaeche'); var hz = schonDa('heizart', null); if (hz.length) k.appendChild(schonDaBauen(hz, '', hz.map(function (y) { return [HEIZT[y.wert], function () { a.heizart = y.wert; }]; }))); k.appendChild(wahl(a, 'heizart', 'Womit wird geheizt? (wenn du es weißt)', Object.keys(HEIZT), HEIZT)); } b.appendChild(k);
     } },
     vermoegen: { rest: true, zeigen: function (b) {
@@ -242,8 +281,10 @@ var Antragsweg = (function () {
         ein.addEventListener('input', function () { privat.inhaber = ein.value; privat.fuer = privat.fuer || A().wer(c.akte.personen[0]); if (c.speichernPrivat) c.speichernPrivat(ablage()); A().folgern(c.akte, tag(), privat); var kb = b.querySelector('[data-aw-frage="konto"] button'); if (kb) kb.setAttribute('aria-pressed', String(ja(v, 'konto'))); });
       }
       A().VMJN.forEach(function (q) { b.appendChild(werTrifft(q[0], [-1], function () { return ja(v, q[0]); }, function (i, an) { v[q[0]] = an ? 'ja' : 'nein'; if (q[0] === 'auto' && an && !c.akte.autos.length) c.akte.autos.push({}); }));
-        if (q[0] === 'auto' && ja(v, 'auto')) { c.akte.autos.forEach(function (au, i) { var k = karte(0, 'Fahrzeug ' + (i + 1)); k.appendChild(feld(au, 'wem', 'Wem gehört es?')); k.appendChild(feld(au, 'modell', 'Marke und Modell')); k.appendChild(feld(au, 'wert', 'Wert in Euro (zum Beispiel aus einem Online-Rechner)')); if (i) k.appendChild(knopf('aw-link', 'Entfernen', function () { c.akte.autos.splice(i, 1); sichern(); zeichnen('h'); })); b.appendChild(k); });
-          b.appendChild(knopf('aw-plus', '+ Weiteres Fahrzeug', function () { c.akte.autos.push({}); sichern(); zeichnen('h'); })); } });
+        if (q[0] === 'auto' && ja(v, 'auto')) { if (!c.akte.autos.length) c.akte.autos.push({}); var al = c.akte.autos.some(function (x) { return x.wem || x.modell || x.wert; }) ? [] : schonDa('autos', null, {}); if (al.length) b.appendChild(schonDaBauen(al, '', al.map(function (y) { return [y.wert.map(function (z) { return z.wem + ', ' + z.wert + ' €'; }).join('; '), function () { c.akte.autos = y.wert; }]; })));
+          c.akte.autos.forEach(function (au, i) { var k = karte(0, 'Fahrzeug ' + (i + 1)); k.setAttribute('data-aw-besitz', 'auto'); k.appendChild(feld(au, 'wem', 'Wem gehört es?')); k.appendChild(feld(au, 'modell', 'Marke und Modell')); k.appendChild(feld(au, 'baujahr', 'Baujahr (wenn du es weißt)', 'zahl')); k.appendChild(feld(au, 'km', 'Kilometerstand (wenn du ihn weißt)', 'zahl')); k.appendChild(feld(au, 'wert', 'Wert in Euro (zum Beispiel aus einem Online-Rechner)')); if (i) k.appendChild(knopf('aw-link', 'Entfernen', function () { c.akte.autos.splice(i, 1); sichern(); zeichnen('h'); })); b.appendChild(k); });
+          b.appendChild(knopf('aw-plus', '+ Weiteres Fahrzeug', function () { c.akte.autos.push({}); sichern(); zeichnen('h'); })); }
+        if (BESITZ[q[0]] && ja(v, q[0])) besitzKarten(b, q[0]); });
     }, fertig: function () { var v = c.akte.vermoegen; A().VMJN.forEach(function (q) { if (v[q[0]] !== 'ja') v[q[0]] = 'nein'; }); } },
     beginn: { zeigen: function (b) {
       var a = c.akte; b.appendChild(wahl(a, 'beginn', 'Ab wann brauchst du das Geld?', ['sofort', 'spaeter'], { sofort: 'Ab sofort', spaeter: 'Ab einem späteren Tag' })); if (a.beginn === 'spaeter') b.appendChild(feld(a, 'beginnAb', null, 'datum'));
@@ -300,7 +341,7 @@ var Antragsweg = (function () {
       if (!ziel) { var w = [].slice.call(box.querySelectorAll('[data-aw-wahl="' + x.id + '"]')); ziel = w.filter(function (y) { return !y.querySelector('[aria-pressed="true"]'); })[0] || null; if (ziel) ziel = ziel.querySelector('button'); }
       if (x.grund && x.grund !== 'umzug') ziel = box.querySelector('[data-aw-frage="' + x.id + '"] button');
       if (x.fakt) ziel = [].slice.call(box.querySelectorAll('[data-aw-fakt]')).filter(function (y) { return y.getAttribute('data-aw-fakt') === x.fakt; }).map(function (y) { return y.querySelector('button'); })[0] || ziel;
-      if (!ziel && x.id === 'autos') ziel = [].slice.call(box.querySelectorAll('[data-aw="wem"],[data-aw="modell"],[data-aw="wert"]')).filter(function (y) { return !y.value.trim(); })[0] || box.querySelector('[data-aw="wert"]');
+      if (!ziel && x.id === 'autos') ziel = [].slice.call(box.querySelectorAll('[data-aw-besitz="auto"] input')).filter(function (y) { return !/^(baujahr|km)$/.test(y.getAttribute('data-aw')) && !y.value.trim(); })[0] || box.querySelector('[data-aw-besitz="auto"] [data-aw="wert"]');
       if (ziel) { if (ziel.tagName === 'INPUT') ziel.setAttribute('aria-invalid', 'true'); var e = ziel.closest('.aw-feld, .aw-wahl, .aw-wer, .aw-check'); if (e) e.classList.add('fehlt'); erstes = erstes || ziel; } 
     });
     if (o.some(function (x) { return x.grund; })) { m.textContent = o.some(function (x) { return x.id === 'umgezogen'; }) ? 'Sag zuerst, ob das eine andere Wohnung ist.' : o.some(function (x) { return x.fakt; }) ? 'Im Check steht etwas anderes. Tippe an, auf wen es zutrifft, oder „Stimmt nicht mehr“.' : o.some(function (x) { return x.grund && x.id === 'Kindergeld'; }) ? 'Tippe bei „Kindergeld“ an, wer es bekommt. Bekommt es jemand außerhalb, wähle das oben aus.' : o.some(function (x) { return x.grund && x.id === 'andereLeistung'; }) ? 'Kindergeld ist beantragt. Tippe bei „andere Leistungen“ an, wer es beantragt hat.' : o.some(function (x) { return x.grund && x.id === 'konto'; }) ? 'Du hast eine IBAN eingetragen. Dann gehört auch das Konto zum Vermögen. Ist es das Konto von jemand anderem, trage oben den Namen ein.' : 'Zwei Antworten passen nicht zusammen. Schau die markierte Stelle noch einmal an.'; if (erstes) erstes.focus(); return; }
