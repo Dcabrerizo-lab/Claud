@@ -347,6 +347,17 @@
   ["Pkt-7","zu:ausland"],
   ["Datum-","unterschrift"]
 ],
+"KG12A": [
+  ["KG-Nr\\[","kindergeldnummer"],
+  ["KG-Nr-bisher","pkNummer"],
+  ["Sonstiges","pkSonst"],
+  ["Datum-1","unterschrift"]
+],
+"KG1ANEU": [
+  ["KG-Nr\\[","kindergeldnummer"],
+  ["zum-Antrag-vom","antragVomEu"],
+  ["Datum-1","unterschrift"]
+],
 "KI": [
   ["^txtf(AZR|NatID)Nr","auslaenderNummern"],
   ["^rbtn(Schulbedarf|Schwanger|Einnahmen)|^dateEntbindung","kindRest"],

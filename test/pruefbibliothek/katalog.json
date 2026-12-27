@@ -5766,6 +5766,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-kindergeld-weitere",
+   "bereich": "Bedienung",
+   "pruefung": "Kindergeld, weitere Vordrucke: Erklärung für ein Pflegekind KG 12a nur für Pflegekinder der antragstellenden Person, die hier leben und für die Kindergeld beantragt wird; Anlage EU KG 1-AnEU nur, wenn die antragstellende Person selbst EU- oder EWR-Bürgerin (nicht auch deutsch) ist und keine Anlage Ausland nötig ist; Staat wird gefragt, nie aus dem Namen geschlossen; „weder noch“ nur aus zwei Antworten; Zeiträume nie rückwärts; „Weiß ich nicht“ steht unter selbst eintragen; Unterschrift, Datum, Kindergeldnummer nie",
+   "herkunft": "Auftrag David 27.12.2026 (weitere Vordrucke automatisch ausfüllen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kindergeld-weitere.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-fragen-kindergeld",
    "bereich": "Bedienung",
    "pruefung": "Fragen-Tabelle Kindergeld: 600 Zufallshaushalte werden immer fertig (keine Sackgasse), jede offene Frage und jeder Punkt „von Hand“ hat einen einfachen Text, „seit“ passt zum Familienstand, ab 25 nur mit Hinweis auf Behinderung; neue Partnerin, neuer Partner, anderes Kind, Umzug erben keine Antworten, Schreibfehler löscht nichts; jede Frage mit der Vordruckzeile verglichen (fragen-wortlaut-familie.json); anderer Vorname auf derselben Karte: fragen statt still löschen",

@@ -157,6 +157,7 @@ node test/test-kiz-weitere.js
 node test/test-fragen-kinderzuschlag.js
 node test/test-schriftzug.js
 node test/test-kindergeld-antrag.js
+node test/test-kindergeld-weitere.js
 node test/test-gleich.js
 node test/test-fragen-kindergeld.js
 node test/test-bafoeg-antrag.js

@@ -68,6 +68,142 @@
   "personGewechselt": {
    "zeile": "kein Feld",
    "meint": "gelten die Antworten noch für die Person auf dieser Karte"
+  },
+  "pkSeit": {
+   "zeile": "KG 12a (April 2026) Nr. 1",
+   "meint": "seit wann das Kind im Haushalt lebt"
+  },
+  "pkDauer": {
+   "zeile": "KG 12a (April 2026) Nr. 2",
+   "meint": "vorübergehend, längere Zeit, unbestimmte Dauer oder Ziel Adoption"
+  },
+  "pkBis": {
+   "zeile": "KG 12a (April 2026) Nr. 2",
+   "meint": "bis wann (vorübergehend oder voraussichtlich)"
+  },
+  "pkUmfang": {
+   "zeile": "KG 12a (April 2026) Nr. 3",
+   "meint": "ganztägig an allen Wochentagen oder nur teilweise"
+  },
+  "pkErlaubnis": {
+   "zeile": "KG 12a (April 2026) Nr. 4",
+   "meint": "Pflegeerlaubnis des Jugendamts erteilt oder nicht"
+  },
+  "pkAmt": {
+   "zeile": "KG 12a (April 2026) Nr. 4",
+   "meint": "Name und Ort des Jugendamts"
+  },
+  "pkErlaubnisAm": {
+   "zeile": "KG 12a (April 2026) Nr. 4",
+   "meint": "erteilt am"
+  },
+  "pkErlaubnisGrund": {
+   "zeile": "KG 12a (April 2026) Nr. 4",
+   "meint": "nicht erteilt, weil"
+  },
+  "pkEltern": {
+   "zeile": "KG 12a (April 2026) Nr. 5",
+   "meint": "leibliche Eltern bekannt, nicht bekannt, verstorben"
+  },
+  "pkNamen": {
+   "zeile": "KG 12a (April 2026) Nr. 5",
+   "meint": "Familiennamen und Vornamen der leiblichen Eltern"
+  },
+  "pkWo": {
+   "zeile": "KG 12a (April 2026) Nr. 5",
+   "meint": "Anschrift der leiblichen Eltern"
+  },
+  "pkBisher": {
+   "zeile": "KG 12a (April 2026) Nr. 6",
+   "meint": "wer bisher Kindergeld bezogen hat; niemand und unbekannt haben kein Kästchen"
+  },
+  "pkBisherWer": {
+   "zeile": "KG 12a (April 2026) Nr. 6",
+   "meint": "sonstige Person mit Namen"
+  },
+  "pkBisherKasse": {
+   "zeile": "KG 12a (April 2026) Nr. 6",
+   "meint": "Familienkasse mit Name und Anschrift"
+  },
+  "pkBesuch": {
+   "zeile": "KG 12a (April 2026) Nr. 7",
+   "meint": "Mutter und/oder Vater besuchen das Kind, nicht, oder sonstiger Kontakt"
+  },
+  "pkBesuchWie": {
+   "zeile": "KG 12a (April 2026) Nr. 7",
+   "meint": "wann und wie lange"
+  },
+  "pkKontaktWie": {
+   "zeile": "KG 12a (April 2026) Nr. 7",
+   "meint": "Art, Häufigkeit und Umfang"
+  },
+  "euStaat": {
+   "zeile": "KG 1-AnEU (Juli 2026) Kopf",
+   "meint": "Anlage nur bei Staatsangehörigkeit eines anderen EU- oder EWR-Staates"
+  },
+  "euEinreise": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 1",
+   "meint": "Zeitpunkt der Einreise, Monat und Jahr"
+  },
+  "euDauer": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 1",
+   "meint": "Daueraufenthaltsrecht mit Nachweis"
+  },
+  "euAngestellt": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 a",
+   "meint": "derzeit oder seit der Einreise nichtselbständig erwerbstätig"
+  },
+  "euArbeit": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 a",
+   "meint": "Arbeitgeber, Zeitraum, Wochenstunden, Beschäftigungsort"
+  },
+  "euSelbst": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 b",
+   "meint": "derzeit oder seit der Einreise selbständig"
+  },
+  "euBetrieb": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 b",
+   "meint": "Betrieb, Zeitraum, Wochenstunden, Beschäftigungsort"
+  },
+  "euKv": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1",
+   "meint": "in Deutschland krankenversichert, jetzt oder früher"
+  },
+  "euRv": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1",
+   "meint": "in Deutschland rentenversichert, jetzt oder früher"
+  },
+  "euSvGrund": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1",
+   "meint": "Gründe, wenn nicht versichert"
+  },
+  "euSuche": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 c",
+   "meint": "arbeitsuchend, jetzt oder seit der Einreise"
+  },
+  "euSuchZeit": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 c",
+   "meint": "von und bis"
+  },
+  "euGemeldet": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 c",
+   "meint": "bei der Arbeitsvermittlung gemeldet"
+  },
+  "euLeben": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 d",
+   "meint": "Lebensunterhalt, wenn weder angestellt noch selbständig"
+  },
+  "euPause": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.2",
+   "meint": "Erwerbstätigkeit derzeit vorübergehend unterbrochen; Gründe"
+  },
+  "euGeld": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.2",
+   "meint": "Geldleistung wegen der Unterbrechung"
+  },
+  "euGeldWas": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.2",
+   "meint": "Art, Stelle und Zeitraum der Geldleistung"
   }
  },
  "kinderzuschlag": {

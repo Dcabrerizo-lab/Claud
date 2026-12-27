@@ -85,6 +85,9 @@ var FragenAnlagen = (function () {
   [['selbstJetzt', 'Bist du selbständig?', 'Ist {n} selbständig?', 'Auch nebenbei, zum Beispiel mit einem Gewerbe.'], ['unfall', 'Wurdest du schon einmal durch andere verletzt?', 'Wurde {n} schon einmal durch andere verletzt?', 'Zum Beispiel bei einem Unfall.']].forEach(function (x) {
     fragen[x[0]] = { art: 'jn', text: du(x[1], x[2]), hilfe: x[3], lies: function (k) { return (k.p.jn || {})[x[0]]; }, setz: function (k, v) { (k.p.jn = k.p.jn || {})[x[0]] = v; } }; });
 
+  // Nummer der Bedarfsgemeinschaft: gefragt in der Weiterbewilligung, steht aber auch auf jeder Anlage → hier sichtbar und änderbar (gleicher Wortlaut wie dort)
+  fragen.bgNr = { art: 'text', kurz: 'Nummer der Bedarfsgemeinschaft', weiss: true, text: 'Welche Nummer hat deine Bedarfsgemeinschaft?', hilfe: 'Sie steht oben auf jedem Bescheid vom Jobcenter („BG-Nummer“).', lies: function (k) { return txt(k.a.bgNr) || (k.a.bgNrOffen ? 'weiss' : k.a.bgNr); }, setz: function (k, v) { if (v === 'weiss') { k.a.bgNrOffen = true; k.a.bgNr = ''; } else { delete k.a.bgNrOffen; k.a.bgNr = v; } } };
+
   function buendeln(l) {
     var aus = [], da = {}; l.forEach(function (x0) {
       var x = Object.assign({}, x0), m; if (V.indexOf(x.seite) >= 0) { m = /^(e1|e2|ex|va)(Vor|Nach|Geb|GebName|Land|Str|Nr|Plz|Ort|Bei)$/.exec(x.id); x.id = x.seite + '_' + (m ? m[1] : /^vertretung(Durch|Name|Str|Nr|Plz|Ort)$/.test(x.id) ? 'vertreter' : x.id); }
