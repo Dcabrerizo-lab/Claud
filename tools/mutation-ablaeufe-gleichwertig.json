@@ -1312,6 +1312,27 @@
    "art": "Vergleich umgekehrt (=== → !==)",
    "nr": 1,
    "grund": "Zweiter Vergleich wählt nur den deutschen Ersatztext für tA; die Schlüssel bp.art.termin.tag und bp.art.tag gibt es in allen 13 Sprachen, der Ersatz wird nie gezeigt. (geprüft 26.12.2026, Vollerhebung Lauf 51169536328)"
+  },
+  {
+   "datei": "src/akte-anlagen.js",
+   "zeile": "for (var j = 1; j < i; j++) { var q = a.personen[j], w = ((a.anlagen || {})[q.id] || {}).UH3 || {}; if (q.rolle === 'kind' && q.beziehung === p.beziehung && (auchAlt || frisch(w.stand, tag)) && noetig(a, 'UH3', j, tag) && (!w.elternWie || w.elternWie === 'andere')) aus.push(q.id); }",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 0,
+   "grund": "elternWahl sucht Geschwister. Karte 0 ist immer die antragstellende Person (Rolle „ich“, src/akte-auszug.js formOk und Akte.leer), die Schleife nimmt nur Rolle „kind“: Mit 0 kommt nie eine Kennung dazu."
+  },
+  {
+   "datei": "src/ausweis-antrag.js",
+   "zeile": "return P.getDocument({ data: new Uint8Array(r.bytes).slice(), isEvalSupported: false, verbosity: 0 }).promise.then(function (doc) {",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "Schalter von pdf.js nur für die Geschwindigkeit beim Zeichnen von Schriften. Hier werden nur Felder gelesen und gespeichert, nichts gezeichnet; das Ergebnis ist dasselbe."
+  },
+  {
+   "datei": "src/elterngeld-antrag.js",
+   "zeile": "function bonusAlter(p, am) { var g = p.eg || {}, x = A().alter(p.geb, am); if (x === null || g.adoptiert !== 'ja' || x >= 14 || !aufnahme(p, g.aufgenommen)) return x; var y = A().alter(g.aufgenommen, am); return y === null ? 0 : y; }",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "bonusAlter wird nur in geschwister() benutzt und dort nur mit „unter 3“ und „unter 6“ verglichen: 0 und 1 Jahr seit der Aufnahme ergeben dieselben Kinder."
   }
  ]
 }

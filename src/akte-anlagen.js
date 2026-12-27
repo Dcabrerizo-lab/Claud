@@ -150,7 +150,8 @@ var AkteAnlagen = (function () {
   // ---------- Ablage: Antworten hängen am Menschen, nicht an der Zeile ----------
   function wem(a, id) { return (a.personen || []).filter(function (p) { return p.id === id; })[0]; }
   // Dieselbe Person: gleicher Name, gleicher Vorname oder alter Name im neuen enthalten (Heirat, Doppelname, nachgetragener Nachname)
-  function verwandterName(alt, neu) { return alt === neu || alt.split(' ')[0] === neu.split(' ')[0] || (' ' + neu + ' ').indexOf(' ' + alt + ' ') >= 0 || !alt; }
+  // Leere Karte oder Vorname noch nicht da (wer() liefert „ “ oder „ beispiel“): Nachgetragenes ist kein Wechsel
+  function verwandterName(alt, neu) { alt = alt.trim(); neu = neu.trim(); return alt === neu || alt.split(' ')[0] === neu.split(' ')[0] || (' ' + neu + ' ').indexOf(' ' + alt + ' ') >= 0 || !alt; }
   // Möglicher Wechsel: anderer Name und Geburtsdatum anders oder offen → sperren und fragen (id 'person', dieselbePerson()), nie still löschen
   // Auch bei gleichem Namen (Vater und Sohn): Jahr anders oder zwei von Tag, Monat, Jahr anders. Ein Tippfehler nur im Tag oder Monat fragt nicht
   function anderesGeb(x, y) { var p = K().datum(x), q = K().datum(y); if (!p || !q) return false; p = p.split('.'); q = q.split('.'); return p[2] !== q[2] || (p[0] !== q[0] && p[1] !== q[1]); }
