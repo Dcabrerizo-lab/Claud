@@ -31,7 +31,7 @@
  },
  "zuordnung": {
   "ggeld-HA": "ba-jobcenter", "ggeld-KDU": "ba-jobcenter", "ggeld-EK": "ba-jobcenter", "ggeld-VM": "ba-jobcenter", "ggeld-KI": "ba-jobcenter", "ggeld-WEP": "ba-jobcenter",
-  "ggeld-WBA": "ba-jobcenter", "ggeld-UH3": "ba-jobcenter", "ggeld-VE": "ba-jobcenter", "ggeld-HG": "ba-jobcenter", "ggeld-UH1": "ba-jobcenter", "ggeld-SV": "ba-jobcenter",
+  "ggeld-WBA": "ba-jobcenter", "ggeld-UH3": "ba-jobcenter", "ggeld-VE": "ba-jobcenter", "ggeld-HG": "ba-jobcenter", "ggeld-UH1": "ba-jobcenter", "ggeld-SV": "ba-jobcenter", "ggeld-UH2": "ba-jobcenter", "ggeld-BB": "ba-jobcenter",
   "KG1": "fk-kindergeld", "KG1ANK": "fk-kindergeld", "KIZ1": "fk-kiz", "KIZ1ANA": "fk-kiz", "KIZ1ANK": "fk-kiz", "KIZ1K": "fk-kiz", "KIZ5C": "fk-kiz", "KIZ6": "fk-kiz", "EG-BUND": "eg-zwickau",
   "BAF1": "bafoeg", "BAF3": "bafoeg", "BAF4": "bafoeg",
   "WG-BB": "wg-bb", "WG-BE": "be-wohnen", "WGL-BE": "wgl-be", "WG-SN": "wg-dresden", "WG-RP": "wg-rp", "WG-HE": "wg-gg", "WG-BY": "wg-by", "WG-ST": "wg-st",

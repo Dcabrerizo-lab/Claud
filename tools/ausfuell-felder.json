@@ -40,6 +40,9 @@
   ["\\=Ja \\| .*(escheid|Policen|Nachweis|erklärung|Angaben zum Verm|Sonstiges)|^sonstiges","unterlagen"],
   ["Name|Datum|Euro|^JA|^NEIN|^\\d","~"]
 ],
+"BB-2026-10": [
+  ["^dateUnterschrift","unterschrift"]
+],
 "BE": [
   ["Antragsnummer|Eingangsst","=amt"],
   ["Person/","ungeborenesKind"],
@@ -578,6 +581,9 @@
 ],
 "UH1": [
   ["^txtareaSonstiges","erben"]
+],
+"UH2": [
+  ["^txtareaSonstige","=freiwillig"]
 ],
 "UH3": [
   ["^txtareaSonstiges","=freiwillig"]

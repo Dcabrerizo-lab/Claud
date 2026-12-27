@@ -7919,6 +7919,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-jobcenter-uh2-bb",
+   "bereich": "Bedienung",
+   "pruefung": "Jobcenter, Anlage UH2 (Schwangerschaft) und BB (besonderer Bedarf), Fassung 10/2026: UH2 nur, wenn die Person schwanger und nicht verheiratet ist und der Vater nicht im Haushalt lebt (wird gefragt, nie geraten); Termin nie mehr als 3 Wochen alt; Vater unbekannt → Abschnitte E und F leer; BB nur bei „ja“ zum besonderen Bedarf, je Person ein Blatt, bei einmaligem Bedarf mit Satz zum Darlehen; offene Angaben gefragt, nie „nein“; Antworten nur aus dem laufenden Monat; Unterschrift nie",
+   "herkunft": "Auftrag David 27.12.2026 (weitere Vordrucke automatisch ausfüllen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-jobcenter-uh2-bb.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-pflegegrad-antrag",
    "bereich": "Bedienung",
    "pruefung": "Haushaltsakte → Antrag auf Pflegegrad: kein halbes Schreiben, jede offene Frage gemeldet; Absender und versicherte Person nie vertauscht; Grund für schnelle Begutachtung nie erfunden; Gesundheitsangaben aus anderen Bereichen nie übernommen; Konto nur bei der Person, der es gehört; wer für eine andere Person unterschreibt (Vormund, Vollmacht, Betreuung), wird gefragt und nie als Person 1 angenommen",

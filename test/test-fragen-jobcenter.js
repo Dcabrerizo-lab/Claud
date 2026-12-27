@@ -8,7 +8,7 @@ const ich = (m) => Object.assign({ rolle: 'ich', vor: 'Mira', nach: 'Beispiel', 
 const haushalt = (z) => {
   const p = [z() < 0.7 ? ich({ familienstand: z.aus(['ledig', 'getrennt', 'geschieden', undefined]) }) : { rolle: 'ich', jn: {} }]; if (z() < 0.4) p.push({ rolle: 'partner', vor: 'Ali', nach: 'Demir', geb: '01.02.1988', jn: {} });
   for (let i = z.zahl(0, 3); i; i--) p.push(kind(['Leo', 'Ida', 'Max'][i - 1], '10.10.' + z.zahl(1999, 2025), { beziehung: z.aus(['leiblich', 'partnerkind', 'geschwister', 'sonstig', undefined]), familienstand: z.aus(['ledig', undefined]), jn: z() < 0.6 ? { elternteilAussen: 'ja' } : {} })); if (z() < 0.3) p.push({ rolle: 'andere', vor: 'Oma', nach: 'Beispiel', geb: z() < 0.5 ? '01.01.1950' : undefined, jn: {} });
-  const a = akte(...p); a.personen.forEach((x) => { if (z() < 0.2) x.jn.nichtPflicht = 'ja'; }); if (z() < 0.2) a.wba = { stand: '2026-10-02', ende: z.aus(['11.2026', '03.2027']), geldStimmt: 'ja', vergangen: 'nein' }; return a;
+  const a = akte(...p); a.personen.forEach((x) => { if (z() < 0.2) x.jn.nichtPflicht = 'ja'; if (x.rolle !== 'andere' && z() < 0.15) x.jn.besondererBedarf = 'ja'; if (x.rolle !== 'andere' && A.alter(x.geb, TAG) >= 15 && z() < 0.25) x.jn.schwanger = 'ja'; }); if (z() < 0.2) a.wba = { stand: '2026-10-02', ende: z.aus(['11.2026', '03.2027']), geldStimmt: 'ja', vergangen: 'nein' }; return a;
 };
 const frisch = (T) => (a) => { const l = V.fuer(T).fehlende(e(a)); return T.buendeln(l, a); };
 for (const T of [WB, AN]) {
@@ -47,6 +47,6 @@ for (const [rolle, geb] of [['kind', '01.01.2021'], ['kind', '01.01.2009'], ['pa
 // Mensch außerhalb: „Weiß ich nicht“ ist eine Antwort, Ausland ohne Postleitzahl
 { const a = akte(ich(), kind('Leo', '14.03.2018', { jn: { elternteilAussen: 'ja', schueler: 'ja', wechselmodell: 'nein' } })), k = { a, tag: TAG, x: { person: 1 }, i: 1, p: a.personen[1], name: 'Leo' }; AN.fragen.UH3_e2Stand.setz(k, 'bekannt'); AN.fragen.UH3_e2.setz(k, [{ Vor: 'Jan', Nach: 'weiss', Geb: 'weiss', Land: 'Polen', Str: 'weiss', Nr: 'weiss', Ort: 'Danzig' }]);
   ck('Elternteil im Ausland mit Lücken: nichts davon wird noch einmal gefragt', !frisch(AN)(a).some((x) => x.id === 'UH3_e2'), frisch(AN)(a)); ck('gelesen, wie eingegeben', AN.fragen.UH3_e2.lies(k)[0].Nach === 'weiss' && AN.fragen.UH3_e2.lies(k)[0].Ort === 'Danzig'); ck('Unbekanntes steht nicht im Vordruck', !JSON.stringify(M.eintraege(a, 'UH3', 1, TAG)).includes('weiss')); }
-ck('beide Tabellen im Verzeichnis, Vordrucke bekannt', V.fuer(WB) && V.fuer(AN) && ['WBA', 'VM', 'UH3', 'UH1', 'VE', 'HG', 'SV'].every((v) => P.FASSUNGEN.some((x) => x.vordruck === v)));
+ck('beide Tabellen im Verzeichnis, Vordrucke bekannt', V.fuer(WB) && V.fuer(AN) && ['WBA', 'VM', 'UH3', 'UH1', 'VE', 'HG', 'SV', 'UH2', 'BB'].every((v) => P.FASSUNGEN.some((x) => x.vordruck === v)));
 { const a = akte(ich({ jn: { selbstJetzt: 'ja' } })), N1 = V.fuer(WB), x = N1.formulare(e(a)).find((y) => y.f.vordruck === 'EKS'); ck('Blatt, das SoLo nicht füllt, wird genannt', !!x && !x.vordruck && /Anlage EKS/.test(WB.hand['ganz:'](N1.vonHand(e(a), x)[0].slice(5)))); }
 console.log(rot ? rot + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (fragen-jobcenter)' : 'Fragen Weiterbewilligung und Anlagen: alle ' + n + ' Prüfungen bestanden'); process.exit(rot ? 1 : 0);

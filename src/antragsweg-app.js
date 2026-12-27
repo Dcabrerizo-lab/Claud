@@ -112,16 +112,16 @@ var AntragswegApp = (function () {
   // Keine eigene Leistung im Check: nicht in alle(), nur in der Auswahl der Anträge und am Ende des Hauptantrags. Gefüllt wird mit src/akte-anlagen.js und pdf-lib (wie der Hauptantrag)
   var ZUSATZ = { wba: ['Grundsicherungsgeld: Weiterbewilligung', 'Dein Bescheid läuft bald ab'], anlagen: ['Grundsicherungsgeld: Weitere Anlagen', 'Zum Beispiel zu Unterhalt oder Verwandten im Haushalt'], kizkurz: ['Kinderzuschlag: Kurzantrag', 'Nur, wenn schon Kinderzuschlag läuft und alles gleich geblieben ist'] };
   function jobcenter(id, tabelle, nur) {
-    [['WBA', 'Weiterbewilligungsantrag', 'der Antrag selbst'], ['VM', 'Anlage VM', 'Vermögen'], ['UH3', 'Anlage UH3', 'Elternteil außerhalb des Haushalts'], ['UH1', 'Anlage UH1', 'Unterhalt nach der Trennung'], ['VE', 'Anlage VE', 'zusammen wohnen'], ['HG', 'Anlage HG', 'Verwandte im Haushalt'], ['SV', 'Anlage SV', 'Krankenversicherung']].forEach(function (x) { if (!DATEIEN[x[0]] && AMT[x[0]]) DATEIEN[x[0]] = [[x[1], x[2]], { url: AMT[x[0]] }]; });
+    [['WBA', 'Weiterbewilligungsantrag', 'der Antrag selbst'], ['VM', 'Anlage VM', 'Vermögen'], ['UH3', 'Anlage UH3', 'Elternteil außerhalb des Haushalts'], ['UH1', 'Anlage UH1', 'Unterhalt nach der Trennung'], ['VE', 'Anlage VE', 'zusammen wohnen'], ['HG', 'Anlage HG', 'Verwandte im Haushalt'], ['SV', 'Anlage SV', 'Krankenversicherung'], ['UH2', 'Anlage UH2', 'Unterhalt in der Schwangerschaft'], ['BB', 'Anlage BB', 'besonderer Bedarf']].forEach(function (x) { if (!DATEIEN[x[0]] && AMT[x[0]]) DATEIEN[x[0]] = [[x[1], x[2]], { url: AMT[x[0]] }]; });
     return Object.assign(mitFragen(id, tabelle, 'des Jobcenters'), {
       werkzeug: function () { return ctx.lib(); },
       pruefen: function (L, b) { return PdfAusfuellen.lesen(L, b).then(function (r) { var fa = r.felder && PdfAusfuellen.erkennen(r.felder); if (!fa || fa.antrag !== 'ggeld' || nur.indexOf(fa.vordruck) < 0) return { grund: 'fremd' }; return r.felder.some(function (x) { return x.voll; }) ? { grund: 'voll' } : { vordruck: fa.vordruck }; }); }
     });
   }
-  ANTRAEGE.wba = jobcenter('wba', function () { return FragenWeiterbewilligung; }, ['WBA', 'VM']); ANTRAEGE.anlagen = jobcenter('anlagen', function () { return FragenAnlagen; }, ['UH3', 'UH1', 'VE', 'HG', 'SV']);
+  ANTRAEGE.wba = jobcenter('wba', function () { return FragenWeiterbewilligung; }, ['WBA', 'VM']); ANTRAEGE.anlagen = jobcenter('anlagen', function () { return FragenAnlagen; }, ['UH3', 'UH1', 'VE', 'HG', 'SV', 'UH2', 'BB']);
   function zusatz(id) { return Object.prototype.hasOwnProperty.call(ZUSATZ, id); }
   // Braucht dieser Haushalt eine Anlage, die SoLo füllen kann?
-  function anlagenDa(a) { try { return !!a && AkteAnlagen.formulare(a, heute()).some(function (f) { return /^(UH3|UH1|VE|HG|SV)$/.test(f.vordruck); }); } catch (e) { return false; } }
+  function anlagenDa(a) { try { return !!a && AkteAnlagen.formulare(a, heute()).some(function (f) { return /^(UH3|UH1|VE|HG|SV|UH2|BB)$/.test(f.vordruck); }); } catch (e) { return false; } }
   // Kurzantrag nur anbieten, wenn Kinderzuschlag läuft: laut Check oder laut Antwort im ganzen Antrag
   function kizLaeuft(a) { return (ctx.laeuft ? ctx.laeuft() : []).indexOf('kiz') >= 0 || ((a || {}).kiz || {}).laeuft === 'ja'; }
   var danach = ''; // aus dem Hauptantrag zu den Anlagen gewechselt: Zurück führt dorthin

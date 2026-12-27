@@ -86,7 +86,7 @@ function fall(k, g, art, start) {
 function jobcenter(v) {
   const bau = [];
   for (const [name, a, tag] of require(path.join(ROOT, 'test', 'haushalt-jobcenter.js')).faelle()) {
-    const pr = privat(a); if (a.ohneKonto) { delete pr.iban; delete a.ohneKonto; } const anlage = !AW.EIN || /^(WBA|UH3|VE|HG|UH1|SV)$/.test(v), l = (anlage ? AN.formulare(a, tag).concat(AN.formulareWba(a, tag)) : A.formulare(a, tag)).filter((x) => x.vordruck === v).filter((x, i, m) => m.findIndex((y) => (y.person || 0) === (x.person || 0)) === i);
+    const pr = privat(a); if (a.ohneKonto) { delete pr.iban; delete a.ohneKonto; } const anlage = !AW.EIN || /^(WBA|UH3|VE|HG|UH1|SV|UH2|BB)$/.test(v), l = (anlage ? AN.formulare(a, tag).concat(AN.formulareWba(a, tag)) : A.formulare(a, tag)).filter((x) => x.vordruck === v).filter((x, i, m) => m.findIndex((y) => (y.person || 0) === (x.person || 0)) === i);
     l.forEach((x) => {
       const i = x.person || 0, liste = anlage ? AN.eintraege(a, v, i, tag) : A.eintraege(a, v, i, tag).concat(A.privatEintraege(a, pr, v, i, tag)); if (!liste.length) return;
       bau.push({ name: name + (i ? '/' + i : ''), tag, a, privat: pr, liste, schluessel: SCHL,
@@ -101,7 +101,7 @@ function jobcenter(v) {
 function faelle(id, versuche) {
   const g = id.startsWith('ggeld-') ? 'ggeld' : Object.keys(TABELLE).filter((x) => id.startsWith(x)).sort((x, y) => y.length - x.length)[0]; 
   if (g === 'ggeld') { // feste Haushalte; dazu die Fragen-Tabellen „Weiterbewilligung“ und „Weitere Anlagen“ wie in der App
-    const v = id.slice(6), t = /^(WBA|VM)$/.test(v) ? 'WBA' : /^(UH3|UH1|VE|HG|SV)$/.test(v) ? 'ANL' : '', l = jobcenter(v);
+    const v = id.slice(6), t = /^(WBA|VM)$/.test(v) ? 'WBA' : /^(UH3|UH1|VE|HG|SV|UH2|BB)$/.test(v) ? 'ANL' : '', l = jobcenter(v);
     if (t) for (let s = 1; s <= Math.min(versuche || VERSUCHE, 25); s++) for (const art of ['einfach', 'voll']) { const f = fall(v, t, art, s); if (f) l.push(...f.filter((x) => x.liste.length)); }
     return auswahl(l);
   }
