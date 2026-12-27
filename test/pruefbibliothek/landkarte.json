@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-27",
- "testdateien": 478,
+ "testdateien": 486,
  "ausgeliefert": [
   "start"
  ],
@@ -936,7 +936,7 @@
     "test/e2e-briefe.js",
     "test/e2e-pdf.js",
     "test/e2e-pflege.js",
-    "test/test-ansicht-rs-leck.js"
+    "test/klick-lagen.js"
    ]
   },
   {
@@ -1318,11 +1318,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/klick-lagen.js",
     "test/test-antrag-wahl-browser.js",
     "test/test-design-weich.js",
     "test/test-menue-browser.js",
-    "test/test-seiten-aufbau.js",
-    "test/test-spaeter.js"
+    "test/test-seiten-aufbau.js"
    ]
   },
   {
@@ -1582,9 +1582,9 @@
    "tests": [
     "test/e2e-briefe.js",
     "test/kette-bild/hilfe.js",
+    "test/klick-lagen.js",
     "test/test-bausteine-dom.js",
-    "test/test-berater-faelle.js",
-    "test/test-brief-einfach.js"
+    "test/test-berater-faelle.js"
    ]
   },
   {
@@ -1663,8 +1663,8 @@
     "test/app-test-scanner.js",
     "test/e2e-briefe.js",
     "test/kette-bild/hilfe.js",
-    "test/test-bausteine-dom.js",
-    "test/test-berater-faelle.js"
+    "test/klick-lagen.js",
+    "test/test-bausteine-dom.js"
    ]
   },
   {
@@ -1680,8 +1680,8 @@
     "test/app-test-scanner.js",
     "test/e2e-briefe.js",
     "test/kette-bild/hilfe.js",
-    "test/test-bausteine-dom.js",
-    "test/test-berater-faelle.js"
+    "test/klick-lagen.js",
+    "test/test-bausteine-dom.js"
    ]
   },
   {
@@ -2521,9 +2521,9 @@
    "tests": [
     "test/dom-test.js",
     "test/test-altstaende.js",
+    "test/test-einmal-eingeben.js",
     "test/test-kette-absender.js",
-    "test/test-kette-antraege-haushalt.js",
-    "test/test-kette-antraege-stoerung.js"
+    "test/test-kette-antraege-haushalt.js"
    ]
   },
   {
@@ -2570,10 +2570,10 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/test-brief-briefe.js",
+    "test/test-einmal-eingeben.js",
     "test/test-fotos-ocr.js",
     "test/test-kette-bescheid.js",
-    "test/test-kette-pruefung-fall.js",
-    "test/test-runde9-bescheid.js"
+    "test/test-kette-pruefung-fall.js"
    ]
   },
   {
@@ -2587,10 +2587,10 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/test-brief-briefe.js",
+    "test/test-einmal-eingeben.js",
     "test/test-fotos-ocr.js",
     "test/test-kette-bescheid.js",
-    "test/test-kette-pruefung-fall.js",
-    "test/test-kette-vorschau-fristen.js"
+    "test/test-kette-pruefung-fall.js"
    ]
   },
   {
@@ -2606,8 +2606,8 @@
     "test/e2e-briefe.js",
     "test/e2e-pdf.js",
     "test/erweiterungen/e2e-vorschau.js",
-    "test/test-fehlerarten-bescheid.js",
-    "test/test-frisch-dom.js"
+    "test/test-einmal-eingeben.js",
+    "test/test-fehlerarten-bescheid.js"
    ]
   },
   {
@@ -5212,7 +5212,7 @@
     "test/test-akte-check-app.js",
     "test/test-akte-check.js",
     "test/test-antrag-sprache.js",
-    "test/test-arbeitsplatz.js"
+    "test/test-antwort-bindung.js"
    ]
   },
   {
@@ -6978,6 +6978,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-klick-ziele.js",
     "test/test-menue-browser.js",
     "test/test-suche.js"
    ]
@@ -6994,9 +6995,9 @@
    "tests": [
     "test/test-ansicht-ratsuchende.js",
     "test/test-ansicht-rs-leck.js",
+    "test/test-klick-ziele.js",
     "test/test-ohne-geld.js",
-    "test/test-pc-knoepfe-browser.js",
-    "test/test-rechenweg-dom.js"
+    "test/test-pc-knoepfe-browser.js"
    ]
   },
   {
@@ -7081,8 +7082,8 @@
     "test/pruefbibliothek/seiten.js",
     "test/test-beratung.js",
     "test/test-design-weich.js",
-    "test/test-menue-browser.js",
-    "test/test-suche.js"
+    "test/test-klick-ziele.js",
+    "test/test-menue-browser.js"
    ]
   },
   {
@@ -7850,7 +7851,8 @@
    "getestet": true,
    "tests": [
     "test/test-arbeitsplatz.js",
-    "test/test-pc-knoepfe-browser.js"
+    "test/test-pc-knoepfe-browser.js",
+    "test/test-reise-eingaben.js"
    ]
   },
   {
@@ -8686,7 +8688,7 @@
     "test/erweiterungen/test-bescheid.js",
     "test/fragen-wohnen-ersatz.js",
     "test/kette-antraege-hilfe.js",
-    "test/test-aenderung-app-browser.js"
+    "test/klick-lagen.js"
    ]
   },
   {
@@ -8703,7 +8705,7 @@
     "test/erweiterungen/test-bescheid.js",
     "test/erweiterungen/test-lizenz.js",
     "test/erweiterungen/test-wohngeld.js",
-    "test/pruefbibliothek/seiten.js"
+    "test/klick-lagen.js"
    ]
   },
   {
@@ -8719,8 +8721,8 @@
     "test/dom-test.js",
     "test/erweiterungen/test-kiz.js",
     "test/fallbibliothek/pruefe.js",
-    "test/referenz.js",
-    "test/test-aenderung-app-browser.js"
+    "test/klick-lagen.js",
+    "test/referenz.js"
    ]
   },
   {
@@ -8735,9 +8737,9 @@
    "tests": [
     "test/app-test-vordruck.js",
     "test/dom-test.js",
+    "test/klick-lagen.js",
     "test/referenz.js",
-    "test/test-aenderung-app-browser.js",
-    "test/test-aenderung.js"
+    "test/test-aenderung-app-browser.js"
    ]
   },
   {
@@ -8751,10 +8753,10 @@
    "getestet": true,
    "tests": [
     "test/dom-test.js",
+    "test/klick-lagen.js",
     "test/test-antraege-einbau-browser.js",
     "test/test-antrag-fertig.js",
-    "test/test-antrag-sprache-browser.js",
-    "test/test-anzeige.js"
+    "test/test-antrag-sprache-browser.js"
    ]
   },
   {
@@ -8768,10 +8770,10 @@
    "getestet": true,
    "tests": [
     "test/dom-test.js",
+    "test/klick-lagen.js",
     "test/test-aenderung-app-browser.js",
     "test/test-aenderung.js",
-    "test/test-altstaende.js",
-    "test/test-antraege-einbau-browser.js"
+    "test/test-altstaende.js"
    ]
   },
   {
@@ -8787,8 +8789,8 @@
     "test/e2e-einfach.js",
     "test/erweiterungen/test-gsa.js",
     "test/erweiterungen/test-nebenkosten.js",
-    "test/referenz.js",
-    "test/test-aenderung-app-browser.js"
+    "test/klick-lagen.js",
+    "test/referenz.js"
    ]
   },
   {
@@ -8802,10 +8804,10 @@
    "getestet": true,
    "tests": [
     "test/fragen-ersatz.js",
+    "test/klick-lagen.js",
     "test/referenz.js",
     "test/test-aenderung-app-browser.js",
-    "test/test-aenderung.js",
-    "test/test-akte-auszug.js"
+    "test/test-aenderung.js"
    ]
   },
   {
@@ -8903,11 +8905,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/klick-lagen.js",
     "test/referenz.js",
     "test/test-aenderung.js",
     "test/test-akte-auszug.js",
-    "test/test-antraege-einbau-browser.js",
-    "test/test-antrag-fertig.js"
+    "test/test-antraege-einbau-browser.js"
    ]
   },
   {
@@ -8989,10 +8991,10 @@
    "getestet": true,
    "tests": [
     "test/dom-test.js",
+    "test/klick-lagen.js",
     "test/test-aenderung.js",
     "test/test-antraege-einbau-browser.js",
-    "test/test-antraege.js",
-    "test/test-antrag-fertig.js"
+    "test/test-antraege.js"
    ]
   },
   {
@@ -9025,8 +9027,8 @@
     "test/test-abhaengigkeiten.js",
     "test/test-akte-auszug.js",
     "test/test-antrag-fertig.js",
-    "test/test-aufenthalt.js",
-    "test/test-bafoeg-antrag.js"
+    "test/test-antwort-bindung.js",
+    "test/test-aufenthalt.js"
    ]
   },
   {
@@ -9041,9 +9043,9 @@
    "tests": [
     "test/dom-test.js",
     "test/e2e-einfach.js",
+    "test/klick-lagen.js",
     "test/referenz.js",
-    "test/test-aenderung.js",
-    "test/test-antraege-einbau-browser.js"
+    "test/test-aenderung.js"
    ]
   },
   {
@@ -9056,11 +9058,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/klick-lagen.js",
     "test/referenz.js",
     "test/test-aenderung-app-browser.js",
     "test/test-aenderung.js",
-    "test/test-alter-paar.js",
-    "test/test-antraege-einbau-browser.js"
+    "test/test-alter-paar.js"
    ]
   },
   {
@@ -9107,11 +9109,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/klick-lagen.js",
     "test/test-aenderung.js",
     "test/test-amtlich.js",
     "test/test-andere-person.js",
-    "test/test-antraege-einbau-browser.js",
-    "test/test-antraege.js"
+    "test/test-antraege-einbau-browser.js"
    ]
   },
   {
@@ -9141,11 +9143,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/klick-lagen.js",
     "test/test-aenderung.js",
     "test/test-antraege-einbau-browser.js",
     "test/test-antrag-wahl-browser.js",
-    "test/test-behoerden.js",
-    "test/test-faelle.js"
+    "test/test-behoerden.js"
    ]
   },
   {
@@ -9190,10 +9192,10 @@
    "getestet": true,
    "tests": [
     "test/dom-test.js",
+    "test/klick-lagen.js",
     "test/referenz.js",
     "test/test-abhaengigkeiten.js",
-    "test/test-aenderung.js",
-    "test/test-akte-auszug.js"
+    "test/test-aenderung.js"
    ]
   },
   {

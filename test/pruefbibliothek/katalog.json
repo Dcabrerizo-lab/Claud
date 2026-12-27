@@ -9476,6 +9476,25 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-klick-ziele",
+   "bereich": "Bedienung",
+   "pruefung": "Jeder Klick führt dorthin, wo er soll [klick-ziele]: jeder Knopf, Link, Reiter und Menüpunkt in elf Lagen (leer, Check, Antrag angefangen, Brief mit Frist, mehrere Vorgänge, Beratung mit 0, 1 und 3 Fällen, im Fall, Klientenansicht) und auf der Schlussseite von 20 Anträgen, Handy und PC, gegen die Zieltabelle; danach zurück an dieselbe Stelle im selben Vorgang; jeder Treffer der Suche; neuer Knopf ohne Eintrag, Knopf ohne Wirkung und falsche Adresse sind rot",
+   "herkunft": "Auftrag David 27.12.2026 („Dass jeder Klick dich dahin bringt, wo er soll“)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "workflow:klick-ziele.yml#klick"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

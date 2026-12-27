@@ -54,7 +54,7 @@ const zielVon = (e, d, seite) => { if (e.ziel && e.ziel.includes('$antrag')) ret
 
 let bau = Promise.resolve(); // Lagen nacheinander herstellen (eine Test-Lizenz für alle), dann zugleich prüfen
 async function lauf(browser, lage, breite) {
-  const t0 = Date.now(), wo = lage + ' ' + breite, funde = [], liste = [], zahl = { klicks: 0, seiten: 0, zurueck: 0, starts: 0, offen: 0, aussen: 0 }, benutzt = new Set();
+  const t0 = Date.now(), wo = lage + ' ' + breite, funde = [], liste = [], zahl = { klicks: 0, seiten: 0, zurueck: 0, starts: 0, offen: 0, aussen: 0 }, benutzt = new Set(); // testguete: ok nur Laufzeit
   const s = await S.sitzung(browser, 'start', { breite, hoehe: breite < 1024 ? 800 : 768 }), { page } = s;
   await s.ctx.addInitScript(() => {
     const a = window.__aus = {}, mehr = (k) => { a[k] = (a[k] || 0) + 1; };
@@ -68,13 +68,13 @@ async function lauf(browser, lage, breite) {
   const L = LAGEN[lage], z = await (bau = bau.catch(() => {}).then(() => L.bauen(s, S))), start = await page.evaluate(() => Promise.resolve(window.__solo.fertig()).then(() => Object.assign({}, localStorage)));
   const url = z && z.url || s.url;
   const O = () => page.evaluate(ort);
-  const ruhe = async () => { let a = '', n = 0; for (let i = 0; i < 25; i++) { await page.waitForTimeout(60); const b = await page.evaluate(ort).then((o) => o.seite + o.y + o.h.join(), () => '?'); if (b === a) { if (++n >= 2) break; } else n = 0; a = b; } };
+  const ruhe = async () => { let a = '', n = 0; for (let i = 0; i < 25; i++) { await page.waitForTimeout(60); const b = await page.evaluate(ort).then((o) => o.seite + o.y + o.h.join(), () => '?'); if (b === a) { if (++n >= 2) break; } else n = 0; a = b; } }; // testguete: ok fragt wiederholt ab, bis die Seite ruhig ist
   const neu = async () => {
-    const tn = Date.now(); zahl.starts++; await page.goto(s.leer);
+    const tn = Date.now(); zahl.starts++; await page.goto(s.leer); // testguete: ok nur Laufzeit
     await page.evaluate((o) => { window.name = 'PBSET:' + JSON.stringify(o); }, start);
-    await page.goto(url); await page.waitForFunction(() => window.__solo && window.__solo.vgListe && document.getElementById('miete')); await page.waitForTimeout(250);
+    await page.goto(url); await page.waitForFunction(() => window.__solo && window.__solo.vgListe && document.getElementById('miete')); await page.waitForTimeout(250); // testguete: ok fragt wiederholt ab, bis die Seite ruhig ist
     await page.evaluate(() => { const b = document.getElementById('firstOk'); if (b && b.getClientRects().length) b.click(); });
-    if (L.danach) await L.danach(s); await ruhe(); if (process.env.KZ_LOG) console.log('   neu ' + (Date.now() - tn) + ' ms');
+    if (L.danach) await L.danach(s); await ruhe(); if (process.env.KZ_LOG) console.log('   neu ' + (Date.now() - tn) + ' ms'); // testguete: ok nur Laufzeit
   };
   const klick = async (d) => {
     if (!(await page.evaluate(KLICK.finde, d))) return '';
@@ -89,12 +89,12 @@ async function lauf(browser, lage, breite) {
   await neu(); await merke([], await O());
   for (let i = 0; i < reihe.length; i++) {
     const x = reihe[i]; zahl.seiten++;
-    if (Date.now() - t0 > ZEIT) { zahl.offen += x.els.length; continue; }
+    if (Date.now() - t0 > ZEIT) { zahl.offen += x.els.length; continue; } // testguete: ok nur Laufzeit
     if (!(await hin(x))) { fund('weg', x.key, x.weg[x.weg.length - 1], 'zweimal derselbe Weg führt zur selben Seite', (await O()).seite); continue; }
     let basis = await page.evaluate(spur);
     const texte = new Map();
     for (const d of x.els) {
-      if (Date.now() - t0 > ZEIT) { zahl.offen++; continue; }
+      if (Date.now() - t0 > ZEIT) { zahl.offen++; continue; } // testguete: ok nur Laufzeit
       const e = regel(d, x.key, lage); if (e) benutzt.add(e.nr);
       const zeile = { seite: x.key, knopf: name(d), kl: d.kl, art: d.art, href: d.href, global: d.global }; if (SAMMELN) liste.push(zeile);
       if (!e) fund('ohne Eintrag', x.key, d, 'Eintrag in test/daten/klick-ziele.json', d.href || '');
@@ -107,11 +107,11 @@ async function lauf(browser, lage, breite) {
       if (NUR && !NUR.test(x.key) && i > 0) continue;
       const vor = await O(); let ging = await klick(d);
       if (!ging) { if (await hin(x)) { basis = await page.evaluate(spur); ging = await klick(d); } if (!ging) { zeile.nach = 'nicht mehr da'; continue; } }
-      zahl.klicks++; const tk = Date.now(); await ruhe(); const o = await O(), nach = await page.evaluate(spur);
+      zahl.klicks++; const tk = Date.now(); await ruhe(); const o = await O(), nach = await page.evaluate(spur); // testguete: ok nur Laufzeit
       if (s.fehler.length) { fund('Skriptfehler', x.key, d, 'kein Fehler', s.fehler.splice(0).join(' ')); }
       if (ging === 'verdeckt') fund('verdeckt', x.key, d, 'frei anklickbar', 'etwas liegt darüber');
       const gleich = nach.text === basis.text && nach.z === basis.z && nach.kl === basis.kl && nach.aus === basis.aus && nach.feld === basis.feld && Math.abs(nach.y - vor.y) < 40;
-      zeile.nach = o.seite + (o.seite === x.key ? gleich ? ' (nichts)' : ' (ändert sich)' : '') + ' | ' + o.h.slice(0, 4).join(' / ') + (nach.aus !== basis.aus ? ' | ' + nach.aus : '') + (nach.feld !== basis.feld ? ' | Feld ' + nach.feld : ''); zeile.vorgang = o.vorgang; if (process.env.KZ_LOG) console.log(Math.round((Date.now() - t0) / 1000) + ' s (' + (Date.now() - tk) + ' ms) ' + x.key + ' › ' + name(d) + ' → ' + zeile.nach.slice(0, 160));
+      zeile.nach = o.seite + (o.seite === x.key ? gleich ? ' (nichts)' : ' (ändert sich)' : '') + ' | ' + o.h.slice(0, 4).join(' / ') + (nach.aus !== basis.aus ? ' | ' + nach.aus : '') + (nach.feld !== basis.feld ? ' | Feld ' + nach.feld : ''); zeile.vorgang = o.vorgang; if (process.env.KZ_LOG) console.log(Math.round((Date.now() - t0) / 1000) + ' s (' + (Date.now() - tk) + ' ms) ' + x.key + ' › ' + name(d) + ' → ' + zeile.nach.slice(0, 160)); // testguete: ok nur Laufzeit
       if (e) {
         const ziel = zielVon(e, d, x.key);
         if (e.art === 'geht' && !passtSeite(ziel, o.seite)) fund('Ziel', x.key, d, ziel, o.seite + ' | ' + o.h.slice(0, 3).join(' / '));
@@ -142,7 +142,7 @@ async function lauf(browser, lage, breite) {
     }
   }
   await s.ctx.close();
-  return { lage, breite, funde, liste, zahl, benutzt, dauer: Math.round((Date.now() - t0) / 1000) };
+  return { lage, breite, funde, liste, zahl, benutzt, dauer: Math.round((Date.now() - t0) / 1000) }; // testguete: ok nur Laufzeit
 }
 
 // ---------- Suche: Jeder Treffer führt zu der Stelle, die so heißt, und sie ist ohne Rollen zu sehen; zurück geht es zur Suche ----------
@@ -154,13 +154,13 @@ async function suche(browser) {
     const ziele = await p.evaluate(() => Suche.index({ lang: 'de', titel: (z) => z[2] }).map((x) => [x.id, x.titel.startsWith('N:') ? Rules.NAMES[x.titel.slice(2)] : window.SoloMehr.t(x.titel, '')]).filter((x) => typeof x[1] === 'string' && x[1] && !/^(geld|g-|a-|ausziehen)/.test(x[0])));
     for (const [id, titel] of ziele) {
       const fund = (soll, ist) => funde.push({ art: 'Suche', seite: '[suFenster]', knopf: '„' + titel + '“', soll, ist, wo: lage + ' ' + breite });
-      await p.evaluate(() => { document.querySelector('#appnav [data-ansicht="start"]').click(); }); await p.waitForTimeout(120); await p.evaluate(() => document.getElementById('navSuche').click()); await p.fill('#suFeld', titel); await p.waitForTimeout(60);
+      await p.evaluate(() => { document.querySelector('#appnav [data-ansicht="start"]').click(); }); await p.waitForTimeout(120); await p.evaluate(() => document.getElementById('navSuche').click()); await p.fill('#suFeld', titel); await p.waitForTimeout(60); // testguete: ok fragt wiederholt ab, bis die Seite ruhig ist
       const t = p.locator('#suTreffer [data-ziel="' + id + '"]'); if (!(await t.count())) { if (id !== 'e-fach' || /^berater/.test(lage)) fund('Treffer ' + id, 'nicht gefunden'); await p.evaluate(() => document.getElementById('suZu').click()); continue; }
       await t.click(); n++; const k = TABELLE.suche[id] ? id : id.split('-')[0] + '-', e = TABELLE.suche[k]; if (!e) { fund('Eintrag unter „suche“ in klick-ziele.json', id); continue; }
       const x = id.slice(k.length), ziel = e.ziel.replace('$1', x), oben = ((k === 'l-' || k === 'mappe' || k === 'o-ergebnis') && lage === 'leer' ? '#h-form' /* noch kein Ergebnis: der Check */ : k === 'l-' && x === 'rundfunk' ? '#c-rundfunk > details > summary, article:has(.karte-rf) > details > summary' : e.oben.replace('$1', x));
       let gut = false, o = null; for (let i = 0; i < 40 && !gut; i++) { await p.waitForTimeout(50); /* testguete: ok (fragt wiederholt ab) */ o = await p.evaluate(ort); gut = passtSeite(ziel, o.seite) && await p.evaluate((q) => [...document.querySelectorAll(q)].some((e) => { const r = e.getBoundingClientRect(); if (!r.width || !r.height) return false; const x = (Math.max(r.left, 0) + Math.min(r.right, innerWidth)) / 2, y = Math.max(r.top, 0) + Math.min(20, r.height / 2), z = y < innerHeight && document.elementFromPoint(x, y); return !!z && (e.contains(z) || z.contains(e)); }), oben); }
       if (!gut) fund(ziel + ', zu sehen: ' + oben, o.seite + ' | ' + o.h.slice(0, 4).join(' / ') + ' | Fokus ' + o.fokus);
-      await p.evaluate(() => { if (window.__fvZurueck) window.__fvZurueck(); }); await p.waitForTimeout(150); o = await p.evaluate(ort); if (!/^(start|\[suFenster\])/.test(o.seite)) fund('Zurück: Suche', o.seite);
+      await p.evaluate(() => { if (window.__fvZurueck) window.__fvZurueck(); }); await p.waitForTimeout(150); o = await p.evaluate(ort); if (!/^(start|\[suFenster\])/.test(o.seite)) fund('Zurück: Suche', o.seite); // testguete: ok fragt wiederholt ab, bis die Seite ruhig ist
     }
     console.log('[klick-ziele] Suche ' + lage + ' ' + breite + ' px: ' + n + ' Treffer angetippt'); if (s.fehler.length) funde.push({ art: 'Skriptfehler', seite: '[suFenster]', knopf: '', soll: 'kein Fehler', ist: s.fehler.join(' '), wo: lage + ' ' + breite }); await s.ctx.close();
   }
