@@ -39,9 +39,13 @@ var ElterngeldAntrag = (function () {
   var EIGEN = ['inD', 'seit', 'staatArbeit', 'arbeitAusland', 'nato', 'diplomat', 'kv', 'vnr', 'kasseOrt', 'kasseOrtFuer'];
   function kindWeg(a) { var e = a.eg || {}; a.eg = {}; ['stand', 'kind'].forEach(function (k) { if (e[k] !== undefined) a.eg[k] = e[k]; }); (a.personen || []).forEach(function (p, i) { if (!p.eg) return; if (p.rolle === 'kind') { delete p.eg.leiblichB; return; } var g = p.eg; p.eg = {}; if (!i || p.rolle === 'partner') EIGEN.forEach(function (k) { if (g[k] !== undefined) p.eg[k] = g[k]; }); }); }
   // Der andere Elternteil ist jemand anderes (oder wohnt jetzt woanders)
-  function elternteilWeg(a) { var e = a.eg || {}, ich = (a.personen || [])[0] || {}; ['wer', 'allein', 'entlastung', 'gesamt'].forEach(function (k) { delete e[k]; }); if (e.mutter !== 'A') delete e.mutter; if (e.kindBei === 'anderer') delete e.kindBei; if (ich.eg) delete ich.eg.ehe; (a.personen || []).forEach(function (p) { if (p.eg) delete p.eg.leiblichB; }); }
+  function elternteilWeg(a) { var e = a.eg || {}, ich = (a.personen || [])[0] || {}; if (e.mutter === 'B') { delete e.mutterschaft; delete e.mutterschaftKeine; } ['wer', 'allein', 'entlastung', 'gesamt'].forEach(function (k) { delete e[k]; }); if (e.mutter !== 'A') delete e.mutter; if (e.kindBei === 'anderer') delete e.kindBei; if (ich.eg) delete ich.eg.ehe; (a.personen || []).forEach(function (p) { if (p.eg) delete p.eg.leiblichB; }); }
+  // Andere Person stellt den Antrag: „der andere Elternteil“ kann jetzt die alte Person selbst sein, auch er wird neu gefragt. Es bleibt, was nur das Kind beschreibt, und was die Partnerin oder der Partner zu sich gesagt hat
+  var ZUM_KIND = ['kind', 'kindFuer', 'mehrlinge', 'frueh', 'errechnet', 'behinderung', 'aufgenommen', 'kindStr', 'kindNr', 'kindPlz', 'kindOrt', 'kindLand'];
+  function ichWeg(a) { var e = a.eg || {}; a.eg = {}; ZUM_KIND.forEach(function (k) { if (e[k] !== undefined) a.eg[k] = e[k]; }); if (e.stand) a.eg.stand = '2000-01-01'; /* veraltet: Der Bildschirm zeigt den Rest und fragt „Stimmen diese Angaben noch?“. Ohne Stand würde er still bestätigen */ (a.personen || []).forEach(function (p) { if (p.eg) { delete p.eg.leiblichA; delete p.eg.leiblichB; } }); }
   var BEREICHE = function () { return [{ bereich: 'eg', zusatz: function (a) { var e = a.eg || {}; return { aussen: e.anderer === 'aussen' ? e.aussen : null }; }, weg: function (a, w) {
-    var e = a.eg || {}; (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) delete p.eg; }); if (e.kind && w.karten.indexOf(e.kind) >= 0) { kindWeg(a); return; }
+    var e = a.eg || {}; (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) delete p.eg; }); if (e.kind && w.karten.indexOf(e.kind) >= 0) { kindWeg(a); if (w.karten.indexOf((a.personen[0] || {}).id) >= 0) ichWeg(a); return; }
+    if (w.karten.indexOf(((a.personen || [])[0] || {}).id) >= 0) { ichWeg(a); return; }
     if (w.partner && e.anderer === 'haushalt') { delete e.anderer; elternteilWeg(a); }
     if (w.karten.indexOf('aussen') >= 0) { e.aussen = { vor: e.aussen.vor, nach: e.aussen.nach, geb: e.aussen.geb }; elternteilWeg(a); }
   } }]; };
@@ -144,6 +148,7 @@ var ElterngeldAntrag = (function () {
   function ezeit(g) { return (Array.isArray(g.elternzeit) ? g.elternzeit : []).filter(function (z) { return txt(z.von) || txt(z.bis); }); }
   function mutter(e) { return (Array.isArray(e.mutterschaft) ? e.mutterschaft : []).filter(function (m) { return MUTTER.indexOf(m.art) >= 0; }); }
   function passtVordruck(a) { var g = iso(stichtag(a)); return !g || g >= AB; } // gilt auch für Kinder, die ab dann zur Adoption aufgenommen wurden (§ 28 BEEG stellt auf Geburt oder Aufnahme ab)
+  function gueltige(a, tag) { return aktuell(passend(a), tag); } // was im Antrag steht
   function formulare(a, land) { a = passend(a); return [{ vordruck: EIGENE.indexOf(land) >= 0 || !passtVordruck(a) ? 'EG-DB' : 'EG-BUND' }]; }
 
   // ---------- Was noch fehlt: [{ id, seite, wer?: 'A'|'B', person?, grund?, monate?, weiter? }]; weiter: true = nur Hinweis, die Oberfläche darf nicht aufhalten ----------
@@ -314,6 +319,6 @@ var ElterngeldAntrag = (function () {
       return noch(rest).then(function (s) { s.zuLang = s.zuLang.concat(weg); if (name) s.nameZuLang = true; return s; });
     });
   }
-  return { aufraeumen: aufraeumen, kindWaehlen: kindWaehlen, elternteilWeg: elternteilWeg, zeitraumVor: zeitraumVor, zeitAlt: zeitAlt, kasseOrt: kasseOrt, kindVon: kindVon, andere: andere, brauchtB: brauchtB, allein: allein, stichtag: stichtag, stufe: stufe, FASSUNGEN: FASSUNGEN, AB: AB, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt, bestaetige: bestaetige, geschwister: geschwister, pruefeMonate: pruefeMonate, lebensmonat: lebensmonat, lebensmonatBeginn: lebensmonatBeginn, fuellen: fuellen };
+  return { gueltige: gueltige, aufraeumen: aufraeumen, kindWaehlen: kindWaehlen, elternteilWeg: elternteilWeg, zeitraumVor: zeitraumVor, zeitAlt: zeitAlt, kasseOrt: kasseOrt, kindVon: kindVon, andere: andere, brauchtB: brauchtB, allein: allein, stichtag: stichtag, stufe: stufe, FASSUNGEN: FASSUNGEN, AB: AB, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt, bestaetige: bestaetige, geschwister: geschwister, pruefeMonate: pruefeMonate, lebensmonat: lebensmonat, lebensmonatBeginn: lebensmonatBeginn, fuellen: fuellen };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = ElterngeldAntrag;

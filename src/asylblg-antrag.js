@@ -31,7 +31,7 @@ var AsylblgAntrag = (function () {
   var BEREICHE = function () { return [{ bereich: 'asl', weg: function (a, w) { (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) delete p.asl; });
     // Andere Person auf der ersten Karte: „mit dir verwandt“ und wer den Antrag stellt, meinte den alten Menschen. Läuft der Antrag nur für die Partnerin oder den Partner, bleibt deren Vertretung
     var ich = (a.personen || [])[0] || {}, h = a.asl, nurPartner = !!h && !!h.wer && h.wer !== 'beide' && h.wer !== ich.id;
-    if (w.karten.indexOf(ich.id) >= 0) { a.personen.forEach(function (p) { if (p.asl) delete p.asl.verwandt; }); if (h && !nurPartner) ['wer', 'vertreter', 'vertretung', 'stand'].forEach(function (k) { delete h[k]; }); }
+    if (w.karten.indexOf(ich.id) >= 0) { a.personen.forEach(function (p) { if (p.asl) delete p.asl.verwandt; }); if (h && !nurPartner) ['wer', 'vertreter', 'vertretung'].forEach(function (k) { delete h[k]; }); if (h && h.stand) h.stand = '2000-01-01'; } // veraltet: „Stimmen diese Angaben noch?“ zeigt, was bleibt; ohne Stand würde still bestätigt
     if (!w.partner || !a.asl) return;
     // Lief der Antrag nur für die Person, die nicht mehr da ist, gehen auch ihre Vertretung und die Bestätigung mit (Prüferfund 25.12.2026)
     var x = a.asl.wer; if (x && x !== 'beide' && (w.karten.indexOf(x) >= 0 || !(a.personen || []).some(function (p) { return p.id === x; }))) ['vertreter', 'vertretung', 'stand'].forEach(function (k) { delete a.asl[k]; }); delete a.asl.wer; } }]; };
