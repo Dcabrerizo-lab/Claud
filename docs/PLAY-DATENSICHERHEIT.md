@@ -1,6 +1,6 @@
 # Google Play: Formular „Datensicherheit“ – Beleg und Anleitung
 
-Stand: 03.12.2026. Gilt für die App ab **Build 155** (Start-Version 1.11.1, gebaut 08.12.2026; nächster Build 156). Kurzfassung steht auch in `docs/STORE.md`, Abschnitt „Google Play: Datensicherheit“.
+Stand: 03.12.2026. Gilt für die App ab **Build 155** (Start-Version 1.11.1, gebaut 08.12.2026). Kurzfassung steht auch in `docs/STORE.md`, Abschnitt „Google Play: Datensicherheit“.
 Diese Datei ist die ausführliche Unterlage: Was verarbeitet die Texterkennung (Google ML Kit)? Was kreuzt David an? Wie prüft David selbst am Handy nach?
 
 ## 1. Das Wichtigste in einem Satz

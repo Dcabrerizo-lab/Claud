@@ -4,7 +4,7 @@
 // Muster-PLZ 04109 Leipzig: zeigt, dass die Stelle per PLZ auch außerhalb Bayerns kommt).
 // Danach mit Überschrift in die Store-Formate gesetzt: play (1080 x 1920, 8 Bilder), ios-6.9 (1320 x 2868) und ios-6.5 (1242 x 2688, je 10 Bilder).
 // Die Aufnahme steht ganz im Rahmen (samt Leiste unten), nichts wird abgeschnitten. DEBUG=1 legt bei einem Fehler store-bilder/fehler.png ab.
-// Logo: tools/logo/sprechblase.svg. Farbe der Bilder passend zum Design „Warm und menschlich“ (Petrol, Creme, Koralle).
+// Logo: tools/logo/solo-zeichen.svg und solo-logo.svg. Farben der Bilder aus dem Logo (Dunkelgrün, Gelbgrün), Schrift Inter wie in der App.
 //
 // Variante „SoLo Pflege & Rente“ (docs/STORE-PFLEGE.md): zuerst VARIANTE=pflege npm run build:app (oder VARIANTE=pflege node scripts/build-app.js),
 // dann VARIANTE=pflege node tools/store-bilder.js. Eigene Motive (zwei Einstiege, Ergebnis, Pflegegrad einschätzen, Pflegekasse, Angehörige, Brief,
@@ -96,14 +96,21 @@ const MOCK = (pl) => { const st = {}; const ok = () => Promise.resolve({});
   const sk = btoa(String.fromCharCode.apply(null, crypto.getRandomValues(new Uint8Array(32))));
   window.Capacitor = { getPlatform: () => pl, isNativePlatform: () => true, Plugins: {
     Preferences: { get: (o) => Promise.resolve({ value: o.key in st ? st[o.key] : null }), set: (o) => { st[o.key] = o.value; return Promise.resolve(); }, remove: (o) => { delete st[o.key]; return Promise.resolve(); }, keys: () => Promise.resolve({ keys: Object.keys(st) }) },
+    LocalNotifications: { checkPermissions: () => Promise.resolve({ display: 'prompt' }), requestPermissions: () => Promise.resolve({ display: 'granted' }), getPending: () => Promise.resolve({ notifications: [] }), schedule: () => Promise.resolve({ notifications: [] }), cancel: ok, createChannel: ok, addListener: () => Promise.resolve({ remove: () => {} }) },
     Share: { share: ok }, SoloSchluessel: { holen: () => Promise.resolve({ schluessel: sk, neu: false }) }, Filesystem: { writeFile: () => Promise.resolve({ uri: 'file:///x' }), deleteFile: ok }, PdfAusgabe: { drucken: ok, speichern: ok } } }; };
 const PFLEGE = process.env.VARIANTE === 'pflege';
+// GERAET=tablet: Aufnahmen in iPad-Breite, nur Format ios-ipad-13 (Pflicht im App Store, weil die App auch auf dem iPad läuft: TARGETED_DEVICE_FAMILY 1,2)
+const TABLET = process.env.GERAET === 'tablet';
 // Symbol der Variante: Sprechblase mit Haken auf Pflege-Blau, Herz unten rechts (gleiche Zeichnung wie tools/mkicon-pflege.js)
 const LOGO_PFLEGE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#3d67a3"/><path d="M30 26h40a12 12 0 0 1 12 12v20a12 12 0 0 1-12 12H50L36 82V70h-6a12 12 0 0 1-12-12V38a12 12 0 0 1 12-12z" fill="#fffaf3"/>' +
   '<path d="M37 48l9 9 18-18" fill="none" stroke="#ff7a59" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="74" cy="74" r="15" fill="#fffaf3" stroke="#3d67a3" stroke-width="3"/>' +
   '<path d="M74 84l-8.2-8.1a5.3 5.3 0 0 1 7.5-7.5l.7.7.7-.7a5.3 5.3 0 0 1 7.5 7.5z" fill="#ff7a59"/></svg>';
-const LOGO = PFLEGE ? LOGO_PFLEGE : fs.readFileSync(path.join(__dirname, 'logo', 'sprechblase.svg'), 'utf8');
-const VERLAUF = PFLEGE ? 'linear-gradient(160deg,#3d67a3,#23507f)' : 'linear-gradient(160deg,#13806e,#0a4f44)';
+const LOGO = PFLEGE ? LOGO_PFLEGE : fs.readFileSync(path.join(__dirname, 'logo', 'solo-zeichen.svg'), 'utf8').replace(/(<rect[^>]*?) rx="[^"]*"/, '$1'); // ohne runde Ecken: die Stores runden selbst
+const VERLAUF = PFLEGE ? 'linear-gradient(160deg,#3d67a3,#23507f)' : '#0c2f26';
+// Schrift der App (Inter) und Farben des Logos (David 26.12.2026, docs/FARBEN.md); SoLo Pflege & Rente behält seine Gestaltung
+const SCHRIFT = PFLEGE ? '' : `<style>@font-face{font-family:InterSolo;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(__dirname, '..', 'src', 'schrift', 'inter-solo.woff2')).toString('base64')}) format('woff2');font-weight:100 900}</style>`;
+const FAMILIE = PFLEGE ? 'system-ui,sans-serif' : 'InterSolo,sans-serif', STARK = PFLEGE ? 800 : 600;
+const GELBGRUEN = '#d4f545', GANZ = PFLEGE ? '' : fs.readFileSync(path.join(__dirname, 'logo', 'solo-logo.svg'), 'utf8');
 (async () => {
   if (!fs.existsSync(path.join(WWW, 'index.html'))) throw new Error('app/www fehlt: zuerst ' + (PFLEGE ? 'VARIANTE=pflege npm run build:app' : 'npm run build:app:start'));
   const istPflege = fs.existsSync(path.join(WWW, 'variante.json')) && JSON.parse(fs.readFileSync(path.join(WWW, 'variante.json'), 'utf8')).id === 'pflege';
@@ -114,8 +121,8 @@ const VERLAUF = PFLEGE ? 'linear-gradient(160deg,#3d67a3,#23507f)' : 'linear-gra
     if (!f.startsWith(WWW)) { r.writeHead(403); r.end(); return; }
     fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': f.endsWith('.html') ? 'text/html; charset=utf-8' : f.endsWith('.js') || f.endsWith('.mjs') ? 'text/javascript' : f.endsWith('.woff2') ? 'font/woff2' : 'application/octet-stream' }); r.end(d); }); }).listen(0);
   const APP = 'http://localhost:' + srv.address().port + '/index.html';
-  const b = await chromium.launch(process.env.CHROME_PFAD ? { executablePath: process.env.CHROME_PFAD } : {});
-  const neu = async (pl) => { const c = await b.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 3, locale: 'de-DE' }); await c.addInitScript(MOCK, pl); return c.newPage(); };
+  const b = await chromium.launch(Object.assign({ args: ['--lang=de-DE'], env: Object.assign({}, process.env, { LANGUAGE: 'de', LANG: 'de_DE.UTF-8' }) }, process.env.CHROME_PFAD ? { executablePath: process.env.CHROME_PFAD } : {})); // Datumsfelder deutsch
+  const neu = async (pl) => { const c = await b.newContext({ viewport: TABLET ? { width: 834, height: 960 } : { width: 390, height: 760 }, deviceScaleFactor: TABLET ? 2 : 3, locale: 'de-DE' }); await c.addInitScript(MOCK, pl); if (!PFLEGE) await c.addInitScript(() => { window.__SOLO_TEST__ = true; }); return c.newPage(); };
   // Seit 1.9: Name und Anschrift erst in der Antragsmappe (#helper), beim Leistungs-Check zuerst die Wahl „Schritt für Schritt / Alles auf einer Seite“
   // (#sfWegSchritt, #sfWegAlles; gemerkt in lotse.checkWeg). Fristen kommen nur per Knopf „Frist merken“ aus „Brief prüfen“ in „Mein Ordner“.
   const p = await neu('android'); p.setDefaultTimeout(8000);
@@ -133,73 +140,83 @@ const VERLAUF = PFLEGE ? 'linear-gradient(160deg,#3d67a3,#23507f)' : 'linear-gra
   let MOTIVE;
   if (PFLEGE) MOTIVE = await pflegeAufnahmen({ p, roh, zu, oben, start, sprache });
   else {
+  // Startbild (Logo) abwarten, dann Aufnahmen der fertigen Seiten. Muster: Maria Muster mit Kind Leo, Leipzig (04109) – erfunden.
+  await p.waitForFunction(() => window.__solo && window.__solo.set); await p.waitForTimeout(2500);
   await p.click('#firstOk').catch(() => {});
-  await roh('1-start', async () => { await start(); await zu('#goLeistungen', 120); }); // Begrüßung, großer Knopf und die Kacheln mit Text
-  // Leistungs-Check: „Los geht's“ startet gleich Frage 1; für die übrigen Bilder „Alles auf einer Seite“ (Schalter in Einstellungen)
+  const ruhe = () => p.evaluate(() => window.__solo.fertig());
+  await roh('1-start', oben);
   await p.click('#goLeistungen'); await roh('10-weg', oben); await p.evaluate(() => document.getElementById('sfAllesBtn').click());
-  // Brief prüfen: Musterbescheid nachrechnen (Beispiel), dann zwei Fristen merken (Unterlagen nachreichen, Widerspruch gegen Bescheid)
-  await start(); await p.click('#goBriefe');
-  await roh('4-bescheid', async () => {
-    await kachel(p, '#brief-jc'); if (await p.isVisible('#elSelbst')) await p.click('#elSelbst');
-    await p.evaluate(() => document.querySelector('#p-bescheid [id$="-beispiel"]').click());
-    await zu('#bs-erg', 10);
-  });
-  await p.click('#briefZurueck'); await kachel(p, '#brief-jc'); await p.check('input[value=mit]');
-  await p.fill('#bs-art-tag', datum(12).toISOString().slice(0, 10)); await p.press('#bs-art-tag', 'Tab');
-  await p.click('.fri-merken button:has-text("Frist merken")');
-  await p.click('#briefZurueck'); await kachel(p, '#brief-jc'); await p.check('input[value=bescheid]'); if (await p.isVisible('#elAnders')) await p.click('#elAnders'); await p.click('#elPaste');
+  // Brief vom Jobcenter (Text eingefügt wie nach dem Scannen): SoLo erkennt ihn und rechnet die Frist
+  await start(); await p.click('#goBriefe'); await kachel(p, '#brief-jc');
+  await p.evaluate(() => { if (document.getElementById('elPasteBox').hidden) document.getElementById('elPaste').click(); });
   await p.fill('#elText', 'Jobcenter Musterstadt\nDatum: ' + tt(datum(-3)) + '\nBescheid über Leistungen zur Sicherung des Lebensunterhalts\nRechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.');
-  await p.click('#elLesen'); await p.waitForTimeout(300);
-  await p.click('.fri-merken button:has-text("Frist merken")');
-  await p.click('#briefZurueck');
-  // Leistungs-Check (Weg „Alles auf einer Seite“) mit Musterhaushalt (verstecktes Beispiel p1) und PLZ
-  await start(); await p.click('#goLeistungen');
-  await p.evaluate(() => document.getElementById('p1').click());
-  await p.fill('#plz', '04109'); await p.press('#plz', 'Tab');
-  if (await p.isVisible('#plzPick')) await p.selectOption('#plzPick', { index: 2 });
-  await roh('2-ergebnis', async () => { await zu('#ergebnis', 10); });
-  // Stelle per PLZ: erste Karte mit Anschrift aus dem Portalverbund (Leipzig), aufgeklappt
-  await roh('3-stelle', async () => {
-    await p.evaluate(() => { const alle = [...document.querySelectorAll('#ergebnis details .behoerde')].filter((x) => x.querySelector('address') && !/Familienkasse/.test(x.textContent));
-      const karte = (x) => x.closest('#ergebnis details:not(details details)') || x.closest('details');
-      const b = alle.find((x) => /^\s*Wohngeld/.test(karte(x).querySelector('summary').textContent)) || alle[0]; if (!b) throw new Error('keine Anschrift im Ergebnis');
-      document.querySelectorAll('#ergebnis details[open]').forEach((d) => { d.open = false; });
+  const erkannt = async () => { await p.click('#elLesen'); await p.click('#elJa'); await p.waitForTimeout(600); await p.evaluate(() => { const o = [...document.querySelectorAll('.pp-datum-ok')].find((x) => x.offsetParent); if (o) o.click(); }); await p.waitForTimeout(400); };
+  await erkannt();
+  await roh('4-bescheid', async () => { await p.evaluate(() => { const e = [...document.querySelectorAll('.fri-merken button')].find((x) => x.offsetParent), r = e.getBoundingClientRect(); window.scrollTo(0, r.bottom + scrollY - innerHeight + 60); }); });
+  await p.locator('.fri-merken button:visible', { hasText: 'Frist merken' }).first().click(); await ruhe();
+  // Leistungs-Check mit Musterhaushalt
+  const MUSTER = { adults: 1, kids: 1, kidsU6: 0, kids14: 0, young: 0, gebJahr: 1990, ek1Art: 'lohn', ek1Brutto: 1900, ek1Netto: 1430, miete: 720, vermoegen: 1000, bezug: {}, unterhalt: 0, plz: '04109', bundesland: 'SN', mietstufe: '3' }, haushalt = (x) => p.evaluate((h) => { window.__solo.set(h); window.__solo.speichern(); }, Object.assign({}, MUSTER, x)).then(ruhe);
+  await haushalt({});
+  await p.evaluate(() => { location.hash = '#leistungen'; }); await p.waitForSelector('#cards .card'); await p.waitForTimeout(400);
+  await roh('2-ergebnis', async () => { await zu('#ergebnis', 70); });
+  // Stelle per PLZ: Karte mit Anschrift aus dem amtlichen Verzeichnis (Leipzig), aufgeklappt
+  await roh('6-stelle', async () => {
+    await p.evaluate(() => { const alle = [...document.querySelectorAll('#ergebnis .behoerde')].filter((x) => x.querySelector('address') && !/Familienkasse/.test(x.textContent));
+      const karte = (x) => x.closest('.card') || x.closest('details');
+      const b = alle.find((x) => /^\s*Wohngeld/.test(karte(x).textContent)) || alle[0]; if (!b) throw new Error('keine Anschrift im Ergebnis');
       for (let e = b; e; e = e.parentElement) if (e.tagName === 'DETAILS') e.open = true;
       const k = karte(b).getBoundingClientRect(), r = b.getBoundingClientRect();
-      window.scrollTo(0, Math.max(k.top, r.bottom - window.innerHeight + 170) + window.scrollY - 10); });
+      window.scrollTo(0, Math.max(k.top - 70, r.bottom - window.innerHeight + 40) + window.scrollY); });
   });
-  // Antragsmappe: Musterdaten eintragen (Geburtsdatum und Telefon stehen seit 1.10 eingeklappt unter „mehr“ und bleiben leer), Bild zeigt die Schritte (Anschreiben, Formulare, Unterlagen, Abschicken)
-  await roh('6-mappe', async () => {
-    await p.click('#mappeMake'); await p.fill('#p-name', 'Maria Muster'); await p.fill('#p-strasse', 'Hauptstr. 1'); await p.fill('#p-ort', '04109 Leipzig');
-    await p.press('#p-ort', 'Tab'); await p.waitForTimeout(300); await zu('#mappeBody', 10);
-  });
-  await p.click('#mappeClose');
+  // Ohne Erspartes aus dem Check, sonst fragt der Antrag nach jedem einzelnen Posten
+  await haushalt({ vermoegen: null });
+  // Antrag ausfüllen: Grundsicherungsgeld bis „Dein Antrag ist vorbereitet“ (Bedienung wie test/test-antragsweg-app-browser.js)
+  await p.evaluate(() => window.SoloMappe.oeffnenMit('ggeld'));
+  await p.locator('#mappe [data-aw-start="ggeld"]').evaluate((e) => { for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; e.click(); });
+  await p.waitForSelector('#aw .aw h2');
+  const kopf = () => p.textContent('#aw .aw h2'), wa = (f, t) => p.click(`#aw [data-aw-wahl="${f}"] >> text="${t}"`), fi = (f, v, n = 0) => p.locator(`#aw [data-aw="${f}"]`).nth(n).fill(v);
+  for (let k = 0; k < 25; k++) {
+    const t = await kopf(); if (/Dein Antrag|Fast fertig/.test(t)) break;
+    if (/Haushalt/.test(t)) { await fi('vor', 'Maria'); await fi('nach', 'Muster'); await fi('geb', '04.05.1990'); await fi('vor', 'Leo', 1); await fi('nach', 'Muster', 1); await fi('geb', '14.03.2018', 1); await roh('6-fragen', oben); }
+    else if (/Wo wohnst/.test(t)) { await fi('str', 'Musterweg'); await fi('nr', '4'); await fi('plz', '04109'); await fi('ort', 'Leipzig'); }
+    else if (/Geburtsort/.test(t)) { await p.click('#aw >> text="Alle in Deutschland geboren und deutsch"'); await fi('geburtsort', 'Leipzig'); await fi('geburtsort', 'Leipzig', 1); }
+    else if (/Familienstand/.test(t)) { await wa('familienstand', 'ledig'); await wa('beziehung', 'Mein leibliches oder adoptiertes Kind'); }
+    else if (/Krankenkasse/.test(t)) { await fi('kasse', 'Musterkasse'); await p.click('#aw >> text="Alle wie Maria"'); for (const n of ['Maria', 'Leo']) await p.click(`#aw [data-aw-frage="gesetzlich"] >> text="${n}"`); }
+    else if (/^Arbeit/.test(t)) { await fi('ag', 'Bäckerei Beispiel'); await fi('agStr', 'Marktplatz'); await fi('agNr', '1'); await fi('agPlz', '04109'); await fi('agOrt', 'Leipzig'); await wa('lohnMonat', 'Im selben Monat'); }
+    else if (/bekommt dieses Geld/.test(t)) { if (await p.locator('#aw [data-aw-wahl="kindergeld"]').count()) await wa('kindergeld', 'Nein'); }
+    else if (/Wohnung/.test(t)) { await fi('personenWohnung', '2'); await wa('pauschal', 'Miete, Nebenkosten und Heizung einzeln'); await fi('grundmiete', '520'); await fi('nebenkosten', '110'); await fi('heizkosten', '90'); await wa('sonstigeKosten', 'Nein'); await wa('warmwasser', 'Über die Heizung im Haus'); }
+    else if (/Ab wann/.test(t)) await wa('beginn', 'Ab sofort');
+    await p.click('#aw .aw-weiter'); if (await kopf() === t) throw new Error('Antrag: Seite „' + t + '“ geht nicht weiter');
+  }
+  if (!/Dein Antrag ist vorbereitet/.test(await kopf())) throw new Error('Antrag nicht fertig: ' + await kopf());
+  await roh('3-antrag', oben); await ruhe();
+  await p.goto('about:blank'); await p.goto(APP); await p.waitForFunction(() => window.__solo && window.__solo.set); await p.waitForTimeout(2500); await p.click('#firstOk').catch(() => {});
   // Pflege: Leistungen bei Pflegegrad 3
   await roh('5-pflege', async () => { await start(); await p.click('#goPflege'); await p.click('#pu-hilfe'); await p.locator('button:visible', { hasText: /^3$/ }).first().click(); await oben(); });
-  // Mein Ordner (seit 13.12.2026 in allen Fassungen) → Fristen
+  // Fristen: zwei Muster-Fristen
+  await start(); await p.click('#goBriefe'); await kachel(p, '#brief-jc'); await p.evaluate(() => { if (document.getElementById('elPasteBox').hidden) document.getElementById('elPaste').click(); });
+  await p.fill('#elText', 'Jobcenter Musterstadt\nDatum: ' + tt(datum(-3)) + '\nBescheid über Leistungen zur Sicherung des Lebensunterhalts\nRechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.');
+  await erkannt(); await p.locator('.fri-merken button:visible', { hasText: 'Frist merken' }).first().click(); await ruhe();
   await roh('7-fristen', async () => { await menueKlick(p, '#appnav [data-ansicht=ordner]'); await p.click('#or-fristen'); await oben(); });
-  // Daten bleiben bei dir: Einstellungen → Sicherheit und Daten (Stil 4: über das Zahnrad oben rechts)
   await roh('8-daten', async () => { await menueKlick(p, '#navEinst'); await p.click('#einstListe [data-seite=sicher]'); await oben(); });
-  // Arabisch: Ergebnis
-  await start(); await p.click('#goLeistungen'); await sprache('ar');
-  await roh('9-sprachen', async () => { await zu('#ergebnis', 10); });
-  await sprache('de');
+  // Arabisch: Startseite von rechts nach links
+  await start(); await sprache('ar'); await p.waitForTimeout(600); await roh('9-sprachen', oben); await sprache('de');
   MOTIVE = [
-    ['1-start', 'Welche Hilfen stehen dir zu?', 'Und wo musst du hin? Offline, ohne Konto'],
-    ['2-ergebnis', require('../test/karten.js').length + ' Leistungen geprüft', 'Mit ungefährem Betrag und klarer Einschätzung'],
-    ['3-stelle', 'Wo muss ich hin?', 'Die zuständige Stelle per Postleitzahl – bundesweit, ohne Internet'],
-    ['4-bescheid', 'Brief vom Amt?', 'Zeigt, was eine Beratung prüfen sollte, und merkt die Frist'],
-    ['5-pflege', 'Was steht dir bei Pflege zu?', 'Leistungen je Pflegegrad, Pflegegrad einschätzen'],
-    ['6-mappe', 'Anträge fertig zum Abschicken', 'Schritt für Schritt: Anschreiben, Formulare, Unterlagen', 'nurIos'],
-    ['7-fristen', 'Fristen im Blick', 'In „Mein Ordner“: was bis wann zu tun ist'],
-    ['8-daten', 'Deine Daten bleiben bei dir', 'Offline. Ohne Konto. Verschlüsselt auf deinem Handy'],
-    ['9-sprachen', 'In 13 Sprachen', 'Amtsbegriffe bleiben deutsch, damit du sie wiedererkennst'],
-    ['10-weg', 'Eine Frage pro Seite', 'Oder alles auf einer Seite, wie es dir lieber ist', 'nurIos']]; // Play: höchstens 8 Bilder, Apple höchstens 10
+    ['1-start', 'Welche Hilfen stehen dir zu?', 'In etwa 5 Minuten. Ohne Anmeldung'],
+    ['2-ergebnis', require('../test/karten.js').length + ' Leistungen auf einen Blick', 'Mit ungefährem Betrag und klarer Einschätzung'],
+    ['3-antrag', 'Antrag ausfüllen lassen', 'SoLo trägt deine Angaben ins Formular ein'],
+    ['4-bescheid', 'Brief vom Amt?', 'SoLo erklärt ihn und merkt dir die Frist'],
+    ['5-pflege', 'Was steht dir bei Pflege zu?', 'Leistungen für jeden Pflegegrad'],
+    ['6-stelle', 'Wo musst du hin?', 'Die zuständige Stelle per Postleitzahl'],
+    ['7-fristen', 'Alle Fristen im Blick', 'Was bis wann zu tun ist, in „Mein Ordner“'],
+    ['8-daten', 'Deine Daten bleiben bei dir', 'Verschlüsselt auf deinem Gerät. Ohne Konto'],
+    ['9-sprachen', 'In 13 Sprachen', 'Dazu Einfache Sprache', 'nurIos'],
+    ['10-weg', 'Eine Frage nach der anderen', 'Einfach antippen, SoLo rechnet', 'nurIos']]; // Play: höchstens 8 Bilder, Apple höchstens 10
   }
   if (fehler.length) throw new Error('Skriptfehler in der App: ' + fehler.join(' | '));
 
   // In Store-Formate setzen
-  const FORMATE = [['play', 1080, 1920], ['ios-6.9', 1320, 2868], ['ios-6.5', 1242, 2688]];
+  const FORMATE = TABLET ? [['ios-ipad-13', 2064, 2752]] : [['play', 1080, 1920], ['ios-6.9', 1320, 2868], ['ios-6.5', 1242, 2688]];
   const p2 = await b.newPage();
   for (const [fmt, w, h] of FORMATE) {
     fs.rmSync(D + fmt, { recursive: true, force: true }); fs.mkdirSync(D + fmt, { recursive: true });
@@ -207,9 +224,9 @@ const VERLAUF = PFLEGE ? 'linear-gradient(160deg,#3d67a3,#23507f)' : 'linear-gra
       if (nur === 'nurIos' && !fmt.startsWith('ios')) continue;
       const img = 'data:image/png;base64,' + fs.readFileSync(D + 'roh-' + n + '.png').toString('base64');
       await p2.setViewportSize({ width: w, height: h });
-      await p2.setContent(`<html><body style="margin:0;width:${w}px;height:${h}px;background:${VERLAUF};font-family:system-ui,sans-serif;color:#fff;overflow:hidden;display:flex;flex-direction:column;align-items:center">
-        <div style="padding:${h * 0.045}px ${w * 0.07}px ${h * 0.025}px;text-align:center"><div style="font-size:${w * 0.072}px;font-weight:800;line-height:1.15">${titel}</div>
-        <div style="font-size:${w * 0.038}px;opacity:.92;margin-top:${h * 0.012}px;line-height:1.3">${unter}</div></div>
+      await p2.setContent(`<html>${SCHRIFT}<body style="margin:0;width:${w}px;height:${h}px;background:${VERLAUF};font-family:${FAMILIE};color:#fff;overflow:hidden;display:flex;flex-direction:column;align-items:center">
+        <div style="padding:${h * 0.045}px ${w * 0.07}px ${h * 0.025}px;text-align:center"><div style="font-size:${w * (TABLET ? 0.05 : 0.072)}px;font-weight:${STARK};letter-spacing:-.02em;text-wrap:balance;line-height:1.15;${PFLEGE ? '' : 'color:' + GELBGRUEN}">${titel}</div>
+        <div style="font-size:${w * (TABLET ? 0.027 : 0.038)}px;opacity:.92;margin-top:${h * 0.012}px;line-height:1.3">${unter}</div></div>
         <div style="flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center;padding-bottom:${h * 0.035}px;box-sizing:border-box" id="rahmen">
         <img src="${img}" id="bild" style="border-radius:${w * 0.045}px;box-shadow:0 20px 60px rgba(0,0,0,.35);background:#fff;display:block"></div></body></html>`); // ganzer Bildschirm samt Leiste, nichts abgeschnitten
       // Bild so groß wie möglich, ohne Rand und ohne Abschneiden (Seitenverhältnis der Aufnahme bleibt)
@@ -217,7 +234,7 @@ const VERLAUF = PFLEGE ? 'linear-gradient(160deg,#3d67a3,#23507f)' : 'linear-gra
         const hh = r.clientHeight - parseFloat(cs.paddingBottom); const k = Math.min(mw / i.naturalWidth, hh / i.naturalHeight); i.style.width = Math.floor(i.naturalWidth * k) + 'px'; i.style.height = Math.floor(i.naturalHeight * k) + 'px'; ok(); };
         if (i.complete) f(); else i.onload = f; }), w * 0.82);
       await p2.waitForTimeout(100);
-      await p2.screenshot({ path: D + fmt + '/' + n + '.png' });
+      await p2.screenshot({ path: D + fmt + '/' + n.replace(/^(\d)-/, '0$1-') + '.png' });
     }
   }
   // Symbol (512 x 512 für Play, 1024 x 1024 Vorlage für Apple) und Werbegrafik für Google Play (1024 x 500)
@@ -229,13 +246,13 @@ const VERLAUF = PFLEGE ? 'linear-gradient(160deg,#3d67a3,#23507f)' : 'linear-gra
     await p2.screenshot({ path: D + (s === 512 ? 'play-symbol-512.png' : 'logo-1024.png') });
   }
   await p2.setViewportSize({ width: 1024, height: 500 });
-  await p2.setContent(`<html><body style="margin:0;width:1024px;height:500px;background:${PFLEGE ? 'linear-gradient(135deg,#3d67a3,#23507f)' : 'linear-gradient(135deg,#13806e,#0a4f44)'};font-family:system-ui,sans-serif;color:#fffaf3;display:flex;align-items:center;gap:52px;padding:0 76px;box-sizing:border-box">
+  await p2.setContent(PFLEGE ? `<html><body style="margin:0;width:1024px;height:500px;background:linear-gradient(135deg,#3d67a3,#23507f);font-family:system-ui,sans-serif;color:#fffaf3;display:flex;align-items:center;gap:52px;padding:0 76px;box-sizing:border-box">
     <img src="${logoImg}" style="width:210px;height:210px;border-radius:46px;box-shadow:0 14px 40px rgba(0,0,0,.35)">
-    ${PFLEGE ? `<div><div style="font-size:66px;font-weight:800;letter-spacing:-1px;line-height:1">SoLo</div><div style="font-size:30px;font-weight:600;opacity:.9;margin-top:4px">Pflege &amp; Rente</div>
+    <div><div style="font-size:66px;font-weight:800;letter-spacing:-1px;line-height:1">SoLo</div><div style="font-size:30px;font-weight:600;opacity:.9;margin-top:4px">Pflege &amp; Rente</div>
     <div style="font-size:34px;font-weight:700;margin-top:16px;line-height:1.25">Hilfen bei Pflege.<br>Geld im Alter.<br><span style="color:#ffc2ad">Briefe verstehen.</span></div>
-    <div style="font-size:24px;margin-top:16px;opacity:.9">Offline · ohne Konto · große Schrift</div></div>` : `<div><div style="font-size:66px;font-weight:800;letter-spacing:-1px;line-height:1">SoLo</div><div style="font-size:26px;font-weight:600;opacity:.85;margin-top:4px">Sozialleistungslotse</div>
-    <div style="font-size:34px;font-weight:700;margin-top:16px;line-height:1.25">Hilfen finden.<br>Stelle per PLZ.<br><span style="color:#ffc2ad">Briefe verstehen.</span></div>
-    <div style="font-size:24px;margin-top:16px;opacity:.9">Bundesweit · offline · ohne Konto · 13 Sprachen</div></div>`}</body></html>`);
+    <div style="font-size:24px;margin-top:16px;opacity:.9">Offline · ohne Konto · große Schrift</div></div></body></html>`
+    : `<html>${SCHRIFT}<body style="margin:0;width:1024px;height:500px;background:${VERLAUF};font-family:${FAMILIE};color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px">
+    <div style="width:560px">${GANZ}</div><div style="font-size:27px;font-weight:450;color:#c8e3ce">Hilfen finden · Anträge ausfüllen · Briefe verstehen</div></body></html>`);
   await p2.waitForTimeout(100);
   await p2.screenshot({ path: D + 'play-werbegrafik-1024x500.png' });
   await b.close(); srv.close();
