@@ -4,7 +4,7 @@
 //   { akte, speichern(akte), privat, kopf (true: Zurück-Knopf und Schließen kommen von src/antragsweg-app.js), vordrucke(namen, weiter) (holt fehlende PDFs, ruft dann weiter()), speichernPrivat(privat oder null), tag: () => 'jjjj-mm-tt', vorgang: () => id, pdf: { lib, schrift, vordruck(name) → Promise<Bytes|null>, ausgeben(bytes, name) } }
 var Antragsweg = (function () {
   'use strict';
-  /* global Akte, AkteAnlagen, PdfAusfuellen, FragenVerzeichnis, FragenBekannt, BelegeSeite */
+  /* global Akte, AkteAnlagen, PdfAusfuellen, FragenVerzeichnis, FragenBekannt, BelegeSeite, PersonenStand */
   var node = typeof module !== 'undefined' && typeof require === 'function';
   var A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
   var P = function () { return typeof PdfAusfuellen !== 'undefined' ? PdfAusfuellen : node ? require('./pdf-ausfuellen.js') : null; };

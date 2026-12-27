@@ -4856,7 +4856,7 @@
   {
    "id": "af-antrag-vorab",
    "bereich": "Bedienung",
-   "pruefung": "„Heute schon Bescheid geben“: kurzer Antrag vorab nur für Jobcenter, Wohngeld, Sozialhilfe, Kinderzuschlag, Unterhaltsvorschuss; nie, wenn eine laufende Leistung enden könnte (jede Leistung × jede laufende aus dem Check und dem Antrag, stattdessen Hinweis zur Beratung); nicht, wenn sie laut Check nicht passt, schon abgeschickt oder der Weg offen ist; Datum leer, Unterschrift von Hand, unsicherer Empfänger nur Art der Stelle; dazu Rundfunk-Zeile in der Karte statt eigener Karte (Zahl der Hilfen, Mappe, Knopf)",
+   "pruefung": "„Heute schon Bescheid geben“: kurzer Antrag vorab nur für Jobcenter, Wohngeld, Sozialhilfe, Kinderzuschlag, Unterhaltsvorschuss; nie, wenn eine laufende Leistung enden könnte (jede Leistung × jede laufende aus dem Check und dem Antrag, stattdessen Hinweis zur Beratung); nicht, wenn sie laut Check nicht passt, schon abgeschickt oder der Weg offen ist; Datum leer, Unterschrift von Hand, unsicherer Empfänger und kein fester Wohnsitz nur Art der Stelle; dazu Rundfunk-Zeile in der Karte statt eigener Karte (Zahl der Hilfen, Mappe, Knopf)",
    "herkunft": "Auftrag David 25.12.2026 (Anschreiben und Rundfunkbeitrag)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -5160,7 +5160,7 @@
   {
    "id": "af-kiz-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Kinderzuschlag (KiZ 1, Anlage Antragsteller/Partner, je Kind Anlage Kind): jeder Schlüssel genau ein Feld; jede offene Angabe gemeldet und nichts dafür eingetragen; Einnahmen der letzten 6 Monate nicht aus „jetzt“ der Akte; ich/Partner/Kinder nicht vertauscht, Kindergeld an Partner → Name und Spalten aus dessen Sicht; keine halben oder abgeschnittenen Zeilen; Feldnamen Alg-1/Alg-2 in den Anlagen umgekehrt; Einnahmen, Ausgaben und Belege nur aus dem laufenden Kalendermonat, sonst neu bestätigen; Entbindungstermin nie vergangen; unbekannte, falsche oder benutzte Datei → nichts eintragen; Unterschrift, Datum, Kindergeldnummer nie; Partner stellt den Antrag: gleiche Einträge wie direkt so erfasst, Konto nur bei eigenem Inhaber; Familienstand „seit“ nie vom falschen Stand",
+   "pruefung": "Haushaltsakte → Kinderzuschlag (KiZ 1, Anlage Antragsteller/Partner, je Kind Anlage Kind): Kindergeldnummer in jedem Vordruck eingetragen oder als „selbst eintragen“ genannt; jeder Schlüssel genau ein Feld; jede offene Angabe gemeldet und nichts dafür eingetragen; Einnahmen der letzten 6 Monate nicht aus „jetzt“ der Akte; ich/Partner/Kinder nicht vertauscht, Kindergeld an Partner → Name und Spalten aus dessen Sicht; keine halben oder abgeschnittenen Zeilen; Feldnamen Alg-1/Alg-2 in den Anlagen umgekehrt; Einnahmen, Ausgaben und Belege nur aus dem laufenden Kalendermonat, sonst neu bestätigen; Entbindungstermin nie vergangen; unbekannte, falsche oder benutzte Datei → nichts eintragen; Unterschrift, Datum, Kindergeldnummer nie; Partner stellt den Antrag: gleiche Einträge wie direkt so erfasst, Konto nur bei eigenem Inhaber; Familienstand „seit“ nie vom falschen Stand",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -9137,7 +9137,7 @@
   {
    "id": "af-andere-person",
    "bereich": "Bedienung",
-   "pruefung": "Die ausdrückliche Antwort „andere Person“ gilt immer, auch bei gleichem oder leerem Geburtsdatum und auf jedem Weg, auf dem SoLo fragt: Konto, Steuer-ID, Rentennummer, Kindergeldnummer, Arbeitsweg und Besitz der vorigen Person stehen nirgends mehr; bei „dieselbe Person“ bleibt alles",
+   "pruefung": "Die ausdrückliche Antwort „andere Person“ gilt immer, auch bei gleichem oder leerem Geburtsdatum und auf jedem Weg, auf dem SoLo fragt: Konto, Steuer-ID, Rentennummer, Kindergeldnummer, Arbeitsweg und Besitz der vorigen Person stehen nirgends mehr; bei „dieselbe Person“ bleibt alles. Auch über mehrere Wechsel: „dieselbe Person“ gibt nie Daten einer noch früheren Person frei",
    "herkunft": "Nachprüfung 27.12.2026 (Zweig form-doppelt)",
    "art": "automatisch",
    "risiko": "hoch",

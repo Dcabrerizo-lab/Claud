@@ -4,6 +4,7 @@
 //   5. Jede Frage jeder Tabelle gegen jede andere: gleicher Wortlaut braucht denselben Speicher, einen Ort in fragen-bekannt.js oder eine Ausnahme mit Grund (test/daten/doppelfragen-ausnahmen.json).
 // Aufruf: node test/test-keine-doppelfrage.js   LISTE=1 zeigt die ungeklärten Paare
 'use strict';
+/* global document */
 const path = require('path'), { JSDOM } = require('jsdom'), SRC = path.join(__dirname, '..', 'src'), src = (n) => require(path.join(SRC, n));
 const FB = src('fragen-bekannt.js'), A = src('akte.js'), G = src('fragen/gemeinsam.js'), F = src('antragsfragen.js'), AW = src('antragsweg.js'), SOZ = src('sozialhilfe-antrag.js'), GE = src('gehoert.js'), AUSNAHMEN = require('./daten/doppelfragen-ausnahmen.json');
 let n = 0, rot = 0; const ck = (t, ok, info) => { n++; if (!ok) { rot++; console.log('FAIL [doppelfrage] ' + t + (info === undefined ? '' : ' -> ' + JSON.stringify(info).slice(0, 500))); } };

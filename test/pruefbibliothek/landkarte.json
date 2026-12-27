@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-27",
- "testdateien": 473,
+ "testdateien": 477,
  "ausgeliefert": [
   "start"
  ],
@@ -1051,9 +1051,9 @@
    "tests": [
     "test/dom-test.js",
     "test/test-antragsweg-bekannt.js",
+    "test/test-keine-doppelfrage.js",
     "test/test-ohne-geld.js",
-    "test/test-suche.js",
-    "test/test-umfang-start-dom.js"
+    "test/test-suche.js"
    ]
   },
   {
@@ -8969,7 +8969,7 @@
     "test/test-akte-check.js",
     "test/test-akte.js",
     "test/test-alg-antrag.js",
-    "test/test-antragsfragen.js"
+    "test/test-andere-person.js"
    ]
   },
   {
@@ -9103,9 +9103,9 @@
    "tests": [
     "test/test-aenderung.js",
     "test/test-amtlich.js",
+    "test/test-andere-person.js",
     "test/test-antraege-einbau-browser.js",
-    "test/test-antraege.js",
-    "test/test-antrag-fertig.js"
+    "test/test-antraege.js"
    ]
   },
   {
@@ -9137,9 +9137,9 @@
    "tests": [
     "test/test-aenderung.js",
     "test/test-antraege-einbau-browser.js",
+    "test/test-antrag-wahl-browser.js",
     "test/test-behoerden.js",
-    "test/test-faelle.js",
-    "test/test-lpg-antrag.js"
+    "test/test-faelle.js"
    ]
   },
   {
