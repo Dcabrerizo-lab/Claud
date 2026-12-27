@@ -135,23 +135,25 @@ var FragenBekannt = (function () {
   function heizungAn(a) { return WOHNT.sozialhilfe(a, 'heizungAn') ? (a.gs || {}).heizungAn || '' : ''; }
   function wgMiete(a) { return WOHNT.wohngeld(a) && W().wohnArt(a) === 'miete' && a.wg.ichBin !== 'eigenesMfh' ? cent(a.wg.gesamtmiete) : null; }
   function w1(wert, aus, teile) { return { wert: wert, aus: aus, teile: teile || '' }; }
-  var MITH = 'mit Heizung', OHNEH = 'ohne Heizung';
+  var MITH = 'mit Heizung', OHNEH = 'ohne Heizung', RECH = 'von SoLo ausgerechnet', MITR = 'mit Heizung, ausgerechnet', OHNER = 'ohne Heizung, ausgerechnet'; // Ausgerechnetes übernimmt nur der Knopf
   var RECHNEN = {
     // Wohngeld Punkt „Gesamtmiete“: alles, was an den Vermieter geht. Die Heizung gehört nur dazu, wenn sie an den Vermieter geht; weiß SoLo das nicht, stehen beide Beträge zur Wahl
     'wohngeld:gesamtmiete': function (k) {
       if (!wohnZiel('wohngeld', k.a)) return []; var a = k.a, m = miete(a), l = []; if (m.alles) return [w1(euro(m.alles), '*')]; if (m.sonst || m.kalt === null || m.neben === null) { var ww = WOHNT.wbs(a) ? cent(a.wbs.warmmiete) : null; return ww ? [w1(euro(ww), 'wbs', MITH)] : []; }
-      var ohne = m.kalt + m.neben, an = heizungAn(a); if (m.heiz && an !== 'versorger') l.push(w1(euro(ohne + m.heiz), '*', MITH)); if (m.heiz !== null && (an !== 'vermieter' || !m.heiz)) l.push(w1(euro(ohne), '*', m.heiz ? OHNEH : '')); return l;
+      var ohne = m.kalt + m.neben, an = heizungAn(a); if (m.heiz && an !== 'versorger') l.push(w1(euro(ohne + m.heiz), '*', MITR)); if (m.heiz !== null && (an !== 'vermieter' || !m.heiz)) l.push(w1(euro(ohne), '*', m.heiz ? OHNER : RECH)); return l;
     },
     'wbs:kaltmiete': function (k) { if (!wohnZiel('wbs', k.a)) return []; var m = miete(k.a); return m.kalt ? [w1(euro(m.kalt), '*')] : []; },
     'wbs:warmmiete': function (k) {
-      if (!wohnZiel('wbs', k.a)) return []; var a = k.a, m = miete(a), g = wgMiete(a), l = []; if (m.alles) l.push(w1(euro(m.alles), '*')); else if (!m.sonst && m.kalt !== null && m.neben !== null && m.heiz !== null) l.push(w1(euro(m.kalt + m.neben + m.heiz), '*'));
+      if (!wohnZiel('wbs', k.a)) return []; var a = k.a, m = miete(a), g = wgMiete(a), l = []; if (m.alles) l.push(w1(euro(m.alles), '*')); else if (!m.sonst && m.kalt !== null && m.neben !== null && m.heiz !== null) l.push(w1(euro(m.kalt + m.neben + m.heiz), '*', RECH));
       if (g && ((a.wg.enthalten || {}).heizung || {}).da === 'ja' && ['strom', 'garage', 'service'].every(function (x) { return anteil(a, x) === 0; }) && ((a.wg.enthalten || {}).anDritte || {}).da === 'nein') l.push(w1(euro(g), 'wohngeld')); return l;
     },
-    'wbs:mieteBW': function (k) { if (!wohnZiel('wbs', k.a)) return []; var m = miete(k.a), g = wgMiete(k.a), l = []; if (!m.sonst && m.kalt !== null && m.neben !== null) { l.push(w1(euro(m.kalt + m.neben), '*', m.heiz ? OHNEH : '')); if (m.heiz) l.push(w1(euro(m.kalt + m.neben + m.heiz), '*', MITH)); } else if (m.alles) l.push(w1(euro(m.alles), '*')); else if (g) l.push(w1(euro(g), 'wohngeld')); return l; },
+    'wbs:mieteBW': function (k) { if (!wohnZiel('wbs', k.a)) return []; var m = miete(k.a), g = wgMiete(k.a), l = []; if (!m.sonst && m.kalt !== null && m.neben !== null) { l.push(w1(euro(m.kalt + m.neben), '*', m.heiz ? OHNER : RECH)); if (m.heiz) l.push(w1(euro(m.kalt + m.neben + m.heiz), '*', MITR)); } else if (m.alles) l.push(w1(euro(m.alles), '*')); else if (g) l.push(w1(euro(g), 'wohngeld')); return l; },
     '*:grundmiete': function (k) { var c = WOHNT.wbs(k.a) ? cent(k.a.wbs.kaltmiete) : null; return c ? [w1(euro(c), 'wbs')] : []; },
     '*:heizkosten': function (k) { var c = anteil(k.a, 'heizung'); return c ? [w1(euro(c), 'wohngeld')] : []; },
     '*:nebenkosten': function (k) { // Warmmiete minus Kaltmiete minus Heizung, alle drei aus Angaben zu dieser Wohnung
-      var a = k.a, t = WOHNT.wbs(a), warm = t ? cent(a.wbs.warmmiete) : null, kalt = t ? cent(a.wbs.kaltmiete) : null, h = anteil(a, 'heizung') || (a.pauschal === 'nein' ? cent(a.heizkosten) : null); if (warm === null || kalt === null || !h) return []; var r = warm - kalt - h; return r > 0 ? [w1(euro(r), 'wbs')] : [];
+      var a = k.a, t = WOHNT.wbs(a), warm = t ? cent(a.wbs.warmmiete) : null, kalt = t ? cent(a.wbs.kaltmiete) : null, h = anteil(a, 'heizung') || (a.pauschal === 'nein' ? cent(a.heizkosten) : null); if (warm === null || kalt === null || !h) return [];
+      var g = cent(a.grundmiete), eig = a.pauschal === 'nein' ? cent(a.heizkosten) : null, wg = anteil(a, 'heizung'); if (g !== null && g !== kalt) return []; if (eig !== null && wg && eig !== wg) return []; // Beträge aus verschiedenen Mieten nie mischen (Prüfer-Fund 27.12.2026)
+      var r = warm - kalt - h; return r > 0 ? [w1(euro(r), 'wbs', RECH)] : [];
     },
     '*:pauschalmiete': function (k) { var g = wgMiete(k.a), l = [], ww = WOHNT.wbs(k.a) ? cent(k.a.wbs.warmmiete) : null; if (g && ((k.a.wg.enthalten || {}).heizung || {}).da === 'ja') l.push(w1(euro(g), 'wohngeld')); if (ww) l.push(w1(euro(ww), 'wbs')); return l; },
     // Was in der Miete steckt: nur die bekannten Teile, der Rest bleibt offen
@@ -281,7 +283,9 @@ var FragenBekannt = (function () {
     var l = [], unklar = false; inBG(k).forEach(function (y) { Object.keys(ALSBESITZ).forEach(function (x) {
       var e = gsVerm(y.p, x); if (ALSBESITZ[x][0] !== art || e.da !== 'ja') return; var b = A().betrag(e.betrag); if (!b || (!EINZELN[x] && txt(e.anzahl) !== '1')) { unklar = true; return; }
       l.push(art === 'auto' ? { wem: txt(txt(y.p.vor) + ' ' + txt(y.p.nach)), wert: b } : ALSBESITZ[x][1] ? { wem: y.p.id, fuer: A().wer(y.p), art: ALSBESITZ[x][1], wert: b } : { wem: y.p.id, fuer: A().wer(y.p), wert: b });
-    }); }); return unklar || !l.length ? [] : [w1(l, 'sozialhilfe')];
+    }); }); if (unklar || !l.length) return [];
+    // Wer in der Sozialhilfe dazu noch nichts gesagt hat, fehlt im Vorschlag: dazusagen, sonst sieht die Liste vollständig aus
+    var o = w1(l, 'sozialhilfe'); o.fehlt = inBG(k).filter(function (y) { return !Object.keys(ALSBESITZ).some(function (x) { return ALSBESITZ[x][0] === art && /^(ja|nein)$/.test(gsVerm(y.p, x).da || ''); }); }).map(function (y) { return txt(y.p.vor) || txt(y.p.nach); }).filter(Boolean).join(', '); return [o];
   }
   ['konto', 'bargeld', 'sparen', 'auto', 'altersvorsorge', 'versicherung', 'bausparen', 'wertpapiere', 'eigenheim', 'weitereImmobilie', 'grundstueck', 'schenkung10Jahre', 'sonstigesVermoegen', 'selbstImHaushalt'].forEach(function (x) { RECHNEN['*:' + x] = besitzArten; }); // eine Ankreuzfrage für alle Arten
   ['bargeld', 'konto', 'sparen', 'wertpapiere', 'bausparen'].forEach(function (x) { RECHNEN['*:besitz:' + x] = function (k) { return besitzAus(k, x); }; }); RECHNEN['*:autos'] = function (k) { return besitzAus(k, 'auto'); };
@@ -292,7 +296,7 @@ var FragenBekannt = (function () {
   }
   function summe(k, art, x, mitZahl) {
     var l = zeilenVon(k, art), nur = { giro: /giro/i, spar: /sparkonto|sparbuch|tagesgeld/i }[x]; if (!l.length || l.some(function (z) { return !z.wert || z.wert.charAt(0) === '-' || (nur && !nur.test(z.art)); })) return [];
-    var o = { da: 'ja', betrag: euro(l.reduce(function (s, z) { return s + cent(z.wert); }, 0)) }; if (mitZahl) o.anzahl = String(l.length); return [w1([o], '*')];
+    var o = { da: 'ja', betrag: euro(l.reduce(function (s, z) { return s + cent(z.wert); }, 0)) }; if (mitZahl) o.anzahl = String(l.length); return [w1([o], '*', l.length > 1 ? RECH : '')];
   }
   [['bargeld', 'bargeld'], ['konto', 'giro', 1], ['sparen', 'spar', 1], ['bausparen', 'bauspar', 1], ['wertpapiere', 'wertpapier', 1], ['auto', 'kfz', 1]].forEach(function (x) { RECHNEN['sozialhilfe:verm:' + x[1]] = function (k) { return summe(k, x[0], x[1], !!x[2]); }; });
   // Arten, die bei dieser Person schon mit Namen stehen (auch bei mehreren im Haushalt)
@@ -310,7 +314,7 @@ var FragenBekannt = (function () {
   RECHNEN['sozialhilfe:alle:versicherung'] = function (k) { var v = (k.p || {}).versicherungen || [], l = ['kfz', 'altersvorsorge'].filter(function (x) { return v.indexOf(x) >= 0; }); return l.length ? [{ wert: l, aus: '*', dazu: true }] : []; };
   function vorschlaege(k, antrag, id) {
     var l = [], da = {}, ohne = function (v) { return JSON.stringify(v); }; try { l = ausFakten(k, antrag, id).concat(RECHNEN[antrag + ':' + id] ? RECHNEN[antrag + ':' + id](k) : []); } catch (_) { return []; }
-    return l.filter(function (v) { if (leer(v.wert)) return false; var s = ohne(v.wert); if (da[s]) return false; return (da[s] = true); }).map(function (v) { return { wert: JSON.parse(JSON.stringify(v.wert)), aus: name(v.aus), teile: v.teile || '', dazu: v.dazu === true }; });
+    return l.filter(function (v) { if (leer(v.wert)) return false; var s = ohne(v.wert); if (da[s]) return false; return (da[s] = true); }).map(function (v) { return { wert: JSON.parse(JSON.stringify(v.wert)), aus: name(v.aus), teile: v.teile || '', dazu: v.dazu === true, fehlt: v.fehlt || '' }; });
   }
   // Frage auf dem Bildschirm → Ort hier. T = Fragen-Tabelle, x = Eintrag aus fehlende(), frei = Schlüssel der freiwilligen Frage. Gemeinsame Fragen und alles in der Akte selbst (Jobcenter) heißen '*'
   function fuerFrage(T, x, k, frei) {
@@ -318,8 +322,25 @@ var FragenBekannt = (function () {
     if (antrag === 'unterhaltsvorschuss' && x.bereich === 'ich') i = 0; if (antrag === 'elterngeld' && x.wer) { i = G.index({ a: k.a, x: x, i: null }); if (i < 0) return []; }
     if (!((T.fragen || {})[x.id]) || (/^(weiterbewilligung|anlagen)$/.test(antrag) && (bekannteFragen()['*:' + id]))) antrag = '*'; return vorschlaege(Object.assign({}, k, { i: i, p: i == null ? k.p : pp(k.a)[i] }), antrag, id);
   }
+  // ---------- „Kommt nicht wieder“ und „Dort steht etwas anderes“ ----------
+  // a.vorschlagWeg[Schlüssel] = Prüfzahl des Vorschlags, den die Person geleert oder verworfen hat (nie der Wert). Ändert sich die Angabe im anderen Antrag, gilt er nicht mehr
+  function zahl(l) { var s = JSON.stringify((l || []).map(function (y) { return y.wert; })), h = 5381; for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
+  function merkeWeg(a, key, l) { if (l && l.length) (a.vorschlagWeg = a.vorschlagWeg || {})[key] = zahl(l); }
+  function istWeg(a, key, l) { return !!(l && l.length) && (a.vorschlagWeg || {})[key] === zahl(l); }
+  function gleichWert(x, y) { var c = cent(x), d = cent(y); return c !== null && d !== null ? c === d : txt(x).toLowerCase() === txt(y).toLowerCase(); }
+  // Eigene Angabe da, aber in einem anderen Antrag steht (inzwischen) etwas anderes: nur zeigen, nie ändern
+  function anders(a, key, hier, l) { return leer(hier) || Array.isArray(hier) || !l.length || istWeg(a, key, l) || l.some(function (y) { return gleichWert(y.wert, hier); }) ? [] : l; }
+  // Alle Mietbeträge eines Antrags mit abweichender Angabe anderswo: [{ id, antrag, name, key, hier, l }]
+  var MIETE = { 'wohngeld:gesamtmiete': 'Miete', 'wbs:kaltmiete': 'Miete ohne Nebenkosten', 'wbs:warmmiete': 'Miete mit allen Kosten', 'wbs:mieteBW': 'Miete', '*:grundmiete': 'Grundmiete', '*:nebenkosten': 'Nebenkosten', '*:heizkosten': 'Heizkosten', '*:pauschalmiete': 'Miete mit allen Kosten' };
+  function mieteAnders(k, antrag) {
+    var orte = [antrag].concat(/^(weiterbewilligung|sozialhilfe|kinderzuschlag)$/.test(antrag) ? ['*'] : []), a = k.a, kk = Object.assign({}, k, { i: null, p: null, x: {} });
+    return Object.keys(MIETE).map(function (o) {
+      var q = o.split(':'), id = q[1]; if (orte.indexOf(q[0]) < 0) return null; if (q[0] === '*' && (!WOHNT['*'](a) || a.wohnen !== 'miete' || (id === 'pauschalmiete') !== (a.pauschal === 'ja'))) return null; if (q[0] !== '*' && !wohnZiel(q[0], a)) return null;
+      var hier = q[0] === '*' ? txt(a[id]) : lies(k, q[0], id, null, {}), key = q[0] + ':' + id + ':', l = anders(a, key, hier, vorschlaege(kk, q[0], id)); return l.length ? { id: id, antrag: q[0], name: MIETE[o], key: key, hier: hier, l: l } : null;
+    }).filter(Boolean);
+  }
   // Für den Test „keine Tatsache zweimal gefragt“: alle Fragen, die hier einen Ort haben
   function bekannteFragen() { var o = {}; FAKTEN.forEach(function (f) { f.orte.forEach(function (q) { o[q[0] + ':' + q[1]] = f.id; }); }); Object.keys(RECHNEN).forEach(function (x) { if (!o[x]) o[x] = 'rechnen'; }); return o; }
-  return { vorschlaege: vorschlaege, fuerFrage: fuerFrage, FAKTEN: FAKTEN, RECHNEN: RECHNEN, bekannteFragen: bekannteFragen, TAB: TAB };
+  return { name: name, merkeWeg: merkeWeg, istWeg: istWeg, anders: anders, mieteAnders: mieteAnders, vorschlaege: vorschlaege, fuerFrage: fuerFrage, FAKTEN: FAKTEN, RECHNEN: RECHNEN, bekannteFragen: bekannteFragen, TAB: TAB };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenBekannt;

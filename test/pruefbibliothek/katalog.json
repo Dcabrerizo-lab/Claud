@@ -9189,6 +9189,120 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-besitz-person",
+   "bereich": "Bedienung",
+   "pruefung": "Vermögen nie bei der falschen Person: Gehört eine gespeicherte Zeile niemandem mehr (Person entfernt, nicht mehr im Haushalt des Jobcenters, andere Person auf der Karte, nie zugeordnet), fragt SoLo „Wem gehört es?“ und hängt sie nie still um; alle acht Arten, Hauptantrag und Weiterbewilligung",
+   "herkunft": "Unabhängige Prüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-keine-doppelfrage.js#doppel-besitz"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-entfernte-person",
+   "bereich": "Bedienung",
+   "pruefung": "Wer entfernt ist, hinterlässt nichts: Konten, anderer Besitz, Auto, Weg zur Arbeit, Versicherungen und Nummern verschwinden aus der Akte und gehen nie in die Weitergabe; „Rückgängig“ holt alles zurück; auch verneinte Angaben und der Vermieter der früheren Wohnung gehen nicht mit",
+   "herkunft": "Unabhängige Prüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-keine-doppelfrage.js#doppel-entfernt"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-keine-trotz-bekannt",
+   "bereich": "Bedienung",
+   "pruefung": "„Keine Einnahmen“ entsteht nie durch „Weiter“, wenn in einem anderen Antrag Geld steht: Der Hinweis nennt die Art und bleibt stehen, auch bei teilweiser Antwort; „keine“ nur mit eigenem Knopf",
+   "herkunft": "Unabhängige Prüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-keine-doppelfrage.js#doppel-keine"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ausgerechnet",
+   "bereich": "Bedienung",
+   "pruefung": "Beträge aus verschiedenen Mieten werden nie verrechnet; jede Summe heißt „ausgerechnet“ und wird nur mit dem Knopf übernommen; steht die Miete in einem anderen Antrag anders, zeigt SoLo beide Beträge und ändert nichts",
+   "herkunft": "Unabhängige Prüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-keine-doppelfrage.js#doppel-rechnen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-vorschlag-ehrlich",
+   "bereich": "Bedienung",
+   "pruefung": "Vorschläge: Geleertes kommt nach „Weiter“ und nach dem Öffnen nicht wieder, Vorangetipptes nennt Person und Quelle, Unvollständiges nennt, wer fehlt; Kindergeldnummer und frühere Namen im Kindergeldantrag bei der richtigen Person",
+   "herkunft": "Unabhängige Prüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-keine-doppelfrage.js#doppel-ehrlich"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "wg-kindergeldnummer",
+   "bereich": "Bedienung",
+   "pruefung": "Weitergabe: Der Haken für Kontonummer, Steuer-ID und Versicherungsnummern nennt auch die Kindergeldnummer (13 Sprachen) und gibt sie mit; Formatversion 6, damit ältere Fassungen „Bitte SoLo aktualisieren“ sagen",
+   "herkunft": "Unabhängige Prüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-werte.js#wg-kgnr"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

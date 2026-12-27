@@ -183,7 +183,7 @@
   "kw.ft.pruefung": "Datele din „Verifică o scrisoare” ({n})",
   "kw.teil.pruefungT": "De acestea țin „Nume și adresă” și „Date și completări din formulare”. Se trimit și ele. Scrisorile altei persoane nu se trimit.",
   "kw.teil.akte": "Date pentru cereri",
-  "kw.teil.akteT": "De exemplu nume, data și locul nașterii, cetățenie, stare civilă, telefon, angajator, venit, avere, chirie și sănătate pentru toate persoanele, inclusiv despre celălalt părinte. Numărul de cont, codul fiscal și numerele de asigurare nu sunt incluse aici.",
+  "kw.teil.akteT": "De exemplu nume, data și locul nașterii, cetățenie, stare civilă, telefon, angajator, venit, avere, chirie și sănătate pentru toate persoanele, inclusiv despre celălalt părinte. Numărul de cont, codul fiscal, numerele de asigurare și numărul Kindergeld nu sunt incluse aici.",
   "kw.teil.akteThemen": "Teme: {themen}.",
   "kw.th.person": "Persoane ({n})",
   "kw.th.geld": "Muncă și bani",
@@ -197,7 +197,7 @@
   "kw.teil.aufenthaltHier": "Aici apare și situația șederii tale.",
   "kw.teil.defekt": "Nu poate fi transmis, rămâne aici: {teile}",
   "kw.imp.altDa": "Datele tale sunt în continuare în dosarul vechi.",
-  "kw.teil.nummern": "Trimite și numărul de cont, codul fiscal și numerele de asigurare",
+  "kw.teil.nummern": "Trimite și numărul de cont, codul fiscal, numerele de asigurare și numărul Kindergeld",
   "kw.teil.nummernT": "Și titularul contului, sexul, numerele de dosar și numerele de înmatriculare. Atunci centrul de consiliere nu mai este nevoit să le scrie din nou. Dă-le doar celor în care ai încredere. Notițele și scrisorile tale pot conține numere și fără această bifă. Verifică-le.",
-  "kw.imp.nummern": "Numărul de cont, codul fiscal și numerele de asigurare, și titularul contului, sexul, numerele de dosar și de înmatriculare"
+  "kw.imp.nummern": "Numărul de cont, codul fiscal, numerele de asigurare și numărul Kindergeld, și titularul contului, sexul, numerele de dosar și de înmatriculare"
 }
