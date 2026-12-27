@@ -40,7 +40,7 @@ var Navigation = (function () {
   }
 
   // ---------- Ebenen und Verlauf ----------
-  var app = null, st = [], k = 0, sitzung = '', warte = null, spaet = null, geplant = false, stumm = false;
+  var app = null, st = [], k = 0, sitzung = '', warte = null, spaet = null, geplant = false, stumm = false, zurueckLauf = false;
   function zustand(e, i) { return { solo: sitzung, i: i, t: e.tiefe, p: e.pfad }; }
   function adresse(e) { return '#' + String(e.pfad).split('/')[0]; }
   function setze(art, e, i) { try { history[art](zustand(e, i), '', adresse(e)); } catch (x) { /* ohne Verlauf (z. B. file: in alten WebViews) */ } }
@@ -52,6 +52,16 @@ var Navigation = (function () {
   function appEbene() { var e = app.ebene(), n = stufen(); return n ? { pfad: e.pfad + '/stufe' + n, tiefe: e.tiefe + n } : e; }
   function ebene() { var e = appEbene(), a = typeof document !== 'undefined' && document.getElementById('app'); var m = e.tiefe === 0 && typeof window !== 'undefined' && window.Menue && window.Menue.offen(); // Startseite: offenes Menü ebenso, sonst verließe Browser-Zurück SoLo
     return m || (a && a.classList.contains('pm')) ? { pfad: e.pfad + BLATT, tiefe: e.tiefe + 1 } : e; }
+  // „Zurück“ führt auch an dieselbe Stelle der Seite: Beim Tiefergehen merkt sich die Ebene darüber, wie weit sie gerollt war (nur im Arbeitsspeicher). Vorher stand man nach „Zurück“ immer oben und
+  // suchte in langen Listen neu (Fund 27.12.2026, Test [klick-ziele]). Menü, Logo und „Später weitermachen“ sind kein Zurück: Dort beginnt die Seite oben
+  var klick = null, stelleNr = 0, KEINZURUECK = '#appnav, #mnLogo, .spaeter-k, .ac-spaeter';
+  function rollen() { return typeof window !== 'undefined' && window.scrollY || 0; }
+  function merkeKlick(ev) { stelleNr++; try { klick = { pfad: ebene().pfad, y: rollen(), frei: !(ev.target && ev.target.closest && ev.target.closest(KEINZURUECK)) }; } catch (x) { klick = null; } }
+  function stelle(y) {
+    if (!(y > 0)) return; var nr = ++stelleNr, bis = Date.now() + 300;
+    // kurz dranbleiben: Listen am PC zeichnen sich erst danach. Rollt oder tippt die Person selbst, gilt das
+    (function los() { if (nr !== stelleNr) return; if (Math.abs(rollen() - y) > 2) { try { window.scrollTo(0, y); } catch (x) { return; } } if (Date.now() < bis) setTimeout(los, 40); })();
+  }
   function gleich(a, b) { return a && b && a.pfad === b.pfad && a.tiefe === b.tiefe; }
 
   // Stand der App mit dem Verlauf abgleichen. nachVor: nach Vorwärts nicht zurückspringen, nur ersetzen.
@@ -67,12 +77,13 @@ var Navigation = (function () {
     if (!(hs && hs.solo === sitzung) && app.folgtAdresse && app.folgtAdresse()) return;
     if (!(hs && hs.solo === sitzung)) { k++; st.length = k; st[k] = e; setze('replaceState', e, k); return; }
     if (gleich(e, cur)) { if (location.hash !== adresse(e)) setze('replaceState', e, k); return; }
-    if (e.tiefe > cur.tiefe) { k++; st.length = k; st[k] = e; setze('pushState', e, k); return; }
+    if (e.tiefe > cur.tiefe) { if (klick && klick.pfad === cur.pfad) cur.y = klick.y; k++; st.length = k; st[k] = e; setze('pushState', e, k); return; }
     if (e.tiefe === cur.tiefe || nachVor || k === 0) { st[k] = e; setze('replaceState', e, k); return; }
     // höher: im Verlauf zurück bis zum Eintrag dieser Ebene (größter Eintrag mit Tiefe <= neue Tiefe)
     var j = k - 1; while (j > 0 && st[j].tiefe > e.tiefe) j--;
     // Kein Eintrag dieser Ebene da (z. B. Ergebnis direkt geöffnet, dann „ändern“): den darüber behalten, nicht überschreiben. Sonst fehlt die Startseite im Verlauf und Browser-Zurück verlässt die App
     if (st[j].tiefe < e.tiefe) j++; if (j === k) { st[k] = e; setze('replaceState', e, k); return; }
+    if (st[j].y && st[j].pfad === e.pfad) { e.y = st[j].y; if (zurueckLauf || (klick && klick.frei && cur.pfad === e.pfad + BLATT)) stelle(e.y); }
     warte = { e: e, j: j, nochmal: false };
     // Kein popstate in 1,5 s: weiter ohne ihn. Kommt er doch noch (langsames Gerät), gehört er zu diesem Schritt und ist kein „Zurück“ der Person (spaet, höchstens 5 s)
     setTimeout(function () {
@@ -102,8 +113,9 @@ var Navigation = (function () {
     var n = s.i, sp = spaet; spaet = null;
     if (sp && n === sp.j && n < k) { k = n; st[k] = sp.e; setze('replaceState', sp.e, k); abgleich(false); return; }
     if (n < k) {
-      var schritte = k - n; k = n; st[n] = { pfad: s.p, tiefe: s.t };
+      var schritte = k - n, alt = st[n]; k = n; st[n] = { pfad: s.p, tiefe: s.t };
       for (var i = 0; i < schritte; i++) if (!eineEbeneHoch()) break;
+      if (alt && alt.y && ebene().pfad === alt.pfad) { st[n].y = alt.y; stelle(alt.y); }
       abgleich(false);
     } else if (n > k) {
       k = n; st[n] = { pfad: s.p, tiefe: s.t };
@@ -119,7 +131,7 @@ var Navigation = (function () {
   function zurueck() {
     if (!app) return false;
     if (!eineEbeneHoch()) return false;
-    abgleich(false);
+    zurueckLauf = true; try { abgleich(false); } finally { zurueckLauf = false; }
     return true;
   }
 
@@ -151,6 +163,7 @@ var Navigation = (function () {
     st = [ebene()]; k = 0; warte = null; spaet = null;
     setze('replaceState', st[0], 0);
     window.addEventListener('popstate', beiPop);
+    document.addEventListener('click', merkeKlick, true); ['wheel', 'touchstart', 'keydown'].forEach(function (n) { document.addEventListener(n, function () { stelleNr++; }, { capture: true, passive: true }); });
     // ein Knopf für alle Zurück-Knöpfe; andere Klicks können die Ebene ändern: danach abgleichen
     document.addEventListener('click', function (ev) {
       var b = ev.target && ev.target.closest ? ev.target.closest('[data-nav-zurueck]') : null;

@@ -88,7 +88,7 @@ function finde(d) {
   const sichtbar = (e) => { if (!e || e.closest('[hidden], [inert]') || e.disabled || (e.checkVisibility && !e.checkVisibility()) /* in einem zugeklappten Bereich */) return false; const r = e.getClientRects(); if (!r.length || r[0].width < 1 || r[0].height < 1) return false; for (let x = e; x && x !== document.body; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity === 0) return false; } return true; };
   document.querySelectorAll('[data-fv]').forEach((e) => e.removeAttribute('data-fv'));
   let el = null;
-  if (d.id) { el = document.getElementById(d.id); if (!sichtbar(el)) el = null; }
+  if (d.id) { el = document.getElementById(d.id); if (el && !sichtbar(el)) return false; /* da, aber gerade nicht zu sehen (z. B. im Menü): nie einen anderen Knopf mit demselben Text nehmen */ }
   if (!el) {
     const L = window.__fvLage();
     let wurzel = document;

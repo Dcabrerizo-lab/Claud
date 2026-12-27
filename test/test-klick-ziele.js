@@ -23,7 +23,7 @@ function ort() {
   let pfad = app.getAttribute('data-ansicht'); try { const p = window.Navigation.pfad(); if (p && p.split('/')[0] === pfad) pfad = p; } catch (e) { /* noch nicht bereit */ }
   let af = aw && typeof Antragsfragen !== 'undefined' && Antragsfragen.seite ? String(Antragsfragen.seite() || '') : ''; const awh = aw ? ((document.querySelector('#aw .aw h2') || {}).textContent || '').replace(/\u00ad/g, '') : '';
   // Seiten im Antrag, die der Fragen-Bildschirm nicht selbst kennt, am Namen erkennen; Grundsicherungsgeld (eigene Seiten) ganz am Namen
-  af = /^Konto und Nummern/.test(awh) ? 'konto' : /^Formulare vom Amt holen/.test(awh) ? 'holen' : /^Lese-Blatt/.test(awh) ? 'leseblatt' : /^Heute schon/.test(awh) ? 'vorab' : af || awh;
+  af = /^Konto und Nummern/.test(awh) ? 'konto' : /^Formulare vom Amt holen/.test(awh) ? 'holen' : /^Lese-Blatt/.test(awh) ? 'leseblatt' : /^Heute schon/.test(awh) ? 'vorab' : af || (aw === 'wahl' ? '' : awh);
   const wurzel = L.blatt && L.blatt[0] !== '.' && $(L.blatt) || (aw && $('aw')) || document;
   const h = [...wurzel.querySelectorAll('h1,h2,h3,summary,legend,.es-q,#sfFrage,#pa-q')].filter(sicht).map((e) => e.textContent.replace(/\u00ad/g, '').trim().replace(/\s+/g, ' ').slice(0, 80)).filter(Boolean);
   const f = document.activeElement;
