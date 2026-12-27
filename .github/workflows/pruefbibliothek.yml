@@ -68,7 +68,7 @@ jobs:
     secrets: inherit
 
   fassungen:
-    name: Drei Fassungen bauen, Katalog prüfen
+    name: Auslieferfassung bauen, Katalog prüfen
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

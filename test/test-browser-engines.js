@@ -8,7 +8,7 @@
 //                 → Frist eintragen → Mein Ordner → „An meine Beratungsstelle geben“ (SoLo-Datei) → Beratungsmodus (Start/Voll; bei Pflege
 //                 nimmt die Vollversion entgegen) → Datei mit Code empfangen → neuer Vorgang. Echte Technik der Engine: Web Crypto,
 //                 CompressionStream, Datei-Auswahl, Teilen-Menü (abgefangen).
-//   3. e2e      – vorhandene Browsertests mit BROWSER=…: e2e-rundgang (voll), e2e-briefe, e2e-pflege, e2e-variante-kinder (Pflege).
+//   3. e2e      – vorhandene Browsertests mit BROWSER=…: e2e-rundgang, e2e-briefe, e2e-pflege.
 //                 e2e-beh, e2e-einfach, e2e-klein und der Zufallstest laufen schon sonntags in schwer.yml (Job „Browsertests“).
 // Aufruf: node test/test-browser-engines.js [webkit|firefox|chromium[,…]] [--teil seiten,ablaeufe,e2e]  (ohne Engine: $BROWSER, sonst webkit,firefox)
 // Liste test/listen/browser-engines.txt (zwei Teile, laufen mit -j 2 parallel)
@@ -226,7 +226,7 @@ async function seiten(engine) {
 }
 
 function e2e(engine) {
-  for (const t of ['e2e-rundgang.js', 'e2e-briefe.js', 'e2e-pflege.js', 'e2e-variante-kinder.js']) {
+  for (const t of ['e2e-rundgang.js', 'e2e-briefe.js', 'e2e-pflege.js']) {
     const r = spawnSync('node', [path.join(__dirname, t)], { env: Object.assign({}, process.env, { BROWSER: engine }), encoding: 'utf8', timeout: 15 * 60 * 1000 });
     const aus = (r.stdout || '') + (r.stderr || '');
     check('[' + engine + '] ' + t + ' grün', r.status === 0, aus.split('\n').filter((z) => /FAIL|FEHLER|Error/.test(z)).slice(0, 6).join(' | ') || aus.slice(-300));

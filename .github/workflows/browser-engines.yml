@@ -3,7 +3,7 @@ name: Browser-Technik WebKit und Firefox
 # Qualitätstor Punkt 7 (Auftrag David 13.12.2026): alle Seiten und Haupt-Abläufe aller drei Fassungen zusätzlich in WebKit (Technik der
 # iPhone-App, WKWebView) und Firefox – test/test-browser-engines.js über die Liste test/listen/browser-engines.txt (Marke [engines]):
 # jede Seite der Seitenkarte; Check → Ergebnis → Antragsmappe → Brief „Text einfügen“ → Frist → Mein Ordner → Weitergabe senden/empfangen
-# → Beratungsmodus; dazu e2e-rundgang, e2e-briefe, e2e-pflege, e2e-variante-kinder mit BROWSER=…
+# → Beratungsmodus; dazu e2e-rundgang, e2e-briefe, e2e-pflege mit BROWSER=…
 # NICHT im Pflicht-Check (neu): bei Pull Requests als eigener, sichtbarer Check (rot = ansehen), auf main/sonntags bei Rot ein Issue
 # mit Label „pruefung-engines“. Chromium prüft ci.yml.
 on:

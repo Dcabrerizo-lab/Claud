@@ -127,24 +127,9 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   await p.fill('#elText', 'Mitwirkungspflichten nach § 60 SGB I\nBitte reichen Sie folgende Unterlagen bis zum 15.05.2026 ein.'); await p.click('#elLesen'); await p.click('#elJa');
   ok('Mitwirkung in der Kachel: Erklärung mit Frist', /Unterlagen/.test(await p.textContent('#elErg')) && /15\.05\.2026/.test(await p.textContent('#elErg')));
   await p.click('#briefZurueck');
-  // Antragsformular: Kachel zeigt die Formular-Erklärung, Einlesen ist dort nicht doppelt
+  // Antragsformular: die Auslieferfassung erklärt keine einzelnen Felder, sie führt zum Ausfüllen (keine Sackgasse)
   await kachel(p, '#brief-ab'); await kachel(p, '#brief-af');
-  ok('Kachel Antragsformular zeigt das Formular-Scannen', await p.isVisible('#scan') && !(await p.isVisible('#einlesen')));
-  ok('Antragsformular: großer Foto-Knopf statt Dateifeld', await p.isVisible('#scan .sc-foto') && (await p.getAttribute('#sc-file', 'class')).includes('vh'));
-  const FORMULAR = 'Antrag auf Wohngeld\n1. Angaben zur antragstellenden Person\nFamilienname, Vorname\nGeburtsdatum\nIBAN\n2. Haushaltsmitglieder\nFamilienstand\n3. Wohnkosten\nGesamtmiete monatlich\nHeizkosten\nWohnfläche in m²\n4. Einkommen\nRenten\nKrankenkasse\nStaatsangehörigkeit\nOrt, Datum, Unterschrift';
-  if (!(await p.isVisible('#sc-text'))) await p.click('#sc-pasteBtn'); await p.fill('#sc-text', FORMULAR); await p.click('#sc-local');
-  const out = await p.textContent('#sc-out');
-  ok('Antragsformular: Name des Formulars erkannt', /Erkannt: Antrag auf Wohngeld/.test(out), out.slice(0, 200));
-  ok('Antragsformular: kein Feld geht verloren (Heizkosten, Wohnfläche, Familienstand, Renten)', ['Heizkosten', 'Wohnfläche in m²', 'Familienstand', 'Renten', 'Krankenkasse', 'Staatsangehörigkeit'].every((x) => out.includes(x)));
-  ok('Antragsformular: Nummerierung wird weggelassen', !/\b2\. Haushaltsmitglieder/.test(out) && out.includes('Haushaltsmitglieder'));
-  ok('Antragsformular: zusammengehörige Felder in einer Karte', (await p.locator('#sc-out .sc-row:has-text("Heizkosten") .sc-labs li').count()) === 3);
-  ok('Mit Leistungscheck: Werte zum Abschreiben (Miete 950 €), kein leeres „0 €“', /Warmmiete im Monat: 950 €/.test(out) && !/(^|[^\d.,])0 €/.test(out), out.slice(0, 900));
-  ok('Antragsformular: zwei Teile, Abschreiben mit Kopieren und Liste zum Abhaken', (await p.locator('#sc-out .sc-mit [data-scopy]').count()) >= 1 && (await p.locator('#sc-out .sc-hak input[type=checkbox]').count()) >= 3 && /davon \d+ mit Wert aus deinem Check/.test(out));
-  ok('Eingefügter Text: keine Vorschau', (await p.locator('#sc-out .sc-vorschau').count()) === 0);
-  await p.evaluate(() => { window.__kopie = null; Object.defineProperty(navigator, 'clipboard', { value: { writeText: (v) => { window.__kopie = v; return Promise.resolve(); } }, configurable: true }); });
-  await p.click('#sc-out [data-scopy] >> nth=0'); await p.waitForTimeout(100);
-  ok('Kopieren: Wert in der Zwischenablage und klare Rückmeldung', !!(await p.evaluate(() => window.__kopie)) && /Kopiert\. Du kannst es jetzt in ein Online-Formular/.test(await p.textContent('#sc-out .sc-kopiert >> nth=0')));
-  ok('Antragsformular: Erklärung je Feld zum Aufklappen', (await p.locator('#sc-out details.sc-erkl').count()) >= 5);
+  ok('Kachel Antragsformular: sagt, wie es weitergeht, mit Knopf „Antrag vorbereiten“; kein altes Formular-Scannen', await p.locator('#v-briefe button:visible', { hasText: 'Antrag vorbereiten' }).count() === 1 && !(await p.isVisible('#scan')) && !(await p.isVisible('#einlesen')));
   ok('Antragsformular: kein seitliches Scrollen', await breit());
   await p.click('#briefZurueck');
   ok('Zurück aus dem Antragsformular: eine Ebene hoch zur Kachel „Anderer Brief oder Formular“', await p.isVisible('#brief-af') && !(await p.isVisible('#briefKacheln')));
@@ -160,13 +145,6 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   await p.setViewportSize({ width: 1280, height: 900 });
   ok('Computer: Kopfzeile mit Menü oben', await p.isVisible('#mnKnopf') && (await p.evaluate(() => document.getElementById('mnKopf').getBoundingClientRect().top)) === 0);
   ok('Computer: kein seitliches Scrollen', await breit());
-  // Ganz ohne Leistungscheck (neues Gerät): keine erfundenen Werte, sondern ein Tipp
-  const ctx2 = await b.newContext({ viewport: { width: 360, height: 760 }, locale: 'de-DE' }); const q = await ctx2.newPage(); await q.addInitScript(SF_ALLES);
-  await q.goto(APP + '#briefe'); await q.waitForTimeout(300); await kachel(q, '#brief-ab'); await kachel(q, '#brief-af');
-  if (!(await q.isVisible('#sc-text'))) await q.click('#sc-pasteBtn'); await q.fill('#sc-text', 'Antrag auf Wohngeld\nGesamtmiete monatlich\nEinkommen\nVermögen\nHaushaltsmitglieder'); await q.click('#sc-local');
-  const leer = await q.textContent('#sc-out');
-  ok('Ohne Leistungscheck: kein „0 €“, keine Haushaltszeile, aber Tipp', !/€/.test(leer) && !/Erwachsene/.test(leer) && /Leistungscheck/.test(leer), leer.slice(0, 400));
-  await ctx2.close();
   ok('Keine Skriptfehler', fehler.length === 0, fehler);
   // Widerspruchsbescheid (unabhängige Prüfung 02.12.2026): „Klage bis …“, kein Knopf „Widerspruch schreiben“, Hinweis Rechtsantragstelle
   {
