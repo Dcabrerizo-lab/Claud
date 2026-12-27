@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
- "stand": "2026-12-26",
- "testdateien": 483,
+ "stand": "2026-12-27",
+ "testdateien": 484,
  "ausgeliefert": [
   "start"
  ],
@@ -10,10 +10,10 @@
   "start": {
    "name": "Start-Version",
    "ausgeliefert": true,
-   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-start.html)",
+   "quelle": "dist/solo-start.html",
    "funktionen": {
-    "gesamt": 541,
-    "getestet": 541,
+    "gesamt": 542,
+    "getestet": 542,
     "prozent": 100,
     "ausgeblendet": 14,
     "ausnahmen": 0
@@ -25,8 +25,8 @@
    },
    "bereiche": {
     "Start": {
-     "gesamt": 7,
-     "getestet": 7,
+     "gesamt": 8,
+     "getestet": 8,
      "prozent": 100
     },
     "Leistungs-Check": {
@@ -99,10 +99,10 @@
   "voll": {
    "name": "Vollversion",
    "ausgeliefert": false,
-   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/sozialleistungslotse.html)",
+   "quelle": "dist/sozialleistungslotse.html",
    "funktionen": {
-    "gesamt": 572,
-    "getestet": 563,
+    "gesamt": 573,
+    "getestet": 564,
     "prozent": 98.4,
     "ausgeblendet": 0,
     "ausnahmen": 0
@@ -114,8 +114,8 @@
    },
    "bereiche": {
     "Start": {
-     "gesamt": 9,
-     "getestet": 9,
+     "gesamt": 10,
+     "getestet": 10,
      "prozent": 100
     },
     "Leistungs-Check": {
@@ -183,10 +183,10 @@
   "pflege": {
    "name": "SoLo Pflege & Rente",
    "ausgeliefert": false,
-   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-pflege.html)",
+   "quelle": "dist/solo-pflege.html",
    "funktionen": {
-    "gesamt": 499,
-    "getestet": 498,
+    "gesamt": 500,
+    "getestet": 499,
     "prozent": 99.8,
     "ausgeblendet": 34,
     "ausnahmen": 0
@@ -198,8 +198,8 @@
    },
    "bereiche": {
     "Start": {
-     "gesamt": 5,
-     "getestet": 5,
+     "gesamt": 6,
+     "getestet": 6,
      "prozent": 100
     },
     "Leistungs-Check": {
@@ -269,8 +269,8 @@
    "getestet": 9
   },
   "Bedienelement": {
-   "gesamt": 379,
-   "getestet": 379
+   "gesamt": 380,
+   "getestet": 380
   },
   "Bedienelement (dynamisch)": {
    "gesamt": 122,
@@ -1917,6 +1917,21 @@
     "test/app-test-scanner.js",
     "test/e2e-briefe.js",
     "test/e2e-rundgang.js"
+   ]
+  },
+  {
+   "schluessel": "id:startWeiter",
+   "art": "Bedienelement",
+   "bereich": "Start",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-frischer-start.js"
    ]
   },
   {

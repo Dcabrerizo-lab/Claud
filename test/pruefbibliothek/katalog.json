@@ -5163,7 +5163,8 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-ort-geheim.js#og-alt", "test/test-ort-geheim.js#og-alte-datei"
+    "test/test-ort-geheim.js#og-alt",
+    "test/test-ort-geheim.js#og-alte-datei"
    ],
    "fassungen": [
     "start"
@@ -5220,7 +5221,8 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-mappe-sprache-browser.js#mappe-sprache", "test/test-mappe-sprache-browser.js#mappe-unterlagen"
+    "test/test-mappe-sprache-browser.js#mappe-sprache",
+    "test/test-mappe-sprache-browser.js#mappe-unterlagen"
    ],
    "fassungen": [
     "start"
@@ -9120,6 +9122,27 @@
    ],
    "fassungen": [
     "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-frischer-start",
+   "bereich": "Bedienung",
+   "pruefung": "Neu geöffnet zeigt SoLo nie alte Angaben oder ein altes Ergebnis (alle Fassungen, Handy und PC, privat, Beratung, PIN); Zurück und Neuladen behalten alles; der vorige Vorgang bleibt gespeichert, auch bei vollem Speicher, Abbruch und zwei Fenstern; „Mit den letzten Angaben weitermachen“ öffnet ihn wieder",
+   "herkunft": "Vorgabe David 27.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-frischer-start.js#frischer-start"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
    ],
    "stufe": 1,
    "wer": [

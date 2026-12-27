@@ -4966,7 +4966,8 @@
     var a = tresor.aktiv();
     // Ein leerer Vorgang ohne Namen (in KEINEM Bereich etwas: vgLeer) bekommt nur den Namen, statt einen zweiten leeren anzulegen.
     // Prüfrunde 5 F1 (ernst): vorher nur am Check gemessen – ein Vorgang mit Frist/Bescheid wurde zum neuen Fall umbenannt [leer-einheitlich]
-    if (!a.name && tresor.liste().length === 1 && vgLeer(a)) { tresor.umbenennen(a.id, n); vgFormAuf = false; vgRender(); }
+    // Seit dem frischen Start (27.12.2026) ist der leere Vorgang meist nicht der einzige: auch dann nur benennen
+    if (!a.name && vgLeer(a)) { tresor.umbenennen(a.id, n); vgFormAuf = false; vgRender(); }
     else { tresor.neu(n); vgFormAuf = false; vgNeuLaden(); }
     statZaehle('beratung', 'neu'); statZaehle('sprache', lang); // Statistik: eine Beratung mit der App-Sprache
     return n;
@@ -4978,7 +4979,7 @@
     var main = $('inhalt'); if (!main) return;
     var k = $('vgAktiv');
     var a = tresor && tresor.bereit && tresor.bereit() ? tresor.aktiv() : null;
-    var ende = !!(a && window.StatBeratung && StatBeratung.an()), zeigen = !!(beratung && a && (tresor.liste().length > 1 || (ende && a.name)) && !(a.gesperrt && !a.offen));
+    var ende = !!(a && window.StatBeratung && StatBeratung.an()), zeigen = !!(beratung && a && (tresor.liste().length > 1 || (ende && a.name)) && !(a.gesperrt && !a.offen) && (a.name || !vgLeer(a))); // leerer Vorgang nach dem Öffnen: noch kein Fall
     if (!zeigen) { if (k) { k.hidden = true; k.textContent = ''; } return; }
     if (!k) { k = document.createElement('p'); k.id = 'vgAktiv'; k.className = 'vg-aktiv'; main.insertBefore(k, main.firstChild); }
     k.textContent = ''; k.hidden = false;
@@ -4991,8 +4992,12 @@
     if (!window.Fallzeit || document.visibilityState === 'hidden' || !tresor || !tresor.bereit || !tresor.bereit()) return;
     var a = tresor.aktiv(); if (a && !Fallzeit.laeuft(a.id)) Fallzeit.oeffnen(a.id);
   }
+  // Nach dem Öffnen von SoLo beginnt immer ein leerer Vorgang (src/vorgaenge.js sitzungBeginnen, David 27.12.2026). Der Knopf auf der Startseite öffnet
+  // den letzten wieder; nicht für die Beratung (dort die Fallliste) und nie in der Ansicht für Ratsuchende. Test [frischer-start]
+  function vgWeiterZeigen() { var b = $('startWeiter'); if (b) b.hidden = !!rsAnsicht || faelleAn() || !(tresor && tresor.bereit && tresor.bereit() && tresor.vorher()); }
+  if ($('startWeiter')) $('startWeiter').addEventListener('click', function () { var id = tresor.vorher(); if (!id) return; vgOeffnen(id); bwZuOrdner(true); });
   function vgRender() {
-    schutzAnwenden();
+    schutzAnwenden(); vgWeiterZeigen();
     vgKopf(); fzOeffnen();
     if (window.Statistik) Statistik.zeichnen(); // Schalter und Übersicht der Statistik (Für Fachkräfte) nach Laden, Löschen, Entsperren
     if (window.Faelle) Faelle.zeichnen(); // Berater-Startseite „Fälle“ nach Anlegen, Öffnen, Löschen, Sperren
