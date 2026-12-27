@@ -24,7 +24,7 @@ function tabelle(T) { const n = Object.assign({}, T, { fragen: {} }); Object.key
 function texte(T, k) {
   const l = [], dazu = (o, t) => { if (t !== undefined) l.push([o, t]); };
   const frage = (id, q, kk) => { let w = []; dazu(id, wert(q.text, kk)); dazu(id + '.hilfe', wert(q.hilfe, kk) || undefined); try { w = wert(q.wahl, kk) || []; } catch (e) { l.push([id, 'Fehler: ' + e.message + ' undefined']); } w.forEach((x) => { dazu(id + '.' + x[0], x[1]); dazu(id + '.' + x[0], x[2]); }); Object.keys(q.felder || {}).forEach((f) => frage(id + '/' + f, q.felder[f], Object.assign({}, kk, { eintrag: {} }))); };
-  Object.keys(T.fragen).forEach((id) => frage(id, T.fragen[id], k)); Object.keys(T.seiten).forEach((s) => { dazu(s, T.seiten[s].titel); dazu(s, T.seiten[s].hilfe || undefined); }); Object.keys(T.gruende).forEach((s) => dazu(s, T.gruende[s])); Object.keys(T.hand).forEach((h) => dazu(h, typeof T.hand[h] === 'function' ? undefined : T.hand[h])); return l;
+  Object.keys(T.fragen).forEach((id) => frage(id, T.fragen[id], k)); Object.keys(T.seiten).forEach((s) => { dazu(s, T.seiten[s].titel); dazu(s, T.seiten[s].hilfe || undefined); }); Object.keys(T.gruende).forEach((s) => dazu(s, wert(T.gruende[s], k))); Object.keys(T.hand).forEach((h) => dazu(h, typeof T.hand[h] === 'function' ? undefined : T.hand[h])); return l;
 }
 // Fragetext jeder Frage in einem festen Musterfall (Kind Leo, Elternteil Ali) für die Vergleichsliste test/fragen-wortlaut-ausbildung.json
 function wortlaut(T) {

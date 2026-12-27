@@ -13,7 +13,7 @@ const haushalt = (z) => {
 };
 const doppelt = {}, r = lauf({ tabelle: F, gemeinsam: gemeinsam(), akte: haushalt, fehlende: (a) => { const l = T.fehlende(a, TAG).filter((x) => x.grund !== 'sperre'); vorbelegt(F, a, l, TAG).forEach((id) => { doppelt[id] = 1; }); return l; }, hand: (a) => [].concat(...T.formulare(a).map((f) => T.vonHand(a, null, TAG, f, { zuLang: ['name', 'schule', 'wegBetrag'], ohneFeld: ['bz_sgb2', 'l_weg', 't_kultur', 'mittag_kita'], blattLeer: true, geleert: [1], schriftUngeprueft: ['x'] }))), tag: TAG, n: N });
 ck('Zufallslauf: immer fertig, jede Frage und jeder Hinweis mit Text', !r.fehler.length, '\n  ' + r.fehler.join('\n  '));
-ck('nichts Beantwortetes wird ohne Grund noch einmal verlangt', !Object.keys(doppelt).length, Object.keys(doppelt).join()); ck('jede Pflichtfrage kam im Lauf vor', r.nie.every((id) => F.fragen[id].frei || /^(keinKind$|gleich:)/.test(id)), r.nie.filter((id) => !F.fragen[id].frei).join());
+ck('nichts Beantwortetes wird ohne Grund noch einmal verlangt', !Object.keys(doppelt).length, Object.keys(doppelt).join()); ck('jede Pflichtfrage kam im Lauf vor', r.nie.every((id) => F.fragen[id].frei || /^(keinKind$|personGewechselt$|gleich:)/.test(id)), r.nie.filter((id) => !F.fragen[id].frei).join());
 ck('jede Frage des Rechenteils hat Wortlaut, jede freiwillige ist über „offen:<k>“ erreichbar', T.FRAGEN.every((q) => (q.frei ? F.freiwillig[q.k] : F.fragen[q.id])));
 
 ck('Stand je Leistung einzeln: bewilligt, beantragt, nein', ['sgb2', 'sgb12', 'asylblg', 'wohngeld', 'kiz'].every((id) => F.fragen[id].wahl.map((w) => w[0]).join() === 'bewilligt,beantragt,nein'));

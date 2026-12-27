@@ -19,7 +19,7 @@ const UEBER = 'Weiß ich gerade nicht, ich trage es später selbst ein';
 let gesperrt = 0, frei = 0;
 for (let i = 0; i < LAEUFE; i++) {
   const z = zufall(i * 917 + 5), a = akte({ wohnen: z.aus(['miete', 'miete', 'eigentum', 'keine']), pauschal: z.aus(['ja', 'nein']), personenWohnung: z.aus(['3', '7', '']) }); if (z() < 0.4) { a.personen.push(mensch('partner', 'Ayse', '01.02.1988')); A.kennungen(a); }
-  W.SEITEN.forEach((s) => A.bestaetige(a, s[0], TAG)); if (i % 3 === 0) { delete a.wohnungFuer; a.gesehen.wohnen = '[["p1","ich"]]'; } // Akte aus der Zeit ohne Merker
+  N.hauptAufraeumen(a); W.SEITEN.forEach((s) => A.bestaetige(a, s[0], TAG)); if (i % 3 === 0) { delete a.wohnungFuer; a.gesehen.wohnen = '[["p1","ich"]]'; } // Akte aus der Zeit ohne Merker
   a.wba = { stand: TAG, wohnungStimmt: 'ja', haushaltStimmt: 'ja' }; const saves = [], x = ctx(a, saves);
   try {
     W.oeffnen(w, x);

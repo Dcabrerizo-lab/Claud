@@ -5369,9 +5369,48 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-personenfrage",
+   "bereich": "Bedienung",
+   "pruefung": "„Wer steht auf der Karte?“ gehört zur Karte, nicht zum Antrag: jedes Paar aus allen Anträgen (A ausgefüllt, Karte 1, 2 oder 3 mit anderem Vornamen überschrieben, Frage offen, B zum ersten Mal geöffnet). B fragt zuerst und füllt nichts; „nur berichtigt“ in A oder B: alles wie vorher und in keinem Antrag eine Frage mehr; „andere Person“ in A oder B: nichts Altes, danach neu Eingetragenes bleibt. Weitergabe mit offener Frage hin und zurück, alte Akten ohne gemeinsamen Merker. An den Bildschirmen: jeder Antrag, Konto und Nummern, Antrag ohne Formular, PC-Arbeitsplatz zeigen zuerst nur diese Frage (kurzer Brief: af-antrag-vorab)",
+   "herkunft": "Opus-Prüfer und Vorgabe David, 27.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-personenfrage-paare.js#personenfrage-paare",
+    "test/test-personenfrage-schirm.js#personenfrage-schirm"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ohne-wechsel",
+   "bereich": "Bedienung",
+   "pruefung": "Einmal eingeben, überall übernommen: derselbe Haushalt füllt ohne jeden Wechsel alle Anträge nacheinander aus (zwei Haushalte, vorwärts und rückwärts, je drei Antwortsätze). Keine Personen- oder Umzugsfrage, „Stimmen diese Angaben noch?“ höchstens einmal je Antrag, keine Frage mehr als beim festgehaltenen Stand (test/daten/fragen-ohne-wechsel.json, Stand vor den Bindungen), auch nicht beim zweiten Öffnen",
+   "herkunft": "Opus-Prüfer und Vorgabe David, 27.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fragen-ohne-wechsel.js#ohne-wechsel"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-antwort-bindung",
    "bereich": "Bedienung",
-   "pruefung": "Fehlerart „Antwort überlebt den Wechsel“, ganze Art (Nachprüfungen 27.12.2026): Für jede Frage der Vordrucke KiZ 1-K, KiZ 5c, KiZ 6, KG 12a, KG 1-AnEU, der Jobcenter-Anlagen UH1, UH2, UH3, VE, HG, SV, BB und der Weiterbewilligung steht fest, woran die Antwort hängt (Person, Partner, Kind, weiteres Kind, Auszug, andere Person, Anschrift, Staatsangehörigkeit, Monat). Nach jeder solchen Änderung gilt sie nicht mehr, sonst bleibt sie. Neue Frage ohne Eintrag macht den Test rot. Dazu: „Mutter“ und Geld in der Anlage HG nur beim richtigen Menschen, Eltern in der UH3 nach Wechsel der ersten Person erst bestätigen, keine Zeilen von Ausgezogenen, „andere Person“ einmal beantwortet gilt überall (jeder Weg einzeln geprüft, auch bei gleichem Geburtsdatum) und leert die Karte: Familienstand, Arbeit, Geld, Besitz; ein berichtigter Name löscht nichts. Weitere Anträge: Anleitung oben in der Testdatei",
+   "pruefung": "Fehlerart „Antwort überlebt den Wechsel“, ganze Art (Nachprüfungen 27.12.2026): Für jede Frage der Vordrucke KiZ 1-K, KiZ 5c, KiZ 6, KG 12a, KG 1-AnEU, der Jobcenter-Anlagen UH1, UH2, UH3, VE, HG, SV, BB und der Weiterbewilligung sowie für Arbeitslosengeld, Asylbewerberleistungen, Pflegegrad, Schwerbehindertenausweis, Bildung und Teilhabe, Unterhaltsvorschuss, Elterngeld (beide Eltern), Grundsicherung und Sozialhilfe, BAföG und BAB (mit beiden Elternteilen), Wohngeld und Lastenzuschuss, Wohnberechtigungsschein, Rundfunkbeitrag, Kindergeld und Kinderzuschlag (Hauptanträge) und Hauptantrag beim Jobcenter (alle Formulare über den echten Weg) steht fest, woran die Antwort hängt (Person, Partner, Kind, Karte entfernt, entfernt und neu angelegt, weiteres Kind, Auszug, andere Person, Anschrift, Staatsangehörigkeit, Monat). Nach jeder solchen Änderung gilt sie nicht mehr, sonst bleibt sie. Steht auf einer Karte ein anderer Vorname und niemand hat geantwortet, steht nichts davon in Vordruck, Blatt oder Brief, SoLo fragt, und gelöscht ist nichts. Neue Frage ohne Eintrag macht den Test rot. „Ort geheim halten: ja“ übersteht jeden Wechsel, das Kreuz „Gewalt angedroht“ steht bei einem anderen Kind erst nach neuer Antwort. Akte aus einer Fassung ohne diesen Merker: einmal „Stimmen diese Angaben noch?“, nichts gelöscht. Dazu: „Mutter“ und Geld in der Anlage HG nur beim richtigen Menschen, Eltern in der UH3 nach Wechsel der ersten Person erst bestätigen, keine Zeilen von Ausgezogenen, „andere Person“ einmal beantwortet gilt überall (jeder Weg einzeln geprüft, auch bei gleichem Geburtsdatum) und leert die Karte: Familienstand, Arbeit, Geld, Besitz; ein berichtigter Name löscht nichts. Weitere Anträge: Anleitung oben in der Testdatei",
    "herkunft": "Nachprüfung der neuen Vordrucke, 27.12.2026",
    "art": "automatisch",
    "risiko": "hoch",

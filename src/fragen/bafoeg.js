@@ -9,7 +9,7 @@
 // Zusatz in p.baf: dran: 'ja' = für diese Person soll ein Antrag gestellt werden, welcher ist noch offen. In e1, e2, ehe: von = [Name, Geburtsdatum], zu denen die Antworten gehören. In werdegang[]: was = Art der Zeit (nur für die Anzeige).
 var FragenBafoeg = (function () {
   'use strict';
-  /* global BafoegAntrag, Akte, Gleich */
+  /* global BafoegAntrag, Akte, Gleich, PersonenStand */
   var node = typeof require === 'function', M = function () { return typeof BafoegAntrag !== 'undefined' ? BafoegAntrag : node ? require('../bafoeg-antrag.js') : null; }, A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('../akte.js') : null; };
   var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : node ? require('../gleich.js') : null; };
   var txt = function (v) { return typeof v === 'object' ? '' : String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, zwei = function (n) { return ('0' + n).slice(-2); }, kopie = function (o) { return JSON.parse(JSON.stringify(o)); };
@@ -44,7 +44,7 @@ var FragenBafoeg = (function () {
   function kindName(k) { return k.namen(k.x.wen); }
 
   // Hängt an der Wohnung während der Ausbildung: Der Rechenteil merkt, für welche Anschrift die Antwort galt, und fragt nach einem Umzug neu. Die alte Antwort steht dann nicht mehr da
-  var WOHN = ['wohntBei', 'wohntSeit', 'wohnheim', 'ueber2h', 'eigentumEltern', 'fahrten'];
+  var WOHN = ['beiEltern', 'wohntBei', 'wohntSeit', 'wohnheim', 'ueber2h', 'eigentumEltern', 'fahrten'];
   function merkeOrte(a, tag) { (a.personen || []).forEach(function (p, i) { if (p.baf) M().merkeWohnort(a, i, tag); }); }
 
   // ---------- Bausteine ----------
@@ -175,6 +175,7 @@ var FragenBafoeg = (function () {
   function spanne(k) { return txt(b(k).bwzVon) + ' bis ' + txt(b(k).bwzBis); }
 
   var fragen = {
+    personGewechselt: (typeof PersonenStand !== 'undefined' ? PersonenStand : require('../personen-stand.js')).frage(), // anderer Vorname auf derselben Karte: nie still löschen, fragen
     // Für wen, welcher Antrag
     werWill: { art: 'mehr', text: 'Für wen soll Geld für eine Ausbildung beantragt werden?', hilfe: 'Gemeint ist die Person, die zur Schule geht, studiert oder eine Ausbildung macht.', wahl: function (k) { return k.a.personen.map(function (p, i) { return [String(i), i ? k.namen(i) : 'Für mich']; }); }, lies: function (k) { return k.a.personen.map(function (p, i) { return p.baf && p.baf.will !== 'nein' && (p.baf.dran === 'ja' || p.baf.will) ? String(i) : ''; }).filter(Boolean); },
       setz: function (k, v) { k.a.personen.forEach(function (p, i) { var h = p.baf = p.baf || {}; if (v.indexOf(String(i)) < 0) { h.will = 'nein'; delete h.dran; } else { h.dran = 'ja'; if (h.will === 'nein') delete h.will; } }); }, zufall: function (k, z) { var l = k.a.personen.map(function (p, i) { return String(i); }).filter(function () { return z() < 0.3; }); return l.length ? l : [String(z.zahl(0, k.a.personen.length - 1))]; } },
@@ -383,8 +384,8 @@ var FragenBafoeg = (function () {
       'rest:': function (rest) { return { selbst: 'Die übrigen Angaben zum Einkommen trägt die Person selbst ein', verweigert: 'Dieses Blatt bleibt unvollständig, weil die Person keine Angaben macht. Trotzdem beilegen.', unerreichbar: 'Dieses Blatt bleibt unvollständig, weil die Person nicht zu erreichen ist.' }[rest] || 'Die übrigen Angaben auf diesem Blatt eintragen'; },
       'unbekannt:': unbekannt, 'feld:': function (rest) { return 'Selbst eintragen: ' + feldName(rest) + '.'; }, 'zuLang:': function (rest) { return 'Passt nicht in das Feld, bitte selbst eintragen: ' + feldName(rest) + '.'; }
     },
-    gruende: { widerspruch: 'Das passt nicht zu einer anderen Angabe. Bitte prüfe die Antwort.', veraltet: 'Diese Angabe gilt nicht mehr für diesen Zeitraum. Bitte prüfe sie.', luecke: 'Dazwischen fehlt noch eine Zeit. Bitte ergänze jeden Monat bis heute.' },
-    lauf: function (a, tag) { merkeOrte(a, tag); }
+    gruende: { widerspruch: function (k) { return (k.x || {}).id === 'personGewechselt' ? 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.' : 'Das passt nicht zu einer anderen Angabe. Bitte prüfe die Antwort.'; }, veraltet: 'Diese Angabe gilt nicht mehr für diesen Zeitraum. Bitte prüfe sie.', luecke: 'Dazwischen fehlt noch eine Zeit. Bitte ergänze jeden Monat bis heute.' },
+    lauf: function (a, tag) { if ((a.personen || []).length) { A().kennungen(a); M().aufraeumen(a); } merkeOrte(a, tag); }
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenBafoeg;

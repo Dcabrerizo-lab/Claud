@@ -4,7 +4,7 @@
 // Einwilligung und Schweigepflicht nie als Frage: Das entscheidet und unterschreibt die Person selbst (hand).
 var FragenAusweis = (function () {
   'use strict';
-  /* global AusweisAntrag, Gleich */
+  /* global Akte, AusweisAntrag, Gleich, PersonenStand */
   var node = typeof require === 'function', M = function () { return typeof AusweisAntrag !== 'undefined' ? AusweisAntrag : node ? require('../ausweis-antrag.js') : null; };
   var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : node ? require('../gleich.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
@@ -111,7 +111,9 @@ var FragenAusweis = (function () {
   function vertreten(k) { var v = g(k).vertretung || {}; return !!v.art && v.art !== 'keine' && v.art !== 'anders'; }
   var ICH = { vormund: 'Bist du der Vormund von {n}?', bevollmaechtigt: 'Hast du die Vollmacht von {n}?', betreuung: 'Bist du die rechtliche Betreuung von {n}?' };
 
+  var PST = typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('../personen-stand.js') : null;
   var fragen = {
+    personGewechselt: PST.frage(), // anderer Vorname auf derselben Karte: nie still löschen, fragen
     antrag: { art: 'mehr', text: 'Für wen möchtest du eine Behinderung feststellen lassen?', hilfe: 'Du kannst mehrere Personen auswählen. Jede bekommt einen eigenen Antrag.', wahl: function (k) { return (k.a.personen || []).map(function (p, i) { return [String(i), i ? k.namen(i) : 'Für mich']; }); },
       lies: function (k) { return (k.a.personen || []).map(function (p, i) { return (p.sb || {}).antrag === 'ja' ? String(i) : ''; }).filter(Boolean); }, setz: function (k, v) { (k.a.personen || []).forEach(function (p, i) { var an = v.indexOf(String(i)) >= 0; if (an || p.sb) (p.sb = p.sb || {}).antrag = an ? 'ja' : 'nein'; }); },
       zufall: function (k, z) { var l = k.a.personen.map(function (p, i) { return String(i); }).filter(function () { return z() < 0.6; }); return l.length ? l : ['0']; } },
@@ -183,8 +185,8 @@ var FragenAusweis = (function () {
       renteRest: 'Fehlende Angaben zur Rente wegen Erwerbsminderung ergänzen', begutachtungRente: 'Eintragen, ob und wann es für die Rente eine Untersuchung gab',
       'feld:': function (rest) { return 'Selbst eintragen: ' + feldName(rest) + '.'; }, 'zuLang:': function (rest) { return 'Passt nicht in das Feld, bitte selbst eintragen: ' + feldName(rest) + '.'; }
     },
-    gruende: { widerspruch: 'Das passt nicht zu einer anderen Angabe. Bitte prüfe die Antwort.', veraltet: 'Diese Angaben sind aus einem früheren Monat. Bitte prüfe, ob sie noch stimmen.' },
-    lauf: function () {}
+    gruende: { widerspruch: function (k) { return (k.x || {}).id === 'personGewechselt' ? 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.' : 'Das passt nicht zu einer anderen Angabe. Bitte prüfe die Antwort.'; }, veraltet: 'Diese Angaben sind aus einem früheren Monat. Bitte prüfe, ob sie noch stimmen.' },
+    lauf: function (a) { if (!(a.personen || []).length) return; (typeof Akte !== 'undefined' ? Akte : require('../akte.js')).kennungen(a); M().aufraeumen(a); }
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenAusweis;

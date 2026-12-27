@@ -5,7 +5,7 @@
 // verdeckt(k): Kürzel derselben Person, die erst nach diesem Bündel an der Reihe sind (bei Kindern erledigt es Steuern und Beiträge mit). frei(land): Fragen, die der Vordruck freiwillig nennt; fehlende() nennt sie nie.
 var FragenWbs = (function () {
   'use strict';
-  /* global Gleich, WbsAntrag, WohngeldAntrag */
+  /* global PersonenStand, Gleich, WbsAntrag, WohngeldAntrag */
   var node = typeof require === 'function', M = function () { return typeof WbsAntrag !== 'undefined' ? WbsAntrag : node ? require('../wbs-antrag.js') : null; };
   var W = function () { return typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('../wohngeld-antrag.js') : null; };
   var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : node ? require('../gleich.js') : null; };
@@ -292,12 +292,13 @@ var FragenWbs = (function () {
   };
   // Lange Auswahllisten: Das zeigt der Bildschirm zuerst, der Rest steht hinter „Weitere anzeigen“
   fragen.brutto.felder.art.oft = ['Lohn', 'Rente', 'Arbeitslosengeld', 'Grundsicherungsgeld', 'Ausbildungsvergütung', 'Unterhalt']; fragen.einnahmen.felder.b.oft = ['8', '12', '14', '1', '7', '15']; fragen.selbst.oft = ['abgaben', 'kindergeld', 'selbst', 'einmalig', 'vermoegen', 'betreuung'];
+  fragen.personGewechselt = (typeof PersonenStand !== 'undefined' ? PersonenStand : require('../personen-stand.js')).frage(); // anderer Vorname auf derselben Karte: nie still löschen, fragen
   return {
     antrag: 'wbs', name: 'Wohnberechtigungsschein (WBS)', kurz: 'Mit diesem Schein kannst du eine Sozialwohnung mieten.', modul: M, laender: null,
     seiten: { person: { titel: 'Zur Person', hilfe: '' }, familie: { titel: 'Deine Familie', hilfe: '' }, wbsWohnung: { titel: 'Deine jetzige Wohnung', hilfe: '' }, wohnen: { titel: 'Wer in der Wohnung wohnt', hilfe: '' }, wbsNeu: { titel: 'Die Wohnung, die du suchst', hilfe: '' }, wbsHaushalt: { titel: 'Dein Haushalt', hilfe: 'Gemeint sind alle, die mit in die neue Wohnung ziehen.' }, wbsPerson: { titel: 'Einnahmen, Behinderung und Pflege', hilfe: '' }, wbsKreis: { titel: 'Besondere Haushalte', hilfe: '' },
       arbeit: { titel: 'Arbeit und Ausbildung', hilfe: '' }, brutto: { titel: 'Einnahmen', hilfe: '' }, wbsEinkommen: { titel: 'Einnahmen und Ausgaben', hilfe: 'Berlin fragt das für jede Person einzeln, auch für Kinder.' }, kgKinder: { titel: 'Kindergeld', hilfe: '' }, wbsGeld: { titel: 'Weitere Fragen zum Geld', hilfe: 'Die Fragen gelten für alle in deinem Haushalt.' }, wbsStart: { titel: 'Stimmt das noch?', hilfe: '' } },
     fragen: fragen, hand: hand, frei: function (l) { return l === 'BE' ? ['wohntSeit', 'zimmer', 'flaeche', 'heizung', 'etage', 'aufzug'] : l === 'BW' ? ['kreis:BW_allein'] : []; },
-    gruende: { widerspruch: 'Zwei deiner Angaben passen nicht zusammen. Bitte prüfe sie noch einmal.', veraltet: 'Es ist ein neuer Monat, oder bei euch hat sich etwas geändert. Bitte prüfe diese Angaben.' }, lauf: function (a) { M().merkeWohnung(a); }
+    gruende: { widerspruch: function (k) { return ((k || {}).x || {}).id === 'personGewechselt' ? 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.' : 'Zwei deiner Angaben passen nicht zusammen. Bitte prüfe sie noch einmal.'; }, veraltet: 'Es ist ein neuer Monat, oder bei euch hat sich etwas geändert. Bitte prüfe diese Angaben.' }, lauf: function (a) { M().aufraeumen(a); }
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenWbs;

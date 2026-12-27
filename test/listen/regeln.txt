@@ -157,6 +157,12 @@ node test/test-schriftzug.js
 node test/test-kindergeld-antrag.js
 node test/test-kindergeld-weitere.js
 node test/test-antwort-bindung.js
+node test/test-personenfrage-paare.js 1/4
+node test/test-personenfrage-paare.js 2/4
+node test/test-personenfrage-paare.js 3/4
+node test/test-personenfrage-paare.js 4/4
+node test/test-personenfrage-schirm.js
+node test/test-fragen-ohne-wechsel.js
 node test/test-gleich.js
 node test/test-fragen-kindergeld.js
 node test/test-bafoeg-antrag.js

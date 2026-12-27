@@ -6,7 +6,7 @@
 // form: k.form oder k.x.form, wenn der Bildschirm sie mitgibt; sonst wird beim Vermögen nach Anzahl und Betrag gefragt (reicht für jede Fassung).
 var FragenSozialhilfe = (function () {
   'use strict';
-  /* global SozialhilfeAntrag, Akte, Gehoert */
+  /* global SozialhilfeAntrag, Akte, Gehoert, PersonenStand */
   var node = typeof require === 'function', M = function () { return typeof SozialhilfeAntrag !== 'undefined' ? SozialhilfeAntrag : node ? require('../sozialhilfe-antrag.js') : null; }, A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('../akte.js') : null; };
   var GE = function () { return typeof Gehoert !== 'undefined' ? Gehoert : node ? require('../gehoert.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, leer = function (v) { return v == null || v === '' || (Array.isArray(v) && !v.length); };
@@ -288,7 +288,8 @@ var FragenSozialhilfe = (function () {
       lies: function () { return undefined; }, setz: function (k, v) { var r = bezug(k); if (r && v) GE().antwort(r, v === 'andere'); } };
   }
   gleichFrage('gleich:wohnung', 'Hat sich deine Wohnung geändert?', 'Ja, das ist eine andere Wohnung', 'Nein, die Anschrift ist nur anders geschrieben'); gleichFrage('gleich:kasse', 'Hat die Krankenkasse gewechselt?', 'Ja, eine andere Krankenkasse', 'Nein, der Name ist nur anders geschrieben');
-  function lauf(a) { if (Array.isArray(a.personen) && a.personen.length) M().bezuege(a).forEach(GE().nachfuehren); }
+  fragen.personGewechselt = (typeof PersonenStand !== 'undefined' ? PersonenStand : require('../personen-stand.js')).frage(); // anderer Vorname auf derselben Karte: nie still löschen, fragen
+  function lauf(a) { if (Array.isArray(a.personen) && a.personen.length) { (typeof Akte !== 'undefined' ? Akte : require('../akte.js')).kennungen(a); M().aufraeumen(a); } }
 
   // Lange Auswahllisten: Das zeigt der Bildschirm zuerst, der Rest steht hinter „Weitere anzeigen“
   fragen.heizart.oft = ['gas', 'oel', 'fern', 'strom', 'wp']; fragen.teilstationaer.oft = ['nein', 'werkstattArbeit', 'werkstattEb', 'foerder', 'tagesstaette'];
@@ -300,7 +301,7 @@ var FragenSozialhilfe = (function () {
       gsBeruf: { titel: 'Ausgaben für Arbeit und Einkommen', hilfe: '' }, gsVersicherung: { titel: 'Versicherungen', hilfe: '' }, gsAbzug: { titel: 'Wie hoch sind die Ausgaben?', hilfe: '' }, gsKonten: { titel: 'Konten und Ersparnisse', hilfe: '' }, gsBesitz: { titel: 'Besitz', hilfe: '' }, gsVermoegen: { titel: 'Wie viel ist da?', hilfe: '' }, gsWohnung: { titel: 'Deine Wohnung', hilfe: '' }, gsMiete: { titel: 'Was die Miete enthält', hilfe: '' }
     },
     fragen: fragen, freiwillig: freiwillig, buendeln: buendeln, hand: hand,
-    gruende: { widerspruch: function (k) { var q = fragen[(k.x || {}).id] || {}; return q.grund || 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.'; }, veraltet: 'Die Angaben sind aus einem früheren Monat. Bitte prüfe sie kurz.' },
+    gruende: { widerspruch: function (k) { if ((k.x || {}).id === 'personGewechselt') return 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.'; var q = fragen[(k.x || {}).id] || {}; return q.grund || 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.'; }, veraltet: 'Die Angaben sind aus einem früheren Monat. Bitte prüfe sie kurz.' },
     lauf: lauf
   };
 })();

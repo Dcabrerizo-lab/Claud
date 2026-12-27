@@ -359,7 +359,7 @@ var AntragswegApp = (function () {
       (k ? 'Du bekommst ' + (w ? 'auch ' : '') + 'Kinderzuschlag. Er läuft bis zum Ende der Bewilligung meist weiter. Ein Antrag beim ' + (antragId === 'ggeld' ? 'Jobcenter' : 'Sozialamt') + ' kann aber den nächsten Kinderzuschlag verhindern. ' + 'Reicht dein Geld nicht, kannst du trotzdem dort einen Antrag stellen. ' : '') + 'Lass dich vorher beraten.';
   }
   function vorabDaten() {
-    var id = vorabId(); if (!ctx.vorab || !offeneAkte || !Object.prototype.hasOwnProperty.call(VORAB, id)) return null;
+    var id = vorabId(); if (!ctx.vorab || !offeneAkte || !Object.prototype.hasOwnProperty.call(VORAB, id)) return null; if (PersonenStand.unklar(offeneAkte).length) return null; // erst klären, wer auf der Karte steht
     var l = laufend(); if (VORAB_LAEUFT[id].some(function (k) { return l.indexOf(k) >= 0; })) return null;
     // Unterhaltsvorschuss: nur für Kinder, für die er beantragt wird, mit Namen im Brief
     var kinder = id === 'uvg' ? offeneAkte.personen.filter(function (p, i) { return i && p.rolle === 'kind' && (p.uvg || {}).status === 'beantragen' && p.uvg.eigen !== 'nein'; }).map(function (p) { return !String(p.vor == null ? '' : p.vor).trim() ? '' : [p.vor, p.nach].map(function (v) { return String(v == null ? '' : v).trim(); }).filter(Boolean).join(' '); }) : null; if (kinder && (!kinder.length || !kinder.every(Boolean))) return null;
@@ -409,10 +409,11 @@ var AntragswegApp = (function () {
     var id = T ? Object.keys(ANTRAEGE).filter(function (x) { return ANTRAEGE[x].fragen && ANTRAEGE[x].tabelle().antrag === T.antrag; })[0] : antragId; if (!id || !offeneAkte || !gilt()) return;
     var sz = salzNeu(); if (!sz) return; try { var m = formTeile(id, e.a, e.privat, e.tag); FormularStand.merken(offeneAkte, id, e.tag, m, typeof was === 'string' ? [was] : was.map(function (x) { return x.vordruck + ':' + ((e.a.personen[x.person || 0] || {}).id || ''); }), sz); } catch (f) { return; } schreibe(AKTE, offeneAkte); formularStand();
   }
+  // Nach einem Umzug fehlt der Stand ganz (ohne grund): Dann passen die Formulare wirklich nicht mehr
   // „Stimmt das noch?“ ist noch offen: Die Angaben ruhen, erst nach der Bestätigung lässt sich vergleichen. Bis dahin bleibt das letzte Ergebnis
   function standOffen(id, a0, pr) {
     var t = ANTRAEGE[id]; if (!t.fragen) return false; var a = kopie(a0), T = t.tabelle(), e = { a: a, privat: kopie(pr) || { personen: {} }, tag: heute(), land: wo(a).land, form: formVon(a, T.antrag) }; if (T.lauf) T.lauf(a, e.tag, e.land);
-    var l = FragenVerzeichnis.fuer(T).fehlende(e); if (T.buendeln) l = T.buendeln(l, a); return l.some(function (x) { return ((T.fragen || {})[x.id] || {}).art === 'stand'; });
+    var l = FragenVerzeichnis.fuer(T).fehlende(e); if (T.buendeln) l = T.buendeln(l, a); return l.some(function (x) { return ((T.fragen || {})[x.id] || {}).art === 'stand' && x.grund === 'veraltet'; });
   }
   // Nach jeder Seite und beim Schließen: Welche Formulare passen nicht mehr? Verglichen wird der gespeicherte Stand; „Meine Anträge“ liest nur das Ergebnis (src/antragsweg-lader.js veraltet)
   function formularPruefen() {

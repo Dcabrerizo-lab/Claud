@@ -16,7 +16,7 @@ var OrtGeheim = (function () {
   // Lage im Antrag: 'ja' | 'offen' | ''. Ein „nein“ gilt nur für den anderen Elternteil, zu dem es gesagt wurde
   function lage(a) { return ja(a) ? 'ja' : imAntrag(a).some(function (u) { return u.geheim !== 'nein' || gewechselt(u); }) ? 'offen' : ''; }
   // Eine Antwort für alle Kinder im Antrag (kurzer Brief, Antrag ohne Formular)
-  function setzen(a, antwort) { imAntrag(a).forEach(function (u) { u.geheim = antwort; }); return a; }
+  function setzen(a, antwort) { imAntrag(a).forEach(function (u) { u.geheim = antwort; if (u.zu) delete u.zu.geheim; }); return a; }
   // Merker „ja“ wandert zu den Kindern im Antrag, bei denen „Bist du Mutter oder Vater?“ mit „ja“ beantwortet ist; gibt es noch keines, bleibt er stehen und gilt weiter. Sonst hinge er an einem Enkelkind, dort wird nicht gefragt, und niemand könnte ihn ändern. Alles andere entfällt
   function uebernehmen(a) {
     if (!istObj(a) || a.ortGeheim === undefined) return a;

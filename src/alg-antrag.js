@@ -39,6 +39,7 @@ var AlgAntrag = (function () {
 
   // ---------- Stand und Datum ----------
   function frisch(stand, tag) { var s = String(stand || ''), t = String(tag || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) && /^\d{4}-\d{2}-\d{2}$/.test(t) && s <= t && s.slice(0, 7) === t.slice(0, 7); }
+  function gueltige(a, tag) { return aktuell(PS().passend(a, BEREICHE()), tag); } // was im Blatt steht
   function bestaetige(a, tag, i) { var p = (a.personen || [])[i == null ? wer(a, tag) : i]; if (p) (p.al = p.al || {}).stand = tag; }
   function aktuell(a, tag) { var alt = function (p) { return p.al && !frisch(p.al.stand, tag); }; if (!(a.personen || []).some(alt)) return a; var b = PS().kopie(a); b.personen.filter(alt).forEach(function (p) { WECHSELND.forEach(function (f) { delete p.al[f]; }); }); return b; }
   function iso(v) { var d = A().datum(v); return d ? d.split('.').reverse().join('-') : ''; }
@@ -122,6 +123,6 @@ var AlgAntrag = (function () {
     if (g.klasseWeiss === true) aus.push('klasse'); if (zeiten(g).some(function (z) { return !!PS().fremd(z.land); })) aus.push('zeitAusland'); if (/^(ich|aufhebung)$/.test(g.kuendigung) && endet(g)) aus.push('grundEnde'); if (!i && !txt(p.tel)) aus.push('offen:tel');
     return aus;
   }
-  return { ONLINE: ONLINE, ZULETZT: ZULETZT, ENDE: ENDE, ZEIT: ZEIT, KLASSE: KLASSE, LEISTUNG: LEISTUNG, WECHSELND: WECHSELND, wer: wer, erwachsene: erwachsene, aufraeumen: aufraeumen, bestaetige: bestaetige, schritte: schritte, schrittText: schrittText, kenntnisNoetig: kenntnisNoetig, pflichtFrueh: pflichtFrueh, endet: endet, fehlende: fehlende, zeilen: zeilen, datenblatt: datenblatt, formulare: formulare, vonHand: vonHand, eintraege: function () { return []; } };
+  return { ONLINE: ONLINE, ZULETZT: ZULETZT, ENDE: ENDE, ZEIT: ZEIT, KLASSE: KLASSE, LEISTUNG: LEISTUNG, WECHSELND: WECHSELND, gueltige: gueltige, wer: wer, erwachsene: erwachsene, aufraeumen: aufraeumen, bestaetige: bestaetige, schritte: schritte, schrittText: schrittText, kenntnisNoetig: kenntnisNoetig, pflichtFrueh: pflichtFrueh, endet: endet, fehlende: fehlende, zeilen: zeilen, datenblatt: datenblatt, formulare: formulare, vonHand: vonHand, eintraege: function () { return []; } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = AlgAntrag;

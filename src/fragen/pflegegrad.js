@@ -4,7 +4,7 @@
 // wenn(k) an einer Frage: nur dann unter „ändern“ anbieten. „Du“ = Person 1 der Akte; über andere wird mit Namen gefragt.
 var FragenPflegegrad = (function () {
   'use strict';
-  /* global Gleich, PflegegradAntrag */
+  /* global Akte, Gleich, PersonenStand, PflegegradAntrag */
   var node = typeof require === 'function', M = function () { return typeof PflegegradAntrag !== 'undefined' ? PflegegradAntrag : node ? require('../pflegegrad-antrag.js') : null; };
   var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : node ? require('../gleich.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
@@ -49,7 +49,9 @@ var FragenPflegegrad = (function () {
     ['heim', 'Pflege im Heim', 'Die Pflegekasse zahlt einen Teil der Kosten im Pflegeheim.'], ['beratung', 'Pflegeberatung', 'Eine Fachkraft erklärt, welche Hilfe möglich ist.'], ['offen', 'Das weiß ich noch nicht', 'Kein Problem. Im Antrag steht dann: Bitte beraten Sie mich.']];
   var KASSE = [['gesetzlich', 'Gesetzlich', 'Zum Beispiel AOK, Barmer, DAK oder TK. Auch, wer über die Familie mitversichert ist.'], ['privat', 'Privat', 'Zum Beispiel Debeka, DKV oder Allianz.'], ['keine', 'Zurzeit gar nicht']], ART = [['erst', 'Zum ersten Mal', 'Es gibt noch keinen Pflegegrad.'], ['hoeher', 'Einen höheren Pflegegrad', 'Es gibt schon einen Pflegegrad, aber die Pflege ist mehr geworden.']];
 
+  var PST = typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('../personen-stand.js') : null;
   var fragen = {
+    personGewechselt: PST.frage(), // anderer Vorname auf derselben Karte: nie still löschen, fragen
     antrag: { art: 'mehr', text: 'Für wen möchtest du einen Pflegegrad beantragen?', hilfe: 'Du kannst mehrere Personen auswählen. Jede bekommt ein eigenes Schreiben.',
       wahl: function (k) { return (k.a.personen || []).map(function (p, i) { return [String(i), i ? k.namen(i) : 'Für mich']; }); },
       lies: function (k) { return (k.a.personen || []).map(function (p, i) { return (p.pg || {}).antrag === 'ja' ? String(i) : ''; }).filter(Boolean); },
@@ -99,8 +101,8 @@ var FragenPflegegrad = (function () {
       vollmacht: 'Kopie der Vollmacht beilegen', betreuerausweis: 'Kopie des Betreuerausweises beilegen', nachweisPflege: 'Nachweis über das Pflegeverhältnis beilegen, zum Beispiel den Pflegevertrag oder die Bescheinigung des Jugendamts', pflegeelternHinweis: 'Pflegeeltern dürfen den Antrag nur stellen, wenn Eltern, Vormund oder Familiengericht nichts anderes bestimmt haben. Im Zweifel vorher das Jugendamt fragen.', selbstAb15: 'Ab 15 geht der Antrag ohne die Eltern. Die Pflegekasse soll die Eltern oder den Vormund aber informieren. Sie können es schriftlich einschränken.', bestallungsurkunde: 'Kopie der Urkunde über die Vormundschaft beilegen (Bestallungsurkunde)',
       pflegegeldImHeim: 'Pflegegeld ist für die Pflege zu Hause gedacht. Bitte frag die Pflegekasse, was im Heim möglich ist.', konto: 'Konto für das Pflegegeld: Das trägst du später in das Formular der Pflegekasse ein.', formularDerKasse: 'Die Pflegekasse schickt danach meist ein eigenes Formular. Dafür hilft das Datenblatt von SoLo.'
     },
-    gruende: { widerspruch: 'Das passt nicht zu einer anderen Angabe. Bitte prüfe die Antwort.', veraltet: 'Diese Angaben sind aus einem früheren Monat. Bitte prüfe, ob sie noch stimmen.', pruefen: 'Ohne Pflegeversicherung gibt es keine zuständige Pflegekasse. Frag eine Krankenkasse nach der Versicherung und das Sozialamt nach Hilfe zur Pflege.' },
-    lauf: function () {}
+    gruende: { widerspruch: function (k) { return (k.x || {}).id === 'personGewechselt' ? 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.' : 'Das passt nicht zu einer anderen Angabe. Bitte prüfe die Antwort.'; }, veraltet: 'Diese Angaben sind aus einem früheren Monat. Bitte prüfe, ob sie noch stimmen.', pruefen: 'Ohne Pflegeversicherung gibt es keine zuständige Pflegekasse. Frag eine Krankenkasse nach der Versicherung und das Sozialamt nach Hilfe zur Pflege.' },
+    lauf: function (a) { if (!(a.personen || []).length) return; (typeof Akte !== 'undefined' ? Akte : require('../akte.js')).kennungen(a); M().aufraeumen(a); }
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenPflegegrad;

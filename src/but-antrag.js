@@ -7,10 +7,12 @@
 // Grundsätze wie src/akte.js: nie raten, offene Frage nie „nein“, nie Unterschrift, ihr Datum oder Einwilligung; „… ist beigefügt“ kreuzt SoLo nie an (weiß es nicht).
 var ButAntrag = (function () {
   'use strict';
-  /* global Akte, AntragBogen, Gehoert */
+  /* global Akte, AkteAnlagen, AntragBogen, Gehoert, PersonenStand */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
   var B = typeof AntragBogen !== 'undefined' ? AntragBogen : node ? require('./antrag-bogen.js') : null, txt = B.txt, STATUS = ['beantragen', 'nein'];
   var GE = function () { return typeof Gehoert !== 'undefined' ? Gehoert : node ? require('./gehoert.js') : null; };
+  var PS = function () { return typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('./personen-stand.js') : null; };
+  var N = function () { return typeof AkteAnlagen !== 'undefined' ? AkteAnlagen : node ? require('./akte-anlagen.js') : null; };
   var GRUPPEN = { butKind: 'Kind', butBezug: 'Leistung, die das Kind bezieht', butSchule: 'Schule oder Kita', butLeistungen: 'Beantragte Leistungen', butAusflug: 'Ausflug und Klassenfahrt', butWeg: 'Schulweg', butLernen: 'Lernförderung', butMittag: 'Mittagessen', butTeilhabe: 'Sport, Musik und Freizeit', butKonto: 'Konto' };
   var hat = function (v) { return function (c) { return Array.isArray(c.b.leistungen) && c.b.leistungen.indexOf(v) >= 0; }; }, ist = function (id, v) { return function (c) { return c.b[id] === v; }; };
   var und = function (x, y) { return function (c) { return x(c) && y(c); }; }, schule = ist('einrichtung', 'schule'), f = { frei: true };
@@ -63,16 +65,22 @@ var ButAntrag = (function () {
   function ohneWohnung(ich) { return (ich.jn || {}).keinWohnsitz === 'ja'; }
   // Angaben, die zu einer anderen gehören (src/gehoert.js). Rein lesend
   function bezuege(a) { return kinder(a).filter(function (x) { return !!x.p.but; }).reduce(function (l, x) { var v = x.p.but; return l.concat({ id: 'gleich:schule', seite: 'butSchule', person: x.i, o: v, fest: [v.einrichtung], text: [v.einrName], felder: ['einrAnschrift', 'klasse'] }, { id: '', seite: 'butBezug', person: x.i, o: v, fest: [bezug(v, 'bewilligt').join(), v.stelleWahl], text: [], felder: ['bezugNr'] }); }, []); }
-  function kontext(a, i, tag) { var p = a.personen[i], alt = tag !== undefined && !B.frisch((a.but || {}).stand, tag), v = alt ? B.nur(p.but, ['status']) : Object.assign({}, p.but), wartet = []; bezuege(a).forEach(function (r) { if (r.person !== i) return; var w = GE().wartet(r); w.concat(GE().gewechselt(r)).forEach(function (f) { delete v[f]; }); wartet = wartet.concat(w); }); if (!txt(v.bezugNr) && txt(a.bgNr) && stelle(v).join() === 'jobcenter') v.bezugNr = a.bgNr; return { a: a, alt: alt, wartet: wartet, p: p, b: v, ich: a.personen[0] || {} }; }
+  // Anderes Kind auf derselben Karte: seine Angaben sind weg. Neue erste Person, neuer Partner, Umzug: Welche Stelle zahlt und wer den Bescheid hat, kann anders sein → alles gilt erst wieder nach „Stimmen diese Angaben noch?“
+  var BEREICHE = [{ bereich: 'but', alt: function (a) { return [a.but]; }, weg: function (a, w) { var ich = (a.personen || [])[0] || {}; (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) delete p.but; }); if (a.but && (w.partner || w.karten.indexOf(ich.id) >= 0)) delete a.but.stand; } }];
+  function umzug(a) { return { id: '', seite: 'butStart', o: a.but, fest: [N().ortMerker(a)], text: [], felder: ['stand'] }; }
+  function aufraeumen(a) { PS().aufraeumen(a, BEREICHE); bezuege(a).concat(umzug(a)).forEach(GE().nachfuehren); }
+  // nurSicher: für fehlende() (src/personen-stand.js)
+  function gueltige(a, nurSicher) { a = PS().passend(a, BEREICHE, nurSicher); if (!GE().gewechselt(umzug(a)).length) return a; var c = PS().kopie(a); delete c.but.stand; return c; }
+  function kontext(a, i, tag, nurSicher) { a = gueltige(a, nurSicher); var p = a.personen[i], alt = tag !== undefined && !B.frisch((a.but || {}).stand, tag), v = alt ? B.nur(p.but, ['status']) : Object.assign({}, p.but), wartet = []; bezuege(a).forEach(function (r) { if (r.person !== i) return; var w = GE().wartet(r); w.concat(GE().gewechselt(r)).forEach(function (f) { delete v[f]; }); wartet = wartet.concat(w); }); if (!txt(v.bezugNr) && txt(a.bgNr) && stelle(v).join() === 'jobcenter') v.bezugNr = a.bgNr; return { a: a, alt: alt, wartet: wartet, p: p, b: v, ich: a.personen[0] || {} }; }
 
   function fehlende(a, tag) {
-    var K = A(), ich = (a.personen || [])[0] || {}, aus = [], dazu = function (id, seite, i, wider) { var x = { id: id, seite: seite }; if (i != null) x.person = i; if (wider) x.grund = 'widerspruch'; if (!aus.some(function (y) { return JSON.stringify(y) === JSON.stringify(x); })) aus.push(x); };
+    var aus = PS().offene(a, BEREICHE); a = gueltige(a, true); var K = A(), ich = (a.personen || [])[0] || {}, dazu = function (id, seite, i, wider) { var x = { id: id, seite: seite }; if (i != null) x.person = i; if (wider) x.grund = 'widerspruch'; if (!aus.some(function (y) { return JSON.stringify(y) === JSON.stringify(x); })) aus.push(x); };
     ['vor', 'nach', 'geb'].concat(ohneWohnung(ich) ? [] : ['str', 'nr', 'plz', 'ort']).forEach(function (k) { if (k === 'geb' ? !K.datumLage(ich.geb, 'vor', tag) : k === 'plz' ? !K.plz(ich.plz) : !txt(ich[k])) dazu(k, 'person', 0); });
     if (!kinder(a).length) dazu('kind', 'haushalt');
     if (mit(a, 'beantragen').length && !B.frisch((a.but || {}).stand, tag)) aus.push((a.but || {}).stand ? { id: 'stand', seite: 'butStart', grund: 'veraltet' } : { id: 'stand', seite: 'butStart' });
     kinder(a).forEach(function (x) { var j = K.alter(x.p.geb, tag); if (STATUS.indexOf((x.p.but || {}).status) < 0 && !(j !== null && j >= 25)) dazu('status', 'butKind', x.i); });
     mit(a, 'beantragen').forEach(function (x) {
-      var c = kontext(a, x.i), v = c.b, l = B.wert(FRAGEN.filter(function (q) { return q.id === 'leistungen'; })[0], v.leistungen, tag), alt = K.alter(x.p.geb, tag);
+      var c = kontext(a, x.i, undefined, true), v = c.b, l = B.wert(FRAGEN.filter(function (q) { return q.id === 'leistungen'; })[0], v.leistungen, tag), alt = K.alter(x.p.geb, tag);
       ['vor', 'nach', 'geb'].forEach(function (k) { if (k === 'geb' ? !K.datumLage(x.p.geb, 'vor', tag) : !txt(x.p[k])) dazu(k, 'person', x.i); });
       B.sammeln(FRAGEN, c, tag).forEach(function (z) { if (z.lage === 'fehlt' && c.wartet.indexOf(z.f.id) < 0) dazu(z.f.id, z.f.gruppe, x.i); });
       bezuege(a).forEach(function (r) { if (r.id && r.person === x.i && GE().wartet(r).length) dazu(r.id, r.seite, x.i); }); // nur anders geschrieben oder etwas anderes?
@@ -115,7 +123,7 @@ var ButAntrag = (function () {
     freizeitJugendhilfe: 'Freizeiten: Manche Stellen verlangen zuerst einen Antrag auf Zuschuss bei der Jugendhilfe. Bitte nachfragen.'
   };
   function vonHand(a, privat, tag, fo, ergebnis) {
-    var c = kontext(a, fo.person), v = c.b, K = A(), aus = ['unterschrift', 'stelle', 'bankname'].concat(B.frisch((a.but || {}).stand, tag) ? [] : ['stand'], ohneWohnung(c.ich) ? ['keinWohnsitz'] : []), dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); }, ko = B.konto(a, privat0(a, privat)), alt = K.alter(c.p.geb, tag), l = Array.isArray(v.leistungen) ? v.leistungen : [], hatL = function (x) { return l.indexOf(x) >= 0; }, st = stelle(v);
+    a = gueltige(a); var c = kontext(a, fo.person), v = c.b, K = A(), aus = ['unterschrift', 'stelle', 'bankname'].concat(B.frisch((a.but || {}).stand, tag) ? [] : ['stand'], ohneWohnung(c.ich) ? ['keinWohnsitz'] : []), dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); }, ko = B.konto(a, privat0(a, privat)), alt = K.alter(c.p.geb, tag), l = Array.isArray(v.leistungen) ? v.leistungen : [], hatL = function (x) { return l.indexOf(x) >= 0; }, st = stelle(v);
     if (!ko || !ko.eigen) dazu('konto'); if (!txt(c.ich.tel)) dazu('offen:tel');
     B.sammeln(FRAGEN, c, tag).forEach(function (z) { if (z.lage === 'offen') dazu('offen:' + z.f.id); });
     if (bezug(v, 'nein').length === ARTEN.length) dazu('keinBezug'); if (bezug(v, 'beantragt').length) dazu('bescheidNachreichen'); if (bezug(v, 'bewilligt').length) dazu('beilage:bescheid');
@@ -153,6 +161,6 @@ var ButAntrag = (function () {
     l_mittag: 'gemeinschaftliches Mittagessen', mittag_schule: 'eine allgemein- oder berufsbildenden Schule', mittag_kita: 'eine Kindertageseinrichtung', l_lernen: 'Lernförderung Nachhilfe', l_ausflug: 'eintägige Ausflüge', l_fahrt: 'mehrtägige Klassenfahrten', fahrt_schule: 'eine allgemein- oder berufsbildende Schule', fahrt_kita: 'eine Kindertageseinrichtung_1',
     l_teilhabe: 'Teilhabe am sozialen und kulturellen Leben', t_verein: 'Aktivitäten in den Bereichen Sport Spiel Kultur und Geselligkeit zum Beispiel Mitgliedsbeiträge', t_unterricht: 'Unterricht in künstlerischen Fächern zum Beispiel Musikunterricht', t_kultur: 'vergleichbare angeleitete Aktivitäten der kulturellen Bildung zum Beispiel Museumsbesuche',
     t_freizeit: 'Teilnahme an Freizeiten Bitte zunächst einen Antrag bei der wirtschaftlichen Jugendhilfe Land-' } }];
-  return { FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, GRUPPEN: GRUPPEN, STATUS: STATUS, STELLENTEXT: STELLENTEXT, HINWEISE: HINWEISE, stelle: stelle, stellen: stellen, bezuege: bezuege, bestaetige: bestaetige, kinder: kinder, auswahl: auswahl, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt };
+  return { FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, GRUPPEN: GRUPPEN, STATUS: STATUS, STELLENTEXT: STELLENTEXT, HINWEISE: HINWEISE, stelle: stelle, stellen: stellen, bezuege: bezuege, kontext: kontext, aufraeumen: aufraeumen, bestaetige: bestaetige, kinder: kinder, auswahl: auswahl, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = ButAntrag;

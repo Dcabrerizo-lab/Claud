@@ -121,13 +121,18 @@ var SozialhilfeAntrag = (function () {
   // ---------- Stand ----------
   function frisch(stand, tag) { var s = String(stand || ''), t = String(tag || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) && /^\d{4}-\d{2}-\d{2}$/.test(t) && s <= t && s.slice(0, 7) === t.slice(0, 7); }
   function bestaetige(a, tag) { (a.gs = a.gs || {}).stand = tag; }
-  // Angaben, die zur Wohnung oder zur Krankenkasse gehören (src/gehoert.js). „miete“ steht für die Beträge der Akte (a.grundmiete …): Nach einem Umzug bleiben sie stehen, aber der Stand fällt weg, damit alles noch einmal gezeigt und bestätigt wird
+  // Anderer Mensch auf derselben Karte (src/personen-stand.js): seine Angaben sind weg. Andere erste Person: welche Leistung sie beantragt und wer wie mit ihr verwandt ist, neu; die Wohnung bleibt, alles Übrige erst nach „Stimmen diese Angaben noch?“
+  var BEREICHE = [{ bereich: 'gs', alt: function (a) { return [a.gs]; }, weg: function (a, w) { var neu = w.karten.indexOf(((a.personen || [])[0] || {}).id) >= 0; (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) delete p.gs; else if (neu && p.gs) delete p.gs.verhaeltnis; }); if (neu && a.gs) { delete a.gs.leistung; if (a.gs.stand) a.gs.stand = '2000-01-01'; } } }];
+  function aufraeumen(a) { PS().aufraeumen(a, BEREICHE); bezuege(a).forEach(GE().nachfuehren); return a; }
+  // Angaben, die zur Wohnung oder zur Krankenkasse gehören (src/gehoert.js). „miete“ steht für die Beträge der Akte (a.grundmiete …), wohnart für „zur Miete“: Nach einem Umzug bleiben sie stehen, aber der Stand fällt weg, damit alles noch einmal gezeigt und bestätigt wird
   var MIETE = ['personenWohnung', 'pauschal', 'grundmiete', 'nebenkosten', 'heizkosten', 'sonstigeKosten', 'sonstigerBetrag', 'pauschalmiete'];
   function zeileMiete(f) { return f.indexOf('enthalten:') === 0 ? f.slice(10) : ''; }
   function bezuege(a) {
     var i = (a.personen || [])[0] || {}, o = a.gs, teile = ((i.jn || {}).keinWohnsitz === 'ja' ? ['', '', '', ''] : [i.str, i.nr, i.plz, i.ort]).map(txt), voll0 = teile.every(Boolean), leer = !teile.some(Boolean), wo = teile[0] + ' ' + teile[1] + ', ' + teile[2] + ' ' + teile[3], l = [], mietDa = function () { return MIETE.some(function (k) { return !!txt(a[k]); }); };
-    if (o && (voll0 || leer)) l.push({ id: 'gleich:wohnung', seite: 'gsWohnung', o: o, fest: [], text: [voll0 ? wo : ''], leeren: true, felder: ['flaeche', 'einzug', 'baujahr', 'heizart', 'heizungAn', 'heizmittel', 'abfall', 'miete'].concat(ENTHALTEN.map(function (q) { return 'enthalten:' + q[0]; })), // jede Zeile zur Miete für sich
-      da: function (f) { return f === 'miete' ? mietDa() : zeileMiete(f) ? !!(o.enthalten || {})[zeileMiete(f)] : !(o[f] == null || o[f] === ''); }, weg: function (f) { if (zeileMiete(f)) delete (o.enthalten || {})[zeileMiete(f)]; else if (f !== 'miete') delete o[f]; }, danach: function () { delete o.stand; } });
+    if (o && (voll0 || leer)) l.push({ id: 'gleich:wohnung', seite: 'gsWohnung', o: o, fest: [], text: [voll0 ? wo : ''], leeren: true, felder: (o.wohnart === 'ohne' ? [] : ['wohnart']).concat(['flaeche', 'einzug', 'baujahr', 'heizart', 'heizungAn', 'heizmittel', 'abfall', 'miete'].concat(ENTHALTEN.map(function (q) { return 'enthalten:' + q[0]; }))), // jede Zeile zur Miete für sich
+      da: function (f) { return f === 'miete' ? mietDa() : zeileMiete(f) ? !!(o.enthalten || {})[zeileMiete(f)] : !(o[f] == null || o[f] === ''); }, weg: function (f) { if (zeileMiete(f)) delete (o.enthalten || {})[zeileMiete(f)]; else if (f !== 'miete' && f !== 'wohnart') delete o[f]; }, danach: function () { delete o.stand; } });
+    // „ohne feste Wohnung“ gilt nicht mehr, wenn eine Anschrift dazukommt
+    if (o && o.wohnart === 'ohne') l.push({ id: '', seite: 'gsWohnung', o: o, fest: [voll0 ? 'mit' : 'ohne'], text: [], felder: ['wohnart'] });
     (a.personen || []).forEach(function (p, n) { if (p.gs) l.push({ id: 'gleich:kasse', seite: 'kasse', person: n, o: p.gs, fest: [p.gs.kvArt], text: [p.kasse], felder: ['kvBeitrag'] }); }); return l;
   }
   // Kopie ohne Angaben, bei denen offen ist, ob sie noch dazugehören
@@ -137,7 +142,7 @@ var SozialhilfeAntrag = (function () {
   }
   // Kopie ohne alles Wechselnde, solange der Stand nicht aus diesem Kalendermonat ist: Was nicht da ist, kann nirgends eingetragen werden
   function aktuell(a, tag) {
-    a = ohneOffene(a);
+    a = ohneOffene(PS().passend(a, BEREICHE));
     // Offene Nachfrage svPruefen: „keine Beiträge“ gilt noch nicht als beantwortet
     if (frisch(gs(a).stand, tag)) { if (!(a.personen || []).some(svFraglich)) return a; var o = JSON.parse(JSON.stringify(a)); o.personen.forEach(function (p) { if (svFraglich(p)) delete p.gs.abzug.sv; }); return o; }
     var b = JSON.parse(JSON.stringify(a)), nur = function (o, l) { var x = {}; l.forEach(function (k) { if (o && o[k] !== undefined) x[k] = o[k]; }); return x; };
@@ -210,7 +215,7 @@ var SozialhilfeAntrag = (function () {
 
   // ---------- Was noch fehlt: [{ id, seite, person?, grund? }] ----------
   function fehlende(a, tag, form) {
-    form = form || ''; var aus = [], K = A(), g = gs(a), dazu = function (id, seite, i, grund) { var x = { id: id, seite: seite }; if (i != null) x.person = i; if (grund) x.grund = grund; aus.push(x); };
+    form = form || ''; var aus = PS().offene(a, BEREICHE); a = PS().passend(a, BEREICHE, true); var K = A(), g = gs(a), dazu = function (id, seite, i, grund) { var x = { id: id, seite: seite }; if (i != null) x.person = i; if (grund) x.grund = grund; aus.push(x); };
     var ich = (a.personen || [])[0] || {}, sp = spalten(a, tag, form), rest = weitere(a, tag, form), mitGeld = weitereGeld(a, tag, form);
     var stamm = function (x, l) { l.forEach(function (f) { if (f === 'geb' ? !K.datumLage(x.p.geb, 'vor', tag) : f === 'plz' ? !K.plz(x.p.plz) : !txt(x.p[f])) dazu(f, 'person', x.i); }); };
     var geld = function (x, darf) { // darf: weitere Personen, deren Einkommen (ganz oder zum Teil) unbekannt bleiben darf
@@ -220,7 +225,7 @@ var SozialhilfeAntrag = (function () {
       ABZUG.forEach(function (q) { if (!ok(posten(gs(x.p).abzug, q[0]))) dazu('abzug:' + q[0], 'gsAbzug', x.i); });
       if (svFraglich(x.p)) dazu('svPruefen', 'gsAbzug', x.i);
     };
-    bezuege(a).forEach(function (r) { if (GE().wartet(r).length) dazu(r.id, r.seite, r.person); }); // Umzug oder nur anders geschrieben?
+    bezuege(a).forEach(function (r) { if (r.id && GE().wartet(r).length && !aus.some(function (x) { return x.id === r.id && x.person === r.person; })) dazu(r.id, r.seite, r.person); }); // Umzug oder nur anders geschrieben?
     if (!LEISTUNG[g.leistung]) dazu('leistung', 'gsArt');
     if (!frisch(g.stand, tag)) dazu('stand', 'gsArt', null, g.stand ? 'veraltet' : ''); if (!ohneWohnung(a)) stamm({ p: ich, i: 0 }, ['str', 'nr', 'plz', 'ort']);
     // Datenblatt: auch weitere Personen, für die beantragt wird, mit Lebenslage, Krankenkasse und Vermögen (H, SR: Ergänzungsbogen bzw. Zusatzblatt)
@@ -520,6 +525,6 @@ var SozialhilfeAntrag = (function () {
       if (/^u\d$/.test(k)) dazu(k); if (/^k\d_/.test(k)) dazu(k.slice(0, 3)); if (/_b$/.test(k)) dazu(k.slice(0, -1)); if (/_taetigkeit$/.test(k)) dazu(k.replace('taetigkeit', 'taetig_'));
     }); return weg;
   }
-  return { TAGSUEBER: TAGSUEBER, haushalt: haushalt, bezuege: bezuege, svFraglich: svFraglich, mitBeitrag: mitBeitrag, stelle: stelle, STELLE_TEXT: STELLE_TEXT, altErreicht: altErreicht, frisch: frisch, bestaetige: bestaetige, fuellen: fuellen, FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, GELD: GELD, ABZUG: ABZUG, VERM: VERM, ENTHALTEN: ENTHALTEN, WOHNART: WOHNART, HEIZART: HEIZART, KV: KV, EX: EX, spalten: spalten, weitere: weitere, kosten: kosten, hat: hat, gilt: gilt, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt };
+  return { TAGSUEBER: TAGSUEBER, haushalt: haushalt, bezuege: bezuege, gueltige: aktuell, aufraeumen: aufraeumen, svFraglich: svFraglich, mitBeitrag: mitBeitrag, stelle: stelle, STELLE_TEXT: STELLE_TEXT, altErreicht: altErreicht, frisch: frisch, bestaetige: bestaetige, fuellen: fuellen, FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, GELD: GELD, ABZUG: ABZUG, VERM: VERM, ENTHALTEN: ENTHALTEN, WOHNART: WOHNART, HEIZART: HEIZART, KV: KV, EX: EX, spalten: spalten, weitere: weitere, kosten: kosten, hat: hat, gilt: gilt, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = SozialhilfeAntrag;
