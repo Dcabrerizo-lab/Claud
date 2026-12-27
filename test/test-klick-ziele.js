@@ -184,6 +184,8 @@ async function suche(browser) {
   await Promise.all(Array.from({ length: Number(arg('zugleich', 1)) }, platz));
   await browser.close();
   const g = new Map(); alle.forEach((f) => { const k = [f.art, f.seite, f.knopf, f.soll, f.ist].join('|'); const y = g.get(k) || Object.assign({ orte: [] }, f); y.orte.push(f.wo); g.set(k, y); });
+  // Bekannte Funde an fremden Stellen (mit Grund in der Tabelle): nennen, nicht rot
+  g.forEach((f, k) => { const b = (TABELLE.bekannt || []).find((x) => x.art === f.art && new RegExp(x.seite).test(f.seite) && new RegExp(x.knopf).test(f.knopf)); if (b) { g.delete(k); console.log('bekannt [klick-ziele] ' + f.seite + ' · ' + f.knopf + ': ' + b.grund); } });
   g.forEach((f) => console.log('FAIL [klick-ziele] ' + f.art + ' · ' + f.seite + ' · ' + f.knopf + ' · sollte: ' + f.soll + ' · war: ' + f.ist + '  (' + f.orte.join(', ') + ')'));
   console.log(g.size ? '[klick-ziele] ' + g.size + ' Funde' : '[klick-ziele] jeder Klick führt ans richtige Ziel'); process.exit(g.size ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

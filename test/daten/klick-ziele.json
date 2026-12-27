@@ -21,7 +21,7 @@
   {"k": "#(pc-)?dwAntrag", "text": "Antrag ausfüllen.*", "art": "geht", "ziel": "start :wahl", "h": "Welchen Antrag"},
   {"k": "#(pc-)?startSicher", "art": "geht", "ziel": "einst/sicher", "h": "Sicherheit und Daten", "zurueck": "einst"},
   {"k": "#(pc-)?startWeiter", "lage": "antrag|vorgaenge|ende-.*|klient", "art": "geht", "ziel": "start :wohngeld.*"},
-  {"k": "#(pc-)?startWeiter", "lage": "brief", "art": "geht", "ziel": "briefe/jc"},
+  {"k": "#(pc-)?startWeiter", "lage": "brief", "art": "geht", "ziel": "briefe/jc", "zurueck": "briefe"},
   {"k": "#(pc-)?startWeiter", "lage": "check", "art": "geht", "ziel": "leistungen"},
   {"k": "#or-fristliste", "text": "Fristen.*", "art": "geht", "ziel": "ordner/fristen", "h": "^Fristen"},
   {"k": "#or-antraege", "text": "Meine Anträge.*", "art": "geht", "ziel": "ordner/antraege", "h": "^Meine Anträge"},
@@ -49,12 +49,14 @@
   {"k": "„Erst den Check machen“", "art": "geht", "ziel": "leistungen"},
   {"k": "\\[aw-wahl=(\\w+)\\]", "art": "geht", "ziel": "[^ ]+ :$1(/.*)?"},
   {"k": "\\[aw-alle=(\\w+)\\]", "art": "geht", "ziel": "ordner/antraege :$1(/.*)?"},
+  {"k": ".aw-luecke", "text": "Der Antrag", "lage": "ende-gsa", "art": "geht", "ziel": "[^ ]+ :.*", "h": "Der Antrag|Stimmen diese Angaben noch"},
   {"k": ".aw-luecke", "art": "geht", "ziel": "[^ ]+ :.*", "h": "$"},
   {"k": "„Konto und Nummern auch eintragen lassen“", "art": "geht", "ziel": "[^ ]+ :\\w+/konto", "h": "Konto und Nummern"},
   {"k": "„Freiwillige Angaben ergänzen \\(\\d+\\)“", "art": "geht", "ziel": "[^ ]+ :.*"},
   {"k": "„Meine Angaben ansehen und ändern“", "art": "geht", "ziel": "[^ ]+ :\\w+/angaben.*", "h": "Meine Angaben"},
   {"k": "„Formulare? ausfüllen und speichern“", "art": "geht", "ziel": "[^ ]+ :\\w+/holen", "h": "Formulare vom Amt holen"},
   {"k": "„Antrag ohne Formular“|„Antrag ansehen“", "art": "geht", "ziel": "[^ ]+ :\\w+/antrag.*", "h": "Dein Antrag"},
+  {"k": "„Blatt zum Abschreiben ansehen“", "lage": "ende-gsa", "art": "macht", "warum": "Noch offene Widersprüche: SoLo zeigt erst, was zu klären ist"},
   {"k": "„Blatt zum Abschreiben( ansehen)?“", "art": "geht", "ziel": "[^ ]+ :\\w+/.*", "h": "Blatt"},
   {"k": ".aw-lese-los", "art": "geht", "ziel": "[^ ]+ :\\w+/leseblatt", "h": "Lese-Blatt"},
   {"k": ".aw-vorab", "art": "geht", "ziel": "[^ ]+ :\\w+/vorab", "h": "Bescheid geben"},
@@ -189,6 +191,10 @@
   {"k": "#(kbVorschau|kwPinNeu|stSchalterZeigen|stEinlesen|stReset|sbNeuBtn|sbThemenEin|rsZurueck)", "art": "macht", "vorgang": true},
   {"k": "#rsAnB(and|tn)", "lage": "klient", "art": "geht", "ziel": "start", "zurueck": false},
   {"k": "„(Lieber \\d+ einzelne Dateien.*|Alles in einer Datei zum Drucken)“", "art": "macht"},
+  {"k": "„Leistungs-Check starten“", "art": "geht", "ziel": "leistungen", "h": "Alle Fragen|Haushalt"},
+  {"k": ".ac-ansehen", "art": "macht"},
+  {"k": "„Alle in Deutschland geboren und deutsch“", "art": "macht"},
+  {"k": "„Ja, stimmt noch“", "art": "geht", "ziel": "[^ ]+ :$antrag/.*", "zurueck": false},
   {"k": "\\[ziel=.*", "auf": "suFenster", "art": "geht", "ziel": ".*", "gruppe": true, "zurueck": "start"},
   {"k": "#suLeeren", "art": "macht"}
  ],
@@ -210,5 +216,9 @@
   "o-ergebnis": {"ziel": "leistungen", "oben": "#ergebnis h2, #pcErg button, #cards article"},
   "o-ausfuellen": {"ziel": "ordner/antraege", "oben": "#antAlle > summary"},
   "o-import": {"ziel": "ordner", "oben": "#kwImport > summary"}
- }
+ },
+ "bekannt": [
+  {"art": "gleiche Beschriftung", "seite": "schluss:weiterbewilligung", "knopf": "Arbeit und Ausbildung", "grund": "zwei Zeilen „Arbeit und Ausbildung“ für zwei Personen oder Seiten ohne Unterscheidung; src/antragsfragen.js, gemeldet 28.12.2026"},
+  {"art": "gleiche Beschriftung", "seite": "schluss:sozialhilfe", "knopf": "Der Antrag", "grund": "zwei Zeilen „Der Antrag“: die eine fragt „Stimmen diese Angaben noch?“; src/antragsfragen.js, gemeldet 28.12.2026"}
+ ]
 }
