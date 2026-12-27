@@ -99,7 +99,7 @@
   "voll": {
    "name": "Vollversion",
    "ausgeliefert": false,
-   "quelle": "dist/sozialleistungslotse.html",
+   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/sozialleistungslotse.html)",
    "funktionen": {
     "gesamt": 574,
     "getestet": 565,
@@ -183,7 +183,7 @@
   "pflege": {
    "name": "SoLo Pflege & Rente",
    "ausgeliefert": false,
-   "quelle": "dist/solo-pflege.html",
+   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-pflege.html)",
    "funktionen": {
     "gesamt": 501,
     "getestet": 500,
@@ -1931,6 +1931,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/e2e-sicherheit.js",
     "test/test-frischer-start.js",
     "test/test-sicherheit-dom.js",
     "test/test-spaeter.js"
