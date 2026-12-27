@@ -1565,6 +1565,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Beratung am PC: Fall öffnen rollt die Seite nicht, solange die Überschrift zu sehen ist (Fund 27.12.2026) | ✓ | `ap-ruhig` |
 | Beratung am PC: der nächste Fall beginnt beim Reiter „Angaben“ (Fund 27.12.2026) | ✓ | `ap-reiter-fall` |
 | Weitermachen führt in den angefangenen Antrag und zu den Werten eines nur eingelesenen Briefs, nicht in einen leeren Ordner (Fund 27.12.2026) | ✓ | `spaeter-antrag`, `spaeter-gelesen` |
+| Weitermachen nach reinem Antippen: jeder Antrag, zweiter Antrag, alter Vorgang daneben, Sprachwechsel, PIN, gesperrter Vorgang, automatisch gelöscht, anderer Brief (Prüfer-Fund 27.12.2026) | ✓ | `spaeter-tippen` |
 | „Später weitermachen“, „Weitermachen“ und „Gespeichert.“ nach jedem Sprachwechsel in der gewählten Sprache (Zufallsreise, 27.12.2026) | ✓ | `spaeter-sprache` |
 | „Im Brief gelesen“ zeigt die Zeile, wie sie im Brief steht (Fund 27.12.2026) | ✓ | `gelesen-zeile` |
 | Ende der Bewilligung freiwillig; ohne Datum immer der Hinweis, im Bescheid nachzusehen | ✓ | `aend-bis` |

@@ -8743,6 +8743,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "sp-tippen",
+   "bereich": "Bedienung",
+   "pruefung": "Weitermachen führt in den zuletzt beantworteten Antrag, auch wenn nur angetippt wurde: jeder Antrag, zweiter Antrag, alter Vorgang daneben, Sprachwechsel, PIN, gesperrter Vorgang, automatisch gelöscht, danach anderer Brief [spaeter-tippen]",
+   "herkunft": "Durchgang PC und Handy 27.12.2026 (Auftrag David)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-spaeter.js#spaeter-tippen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "sp-gelesen",
    "bereich": "Bedienung",
    "pruefung": "Brief eingelesen, nichts getippt: Weitermachen führt zu den gelesenen Werten [spaeter-gelesen]",

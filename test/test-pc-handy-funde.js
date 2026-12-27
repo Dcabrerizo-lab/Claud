@@ -34,6 +34,7 @@ const formular = async (s) => { s.$('goBriefe').click(); await K.warte(10); s.$(
     const s = K.seite({ 'lotse.ack': '1' }, { breite }), de = lies('de.json'); await K.warte(80); await formular(s); const a = s.$('afStart'), b = [...a.querySelectorAll('button')], wo = '[af-start] ' + breite + ' px: ';
     ck(wo + 'genau ein Hauptknopf „Antrag ausfüllen lassen“', sicht(a) && a.querySelectorAll('.btn.primary').length === 1 && rein(a.querySelector('.btn.primary')) === 'Antrag ausfüllen lassen', b.map(rein)); ck(wo + 'kein Knopf heißt wie die Seite, keiner doppelt', new Set(b.map(rein)).size === b.length && !b.some((x) => rein(x) === rein(s.$('h-briefe'))), b.map(rein));
     ck(wo + 'Text sagt, was SoLo wirklich tut', /füllt damit den Antrag aus/.test(rein(a)) && !/erklärt keine/.test(rein(a)) && rein(a.querySelector('[data-afh-einstieg]')) === de['af.start.selbst'], rein(a));
+    const zahlH = require('../src/ausfuellhilfe-daten.js').REIHENFOLGE.length; ck(wo + 'Knopf „Selbst ausfüllen“ nennt, für wie viele Anträge es das gibt', zahlH > 1 && rein(a.querySelector('[data-afh-einstieg]')).includes('(' + zahlH + ' Anträge)'), [zahlH, rein(a.querySelector('[data-afh-einstieg]'))]);
     s.$('afAntrag').click(); ck(wo + 'Hauptknopf öffnet die Auswahl der Anträge', await K.bis(() => s.d.querySelector('[data-aw-wahl]'), 5000)); ck(wo + 'kein Skriptfehler', !s.errors.length, s.errors); s.w.close();
   }
   { const T = fs.readdirSync(LANG).filter((f) => /^[\w-]+\.json$/.test(f)), t = T.map((f) => [f, lies(f)]); ck('[af-start] 13 Sprachen', T.length === 13, T);

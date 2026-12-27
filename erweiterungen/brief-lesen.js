@@ -1293,7 +1293,7 @@ const BriefLesen = (function () {
       let l = out.hk[id] || (zeile[id] != null && zz[zeile[id]] ? zz[zeile[id]] : null);
       // „Im Brief gelesen: …“ zeigt die echte Zeile. Umgebrochene Zeilen fügt zusammen() für die Suche aneinander; steht der Betrag aber schon in der eigenen Zeile, gehört die nächste nicht dazu
       // („Zahlbetrag 1.103,00“ wurde als „Zahlbetrag Rechtsbehelfsbelehrung 1.103,00“ gezeigt, Fund 27.12.2026, Test [gelesen-zeile]). Nur Anzeige, der Wert bleibt
-      if (l && !out.hk[id] && typeof v === 'number' && z.indexOf(l) < 0) { const w1 = l.split(/\s+/)[0], n = fmt(v).slice(0, 2), echt = z.find((x) => x.split(/\s+/)[0] === w1 && l.length > x.length && n.some((y) => zahlNorm(x).endsWith(y))); if (echt) l = echt; }
+      if (l && !out.hk[id] && typeof v === 'number' && z.indexOf(l) < 0) { const w1 = l.split(/\s+/)[0], n = fmt(v).slice(0, 2), echt = z.find((x) => x.split(/\s+/)[0] === w1 && l.length > x.length && n.some((y) => { const t = zahlNorm(x); return t.endsWith(y) && !/[\d.,]/.test(t.charAt(t.length - y.length - 1)); })); if (echt) l = echt; }
       if (!l && id === 'wg-n') { const i = z.findIndex((x) => /Haushaltsmitglied/i.test(x)); if (i >= 0) l = /\d/.test(z[i]) || i === 0 ? z[i] : z[i - 1] + ' · ' + z[i]; }
       if (!l && /-miete$/.test(id)) { const gm = z.find((x) => /Grundmiete|Kaltmiete/i.test(x) && betraege(x).length), nk = z.find((x) => /^Nebenkosten|Betriebskosten/i.test(x) && betraege(x).length); l = [gm, nk].filter(Boolean).join(' + ') || null; }
       if (!l) l = mitWert(v) || null;

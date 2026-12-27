@@ -7,7 +7,7 @@
 /* exported Spaeter */
 var Spaeter = (function () {
   'use strict';
-  var KEY = 'lotse.ort', ORT = /^(leistungen|pflege|briefe\/(jc|sa|wg|fk|pk|vm)|einfach|antrag\/[a-zA-Z]{2,30})$/, btn = null, app = null, letzte = null, warBlatt = false, meldung = [];
+  var KEY = 'lotse.ort', ORT = /^(leistungen|pflege|briefe\/(jc|sa|wg|fk|pk|vm)|einfach|antrag\/[a-zA-Z0-9]{2,30}|briefe)$/, btn = null, app = null, letzte = null, warBlatt = false, meldung = [];
   function $(id) { return document.getElementById(id); }
   function speicher() { return window.SoloMehr && window.SoloMehr.speicher; }
   function ansicht() { var a = $('app'); return a ? a.getAttribute('data-ansicht') : ''; }
@@ -37,16 +37,20 @@ var Spaeter = (function () {
   function ort() { var o = null, s = speicher(); if (s) s.get(KEY, function (v) { o = v && ORT.test(v) ? v : null; }); return o; }
   // Angefangener Antrag („Antrag ausfüllen lassen“, eigenes Blatt mit eigenem Knopf): Weitermachen führt wieder in diesen Antrag. Vorher landete man in „Mein Ordner“, und dort stand
   // „Noch keine Anträge“ (Fund 27.12.2026, Test [spaeter-antrag])
-  function antrag() { var A = window.AntragswegApp, id = blatt() && A && A.offenId ? A.offenId() : ''; return id && id !== 'wahl' && ORT.test('antrag/' + id) ? 'antrag/' + id : ''; }
-  function merken() { var h = antrag() || hier(), s = speicher(); if (h && s && h !== ort()) s.set(KEY, h); }
+  // Gemeldet vom Antrag selbst, sobald er eine Antwort speichert (src/antragsweg-app.js benutzt()), nicht aus Klicks abgeleitet: Nach dem Antippen ist die Seite oft schon neu gezeichnet,
+  // bevor ein Klick hier ankommt, und es galt der alte Ort oder keiner (Prüfer-Fund 27.12.2026, Test [spaeter-tippen])
+  function antrag(id) { setzeOrt(ORT.test('antrag/' + id) ? 'antrag/' + id : ''); }
+  function setzeOrt(h) { var s = speicher(); if (h && s && h !== ort()) s.set(KEY, h); }
+  function merken() { setzeOrt(hier()); }
   // Eingefügter Brieftext und Dateien werden nie gespeichert: kein Ort, und beim Aufhören steht das dabei
   var TEXT = ['elText', 'pf-text'];
   function eingabe(e) {
     var z = e.target; if (!z || !z.closest || z.type === 'file' || TEXT.indexOf(z.id) >= 0) return;
     if (e.type === 'input' && z.tagName === 'INPUT') letzte = { el: z, roh: String(z.value).trim() };
-    if (blatt()) { if (z.closest(e.type === 'click' ? '#aw .aw-chip, #aw .aw-weiter' : '#aw')) merken(); return; }
+    if (blatt()) return; // Antrag: meldet sich selbst
     // Brief eingelesen und bestätigt: SoLo hat die Werte selbst eingetragen und gespeichert, auch ohne getippte Eingabe geht es dort weiter (Fund 27.12.2026, Test [spaeter-gelesen])
-    if (e.type === 'click' && z.closest('#elJa, #elWeiter')) { merken(); return; }
+    // Anderer Brief (z. B. Anhörung): Der Text wird nicht gespeichert, aber der ältere Ort gilt nicht mehr: Weitermachen führt zum Einlesen
+    if (e.type === 'click' && z.closest('#elJa, #elWeiter')) { setzeOrt(hier() || (ansicht() === 'briefe' && !document.getElementById('elVs') ? 'briefe' : '')); return; }
     if (z.closest(e.type === 'click' ? '#schritte .es-btn, #einfach .es-btn, #pflegeAssist .es-btn, #v-briefe .es-btn' : '#inhalt')) merken();
   }
   // Zahl nicht lesbar („abc“): Die App leert das Feld. Dann nicht einfach gehen, sondern am Feld sagen, was fehlt; der zweite Tipp geht trotzdem
@@ -91,7 +95,8 @@ var Spaeter = (function () {
     melde: zeigen, // von src/navigation.js nach jedem Wechsel der Ebene (auch Prüfung innerhalb der Briefe geöffnet)
     init: function (a) { app = a; }, // src/app.js: sichern() → Promise(gespeichert und nicht leer), zeigen() → Knopf auf der Startseite
     da: function () { return !!ort(); }, // im geöffneten Vorgang gibt es einen Ort zum Weitermachen
-    hin: hin
+    hin: hin,
+    antrag: antrag // src/antragsweg-app.js: In diesem Antrag wurde gerade etwas gespeichert
   };
 })();
 if (typeof window !== 'undefined') window.Spaeter = Spaeter;
