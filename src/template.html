@@ -437,7 +437,8 @@
   details.karte-details > :not(summary) { margin-bottom: 8px; }
   .karte-hinweis { background: var(--hint-bg); color: var(--hint); border-radius: 14px; padding: 8px 12px; margin: 8px 0 0; }
   /* Ergebnisseite (UX-Benchmark 1.12.2026): „Nächster Schritt“, Fuß der Karte („Jetzt angeben“, Geprüft-Siegel, Deutsch zeigen), fester Antrag-Knopf */
-  .naechst { border: 2px solid var(--accent); border-radius: 14px; padding: 12px 16px; background: var(--accent-soft); display: grid; gap: 6px; }
+  .naechst { border: 2px solid var(--accent); border-radius: 14px; padding: 12px 16px; background: var(--accent-soft); display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; overflow-wrap: anywhere; } /* minmax(0): lange Wörter dürfen den Kasten bei großer Schrift nicht verbreitern (iPhone 320 px, 27.12.2026) */
+  #cards summary, #wege summary, #beratung summary { overflow-wrap: anywhere; } /* lange deutsche Amtswörter in Klammern (Arabisch, große Schrift) */
   .naechst h3 { margin: 0; font-size: var(--fs-m); }
   .naechst p { margin: 0; }
   .naechst .btns { margin-top: 4px; }
