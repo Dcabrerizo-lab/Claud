@@ -23,7 +23,7 @@ async function gib(m, t) {
   if (a.zahl !== undefined) { for (let i = 0; i < a.zahl; i++) await m.klick(/^Eins mehr|^\+$/, a.o || {}); return; }
   if (a.mehr) { for (const x of a.mehr) if (!an(x)) await m.klick(x, o); if (!a.mehr.length && a.sonst) await m.klick(a.sonst, o); return; }
   if (a.felder) { for (const [f, w, o] of a.felder) { const da = m.feldNr(await m.lies(), f, o || {}); if (da && gleichWert(da[0].wert, w)) continue; if (w instanceof Object && w.klick) await m.klick(w.klick, o || {}); else await m.tippe(f, w, o); } return; }
-  if (a.tu) return a.tu(m, m.s, t.f);
+  if (a.tu) return a.tu(m, muster0(t.f));
 }
 // o: { bis: (s) => true, wenn fertig; zurueck: 0..1 = nach jeder n-ten Seite „← Zurück“ und prüfen, dass alles noch dasteht; hoechstens }
 async function runde(m, antworten, o = {}) {

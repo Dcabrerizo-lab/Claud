@@ -38,6 +38,8 @@ class Mensch {
   async schliessen() { await this.p.waitForTimeout(300); await this.ctx.close(); }
   // Fenster zu, Datei neu öffnen: derselbe Browser, derselbe Speicher
   async neuOeffnen(datei) { await this.schliessen(); this.schritte.push('Fenster geschlossen, ' + (datei ? 'andere Datei' : 'dieselbe Datei') + ' neu geöffnet'); return this.oeffnen(datei); }
+  // Ganz neuer Mensch, leerer Browser
+  async frisch() { await this.schliessen(); fs.rmSync(this.o.profil, { recursive: true, force: true }); this.schritte.push('Neuer Browser ohne Angaben'); return this.oeffnen(); }
   fund(art, text) { const f = { art, text: glatt(text).slice(0, 600), reise: this.reise, nach: this.schritte.slice(-4), bild: this.letztesBild }; if (!this.funde.some((x) => x.text === f.text)) { this.funde.push(f); console.log('   ' + (art === 'ernst' ? 'ERNST' : art === 'klein' ? 'klein' : 'UNKLAR') + ': ' + f.text); } }
   async ruhe() { let alt = ''; for (let i = 0; i < 24; i++) { await this.p.waitForTimeout(90); const n = await this.p.evaluate(() => document.body.innerText.length + '|' + window.scrollY + '|' + document.querySelectorAll('button').length); if (n === alt && i > 1) return; alt = n; } }
   async lies() { return this.p.evaluate(LIES); }
