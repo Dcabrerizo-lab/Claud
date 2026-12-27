@@ -130,7 +130,7 @@ const PflegeAssistent = (function () {
     function nav(weissNicht) {
       return h('div', { class: 'pa-unten' },
         weissNicht ? h('button', { type: 'button', class: 'linkbtn', onclick: weissNicht, text: T('weissNicht', 'Weiß ich nicht') }) : null,
-        h('button', { type: 'button', class: 'linkbtn', onclick: () => opt.abbrechen && opt.abbrechen(), text: T('spaeter', 'Später weitermachen') }));
+        h('button', { type: 'button', class: 'linkbtn', onclick: () => opt.abbrechen && opt.abbrechen(), text: T('spaeter', 'Aufhören und später weitermachen') }));
     }
 
     function zeige(fokus) {

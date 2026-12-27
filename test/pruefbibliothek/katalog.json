@@ -9130,6 +9130,27 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "be-spaeter",
+   "bereich": "Bedienung",
+   "pruefung": "„Aufhören und später weitermachen“ steht auf jeder Seite mit Fragen (Check, sechs Brief-Prüfungen, Pflegegrad, Antrag) und führt auch nach dem Schließen an dieselbe Stelle mit denselben Eingaben zurück; ohne Eingabe keine Meldung „Gespeichert“; der Merker enthält nur den Ort",
+   "herkunft": "Vorgabe David 27.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-spaeter.js#spaeter"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "be-frischer-start",
    "bereich": "Bedienung",
    "pruefung": "Neu geöffnet zeigt SoLo nie alte Angaben oder ein altes Ergebnis (alle Fassungen, Handy und PC, privat, Beratung, PIN); Zurück und Neuladen behalten alles; der vorige Vorgang bleibt gespeichert, auch bei vollem Speicher, Abbruch und zwei Fenstern; „Mit den letzten Angaben weitermachen“ öffnet ihn wieder",

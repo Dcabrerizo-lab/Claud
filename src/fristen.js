@@ -681,9 +681,10 @@ var FristenOrdner = (function () {
     return offeneSortiert(out.map(function (x) { return x.e; })).map(function (e) { return out.filter(function (x) { return x.e === e; })[0]; });
   }
   // Für die Karte in „Mein Ordner“: nächste offene Frist (oder null, wenn keine offen ist)
-  function stand() {
+  // mitAnderen: auch Fristen der übrigen eigenen Vorgänge („Mein Ordner“, mit Namen des Vorgangs). Startseite, PC-Startseite und Anträge zeigen nur den geöffneten
+  function stand(mitAnderen) {
     if (!bereit()) return null;
-    var h = heute(), andere = andereOffene(h), offen = offeneSortiert(aktivListe().concat(andere.map(function (x) { return x.e; })));
+    var h = heute(), andere = mitAnderen === true ? andereOffene(h) : [], offen = offeneSortiert(aktivListe().concat(andere.map(function (x) { return x.e; })));
     if (!offen.length) return null;
     var e = offen[0], lf = e.bis && e.bis < h ? offen.filter(function (x) { return x.bis && x.bis >= h; })[0] : null; // laufend: nächste Frist, wenn die erste schon vorbei ist
     var text = e.bis ? t('fri.karte.naechste', { titel: titelVon(e), datum: datumText(e.bis), rest: restText(e.bis, h) }) : titelVon(e) + ': ' + t('fri.wort.offen');

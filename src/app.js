@@ -4725,6 +4725,7 @@
     if (!$('mappe').hidden) closeMappe();
     state = blankState(); person = { name: '', geb: '', strasse: '', ort: '', tel: '' }; picked = {}; pickedUser = {}; started = false; edited = false;
     // Erst nach dem Leeren von „person“: briefOeffnen trägt Name und Anschrift aus „person“ in die Schreiben ein (sonst stünde der vorige Klient darin)
+    if (window.Spaeter) Spaeter.neu(); // gemerkter Ort gehört zum vorigen Vorgang
     einleseResteLeeren(); // nichts vom vorigen Vorgang sichtbar lassen (Scan, Brief, Prüfung, Blatt für Klienten)
     ['p-name', 'p-geb', 'p-strasse', 'p-ort', 'p-tel'].forEach(function (id) { $(id).value = ''; });
     absenderVerteilen(); // auch die Absender-Felder der Briefe (Widerspruch, Musterschreiben) leeren
@@ -4994,10 +4995,16 @@
   }
   // Nach dem Öffnen von SoLo beginnt immer ein leerer Vorgang (src/vorgaenge.js sitzungBeginnen, David 27.12.2026). Der Knopf auf der Startseite öffnet
   // den letzten wieder; nicht für die Beratung (dort die Fallliste) und nie in der Ansicht für Ratsuchende. Test [frischer-start]
-  function vgWeiterZeigen() { var b = $('startWeiter'); if (b) b.hidden = !!rsAnsicht || faelleAn() || !(tresor && tresor.bereit && tresor.bereit() && tresor.vorher()); }
-  if ($('startWeiter')) $('startWeiter').addEventListener('click', function () { flush(); var id = tresor.vorher(); if (!id) { vgWeiterZeigen(); return; } vgOeffnen(id); bwZuOrdner(true); });
+  // Auch ohne Schließen: nach „Aufhören und später weitermachen“ (src/spaeter.js) führt er zurück an dieselbe Stelle. Test [spaeter]
+  function vgWeiterHier() { return !!(window.Spaeter && Spaeter.da()); }
+  function vgWeiterZeigen() { var b = $('startWeiter'); if (b) b.hidden = !!rsAnsicht || faelleAn() || !(tresor && tresor.bereit && tresor.bereit() && (tresor.vorher() || (aktAnsicht === 'start' && vgWeiterHier()))); }
+  if ($('startWeiter')) $('startWeiter').addEventListener('click', function () {
+    flush(); var id = tresor.vorher(), ord = function () { bwZuOrdner(true); };
+    if (id) vgOeffnen(id); else if (!vgWeiterHier()) { vgWeiterZeigen(); return; }
+    if (window.Spaeter) Spaeter.hin(ord); else ord();
+  });
   if (window.MutationObserver) new MutationObserver(function () {
-    if (aktAnsicht === 'einst' && !rsAnsicht && tresor && tresor.bereit() && !$('vgPinForm')) { flush(); if (!!$('clear2') !== !tresor.vorher()) vgRender(); } // Löschzeile passend zum Stand
+    if (aktAnsicht === 'einst' && !rsAnsicht && tresor && tresor.bereit() && !$('vgPinForm')) { if (saveTimer) flush(); if (!!$('clear2') !== !tresor.vorher()) vgRender(); } // Löschzeile passend zum Stand
     vgWeiterZeigen();
   }).observe($('app'), { attributes: true, attributeFilter: ['data-ansicht'] }); // zurück auf der Startseite: Knopf weg, sobald neue Angaben da sind
   function vgRender() {
@@ -5380,7 +5387,7 @@
     };
     // „Als Nächstes“ ganz oben: die nächste offene Frist (src/fristen.js) als auffällige weiße Karte; Tippen öffnet die Fristen-Unterseite.
     // Ohne offene Frist kein Kasten. Bei mehreren Vorgängen steht dabei, zu welchem Vorgang die Frist gehört.
-    var fo = null; if (window.FristenOrdner) { try { fo = ordnerTeil('fristen') ? FristenOrdner.stand() : null; } catch (e) {} FristenOrdner.render(); zsFristen(); }
+    var fo = null; if (window.FristenOrdner) { try { fo = ordnerTeil('fristen') ? FristenOrdner.stand(true) : null; } catch (e) {} FristenOrdner.render(); zsFristen(); }
     if (window.Antraege) { Antraege.render(); if (window.AenderungApp) AenderungApp.render(); }
     // Vorgang von Ratsuchenden: Hinweis oben (Sprache, Text in anderer Schrift), bis er ausgeblendet wird (2-W1)
     if (window.Weitergabe && Weitergabe.herkunftHinweis && $('kwHerkunft')) Store.get('lotse.herkunft', function (v) { Weitergabe.herkunftHinweis($('kwHerkunft'), v, function () { if (/"von":"rs"/.test(v || '')) Store.set('lotse.herkunft', '{"v":1,"von":"rs","weg":true}'); else Store.remove('lotse.herkunft'); }); }); // ausgeblendet; dass der Vorgang von Ratsuchenden kam, bleibt gemerkt (kwNrErlaubt)

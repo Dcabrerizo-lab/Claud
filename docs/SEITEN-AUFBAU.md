@@ -15,6 +15,7 @@ Vorgabe David, 25.12.2026. Gilt für jede Seite von SoLo, neue und alte. Der Tes
 | 6 | Gleiche Wörter | siehe unten |
 | 7 | Weißer Hintergrund, gleicher linker Rand | Farben, Abstände und Schriftgrößen nur aus den Variablen der App |
 | 8 | Beraterteile nur mit Lizenz | Sonst stehen sie nicht einmal im DOM (`[ansicht-rs]`) |
+| 10 | Immer aufhören können (David 27.12.2026) | Unten auf jeder Seite mit Fragen steht „Aufhören und später weitermachen“. Weitermachen führt an dieselbe Stelle (`src/spaeter.js`, neue Fragenseite dort in `ORT` eintragen). Test `[spaeter]` |
 | 9 | Kein Rücksprung zur Startseite | „Zurück“ führt eine Ebene hoch, nie weiter |
 
 **Gleiche Wörter:** Weiter · Zurück · ändern · Später · Antrag ausfüllen · Mein Ordner · Fristen · Meine Anträge · wahrscheinlich / möglich.

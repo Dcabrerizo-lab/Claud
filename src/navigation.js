@@ -57,6 +57,7 @@ var Navigation = (function () {
   // Stand der App mit dem Verlauf abgleichen. nachVor: nach Vorwärts nicht zurückspringen, nur ersetzen.
   function abgleich(nachVor) {
     if (!app || stumm) return;
+    if (typeof window !== 'undefined' && window.Spaeter) window.Spaeter.melde(); // „Aufhören und später weitermachen“
     if (warte) { warte.nochmal = true; return; }
     var e = ebene(), cur = st[k], hs = null;
     try { hs = history.state; } catch (x) { /* ohne Verlauf */ }
@@ -163,6 +164,7 @@ var Navigation = (function () {
   return {
     kopfHtml: kopfHtml, kopf: kopf, vorlage: vorlage, init: init, zurueck: zurueck, melde: melde, planen: planen, abgleich: abgleich,
     tiefe: function () { return st[k] ? st[k].tiefe : 0; },
+    pfad: function () { return app ? String(app.ebene().pfad) : ''; }, // wo man gerade ist, z. B. briefe/jc (src/spaeter.js)
     stand: function () { return { k: k, st: JSON.parse(JSON.stringify(st)), warte: !!warte }; }
   };
 })();

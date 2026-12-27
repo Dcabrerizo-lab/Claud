@@ -8,6 +8,7 @@ node test/pruefbibliothek/oberflaeche-listen.js
 node test/test-trennung-browser.js
 node test/test-menue-browser.js
 node test/test-frischer-start.js
+node test/test-spaeter.js
 node test/test-stelle-behalten-browser.js
 node test/test-pflege-stufen-browser.js
 node test/test-lizenz-neustart-browser.js

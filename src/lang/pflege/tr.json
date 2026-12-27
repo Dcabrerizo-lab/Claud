@@ -204,7 +204,7 @@
   "pfl.ui.kopf.bereich": "Alan {m} / 6: {name}",
   "pfl.ui.kopf.frage": "Soru {k} / {n}",
   "pfl.ui.weissNicht": "Bilmiyorum",
-  "pfl.ui.spaeter": "Sonra devam et",
+  "pfl.ui.spaeter": "Bırak ve daha sonra devam et",
   "pfl.ui.alter.frage": "Bakılan kişi kaç yaşında?",
   "pfl.ui.alter.monate": "Ay olarak toplam yaş (örneğin 1 yıl 8 ay = 20)",
   "pfl.ui.alter.widerspruch": "Yıl ve ay birbirine uymuyor. Lütfen toplam yaşı ay olarak girin (örneğin 1 yıl 8 ay = 20 ay).",

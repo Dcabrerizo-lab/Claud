@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-27",
- "testdateien": 484,
+ "testdateien": 485,
  "ausgeliefert": [
   "start"
  ],
@@ -12,8 +12,8 @@
    "ausgeliefert": true,
    "quelle": "dist/solo-start.html",
    "funktionen": {
-    "gesamt": 542,
-    "getestet": 542,
+    "gesamt": 543,
+    "getestet": 543,
     "prozent": 100,
     "ausgeblendet": 14,
     "ausnahmen": 0
@@ -55,8 +55,8 @@
      "prozent": 100
     },
     "Rahmen (Kopf, Leiste, Blätter)": {
-     "gesamt": 50,
-     "getestet": 50,
+     "gesamt": 51,
+     "getestet": 51,
      "prozent": 100
     },
     "Allgemein (src/aenderung-app.js)": {
@@ -101,8 +101,8 @@
    "ausgeliefert": false,
    "quelle": "dist/sozialleistungslotse.html",
    "funktionen": {
-    "gesamt": 573,
-    "getestet": 564,
+    "gesamt": 574,
+    "getestet": 565,
     "prozent": 98.4,
     "ausgeblendet": 0,
     "ausnahmen": 0
@@ -154,8 +154,8 @@
      "prozent": 100
     },
     "Rahmen (Kopf, Leiste, Blätter)": {
-     "gesamt": 50,
-     "getestet": 50,
+     "gesamt": 51,
+     "getestet": 51,
      "prozent": 100
     },
     "Allgemein (src/app.js)": {
@@ -185,8 +185,8 @@
    "ausgeliefert": false,
    "quelle": "dist/solo-pflege.html",
    "funktionen": {
-    "gesamt": 500,
-    "getestet": 499,
+    "gesamt": 501,
+    "getestet": 500,
     "prozent": 99.8,
     "ausgeblendet": 34,
     "ausnahmen": 0
@@ -228,8 +228,8 @@
      "prozent": 100
     },
     "Rahmen (Kopf, Leiste, Blätter)": {
-     "gesamt": 47,
-     "getestet": 47,
+     "gesamt": 48,
+     "getestet": 48,
      "prozent": 100
     },
     "Allgemein (src/app.js)": {
@@ -269,8 +269,8 @@
    "getestet": 9
   },
   "Bedienelement": {
-   "gesamt": 380,
-   "getestet": 380
+   "gesamt": 381,
+   "getestet": 381
   },
   "Bedienelement (dynamisch)": {
    "gesamt": 122,
@@ -1931,7 +1931,9 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-frischer-start.js"
+    "test/test-frischer-start.js",
+    "test/test-sicherheit-dom.js",
+    "test/test-spaeter.js"
    ]
   },
   {
@@ -5806,7 +5808,7 @@
     "test/e2e-pflege.js",
     "test/test-leer-einheitlich.js",
     "test/test-pflege-start.js",
-    "test/test-variante-pfad.js"
+    "test/test-spaeter.js"
    ]
   },
   {
@@ -6933,6 +6935,21 @@
     "test/test-kette-klient-modul.js",
     "test/test-kette-profi.js",
     "test/test-klient-dom.js"
+   ]
+  },
+  {
+   "schluessel": "id:spaeterBtn",
+   "art": "Bedienelement",
+   "bereich": "Rahmen (Kopf, Leiste, Blätter)",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-spaeter.js"
    ]
   },
   {

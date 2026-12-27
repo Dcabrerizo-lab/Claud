@@ -204,7 +204,7 @@
   "pfl.ui.kopf.bereich": "Area {m} of 6: {name}",
   "pfl.ui.kopf.frage": "Question {k} of {n}",
   "pfl.ui.weissNicht": "I don't know",
-  "pfl.ui.spaeter": "Continue later",
+  "pfl.ui.spaeter": "Stop and continue later",
   "pfl.ui.alter.frage": "How old is the person who is cared for?",
   "pfl.ui.alter.monate": "Total age in months (for example 1 year and 8 months = 20)",
   "pfl.ui.alter.widerspruch": "Years and months do not match. Please enter the total age in months (for example 1 year and 8 months = 20 months).",
