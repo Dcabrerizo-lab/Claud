@@ -5678,7 +5678,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-kiz-weitere.js"
+    "test/test-kiz-weitere.js#kiz-weitere"
    ],
    "fassungen": [
     "start"
@@ -5697,7 +5697,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-kiz-weitere.js"
+    "test/test-kiz-weitere.js#kurzantrag-haushalt"
    ],
    "fassungen": [
     "start"
@@ -5716,9 +5716,9 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-kiz-weitere.js",
-    "test/test-kindergeld-weitere.js",
-    "test/test-jobcenter-uh2-bb.js"
+    "test/test-kiz-weitere.js#kiz-extrablatt",
+    "test/test-kindergeld-weitere.js#kg-extrablatt",
+    "test/test-jobcenter-uh2-bb.js#bb-extrablatt"
    ],
    "fassungen": [
     "start"
@@ -5813,7 +5813,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-kindergeld-weitere.js"
+    "test/test-kindergeld-weitere.js#kindergeld-weitere"
    ],
    "fassungen": [
     "start"
@@ -5832,7 +5832,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-kindergeld-weitere.js"
+    "test/test-kindergeld-weitere.js#taetigkeit-beendet"
    ],
    "fassungen": [
     "start"
@@ -5851,7 +5851,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-kindergeld-weitere.js"
+    "test/test-kindergeld-weitere.js#antwort-wechsel"
    ],
    "fassungen": [
     "start"
@@ -8023,7 +8023,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-jobcenter-uh2-bb.js"
+    "test/test-jobcenter-uh2-bb.js#jobcenter-uh2-bb"
    ],
    "fassungen": [
     "start"
@@ -8042,7 +8042,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-jobcenter-uh2-bb.js"
+    "test/test-jobcenter-uh2-bb.js#uh2-vater-haushalt"
    ],
    "fassungen": [
     "start"
