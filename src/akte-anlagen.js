@@ -218,7 +218,7 @@ var AkteAnlagen = (function () {
   var BLEIBT = /^(id|rolle|vor|nach|geb|geburtsname|geburtsort|geburtsland|staat|str|nr|plz|ort|wohnland|lebtWoanders)$/;
   function karteLeeren(a, p) {
     var klein = function (v) { return txt(v).toLowerCase(); }, namen = [((a.anlagenWer || {})[p.id] || [])[0]], ps = a.personenStand || {}, ohneFest = jn((p.jn || {}).keinWohnsitz); Object.keys(ps).forEach(function (b) { var k = (ps[b].karten || {})[p.id]; if (k) namen.push(k[0] + ' ' + k[1]); }); namen = namen.map(klein).filter(Boolean);
-    var geheim = (p.uvg || {}).geheim === 'ja'; Object.keys(p).forEach(function (k) { if (!BLEIBT.test(k)) delete p[k]; }); p.jn = {}; if (geheim) p.uvg = { geheim: 'ja' }; // „Ort geheim halten“ bleibt, bis es jemand selbst ändert (src/uvg-antrag.js)
+    var geheim = (p.uvg || {}).geheim === 'ja'; Object.keys(p).forEach(function (k) { if (!BLEIBT.test(k)) delete p[k]; }); p.jn = {}; if (geheim) p.uvg = { geheim: 'ja' }; Object.keys(a.erzeugt || {}).forEach(function (x) { a.erzeugt[x].alt = true; }); // gespeicherte Formulare nennen den alten Menschen (src/antragsweg-app.js prüft jedes nach). „Ort geheim halten“ bleibt, bis es jemand selbst ändert (src/uvg-antrag.js)
     if (ohneFest && p === a.personen[0]) p.jn.keinWohnsitz = ohneFest;
     if (p.rolle === 'andere') return; if (a.vermoegen) a.vermoegen = {}; if (Array.isArray(a.autos)) a.autos = a.autos.filter(function (x) { return !(x && namen.indexOf(klein(x.wem)) >= 0); });
   }

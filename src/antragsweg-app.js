@@ -407,10 +407,11 @@ var AntragswegApp = (function () {
     var id = T ? Object.keys(ANTRAEGE).filter(function (x) { return ANTRAEGE[x].fragen && ANTRAEGE[x].tabelle().antrag === T.antrag; })[0] : antragId; if (!id || !offeneAkte || !gilt()) return;
     var sz = salzNeu(); if (!sz) return; try { var m = formTeile(id, e.a, e.privat, e.tag); FormularStand.merken(offeneAkte, id, e.tag, m, typeof was === 'string' ? [was] : was.map(function (x) { return x.vordruck + ':' + ((e.a.personen[x.person || 0] || {}).id || ''); }), sz); } catch (f) { return; } schreibe(AKTE, offeneAkte); formularStand();
   }
+  // Nach einem Umzug fehlt der Stand ganz (ohne grund): Dann passen die Formulare wirklich nicht mehr
   // „Stimmt das noch?“ ist noch offen: Die Angaben ruhen, erst nach der Bestätigung lässt sich vergleichen. Bis dahin bleibt das letzte Ergebnis
   function standOffen(id, a0, pr) {
     var t = ANTRAEGE[id]; if (!t.fragen) return false; var a = kopie(a0), T = t.tabelle(), e = { a: a, privat: kopie(pr) || { personen: {} }, tag: heute(), land: wo(a).land, form: formVon(a, T.antrag) }; if (T.lauf) T.lauf(a, e.tag, e.land);
-    var l = FragenVerzeichnis.fuer(T).fehlende(e); if (T.buendeln) l = T.buendeln(l, a); return l.some(function (x) { return ((T.fragen || {})[x.id] || {}).art === 'stand'; });
+    var l = FragenVerzeichnis.fuer(T).fehlende(e); if (T.buendeln) l = T.buendeln(l, a); return l.some(function (x) { return ((T.fragen || {})[x.id] || {}).art === 'stand' && x.grund === 'veraltet'; });
   }
   // Nach jeder Seite und beim Schließen: Welche Formulare passen nicht mehr? Verglichen wird der gespeicherte Stand; „Meine Anträge“ liest nur das Ergebnis (src/antragsweg-lader.js veraltet)
   function formularPruefen() {
