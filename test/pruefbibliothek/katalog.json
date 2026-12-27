@@ -9174,8 +9174,8 @@
   {
    "id": "af-keine-doppelfrage",
    "bereich": "Bedienung",
-   "pruefung": "Keine Tatsache wird zweimal gefragt: Was in einem Antrag steht (Miete, Wohnfläche, Heizung, früherer Name, Pflegegrad, Behinderung, Geld vom Amt, Kindergeldnummer …), zeigt SoLo an derselben Frage der anderen Anträge mit Herkunft; es gilt erst nach der Bestätigung, eigene Antworten bleiben, nach Umzug, bei anderer Person oder fehlenden Teilbeträgen kein Vorschlag; jede neue Frage mit gleichem Wortlaut braucht einen gemeinsamen Ort oder eine Ausnahme mit Grund",
-   "herkunft": "Auftrag David 27.12.2026 (Funde L1–L7)",
+   "pruefung": "Keine Tatsache wird zweimal gefragt: Was in einem Antrag steht (Miete, Wohnfläche, Heizung, früherer Name, Pflegegrad, Behinderung, Geld vom Amt, Kindergeldnummer, Konten und anderer Besitz mit Betrag, Auto, Weg zur Arbeit, Versicherungen …), zeigt SoLo an derselben Frage der anderen Anträge mit Herkunft; es gilt erst nach der Bestätigung, eigene Antworten bleiben, nach Umzug, bei anderer Person oder fehlenden Teilbeträgen kein Vorschlag; jede neue Frage mit gleichem Wortlaut braucht einen gemeinsamen Ort oder eine Ausnahme mit Grund. Anlagen VM, EK und KDU: jede Tabellenzeile bei der richtigen Person, Unvollständiges bleibt unter „selbst eintragen“, Kontonummern und fremde IBAN trägt SoLo nicht ein",
+   "herkunft": "Auftrag David 27.12.2026 (Funde L1–L7, L10, L11)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [

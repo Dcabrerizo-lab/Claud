@@ -31,6 +31,7 @@ function istText(s) {
   if (!/[A-Za-zÄÖÜäöüß]{2}/.test(t)) return false;
   if (/^(use strict|https?:|aw-|#|\.(?=\S)|\[)|^[\w-]+\.(js|pdf)$|\[data-|querySelector|^[a-z0-9_.:/-]+$|^[a-z][A-Za-z0-9_:.-]*$/.test(t)) return false;
   if (/^[A-Z0-9_-]+$/.test(t) && !/^(IBAN|EU)$/.test(t)) return false;
+  if (/^\*:|^UH\d_\w+$/.test(t)) return false; // Orte in src/fragen-bekannt.js
   return true;
 }
 function muster(s) { // Platzhalter durchzählen: „Hat {n} …“ und 'Hat ' + name + ' …' werden derselbe Schlüssel „Hat {1} …“

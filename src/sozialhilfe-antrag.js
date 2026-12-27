@@ -4,7 +4,7 @@
 //   form ''   = jedes andere Sozialamt: datenblatt() mit allen üblichen Angaben zum Abschreiben oder Beilegen
 // Füllen: SozialhilfeAntrag.fuellen(P, L, bytes, eintraege(…)) mit P = pdf.js, L = pdf-lib (nur SR). Reiner Rechenteil, keine Oberfläche, kein Speicher.
 // Grundsätze wie src/akte.js: nie raten, offene Frage nie „nein“, keine halbe Zeile, nie Unterschrift, ihr Datum, Vollmacht oder Einwilligung.
-// Gesundheit (Behinderung, Pflege, Schwangerschaft, Ernährung …) wird hier eigens gefragt (p.gs), nie aus den Antworten für andere Anträge übernommen.
+// Gesundheit (Behinderung, Pflege, Schwangerschaft, Ernährung …) wird hier eigens gefragt (p.gs), nie still aus den Antworten für andere Anträge übernommen; bekannte Angaben zeigt src/fragen-bekannt.js als Vorschlag, der erst nach der Bestätigung gilt.
 //   a.gs = { leistung: gsa | hlu, wohnart, flaeche, … }; p.gs = { <Frage>: ja | nein, geld: { <Art>: { da, betrag, turnus } }, abzug: { <Art>: { da, betrag } }, vermoegen: { <Art>: { da, anzahl, betrag } } }
 //   Beträge sind Monatsbeträge; turnus 'jahr' | 'einmal' nur, wenn etwas nicht monatlich kommt (passt in keine Monatsspalte → von Hand)
 //   Stand: Wechselndes (Lebenslage, Einnahmen, Vermögen, Miete) gilt nur im Kalendermonat der Bestätigung (a.gs.stand, bestaetige(a, tag)); danach eine Frage (id 'stand') und nichts davon wird eingetragen
