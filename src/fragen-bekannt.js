@@ -43,7 +43,7 @@ var FragenBekannt = (function () {
     // Als Ziel: Fragt der Antrag gerade nach der jetzigen Wohnung?
   function wohnZiel(antrag, a) { return antrag === 'wohngeld' ? (a.wg || {}).schonDa === 'ja' && !W().einzugOffen(a) : antrag === 'wbs' ? (a.wbs || {}).ohneWohnung !== 'ja' : antrag === 'sozialhilfe' ? !/^(ohne|heim|wohnform)$/.test((a.gs || {}).wohnart || '') : true; }
   // Auf der Karte steht vielleicht ein anderer Mensch und die Frage dazu ist noch offen: nichts vorschlagen
-  function personUnklar(a, i) { var s = a.personenStand; if (!s || i == null) return false; try { return PS().offene(a, Object.keys(s).map(function (b) { return { bereich: b }; })).some(function (x) { return x.person === i; }); } catch (_) { return true; } }
+  function personUnklar(a, i) { if (i == null) return false; try { return PS().unklar(a).indexOf((a.personen[i] || {}).id) >= 0; } catch (_) { return true; } }
   // Kind im selben Haushalt oder nicht: gleiche Regel wie src/fragen/verzeichnis.js woanders()
   function hier(p) { return p.rolle !== 'kindAussen' && !(p.rolle === 'kind' && (p.lebtWoanders === true || (p.kg || {}).beiMir === 'nein')); }
 
