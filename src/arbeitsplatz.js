@@ -15,7 +15,7 @@
 /* exported Arbeitsplatz */
 var Arbeitsplatz = (function () {
   'use strict';
-  var ctx = null, tab = 'angaben', thema = '', eigenerOrdner = false, einlesen = false, platz = null, platzFall = '', spaeter = {}, offenKey = '', notizFall = '', breit = null, planung = null, warSicht = '', kopfStand = '', kasten = null, entfernt = null, gespraechZu = null, warLang = '';
+  var ctx = null, tab = 'angaben', thema = '', eigenerOrdner = false, einlesen = false, platz = null, platzFall = '', spaeter = {}, offenKey = '', notizFall = '', breit = null, planung = null, warSicht = '', kopfStand = '', kasten = null, entfernt = null, gespraechZu = null, warLang = '', tabFall = '';
   var REITER = [['angaben', 'Angaben'], ['ergebnis', 'Ergebnis'], ['antraege', 'Anträge'], ['pflege', 'Pflege'], ['briefe', 'Briefe und Bescheide'], ['fristen', 'Fristen'], ['ordner', 'Ordner und Weitergabe']];
   var THEMEN = [['personen', 'Personen'], ['einkommen', 'Einkommen und Ausgaben'], ['wohnen', 'Wohnen'], ['vermoegen', 'Vermögen'], ['lagen', 'Gesundheit und besondere Lagen'], ['antrag', 'Zu den einzelnen Anträgen'], ['stand', 'Stimmt das noch?'], ['konto', 'Konto und Nummern']];
   // Seite einer Frage (src/fragen/*.js) → Thema. Nicht genannte Seiten stehen unter „Zu den einzelnen Anträgen“
@@ -98,7 +98,9 @@ var Arbeitsplatz = (function () {
   // Nach jedem Wechsel (Ansicht, Unterseite, Blatt, Fall, Breite) einmal neu, gesammelt
   function planen() { if (planung) return; planung = setTimeout(function () { planung = null; zeichnen(); }, 0); }
   function zeichnen() {
-    var app = $('app'); if (!ctx || !app || !$('apKopf')) return; var s = an() ? sicht() : ''; if (einlesen && ctx.ansicht() !== 'ordner') einlesen = eigenerOrdner = false; if (!s) { leeren(); return; }
+    var app = $('app'); if (!ctx || !app || !$('apKopf')) return;
+    if (an() && ctx.fall().id !== tabFall) { if (tabFall && tab !== 'angaben') { tab = 'angaben'; warSicht = ''; } tabFall = ctx.fall().id; } // Der nächste Fall beginnt bei „Angaben“, nicht beim Reiter des vorigen (Fund 27.12.2026, Test [ap-reiter-fall])
+    var s = an() ? sicht() : ''; if (einlesen && ctx.ansicht() !== 'ordner') einlesen = eigenerOrdner = false; if (!s) { leeren(); return; }
     var f = ctx.fall(), flaeche = s === 'angaben' || s === 'antraege', b = $('apFlaeche'); if (platzFall && platzFall !== f.id) { zu(); thema = ''; spaeter = {}; }
     if (sprachFall && sprachFall !== f.id && spricht() && ctx.gespraech.lang() !== 'de') { sprachFall = f.id; ctx.gespraech.setze('de'); planen(); return; } sprachFall = f.id; // Gesprächssprache gehört zum Fall: Der nächste beginnt deutsch
     var gl = spricht() + ctx.gespraech.lang(); if (warLang !== gl) { warLang = gl; if (warSicht) { zu(); warSicht = ''; } } // Gesprächssprache gewechselt: Fläche neu, Angefangenes bleibt als Entwurf

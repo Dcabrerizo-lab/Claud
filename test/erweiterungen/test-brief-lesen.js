@@ -233,7 +233,7 @@ ok('Anhörung mit „innerhalb eines Monats“: frist() liefert den Rohwert, les
 // [gelesen-zeile] „Im Brief gelesen: …“ nennt die Zeile, wie sie im Brief steht, ohne die Überschrift darunter (Fund 27.12.2026); Gegenprobe: echter Umbruch bleibt zusammen
 { const x = L.lies('Jobcenter Musterstadt\nDatum: 21.12.2026\nBescheid über Grundsicherungsgeld\nRegelbedarf 563,00\nKosten der Unterkunft und Heizung 540,00\nZahlbetrag     1.103,00\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann Widerspruch erhoben werden.', 'jc');
   ok('[gelesen-zeile] Zahlbetrag ohne die nächste Überschrift, Wert gleich', x.felder['bs-b-zahl'] === 1103 && /^Zahlbetrag\s+1\.103,00$/.test(x.herkunft['bs-b-zahl']), x.herkunft);
-  const y = L.lies('Jobcenter Musterstadt\nDatum: 21.12.2026\nBescheid über Grundsicherungsgeld\nRegelbedarf 563,00\nKosten der Unterkunft\nund Heizung 540,00\nZahlbetrag 1.103,00', 'jc'); ok('[gelesen-zeile] Gegenprobe: umgebrochene Zeile bleibt lesbar', y.felder['bs-b-kdu'] === 540 && /540,00/.test(y.herkunft['bs-b-kdu']), y.herkunft); }
+const y = L.lies('Jobcenter Musterstadt\nDatum: 21.12.2026\nBescheid über Grundsicherungsgeld\nRegelbedarf 563,00\nKosten der Unterkunft 540,00\nund Heizung\nZahlbetrag 1.103,00', 'jc'); ok('[gelesen-zeile] Gegenprobe: umgebrochene Bezeichnung wird weiter erkannt, gezeigt wird die Zeile mit dem Betrag', y.felder['bs-b-kdu'] === 540 && y.herkunft['bs-b-kdu'] === 'Kosten der Unterkunft 540,00', y.herkunft); }
 
 console.log(f ? `\n${f} von ${n} Prüfungen fehlgeschlagen` : `Brief einlesen: alle ${n} Prüfungen bestanden`);
 process.exit(f ? 1 : 0);
