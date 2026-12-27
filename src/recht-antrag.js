@@ -5,13 +5,13 @@
 //   Erklärung: dieselbe Regel im Vordruck für E bis J), § 6 Abs. 2 BerHG (nach dem ersten Gespräch bei einer Beratungsperson höchstens vier Wochen), § 12 Abs. 1 und 2 BerHG (Bremen und Hamburg: öffentliche Rechtsberatung; Berlin: Wahl),
 //   § 114, § 117 Abs. 1, 2 und 4 ZPO (Antrag beim Gericht des Verfahrens, Erklärung mit Belegen, Formular ist Pflicht), § 1 PKHFV, § 113 Abs. 1 und 5 FamFG (Familiensachen: „Verfahrenskostenhilfe“).
 //   Brutto und netto, Wohnkosten, Unterhalt nur durch Zahlung: Ausfüllhinweise C, D, E des amtlichen Hinweisblatts (AG Haßfurt, 2023; gelesen 27.12.2026).
-// Antworten: a.recht (Person 1 und Haushalt), p.recht = { uh, uhEin, uhEinB, uhVerh } je Angehörigem; Miete, Anschrift, Familienstand aus der Akte. STAND: a.recht.stand gilt im Kalendermonat und für diesen Haushalt.
+// Antworten: a.recht (Person 1 und Haushalt), p.recht = { uh, uhEin, uhEinB, uhVerh } je Angehörigem; Miete, Anschrift, Familienstand aus der Akte. STAND: a.recht.stand gilt im Kalendermonat, für diesen Haushalt und diesen Familienstand. Woran jede Antwort sonst hängt: BINDUNG.
 // Nie raten: Kreuze B 1 bis 4 (Beratungshilfe) nur nach ausdrücklicher Antwort; „Nein“ bei Einnahmen nur, wenn die Ankreuzliste beantwortet ist; Unterschrift, Ort und Datum, Belegnummern und Felder des Gerichts bleiben leer.
 var RechtAntrag = (function () {
   'use strict';
-  /* global Akte, AntragBogen, WohngeldAntrag */
+  /* global Akte, AntragBogen, FrageBau, WohngeldAntrag */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; }, W = function () { return typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('./wohngeld-antrag.js') : null; };
-  var B = typeof AntragBogen !== 'undefined' ? AntragBogen : node ? require('./antrag-bogen.js') : null, txt = B.txt;
+  var B = typeof AntragBogen !== 'undefined' ? AntragBogen : node ? require('./antrag-bogen.js') : null, txt = B.txt, FB = function () { return typeof FrageBau !== 'undefined' ? FrageBau : node ? require('./frage-bau.js') : null; };
   var BH = 'BH-BY', PKH = 'PKH';
   var GRUPPEN = { reSache: 'Worum es geht', reKosten: 'Wer die Kosten sonst trägt', rePerson: 'Zur Person', reGeld: 'Einnahmen', reAbzug: 'Abzüge', reWohnen: 'Wohnen', reFamilie: 'Unterhalt', reVermoegen: 'Vermögen', reLast: 'Zahlungen' };
   var ART = { arbeit: 'Lohn oder Gehalt', selbst: 'selbständige Arbeit', miete: 'Vermietung und Verpachtung', kapital: 'Kapitalvermögen (Zinsen)', kinder: 'Kindergeld und Kinderzuschlag', wohngeld: 'Wohngeld', unterhalt: 'Unterhalt', rente: 'Rente oder Pension', alg: 'Arbeitslosengeld', ggeld: 'Grundsicherungsgeld', krank: 'Krankengeld', eltern: 'Elterngeld', andere: 'andere Einnahmen', keine: 'keine' };
@@ -27,7 +27,8 @@ var RechtAntrag = (function () {
   };
   var FRAGEN = [], F = function (id, g, art, name, mehr) { var f = B.frage('r', id, g, art, name, mehr); FRAGEN.push(f); return f; };
   var ist = function (id, v) { return function (c) { return c.r[id] === v; }; }, hat = function (id, v) { return function (c) { return Array.isArray(c.r[id]) && c.r[id].indexOf(v) >= 0; }; }, und = function () { var l = arguments; return function (c) { return [].every.call(l, function (x) { return x(c); }); }; };
-  var bh = function (c) { return c.v === BH; }, pkh = function (c) { return c.v === PKH; }, voll = function (c) { return c.r.sgb12 === 'nein'; }, ehe = function (c) { return c.ehe; }, geht = function (c) { return !bh(c) || ['rsv', 'andere', 'bisher', 'verfahren'].every(function (k) { return c.r[k] === 'nein'; }); };
+  var bh = function (c) { return c.v === BH; }, pkh = function (c) { return c.v === PKH; }, voll = function (c) { return c.r.sgb12 === 'nein'; }, ehe = function (c) { return c.ehe; }, eheKlar = function (c) { return !!eheKennung(c.a); }, // Das Vermögen und die Schulden beider Eheleute sind gefragt: erst der Familienstand
+    geht = function (c) { return !bh(c) || ['rsv', 'andere', 'bisher', 'verfahren'].every(function (k) { return c.r[k] === 'nein'; }); };
   var mit = function () { return und.apply(null, [geht].concat([].slice.call(arguments))); };
   F('rsv', 'reSache', 'jn', 'Rechtsschutzversicherung zahlt in dieser Sache', { wenn: bh }); F('andere', 'reSache', 'jn', 'Andere Möglichkeit, sich kostenlos beraten und vertreten zu lassen', { wenn: bh }); F('bisher', 'reSache', 'jn', 'Beratungshilfe in dieser Sache schon bewilligt oder abgelehnt', { wenn: bh }); F('verfahren', 'reSache', 'jn', 'Gerichtsverfahren in dieser Sache', { wenn: bh });
   F('sache', 'reSache', 't', 'Angelegenheit', { wenn: mit(bh) }); F('schonBeraten', 'reSache', 'jn', 'Schon in dieser Sache anwaltlich beraten', { wenn: mit(bh) }); F('beratenAm', 'reSache', 'd', 'Erste Beratung am', { wenn: mit(bh, ist('schonBeraten', 'ja')) }); F('beratenVon', 'reSache', 't', 'Name und Anschrift der Beratungsperson', { wenn: mit(bh, ist('schonBeraten', 'ja')) });
@@ -53,16 +54,44 @@ var RechtAntrag = (function () {
   F('uhAussen', 'reFamilie', 'jn', 'Unterhalt für Angehörige, die woanders wohnen', { wenn: function (c) { return pkh(c) || (geht(c) && voll(c)); } });
   F('aussen', 'reFamilie', 'z', 'Angehörige, die woanders wohnen', { wenn: function (c) { return c.r.uhAussen === 'ja' && (pkh(c) || (geht(c) && voll(c))); }, max: 3, neu: FRAGETEXT.aussen.neu, felder: FRAGETEXT.aussen.felder });
   Object.keys(HABEN).forEach(function (k) {
-    F('v_' + k, 'reVermoegen', 'jn', HABEN[k], { wenn: mit(voll) });
-    F('l_' + k, 'reVermoegen', 'z', HABEN[k] + ', Einzelheiten', { wenn: mit(voll, ist('v_' + k, 'ja')), max: 3, neu: FRAGETEXT.besitz.neu, felder: FRAGETEXT.besitz.felder });
+    F('v_' + k, 'reVermoegen', 'jn', HABEN[k], { wenn: mit(voll, eheKlar) });
+    F('l_' + k, 'reVermoegen', 'z', HABEN[k] + ', Einzelheiten', { wenn: mit(voll, eheKlar, ist('v_' + k, 'ja')), max: 3, neu: FRAGETEXT.besitz.neu, felder: FRAGETEXT.besitz.felder });
   });
-  F('schulden', 'reLast', 'jn', 'Kredite oder andere Schulden, die abgezahlt werden', { wenn: mit(voll) });
-  F('raten', 'reLast', 'z', 'Kredite und Schulden', { wenn: mit(voll, ist('schulden', 'ja')), max: 3, neu: FRAGETEXT.raten.neu, felder: FRAGETEXT.raten.felder });
-  F('belastung', 'reLast', 'jn', 'Besondere Belastungen', { wenn: mit(voll) }); F('lasten', 'reLast', 'z', 'Besondere Belastungen, Einzelheiten', { wenn: mit(voll, ist('belastung', 'ja')), max: 2, neu: FRAGETEXT.lasten.neu, felder: FRAGETEXT.lasten.felder });
+  F('schulden', 'reLast', 'jn', 'Kredite oder andere Schulden, die abgezahlt werden', { wenn: mit(voll, eheKlar) });
+  F('raten', 'reLast', 'z', 'Kredite und Schulden', { wenn: mit(voll, eheKlar, ist('schulden', 'ja')), max: 3, neu: FRAGETEXT.raten.neu, felder: FRAGETEXT.raten.felder });
+  F('belastung', 'reLast', 'jn', 'Besondere Belastungen', { wenn: mit(voll, eheKlar) }); F('lasten', 'reLast', 'z', 'Besondere Belastungen, Einzelheiten', { wenn: mit(voll, eheKlar, ist('belastung', 'ja')), max: 2, neu: FRAGETEXT.lasten.neu, felder: FRAGETEXT.lasten.felder });
 
   // ---------- Kontext ----------
-  function bestaetige(a, tag) { var r = a.recht = a.recht || {}; r.stand = tag; r.standFuer = W().haushaltKennung(a); if (!A().umzugOffen(a)) { A().wohnungBestaetigt(a); A().wohnungMerken(a); } }
-  function frisch(a, tag) { return W().standGut(a.recht, a, tag) && !a.wohnungPruefen; }
+  function bestaetige(a, tag) { var r = a.recht = a.recht || {}; r.stand = tag; r.standFuer = W().haushaltKennung(a); r.standFam = familienstand(a); if (!A().umzugOffen(a)) { A().wohnungBestaetigt(a); A().wohnungMerken(a); } bindung().aufraeumen(a, tag); }
+  function frisch(a, tag) { var alt = (a.recht || {}).standFam || [], neu = familienstand(a); return W().standGut(a.recht, a, tag) && !a.wohnungPruefen && !alt.some(function (x, i) { return x && neu[i] && x !== neu[i]; }); }
+  function familienstand(a) { var pa = partnerKarte(a); return [txt(((a.personen || [])[0] || {}).familienstand), pa ? txt(pa.familienstand) : '']; }
+  function partnerKarte(a) { return (a.personen || []).filter(function (x, i) { return i && x.rolle === 'partner'; })[0] || null; }
+  // Wer ist beim Vermögen mitgemeint? Kennung des Ehe- oder Lebenspartners, 'ohne' = niemand, '' = Familienstand noch offen
+  function eheKennung(a) { var f = familienstand(a), pa = partnerKarte(a); return !f[0] ? '' : !pa || !/^(verheiratet|eingetragen)$/.test(f[0]) ? 'ohne' : !f[1] ? '' : partner(a) ? pa.id || 'partner' : 'ohne'; }
+  // ---------- Woran hängt welche Antwort? (src/frage-bau.js, bindung; Test test/test-antwort-bezug.js) ----------
+  // Rechtssache: der eingetippte Sachverhalt (Beratungshilfe) oder Gericht und Geschäftsnummer (Erklärung). Ändert sich der Text, fragt SoLo, ob es eine andere Sache ist
+  var BINDUNG = {}, an = function (l, namen) { l.forEach(function (id) { BINDUNG[id] = ['Person', 'Monat', 'Haushalt'].concat(namen || []); }); };
+  an(['sache', 'gericht', 'beruf', 'sgb12', 'ein', 'uhAussen', 'aussen']); an(['rsv', 'andere', 'bisher', 'verfahren', 'schonBeraten', 'beratenAm', 'beratenVon'], ['Rechtssache']); an(['kosten', 'kostenHoehe', 'verein', 'vereinWer'], ['Verfahren']); an(['uhPflicht', 'uhWer'], ['Familienstand']); an(['einAndere']); an(['netto'], ['Einnahmen']); an(['pein', 'peinAndere'], ['Ehe']); an(['pnetto'], ['Ehe', 'Einnahmen Partner']);
+  FRAGEN.forEach(function (q) { if (/^ein_/.test(q.id)) an([q.id]); if (/^pein_/.test(q.id)) an([q.id], ['Ehe']); if (/^abz/.test(q.id)) an([q.id], ['Einnahmen']); if (/^pabz/.test(q.id)) an([q.id], ['Ehe', 'Einnahmen Partner']); if (/^[vl]_/.test(q.id)) an([q.id], ['Ehe']); }); an(['schulden', 'raten', 'belastung', 'lasten'], ['Ehe']);
+  an(['flaeche', 'zimmer'], ['Anschrift']); an(['eigZins', 'eigHeiz', 'eigNeben', 'zahle'], ['Anschrift', 'Mieten oder Eigentum']);
+  var JE_PERSON = { uh: ['Person', 'Monat', 'Rolle', 'Ehe'], uhVerh: ['Person', 'Monat', 'Rolle', 'Ehe'], uhEin: ['Person', 'Monat', 'Rolle', 'Ehe'], uhEinB: ['Person', 'Monat', 'Rolle', 'Ehe'] }; Object.keys(JE_PERSON).forEach(function (k) { BINDUNG[k] = JE_PERSON[k]; });
+  // Nach Heirat zählt das Vermögen beider: alles neu fragen. Nach Trennung oder Tod bleibt, was mir allein (oder mit Dritten) gehört; Zeilen des früheren Ehepartners und gemeinsame fallen weg
+  function eheWeg(r, f, ohne) {
+    var m = /^[vl]_(.+)$/.exec(f), v = r[f]; if (ohne && m) { var l = (r['l_' + m[1]] || []), rest = l.filter(function (z) { return !/^(partner|beide)$/.test(z.wem); }); if (f.charAt(0) === 'v' && (v === 'nein' || rest.length)) return; if (f.charAt(0) === 'l' && rest.length) { r[f] = rest; return; } }
+    if (ohne && /^(schulden|belastung)$/.test(f) && v === 'nein') return; delete r[f];
+  }
+  function partnerWeg(r) { Object.keys(BINDUNG).forEach(function (f) { if (r[f] !== undefined && BINDUNG[f].indexOf('Ehe') >= 0) eheWeg(r, f, false); }); }
+  var bau = null; function bindung() {
+    return (bau = bau || FB().bindung({ bereich: 'recht',
+      weg: function (a, w) { var ich = (a.personen || [])[0] || {}, pa = partnerKarte(a), neu = function (id) { return w.karten.indexOf(id) >= 0; }; if (neu(ich.id)) { delete a.recht; a.personen.forEach(function (p) { delete p.recht; }); return; } a.personen.forEach(function (p) { if (neu(p.id)) delete p.recht; }); if (a.recht && pa && neu(pa.id)) partnerWeg(a.recht); },
+      orte: function (a) {
+        var r = a.recht || {}, ich = (a.personen || [])[0] || {}, liste = function (l) { return Array.isArray(l) ? l.slice().sort().join(',') : ''; }, haus = {}; Object.keys(BINDUNG).forEach(function (k) { if (!JE_PERSON[k]) haus[k] = BINDUNG[k]; });
+        return [{ o: a.recht, felder: haus, fest: { Familienstand: [familienstand(a)[0]], Ehe: [eheKennung(a)], Einnahmen: [liste(r.ein)], 'Einnahmen Partner': [liste(r.pein)], 'Mieten oder Eigentum': [a.wohnen] },
+          text: { Anschrift: { id: 'umgezogen', seite: 'wohnen', werte: ohneWohnung(ich) ? ['', '', '', ''] : [ich.str, ich.nr, ich.plz, ich.ort], fragen: r.sgb12 === 'nein' && !ohneWohnung(ich) }, Rechtssache: { id: 'gleich:sache', seite: 'reSache', werte: [r.sache], waechst: true, fragen: true }, Verfahren: { id: 'gleich:gericht', seite: 'reSache', werte: [r.gericht], waechst: true, fragen: true } },
+          weg: function (o, f, alt, neu) { if (BINDUNG[f].indexOf('Ehe') >= 0 && alt[0] !== neu[0]) eheWeg(o, f, neu[0] === 'ohne'); else delete o[f]; } }]
+          .concat((a.personen || []).map(function (p, i) { return { o: i ? p.recht : null, person: i, felder: JE_PERSON, fest: { Rolle: [p.rolle], Ehe: [p !== partnerKarte(a) ? '' : !eheKennung(a) ? '' : partner(a) === p ? 'ehe' : 'ohne'] } }; }));
+      } }));
+  }
   function partner(a) { var ich = (a.personen || [])[0] || {}, p = (a.personen || []).filter(function (x, i) { return i && x.rolle === 'partner'; })[0]; return p && /^(verheiratet|eingetragen)$/.test(ich.familienstand) && p.familienstand === ich.familienstand ? p : null; } // wie ehe() in src/akte.js
   function kontext(a, v, tag) { var alt = tag !== undefined && !frisch(a, tag); return { a: a, v: v, alt: alt, r: alt ? {} : a.recht || {}, ehe: !!partner(a), ich: (a.personen || [])[0] || {} }; }
   function ohneWohnung(ich) { return (ich.jn || {}).keinWohnsitz === 'ja'; }
@@ -77,8 +106,8 @@ var RechtAntrag = (function () {
   function zahl(v) { var t = txt(v); return /^\d{1,3}$/.test(t) && +t > 0 ? String(+t) : ''; }
   function menge(v) { var t = txt(v).replace(/\s*(m²|qm)$/i, ''); return /^\d{1,3}(,\d{1,2})?$/.test(t) && parseFloat(t.replace(',', '.')) > 0 ? t : ''; }
 
-  function fehlende(a, tag, v, land) {
-    var K = A(), aus = [], c = kontext(a, v), ich = c.ich, dazu = function (id, seite, i, grund) { var x = { id: id, seite: seite }; if (i != null) x.person = i; if (grund) x.grund = grund; aus.push(x); };
+  function fehlende(a0, tag, v, land) {
+    var a = bindung().passend(a0, tag, true), K = A(), c = kontext(a, v), ich = c.ich, aus = bindung().offene(a0, tag).filter(function (x) { return x.id !== (v === BH ? 'gleich:gericht' : 'gleich:sache'); }), dazu = function (id, seite, i, grund) { var x = { id: id, seite: seite }; if (i != null) x.person = i; if (grund) x.grund = grund; if (!aus.some(function (y) { return y.id === id && y.person === x.person; })) aus.push(x); };
     if (v === BH && /^(HH|HB)$/.test(land)) return [{ id: 'anderesLand', seite: 'reSache', grund: 'sperre' }]; // § 12 Abs. 1 BerHG
     var ja = v === BH ? ['rsv', 'andere', 'bisher', 'verfahren'].filter(function (k) { return c.r[k] === 'ja'; })[0] : ''; if (ja) return [{ id: ja, seite: 'reSache', grund: 'sperre' }];
     offen(c, tag).forEach(function (q) { dazu(q.k, q.gruppe); }); if (!geht(c)) return aus;
@@ -94,7 +123,7 @@ var RechtAntrag = (function () {
     }
     if (!frisch(a, tag)) dazu('stand', 'reStart', null, (a.recht || {}).stand ? 'veraltet' : ''); return aus;
   }
-  function gesperrt(a, v, land) { return v === BH && (/^(HH|HB)$/.test(land) || ['rsv', 'andere', 'bisher', 'verfahren'].some(function (k) { return (a.recht || {})[k] === 'ja'; })); }
+  function gesperrt(a, v, land) { a = bindung().passend(a); return v === BH && (/^(HH|HB)$/.test(land) || ['rsv', 'andere', 'bisher', 'verfahren'].some(function (k) { return (a.recht || {})[k] === 'ja'; })); }
   // Beratungshilfe: Die Datei gilt für Bayern. Überall sonst Blatt; schriftlich nur mit dem amtlichen Formular, sonst beim Amtsgericht zu Protokoll (§ 1 Nr. 1 BerHFV)
   function formulare(a, v, land) { return gesperrt(a, v, land) ? [] : [{ vordruck: v === BH && land !== 'BY' ? '' : v }]; }
 
@@ -123,7 +152,7 @@ var RechtAntrag = (function () {
   // ---------- Einträge ----------
   var FS = { ledig: 'ledig', verheiratet: 'verheiratet', getrennt: 'getrennt', geschieden: 'geschieden', verwitwet: 'verwitwet', eingetragen: 'verpartnert', aufgehoben: 'Partnerschaft aufgehoben' };
   function eintraege(a, tag, v) {
-    var c = kontext(a, v, tag), K = A(), r = c.r, ich = c.ich, aus = [], t = function (k, w) { w = txt(w); if (w) aus.push({ k: k, wert: w }); }, x = function (k) { aus.push({ k: k }); }, jn = function (k, w) { if (/^(ja|nein)$/.test(w)) x(k + '_' + w); }, b = function (k, w) { t(k, K.betrag(w)); }, da = function (q) { q = FRAGEN.filter(function (y) { return y.id === q; })[0]; return (!q.wenn || q.wenn(c)) && lage(q, c, tag) === 'ok'; };
+    a = bindung().passend(a, tag); var c = kontext(a, v, tag), K = A(), r = c.r, ich = c.ich, aus = [], t = function (k, w) { w = txt(w); if (w) aus.push({ k: k, wert: w }); }, x = function (k) { aus.push({ k: k }); }, jn = function (k, w) { if (/^(ja|nein)$/.test(w)) x(k + '_' + w); }, b = function (k, w) { t(k, K.betrag(w)); }, da = function (q) { q = FRAGEN.filter(function (y) { return y.id === q; })[0]; return (!q.wenn || q.wenn(c)) && lage(q, c, tag) === 'ok'; };
     aus.art = v; aus.blatt = /^name$/; // Beratungshilfe: Die Felder für Restschuld und eigenen Anteil sind sehr schmal, passen sie nicht, bleiben die übrigen Angaben trotzdem stehen
     aus.gruppen = [/^uh\d_/, /^l_konto/, /^l_grund/, /^l_kfz/, /^l_bar/, /^l_lv/, /^l_sonst/, v === BH ? /^s\d_(was|bei|zweck)$/ : /^s\d_/, /^b\d_/, v === BH ? /^wGanz$/ : /^w(Kalt|Heiz|Neben|Ganz|Ich)$/, /^e(Kalt|Heiz|Neben|Ganz|Ich)$/]; if (gesperrt(a, v, '')) return aus;
     t('name', txt(ich.nach) && txt(ich.vor) ? txt(ich.nach) + ', ' + txt(ich.vor) + (txt(ich.geburtsname) && txt(ich.geburtsname) !== txt(ich.nach) ? ', geb. ' + txt(ich.geburtsname) : '') : ''); t('geb', K.datumLage(ich.geb, 'vor', tag)); t('fs', FS[ich.familienstand]); t('tel', ich.tel); var an = B.anschrift(ich); if (an.str && an.ort && !ohneWohnung(ich)) t('anschrift', an.str + ', ' + an.ort);
@@ -157,10 +186,10 @@ var RechtAntrag = (function () {
   }
 
   function vonHand(a, tag, v, f, ergebnis) {
-    var c = kontext(a, v, tag), roh = kontext(a, v), r = roh.r, aus = ['unterschrift', 'belege'], dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); }, da = !!(f && f.vordruck);
+    a = bindung().passend(a, tag); var c = kontext(a, v, tag), roh = kontext(a, v), r = roh.r, aus = ['unterschrift', 'belege'], dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); }, da = !!(f && f.vordruck);
     if (c.alt) dazu('stand'); if (!txt(c.ich.tel)) dazu('offen:tel'); if (ohneWohnung(c.ich)) dazu('keinWohnsitz'); if (r.sgb12 === 'ja') dazu('beilage:sozialhilfe');
-    if (v === BH) { dazu('amtsgericht'); if (!da) dazu('keinVordruck'); if (r.schonBeraten === 'ja') dazu('vierWochen'); if (r.sgb12 === 'nein' && brutto(roh, 'ein') === null && Array.isArray(r.ein)) dazu('brutto'); if (r.schulden === 'ja') dazu('ratenBis'); if (r.schulden === 'ja' || r.belastung === 'ja') if (roh.ehe) dazu('partnerZahlt'); if (['bar', 'lv', 'sonst'].reduce(function (m, k) { return m + (r['v_' + k] === 'ja' && Array.isArray(r['l_' + k]) ? r['l_' + k].length : 0); }, 0) > 3) dazu('vermoegenBlatt'); }
-    else { dazu('antragSelbst'); dazu('gesetzlicherVertreter'); if (!txt(r.gericht)) dazu('offen:gericht'); dazu('belegnummern'); if (r.uhPflicht === 'ja') dazu('zweiteErklaerung'); if (['abz', 'pabz'].some(function (k) { return r.sgb12 === 'nein' && (k === 'abz' || roh.ehe) && /steuer|sv/.test((r[k] || []).join()); })) dazu('abzugArt'); if (a.wohnen === 'eigentum') dazu('kreditHaus'); if (a.wohnen === 'keine' && r.sgb12 === 'nein') dazu('wohnverhaeltnis'); if (r.sgb12 === 'nein' && ['ein', 'pein'].every(function (k) { return (k === 'pein' && !roh.ehe) || (r[k] || [])[0] === 'keine'; })) dazu('lebensunterhalt'); }
+    if (v === BH) { dazu('amtsgericht'); if (!da) dazu('keinVordruck'); if (r.schonBeraten === 'ja') dazu('vierWochen'); if (r.sgb12 === 'nein' && brutto(roh, 'ein') === null && Array.isArray(r.ein)) dazu('brutto'); if (r.schulden === 'ja') dazu('ratenBis'); if (r.sgb12 === 'nein' && a.wohnen === 'keine' && !ohneWohnung(c.ich)) dazu('wohnkostenKeine'); if (r.schulden === 'ja' || r.belastung === 'ja') if (roh.ehe) dazu('partnerZahlt'); if (['bar', 'lv', 'sonst'].reduce(function (m, k) { return m + (r['v_' + k] === 'ja' && Array.isArray(r['l_' + k]) ? r['l_' + k].length : 0); }, 0) > 3) dazu('vermoegenBlatt'); }
+    else { dazu('antragSelbst'); dazu('gesetzlicherVertreter'); if (!txt(r.gericht)) dazu('offen:gericht'); dazu('belegnummern'); if (r.sgb12 === 'nein' && r.schulden === 'ja') dazu('ratenSeit'); if (r.uhPflicht === 'ja') dazu('zweiteErklaerung'); if (['abz', 'pabz'].some(function (k) { return r.sgb12 === 'nein' && (k === 'abz' || roh.ehe) && /steuer|sv/.test((r[k] || []).join()); })) dazu('abzugArt'); if (a.wohnen === 'eigentum') dazu('kreditHaus'); if (a.wohnen === 'keine' && r.sgb12 === 'nein') dazu('wohnverhaeltnis'); if (r.sgb12 === 'nein' && ['ein', 'pein'].every(function (k) { return (k === 'pein' && !roh.ehe) || (r[k] || [])[0] === 'keine'; })) dazu('lebensunterhalt'); }
     if (/^(verheiratet|eingetragen|getrennt)$/.test(c.ich.familienstand) && !roh.ehe) dazu('ehegatte'); if (angehoerige(roh).length > (v === BH ? 4 : 5)) dazu('mehrAngehoerige');
     if (FRAGEN.some(function (q) { return q.art === 'z' && Array.isArray(r[q.id]) && r[q.id].length >= q.max && (!q.wenn || q.wenn(roh)); })) dazu('mehrZeilen'); if (Object.keys(HABEN).some(function (k) { return r['v_' + k] === 'ja' && (r['l_' + k] || []).some(function (z) { return z.wem === 'mit'; }); })) dazu('miteigentum');
     if (r.sgb12 === 'nein') { if ((r.ein || [])[0] !== 'keine') dazu('beilage:einkommen'); if (/^(miete|eigentum)$/.test(a.wohnen)) dazu('beilage:wohnkosten'); if (r.v_konto === 'ja') dazu('beilage:konto'); if (r.schulden === 'ja' || r.belastung === 'ja') dazu('beilage:zahlungen'); }
@@ -169,7 +198,7 @@ var RechtAntrag = (function () {
 
   // Zum Abschreiben: jede beantwortete Frage
   function datenblatt(a, tag, v) {
-    var c = kontext(a, v, tag), K = A(), aus = [], ich = c.ich, z = function (g, n, w, frei) { var y = { gruppe: g, name: n, wert: txt(w) }; if (!y.wert) y[frei ? 'offen' : 'fehlt'] = true; aus.push(y); }, P = GRUPPEN.rePerson, an = B.anschrift(ich); if (gesperrt(a, v, '')) return aus;
+    a = bindung().passend(a, tag); var c = kontext(a, v, tag), K = A(), aus = [], ich = c.ich, z = function (g, n, w, frei) { var y = { gruppe: g, name: n, wert: txt(w) }; if (!y.wert) y[frei ? 'offen' : 'fehlt'] = true; aus.push(y); }, P = GRUPPEN.rePerson, an = B.anschrift(ich); if (gesperrt(a, v, '')) return aus;
     z(P, 'Nachname', ich.nach); z(P, 'Vorname', ich.vor); z(P, 'Geburtsname', ich.geburtsname, true); z(P, 'Geburtsdatum', K.datumLage(ich.geb, 'vor', tag)); z(P, 'Familienstand', FS[ich.familienstand]); z(P, 'Anschrift', ohneWohnung(ich) ? 'zurzeit ohne feste Wohnung' : an.str && an.ort ? an.str + ', ' + an.ort : ''); z(P, 'Telefon', ich.tel, true);
     if (c.alt) { z(P, 'Sind die Angaben noch aktuell? Bitte in SoLo bestätigen', ''); return aus; }
     var teil = function (g) { FRAGEN.filter(function (q) { return q.gruppe === g && (!q.wenn || q.wenn(c)); }).forEach(function (q) {
@@ -182,7 +211,7 @@ var RechtAntrag = (function () {
     if (voll(c) && geht(c) && !ohneWohnung(ich)) { var wk = wohnkosten(c); z(GRUPPEN.reWohnen, 'Personen in der Wohnung', zahl(a.personenWohnung)); if (wk) { if (wk.art === 'miete' && wk.kalt) { z(GRUPPEN.reWohnen, 'Miete ohne Nebenkosten', K.betrag(wk.kalt) + ' €'); z(GRUPPEN.reWohnen, 'Heizung', K.betrag(wk.heiz) + ' €'); z(GRUPPEN.reWohnen, 'Übrige Nebenkosten', K.betrag(wk.neben) + ' €'); } z(GRUPPEN.reWohnen, 'Wohnkosten im Monat zusammen', wk.ganz === null ? '' : euro(wk.ganz) + ' €'); } }
     teil('reVermoegen'); teil('reLast'); return aus;
   }
-  return { BH: BH, PKH: PKH, FRAGEN: FRAGEN, GRUPPEN: GRUPPEN, ART: ART, HABEN: HABEN, partner: partner, familie: familie, verh: verh, kontext: kontext, gueltig: gueltig, brutto: function (a, w) { return brutto(kontext(a, PKH), w); }, bestaetige: bestaetige, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt, FASSUNGEN: FASSUNGEN() };
+  return { BH: BH, PKH: PKH, FRAGEN: FRAGEN, BINDUNG: BINDUNG, bindung: bindung, GRUPPEN: GRUPPEN, ART: ART, HABEN: HABEN, partner: partner, familie: familie, verh: verh, kontext: kontext, gueltig: gueltig, brutto: function (a, w) { return brutto(kontext(a, PKH), w); }, bestaetige: bestaetige, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt, FASSUNGEN: FASSUNGEN() };
 
   // ---------- Felder ----------
   function FASSUNGEN() {

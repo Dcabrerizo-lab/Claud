@@ -5,9 +5,9 @@
 // Personen aus der Akte als Kennung (p3), nie als Nummer. Nie: Unterschrift, ihr Datum, Kreuz ohne ausdrückliche Auswahl.
 var JcmeldungAntrag = (function () {
   'use strict';
-  /* global Akte, AntragBogen */
+  /* global Akte, AntragBogen, FrageBau */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
-  var B = typeof AntragBogen !== 'undefined' ? AntragBogen : node ? require('./antrag-bogen.js') : null, txt = B.txt;
+  var B = typeof AntragBogen !== 'undefined' ? AntragBogen : node ? require('./antrag-bogen.js') : null, txt = B.txt, FB = function () { return typeof FrageBau !== 'undefined' ? FrageBau : node ? require('./frage-bau.js') : null; };
   var ORT = { koeln: 'VAEM-K', stuttgart: 'VAEM-S', anderes: '' };
   // Art → [Name im Brief, Seite, Felder]. Feld: wer = Person im Haushalt, ab = Tag, sonst Text oder j (ja/nein)
   var ARTEN = {
@@ -28,15 +28,25 @@ var JcmeldungAntrag = (function () {
     FRAGEN.push(B.frage('v', a + '_' + f, ARTEN[a][1], ART[f] || 't', ARTEN[a][0] + (f === 'leute' ? '' : ', ' + NAME[f]), mehr));
   }); });
   // Nur fragen, was der eigene Weg braucht: neue Anschrift nur im Brief, Versichertennummer und Antragstag nicht in Stuttgart
-  function nurAnders(c, a, f) { return (f === 'anschrift' && c.v.jc !== 'anderes') || (f === 'vnr' && c.v.jc === 'stuttgart') || (a === 'leistung' && f === 'ab' && c.v.jc === 'stuttgart') || (f === 'wer' && leute(c.a).length < 2); }
+  function nurAnders(c, a, f) { return (f === 'anschrift' && c.v.jc !== 'anderes') || (f === 'vnr' && c.v.jc === 'stuttgart') || (a === 'leistung' && f === 'ab' && c.v.jc === 'stuttgart') || (f === 'wer' && leute(c.a).length < 2 && !fort(c, a)); }
 
   function leute(a) { return (a.personen || []).filter(function (p) { return p.rolle !== 'kindAussen'; }); }
   function person(a, id) { return (a.personen || []).filter(function (p) { return p.id === id; })[0] || null; }
   function lage(a, tag) { var v = a.vaem || {}; return tag === undefined || B.frisch(v.stand, tag) ? v : B.nur(v, ['jc']); }
   // Schreiben: Eine Mitteilung aus einem früheren Monat ist erledigt, die neue fängt leer an
-  function neu(a, tag) { if (!B.frisch((a.vaem || {}).stand, tag)) { a.vaem = B.nur(a.vaem, ['jc']); a.vaem.stand = tag; } return a.vaem; }
+  function neu(a, tag) { if (!B.frisch((a.vaem || {}).stand, tag)) { var z = ((a.vaem || {}).zu || {}).jc; a.vaem = B.nur(a.vaem, ['jc']); a.vaem.stand = tag; if (z) a.vaem.zu = { jc: z }; } return a.vaem; }
   function kontext(a, tag) { return { a: a, v: lage(a, tag), ich: (a.personen || [])[0] || {} }; }
-  function wer(c, art) { var l = leute(c.a); return l.length < 2 ? l[0] || null : person(c.a, c.v[art + '_wer']); }
+  // Person einer Änderung: die gewählte. Steht sie nicht mehr in der Akte, wird neu gefragt, nie die einzige übrige genommen. Ohne Wahl nur, wenn es immer nur eine Person gab
+  function wer(c, art) { var l = leute(c.a), id = c.v[art + '_wer']; return id ? l.filter(function (p) { return p.id === id; })[0] || null : l.length === 1 ? l[0] : null; }
+  function fort(c, art) { var id = c.v[art + '_wer']; return !!id && !leute(c.a).some(function (p) { return p.id === id; }); }
+  // Woran hängt welche Antwort? (src/frage-bau.js, bindung; Test test/test-antwort-bezug.js). Alles zu einer Änderung mit Person gehört zu dieser Person
+  var BINDUNG = { jc: ['Person', 'Anschrift'], was: ['Person', 'Monat'], bgNr: ['Akte'] }; FRAGEN.slice(2).forEach(function (q) { BINDUNG[q.k] = ['Person', 'Monat'].concat(q.feld === 'leute' ? ['Zeile'] : q.feld !== 'wer' && ARTEN[q.art0][2].indexOf('wer') >= 0 ? ['Person der Änderung'] : []); });
+  var bau = null; function bindung() {
+    return (bau = bau || FB().bindung({ bereich: 'vaem',
+      weg: function (a, w) { var v = a.vaem, ich = (a.personen || [])[0] || {}, weg = function (id) { return w.karten.indexOf(id) >= 0; }; if (!v || !w.karten.length) return; if (weg(ich.id)) { delete a.vaem; return; }
+        Object.keys(ARTEN).forEach(function (k) { if (weg(v[k + '_wer'])) ARTEN[k][2].forEach(function (f) { delete v[k + '_' + f]; }); if (Array.isArray(v[k + '_leute'])) v[k + '_leute'] = v[k + '_leute'].filter(function (z) { return !weg(z.wer); }); }); },
+      orte: function (a) { var c = { a: a, v: a.vaem || {} }, ich = (a.personen || [])[0] || {}; return [{ o: a.vaem, felder: { jc: BINDUNG.jc }, fest: { Anschrift: [ich.plz, FB().txt(ich.ort).toLowerCase()] } }].concat(Object.keys(ARTEN).filter(function (k) { return ARTEN[k][2].indexOf('wer') >= 0; }).map(function (k) { var felder = {}, p = wer(c, k); ARTEN[k][2].forEach(function (f) { if (f !== 'wer') felder[k + '_' + f] = BINDUNG[k + '_' + f]; }); return { o: a.vaem, felder: felder, fest: { 'Person der Änderung': [c.v[k + '_wer'] || (p ? p.id : '')] } }; })); } }));
+  }
   function verh(p, z) { return txt(z.verh) || (p && p.rolle === 'partner' ? 'Partnerin oder Partner' : p && p.rolle === 'kind' && p.beziehung === 'leiblich' ? 'Kind' : ''); }
   // Person einer Zeile: aus der Akte oder selbst eingetragen
   function zeile(c, z, einzug, tag) { var p = z.wer === ANDERE ? null : person(c.a, z.wer), q = p || (z.wer === ANDERE ? z : {}), K = A(); return { vor: txt(q.vor), nach: txt(q.nach), geb: einzug ? K.datumLage(q.geb, 'vor', tag) : '', verh: einzug ? verh(p, z) : '', ab: K.datum(z.ab) }; }
@@ -45,25 +55,26 @@ var JcmeldungAntrag = (function () {
   function gilt(c, q) { return !q.wenn || q.wenn(c); }
   function ok(c, q, tag) { return q.art === 'z' ? zeilenOk(c, q.art0, tag) : q.feld === 'wer' ? !!wer(c, q.art0) : B.sammeln([Object.assign({}, q, { wenn: null })], c, tag)[0].lage === 'ok'; }
 
-  function fehlende(a, tag) {
-    var K = A(), c = kontext(a, tag), aus = [], ich = c.ich, dazu = function (id, seite, i, grund) { var x = { id: id, seite: seite }; if (i != null) x.person = i; if (grund) x.grund = grund; if (!aus.some(function (y) { return y.id === id && y.person === x.person; })) aus.push(x); };
+  function fehlende(a0, tag) {
+    var a = bindung().passend(a0, tag, true), K = A(), c = kontext(a, tag), aus = bindung().offene(a0, tag), ich = c.ich, dazu = function (id, seite, i, grund) { var x = { id: id, seite: seite }; if (i != null) x.person = i; if (grund) x.grund = grund; if (!aus.some(function (y) { return y.id === id && y.person === x.person; })) aus.push(x); };
     ['vor', 'nach'].forEach(function (k) { if (!txt(ich[k])) dazu(k, 'person', 0); }); if (!K.datumLage(ich.geb, 'vor', tag)) dazu('geb', 'person', 0);
     if (c.v.jc === 'anderes' && !ohneWohnung(ich)) ['str', 'nr', 'plz', 'ort'].forEach(function (k) { if (k === 'plz' ? !K.plz(ich.plz) : !txt(ich[k])) dazu(k, 'person', 0); }); // Absender im Brief
-    FRAGEN.forEach(function (q) { if (gilt(c, q) && !ok(c, q, tag) && !q.frei) dazu(q.k, q.gruppe); });
+    FRAGEN.forEach(function (q) { if (gilt(c, q) && !ok(c, q, tag) && !q.frei) dazu(q.k, q.gruppe, null, q.feld === 'wer' && fort(c, q.art0) ? 'personFort' : ''); });
     FRAGEN.forEach(function (q) { if (q.feld !== 'wer' || (c.v.was || []).indexOf(q.art0) < 0) return; var p = wer(c, q.art0); if (p) ['vor', 'nach'].forEach(function (k) { if (!txt(p[k])) dazu(k, 'person', a.personen.indexOf(p)); }); });
     var von = K.datum(c.v.stationaer_von), bis = K.datum(c.v.stationaer_bis), iso = function (d) { return d.split('.').reverse().join(''); }; if ((c.v.was || []).indexOf('stationaer') >= 0 && von && bis && iso(bis) < iso(von)) dazu('stationaer_bis', 'vmLeben', null, 'widerspruch'); return aus;
   }
   function ohneWohnung(ich) { return (ich.jn || {}).keinWohnsitz === 'ja'; }
   function gewaehlt(c) { return Object.keys(ARTEN).filter(function (k) { return (c.v.was || []).indexOf(k) >= 0; }); }
-  function formulare(a, tag) { var c = kontext(a, tag); return ORT[c.v.jc] === undefined ? [] : [{ vordruck: ORT[c.v.jc] }]; }
+  function formulare(a, tag) { var c = kontext(bindung().passend(a, tag), tag); return ORT[c.v.jc] === undefined ? [] : [{ vordruck: ORT[c.v.jc] }]; }
 
   function konto(c, privat) { if (c.v.konto_neu !== 'ja') return null; var pr = A().privatPassend(c.a, privat ? JSON.parse(JSON.stringify(privat)) : null), k = B.konto(c.a, pr || {}); return k ? { iban: k.iban, inhaber: k.eigen ? txt(txt(c.ich.vor) + ' ' + txt(c.ich.nach)) : k.name } : null; }
   function eintraege(a, privat, tag) {
-    var c = kontext(a, tag), v = c.v, K = A(), aus = [], art = ORT[v.jc] || '', koeln = art === 'VAEM-K', t = function (k, w) { w = txt(w); if (w) aus.push({ k: k, wert: w }); }, x = function (k) { aus.push({ k: k }); }, d = function (k, w) { t(k, K.datum(w)); }, name = function (k, p) { if (p && txt(p.vor) && txt(p.nach)) { t(k + '_vor', p.vor); t(k + '_nach', p.nach); } };
+    a = bindung().passend(a, tag); var c = kontext(a, tag), v = c.v, K = A(), aus = [], art = ORT[v.jc] || '', koeln = art === 'VAEM-K', t = function (k, w) { w = txt(w); if (w) aus.push({ k: k, wert: w }); }, x = function (k) { aus.push({ k: k }); }, d = function (k, w) { t(k, K.datum(w)); }, name = function (k, p) { if (p && txt(p.vor) && txt(p.nach)) { t(k + '_vor', p.vor); t(k + '_nach', p.nach); } };
     aus.art = art; aus.blatt = /^(vor|nach)$/; aus.gruppen = [/^konto_(inhaber|iban)$/, /^einzug\d_/, /^auszug\d_/].concat(Object.keys(ARTEN).map(function (k) { return new RegExp('^' + k + '_(vor|nach)$'); })); if (!art) return aus;
     t('vor', c.ich.vor); t('nach', c.ich.nach); t('geb', K.datumLage(c.ich.geb, 'vor', tag)); if (koeln) t('bgNr', a.bgNr); // Stuttgart fragt nach seinem eigenen Aktenzeichen: von Hand
     gewaehlt(c).forEach(function (k) {
       if (!/^(konto|kasse|sonst)$/.test(k) && (koeln || !OHNE_KREUZ_S.test(k))) x('k_' + k); if (/^(einzug|auszug)$/.test(k)) { if (zeilenOk(c, k, tag)) zeilen(c, k, tag).slice(0, koeln || k === 'einzug' ? 4 : 2).forEach(function (z, i) { var q = k + i + '_'; if (koeln) { t(q + 'vor', z.vor); t(q + 'nach', z.nach); } else t(q + 'name', z.vor + ' ' + z.nach); t(q + 'geb', z.geb); t(q + 'verh', z.verh); t(q + 'ab', z.ab); }); return; }
+      if (ARTEN[k][2].indexOf('wer') >= 0 && !wer(c, k)) return; // ohne Person nichts davon eintragen
       ARTEN[k][2].forEach(function (f) { if (/^(neu|anschrift|vor|nach)$/.test(f)) return; if (f === 'wer') { name(k, wer(c, k)); return; } var q = FRAGEN.filter(function (y) { return y.k === k + '_' + f; })[0]; if (!gilt(c, q) || !ok(c, q, tag)) return; if (/^d/.test(ART[f] || '')) d(k + '_' + f, v[k + '_' + f]); else t(k + '_' + f, v[k + '_' + f]); });
       if (k === 'tod') name(k, { vor: v.tod_vor, nach: v.tod_nach }); if (k === 'konto') { var ko = konto(c, privat); if (ko) { t('konto_inhaber', ko.inhaber); t('konto_iban', ko.iban); } }
     });
@@ -72,7 +83,7 @@ var JcmeldungAntrag = (function () {
   // Anlagen und Nachweise, die beide Vordrucke je Änderung verlangen
   var ANLAGE = { umzug: ['KDU'], kosten: ['KDU'], einzug: ['WEP', 'melde'], ernaehrung: ['MEB'], besonderer: ['BB'], unfall: ['UF'], arbeitNeu: ['EK'], vermoegen: ['VM'], kasse: ['kasse'] };
   function vonHand(a, privat, tag, f, ergebnis) {
-    var c = kontext(a, tag), l = gewaehlt(c), aus = ['unterschrift', 'nachweise', 'sofort'], dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); }; if (c.v.jc === 'stuttgart') dazu('aktenzeichen'); else if (!txt(a.bgNr)) dazu('offen:bgNr'); if (c.v.jc === 'anderes') { dazu('jcAnschrift'); dazu('jcFormular'); if (ohneWohnung(c.ich)) dazu('keinWohnsitz'); } else dazu('betreuung');
+    a = bindung().passend(a, tag); var c = kontext(a, tag), l = gewaehlt(c), aus = ['unterschrift', 'nachweise', 'sofort'], dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); }; if (c.v.jc === 'stuttgart') dazu('aktenzeichen'); else if (!txt(a.bgNr)) dazu('offen:bgNr'); if (c.v.jc === 'anderes') { dazu('jcAnschrift'); dazu('jcFormular'); if (ohneWohnung(c.ich)) dazu('keinWohnsitz'); } else dazu('betreuung');
     if (l.indexOf('konto') >= 0 && !konto(c, privat)) dazu('konto'); if (l.indexOf('umzug') >= 0) dazu('umzugVorher'); if (l.indexOf('kasse') >= 0 && c.v.jc !== 'stuttgart' && !txt(c.v.kasse_vnr)) dazu('offen:kasse_vnr'); if (c.v.jc === 'stuttgart' && l.indexOf('auszug') >= 0 && zeilen(c, 'auszug', tag).length > 2) dazu('mehrAuszug'); if (c.v.jc === 'stuttgart') l.filter(function (k) { return OHNE_KREUZ_S.test(k); }).forEach(function (k) { dazu('keinKreuz:' + k); });
     l.forEach(function (k) { (ANLAGE[k] || []).forEach(function (x) { dazu('beilage:' + x); }); }); B.nachFuellen(ergebnis).forEach(dazu); return aus;
   }
@@ -87,12 +98,12 @@ var JcmeldungAntrag = (function () {
     return kopf + am + (n && ARTEN[k][2].indexOf('wer') >= 0 ? ': ' + n + (txt(v[k + '_art']) ? ', ' + txt(v[k + '_art']) : '') : '') + '.';
   }
   function brief(a, privat, tag) {
-    var c = kontext(a, tag), ich = c.ich, l = gewaehlt(c); if (c.v.jc !== 'anderes' || !l.length || fehlende(a, tag).length) return null; var an = B.anschrift(ich), viele = l.length > 1;
+    a = bindung().passend(a, tag); var c = kontext(a, tag), ich = c.ich, l = gewaehlt(c); if (c.v.jc !== 'anderes' || !l.length || fehlende(a, tag).length) return null; var an = B.anschrift(ich), viele = l.length > 1;
     return { absender: [txt(ich.vor) + ' ' + txt(ich.nach)].concat(ohneWohnung(ich) ? [] : [an.str, an.ort]), empfaenger: ['Jobcenter', '______________________________', '______________________________'], betreff: 'Mitteilung über ' + (viele ? 'Änderungen' : 'eine Änderung'), bezug: 'Geboren am ' + A().datumLage(ich.geb, 'vor', tag) + (txt(a.bgNr) ? ', Nummer der Bedarfsgemeinschaft ' + txt(a.bgNr) : ''),
       absaetze: ['Sehr geehrte Damen und Herren,', 'ich teile Ihnen folgende ' + (viele ? 'Änderungen' : 'Änderung') + ' mit:'].concat(l.map(function (k) { return satz(c, k, privat, tag); }), ['Brauchen Sie dazu Nachweise oder ein Formular, schreiben Sie mir bitte. Bitte bestätigen Sie mir den Eingang dieses Schreibens.']), gruss: 'Mit freundlichen Grüßen', anlagen: [] };
   }
   function datenblatt(a, privat, tag) {
-    var c = kontext(a, tag), K = A(), aus = [], z = function (g, n, w) { var y = { gruppe: g, name: n, wert: txt(w) }; if (!y.wert) y.fehlt = true; aus.push(y); }, ich = 'Antragstellende Person'; if (!gewaehlt(c).length) return aus;
+    a = bindung().passend(a, tag); var c = kontext(a, tag), K = A(), aus = [], z = function (g, n, w) { var y = { gruppe: g, name: n, wert: txt(w) }; if (!y.wert) y.fehlt = true; aus.push(y); }, ich = 'Antragstellende Person'; if (!gewaehlt(c).length) return aus;
     z(ich, 'Vorname', c.ich.vor); z(ich, 'Nachname', c.ich.nach); z(ich, 'Geburtsdatum', K.datumLage(c.ich.geb, 'vor', tag)); if (txt(a.bgNr)) z(ich, 'Nummer der Bedarfsgemeinschaft', a.bgNr); if (c.v.jc) z(GRUPPEN.vmStart, 'Jobcenter', FRAGEN[0].wahl[c.v.jc]);
     gewaehlt(c).forEach(function (k) { var offen = FRAGEN.some(function (q) { return q.art0 === k && gilt(c, q) && !q.frei && !ok(c, q, tag); }); z(GRUPPEN[ARTEN[k][1]], ARTEN[k][0], offen ? '' : satz(c, k, privat, tag).slice(ARTEN[k][0].length).replace(/^[:.\s]+/, '') || 'ja'); }); return aus;
   }
@@ -119,6 +130,6 @@ var JcmeldungAntrag = (function () {
     for (var i = 0; i < 4; i++) { var n = i ? 4 * i - 1 : 0; f['einzug' + i + '_name'] = feld(n); f['einzug' + i + '_geb'] = feld(n + 1); f['einzug' + i + '_ab'] = feld(n + 2); f['einzug' + i + '_verh'] = i ? feld(n + 3) : 'Person'; } // die erste Zeile heißt anders
     return f;
   }
-  return { FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, ARTEN: ARTEN, GRUPPEN: GRUPPEN, ANDERE: ANDERE, leute: leute, lage: lage, neu: neu, kontext: kontext, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, brief: brief, datenblatt: datenblatt };
+  return { FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, ARTEN: ARTEN, GRUPPEN: GRUPPEN, ANDERE: ANDERE, BINDUNG: BINDUNG, bindung: bindung, leute: leute, lage: lage, neu: neu, kontext: kontext, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, brief: brief, datenblatt: datenblatt };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = JcmeldungAntrag;

@@ -7869,7 +7869,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-recht-antrag.js"
+    "test/test-recht-antrag.js#rechtantrag"
    ],
    "fassungen": [
     "start"
@@ -7888,7 +7888,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-jcmeldung-antrag.js"
+    "test/test-jcmeldung-antrag.js#jcmeldung"
    ],
    "fassungen": [
     "start"
@@ -7919,6 +7919,91 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-antwort-bezug",
+   "bereich": "Bedienung",
+   "pruefung": "Fehlerart „alte Antwort überlebt einen Wechsel“ (Landespflegegeld, Beratungshilfe, Prozesskostenhilfe, Änderung beim Jobcenter): Jede Frage nennt in BINDUNG, woran ihre Antwort hängt (Person, Rolle, Haushalt, Familienstand, Anschrift, Monat, Jahr, Rechtssache); jeder Wechsel wird ausgeführt, danach gilt die Antwort nicht und steht in keinem Vordruck; Ergänzen löscht nichts; eine neue Frage ohne Bindung macht den Test rot. Übersicht: node test/test-antwort-bezug.js --tabelle",
+   "herkunft": "Opus-Prüfung der neuen Vordrucke, 27.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antwort-bezug.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-lpg-stichtag",
+   "bereich": "Bedienung",
+   "pruefung": "Landespflegegeld: Wohnsitz zählt am 31. Dezember, Pflegegrad 2 an einem Tag des Jahres genügt (Art. 2 BayLPflGG); nie Absage nur wegen des heutigen Pflegegrads oder der heutigen Anschrift; laufender Widerspruch: Antrag mit Hinweis; Januar bis März wird nach dem Jahr gefragt; Meldeanschrift einer anderen Person nie still die eigene; Vertretung wandert nicht von Betreuung zu Vollmacht (Marken [lpg-jahr], [lpg-melde], [lpg-rolle])",
+   "herkunft": "Opus-Prüfung der neuen Vordrucke, 27.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-lpg-antrag.js#lpg-jahr",
+    "test/test-lpg-antrag.js#lpg-melde",
+    "test/test-lpg-antrag.js#lpg-rolle"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-vaem-person",
+   "bereich": "Bedienung",
+   "pruefung": "Änderung beim Jobcenter: Wird die gemeldete Person entfernt, fragt SoLo neu und nimmt nie die übrige; Kasse, Nummer, Arbeitgeber und Tage wandern bei anderer Person nicht mit; „Mutter“ beim Einzug nicht nach Personenwechsel; Jobcenter nach Umzug neu gefragt (Marken [vaem-fort], [vaem-person], [vaem-zeile], [vaem-jc])",
+   "herkunft": "Opus-Prüfung der neuen Vordrucke, 27.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-jcmeldung-antrag.js#vaem-fort",
+    "test/test-jcmeldung-antrag.js#vaem-person",
+    "test/test-jcmeldung-antrag.js#vaem-zeile",
+    "test/test-jcmeldung-antrag.js#vaem-jc"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-recht-wechsel",
+   "bereich": "Bedienung",
+   "pruefung": "Beratungs- und Prozesskostenhilfe: Bei Ehe wird nach dem Vermögen, den Schulden und Belastungen beider gefragt; nach Umzug Fläche, Zimmer und Eigenanteil neu; nach Scheidung im selben Monat steht nichts vom früheren Ehepartner im Vordruck, Eigenes bleibt; andere Rechtssache: Kreuze B 1 bis 4 neu (Marken [recht-ehe], [recht-umzug], [recht-scheidung], [recht-sache], [recht-hand])",
+   "herkunft": "Opus-Prüfung der neuen Vordrucke, 27.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-recht-antrag.js#recht-ehe",
+    "test/test-recht-antrag.js#recht-umzug",
+    "test/test-recht-antrag.js#recht-scheidung",
+    "test/test-recht-antrag.js#recht-sache",
+    "test/test-recht-antrag.js#recht-hand"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-lpg-pdf",
    "bereich": "Bedienung",
    "pruefung": "Haushaltsakte → Bayerisches Landespflegegeld, je Person ein Antrag (Vordruck des Landesamts für Pflege, 46 Felder): kein Vordruck bei Meldung außerhalb Bayerns, schon bewilligtem Landespflegegeld oder Pflegegrad 1 und keinem; Anschrift außerhalb Bayerns ist ein Widerspruch; wer unterschreibt, passt zum Alter, bei Vertretung wird gefragt, wer es ist; Konto nur, wenn der gespeicherte Inhaber zur Antwort passt; Angaben nie bei der falschen Person; Pflegegrad und Konto nur mit Bestätigung aus diesem Kalendermonat; Unterschrift, Datum, Einwilligung und „Anlage liegt bei“ nie",
@@ -7926,7 +8011,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-lpg-antrag.js"
+    "test/test-lpg-antrag.js#lpgantrag"
    ],
    "fassungen": [
     "start"
