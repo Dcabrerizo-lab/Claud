@@ -1617,3 +1617,17 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Abgabe-Prüfung Tor 1 (`tools/abgabe.js`): wertet nur vollständige Läufe von Hand auf dem eingefrorenen Stand, nie fälschlich grün | ✓ | `abgabe` |
 | Sprachwechsel zwischen zwei Fremdsprachen: Die Vorsilbe der deutschen Zeile („auf Deutsch:“) steht überall in der neuen Sprache (Fund 27.12.2026: blieb arabisch) | ✓ | `denetz-wechsel` |
 | „Zum Ergebnis“ (Leistungs-Check): IntersectionObserver statt Messen bei jedem Scrollen, Rückfall scroll/resize | ✓ | `app-jump` |
+
+## Neue Vordrucke: Landespflegegeld, Änderung beim Jobcenter, Beratungs- und Prozesskostenhilfe (Prüffunde 27.12.2026; Beratungs- und Prozesskostenhilfe ausgeschaltet, bis der Anwalt zustimmt)
+
+| Regel | Status | Test |
+|---|---|---|
+| Landespflegegeld: Es zählt die Meldung am 31. Dezember und Pflegegrad 2 oder mehr an mindestens einem Tag des Jahres; nie Absage nur wegen des heutigen Pflegegrads oder der heutigen Anschrift; laufender Widerspruch: Antrag mit Hinweis; bis Ende März auch noch für das letzte Jahr, passt das nicht, Weg zu diesem Jahr (Art. 2 Abs. 1 und 2, Art. 3 Abs. 1 BayLPflGG, Fassung ab 01.01.2026, gesetze-bayern.de; FAQ des Landesamts für Pflege, Stand 03.2026, Nr. 2.2; beide gelesen 27.12.2026) | ✓ | `lpg-jahr` |
+| Landespflegegeld: Meldeanschrift einer anderen Person wird gefragt, nie still die eigene (Vordruck: „beim Einwohnermeldeamt gemeldeter Hauptwohnsitz“, gelesen 27.12.2026) | ✓ | `lpg-melde` |
+| Landespflegegeld: Wechselt, wer unterschreibt (Betreuung, Vollmacht, Eltern), bleibt die alte Person nicht stehen | ✓ | `lpg-rolle` |
+| Änderung beim Jobcenter: gemeldete Person entfernt → neu fragen, nie die übrige nehmen; andere Person → Kasse, Nummer, Arbeitgeber und Tage neu, in der Zeile auch die Verwandtschaft | ✓ | `vaem-fort` `vaem-person` `vaem-zeile` |
+| Änderung beim Jobcenter: nach Umzug in eine andere Stadt das Jobcenter neu fragen; Nummer der Bedarfsgemeinschaft nach einem Wechsel nur nach Bestätigung (Rückfrage, keine Rechtsaussage) | ✓ | `vaem-jc` `vaem-bg` |
+| Beratungs- und Prozesskostenhilfe: bei Ehe nach dem Vermögen beider fragen, in der Beratungshilfe auch nach Schulden und Belastungen beider (Vordruck Beratungshilfe Bayern, Datei vom 05.11.2026, Abschnitte F und G; Erklärung, Datei vom 08.07.2026, Abschnitt G; gelesen 27.12.2026) | ✓ | `recht-ehe` |
+| Beratungs- und Prozesskostenhilfe: nach Umzug Fläche, Zimmer, Eigenanteil neu; nach Scheidung nichts mehr vom früheren Ehepartner; andere Rechtssache: Kreuze B 1 bis 4 neu | ✓ | `recht-umzug` `recht-scheidung` `recht-sache` |
+| Beratungs- und Prozesskostenhilfe: Lücken genannt („seit wann“ bei Schulden, Erklärung Abschnitt I; keine Wohnkosten); jährliches Geld zählt beim Einkommen mit einem Zwölftel (amtliches Hinweisblatt zur Beratungshilfe, Ausfüllhinweis C, AG Haßfurt 2023; gelesen 27.12.2026) | ✓ | `recht-hand` |
+| Alle vier: Jede Antwort gilt nur für das, wofür sie gegeben wurde; Eigenanteil, Netto, Steuern und Sozialbeiträge neu, wenn sich ein Betrag ändert, aus dem sie folgen | ✓ | `antwort-bezug` |
