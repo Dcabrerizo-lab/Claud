@@ -59,7 +59,8 @@ var FragenKindergeld = (function () {
     anderer: { art: 'liste', max: 1, text: function (k) { return (/^(enkel|pflege)$/.test((k.p.kg || {}).zuMir) ? 'Was weißt du über einen Elternteil von ' : 'Was weißt du über den anderen Elternteil von ') + kind(k) + '?'; }, hilfe: 'Der Vordruck braucht diese Angaben in jedem Fall. Trage ein, was du weißt.',
       felder: {
         lage: { art: 'wahl', text: 'Was trifft zu?', wahl: function (k) { return [['angaben', 'Ich kenne die Person'], ['verstorben', 'Die Person ist verstorben'], ['unbekannt', 'Die Person ist unbekannt', 'Auch, wenn die Vaterschaft nicht festgestellt ist']].concat((k.p.kg || {}).zuMir === 'adoptiv' ? [['keine', 'Ich habe das Kind allein adoptiert']] : []); } },
-        vor: { art: 'text', text: 'Wie heißt die Person mit Vornamen?', wenn: bekannt, frei: true }, nach: { art: 'text', text: 'Wie heißt die Person mit Nachnamen?', wenn: bekannt, frei: true },
+        // Ein Name genügt (src/kindergeld-antrag.js): „(freiwillig)“ steht erst am zweiten, wenn der andere da ist; bei „verstorben“ sind beide freiwillig
+        vor: { art: 'text', text: 'Wie heißt die Person mit Vornamen?', wenn: bekannt, frei: function (k) { return einNameDa(k, 'nach'); } }, nach: { art: 'text', text: 'Wie heißt die Person mit Nachnamen?', wenn: bekannt, frei: function (k) { return einNameDa(k, 'vor'); } },
         zu: { art: 'wahl', text: function (k) { return 'Was ist ' + kind(k) + ' für diese Person?'; }, wenn: bekannt, wahl: [['leiblich', 'Leibliches Kind'], ['adoptiv', 'Adoptivkind'], ['stief', 'Stiefkind'], ['pflege', 'Pflegekind'], ['enkel', 'Enkelkind']] },
         geb: { art: 'datum', text: 'Wann ist die Person geboren?', wenn: bekannt, frei: true }, staat: { art: 'text', text: 'Welche Staatsangehörigkeit hat oder hatte die Person?', wenn: bekannt, frei: true },
         anschrift: { art: 'text', text: 'Was ist die letzte Anschrift, die du kennst?', hilfe: 'Straße, Hausnummer, Postleitzahl und Ort. Im Ausland auch das Land.', wenn: bekannt, frei: true }
@@ -80,6 +81,7 @@ var FragenKindergeld = (function () {
   };
   // Pflegekind (KG 12a) und Anlage EU: src/kindergeld-weitere-fragen.js
   var WF = (typeof KindergeldWeitereFragen !== 'undefined' ? KindergeldWeitereFragen : node ? require('../kindergeld-weitere-fragen.js') : null).teil({ kind: kind, txt: txt }); Object.assign(fragen, WF.fragen);
+  function einNameDa(k, f) { return k.eintrag.lage !== 'angaben' || !!txt(k.eintrag[f]); }
   function bekannt(k) { return /^(angaben|verstorben)$/.test(k.eintrag.lage); }
 
   // Feldschlüssel → Bezeichnung für „zu lang“ und „kein Feld“

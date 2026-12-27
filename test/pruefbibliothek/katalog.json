@@ -4474,7 +4474,7 @@
   {
    "id": "rs-seiten-aufbau",
    "bereich": "Bedienung",
-   "pruefung": "Alle Seiten nach derselben Logik (docs/SEITEN-AUFBAU.md): Leiste oder Menü da, gleicher linker Rand und gleiche rechte Spalte, höchstens ein Hauptknopf, Weg zurück, am PC weißer Grund, Listen der PC-Ansicht nie auf dem Papier; jede Seite der Seitenkarte und die Seiten des Antrags, PC und Handy; Ausnahmen nur mit Grund",
+   "pruefung": "Alle Seiten nach derselben Logik (docs/SEITEN-AUFBAU.md): Leiste oder Menü da, gleicher linker Rand und gleiche rechte Spalte, höchstens ein Hauptknopf, Weg zurück, am PC weißer Grund, Listen der PC-Ansicht nie auf dem Papier; jede Seite der Seitenkarte und die Seiten des Antrags, PC und Handy; Ausnahmen nur mit Grund; nicht zu viel auf einmal: Obergrenzen für Wörter und Bildschirme je Seitenart, auch am Handy auf Russisch und Arabisch [dichte]; kein Knopf bis an den Kartenrand [kartenrand]",
    "herkunft": "Vorgabe David (25.12.2026)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -4499,6 +4499,63 @@
    "risiko": "hoch",
    "test": [
     "test/test-kinderzahl.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-reise-eingaben",
+   "bereich": "Bedienung",
+   "pruefung": "Drei Haushalte (allein mit Kind, Paar mit zwei Kindern, Rentnerin mit Pflegegrad) vom Check durch bis zu sechs Anträge: Wer etwas noch einmal tippen muss, macht den Test rot; Ausnahmen nur mit Grund; anderer Vorgang sieht nichts; am PC-Arbeitsplatz dieselben Vorschläge [reise-eingaben]",
+   "herkunft": "Auftrag David 27.12.2026 (einmal eingeben, überall übernehmen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-reise-eingaben.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-einmal-eingeben",
+   "bereich": "Bedienung",
+   "pruefung": "Übernahmen aus Check und Bescheid und „wie bei dir“ in beide Richtungen: kommt an, was passt (Postleitzahl, Miete, Heizkosten, Brutto, Pflegegrad, Nummer der Bedarfsgemeinschaft, Ende); nichts bei anderer Person, Umzug, Eigentum, Mitbewohnern, Netto, fremdem oder unbestätigtem Bescheid; geleert bleibt leer; ehrliche Herkunft [einmal-eingeben]",
+   "herkunft": "Auftrag David 27.12.2026 (einmal eingeben, überall übernehmen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-einmal-eingeben.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-liste-fehlt",
+   "bereich": "Bedienung",
+   "pruefung": "Fehlt in einer Gruppe von Feldern etwas, wird nur rot, was wirklich fehlt: nie „(freiwillig)“, nie eine schon beantwortete Auswahl; was „(freiwillig)“ heißt, hält nie auf (alle Anträge; Kindergeld: anderer Elternteil) [liste-fehlt]",
+   "herkunft": "Durchgang am Bildschirm bis zur PDF 27.12.2026",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-schirm-funde.js"
    ],
    "fassungen": [
     "start"

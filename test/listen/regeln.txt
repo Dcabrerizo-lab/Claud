@@ -130,6 +130,8 @@ node test/test-antragsfragen.js 3/5
 node test/test-antragsfragen.js 4/5
 node test/test-antragsfragen.js 5/5
 node test/test-antragsfragen-schleife.js
+node test/test-schirm-funde.js
+node test/test-einmal-eingeben.js
 node test/test-antrag-sprache.js
 node test/test-mappe-sprache.js
 node test/test-antrag-fertig.js

@@ -1570,6 +1570,9 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Weitermachen führt in den angefangenen Antrag und zu den Werten eines nur eingelesenen Briefs, nicht in einen leeren Ordner (Fund 27.12.2026) | ✓ | `spaeter-antrag`, `spaeter-gelesen` |
 | Weitermachen nach reinem Antippen: jeder Antrag, zweiter Antrag, alter Vorgang daneben, Sprachwechsel, PIN, gesperrter Vorgang, automatisch gelöscht, anderer Brief (Prüfer-Fund 27.12.2026) | ✓ | `spaeter-tippen` |
 | „Später weitermachen“, „Weitermachen“ und „Gespeichert.“ nach jedem Sprachwechsel in der gewählten Sprache (Zufallsreise, 27.12.2026) | ✓ | `spaeter-sprache` |
+| Drei Haushalte vom Check durch bis zu sechs Anträge: nichts wird zweimal getippt, Ausnahmen nur mit Grund (David 27.12.2026) | ✓ | `reise-eingaben` |
+| Einmal eingeben: Angaben aus Check und bestätigtem Bescheid erscheinen im Antrag als Vorschlag mit Herkunft, nie bei anderer Person, nach Umzug oder aus einem fremden Brief (David 27.12.2026) | ✓ | `einmal-eingeben` |
+| Fragen im Antrag: rot wird nur, was fehlt, nie „(freiwillig)“ oder schon Beantwortetes; „(freiwillig)“ hält nie auf (Fund 27.12.2026) | ✓ | `liste-fehlt` |
 | „Im Brief gelesen“ zeigt die Zeile, wie sie im Brief steht (Fund 27.12.2026) | ✓ | `gelesen-zeile` |
 | Ende der Bewilligung freiwillig; ohne Datum immer der Hinweis, im Bescheid nachzusehen | ✓ | `aend-bis` |
 | Ansicht für Ratsuchende im Beratungsmodus: ansehen ja, beantworten und wegklicken nein | ✓ | `aend-rs` |
@@ -1603,6 +1606,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Regel | Status | Test |
 |---|---|---|
 | „ändern“ aus dem Ergebnis: Die Startseite bleibt im Verlauf, Browser-Zurück verlässt die App nicht; getippte Zahl geht beim Wechsel über die Leiste mit | ✓ | `zurueck` `eingabe` |
+| Nicht zu viel auf einer Seite: Obergrenzen für Wörter und Bildschirme je Seitenart, Ausnahmen mit Grund; kein Knopf bis an den Kartenrand (David 27.12.2026) | ✓ | `dichte` `kartenrand` |
 | Jede Seite im selben Rahmen: Leiste oder Menü, linker Rand, ein Hauptknopf, Weg zurück, weißer Grund am PC, Überschrift nicht verdeckt | ✓ | `seiten-aufbau` `bausteine` |
 ## Prüfvermerk (25.12.2026) – BAföG und laufender Kinderzuschlag, Belege nachgezogen (Marken `bafoegantrag`, `fragenbafoeg`)
 
