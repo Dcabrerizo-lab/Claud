@@ -622,7 +622,7 @@ var AkteAnlagen = (function () {
   // Antworten, die für dieses Blatt gerade gelten (gleicher Lesweg wie eintraege())
   function gueltige(a, v, i, tag) { a = sauber(a); if (!a.personen[i] || sperren(a, v, i).length) return {}; var s = stand(a, v, i, tag), o = s.alt ? {} : Object.assign({}, s.o); if (s.zu) Object.keys(o).forEach(function (k) { if (ELTERN.test(k)) delete o[k]; }); return o; }
   function gueltigeWba(a, tag) { return wbaVon(sauber(a), tag); }
-  return { gueltige: gueltige, gueltigeWba: gueltigeWba, sauber: sauber, aufraeumen: aufraeumen, vonAussen: vonAussen, verwandt: verwandt, uh2Liste: uh2Liste, vaterHier: vaterHier, FRAGEN: FRAGEN, FRAGENWBA: FRAGENWBA, STIMMT: STIMMT, ABSEHBAR: ABSEHBAR, LEISTUNG: LEISTUNG, HAND: HAND, UNBEKANNT: UNBEKANNT, ablage: ablage, dieselbePerson: dieselbePerson, bestaetige: bestaetige, gleicheEltern: gleicheEltern, ablageWba: ablageWba, neuerWba: neuerWba, elternWahl: function (a, i, tag) { return elternWahl(sauber(a), i, tag); },
+  return { ortMerker: ortMerker, gueltige: gueltige, gueltigeWba: gueltigeWba, sauber: sauber, aufraeumen: aufraeumen, vonAussen: vonAussen, verwandt: verwandt, uh2Liste: uh2Liste, vaterHier: vaterHier, FRAGEN: FRAGEN, FRAGENWBA: FRAGENWBA, STIMMT: STIMMT, ABSEHBAR: ABSEHBAR, LEISTUNG: LEISTUNG, HAND: HAND, UNBEKANNT: UNBEKANNT, ablage: ablage, dieselbePerson: dieselbePerson, bestaetige: bestaetige, gleicheEltern: gleicheEltern, ablageWba: ablageWba, neuerWba: neuerWba, elternWahl: function (a, i, tag) { return elternWahl(sauber(a), i, tag); },
     formulare: formulare, formulareWba: formulareWba, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, fuellen: fuellen };
 })();
 if (typeof module !== 'undefined') module.exports = AkteAnlagen;

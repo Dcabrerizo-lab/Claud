@@ -1,6 +1,7 @@
 {
  "hinweis": "Vergleich Frage → Stelle im Vordruck, durchgesehen am 25.12.2026. Wer einen Fragetext ändert, vergleicht ihn neu mit dieser Stelle (nicht enger, nicht weiter) und passt „frage“ hier an. FB = Formblatt BAföG „Stand 2025“, BAB = Vordruck BAB01neu 06/2021. Quellen: docs/VORDRUCKE-LAENDER.md",
  "pflegegrad": {
+  "personGewechselt": {"vordruck":"–","bedeutung":"kein Feld: gelten die Antworten noch für die Person auf dieser Karte","frage":"Ist das ein anderes Kind als vorher?"},
   "antrag": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"für wen","frage":"Für wen möchtest du einen Pflegegrad beantragen?"},
   "anschrift": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"Absender","frage":"Wo wohnt ihr?"},
   "post": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"Postanschrift ohne feste Wohnung","frage":"An welche Anschrift soll die Post gehen?"},
@@ -24,6 +25,7 @@
   "termin": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"Kontakt für den Termin der Begutachtung","frage":"Wer soll wegen des Termins zur Begutachtung angerufen werden?"}
  },
  "ausweis": {
+  "personGewechselt": {"vordruck":"–","bedeutung":"kein Feld: gelten die Antworten noch für die Person auf dieser Karte","frage":"Ist das ein anderes Kind als vorher?"},
   "antrag": {"vordruck":"–","bedeutung":"für wen","frage":"Für wen möchtest du eine Behinderung feststellen lassen?"},
   "anschrift": {"vordruck":"BY A2, BE I, BB 1, HE A, NI 1","bedeutung":"Meldeanschrift","frage":"Wo wohnt ihr?"},
   "art": {"vordruck":"BE, NI: Erst- oder Änderungsantrag","bedeutung":"erste Feststellung oder verschlimmert/neu; BB auch nur Merkzeichen","frage":"Worum geht es bei dem Antrag für Leo?"},

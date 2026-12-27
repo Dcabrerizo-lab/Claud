@@ -206,6 +206,7 @@
   "gleich:titelPerson": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"231aedb971"}
  },
  "bildung": {
+  "personGewechselt": {"vordruck":"SoLo","zeile":"kein Feld","sinn":"gelten die Antworten noch für die Person auf dieser Karte","geprueft":"2026-12-27","summe":"4f39f4f39c"},
   "folge": {"vordruck":"Landkreis Heilbronn 07-2025, Stadt Bielefeld 02-2021, Landkreis Freising","zeile":"Heilbronn Seite 1","sinn":"erster Antrag oder Folgeantrag","geprueft":"2026-12-25","summe":"e27c529190"},
   "sgb2": {"vordruck":"Landkreis Heilbronn 07-2025, Stadt Bielefeld 02-2021, Landkreis Freising","zeile":"Bielefeld 16; Freising","sinn":"Kind erhält Leistungen vom Jobcenter","geprueft":"2026-12-25","summe":"4da5072256"},
   "sgb12": {"vordruck":"Landkreis Heilbronn 07-2025, Stadt Bielefeld 02-2021, Landkreis Freising","zeile":"Heilbronn Seite 1; Bielefeld 17; Freising","sinn":"Kind erhält Sozialhilfe oder Grundsicherung","geprueft":"2026-12-25","summe":"a42fa88510"},
