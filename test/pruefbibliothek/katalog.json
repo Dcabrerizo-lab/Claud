@@ -4474,7 +4474,7 @@
   {
    "id": "rs-seiten-aufbau",
    "bereich": "Bedienung",
-   "pruefung": "Alle Seiten nach derselben Logik (docs/SEITEN-AUFBAU.md): Leiste oder Menü da, gleicher linker Rand und gleiche rechte Spalte, höchstens ein Hauptknopf, Weg zurück, am PC weißer Grund, Listen der PC-Ansicht nie auf dem Papier; jede Seite der Seitenkarte und die Seiten des Antrags, PC und Handy; Ausnahmen nur mit Grund",
+   "pruefung": "Alle Seiten nach derselben Logik (docs/SEITEN-AUFBAU.md): Leiste oder Menü da, gleicher linker Rand und gleiche rechte Spalte, höchstens ein Hauptknopf, Weg zurück, am PC weißer Grund, Listen der PC-Ansicht nie auf dem Papier; jede Seite der Seitenkarte und die Seiten des Antrags, PC und Handy; Ausnahmen nur mit Grund; nicht zu viel auf einmal: Obergrenzen für Wörter und Bildschirme je Seitenart, auch am Handy auf Russisch und Arabisch [dichte]; kein Knopf bis an den Kartenrand [kartenrand]",
    "herkunft": "Vorgabe David (25.12.2026)",
    "art": "automatisch",
    "risiko": "mittel",

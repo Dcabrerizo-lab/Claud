@@ -348,7 +348,6 @@ var Antraege = (function () {
     var h = heute(), l = liste();
     if (A()) A().oben(box);
     if (!l.length) { box.appendChild(el('p', 'muted', t('ant.leer'))); alleEl(box); return; }
-    box.appendChild(el('p', 'small muted ant-intro', t('ant.intro')));
     l.forEach(function (x) { box.appendChild(eintragEl(x, h)); });
     if (A()) A().unten(box);
     alleEl(box);

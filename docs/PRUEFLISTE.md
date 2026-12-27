@@ -1606,6 +1606,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Regel | Status | Test |
 |---|---|---|
 | „ändern“ aus dem Ergebnis: Die Startseite bleibt im Verlauf, Browser-Zurück verlässt die App nicht; getippte Zahl geht beim Wechsel über die Leiste mit | ✓ | `zurueck` `eingabe` |
+| Nicht zu viel auf einer Seite: Obergrenzen für Wörter und Bildschirme je Seitenart, Ausnahmen mit Grund; kein Knopf bis an den Kartenrand (David 27.12.2026) | ✓ | `dichte` `kartenrand` |
 | Jede Seite im selben Rahmen: Leiste oder Menü, linker Rand, ein Hauptknopf, Weg zurück, weißer Grund am PC, Überschrift nicht verdeckt | ✓ | `seiten-aufbau` `bausteine` |
 ## Prüfvermerk (25.12.2026) – BAföG und laufender Kinderzuschlag, Belege nachgezogen (Marken `bafoegantrag`, `fragenbafoeg`)
 
