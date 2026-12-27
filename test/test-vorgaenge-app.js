@@ -76,6 +76,7 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
   wechsel(s, 'Familie M.');
   ck('[vorgaenge] Wechsel lädt Angaben und Antragsdaten', d.getElementById('miete').value === '640' && d.getElementById('p-name').value === 'Erika Muster' && offenName(s) === 'Familie M.');
 
+  await new Promise((r) => setTimeout(r, 50)); // testguete: ok nach dem Wechsel folgen die bisherigen Schlüssel erst nach lotse.vorgaenge
   // Haushaltsplan (src/haushalt.js) je Vorgang
   const H = s.w.Haushalt, essen = () => (H.daten().plan.aus || {}).essen;
   H.laden({ plan: { aus: { essen: 30000 } } });
@@ -84,7 +85,7 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
   wechsel(s, 'Ohne Namen');
   ck('[vorgaenge] anderer Vorgang: eigener (leerer) Haushaltsplan', essen() === undefined);
   ck('[vorgaenge] anderer Vorgang: eigene (leere) Haken bei „Ich ziehe aus“', !s.w.Ausziehen || !s.w.Ausziehen.daten().ab.vertrag);
-  wechsel(s, 'Familie M.');
+  wechsel(s, 'Familie M.'); await new Promise((r) => setTimeout(r, 50)); // testguete: ok wie oben
   ck('[vorgaenge] zurück: Haushaltsplan des Vorgangs wieder da', essen() === 30000);
   ck('[vorgaenge] zurück: Haken bei „Ich ziehe aus“ wieder da', !s.w.Ausziehen || s.w.Ausziehen.daten().ab.vertrag === true);
   // Löschen: zwei klare Zeilen in Einstellungen → Sicherheit und Daten, jede sagt, was weg ist
