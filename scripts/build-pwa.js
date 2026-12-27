@@ -15,7 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { render, ohneInline, webCsp, webDokument, ROOT } = require('./build.js');
+const { render, legeVordrucke, ohneInline, webCsp, webDokument, ROOT } = require('./build.js');
 
 const PWA = path.join(ROOT, 'src', 'pwa');
 // Ziel: nur SoLo Start (Entscheidung David 13.12.2026, „Eine App“: ausgeliefert wird nur noch SoLo mit UMFANG=start). Die frühere
@@ -42,8 +42,8 @@ function manifest(ziel, vari) {
     start_url: './',
     scope: './',
     display: 'standalone',
-    background_color: '#fffaf3', // --bg der App (src/template.html)
-    theme_color: '#fffaf3',
+    background_color: '#0c2f26', // Startbild wie der Auftakt der App
+    theme_color: '#ffffff',
     icons: SYMBOLE(ziel.symbol)
   };
 }
@@ -85,6 +85,7 @@ function bauen(name, aus, opts = {}) {
   const ordner = path.join(aus, ziel.ordner);
   fs.rmSync(ordner, { recursive: true, force: true });
   Object.keys(dateien).forEach((f) => { fs.mkdirSync(path.dirname(path.join(ordner, f)), { recursive: true }); fs.writeFileSync(path.join(ordner, f), dateien[f]); });
+  if (r.vordruckDateien) legeVordrucke(path.join(ordner, 'vordrucke'), r.vordruckDateien); // nur mit VORDRUCKE_MITLIEFERN=daneben; nicht in der Dateiliste des Service Workers, also erst bei Bedarf geladen
   return { ordner, cache, werte, dateien: Object.keys(dateien).sort(), name: vari.name };
 }
 

@@ -95,7 +95,7 @@ jobs:
         run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
       - name: Lint (nicht deklarierte Namen, unbenutzte Variablen)
         run: npm run lint
-      # „npm test“ ist aufgeteilt: Regeltests hier (3 gleichzeitig), Oberflächentests im Job „Tests a2“ (2 Teile parallel).
+      # „npm test“ ist aufgeteilt: Regeltests hier (3 gleichzeitig), Oberflächentests im Job „Tests a2“ (4 Teile parallel).
       # Dieselben Testlisten (test/listen/*.txt); rot, sobald ein Test rot ist, abstürzt oder beendet wird (Tabelle im Log).
       - name: Web-Version bauen
         run: npm run build:web
@@ -107,10 +107,11 @@ jobs:
       - name: Erweiterungen (Prüfpaket, mit Browsertest der Vorschau)
         run: npm run test:erweiterungen
 
-  # Oberflächentests (JSDOM, vorher 6–7 Minuten nacheinander in Teil a) in 3 Teilen auf getrennten Rechnern, je 2 gleichzeitig.
+  # Oberflächentests (JSDOM, vorher 6–7 Minuten nacheinander in Teil a) in 4 Teilen auf getrennten Rechnern, je 2 gleichzeitig
+  # (vorher 3: Teile brauchten bis 18 Minuten und liefen am 26.12.2026 in die Grenze von 20 Minuten).
   # Verteilung nach gemessener Dauer in tools/tests.js (--teil); ein Schritt prüft, dass alle Teile zusammen genau die Liste sind.
   oberflaeche:
-    name: Tests a2 (Oberfläche ${{ matrix.teil }}/3)
+    name: Tests a2 (Oberfläche ${{ matrix.teil }}/4)
     needs: aenderungen
     if: needs.aenderungen.outputs.code == 'true'
     runs-on: ubuntu-latest
@@ -118,7 +119,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        teil: [1, 2, 3]
+        teil: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -128,7 +129,7 @@ jobs:
       - run: npm ci
       - name: Decken die Teile genau die Liste ab?
         run: |
-          (node tools/tests.js oberflaeche --teil 1/3 --zeigen | tail -n +2; node tools/tests.js oberflaeche --teil 2/3 --zeigen | tail -n +2; node tools/tests.js oberflaeche --teil 3/3 --zeigen | tail -n +2) | sort > "$RUNNER_TEMP/teile.txt"
+          (node tools/tests.js oberflaeche --teil 1/4 --zeigen | tail -n +2; node tools/tests.js oberflaeche --teil 2/4 --zeigen | tail -n +2; node tools/tests.js oberflaeche --teil 3/4 --zeigen | tail -n +2; node tools/tests.js oberflaeche --teil 4/4 --zeigen | tail -n +2) | sort > "$RUNNER_TEMP/teile.txt"
           node tools/tests.js oberflaeche --zeigen | sort > "$RUNNER_TEMP/alle.txt"
           diff "$RUNNER_TEMP/teile.txt" "$RUNNER_TEMP/alle.txt" || { echo "::error::Teile der Oberflächentests decken die Liste nicht genau ab"; exit 1; }
           echo "Teile = Liste ($(wc -l < "$RUNNER_TEMP/alle.txt") Tests)"
@@ -140,8 +141,8 @@ jobs:
       # Pflege-Fassung: test/test-zufallsreisen.js und test/test-weitergabe-rueckweg.js prüfen alle drei Fassungen
       - name: Pflege-Fassung bauen
         run: npm run build:web:pflege
-      - name: Oberflächentests Teil ${{ matrix.teil }}/3 (2 gleichzeitig)
-        run: node tools/tests.js oberflaeche --teil ${{ matrix.teil }}/3 -j 2
+      - name: Oberflächentests Teil ${{ matrix.teil }}/4 (2 gleichzeitig)
+        run: node tools/tests.js oberflaeche --teil ${{ matrix.teil }}/4 -j 2
 
   # Browsertests in parallelen Teilen (vorher ein Job mit ca. 8 Minuten, davon 5,5 Minuten Zufalls-Klicktest).
   # Die Teile stehen in package.json (e2e:basis, e2e:zufall). Ein Schritt prüft, dass sie zusammen genau test:e2e abdecken

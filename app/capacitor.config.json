@@ -3,7 +3,8 @@
   "appName": "SoLo",
   "webDir": "www",
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "backgroundColor": "#0c2f26"
   },
   "ios": {
     "contentInset": "never"
@@ -11,7 +12,7 @@
   "plugins": {
     "LocalNotifications": {
       "smallIcon": "ic_stat_solo",
-      "iconColor": "#0f6b5c"
+      "iconColor": "#0c2f26"
     }
   }
 }

@@ -1,4 +1,5 @@
 // Barrierefreiheit (axe-core, WCAG 2.2 AA + Best Practice; Tippflächen mind. 44 px nach Apple/Google): Startseite, Brief prüfen, ausführliche Version (leer, mit Beispiel, Arabisch), Antragsmappe, einfache Version
+const menueKlick = require('./menue-klick.js');
 const { kachel } = require('./brief-wahl.js');
 const { chromium } = require('playwright');
 // Leistungs-Check: Weg „Alles auf einer Seite“ vorwählen (sonst erscheint zuerst die Auswahl Schritt für Schritt / Alles auf einer Seite)
@@ -19,7 +20,7 @@ const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'dist', 
     await p.click('#goBriefe'); await pruefe('Brief prüfen');
     await kachel(p, '#brief-pk'); await pruefe('Brief prüfen: Wahl scannen, einfügen, selbst eingeben'); await p.click('#elSelbst'); await p.evaluate(() => document.getElementById('pf-beispiel').click()); await pruefe('Brief prüfen: Pflegegutachten');
     await p.click('#briefZurueck'); await kachel(p, '#brief-vm'); await pruefe('Brief prüfen: Nebenkosten'); await p.click('#briefZurueck');
-    await p.click('#appnav [data-ansicht=start]'); await p.click('#goLeistungen');
+    await menueKlick(p, '#appnav [data-ansicht=start]'); await p.click('#goLeistungen');
     await pruefe('Leistungen (leer)');
     await p.click('#paStart'); await pruefe('Pflegegrad: Alter');
     await p.fill('#pa-jahre', '80'); await p.click('text=Weiter ➜'); await p.click('#pflegeAssist .es-btn >> nth=0');
@@ -34,15 +35,15 @@ const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'dist', 
     await pruefe('Beispiel 1 mit Ergebnis');
     await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, 'ar'); await pruefe('Arabisch'); await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, 'de');
     await p.click('#mappeMake'); await pruefe('Antragsmappe'); await p.click('#mappeClose');
-    await p.click('#appnav [data-ansicht=ordner]'); await pruefe('Mein Ordner');
+    await menueKlick(p, '#appnav [data-ansicht=ordner]'); await pruefe('Mein Ordner');
     if (await p.isVisible('#vgPlus')) { await p.click('#vgPlus'); await pruefe('Mein Ordner: + Neuen Vorgang anlegen'); } // Start-Version: Vorgänge-Liste erst bei mehreren Vorgängen/Beratungsmodus
     else { await p.click('#or-fristliste'); await pruefe('Mein Ordner: Fristen'); await p.click('#ordnerFristen .us-zurueck'); await p.click('#or-antraege'); await pruefe('Fristen & Anträge: Meine Anträge'); await p.click('#ordnerAntraege .us-zurueck'); }
-    await p.click('#dwZahnrad:visible, #dwZahnradW:visible'); await pruefe('Einstellungen'); // Stil 4: Einstellungen über das Zahnrad oben rechts (Leistenknopf ausgeblendet)
+    await menueKlick(p, '#navEinst'); await pruefe('Einstellungen'); // Stil 4: Einstellungen über das Zahnrad oben rechts (Leistenknopf ausgeblendet)
     // „Für Fachkräfte“ (fach) gibt es seit der Entscheidung „Reine Ansicht für Ratsuchende“ (13.12.2026) nur mit Profi-Lizenz;
     // ohne Lizenz muss die Zeile verborgen sein. Die Berater-Seiten mit Lizenz prüft die Prüfbibliothek (axe, alle Seiten).
     if (await p.isVisible('#einstListe .zeile[data-seite=fach]')) { console.log('FEHLER Ohne Lizenz ist „Für Fachkräfte“ in den Einstellungen sichtbar'); process.exitCode = 1; }
     for (const z of ['anzeige', 'sicher', 'about']) { await p.click('#einstListe .zeile[data-seite=' + z + ']'); await pruefe('Einstellungen: ' + z); await p.click('#es-' + z + ' .us-zurueck'); }
-    await p.click('#appnav [data-ansicht=start]'); await p.click('#goLeistungen');
+    await menueKlick(p, '#appnav [data-ansicht=start]'); await p.click('#goLeistungen');
     // Selbsttest: ein Feld ohne Beschriftung muss gemeldet werden (sonst prüft der Test nichts)
     if (schema === 'light') {
       await p.evaluate(() => { const i = document.createElement('input'); i.id = 'a11y-selbsttest'; document.getElementById('form').appendChild(i); });

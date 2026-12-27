@@ -106,7 +106,13 @@ async function weitere() {
   ck('[pdfjs] auch das Werkzeug scan-muster.js öffnet PDFs nur mit isEvalSupported: false', (muster.match(/getDocument\(/g) || []).length === (muster.match(/getDocument\(\{[^}]*isEvalSupported: false/g) || []).length);
   ck('[pdfjs] kein eval für JavaScript in der CSP von App und Web (zweite Sicherung)', !/unsafe-eval'/.test(csp.replace(/'wasm-unsafe-eval'/g, '')) && !/unsafe-eval/.test((buildApp.match(/const CSP = "([^"]+)" \+\s*"([^"]+)"/) || []).slice(1).join('') || 'unsafe-eval'));
   ck('[pdfjs] Web lädt dieselbe Version (legacy) von jsDelivr', app.includes("'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_VER + '/legacy/build/'"));
-  const tess = [...app.matchAll(/\['(https:\/\/cdn\.jsdelivr\.net\/npm\/[^']+)', '(sha384-[A-Za-z0-9+/]{64})'\]/g)].map((m) => m[1]);
+  const tess = [...app.matchAll(/\['(https:\/\/cdn\.jsdelivr\.net\/npm\/[^']+)', '(sha384-[A-Za-z0-9+/]{64})'\]/g)].map((m) => m[1]).filter((u) => /tesseract/.test(u));
+  {
+    // Hier: feste Version wie im App-Paket (app/package-lock.json). Die Prüfsummen vergleicht test-pdf-ausfuellen.js mit den Dateien selbst (dort ist app/node_modules da)
+    const schloss = JSON.parse(fs.readFileSync(path.join(ROOT, 'app', 'package-lock.json'), 'utf8')).packages, block = (app.match(/var AW_CDN = \{[\s\S]*?\n {2}\};/) || [''])[0];
+    const teile = [...block.matchAll(/'https:\/\/cdn\.jsdelivr\.net\/npm\/((?:@[^/]+\/)?[^/@]+)@(\d+\.\d+\.\d+)\/([^']+)', '(sha384-[A-Za-z0-9+/]{64})'/g)];
+    ck('[sri] Antrag ausfüllen lassen: pdf-lib, fontkit und Schrift mit Prüfsumme und fester Version wie im App-Paket', teile.length === 3 && (block.match(/https:/g) || []).length === 3 && teile.every(([, paket, ver2]) => (schloss['node_modules/' + paket] || {}).version === ver2) && /s\.integrity = d\[1\]; s\.crossOrigin = 'anonymous'; s\.src = d\[0\]/.test(app), teile.map((x) => x[1] + '@' + x[2]));
+  }
   ck('[sri] Texterkennung: Worker, Kern (mit/ohne SIMD) und Sprachdaten mit fester Version und Prüfsumme', tess.length === 4 && tess.every((u) => /@\d+\.\d+\.\d+\//.test(u)) && /fetch\(d\[0\], \{ integrity: d\[1\]/.test(app) && /workerBlobURL: false, cacheMethod: 'none'/.test(app), tess);
   ck('[csp-web] blob: bei den Skripten (pdf.js-Worker aus der geprüften blob-Adresse, Rückfall ohne Worker)', teil(csp, 'script-src').includes('blob:') && teil(csp, 'worker-src').includes('blob:'));
   const pdfjsDir = path.join(ROOT, 'app', 'node_modules', 'pdfjs-dist');

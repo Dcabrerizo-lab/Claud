@@ -176,8 +176,8 @@ async function lauf() {
   { const bb = (z, regel) => `Regelbedarf ${eu(regel || RB)}\nKosten der Unterkunft und Heizung 600,00\nGesamtbedarf ${eu((regel || RB) + 600)}\n` + z;
     const p8 = lj(bb(`Aufrechnung 200,00\nAuszahlungsbetrag ${eu(RB + 400)}`));
     ck('[p1-aufr] Aufrechnung über 30 % (200 €) → Zahlbetrag nie die Auszahlung: leer, nachfragen, Hinweis', p8.felder['bs-b-zahl'] == null && p8.unsicher.includes('bs-b-zahl') && p8.aufrHoch === 200, [p8.felder['bs-b-zahl'], p8.aufrHoch]);
-    const s4 = L.lies(SA_KOPF('Grundsicherung im Alter und bei Erwerbsminderung') + 'Bedarfe Person 1 Person 2\nRegelbedarf 506,00 506,00\nKosten der Unterkunft und Heizung 300,00 300,00\nGesamtbedarf 1.612,00\nanzurechnendes Einkommen 600,00 400,00\nAufrechnung -320,00\nAuszahlungsbetrag 292,00', 'sa');
-    ck('[p1-aufr] Sozialamt, Ehepaar, Aufrechnung 320 € über der Grenze → Zahlbetrag leer', s4.felder['ga-b-zahl'] == null && s4.unsicher.includes('ga-b-zahl'), s4.felder['ga-b-zahl']);
+    const s4 = L.lies(SA_KOPF('Grundsicherung im Alter und bei Erwerbsminderung') + 'Bedarfe Person 1 Person 2\nRegelbedarf 506,00 506,00\nKosten der Unterkunft und Heizung 300,00 300,00\nGesamtbedarf 1.612,00\nanzurechnendes Einkommen 600,00 400,00\nAufrechnung -345,00\nAuszahlungsbetrag 267,00', 'sa');
+    ck('[p1-aufr] Sozialamt, Ehepaar, Aufrechnung 345 € über der Grenze (2 × 30 % der Stufe 1) → Zahlbetrag leer', s4.felder['ga-b-zahl'] == null && s4.unsicher.includes('ga-b-zahl'), s4.felder['ga-b-zahl']);
     const vorHoch = lj(bb(`Zahlbetrag ${eu(RB + 570)}\nAufrechnung 200,00\nverbleibend ${eu(RB + 370)}`));
     ck('[p1-aufr] Gegenprobe: Zahlbetrag über der hohen Aufrechnung ist der Anspruch → bleibt (Fehlbetrag sichtbar)', vorHoch.felder['bs-b-zahl'] === RB + 570, vorHoch.felder['bs-b-zahl']);
     for (const profi of [false, true]) {
@@ -326,6 +326,25 @@ async function lauf() {
     a.wid(); a.k('bs-ersetzen-ja'); await K.warte(450); ck(`[p1-ersetzen] ${n}: „Ersetzen“ → neues Schreiben gespeichert`, !a.s.$('bs-ersetzen') && !a.s.$('bs-wid-text').hidden && /99999\/\/0054321/.test(a.gespeichert()));
     ck(`[p1-ersetzen] ${n}: keine Skriptfehler`, !a.s.errors.length, a.s.errors.slice(0, 2)); a.s.w.close();
   }
+  // [vf-fremd] Zwei Bescheide mit demselben Datum: die zweite „Frist merken“ findet dieselbe Frist schon vor („da“). Wird danach das Datum
+  // des zweiten berichtigt, darf die Frist des ersten nicht gelöscht werden (Stand Nacht 26.12., vorschau.js fristOpt)
+  { const A = B.jc({ regel: RB, gm: 500, heiz: 100, eink: 0, kg: 0 }), a = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', A, {});
+    const merk = async () => { a.s.$('bs-fristbox').querySelector('.fri-merken-btn').click(); await K.warte(200); };
+    await merk(); const d1 = a.s.$('bs-datum').value;
+    a.tipp('bs-bg', '99999//0054321'); await K.warte(100); await merk();
+    ck('[vf-fremd] zweiter Bescheid, gleiches Datum: weiter eine Frist (schon vorhanden)', a.fristen().length === 1, a.fristen());
+    a.tipp('bs-datum', '2026-12-11'); await K.warte(100); await merk();
+    ck('[vf-fremd] Datum des zweiten berichtigt: Frist des ersten bleibt, neue kommt dazu', a.fristen().length === 2 && a.fristen().some((f) => f.basis.datum === d1) && a.fristen().some((f) => f.basis.datum === '2026-12-11'), a.fristen().map((f) => f.basis.datum));
+    ck('[vf-fremd] keine Skriptfehler', !a.s.errors.length, a.s.errors.slice(0, 2)); a.s.w.close(); }
+  // [vf-fremd] Ohne Bescheid-Nummer: dieselbe Frist steht schon (z. B. von Hand angelegt) → „da“; beim Berichtigen des Datums bleibt sie
+  { const A = B.jc({ regel: RB, gm: 500, heiz: 100, eink: 0, kg: 0 }), a = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', A, {});
+    const merk = async () => { a.s.$('bs-fristbox').querySelector('.fri-merken-btn').click(); await K.warte(200); };
+    a.tipp('bs-bg', ''); await K.warte(100); const d1 = a.s.$('bs-datum').value;
+    a.s.w.FristenOrdner.hinzu({ art: 'wid', stelle: 'jc', basis: { datum: d1 }, quelle: 'hand' }); await K.warte(400);
+    await merk(); ck('[vf-fremd] ohne Nummer, Frist schon da: keine zweite', a.fristen().length === 1, a.fristen());
+    a.tipp('bs-datum', '2026-12-11'); await K.warte(100); await merk();
+    ck('[vf-fremd] ohne Nummer, Datum berichtigt: vorhandene Frist bleibt, neue kommt dazu', a.fristen().length === 2 && a.fristen().some((f) => f.basis.datum === d1 && f.quelle === 'hand'), a.fristen().map((f) => [f.basis.datum, f.quelle]));
+    ck('[vf-fremd] ohne Nummer: keine Skriptfehler', !a.s.errors.length, a.s.errors.slice(0, 2)); a.s.w.close(); }
   { const A = B.jc({ regel: RB, gm: 500, heiz: 100, eink: 0, kg: 0 }), a = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', A, {});
     const merk = async () => { a.s.$('bs-fristbox').querySelector('.fri-merken-btn').click(); await K.warte(200); };
     await merk(); ck('[p1-frist] Gegenprobe: erste Frist gemerkt', a.fristen().length === 1);
@@ -333,6 +352,10 @@ async function lauf() {
     ck('[p1-frist] Datum berichtigt, noch einmal gemerkt → nur die neue Frist im Ordner', a.fristen().length === 1 && a.fristen()[0].basis.datum === '2026-12-11' && /ersetzt/.test(a.s.$('bs-fristbox').textContent), a.fristen());
     const rk = [...a.s.$('bs-fristbox').querySelectorAll('button')].find((b) => /Rückgängig/.test(b.textContent)); if (rk) rk.click(); await K.warte(100);
     ck('[p1-frist] „Rückgängig“ → die alte Frist ist wieder da', a.fristen().length === 1 && a.fristen()[0].basis.datum === B.DATUM.iso, a.fristen());
+    // [vf-fremd] Nach „Rückgängig“ ist die zurückgeholte Frist wieder die eigene (zurueck): erneutes Berichtigen mit gleicher Nummer ersetzt sie
+    a.tipp('bs-datum', '2026-12-10'); await K.warte(100); await merk();
+    ck('[vf-fremd] nach „Rückgängig“ gleiche Nummer berichtigt → genau eine Frist, „ersetzt“', a.fristen().length === 1 && a.fristen()[0].basis.datum === '2026-12-10' && /ersetzt/.test(a.s.$('bs-fristbox').textContent), a.fristen().map((f) => f.basis.datum));
+    { const rk3 = [...a.s.$('bs-fristbox').querySelectorAll('button')].find((b) => /Rückgängig/.test(b.textContent)); if (rk3) rk3.click(); await K.warte(100); }
     a.tipp('bs-datum', '2026-12-08'); a.tipp('bs-bg', '99999//0054321'); await K.warte(100); await merk();
     ck('[p1-frist] von Hand anderer Bescheid (andere Nummer) → eigene Frist, die erste bleibt', a.fristen().length === 2 && a.fristen().some((f) => f.basis.datum === B.DATUM.iso), [a.fristen().map((f) => f.basis.datum), a.s.$('bs-datum').value]);
     a.lies(A.replace(/Datum: [\d.]+/, 'Datum: 15.12.2026')); await K.warte(100); await merk();

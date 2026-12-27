@@ -9,6 +9,7 @@
 // mit Hinweis „leer“, wieder gewählt → an; „ganzer Vorgang“ → ausgeblendet und aus; zurück → sichtbar und an). Aufruf: node test/test-kette-profi.js
 'use strict';
 const K = require('./kette-hilfe.js');
+process.env.SOLO_EINZELPIN = '1'; // alter Weg: einzeln gesperrte Vorgänge lassen sich weiter öffnen (seit 26.12.2026 nicht mehr neu sperren)
 const I18N = require('../dist/i18n.js');
 const { testLizenzen, alsCode } = require('./profi-testlizenz.js');
 const ZUSATZ = require('../src/lang/zusatz/de.json');

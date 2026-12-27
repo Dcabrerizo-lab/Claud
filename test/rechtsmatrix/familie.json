@@ -1990,7 +1990,63 @@
  },
  {
   "id": "uvg-12",
-  "beschreibung": "Unterhalt wird gezahlt (Haken nicht gesetzt)",
+  "beschreibung": "Unterhalt wird gezahlt (500 €, Haken nicht gesetzt)",
+  "h": {
+   "adults": 1,
+   "kids": 1,
+   "kidsU6": 0,
+   "kids14": 0,
+   "young": 0,
+   "art1": "lohn",
+   "art2": "",
+   "brutto": 1800,
+   "brutto2": "",
+   "netto": "",
+   "miete": 700,
+   "mietstufe": "3",
+   "vermoegen": 0,
+   "gebJahr": 1990,
+   "heute": 2026.9,
+   "unterhaltFehlt": false,
+   "unterhalt": 500,
+   "pflegegrad": "",
+   "bhPerson": "",
+   "gdb": "",
+   "blind": "",
+   "mzG": false,
+   "ausbildung": "",
+   "aufenthalt": "",
+   "babBetrieb": false,
+   "babWohnt": false,
+   "bhSelbst": false,
+   "wfbm": false,
+   "kindKrank": false,
+   "baby": "",
+   "egVor": "",
+   "wohnart": "",
+   "hhAndere": "",
+   "autoWert": "",
+   "autoBraucht": false,
+   "euArbeit": "",
+   "euJahre": "",
+   "arbeitSit": "",
+   "algZeit": false,
+   "krankWochen": "",
+   "lohnVorher": "",
+   "bundesland": "BY",
+   "bezug": {}
+  },
+  "erwartet": {
+   "uvg": {
+    "status": "nein"
+   }
+  },
+  "quelle": "https://www.gesetze-im-internet.de/uhvorschg/__1.html, __2.html; Mindestunterhalt 2026 486/558/653 € (MinUhV), Kindergeld 259 €",
+  "quelleTest": "Vollprüfung familie (Claude) 24.11.2026; Betrag ergänzt 26.12.2026 (leer heißt jetzt: nicht beantwortet)"
+ },
+ {
+  "id": "uvg-12b",
+  "beschreibung": "Alleinerziehend, Unterhalt nicht beantwortet: möglich, Angabe fehlt",
   "h": {
    "adults": 1,
    "kids": 1,
@@ -2038,11 +2094,11 @@
   },
   "erwartet": {
    "uvg": {
-    "status": "nein"
+    "status": "vielleicht"
    }
   },
-  "quelle": "https://www.gesetze-im-internet.de/uhvorschg/__1.html, __2.html; Mindestunterhalt 2026 486/558/653 € (MinUhV), Kindergeld 259 €",
-  "quelleTest": "Vollprüfung familie (Claude) 24.11.2026"
+  "quelle": "§ 1 Abs. 1 Nr. 3 a UVG",
+  "quelleTest": "Prüfung PC-Ansicht 26.12.2026"
  },
  {
   "id": "uvg-13",
@@ -5221,7 +5277,7 @@
  },
  {
   "id": "F-UV-09",
-  "beschreibung": "Alleinerziehend, kein Haken „Unterhalt fehlt“",
+  "beschreibung": "Alleinerziehend, kein Haken „Unterhalt fehlt“, 500 € Unterhalt",
   "h": {
    "adults": 1,
    "kids": 1,
@@ -5239,7 +5295,8 @@
    "gebJahr": 1990,
    "heute": 2026.9,
    "bezug": {},
-   "kidsAlter": true
+   "kidsAlter": true,
+   "unterhalt": 500
   },
   "erwartet": {
    "uvg": {
@@ -5247,7 +5304,7 @@
    }
   },
   "quelle": "§ 1 Abs. 1 Nr. 3 UVG",
-  "quelleTest": "Vollprüfung Fable (blind) 24.11.2026"
+  "quelleTest": "Vollprüfung Fable (blind) 24.11.2026; Betrag ergänzt 26.12.2026 (leer heißt jetzt: nicht beantwortet)"
  },
  {
   "id": "F-BT-03",

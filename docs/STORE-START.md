@@ -1,19 +1,20 @@
 # Store-Texte der Start-Version (UMFANG=start)
 
-Stand: 08.12.2026. Fertige Texte für **Version 1.11.0** (Markteintritt, Entscheidung David 02.12.2026) und **1.11.1** (Vorlesen entfernt, Entscheidung David 08.12.2026: Satz zum Vorlesen aus Beschreibung und Neuigkeiten aller 13 Sprachen gestrichen). Die Store-App wird mit `UMFANG=start` gebaut
-(siehe `docs/UMFANG-START.md`): nur die Bereiche **„Welche Hilfen stehen mir zu?“** (mit Antrag vorbereiten, „Lohnt sich mehr Arbeit?“, Beratungsstellen),
-**„Ich habe einen Brief bekommen“**, **„Pflege“** und **„Fristen & Anträge“** (Fristen und Meine Anträge; in der App seit 13.12.2026 „Mein Ordner“ – Store-Texte bei der nächsten Version mit David angleichen, Zeichenzahlen und `test/test-store-start.js` beachten). „Geld und Schulden“ (Schulden-Liste, Pfändung/P-Konto,
-Haushaltsplan und Haushaltsbuch, Spartipps, Inkasso), „Ich ziehe aus“ und die Liste gespeicherter Vorgänge sind in dieser Fassung **ausgeblendet**. Die Texte unten versprechen sie nicht.
+Stand: 27.12.2026. Fertige Texte für **Version 1.12.0** (Anträge ausfüllen, „Mein Ordner“, neues Design und Logo). Die Store-App wird mit `UMFANG=start` gebaut
+(siehe `docs/UMFANG-START.md`): **„Was steht mir zu?“** (Check, Ergebnis, „Lohnt sich mehr Arbeit?“, Beratungsstellen), **„Antrag ausfüllen“**, **„Brief verstehen“**, **„Pflege einschätzen“** und **„Mein Ordner“** (Fristen und Meine Anträge).
+„Geld und Schulden“, „Ich ziehe aus“ und die Liste gespeicherter Vorgänge sind in dieser Fassung **ausgeblendet**. Die Texte unten versprechen sie nicht.
 
 Deutsch steht in dieser Datei. Die übrigen 12 Sprachen (en, tr, ar, ru, uk, pl, ro, fr, fa, fa-AF, ps, so) stehen fertig in `docs/STORE-START-SPRACHEN.md`.
 Entscheidung David 02.12.2026: Somali, Paschtu und Dari kommen doch in die Start-Version (alle 13 Sprachen).
 
 | Regel | Umsetzung |
 |---|---|
-| Hauptbotschaft | „Zuständige Stelle per Postleitzahl – bundesweit, offline, ohne Konto“ (Kurzbeschreibung, erster Absatz, Werbetext, Bilder) |
+| Hauptbotschaft | „Hilfen prüfen, Anträge ausfüllen, Briefe verstehen – ohne Konto“ (Kurzbeschreibung, erster Absatz, Werbetext, Bilder; seit 1.12.0, vorher „Stelle per Postleitzahl“) |
+| Internet ehrlich | SoLo rechnet und speichert ohne Internet. Nur auf Antippen holt die App ein leeres Formular von der Seite des Amts, ohne Angaben der Person (`docs/datenschutz.html`, „Leere Formulare vom Amt“). Darum nie nur „offline“ schreiben, wo Anträge beworben werden. |
+| Formulare | Genannt werden nur Leistungen, deren amtlichen Vordruck SoLo ausfüllt (`tools/ausfuell-stand.json`): Grundsicherungsgeld, Kindergeld, Kinderzuschlag bundesweit; Wohngeld „in vielen Bundesländern“. SoLo reicht nichts ein. |
 | Anschriften ehrlich | Seit dem PVOG-Abruf vom 01.12.2026 (`docs/BEHOERDEN-BUNDESWEIT.md`) nennt die App bundesweit Anschriften, je Leistung für 43–89 % der Gemeinden (Berlin 0 %), sonst die Art der Stelle. Darum „für viele Leistungen“, nie „für jede Gemeinde“ und nie mehr „nur in Bayern“. |
 | Landesrecht | Blindengeld und Wohnberechtigungsschein rechnet die App nach bayerischen Regeln und sagt das für andere Länder dazu (`t.land.*`). Der Text sagt das in einem Satz. |
-| Keine falschen Zusagen | Nichts aus „Geld und Schulden“ und „Ich ziehe aus“, kein „plane dein Geld“, kein „Vorgänge speichern“, kein „Mein Ordner“. |
+| Keine falschen Zusagen | Nichts aus „Geld und Schulden“ und „Ich ziehe aus“, kein „plane dein Geld“, kein „Vorgänge speichern“. „Mein Ordner“ heißt der Bereich seit 13.12.2026 und darf genannt werden. |
 | Brief prüfen (Entscheidung David 02.12.2026: Aufteilung Privat / Profi, `docs/PRUEFUNG-ANWALT.md`) | „zeigt Stellen, die du von einer Beratung prüfen lassen solltest, und merkt dir die Frist“. Nicht „hilft beim Widerspruch“, nicht „Fehler“, nicht „zu deinen Lasten“, keine Widerspruchsbegründung. Beratungsmodus und Profi-Lizenz werden im Store nicht beworben. |
 | Pflichtangaben | „keine Rechtsberatung“; letzte Zeile: Quellen und „SoLo ist keine App einer Behörde“ (Google Play, answer/9514050, siehe `docs/STORE.md`). |
 | Zeit | „in etwa 5 Minuten“ – wie die App-Startseite („Etwa 5 Minuten“, `home.hero.meta` und `home.leistungen.t` in `src/lang/de.json`; geprüft 03.12.2026) |
@@ -47,15 +48,16 @@ SoLo – Sozialleistungen prüfen
 ### Google Play: Kurzbeschreibung (max. 80)
 
 ```
-32 Hilfen prüfen, zuständige Stelle per PLZ – bundesweit, offline, ohne Konto.
+32 Hilfen prüfen, Anträge ausfüllen, Briefe verstehen. Ohne Konto.
 ```
-(78 Zeichen)
+(66 Zeichen)
 
 ### Beschreibung, Google Play und App Store (max. 4.000)
 
 ```
-Welche Hilfen stehen dir zu – und wo musst du hin? SoLo prüft in etwa 5 Minuten 32 Sozialleistungen und Vergünstigungen und nennt dir per Postleitzahl die zuständige Stelle. Bundesweit, offline, ohne Konto.
+Welche Hilfen stehen dir zu – und wie kommst du an sie? SoLo prüft in etwa 5 Minuten 32 Sozialleistungen und Vergünstigungen, füllt Anträge für dich aus und nennt dir per Postleitzahl die zuständige Stelle. Bundesweit, ohne Konto.
 
+✓ Anträge ausfüllen lassen
 ✓ Zuständige Stelle per Postleitzahl
 ✓ Deine Daten bleiben auf deinem Handy
 ✓ 13 Sprachen und Einfache Sprache
@@ -66,8 +68,8 @@ Du siehst, was wahrscheinlich, möglich oder unwahrscheinlich ist, mit ungefähr
 Wo muss ich hin?
 Gib deine Postleitzahl ein: Für viele Leistungen nennt SoLo die zuständige Stelle mit Anschrift – in ganz Deutschland, ohne Internet, aus amtlichen Verzeichnissen. Wo die Stelle nicht sicher feststeht, nennt SoLo die Art der Stelle.
 
-Antrag vorbereiten
-SoLo schreibt dir formlose Anträge auf Deutsch. Damit sicherst du bei vielen Leistungen den Startmonat. Dazu die Antragsmappe mit Checkliste der Unterlagen, als PDF zum Drucken oder Teilen.
+Antrag ausfüllen
+Du beantwortest einfache Fragen, SoLo trägt deine Angaben in das amtliche Formular ein, zum Beispiel für Grundsicherungsgeld, Kindergeld, Kinderzuschlag und in vielen Bundesländern Wohngeld. Deine Angaben gibst du nur einmal ein. Wo SoLo kein Formular ausfüllen kann, bekommst du einen fertigen Brief als Antrag. Dazu die Liste der Unterlagen. Du prüfst, unterschreibst und gibst selbst ab: SoLo schickt nichts ans Amt.
 
 Ich habe einen Brief bekommen
 Bescheid vom Jobcenter, Sozialamt, von der Wohngeldstelle oder Familienkasse, Pflegegutachten oder Nebenkostenabrechnung: Scanne den Brief, wähle ein PDF oder trage die Zahlen selbst ein. SoLo erklärt den Brief, zeigt Stellen, die du von einer Beratung prüfen lassen solltest, und merkt dir die Frist. Die Texterkennung ist neu und kann sich irren: Vergleiche die Werte bitte mit deinem Brief. Links zu den amtlichen Formularen stehen bei den Ergebnissen.
@@ -75,14 +77,14 @@ Bescheid vom Jobcenter, Sozialamt, von der Wohngeldstelle oder Familienkasse, Pf
 Pflege
 Leistungen je Pflegegrad, Hilfen für pflegende Angehörige und eine Einschätzung des Pflegegrads.
 
-Fristen & Anträge
+Mein Ordner
 Die Fristen-Übersicht zeigt, was bis wann zu tun ist, auf Wunsch mit Erinnerung. Meine Anträge zeigt den Stand je Antrag. Eine PIN schützt deine Angaben.
 
 Für alle gemacht
 Deutsch, Englisch, Türkisch, Arabisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Französisch, Dari, Farsi, Paschtu und Somali, dazu Einfache Sprache. Amtsbegriffe bleiben deutsch. Große Schrift, heller und dunkler Modus.
 
 Deine Daten bleiben bei dir
-Kein Konto, keine Werbung, kein Tracking. SoLo rechnet und speichert offline auf deinem Gerät, verschlüsselt. Auch Briefe werden auf dem Gerät gelesen.
+Kein Konto, keine Werbung, kein Tracking. SoLo rechnet und speichert auf deinem Gerät, verschlüsselt und ohne Internet. Auch Briefe werden auf dem Gerät gelesen. Nur wenn du es antippst, holt SoLo ein leeres Formular von der Internetseite des Amts. Deine Angaben werden dabei nicht mitgeschickt.
 
 Rechtsstand 2026. Die Regeln werden jedes Jahr zum Jahreswechsel geprüft und per Update aktualisiert. Einige Landesleistungen (z. B. Blindengeld, Wohnberechtigungsschein) rechnet SoLo bisher nach den Regeln in Bayern; für andere Länder sagt die App das dazu.
 
@@ -90,14 +92,14 @@ Wichtig: SoLo ist eine Orientierung, keine Rechtsberatung. Über deinen Anspruch
 
 Quellen: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ist keine App einer Behörde.
 ```
-(3.257 Zeichen)
+(3.674 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-Übersichtlicher: SoLo konzentriert sich auf drei Bereiche – Welche Hilfen stehen mir zu?, Ich habe einen Brief bekommen und Pflege – dazu Fristen & Anträge. Neu: die zuständige Stelle mit Anschrift per Postleitzahl jetzt in ganz Deutschland (für viele Leistungen).
+Neu: SoLo füllt Anträge für dich aus, zum Beispiel für Grundsicherungsgeld, Kindergeld, Kinderzuschlag und Wohngeld. Deine Angaben gibst du nur einmal ein. Das Pflegegutachten prüfst du jetzt Schritt für Schritt. Dazu ein neues, klares Design mit neuem Logo und einem Menü oben links.
 ```
-(264 Zeichen)
+(284 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -118,24 +120,21 @@ Grundsicherung,Kinderzuschlag,Elterngeld,Kindergeld,Jobcenter,Bescheid,Pflegegra
 ### App Store: Werbetext (max. 170)
 
 ```
-Welche Hilfen stehen dir zu und wo musst du hin? Prüfe 32 Leistungen und finde die zuständige Stelle per Postleitzahl. Bundesweit, offline, ohne Konto.
+Welche Hilfen stehen dir zu? Prüfe 32 Leistungen, lass Anträge ausfüllen und behalte deine Fristen im Blick. Bundesweit, ohne Konto.
 ```
-(151 Zeichen)
+(132 Zeichen)
 
 ---
 
 ## Screenshots
 
-`tools/store-bilder.js` ist auf die Start-Version umgestellt (ab 02.12.2026): vorher `npm run build:app:start` (oder `UMFANG=start node scripts/build-app.js`),
-dann `node tools/store-bilder.js`. Motive: Startseite („Welche Hilfen stehen dir zu?“), Ergebnis mit Beträgen, **Stelle per PLZ** (Anschrift einer Stelle
-außerhalb Bayerns, Muster-PLZ in Leipzig), Brief vom Amt (nach dem Umbau der Bescheid-Prüfung für Privatnutzer neu aufnehmen; kein Bild mit Widerspruchsbegründung), Pflege, Antragsmappe, **Fristen & Anträge**, **Daten bleiben bei dir** (Einstellungen →
-Sicherheit und Daten), Arabisch, nur iOS: eine Frage pro Seite. Keine Bilder mit „Geld und Schulden“, Haushaltsplan, Schulden-Liste, Pfändung oder „Ich ziehe aus“.
-Keine Wappen und Behördenlogos.
+Motive (seit 27.12.2026, neues Logo und Design), in dieser Reihenfolge: Startseite, Ergebnis mit Beträgen, **Antrag ausfüllen lassen**, Brief vom Amt mit Frist, Pflege, Stelle per PLZ (Leipzig),
+Fristen, Daten bleiben bei dir; nur iOS zusätzlich: Arabisch, eine Frage nach der anderen. Keine Bilder mit „Geld und Schulden“, Haushaltsplan, Schulden-Liste, Pfändung oder „Ich ziehe aus“, kein Widerspruch mit Begründung.
+Keine Wappen und Behördenlogos. **Beträge und Fristen auf den Bildern gelten am Tag der Aufnahme:** nach dem Jahreswechsel neu aufnehmen.
 
 ### Store-Bilder erzeugen (Anleitung, geprüft 03.12.2026)
 
-Das Skript ist für die Start-Version richtig eingestellt: Es bricht ab, wenn `app/www` nicht die Start-Version ist; Motiv 7 zeigt **„Fristen & Anträge“**
-(Reiter `ordner`, Zeile „Fristen“), kein Motiv zeigt „Mein Ordner“, „Geld und Schulden“ oder „Ich ziehe aus“. Die Bilder sind **deutsch** (Bildtexte
+Das Skript bricht ab, wenn `app/www` nicht die Start-Version ist. Die Bilder sind **deutsch** (Bildtexte
 und App-Oberfläche), dazu Motiv 9 mit arabischer Oberfläche. Für die übrigen 12 Sprachen gibt es keine eigenen Bilder: Google Play und App Store zeigen
 dann die Bilder der Standardsprache (Deutsch). Eigene Bilder je Sprache wären ein späterer Schritt (Bildtexte in 13 Sprachen, Abläufe ohne deutsche
 Knopftexte); für den Start nicht nötig.
@@ -146,5 +145,6 @@ Knopftexte); für den Start nicht nötig.
 | 2 | `npx playwright install chromium` (einmalig) |
 | 3 | `npm run build:app:start` |
 | 4 | `node tools/store-bilder.js` → Ordner `store-bilder/` (steht in `.gitignore`, **nicht ins Repo**). `AUSGABE=<Ordner>` legt sie woanders ab. |
-| 5 | Hochladen: `store-bilder/play/*.png` (8 Bilder, 1080 × 1920), `play-symbol-512.png`, `play-werbegrafik-1024x500.png` in die Play Console; `store-bilder/ios-6.9/` und `ios-6.5/` (je 10 Bilder) in App Store Connect |
+| 4b | `GERAET=tablet AUSGABE=store-bilder-ipad node tools/store-bilder.js` → `ios-ipad-13/` (10 Bilder, 2064 × 2752). Apple verlangt sie, weil die App auch auf dem iPad läuft. |
+| 5 | Hochladen: `store-bilder/play/*.png` (8 Bilder, 1080 × 1920), `play-symbol-512.png`, `play-werbegrafik-1024x500.png` in die Play Console; `store-bilder/ios-6.9/` und `ios-6.5/` und `ios-ipad-13/` (je 10 Bilder) in App Store Connect |
 | 6 | Vorher jedes Bild ansehen: keine echten Daten (nur „Maria Muster“, PLZ 04109), kein Widerspruch mit Begründung, keine Behördenlogos |

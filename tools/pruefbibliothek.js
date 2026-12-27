@@ -45,7 +45,7 @@ const NPM_LAUF = { 'test:erweiterungen': { job: 'regeln', schritt: 'Erweiterunge
   'test:app': { job: 'browser', schritt: 'Test test:app', befehl: 'skript: test:app' } };
 // Höchstalter (Tage) des letzten Laufs auf main bei Workflows mit Zeitplan; älter = gelb („veraltet“). Ohne Zeitplan: nur auf Anstoß (vor Version).
 const MAX_TAGE = { 'ci.yml': 8, 'schwer.yml': 8, 'fallbibliothek-mutation.yml': 8, 'bildvergleich.yml': 8, 'sicherheit-abhaengigkeiten.yml': 8,
-  'link-pruefung.yml': 8, 'gesetze-waechter.yml': 8, 'pruefbibliothek.yml': 8, 'browser-engines.yml': 8, 'layout-waechter.yml': 8, 'android-alt.yml': 8, 'amtliche-rechner.yml': 35, 'behoerden-pvog.yml': 35 };
+  'link-pruefung.yml': 8, 'gesetze-waechter.yml': 8, 'vordruck-waechter.yml': 8, 'pruefbibliothek.yml': 8, 'browser-engines.yml': 8, 'layout-waechter.yml': 8, 'android-alt.yml': 8, 'amtliche-rechner.yml': 35, 'behoerden-pvog.yml': 35 };
 const ZEICHEN = { gruen: '🟢', gelb: '🟡', rot: '🔴', neutral: '⚪', hand: '✋' };
 
 const lies = (f) => fs.readFileSync(f, 'utf8');

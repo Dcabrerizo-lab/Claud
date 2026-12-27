@@ -5,6 +5,7 @@
 // Herunterladen ohne Teilen-Funktion, Schließen vergisst den Inhalt; Gesprächsansicht zweispaltig. Qualitätstor Punkt 3, Issue #357.
 // Aufruf: node test/test-kette-bild-klient.js (Referenz neu: BILD_NEU=1)
 'use strict';
+process.env.SOLO_EINZELPIN = '1'; // alter Weg: einzeln gesperrte Vorgänge (seit 26.12.2026 nicht mehr neu sperren)
 const H = require('./kette-bild/hilfe.js');
 const TL = require('./profi-testlizenz.js');
 const B = require('./kette-bescheid/briefe.js');
@@ -136,6 +137,7 @@ async function beratung(ref, lic, name, state) {
       A.klick(zk); await warte(5);
       check(`[kette-bild-klient] ${name}: Handy-Knopf wieder aus`, zk.getAttribute('aria-pressed') === 'false' && !zk.closest('.zs-zeile').classList.contains('zs-de-zeigen'));
     }
+    check(`[kette-bild-klient] ${name}: Gesprächsansicht ohne Rechenweg und „Was wäre, wenn?“ (nur für die Beratung)`, !A.d.querySelector('.rw-auf, .rw'));
     check(`[kette-bild-klient] ${name}: Gesprächsansicht zweispaltig (Englisch | Deutsch)`, A.d.querySelectorAll('#cards .zs-zelle[lang="de"]').length > 0 || A.d.querySelectorAll('.zs-an').length > 0, A.d.querySelectorAll('#cards [lang]').length);
     A.klick($('zsBtn')); await warte(10);
   }

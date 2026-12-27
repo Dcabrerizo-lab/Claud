@@ -226,7 +226,7 @@ function fallPruefen(a, fassung, f, rechentagStandard, roh, einfach) {
   const nurPflege = NUR_PFLEGE.filter((k) => z.s[k] !== undefined && z.s[k] !== '');
   if (fassung !== 'pflege' && nurPflege.length) {
     w.__solo.set(Object.assign({ heute: rechentag }, z.s));
-    const t2 = bloecke([d.getElementById('h-res'), d.getElementById('resSatz'), d.getElementById('cards'), d.getElementById('together')]);
+    const t2 = bloecke([d.getElementById('h-res'), d.getElementById('resSatz'), d.getElementById('cards')]);
     const r2 = [...new Set(t2.flatMap(roh))];
     pruefe(f.id, fassung, T + 'fremdzustand:rohschluessel', r2.length === 0, 'Zustand mit ' + nurPflege.join(', ') + ' (nur in SoLo Pflege & Rente gefragt): ' + r2.slice(0, 6).join(', '));
     // Der Fall gilt in Start/Voll nicht (pruefe.js sichtbar: "fassungen" dort leer) – sonst nichts weiter zu prüfen
@@ -240,7 +240,9 @@ function fallPruefen(a, fassung, f, rechentagStandard, roh, einfach) {
   if (!einfach && verworfen.length) hinweise.push(f.id + ' ' + fassung + ': Oberfläche verwirft ' + verworfen.map((k) => k + '=' + JSON.stringify(z.s[k])).join(', '));
   const outApp = w.__solo.eval();
   const out = w.__soloVariante ? w.__soloVariante.filter(outApp) : outApp;
-  const res = {}; out.results.forEach((r) => { res[r.id] = r; });
+  // Unterhalt nicht beantwortet: Die Anzeige nennt nur die Obergrenze („bis etwa“, Rules.hoechstens [unterhalt-bis]); die Rechnung selbst bleibt unverändert (roh)
+  const roh0 = {}; out.results.forEach((r) => { roh0[r.id] = r; });
+  const res = {}; (fassung === 'pflege' ? out : R.hoechstens(out)).results.forEach((r) => { res[r.id] = r; }); // SoLo Pflege & Rente (nicht ausgeliefert) zeigt weiter die Spanne
   pruefe(f.id, fassung, T + 'skriptfehler', a.errors.length === vorher, a.errors.slice(vorher).join(' | ').slice(0, 400));
   // Rechnet die App mit den eingetippten Feldern wie die Rechenregeln mit den Eingaben des Falls? (Hinweis: dann prüft der Fall die Oberfläche
   // mit anderen Zahlen als test/test-fallbibliothek.js; der Sollwert-Vergleich unten zählt trotzdem)
@@ -261,7 +263,9 @@ function fallPruefen(a, fassung, f, rechentagStandard, roh, einfach) {
     const erwartet = soll.includes(id);
     const land = res[id] && res[id].level === 'nein' && res[id].hl === 'land'; // Landesleistung außerhalb des Landes: gewollt ohne Karte
     if (erwartet && land) { if (!einfach) hinweise.push(f.id + ' ' + fassung + ': ' + id + ' als Landesleistung außerhalb des Landes ohne Karte (gewollt)'); continue; }
-    pruefe(f.id, fassung, T + 'sichtbar:' + id, !!karten[id] === erwartet, erwartet ? 'Karte fehlt in der Ergebnisliste' : 'Karte erscheint, obwohl die Fassung sie nicht zeigt');
+    // Rundfunkbeitrag gekoppelt ([rf-koppeln]): statt der eigenen Karte steht die Zeile in der Karte der Leistung, die befreit
+    const zeile = id === 'rundfunk' && !karten[id] && ((res[id] || {}).an || []).some((x) => karten[x] && karten[x].querySelector('.karte-rf'));
+    pruefe(f.id, fassung, T + 'sichtbar:' + id, (!!karten[id] || zeile) === erwartet, erwartet ? 'Karte fehlt in der Ergebnisliste' : 'Karte erscheint, obwohl die Fassung sie nicht zeigt');
   }
   // Pflege-Variante: überhaupt keine Karte außerhalb VAR_KARTEN (mit Kindern auch VAR_KARTEN_KINDER)
   if (fassung === 'pflege') {
@@ -287,7 +291,12 @@ function fallPruefen(a, fassung, f, rechentagStandard, roh, einfach) {
   }
   pruefe(f.id, fassung, T + 'schluessel-da', fehltSchl.length === 0, 'Texte ohne Schlüssel in de: ' + [...new Set(fehltSchl)].join(', '));
   // 3. Sollwerte mit den angezeigten Stufen und Beträgen (Vergleichslogik der Fallbibliothek)
-  const angezeigt = ids.filter((id) => karten[id] && res[id]).map((id) => alsErgebnis(res[id], karten[id]));
+  const angezeigt = ids.filter((id) => karten[id] && res[id]).map((id) => {
+    const e = alsErgebnis(res[id], karten[id]); if (roh0[id].tx === res[id].tx) return e;
+    // „bis etwa X“: X muss die Obergrenze des Sollwerts sein; die Untergrenze steht bewusst nicht da und kommt für den Vergleich aus der Rechnung
+    const b = e.tx.find((x) => x[0] === 'schaetz.bis'); if (!b) return e;
+    return Object.assign({}, e, { tx: roh0[id].tx.map((x) => (x[0] === 'schaetz.eins' ? [x[0], Object.assign({}, x[1], { a: b[1].b })] : x[0] === 'schaetz.spanne' ? [x[0], Object.assign({}, x[1], { b: b[1].b })] : x)) });
+  });
   const je = sollVergleich(f, angezeigt, rechentag);
   for (const id of ids) {
     if (!karten[id] || !res[id]) continue;
@@ -309,7 +318,7 @@ function fallPruefen(a, fassung, f, rechentagStandard, roh, einfach) {
     }
   }
   // 4. Ganzes Ergebnis: keine Rohschlüssel, nichts Kaputtes; Pflege: Sie-Form
-  const texte = bloecke([d.getElementById('h-res'), d.getElementById('resSatz'), d.getElementById('cards'), d.getElementById('together')]);
+  const texte = bloecke([d.getElementById('h-res'), d.getElementById('resSatz'), d.getElementById('cards')]);
   const rohe = [...new Set(texte.flatMap(roh))];
   pruefe(f.id, fassung, T + 'rohschluessel', rohe.length === 0, rohe.slice(0, 6).join(', '));
   const kaputt = texte.filter((x) => KAPUTT.test(x));
@@ -317,7 +326,7 @@ function fallPruefen(a, fassung, f, rechentagStandard, roh, einfach) {
   if (fassung === 'pflege') {
     // kürzeste Blöcke mit Du zuerst (der Satz selbst, nicht die ganze Karte)
     // nur Sätze und kleine Blöcke: die Erkennung von Imperativen am Satzanfang (hatImperativ) ist für zusammengeklebte Karten nicht gedacht
-    const klein = bloecke([d.getElementById('h-res'), d.getElementById('resSatz'), d.getElementById('cards'), d.getElementById('together')], true);
+    const klein = bloecke([d.getElementById('h-res'), d.getElementById('resSatz'), d.getElementById('cards')], true);
     const duAlle = [...new Set(klein.filter((x) => S.hatDu(x)))].sort((x, y) => x.length - y.length);
     // bekannte Du-Texte gelb (Fundstelle oben in BEKANNT_DU); ein Block ist bekannt, wenn er einen bekannten Satz enthält und sonst kein Du
     const bekanntIn = (x) => BEKANNT_DU.find((b) => b.muster.test(x) || x.split(/(?<=[.!?])\s+/).some((satz) => b.muster.test(satz)));
