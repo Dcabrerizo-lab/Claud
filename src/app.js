@@ -6754,7 +6754,7 @@
     else if (k[0] === 'l') { // Leistung: Hilfen-Check; gibt es schon ein Ergebnis, direkt zur Karte der Leistung
       oeffneVon('leistungen', true);
       var c = $('c-' + x), rf = !c && x === 'rundfunk' && document.querySelector('#cards .karte-rf'); if (rf) c = rf.closest('article'); // gekoppelt: Karte der Leistung mit der Zeile
-      if (rf) x = c.getAttribute('data-id'); if (c && !c.closest('[hidden]')) { var d = c.closest('details:not(.karte)'); if (d) d.open = true; karteAuf('c-' + x); try { c.scrollIntoView({ block: 'start' }); } catch (e) {} var s = c.querySelector('summary'); if (s) s.focus({ preventScroll: true }); }
+      if (rf) x = c.getAttribute('data-id'); if (c && !c.closest('[hidden]')) { var d = c.closest('details:not(.karte)'); if (d) d.open = true; karteAuf('c-' + x); try { c.scrollIntoView({ block: 'start' }); } catch (e) {} var s = c.querySelector('summary'); if (s) s.focus({ preventScroll: true }); if (window.PcAnsicht) PcAnsicht.oeffne(x); }
     }
     else if (id === 'brief') oeffneVon('briefe', true);
     else if (k[0] === 'b') { if (briefArt) briefOeffnen(null); oeffneVon('briefe', false); briefOeffnen(x); }
@@ -6774,7 +6774,7 @@
     else if (id === 'p-schaetzen') paOeffnen(true);
     else if (id === 'p-gutachten') { if (briefArt) briefOeffnen(null); oeffneVon('briefe', false); briefOeffnen('pk'); } // wie Brief → Pflegekasse
     else if (id === 'ausziehen' || k[0] === 'a') { $('goAusziehen').click(); if (k[0] === 'a' && window.Ausziehen) Ausziehen.oeffnen(x); }
-    else if (id === 'mappe') { oeffneVon('leistungen', true); var mk = $('mappeMake'); if (mk && !mk.closest('[hidden]')) { try { mk.scrollIntoView({ block: 'center' }); } catch (e) {} mk.focus({ preventScroll: true }); } } // Knopf zur Antragsmappe unter dem Ergebnis (ohne Ergebnis: der Hilfen-Check)
+    else if (id === 'mappe') { oeffneVon('leistungen', true); var mk = $('mappeMake'); if (mk && !mk.closest('[hidden]')) { try { mk.scrollIntoView({ block: 'center' }); } catch (e) {} mk.focus({ preventScroll: true }); if (window.PcAnsicht) PcAnsicht.oeffne('mappe'); } } // Knopf zur Antragsmappe unter dem Ergebnis (ohne Ergebnis: der Hilfen-Check)
     else if (id === 'einst' || id === 'ordner') { usZeigen(id, '', false); zeigeAnsicht(id, true); }
     else if (id === 'e-sprache') { zeigeAnsicht('einst', false); usZeigen('einst', 'anzeige', true); var ls = $('lang'); if (ls) { try { ls.scrollIntoView({ block: 'center' }); } catch (x4) {} ls.focus({ preventScroll: true }); } } // Sprache: direkt ins Sprachfeld
     else if (k[0] === 'e') { zeigeAnsicht('einst', false); usZeigen('einst', x, true); }
@@ -6782,6 +6782,7 @@
     else if (id === 'o-fristen') { zeigeAnsicht('ordner', false); usZeigen('ordner', 'fristen', true); }
     else if (id === 'o-ausfuellen') { zeigeAnsicht('ordner', false); usZeigen('ordner', 'antraege', true); var aa = $('antAlle'); if (aa) { aa.open = true; try { aa.scrollIntoView({ block: 'start' }); } catch (x5) {} var as = aa.querySelector('summary'); if (as) as.focus({ preventScroll: true }); } } // „Antrag ausfüllen lassen“: Liste aller Anträge
     else if (id === 'o-ergebnis') { oeffneVon('leistungen', false); var e = $('ergebnis'); if (e) { try { e.scrollIntoView({ block: 'start' }); } catch (x2) {} e.focus({ preventScroll: true }); } }
+    if ((id === 'ordner' || id === 'o-import') && window.Arbeitsplatz) Arbeitsplatz.ordner(true); // Beratung am PC mit offenem Fall: sonst stand dort der Reiter „Angaben“ (Fund 27.12.2026, Test [klick-ziele])
     if (aktAnsicht !== 'start') { sucheRueck = navEbene().pfad; if (navBereit) Navigation.melde(); }
   }
   var ORDNER_SUCHE = { 'o-fristen': 'fristen', 'o-ergebnis': 'ergebnis' }; // Suchziele (src/suche.js), die zu einem Ordner-Teil gehören

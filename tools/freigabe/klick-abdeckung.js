@@ -55,7 +55,7 @@ function elemente() {
   const menue = !window.__fvLage().blatt && window.Menue && !window.Menue.offen(); if (menue) window.Menue.auf();
   try { return einsammeln(); } finally { if (menue) window.Menue.zu(false); }
   function einsammeln() {
-  const sichtbar = (e) => { if (!e || e.closest('[hidden], [inert]') || e.disabled) return false; const r = e.getClientRects(); if (!r.length || r[0].width < 1 || r[0].height < 1) return false; for (let x = e; x && x !== document.body; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity === 0) return false; } return true; };
+  const sichtbar = (e) => { if (!e || e.closest('[hidden], [inert]') || e.disabled || (e.checkVisibility && !e.checkVisibility()) /* in einem zugeklappten Bereich */) return false; const r = e.getClientRects(); if (!r.length || r[0].width < 1 || r[0].height < 1) return false; for (let x = e; x && x !== document.body; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity === 0) return false; } return true; };
   const L = window.__fvLage();
   let wurzel = document;
   if (L.blatt) { const b = L.blatt[0] === '.' ? document.querySelector(L.blatt) : document.getElementById(L.blatt); if (b) wurzel = b; }
@@ -85,7 +85,7 @@ function finde(d) {
   window.Menue.auf(); const dann = suche(); if (!dann) window.Menue.zu(false); return dann;
   function suche() {
   // gleiche Sichtbarkeitsregeln wie elemente()
-  const sichtbar = (e) => { if (!e || e.closest('[hidden], [inert]') || e.disabled) return false; const r = e.getClientRects(); if (!r.length || r[0].width < 1 || r[0].height < 1) return false; for (let x = e; x && x !== document.body; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity === 0) return false; } return true; };
+  const sichtbar = (e) => { if (!e || e.closest('[hidden], [inert]') || e.disabled || (e.checkVisibility && !e.checkVisibility()) /* in einem zugeklappten Bereich */) return false; const r = e.getClientRects(); if (!r.length || r[0].width < 1 || r[0].height < 1) return false; for (let x = e; x && x !== document.body; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity === 0) return false; } return true; };
   document.querySelectorAll('[data-fv]').forEach((e) => e.removeAttribute('data-fv'));
   let el = null;
   if (d.id) { el = document.getElementById(d.id); if (!sichtbar(el)) el = null; }

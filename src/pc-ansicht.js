@@ -10,7 +10,7 @@
 /* exported PcAnsicht */
 var PcAnsicht = (function () {
   'use strict';
-  var ctx = null, breit = null, planung = null, gewaehlt = '', letzter = { start: '', schritte: '', erg: '', seiten: '' }, alleFragen = false, vorher = '', fall = '', zahlen = { stand: '', n: {} };
+  var ctx = null, breit = null, planung = null, gewaehlt = '', letzter = { start: '', schritte: '', erg: '', seiten: '' }, alleFragen = false, selbstAuf = '', vorher = '', fall = '', zahlen = { stand: '', n: {} };
   function $(id) { return document.getElementById(id); }
   function t(k, p) { return ctx.t(k, p); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -131,12 +131,24 @@ var PcAnsicht = (function () {
     k.appendChild(aus); k.appendChild(el('p', 'pc-klein', 'Je Posten 10 % Abzug (§ 16 WoGG). Die Angabe wird nicht gespeichert.')); zeige(); b.appendChild(k);
   }
   function anwenden(l) {
-    l.forEach(function (x) { var c = karte(x.id); klasse(c, 'pc-aus', x.id !== gewaehlt); if (x.id === gewaehlt) { var d = c.querySelector('details.karte'); if (d && !d.open) d.open = true; var m = $('mappeKnopf'); if (m) klasse(m, 'pc-aus', !!c.querySelector('.karte-antrag .btn')); } }); // ein Knopf „Antrag vorbereiten“ reicht
+    l.forEach(function (x) { var c = karte(x.id); klasse(c, 'pc-aus', x.id !== gewaehlt); if (x.id === gewaehlt) { var d = c.querySelector('details.karte'); if (d && !d.open) { selbstAuf = x.id; d.open = true; } var m = $('mappeKnopf'); if (m) klasse(m, 'pc-aus', !!c.querySelector('.karte-antrag .btn')); } }); // ein Knopf „Antrag vorbereiten“ reicht
     [].forEach.call(document.querySelectorAll('#cards .weg-gruppe'), function (g) { var k = g.querySelectorAll('article.card'); klasse(g, 'pc-aus', k.length > 0 && [].every.call(k, function (c) { return c.classList.contains('pc-aus'); })); });
   }
   function waehlen(id, fokus) { if (!karte(id)) return; gewaehlt = id; ergebnis(beraterErg($('app'), ctx.ansicht())); if (fokus) { var s = karte(id).querySelector('summary'); if (s) { try { s.focus({ preventScroll: true }); karte(id).scrollIntoView({ block: 'nearest' }); } catch (e) { s.focus(); } } } }
+  // Suche nach einer Leistung oder der Antragsmappe: Die Liste (und im Fall der Arbeitsplatz) steht erst nach dem nächsten Zeichnen, bis dahin ist die Karte noch nicht gewählt. Sonst blieb
+  // die erste Hilfe gewählt, die gesuchte Karte versteckt und die Seite irgendwo stehen (Fund 27.12.2026, Test [klick-ziele] Suche)
+  function oeffne(id) {
+    if (!weit()) return; var bis = Date.now() + 1500;
+    (function warte() {
+      if (ctx.ansicht() !== 'leistungen' || $('app').classList.contains('pm')) return;
+      if ($('pcErg').hidden || !$('app').classList.contains('pc-liste-an')) { if (Date.now() < bis) setTimeout(warte, 30); return; }
+      if (id !== 'mappe') { if (karte(id) && karte(id).classList.contains('pc-aus')) waehlen(id, false); var s = karte(id) && karte(id).querySelector('summary'); ziel(s, 'start'); return; }
+      var k = [].filter.call(document.querySelectorAll('#mappeMake, #cards .karte-antrag .btn'), function (e) { return e.getClientRects().length > 0; })[0]; ziel(k, 'center');
+    })();
+  }
+  function ziel(e, wo) { if (!e) return; try { e.scrollIntoView({ block: wo }); e.focus({ preventScroll: true }); } catch (x) { e.focus(); } }
   // Öffnet die App selbst eine Karte (Suche, „Jetzt angeben“, Link), wird sie auch gewählt
-  function aufgeklappt(e) { var d = e.target, c; if (!$('pcErg') || $('pcErg').hidden || !d.open || !d.classList || !d.classList.contains('karte')) return; c = d.closest('article'); if (c && c.classList.contains('pc-aus')) waehlen(c.id.slice(2), false); }
+  function aufgeklappt(e) { var d = e.target, c; if (!$('pcErg') || $('pcErg').hidden || !d.open || !d.classList || !d.classList.contains('karte')) return; c = d.closest('article'); if (c && c.id === 'c-' + selbstAuf) { selbstAuf = ''; return; } /* von hier aufgeklappt, meldet sich verspätet: ändert die Wahl nicht */ if (c && c.classList.contains('pc-aus')) waehlen(c.id.slice(2), false); }
 
   function init(c) {
     ctx = c; var M = window.MutationObserver, app = $('app'); if (!app || !M) return;
@@ -154,6 +166,6 @@ var PcAnsicht = (function () {
     if ($('startWeiter')) new M(planen).observe($('startWeiter'), { attributes: true, attributeFilter: ['hidden'] }); // Knopf „Mit den letzten Angaben weitermachen“
     weit(); if (breit && breit.addEventListener) breit.addEventListener('change', planen); planen();
   }
-  return { init: init, zeichnen: planen, waehlen: waehlen };
+  return { init: init, zeichnen: planen, waehlen: waehlen, oeffne: oeffne };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PcAnsicht;

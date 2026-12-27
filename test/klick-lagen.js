@@ -1,6 +1,6 @@
 // Lagen für test/test-klick-ziele.js: In welchem Zustand steht die App, wenn jeder Knopf gedrückt wird? bauen(s, S) stellt die Lage einmal wie eine Person her
 // (s: Sitzung, S: test/pruefbibliothek/seiten.js); danach(s) läuft nach jedem Neustart (z. B. den Fall öffnen). breiten: Standard Handy 390 und PC 1366.
-/* global window, document */
+/* global window, document, Antragsfragen */
 'use strict';
 const CHECK = { adults: 1, kids: 1, kidsU6: 0, kids14: 0, young: 0, ek1Art: 'lohn', ek1Brutto: 900, ek1Netto: 750, miete: 620, bezug: {}, plz: '91054', bundesland: 'BY', mietstufe: '3' };
 const AKTE = { v: 1, zaehler: 3, autos: [], vermoegen: {}, personen: [{ id: 'p1', rolle: 'ich', jn: {}, vor: 'Mira', nach: 'Beispiel', geb: '04.05.1990', str: 'Musterweg', nr: '4', plz: '91054', ort: 'Musterstadt' }, { id: 'p2', rolle: 'kind', jn: {}, vor: 'Leo', nach: 'Beispiel', geb: '14.03.2018' }] };
@@ -14,6 +14,15 @@ const auf = async (s, S, mehr) => { const r = await S.geheZu(s, Object.assign({ 
 const los = (s, sel, zeit) => s.page.locator(sel).locator('visible=true').first().click({ timeout: zeit || 5000 });
 const fall = (name) => async (s) => { await los(s, '#bwStart button:has-text("' + name + '")'); await s.page.waitForFunction((n) => window.__solo.aktiv() === n, name); await s.page.waitForTimeout(400); };
 const DREI = () => vorgaenge([['Fall Mira', mitAntrag()], ['Fall Okan', daten({ 'lotse.fristliste': fristen(4, 'Widerspruch Jobcenter') })], ['Fall Lena', {}]]);
+// Bis zur Schlussseite eines Antrags („Fast fertig“): jede Seite mit „Später“, wie jemand, der noch nicht alles weiß
+const bisSchluss = (id) => (s) => s.page.evaluate(async (id) => {
+  const w = (ms) => new Promise((r) => setTimeout(r, ms)); window.AntragswegApp.oeffnen(id); for (let i = 0; i < 100 && !document.querySelector('#aw .aw button'); i++) await w(30);
+  for (let i = 0; i < 90; i++) {
+    const seite = typeof Antragsfragen !== 'undefined' ? String(Antragsfragen.seite() || '') : '', box = document.querySelector('#aw .aw'), h = ((box && box.querySelector('h2')) || {}).textContent || ''; if (!box || /^schluss/.test(seite) || /Fast fertig/.test(h)) return;
+    const l = [...box.querySelectorAll('button')].filter((e) => e.getClientRects().length), b = l.find((e) => e.classList.contains('aw-link') && e.textContent === 'Später') || l.find((e) => e.classList.contains('aw-weiter')); if (!b) return; b.click(); await w(25);
+  }
+}, id);
+const ANTRAEGE = ['wohngeld', 'ggeld', 'kindergeld', 'kiz', 'elterngeld', 'wbs', 'rundfunk', 'gsa', 'uvg', 'but', 'bafoeg', 'ausweis', 'pflege', 'alg1', 'asylblg', 'lpg', 'wba', 'vaem', 'anlagen', 'kizkurz'];
 module.exports = {
   // Ratsuchende
   leer: { bauen: (s, S) => auf(s, S) },
@@ -35,3 +44,7 @@ module.exports = {
   // „Mit Klient ansehen“ aus einem Fall heraus (ein Fall: ohne PIN)
   klient: { bauen: (s, S) => auf(s, S, { lizenz: true, speicher: vorgaenge([['Fall Mira', mitAntrag()]]) }), breiten: [1366], danach: async (s) => { await fall('Fall Mira')(s); await los(s, '#apKlient'); await s.page.waitForTimeout(400); } }
 };
+// Schlussseite jedes Antrags und alles, was von dort abgeht (die drei häufigsten auch am PC)
+// Hilfe und die reinen Einstellungsseiten sind überall gleich: ganz durchgeklickt ohne Angaben, ohne Fall und im Fall; sonst nur hin und zurück
+['check', 'antrag', 'brief', 'vorgaenge', 'berater1', 'berater3', 'klient'].forEach((l) => { module.exports[l].nur = '^(?!\\[hilfeFenster|einst/(anzeige|erinnern|about))'; });
+ANTRAEGE.forEach((id, i) => { module.exports['ende-' + id] = { bauen: module.exports.antrag.bauen, danach: bisSchluss(id), tiefe: 1, nur: ':', breiten: i < 3 ? [390, 1366] : [390] }; });
