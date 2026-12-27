@@ -88,3 +88,25 @@ Eine wohlgesonnene Stelle, offen als Pilot, feste Ansprechperson. „Fehler meld
 | Vollerhebung jeden Monat und vor jeder Version | Tagelange Läufe, die die Warteschlange blockieren. Die Stichprobe zeigt schwache Dateien, dort dann gezielt |
 | Prüfbibliothek noch einmal von Hand vor der Abgabe | Wiederholt nur die CI, die in Tor 1 ohnehin läuft. Der Wochenbericht bleibt |
 | „Ein älterer Bereich reihum“ und Urteilsprüfung von schon Geprüftem | Ohne Anlass kein neuer Erkenntnisgewinn; ersetzt durch den freien Durchgang in Tor 4 |
+
+## Liefer-Tor: vor JEDER Datei an David (David 27.12.2026, 23:22 Uhr)
+
+Vorgabe: David will keine fertige Datei mehr bekommen, in der sein eigener Test Fehler zeigt. Das Tor gilt für jede Testversion (PC-Datei, Android, iPhone) und jedes Store-Paket, auch wenn es eilt.
+
+**Warum bisher Fehler durchkamen:** Viele Tests setzen den Speicher direkt, schalten die Testmarke `__SOLO_TEST__` ein und prüfen einzelne Seiten. David öffnet dagegen die fertige Datei, tippt, klickt, macht Pause und kommt wieder.
+
+| Nr. | Bedingung | Womit |
+|---|---|---|
+| L1 | Zum gelieferten Commit sind CI, Browser-Technik, Layout-Wächter, Vordruck-Wächter und schwere Tests grün, Mutationsquote „Anträge“ und „Abläufe“ je mindestens 90 % | GitHub |
+| L2 | Kein offener ernster Fund, letzte Opus-Prüfung mit Freigabe JA für alles seit der vorigen Lieferung | Prüfbericht |
+| L3 | Die **fertige Datei selbst** (Prüfsumme steht im Bericht) besteht die Reisen wie ein Nutzer: echte Klicks und Tasten, ohne Testmarken, ohne gesetzten Speicher, mit Pause, Schließen und Weitermachen, bis zur fertigen PDF | `tools/liefer-test.js` |
+| L4 | Dasselbe mit den Angaben aus der zuletzt gelieferten Datei (Update) | `tools/liefer-test.js --vorher <Datei>` |
+| L5 | PC (1366, 1920, Vergrößerung 125 %), Handy, Beratungsstelle mit Lizenz | `tools/liefer-test.js` |
+| L6 | Ein frischer Prüfer, der nichts gebaut hat, benutzt die fertige Datei wie ein Laie mit dem Auftrag „Finde Fehler“, sieht sich jeden Bildschirm an und findet nichts Ernstes | Agent, Bericht |
+| L7 | Alle Fehler, die David je gemeldet hat, sind in dieser Datei nachgestellt und weg | `test/daten/davids-funde.json` |
+
+**Regeln**
+- Ist eine Zeile nicht erfüllt, geht die Datei nicht an David. Stattdessen bekommt er den Stand in Worten.
+- Nach jeder Änderung am Code gelten L1 und L3 bis L7 neu. Nie eine andere Datei schicken als die geprüfte.
+- Zu jeder Lieferung gehört ein kurzer Bericht: was geprüft ist, was nicht, bekannte kleine Fehler.
+- Findet David trotzdem etwas: zuerst klären, **warum das Tor es nicht gesehen hat**, die Lücke für die ganze Fehlerart schließen, dann erst den Fehler beheben und neu liefern.
