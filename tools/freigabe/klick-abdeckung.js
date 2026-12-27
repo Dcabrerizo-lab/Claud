@@ -74,7 +74,9 @@ function elemente() {
     const global = !L.blatt && !e.closest('.ansicht');
     // tk: Textschlüssel (data-t) des Knopfs, damit die Prüfbibliothek denselben Knopf auch in anderen Sprachen findet
     const tk = e.getAttribute('data-t') || (e.querySelector('[data-t]') ? e.querySelector('[data-t]').getAttribute('data-t') : '');
-    return { id: idEindeutig ? e.id : '', tag, text: t, tk, nr: zaehl[k] - 1, global, extern: extern || datei, href: extern ? href.slice(0, 80) : '', ausgang: e.matches('[data-nav-zurueck], .pa-zur') || !!e.closest('#appnav') || /^(←|zurück|schließen|fertig|abbrechen|ok|verstanden|weiter|schließen ✕|✕|×)/i.test(t) || /close|zu$|Zu$|schliessen/i.test(e.id || '') };
+    // kn: Datenmerkmale des Knopfs (data-ansicht=ordner, data-aw-wahl=wohngeld …), kl: Klassen; damit benennt ihn die Zieltabelle (test/daten/klick-ziele.json) auch ohne id
+    const kn = [...e.attributes].filter((x) => /^data-(?!t$|fv$|pb$|tn|trenn)/.test(x.name)).map((x) => x.name.slice(5) + (x.value ? '=' + x.value : '')).join(' '), kl = typeof e.className === 'string' ? e.className.trim() : '';
+    return { kn, kl, art: e.getAttribute('role') || (tag === 'input' ? e.type : ''), id: idEindeutig ? e.id : '', tag, text: t, tk, nr: zaehl[k] - 1, global, extern: extern || datei, href: extern ? href.slice(0, 80) : '', ausgang: e.matches('[data-nav-zurueck], .pa-zur') || !!e.closest('#appnav') || /^(←|zurück|schließen|fertig|abbrechen|ok|verstanden|weiter|schließen ✕|✕|×)/i.test(t) || /close|zu$|Zu$|schliessen/i.test(e.id || '') };
   });
   }
 }
