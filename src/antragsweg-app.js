@@ -7,7 +7,7 @@
 // ctx (src/app.js): { t, lang, vorgang(), laden(key, cb), schreiben(key, text|null) → false wenn nicht gespeichert, defekt(key, text), check() → { state, person } | null,
 //   beleg: { foto(art) → Promise<Text> | null, datei(file, merk) → Promise<Text> | null, nurPdf } (Papier lesen: src/belege-seite.js), unterlage: { kann(sache), ab(sache) } (Unterlagenliste der Antragsmappe), lib() → Promise<pdf-lib>, schrift() → Promise<{ schrift, fontkit }>, ausgeben(bytes, name) → Promise }
 /* global AntragFertig, Akte, Antragsweg, PdfAusfuellen, Formulare, Navigation, Plz, Antragsfragen, AntragKonto, BelegeSeite, FragenVerzeichnis, Schriftzug, WohngeldAntrag, WbsFelder, AntragSprache, AntragLeseblatt */
-/* global AkteAnlagen, FragenWeiterbewilligung, FragenAnlagen, FragenKindergeld, FragenKinderzuschlag, FragenElterngeld, FragenWohngeld, FragenWbs, FragenRundfunk, FragenSozialhilfe, FragenUnterhaltsvorschuss, FragenBildung, FragenBafoeg, FragenAusweis, FragenPflegegrad, FragenArbeitslosengeld, FragenAsylbewerberleistungen, FragenLandespflegegeld */
+/* global AkteAnlagen, FragenWeiterbewilligung, FragenAnlagen, FragenKindergeld, FragenKinderzuschlag, FragenElterngeld, FragenWohngeld, FragenWbs, FragenRundfunk, FragenSozialhilfe, FragenUnterhaltsvorschuss, FragenBildung, FragenBafoeg, FragenAusweis, FragenPflegegrad, FragenArbeitslosengeld, FragenAsylbewerberleistungen, FragenLandespflegegeld, FragenBeratungshilfe, FragenProzesskostenhilfe */
 /* global AkteCheck, AkteCheckApp */
 /* exported AntragswegApp */
 var AntragswegApp = (function () {
@@ -68,6 +68,13 @@ var AntragswegApp = (function () {
     'SB-BB': [['Antrag nach § 152 SGB IX', 'Brandenburg'], { url: 'https://lasv.brandenburg.de/sixcms/media.php/9/11_09%20Antrag_SchwbR_barrierefrei.pdf' }], 'SB-HE': [['Antrag auf Feststellung einer Behinderung', 'Hessen'], { url: 'https://rp-giessen.hessen.de/sites/rp-giessen.hessen.de/files/2026-03/erst_neufeststellungsantrag-sgb-ix-und-anhang_2026_formular_bf.pdf' }], 'SB-NI': [['Antrag nach dem SGB IX', 'Niedersachsen'], { url: 'https://soziales.niedersachsen.de/download/227485' }],
     LPG: [['Antrag auf Landespflegegeld', 'Bayern'], { url: 'https://www.lfp.bayern.de/wp-content/uploads/2024/01/Antrag_Landespflegegeld.pdf' }] // geladen 27.12.2026; dieselbe Datei verlinkt lfp.bayern.de über bestellen.bayern.de. Ohne land: Ob jemand in Bayern gemeldet ist, fragt die Tabelle, eine Anschrift anderswo ist ein Widerspruch
   };
+  // SCHALTER Beratungshilfe und Prozess- oder Verfahrenskostenhilfe (src/recht-antrag.js): Die Anwaltsprüfung steht aus (Stand 27.12.2026). false = beide Vordrucke, ihre Einträge in der Auswahl und ihre Adressen sind weg.
+  // Test für beide Stellungen: test/test-gericht-schalter.js. Beratungshilfe: Datei nur für Bayern, überall sonst Blatt und Amtsgericht (docs/VORDRUCKE-LAENDER.md)
+  var GERICHT = true;
+  if (GERICHT) {
+    DATEIEN['BH-BY'] = [['Antrag auf Bewilligung von Beratungshilfe', 'Bayern'], { land: ['BY'], url: 'https://www.justiz.bayern.de/media/pdf/lebenslagen/bayernportal/antrag_auf_bewilligung_von_beratungshilfe.pdf' }]; // geladen 27.12.2026
+    DATEIEN.PKH = [['Erklärung über die persönlichen und wirtschaftlichen Verhältnisse', 'für Prozess- oder Verfahrenskostenhilfe'], { url: 'https://service.justiz.de/Erklaerung_Prozesskostenhilfe.pdf' }]; // geladen 27.12.2026, bundesweit (§ 1 PKHFV)
+  }
   // Wo wohnt die Person? Postleitzahl aus dem Ordner, sonst aus dem Check. Mehrere Kreise oder Länder zu einer Postleitzahl: offen lassen statt raten
   function wo(akte) {
     var ch = ctx.check(), st = (ch && ch.state) || {}, p = akte && Akte.plz(((akte.personen || [])[0] || {}).plz), aus = { land: '', kreise: [] }, r = null;
@@ -123,6 +130,11 @@ var AntragswegApp = (function () {
     });
   }
   ANTRAEGE.wba = jobcenter('wba', function () { return FragenWeiterbewilligung; }, ['WBA', 'VM']); ANTRAEGE.anlagen = jobcenter('anlagen', function () { return FragenAnlagen; }, ['UH3', 'UH1', 'VE', 'HG', 'SV']);
+  // Zwei Vordrucke für das Gericht, eigene Einträge in der Auswahl, keine Leistung im Check. Nur, wofür sie sind; nie, ob das Gericht Hilfe bewilligt
+  if (GERICHT) {
+    ANTRAEGE.beratungshilfe = mitFragen('beratungshilfe', function () { return FragenBeratungshilfe; }, 'der Justiz'); ANTRAEGE.pkh = mitFragen('pkh', function () { return FragenProzesskostenhilfe; }, 'der Justiz');
+    ZUSATZ.beratungshilfe = ['Beratungshilfe (Amtsgericht)', 'Antrag, wenn du anwaltlichen Rat brauchst und wenig Geld hast']; ZUSATZ.pkh = ['Prozess- oder Verfahrenskostenhilfe', 'Erklärung über dein Geld für ein Verfahren bei Gericht'];
+  }
   function zusatz(id) { return Object.prototype.hasOwnProperty.call(ZUSATZ, id); }
   // Braucht dieser Haushalt eine Anlage, die SoLo füllen kann?
   function anlagenDa(a) { try { return !!a && AkteAnlagen.formulare(a, heute()).some(function (f) { return /^(UH3|UH1|VE|HG|SV)$/.test(f.vordruck); }); } catch (e) { return false; } }
@@ -669,5 +681,5 @@ var AntragswegApp = (function () {
   // Sprachwechsel: Kopf und Hinweis neu, die Seite bleibt dieselbe (alles ist gespeichert)
   function sprache() { if (!offen()) return; if (!gilt()) { zuruecksetzen(); return; } if (holSeite || neben || checkSeite) { nurSprache(); return; } if (!antrag) { wahlSeite(); return; } var w = antrag.modul(), s = w.seite(), m = w.merken ? w.merken() : null; geruest(); starten(); if (m) w.wieder(m); else if (s && s !== w.seite()) w.gehe(s); }
   function platzZu(nurLesen) { if (!platzAn || offen()) return; if (nurLesen !== true) formularPruefen(); platzAn = false; oeffnung++; vgId = null; offeneAkte = null; box = null; Antragsfragen.zuruecksetzen(); } // Arbeitsplatz verlassen: Angefangenes bleibt als Entwurf
-  return { checkFaellig: function () { return !!ctx && !!ctx.vorgang() && AkteCheckApp.stand().faellig; }, veraltet: veraltet, platz: platz, offeneFragen: offeneFragen, platzZu: platzZu, tabelleKann: tabelleKann, init: init, text: text, oeffnen: oeffnen, merken: merken, wieder: wieder, schliessen: schliessen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, offen: offen, offenId: function () { return offen() ? antragId || 'wahl' : ''; }, liest: function () { return liestGerade; }, bleibt: bleibt, kann: function (id) { return Object.prototype.hasOwnProperty.call(ANTRAEGE, id) || Object.prototype.hasOwnProperty.call(AUCH, id); }, alle: function () { return Object.keys(ANTRAEGE).filter(function (id) { return !zusatz(id); }); }, ANTRAEGE: ANTRAEGE, DATEIEN: DATEIEN, abrufListe: abrufListe, rechner: rechner, sprache: sprache, karte: function (ziel) { AkteCheckApp.karte(ziel); } };
+  return { checkFaellig: function () { return !!ctx && !!ctx.vorgang() && AkteCheckApp.stand().faellig; }, veraltet: veraltet, platz: platz, offeneFragen: offeneFragen, platzZu: platzZu, tabelleKann: tabelleKann, init: init, text: text, oeffnen: oeffnen, merken: merken, wieder: wieder, schliessen: schliessen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, offen: offen, offenId: function () { return offen() ? antragId || 'wahl' : ''; }, liest: function () { return liestGerade; }, bleibt: bleibt, kann: function (id) { return Object.prototype.hasOwnProperty.call(ANTRAEGE, id) || Object.prototype.hasOwnProperty.call(AUCH, id); }, alle: function () { return Object.keys(ANTRAEGE).filter(function (id) { return !zusatz(id); }); }, auswahl: function () { return Object.keys(ANTRAEGE); }, ANTRAEGE: ANTRAEGE, DATEIEN: DATEIEN, abrufListe: abrufListe, rechner: rechner, sprache: sprache, karte: function (ziel) { AkteCheckApp.karte(ziel); } };
 })();

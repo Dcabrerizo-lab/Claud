@@ -5,6 +5,8 @@
   "fk-kindergeld": { "url": "https://www.arbeitsagentur.de/familie-und-kinder/downloads-familie-und-kinder/formulare-kindergeld", "wort": "kg1-(antrag|anlagekind)" },
   "fk-kiz": { "url": "https://www.arbeitsagentur.de/familie-und-kinder/downloads-familie-und-kinder/formulare-kinderzuschlag", "wort": "kiz1-(antrag|ana|ank)" },
   "lpg-by": { "url": "https://www.bayernportal.de/dokumente/leistung/012516151850", "wort": "antrag_landespflegegeld" },
+  "bh-by": { "url": "https://www.bayernportal.de/dokumente/leistung/765535030442", "wort": "antrag_auf_bewilligung_von_beratungshilfe" },
+  "pkh": { "url": "https://service.justiz.de/prozesskostenhilfe/formular-ausfuellen", "wort": "erklaerung_prozesskostenhilfe" },
   "bafoeg": { "url": "https://www.xn--bafg-7qa.de/bafoeg/de/bafoeg-foerderung/antrag-stellen/bafoeg-formblaetter-und-unterlagen/bafoeg-formblaetter-und-unterlagen_node.html", "wort": "formblatt" },
   "eg-zwickau": { "url": "https://www.landkreis-zwickau.de/antrage-und-formulare", "wort": "elterngeld" },
   "wg-bb": { "url": "https://mil.brandenburg.de/mil/de/themen/wohnen/wohn-und-mietrecht/wohngeld/", "wort": "mietzuschuss" },
@@ -39,7 +41,7 @@
   "WBS-BE": "be-wbs", "WBS-BE_EK": "be-wbs", "WBS-BY": "wbs-by", "WBS-BY_3A": "wbs-by", "WBS-BY_3B": "wbs-by", "WBS-BB": "wbs-bb", "WBS-RP": "wbs-hr",
   "UVG-NI": "uvg-ni", "UVG-08116": "uvg-es", "UVG-09163": "uvg-ro", "SGB12-H": "sgb12-hannover", "SGB12-SR": "sgb12-straubing",
   "SB-BY": "sb-by", "SB-BE": "sb-be", "SB-BB": "sb-bb", "SB-HE": "sb-he", "SB-NI": "sb-ni",
-  "LPG": "lpg-by"
+  "LPG": "lpg-by", "BH-BY": "bh-by", "PKH": "pkh"
  },
  "ohneSeite": {
   "WG-BW": "keine Landesseite mit diesem Link gefunden",

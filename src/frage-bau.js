@@ -28,8 +28,20 @@ var FrageBau = (function () {
   }
   // Bezeichnung eines Eintrags („zu lang“, „kein Feld“)
   function heisst(M, namen) { return function (k) { var s = txt(k); if (namen[s]) return namen[s]; var q = M.FRAGEN.filter(function (x) { return s === x.k || s.indexOf(x.k + '_') === 0; })[0]; return q ? q.name : 'Eine Angabe im Vordruck'; }; }
+  // Zwei Fehler der amtlichen Dateien, die einen Eintrag im Ausdruck unlesbar machen, vor dem Füllen beheben (gefunden am Bild, 27.12.2026: Beratungshilfe Bayern, Erklärung für das Gericht):
+  //  - Die Schrift der Felder ist nach MacRoman kodiert, eingetragen wird nach Windows-Art: „Müller“ stünde als „M¸ller“ da → Helvetica an dieser Stelle (die Schrift der Seite bleibt unberührt)
+  //  - Feste Schriftgröße größer als das Feld: Der Text läge außerhalb → kleiner = { Feldname: Größe } an der Fassung
+  function richten(L, bytes, fassung) {
+    var N = L.PDFName, neu = 0; if (!fassung || !(fassung.kodierung || fassung.kleiner)) return Promise.resolve(bytes);
+    return L.PDFDocument.load(new Uint8Array(bytes).slice(), { updateMetadata: false }).then(function (doc) {
+      var af = doc.catalog.lookupMaybe(N.of('AcroForm'), L.PDFDict), dr = af && af.lookupMaybe(N.of('DR'), L.PDFDict), fo = dr && dr.lookupMaybe(N.of('Font'), L.PDFDict);
+      if (fassung.kodierung && fo) fo.entries().forEach(function (x) { var f = fo.lookupMaybe(x[0], L.PDFDict), e = f && f.lookup(N.of('Encoding')); if (!(e instanceof L.PDFDict) || e.get(N.of('BaseEncoding')) !== N.of('MacRomanEncoding')) return; fo.set(x[0], doc.embedStandardFont(L.StandardFonts.Helvetica).ref); neu++; });
+      if (fassung.kleiner) doc.context.enumerateIndirectObjects().forEach(function (x) { var d = x[1], t = d instanceof L.PDFDict && d.get(N.of('T')), da = t && d.get(N.of('DA')); if (!da || !t.decodeText || !da.decodeText || !Object.prototype.hasOwnProperty.call(fassung.kleiner, t.decodeText())) return; d.set(N.of('DA'), L.PDFString.of(da.decodeText().replace(/[\d.]+(\s+Tf)/, fassung.kleiner[t.decodeText()] + '$1'))); neu++; });
+      return neu ? doc.save({ updateFieldAppearances: false }) : bytes;
+    }, function () { return bytes; }); // nicht lesbar: Das Füllen meldet den Fehler
+  }
   // Füllen wie in src/fragen/verzeichnis.js bogen(): w = { P: pdf.js, L: pdf-lib, zeichner }
-  function fuellen(M) { return function (w, bytes, liste) { return B().fuellen(w.P, w.L, W(), bytes, liste, M.FASSUNGEN, w.zeichner); }; }
+  function fuellen(M) { return function (w, bytes, liste) { return richten(w.L, bytes, M.FASSUNGEN.filter(function (f) { return f.art === liste.art; })[0]).then(function (b) { return B().fuellen(w.P, w.L, W(), b, liste, M.FASSUNGEN, w.zeichner); }); }; }
   return { fuellen: fuellen, frage: frage, fragen: fragen, stand: stand, heisst: heisst, mitName: mitName, du: du, txt: txt };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FrageBau;

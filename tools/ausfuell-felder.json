@@ -613,5 +613,21 @@
   ["^BIC","=auslandskonto"],
   ["^Land \\|","landVertreter"],
   ["^(Nachweis der Pflegekasse|Ggf Betreuer)","=nachweis"]
+],
+"BH-BY": [
+  ["^(Name des Amtsgerichts|Postleitzahl Ort)","amtsgericht"],
+  ["^Geschäftsnummer","=amt"],
+  ["^(Bew|E_2|Wohnkosten|Sonst)=|^Ort Datum_2|^Unterschr ft","=amt"],
+  ["^Ort Datum 2|^Unterschrift des","unterschrift"],
+  ["^G5-","ratenBis"],
+  ["^G(8|12)-Zahlung","partnerZahlt"],
+  ["^G[2-7]-.*4 \\|","mehrZeilen"]
+],
+"PKH": [
+  ["^Belegnummer|^Anzahl der beigef","belegnummern"],
+  ["^Sofern vorhanden","gesetzlicherVertreter"],
+  ["^(Steuern|Sozialversicherungsb)","abzugArt"],
+  ["^Genaue Einzel|^Restschuld in Euro [12]|^Zinsen und Tilgung mtl","kreditHaus"],
+  ["^Ort, Datum","unterschrift"]
 ]
 }

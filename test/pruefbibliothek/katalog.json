@@ -7862,6 +7862,44 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-recht-pdf",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Beratungshilfe (Vordruck nur in Bayern, sonst Blatt und Amtsgericht) und Erklärung zur Prozess- oder Verfahrenskostenhilfe (bundesweit): kein Vordruck, wenn eines der vier Kreuze der Beratungshilfe nicht passt, und keiner in Hamburg und Bremen; eine Antwort gilt für beide Vordrucke; offene Frage nie „nein“, auch nicht bei Einnahmearten und Vermögen; Angaben zum Ehepartner nur bei Verheirateten; Zahlbetrag nur bei Angehörigen außerhalb; Summen nur aus bestätigten Beträgen, einmaliges Geld nie geschätzt; Miete der alten Wohnung nie; Umlaute und kleine Felder im Ausdruck lesbar; keine Aussage zu Erfolgsaussichten; Unterschrift, Ort, Datum und Felder des Gerichts nie",
+   "herkunft": "Auftrag David 27.12.2026 (weitere Formulare)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-recht-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-gericht-schalter",
+   "bereich": "Bedienung",
+   "pruefung": "Ein Schalter (GERICHT in src/antragsweg-app.js) nimmt Beratungshilfe und Prozess- oder Verfahrenskostenhilfe ganz aus der App: Auswahl, Fragen, Adressen; alle anderen Anträge bleiben gleich. Beide Stellungen geprüft, solange die Anwaltsprüfung aussteht",
+   "herkunft": "Auftrag David 27.12.2026 (weitere Formulare)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-gericht-schalter.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-lpg-pdf",
    "bereich": "Bedienung",
    "pruefung": "Haushaltsakte → Bayerisches Landespflegegeld, je Person ein Antrag (Vordruck des Landesamts für Pflege, 46 Felder): kein Vordruck bei Meldung außerhalb Bayerns, schon bewilligtem Landespflegegeld oder Pflegegrad 1 und keinem; Anschrift außerhalb Bayerns ist ein Widerspruch; wer unterschreibt, passt zum Alter, bei Vertretung wird gefragt, wer es ist; Konto nur, wenn der gespeicherte Inhaber zur Antwort passt; Angaben nie bei der falschen Person; Pflegegrad und Konto nur mit Bestätigung aus diesem Kalendermonat; Unterschrift, Datum, Einwilligung und „Anlage liegt bei“ nie",
