@@ -129,7 +129,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   await p.click('#briefZurueck');
   // Antragsformular: die Auslieferfassung erklärt keine einzelnen Felder, sie führt zum Ausfüllen (keine Sackgasse)
   await kachel(p, '#brief-ab'); await kachel(p, '#brief-af');
-  ok('Kachel Antragsformular: sagt, wie es weitergeht, mit Knopf „Antrag vorbereiten“; kein altes Formular-Scannen', await p.locator('#v-briefe button:visible', { hasText: 'Antrag vorbereiten' }).count() === 1 && !(await p.isVisible('#scan')) && !(await p.isVisible('#einlesen')));
+  ok('Kachel Antragsformular: sagt, wie es weitergeht, mit Knopf „Antrag ausfüllen lassen“; kein altes Formular-Scannen', await p.locator('#v-briefe button:visible', { hasText: 'Antrag ausfüllen lassen' }).count() === 1 && !(await p.isVisible('#scan')) && !(await p.isVisible('#einlesen')));
   ok('Antragsformular: kein seitliches Scrollen', await breit());
   await p.click('#briefZurueck');
   ok('Zurück aus dem Antragsformular: eine Ebene hoch zur Kachel „Anderer Brief oder Formular“', await p.isVisible('#brief-af') && !(await p.isVisible('#briefKacheln')));

@@ -261,7 +261,7 @@ var Faelle = (function () {
         c3.appendChild(el('span', 'bw-f ' + (z.tage <= 3 ? 'rot' : z.tage <= 14 ? 'gelb' : 'spaeter'), ctx.datum(tagDate(z.f.bis)) + ' · ' + restText(z.tage)));
         if (z.f.titel) c3.appendChild(el('span', 'bw-klein', z.f.titel));
       }
-      c3.insertBefore(el('span', 'bw-lab vh', t('bw.th.frist') + ': '), c3.firstChild);
+      c3.insertBefore(el('span', 'bw-lab' + (z.zu || z.f ? ' vh' : ''), t('bw.th.frist') + ': '), c3.firstChild); // Karte am Handy: „keine“ allein sagt nicht, was fehlt (Fund 27.12.2026, Test [bw-karte-frist])
       tr.appendChild(c3);
       var c4 = el('td', 'bw-c4');
       var sk = z.zu ? 'gesp' : z.s ? z.s.s : 'neu';
