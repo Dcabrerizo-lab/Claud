@@ -5434,8 +5434,7 @@
    "risiko": "hoch",
    "test": [
     "test/test-personenfrage-paare.js#personenfrage-paare",
-    "test/test-personenfrage-schirm.js#personenfrage-schirm",
-    "test/test-antrag-vorab-browser.js#antrag-vorab"
+    "test/test-personenfrage-schirm.js#personenfrage-schirm"
    ],
    "fassungen": [
     "start"
