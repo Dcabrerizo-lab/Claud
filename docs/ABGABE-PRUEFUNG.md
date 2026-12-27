@@ -34,12 +34,12 @@ Actions → **„Abgabe-Prüfung Tor 1“** → Run workflow → Zweig wählen �
 | Schwere Tests mit Emulator, Netzmitschnitt, iOS; ältere Android-Handys | grün, nichts Ungeplantes im Mitschnitt |
 | Eingebaute Fehler, Satz Abläufe und Satz Anträge | je Satz mindestens 90 % entdeckt |
 | Überlebende im Satz Anträge | alle zu Person, Betrag, Datum, Kreuz, Konto geschlossen |
-| Vollerhebung einer Datei (`mutation-voll.yml`) | **nur bei Bedarf:** wenn die Stichprobe in einer Datei schwach ist. Bei `vorschau.js` bleiben Beträge, Fristen und Personenwechsel vor dem Pilot Pflicht (David 22.12.2026) |
+| Vollerhebung einer Datei (`mutation-voll.yml`) | **nur bei Bedarf:** wenn die Stichprobe in einer Datei unter 80 % liegt. Bei `vorschau.js` bleiben Beträge, Fristen und Personenwechsel vor dem Pilot Pflicht (David 22.12.2026) |
 | Amtliche Rechner | keine ungeklärte Abweichung (läuft auf einer Kopie, weil er Testfälle in seinen Zweig schreibt) |
 | Vordruck-Wächter, Ausfüll-Nachweis | 0 Fehler, kein offener Befund (von Hand gestartet ist ein Befund rot). Nicht prüfbare Vordrucke von Hand laden und örtlich prüfen oder abschalten |
 | Landkarte | 100 % der Funktionen und Abläufe mit Test |
 
-**Fassung:** Geprüft wird die ausgelieferte (`UMFANG=start`, `dist/solo-start.html`). Bis 27.12.2026 liefen Freigabe-Prüfung und 390-px-Test auf der Vollversion, der „Antrag ausfüllen lassen“ fehlt.
+**Fassung:** Geprüft wird die ausgelieferte (`UMFANG=start`, `dist/solo-start.html`). Bis 27.12.2026 liefen Freigabe-Prüfung, 390-px-Test, Android-Emulator, Netzmitschnitt, Fototest, iOS-Bau und die Test-APK der CI auf der Vollversion, der „Antrag ausfüllen lassen“ fehlt.
 
 ## Tor 2: Fachprüfung
 

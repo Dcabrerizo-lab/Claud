@@ -55,7 +55,7 @@ if (E.length) {
   }
   console.log('Elterngeld: ' + E.length + ' Fälle, Unterschied zum Schnellrechner genau aus dem Pauschbetrag erklärt (102,50 statt 83,33 €) ' + gleich + ' (fester Satz ' + gr.satz + ', Mindest-/Höchstbetrag ' + gr.grenze + ', gleitender Satz ' + gr.gleitend + '), ANDERS ' + anders.length + ', amtlich ohne Ergebnis ' + offen);
   anders.slice(0, 40).forEach((a) => console.log('  ANDERS ' + JSON.stringify(a)));
-  fehler += anders.length;
+  fehler += anders.length + zuWenig('Elterngeld', gleich + anders.length, E.length);
 }
 // Feste Testfälle: je Fallart eine Datei (ein späterer Lauf einer anderen Art überschreibt nichts)
 if (FIX) for (const art of ['wohngeld', 'wg2', 'wggrenz', 'kiz', 'kiz2', 'kizgrenz', 'elterngeld']) {

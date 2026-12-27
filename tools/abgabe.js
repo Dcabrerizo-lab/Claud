@@ -8,7 +8,7 @@
 const { execFileSync } = require('child_process');
 const REPO = process.env.GITHUB_REPOSITORY || 'Dcabrerizo-lab/Claud';
 const LAEUFE = [
-  { wf: 'ci.yml', name: 'Alle Tests bei jeder Änderung', eingaben: {}, pflicht: ['^Tests \\(Regeln', '^Tests a ', '^Android$', '^Oberfläche 390', '^iOS'] },
+  { wf: 'ci.yml', name: 'Alle Tests bei jeder Änderung', eingaben: {}, pflicht: ['^Tests \\(Regeln', '^Tests a ', '^Android$', '^iOS'] },
   { wf: 'freigabe.yml', name: 'Freigabe-Prüfung (jeder Knopf, Update, Daten)', eingaben: {}, pflicht: ['^10 Klick.*solo', '^11–15 \\(solo', '^Ampel$'] },
   { wf: 'layout-waechter.yml', name: 'Layout auf Handy, Tablet, PC', eingaben: {}, pflicht: ['Teil 1/2', 'Teil 2/2'] },
   { wf: 'browser-engines.yml', name: 'WebKit (iPhone-Technik) und Firefox', eingaben: {}, pflicht: ['webkit', 'firefox'] },
@@ -52,8 +52,8 @@ function werten(l, laeufe, jobs) {
 }
 function tabelle(zweig, sha, zeilen) {
   const offen = zeilen.filter((z) => z.e.ampel !== '🟢').length;
-  return { offen, md: ['# Tor 1 – Prüfläufe für ' + sha.slice(0, 9) + ' (' + zweig + ')', '', offen ? '**Nicht bestanden:** ' + offen + ' von ' + zeilen.length + ' offen oder rot.' : '**Bestanden:** alle ' + zeilen.length + ' grün auf genau diesem Stand.', '',
-    '| Prüfung | Ergebnis | Lauf |', '|---|---|---|'].concat(zeilen.map((z) => '| ' + z.l.name + ' | ' + z.e.ampel + ' ' + z.e.text + ' | ' + (z.e.url || '–') + ' |'), ['', 'Von Hand nachsehen: nicht prüfbare Vordrucke im Bericht des Vordruck-Wächters; Überlebende im Bericht „Anträge“.']).join('\n') };
+  return { offen, md: ['# Tor 1 – Prüfläufe für ' + sha.slice(0, 9) + ' (' + zweig + ')', '', offen ? '**Nicht bestanden:** ' + offen + ' von ' + zeilen.length + ' offen oder rot.' : '**Alle ' + zeilen.length + ' Läufe grün auf genau diesem Stand.**', '',
+    '| Prüfung | Ergebnis | Lauf |', '|---|---|---|'].concat(zeilen.map((z) => '| ' + z.l.name + ' | ' + z.e.ampel + ' ' + z.e.text + ' | ' + (z.e.url || '–') + ' |'), ['', '**Vor „bestanden“ noch von Hand:** (1) nicht prüfbare Vordrucke in den Berichten von Vordruck-Wächter und Ausfüll-Nachweis örtlich prüfen oder abschalten; (2) Überlebende im Bericht „Anträge“ zu Person, Betrag, Datum, Kreuz, Konto schließen.']).join('\n') };
 }
 function berichten(zweig, commit) {
   const sha = commit ? gh('repos/' + REPO + '/commits/' + commit, '--jq', '.sha').trim() : kopf(zweig);

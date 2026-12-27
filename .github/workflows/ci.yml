@@ -362,7 +362,7 @@ jobs:
       - run: npm ci
       - run: npm ci
         working-directory: app
-      - run: npm run build:app
+      - run: npm run build:app:start   # ausgelieferte Fassung (bis 27.12.2026 Vollversion)
       - name: Debug-APK (zum Testen auf dem Handy)
         working-directory: app/android
         env:
@@ -416,7 +416,7 @@ jobs:
       - run: npm ci
       - run: npm ci
         working-directory: app
-      - run: npm run build:app
+      - run: npm run build:app:start   # ausgelieferte Fassung (bis 27.12.2026 Vollversion)
       - name: Für den Simulator bauen (ohne Signatur; prüft, dass Projekt und Plugins kompilieren)
         working-directory: app/ios/App
         run: |

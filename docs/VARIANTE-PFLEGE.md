@@ -44,10 +44,7 @@ ANDROID_KEYSTORE_FILE=… ./gradlew bundleRelease   # Store-Paket
 - Paket mit einem Befehl: `VARIANTE=pflege tools/paket-bauen.sh <VC ab 10001> <Ordner> <upload.jks> <Passwortdatei>` (Pakete „SoLo-Pflege…“,
   Prüfung `com.Sozialleistungslotse.pflege.test` / `.pflege`, App-Test `test/app-test-pflege.js`). Trockenlauf ohne Schlüssel und ohne Bau:
   `TROCKEN=1 VARIANTE=pflege tools/paket-bauen.sh 10001 /tmp/x - -` (zeigt Plan und fehlende Unterlagen, z. B. Datenschutzseiten und Store-Texte).
-- CI: Job „Android Pflege (Test-App)“ in `ci.yml` bei jedem Code-PR (Teil des Pflicht-Checks). Prüft mit aapt2 Paket, Name „SoLo Pflege Test“,
-  versionName 1.0.0, Symbol und Startbild (Byte-Vergleich mit `src/pflege`), Mitteilungsfarbe, Test-Schlüssel, `apk-pruefen.sh`.
-  **Test-App für David:** Actions → letzter CI-Lauf → Artefakt `android-pflege-test-apk` (Datei `SoLo-Pflege-Test-1.0.0-<Nummer>.apk`).
-  Nicht für den Store signiert, kein Upload.
+- CI: entfernt am 27.12.2026 (nicht ausgeliefert).
 
 **iOS:**
 ```
@@ -64,8 +61,7 @@ cd app/ios/App && xcodebuild -project App.xcodeproj -scheme "App Pflege" -config
   `SplashGrundPflege`) statt `LaunchScreen.storyboard`, `.solo` nur importiert. `test/test-variante-nativ.js` prüft, dass sonst alles gleich ist.
 - Das Target „App“ bleibt unverändert `com.Sozialleistungslotse` (einzige Bundle-ID im Projekt). `ios-testflight.yml` lädt weiter nur SoLo hoch.
   Die neuen Bilder liegen im gemeinsamen Asset-Katalog, SoLo zeigt sie nicht an (wenige KB mehr im SoLo-Paket).
-- Probebau auf GitHub: Actions → „iOS Probebau Pflege“ → Run workflow (`.github/workflows/ios-pflege-probebau.yml`; Simulator, ohne Signatur,
-  kein Upload, kein TestFlight). Weg „xcconfig“ nur noch zum Vergleich.
+- Probebau auf GitHub: entfernt am 27.12.2026 (nicht ausgeliefert).
 
 **Symbol neu erzeugen:** `node tools/mkicon-pflege.js [vorschau.png]` (Playwright-Chromium; anderes Chromium mit `CHROME_PFAD=…`).
 

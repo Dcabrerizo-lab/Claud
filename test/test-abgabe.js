@@ -33,10 +33,17 @@ for (const l of A.LAEUFE) {
   const t = lies('.github/workflows/' + l.wf), job = [...t.matchAll(/^ {2}([\w-]+):\n(?: {4}#.*\n)*(?: {4}name: (.+)\n)?/gm)].flatMap((m) => [m[1], m[2] || '']);
   l.pflicht.forEach((p) => { const wort = p.replace(/[\\^$]/g, '').replace(/\(.*/, '').replace(/( (API )?\d+.*| \d\/\d.*)$/, '').replace(/\.\*.*/, '').replace(/^Teil$|^API$/, '').trim(); ck('[abgabe] ' + l.wf + ': Pflicht-Job „' + p + '“ gibt es', !wort || job.some((x) => x.includes(wort)) || t.includes(wort)); });
 }
+// Kein Pflicht-Job, der bei „Run workflow“ nie läuft (Prüfer-Fund 27.12.2026: „Oberfläche 390 px“ läuft nur bei Pull Requests, Tor 1 wäre nie grün geworden)
+for (const l of A.LAEUFE) for (const b of lies('.github/workflows/' + l.wf).split(/\n(?= {2}[\w-]+:\n)/)) {
+  const name = (/\n {4}name: (.+)/.exec(b) || [])[1], wenn = (/\n {4}if: (.+)/.exec(b) || [])[1] || '';
+  if (name && l.pflicht.some((p) => new RegExp(p.replace(/ API \d+\$?$/, '')).test(name))) ck('[abgabe] ' + l.wf + ': „' + name + '“ läuft auch von Hand', !(/event_name == '(pull_request|push|schedule)'/.test(wenn) && !/workflow_dispatch/.test(wenn)), wenn);
+}
+// Alles, was die App baut und in Tor 1 prüft, baut die ausgelieferte Fassung
+for (const w of ['ci.yml', 'schwer.yml', 'android-alt.yml', 'ios-build-check.yml']) ck('[abgabe] ' + w + ' baut die App in der ausgelieferten Fassung', !/^ *- run: npm run build:app\s*$/m.test(lies('.github/workflows/' + w)) && /build:app:start/.test(lies('.github/workflows/' + w)));
 ck('[abgabe] Kopie für die amtlichen Rechner je Start neu', A.kopieZweig('a'.repeat(40), 1000) !== A.kopieZweig('a'.repeat(40), 3000));
 const z = (a) => ({ l: A.LAEUFE[0], e: { ampel: a, text: '', url: '' } });
 ck('[abgabe] Bericht: ein offener Punkt = nicht bestanden', A.tabelle('main', 'a'.repeat(40), [z('🟢'), z('⚪')]).offen === 1 && /Nicht bestanden/.test(A.tabelle('main', 'a'.repeat(40), [z('🟢'), z('⚪')]).md));
-ck('[abgabe] Bericht: alles grün = bestanden', /\*\*Bestanden/.test(A.tabelle('main', 'a'.repeat(40), [z('🟢')]).md));
+ck('[abgabe] Bericht: alles grün, mit den zwei Punkten von Hand', /Läufe grün[\s\S]*von Hand/.test(A.tabelle('main', 'a'.repeat(40), [z('🟢')]).md));
 
 // Fund 27.12.2026: Freigabe-Prüfung und 390-px-Test liefen auf der Vollversion, dort fehlt „Antrag ausfüllen lassen“
 const f = lies('.github/workflows/freigabe.yml'), ci = lies('.github/workflows/ci.yml');

@@ -239,7 +239,8 @@ jobs:
       - run: npm ci
       - run: npm ci
         working-directory: app
-      - run: npm run build:app
+      - name: App-Inhalt bauen (ausgelieferte Fassung; bis 27.12.2026 lief hier die Vollversion)
+        run: if [ "${VARIANTE:-}" = pflege ]; then npm run build:app; else npm run build:app:start; fi
       - name: Debug-APK bauen (alte Version 1000 und neue Version 1001 für den Update-Test)
         working-directory: app/android
         run: |
@@ -324,7 +325,8 @@ jobs:
       - run: npm ci
       - run: npm ci
         working-directory: app
-      - run: npm run build:app
+      - name: App-Inhalt bauen (ausgelieferte Fassung; bis 27.12.2026 lief hier die Vollversion)
+        run: if [ "${VARIANTE:-}" = pflege ]; then npm run build:app; else npm run build:app:start; fi
       - name: Debug-APK bauen
         working-directory: app/android
         run: ./gradlew --no-daemon assembleDebug
@@ -364,7 +366,8 @@ jobs:
       - run: npm ci
       - run: npm ci
         working-directory: app
-      - run: npm run build:app
+      - name: App-Inhalt bauen (ausgelieferte Fassung; bis 27.12.2026 lief hier die Vollversion)
+        run: if [ "${VARIANTE:-}" = pflege ]; then npm run build:app; else npm run build:app:start; fi
       - name: Für den Simulator bauen (ohne Signatur)
         working-directory: app/ios/App
         run: |
