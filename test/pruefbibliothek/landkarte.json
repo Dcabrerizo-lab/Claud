@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-27",
- "testdateien": 464,
+ "testdateien": 468,
  "ausgeliefert": [
   "start"
  ],
@@ -4828,7 +4828,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/dom-test.js"
+    "test/dom-test.js",
+    "test/test-kindergeld-weitere.js"
    ]
   },
   {
@@ -5661,8 +5662,8 @@
     "test/dom-test.js",
     "test/test-akte-check-app.js",
     "test/test-akte-check.js",
-    "test/test-ergebnis-dom.js",
-    "test/test-fragen-kinderzuschlag.js"
+    "test/test-antwort-bindung.js",
+    "test/test-ergebnis-dom.js"
    ]
   },
   {
@@ -9153,9 +9154,9 @@
    "tests": [
     "test/test-elterngeld-antrag.js",
     "test/test-faelle.js",
+    "test/test-kindergeld-weitere.js",
     "test/test-musterbescheide-2.js",
-    "test/test-statistik.js",
-    "tools/mutationstest.js"
+    "test/test-statistik.js"
    ]
   },
   {

@@ -119,6 +119,7 @@ node test/test-ausfuellhilfe-recht.js
 node test/test-pdf-ausfuellen.js
 node test/test-akte.js
 node test/test-akte-anlagen.js
+node test/test-jobcenter-uh2-bb.js
 node test/test-akte-check.js
 node test/test-antragsweg.js
 node test/test-belege.js
@@ -144,9 +145,12 @@ node test/test-lastenzuschuss.js
 node test/test-angaben-vollstaendig.js
 node test/test-wbs-antrag.js
 node test/test-kinderzuschlag-antrag.js
+node test/test-kiz-weitere.js
 node test/test-fragen-kinderzuschlag.js
 node test/test-schriftzug.js
 node test/test-kindergeld-antrag.js
+node test/test-kindergeld-weitere.js
+node test/test-antwort-bindung.js
 node test/test-gleich.js
 node test/test-fragen-kindergeld.js
 node test/test-bafoeg-antrag.js

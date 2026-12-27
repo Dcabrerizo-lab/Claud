@@ -24,7 +24,7 @@ PDFs nie ins Repo. Mitliefern neben der App: Abschnitt „Mitliefern“. Vor dem
 | SH | B | B | F | V | B | B | B |
 | TH | V | B | B | V | B | B | B |
 
-Bundesweit gleich in allen 16 Ländern: Grundsicherungsgeld (12 Formulare) **V**, Kindergeld **V**, Kinderzuschlag **V**, BAföG **V**. Ohne Vordruck: Arbeitslosengeld und Rundfunkbeitrag (nur online, SoLo gibt Blatt oder Brief), Pflegegrad (Brief), Asylbewerberleistungen (Blatt). Lastenzuschuss: eigener Zweig.
+Bundesweit gleich in allen 16 Ländern: Grundsicherungsgeld (14 Formulare, seit 27.12.2026 mit UH2 und BB) **V**, Kindergeld (mit KG 12a Pflegekind und Anlage EU) **V**, Kinderzuschlag (mit Kurzantrag KiZ 1-K, KiZ 5c Unterhalt, KiZ 6 Vermögen) **V**, BAföG **V**. Bewusst nicht (27.12.2026): KiZ 5a und Anlage EKS (Selbständige: fast nur Monatstabellen), Anlage UF (Unfall, 7 Seiten) und KG 51 (Ausland, 150 Felder), fast alles von Hand; KiZ 5, KG 54 (Arbeitgeber) und KiZ 7, MEB (Arzt). Ohne Vordruck: Arbeitslosengeld und Rundfunkbeitrag (nur online, SoLo gibt Blatt oder Brief), Pflegegrad (Brief), Asylbewerberleistungen (Blatt). Lastenzuschuss: eigener Zweig.
 Elterngeld „V“: bundeseinheitlicher Antrag April 2025, Datei des Landkreises Zwickau; dass jedes dieser Länder ihn annimmt, ist nicht je Land belegt.
 
 - **Schleswig-Holstein, Wohngeld:** Das Bundesportal nennt für SH nur das „Formular Ihrer zuständigen Behörde“, keinen Landesvordruck (https://verwaltung.bund.de/leistungsverzeichnis/de/leistung/99107023037001/herausgeber/SH-279169726/region/010000000000, gelesen 25.12.2026). schleswig-holstein.de war hier nicht erreichbar → Blatt und zuständige Stelle.

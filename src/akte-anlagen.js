@@ -1,12 +1,13 @@
 // Weitere Jobcenter-Vordrucke aus der Haushaltsakte (bundesweit, Fassung 10/2026): Weiterbewilligungsantrag WBA und die Anlagen UH3 (Elternteil außerhalb),
-// VE (zusammen wohnen ohne Ehe), HG (Verwandte im Haushalt), UH1 (Unterhalt nach Trennung), SV (Kranken- und Pflegeversicherung).
+// VE (zusammen wohnen ohne Ehe), HG (Verwandte im Haushalt), UH1 (Unterhalt nach Trennung), SV (Kranken- und Pflegeversicherung); seit 27.12.2026 auch UH2 (Unterhalt bei Schwangerschaft) und BB (unabweisbarer besonderer Bedarf).
 // Reiner Rechenteil ohne Oberfläche und Speicher, baut auf src/akte.js auf. Felder: src/pdf-ausfuellen.js FASSUNGEN. Fragen und Feldhilfen am 25.12.2026 an den
-// amtlichen PDFs gelesen (arbeitsagentur.de/datei: weiterbewilligung-sgb2_ba042699, anlageuh3_ba033050, anlageve_ba033130, anlagehg_ba032950, anlageuh1_ba032990, anlagesv_ba033005).
+// amtlichen PDFs gelesen (arbeitsagentur.de/datei: weiterbewilligung-sgb2_ba042699, anlageuh3_ba033050, anlageve_ba033130, anlagehg_ba032950, anlageuh1_ba032990, anlagesv_ba033005; am 27.12.2026 anlageuh2_ba032995, anlagebb_ba032985).
+// UH2 nur, wenn der Vater nicht mit im Haushalt lebt (Abschnitt D „außerhalb der Bedarfsgemeinschaft“): Gibt es eine Partnerin oder einen Partner oder ist eine andere Person als die antragstellende schwanger, wird das zuerst gefragt (vaterHier).
 // Grundsätze wie in akte.js, dazu:
 //  - Eine Antwort aus der Akte zählt nur, wenn der Vordruck dieselbe Tatsache meint. Sonst eigene Frage. Offene Frage = leeres Feld, nie „nein“.
 //  - Tabellen: nur ganze Zeilen. Eine unvollständige Zeile bleibt weg und steht in fehlende().
 //  - WBA: Die Akte kann alt sein. Jeder Abschnitt wird erst nach „Stimmt das heute noch?“ = ja eingetragen; „keine Änderung“ nur nach ausdrücklichem „nein“ bzw. „Keine“.
-// Ablage (Teil der Akte): a.anlagen[<Personen-Kennung>][UH3|VE|HG|UH1|SV] = Antworten, a.anlagen[<Kennung>].verwandt = 'ja' | 'nein' (Rolle „andere“), a.wba = Antworten
+// Ablage (Teil der Akte): a.anlagen[<Personen-Kennung>][UH3|VE|HG|UH1|SV|UH2|BB] = Antworten, a.anlagen[<Kennung>].verwandt = 'ja' | 'nein' (Rolle „andere“), a.wba = Antworten
 // zum WBA. Schreiben nur über ablage(…, tag) bzw. ablageWba(a, tag): Sie merken sich, zu welchem Menschen die Kennung gehört (a.anlagenWer), damit nichts bei einem anderen landet.
 // PERSON: Könnte auf einer Karte jetzt ein anderer Mensch stehen, wird nichts gelöscht und nichts eingetragen, sondern gefragt (id 'person', Antwort über dieselbePerson()).
 // STAND: Antworten gelten im Kalendermonat. Danach bleiben sie gespeichert, es kommt eine Frage „stand“ (bestaetige()), bis dahin nichts eintragen. Ist der Bewilligungszeitraum
@@ -15,8 +16,9 @@
 // „VM“ meint in diesem Modul immer die Anlage VM zum WBA (hängt an vermoegenStimmt); für den Hauptantrag gilt Akte.eintraege().
 var AkteAnlagen = (function () {
   'use strict';
-  /* global Akte */
+  /* global Akte, Gleich, PersonenStand */
   var K = function () { return typeof Akte !== 'undefined' ? Akte : (typeof require === 'function' ? require('./akte.js') : null); };
+  var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : typeof require === 'function' ? require('./gleich.js') : null; }, PS = function () { return typeof PersonenStand !== 'undefined' ? PersonenStand : typeof require === 'function' ? require('./personen-stand.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
   var jn = function (v) { return v === 'ja' || v === 'nein' ? v : ''; };
   var plz = function (v) { var t = txt(v); return /^\d{5}$/.test(t) ? t : ''; };
@@ -31,7 +33,7 @@ var AkteAnlagen = (function () {
 
   // ---------- Fragen je Anlage ----------
   // art: jn (Ja/Nein-Knopf „feld“) | kreuz (ja = Kreuz „feld“) | wahl (kreuze: Antwort → Ankreuzfeld) | bg (Kennung einer Person der Bedarfsgemeinschaft, feld: [Vorname, Nachname]) |
-  // text | datum | monat (kuenftig: nicht vor dem laufenden Monat) | betrag | plz. selbst: Fragetext, wenn es um die antragstellende Person geht. wenn(w, x): nur dann gilt die Frage; w(id) = geprüfte Antwort einer anderen Frage (leer, wenn diese nicht gilt).
+  // text (re: nur in dieser Form) | datum (termin: heute oder später, bis 3 Wochen vorbei) | monat (kuenftig: nicht vor dem laufenden Monat) | betrag | plz. selbst: Fragetext, wenn es um die antragstellende Person geht. wenn(w, x): nur dann gilt die Frage; w(id) = geprüfte Antwort einer anderen Frage (leer, wenn diese nicht gilt).
   // hand: darf leer bleiben und steht dann als dieser Schlüssel in vonHand()
   var ist = function (id, v) { return function (w) { return w(id) === v; }; };
   function vertretung(mitJugendamt) {
@@ -64,6 +66,9 @@ var AkteAnlagen = (function () {
       { id: 'vereinbartBetrag', art: 'betrag', feld: 'numfUHZahlungVereinbart', wenn: ist('vereinbarung', 'ja'), frage: 'Welcher Betrag steht dort im Monat?' }];
   }
   var offenGetrennt = function (w, x) { return x.p.familienstand === 'getrennt'; }, nichtEhelich = ist('elternEhe', 'nein'), ohneVater = function (w) { return w('elternEhe') === 'nein' && w('vaterschaft') === 'nein'; }, lernt = function (w, x) { return x.jn('schueler') === 'ja'; };
+  // UH2: Fragen zum Vater erst, wenn klar ist, dass er nicht hier lebt
+  function nurAussen(l) { return l.map(function (q) { var alt = q.wenn; q.wenn = function (w, x) { return (!x.vaterMoeglich || w('vaterHier') === 'nein') && (!alt || alt(w, x)); }; return q; }); }
+  var vaterDa = function (w) { return /^(bekannt|verstorben)$/.test(w('vaStand')); }, TAGMONAT = /^(0?[1-9]|[12]\d|3[01])\.(0?[1-9]|1[0-2])\.?$/, wann = function (v) { return ist('wann', v); };
   var FRAGEN = {
     ALLGEMEIN: [ // Fragen, die zu keinem einzelnen Feld gehören
       { id: 'person', art: 'jn', frage: 'Ist das noch dieselbe Person?' }, // dieselbePerson()
@@ -105,6 +110,22 @@ var AkteAnlagen = (function () {
       { id: 'versorgen', art: 'jn', feld: 'rbtnAngehoeriger', frage: 'Versorgt ihr zusammen ein Kind oder Angehörige im Haushalt?' }, { id: 'verfuegen', art: 'jn', feld: 'rbtnVermoegen', frage: 'Darfst du über das Einkommen oder das Vermögen der Person verfügen?' },
       // Nr. 13: Wer eine Frage mit „ja“ beantwortet, kann der Vermutung widersprechen (Abschnitt C). Nur eigene Worte
       { id: 'gruende', art: 'text', feld: 'txtfEinstehensgemeinschaft', hand: 'gruende', wenn: function (w, x) { return x.p.rolle === 'partner' || ['partner', 'ueberEinJahr', 'gemeinsamesKind', 'versorgen', 'verfuegen'].some(function (y) { return w(y) === 'ja'; }); }, frage: 'Seht ihr euch nicht als Paar, das füreinander einsteht? Dann schreib auf, warum.' }],
+    UH2: [{ id: 'vaterHier', art: 'jn', wenn: function (w, x) { return x.vaterMoeglich; }, frage: 'Wohnt der Vater des ungeborenen Kindes hier bei euch?' }].concat(nurAussen([
+      { id: 'termin', art: 'datum', termin: true, feld: 'dateBGEntbindung', frage: 'Wann soll das Kind zur Welt kommen?' }].concat(elternteil('va', 'Kindsvater', 'Was weißt du über den Vater des ungeborenen Kindes?'), [
+      { id: 'anerkannt', art: 'jn', feld: 'rbtnVaterschaft', wenn: vaterDa, frage: 'Ist die Vaterschaft für das ungeborene Kind schon anerkannt?' }, { id: 'anerkanntAm', art: 'datum', vergangen: true, feld: 'dateVaterschaft', wenn: function (w) { return vaterDa(w) && w('anerkannt') === 'ja'; }, frage: 'An welchem Tag?' },
+      { id: 'unterhalt', art: 'jn', feld: 'rbtnUH', wenn: vaterDa, frage: 'Zahlt der Vater schon jetzt Unterhalt für die schwangere Person, oder gibt er Sachen?' }, { id: 'bar', art: 'kreuz', feld: 'chbxUHBarunterhalt', wenn: function (w) { return vaterDa(w) && w('unterhalt') === 'ja'; }, frage: 'Zahlt er Geld?' },
+      { id: 'barBetrag', art: 'betrag', feld: 'numfUHBarunterhalt', wenn: function (w) { return vaterDa(w) && w('unterhalt') === 'ja' && w('bar') === 'ja'; }, frage: 'Wie viel im Monat?' }, { id: 'ausstattung', art: 'kreuz', feld: 'chbxUHAusstattung', wenn: function (w) { return vaterDa(w) && w('unterhalt') === 'ja'; }, frage: 'Säuglingserstausstattung?' },
+      { id: 'kleidung', art: 'kreuz', feld: 'chbxUHBekleidung', wenn: function (w) { return vaterDa(w) && w('unterhalt') === 'ja'; }, frage: 'Schwangerschaftsbekleidung?' }], vertretung(true)))),
+    BB: [
+      { id: 'bedarf', art: 'text', feld: 'txtAreaBGBedarf', frage: 'Welchen unabweisbaren besonderen Bedarf möchtest du beantragen?' },
+      { id: 'wann', art: 'wahl', kreuze: { einmal: 'chbxBedarfEinmalig', monat: 'chbxBedarfMonatlich', viertel: 'chbxBedarfVierteljaehrlich', halb: 'chbxBedarfHalbjaehrlich', anders: 'chbxBedarfZahlungsrhythmus' }, frage: 'Wann entsteht der Bedarf?' },
+      { id: 'einmalAm', art: 'monat', feld: 'dateBedarfEinmalig', wenn: wann('einmal'), frage: 'In welchem Monat?' }, { id: 'monatAm', art: 'text', re: TAGMONAT, feld: 'dateBedarfMonatlich', wenn: wann('monat'), frage: 'Monatlich zum (TT.MM)' },
+      { id: 'viertelAm', art: 'text', re: TAGMONAT, feld: 'dateBedarfVierteljaehrlich', wenn: wann('viertel'), frage: 'Vierteljährlich zum (TT.MM)' }, { id: 'halbAm', art: 'text', re: TAGMONAT, feld: 'dateBedarfHalbjaehrlich', wenn: wann('halb'), frage: 'Halbjährlich zum (TT.MM)' },
+      { id: 'andersWie', art: 'text', feld: 'txtfBedarfZahlungsrhythmus', wenn: wann('anders'), frage: 'Wie oft?' },
+      { id: 'grund', art: 'text', frage: 'Weshalb entsteht der Bedarf?' }, { id: 'darlehen', art: 'text', wenn: wann('einmal'), frage: 'Weshalb ist ein Darlehen über das Jobcenter nicht möglich?' }, // Nr. 10: ein Feld für beides → eintraege()
+      { id: 'fest', art: 'jn', feld: 'rbtnBedarfHoeheFest', frage: 'Steht die Höhe schon fest?' }, { id: 'hoehe', art: 'betrag', feld: 'txtfBedarfHoehe', wenn: ist('fest', 'ja'), frage: 'Wie hoch ist der Bedarf?' },
+      { id: 'vorschuss', art: 'jn', feld: 'rbtnBedarfVorschuss', frage: 'Brauchst du einen Vorschuss?' }, { id: 'vorschussHoehe', art: 'betrag', feld: 'txtfBedarfVorschussHoehe', wenn: ist('vorschuss', 'ja'), frage: 'Wie hoch soll der Vorschuss sein?' },
+      { id: 'mehrBedarf', art: 'jn', frage: 'Gibt es noch einen anderen besonderen Bedarf?' }], // der Vordruck hat nur Platz für einen
     HG: [
       { id: 'mitWem', art: 'bg', feld: ['txtfBGVorname', 'txtfBGNachname'], wenn: function (w, x) { return !x.imHaushalt; }, frage: 'Mit wem von euch ist die Person verwandt?' },
       { id: 'verhaeltnis', art: 'text', feld: 'txtfVerwandschaftsverhaeltnis', wenn: function (w, x) { return !x.imHaushalt; }, frage: 'Wie ist sie verwandt? Zum Beispiel Mutter, Bruder, Schwiegervater' },
@@ -124,7 +145,7 @@ var AkteAnlagen = (function () {
       { id: 'zuschuss', art: 'jn', feld: 'rbtnKVPVZuschuss', frage: 'Willst du einen Zuschuss zu den Beiträgen für Kranken- und Pflegeversicherung beantragen?' }]
   };
   var KOPFPERSON = { UH3: ['txtfUHBVorname', 'txtfUHBNachname', 'dateUHBGebDatum'], UH1: ['txtfUHBVorname', 'txtfUHBNachname', 'dateUHBGebDatum'], VE: ['txtfVerwandterVorname', 'txtfVerwandterNachname', 'dateVerwandterGebDatum'],
-    HG: ['txtfDritteVorname', 'txtfDritteNachname'], SV: ['txtfBGVorname', 'txtfBGNachname', 'dateBGGebDatum'] };
+    HG: ['txtfDritteVorname', 'txtfDritteNachname'], SV: ['txtfBGVorname', 'txtfBGNachname', 'dateBGGebDatum'], UH2: ['txtfBGVorname', 'txtfBGNachname', 'dateBGGebDatum'], BB: ['txtfBGVorname', 'txtfBGNachname', 'dateBGGebDatum'] };
 
   // ---------- Ablage: Antworten hängen am Menschen, nicht an der Zeile ----------
   function wem(a, id) { return (a.personen || []).filter(function (p) { return p.id === id; })[0]; }
@@ -134,6 +155,37 @@ var AkteAnlagen = (function () {
   // Auch bei gleichem Namen (Vater und Sohn): Jahr anders oder zwei von Tag, Monat, Jahr anders. Ein Tippfehler nur im Tag oder Monat fragt nicht
   function anderesGeb(x, y) { var p = K().datum(x), q = K().datum(y); if (!p || !q) return false; p = p.split('.'); q = q.split('.'); return p[2] !== q[2] || (p[0] !== q[0] && p[1] !== q[1]); }
   function fremd(alt, neu) { return !!alt && ((!verwandterName(alt[0], neu[0]) && (alt[1] !== neu[1] || !alt[1])) || anderesGeb(alt[1], neu[1])); }
+  // Woran hängt eine Antwort außer an der Person selbst? Merker im Blatt: hierFuer (alle im Haushalt), bgFuer (ohne „andere“), ortFuer (Prüfzahl der Anschrift, nie die Anschrift selbst), partnerFuer. Gesetzt bei jedem
+  // Schreiben (ablage, ablageWba); weicht etwas ab, räumt loesen() genau diese Antworten weg. Test über alle Fragen: test/test-antwort-bindung.js
+  var HAUS = { UH2: ['vaterHier'], VE: ['gemeinsamesKind', 'versorgen'], HG: ['hilfe', 'hilfeWer', 'hilfeBetrag', 'hilfeWann'], WBA: ['haushaltStimmt', 'absehbar', 'absehbarText', 'vergangen'] },
+    BG = { WBA: ['geldStimmt', 'anspruchStimmt', 'vermoegenStimmt', 'kinderEinkommen', 'kinderSozial', 'verschieden', 'andereArt', 'absetzung'] },
+    ORT = { HG: ['wohnungInhaber', 'wohntKostenlos', 'beteiligung', 'wirKostenlos', 'wirZahlen', 'gesamtkosten'], WBA: ['haushaltStimmt', 'wohnungStimmt', 'zinsen', 'nebenkostenEigentum', 'heizkostenEigentum'] };
+  var MERKER = /^(stand|bez|fam|seit|hierFuer|bgFuer|ortFuer|partnerFuer|elternPruefen)$/;
+  function hierLeben(a, i, nurBg) { return a.personen.filter(function (p, j) { return j !== i && !(nurBg && p.rolle === 'andere'); }).map(function (p) { return p.id || '?'; }).sort().join(); }
+  function partnerId(a) { var p = a.personen.filter(function (x, i) { return i && x.rolle === 'partner'; })[0]; return p ? p.id || '?' : ''; }
+  function ortMerker(a) { var p = a.personen[0] || {}, t = txt(p.str) && plz(p.plz) && txt(p.ort) ? GL().schluessel({ str: p.str, nr: p.nr, plz: p.plz, ort: p.ort }) : '', h = 5381; if (!t) return ''; for (var i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return h.toString(36); }
+  function stempel(a, o, v, i) { if (HAUS[v]) o.hierFuer = hierLeben(a, i); if (BG[v]) o.bgFuer = hierLeben(a, i, true); if (ORT[v]) o.ortFuer = ortMerker(a); if (v === 'UH3') o.partnerFuer = partnerId(a); return o; }
+  function ohne(o, l) { l.forEach(function (k) { delete o[k]; }); }
+  // Die Eltern im Haushalt haben gewechselt: Wer „der eine“ und „der andere“ Elternteil ist, erst wieder bestätigen lassen (elternPruefen); Geld und Vertretung gegenüber dem alten Elternteil außerhalb neu fragen
+  function elternNeu(an, u) {
+    if (!u) return; if (u.elternWie && u.elternWie !== 'andere') elternVon((an[u.elternWie] || {}).UH3 || {}, u); delete u.elternWie;
+    Object.keys(u).forEach(function (k) { if (/^(unterhalt|vereinba|vorschuss|vertretung|wechsel$)/.test(k)) delete u[k]; }); if (Object.keys(u).some(function (k) { return ELTERN.test(k); })) u.elternPruefen = true;
+  }
+  // jemand: Kennung einer Karte, auf der jetzt ein anderer Mensch steht (Kennungen gleich, Haushalt trotzdem anders)
+  function loesen(a, jemand) {
+    var an = a.anlagen, ort = ortMerker(a), pa = partnerId(a), fremder = jemand ? wem(a, jemand) : null, blatt = function (o, v, i) {
+      if (HAUS[v] && (jemand || (o.hierFuer !== undefined && o.hierFuer !== hierLeben(a, i)))) { ohne(o, HAUS[v]); delete o.hierFuer; }
+      if (BG[v] && ((fremder && fremder.rolle !== 'andere') || (o.bgFuer !== undefined && o.bgFuer !== hierLeben(a, i, true)))) { ohne(o, BG[v]); delete o.bgFuer; }
+      if (ORT[v] && ort && o.ortFuer !== undefined && o.ortFuer !== ort) { if (o.ortFuer) ohne(o, ORT[v]); o.ortFuer = ort; } // leer: Anschrift erst später eingetragen
+    };
+    a.personen.forEach(function (p, i) {
+      var s = an[p.id]; if (!s) return; Object.keys(HAUS).forEach(function (v) { if (s[v]) blatt(s[v], v, i); });
+      if (s.verwandt && (jemand === (a.personen[0] || {}).id || (pa && jemand === pa) || (s.verwandtFuer !== undefined && s.verwandtFuer !== pa))) { delete s.verwandt; delete s.verwandtFuer; }
+      if (s.UH3 && p.beziehung === 'partnerkind' && ((pa && jemand === pa) || (s.UH3.partnerFuer !== undefined && s.UH3.partnerFuer !== pa))) { elternNeu(an, s.UH3); delete p.beziehung; }
+      if (s.UH3 && s.UH3.partnerFuer !== undefined) s.UH3.partnerFuer = pa; // auch beim eigenen Kind nachführen: Wird es später Kind des neuen Partners, ist das kein zweiter Wechsel
+    });
+    if (a.wba) blatt(a.wba, 'WBA', -1);
+  }
   var ELTERN = /^e[12]/;
   function elternVon(von, nach) { Object.keys(nach).forEach(function (k) { if (ELTERN.test(k)) delete nach[k]; }); Object.keys(von).forEach(function (k) { if (ELTERN.test(k)) nach[k] = von[k]; }); }
   // Person entfernt oder ausdrücklich „nein, jemand anderes“ (jemand = Kennung): alle Antworten zu ihr und Verweise auf sie verwerfen.
@@ -143,13 +195,14 @@ var AkteAnlagen = (function () {
       var p = wem(a, id); if (p && id !== jemand) return;
       var eltern = (an[id] || {}).UH3; delete an[id]; delete w[id]; if (p && a.personen[0] === p) { delete a.wba; w2 = {}; } // andere Person stellt den Antrag
       Object.keys(an).forEach(function (x) {
-        var h = an[x].HG, u = an[x].UH3; if (h) ['mitWem', 'hilfeWer'].forEach(function (y) { if (h[y] === id) delete h[y]; });
+        var h = an[x].HG, u = an[x].UH3; if (h && h.mitWem === id) ohne(h, ['mitWem', 'verhaeltnis']); if (h && h.hilfeWer === id) ohne(h, HAUS.HG); // „Mutter“ und der Betrag gehören zu genau diesem Menschen
         if (u && u.elternWie === id) { delete u.elternWie; elternVon(eltern || {}, u); if (Object.keys(u).some(function (k) { return ELTERN.test(k); })) u.elternPruefen = true; }
       });
       ['lohn', 'leistungen', 'verhaeltnis'].forEach(function (y) { if (w2[y]) delete w2[y][id]; });
-      delete w2.frueher; ['absetzungen', 'ehrenaemter', 'aenderungen'].forEach(function (y) { if (Array.isArray(w2[y])) w2[y].forEach(function (z) { if (z && z.wem === id) delete z.wem; }); });
+      if (p && a.personen[0] === p) a.personen.forEach(function (x, j) { if (j) { delete x.beziehung; delete x.geschwisterArt; var s = an[x.id]; if (s) { ohne(s, ['verwandt', 'verwandtFuer', 'VE', 'HG']); elternNeu(an, s.UH3); } } }); // alles, was „zu mir“ oder „zu euch“ meint
+      delete w2.frueher; ['absetzungen', 'ehrenaemter', 'aenderungen'].forEach(function (y) { if (Array.isArray(w2[y])) w2[y] = w2[y].filter(function (z) { return !(z && z.wem === id); }); }); // ganze Zeile: Betrag und Tag gehören zu diesem Menschen
     };
-    Object.keys(an).concat(Object.keys(w), Object.keys(w2.lohn || {}), Object.keys(w2.leistungen || {}), Object.keys(w2.verhaeltnis || {}), jemand || []).filter(function (x, i, l) { return l.indexOf(x) === i; }).forEach(weg);
+    Object.keys(an).concat(Object.keys(w), Object.keys(w2.lohn || {}), Object.keys(w2.leistungen || {}), Object.keys(w2.verhaeltnis || {}), jemand || []).filter(function (x, i, l) { return l.indexOf(x) === i; }).forEach(weg); loesen(a, jemand);
     return a;
   }
   // Der bestätigte Stand bleibt; nachgetragen wird nur ein sicher zugehöriger Name und ein vorher leeres Geburtsdatum. So fällt auch ein Tausch in zwei Schritten auf
@@ -160,18 +213,31 @@ var AkteAnlagen = (function () {
   }
   function gesperrt(a, i) { var p = a.personen[i]; return !!p && fremd((a.anlagenWer || {})[p.id], K().wer(p)); }
   // Antwort auf „Ist das noch dieselbe Person?“: ja = neuer Stand, Antworten bleiben; nein = Antworten zu ihr löschen
-  function dieselbePerson(a, person, ja) { var p = K().kennungen(a).personen[person || 0]; a.anlagenWer = a.anlagenWer || {}; if (!ja) putzen(a, p.id); a.anlagenWer[p.id] = K().wer(p); return a; }
+  // Anderer Mensch auf der Karte: Alles zum alten löschen, wie es die Frage verspricht (Familienstand, Arbeit, Geld, Ja/Nein-Antworten, Angaben für andere Anträge). Es bleiben nur, wer die Person ist, ihre Rolle und die Anschrift
+  // (sie gehört zum Haushalt). Besitz steht für alle zusammen: Ja/Nein neu fragen, nur das Auto des alten Menschen fällt weg
+  var BLEIBT = /^(id|rolle|vor|nach|geb|geburtsname|geburtsort|geburtsland|staat|str|nr|plz|ort|wohnland|lebtWoanders)$/;
+  function karteLeeren(a, p) {
+    var klein = function (v) { return txt(v).toLowerCase(); }, namen = [((a.anlagenWer || {})[p.id] || [])[0]], ps = a.personenStand || {}, ohneFest = jn((p.jn || {}).keinWohnsitz); Object.keys(ps).forEach(function (b) { var k = (ps[b].karten || {})[p.id]; if (k) namen.push(k[0] + ' ' + k[1]); }); namen = namen.map(klein).filter(Boolean);
+    Object.keys(p).forEach(function (k) { if (!BLEIBT.test(k)) delete p[k]; }); p.jn = {}; if (ohneFest && p === a.personen[0]) p.jn.keinWohnsitz = ohneFest;
+    if (p.rolle === 'andere') return; if (a.vermoegen) a.vermoegen = {}; if (Array.isArray(a.autos)) a.autos = a.autos.filter(function (x) { return !(x && namen.indexOf(klein(x.wem)) >= 0); });
+  }
+  // Dieselbe Antwort gilt auch für Kindergeld, Kinderzuschlag usw. (src/personen-stand.js), damit dort nicht noch einmal gefragt und nichts neu Beantwortetes gelöscht wird
+  function dieselbePerson(a, person, ja) { var p = K().kennungen(a).personen[person || 0]; a.anlagenWer = a.anlagenWer || {}; if (!ja) { karteLeeren(a, p); putzen(a, p.id); } a.anlagenWer[p.id] = K().wer(p); if (PS()) { if (ja) PS().antworte(a, p.id, false); else PS().andererMensch(a, p.id); } return a; }
+  // Antwort kam aus Kindergeld, Kinderzuschlag usw.: „andere Person“ gilt hier immer, auch bei gleichem Geburtsdatum; „nur berichtigt“ nur, wenn dieses Blatt sonst selbst fragen würde
+  function vonAussen(a, id, ja) { var i = a.personen.map(function (p) { return p.id; }).indexOf(id); if (i >= 0 && (!ja || (a.anlagenWer && gesperrt(a, i)))) dieselbePerson(a, i, ja); }
+  function aufraeumen(a) { return a.anlagenWer || a.wba ? merken(a) : a; }
   // Personen, deren offene Frage ein Blatt sperrt: antragstellende Person, die Person selbst und alle, auf die das Blatt verweist
   function sperren(a, v, i) {
     if (v === 'WBA') return a.personen.map(function (p, j) { return j; }).filter(function (j) { return gesperrt(a, j); });
     var p = a.personen[i] || {}, o = (a.anlagen[p.id] || {})[v] || {}, l = [0, i, i ? elternIndex(a, p) : 0]; [o.mitWem, o.hilfeWer, o.elternWie].forEach(function (id) { l.push(a.personen.indexOf(wem(a, id))); });
+    if (v === 'UH2' && o.hierFuer) l = l.concat(a.personen.map(function (x, j) { return j; })); // „Wohnt der Vater hier?“ meint alle im Haushalt
     return l.filter(function (j, k) { return j >= 0 && l.indexOf(j) === k && gesperrt(a, j); });
   }
   function personFragen(l) { return l.map(function (j) { return { id: 'person', seite: 'haushalt', person: j, grund: 'personenwechsel' }; }); }
   function ablage(a, person, vordruck, tag) {
     merken(a); var p = a.personen[person || 0], s = a.anlagen[p.id] = a.anlagen[p.id] || {}; if (!vordruck) return s;
-    var o = s[vordruck] = s[vordruck] || {}; if (!Object.keys(o).some(function (k) { return !/^(stand|bez|fam|seit)$/.test(k); })) { o.stand = tag; o.bez = p.beziehung || ''; }
-    return o;
+    var o = s[vordruck] = s[vordruck] || {}; if (!Object.keys(o).some(function (k) { return !MERKER.test(k); })) { o.stand = tag; o.bez = p.beziehung || ''; }
+    return stempel(a, o, vordruck, person || 0);
   }
   // „Stimmt noch“ zu einer Anlage bzw. zu übernommenen Eltern
   function bestaetige(a, vordruck, person, tag) {
@@ -183,11 +249,11 @@ var AkteAnlagen = (function () {
   // Dieselben Eltern wie ein anderes Kind (Kennung) oder 'andere'. Eigene Angaben verschwinden, sonst kämen sie später unbemerkt zurück
   function gleicheEltern(a, person, wie, tag) { var o = ablage(a, person, 'UH3', tag); if (wie !== o.elternWie || o.elternPruefen || o.bez !== (a.personen[person].beziehung || '')) { elternVon({}, o); delete o.elternPruefen; } o.elternWie = wie; o.bez = a.personen[person].beziehung || ''; return o; }
   // WBA: Im neuen Kalendermonat bleibt alles gespeichert, gilt aber erst wieder nach bestaetige(a, 'WBA', 0, tag). Einzelne Antworten lassen sich vorher ändern
-  function wbaLeer(w) { return !w || !Object.keys(w).some(function (k) { return !/^(stand|frueher|endeStand|endeFest)$/.test(k); }); }
+  function wbaLeer(w) { return !w || !Object.keys(w).some(function (k) { return !/^(stand|frueher|endeStand|endeFest|hierFuer|bgFuer|ortFuer)$/.test(k); }); }
   // endeStand = Ende des Bescheids beim letzten gültigen Stand. Im neuen Monat festgehalten, bevor die Person etwas ändert
   function ablageWba(a, tag) {
     merken(a); var w = a.wba = a.wba || {}; if (wbaLeer(w)) w.stand = tag;
-    if (frisch(w.stand, tag)) w.endeStand = txt(w.ende); else if (!w.endeFest) { w.endeStand = w.endeStand || txt(w.ende); w.endeFest = true; } return w;
+    if (frisch(w.stand, tag)) w.endeStand = txt(w.ende); else if (!w.endeFest) { w.endeStand = w.endeStand || txt(w.ende); w.endeFest = true; } return stempel(a, w, 'WBA', -1);
   }
   // Was nur zu einem Bewilligungszeitraum gehört: für den nächsten Antrag immer neu fragen. Die alten Antworten liegen in a.wba.frueher und werden nie eingetragen
   var ZEITRAUM = ['ende', 'haushaltStimmt', 'wohnungStimmt', 'geldStimmt', 'anspruchStimmt', 'vermoegenStimmt', 'absetzung', 'absetzungen', 'ehrenaemter', 'absehbar', 'absehbarText', 'vergangen', 'aenderungen'];
@@ -207,7 +273,7 @@ var AkteAnlagen = (function () {
     if (zeitraumVorbei(w, tag)) { neuerZeitraum(w); if (alt ? txt(neu) !== alt : endeNr(neu) >= monatNr(tag)) { w.ende = neu; if (w.frueher) w.frueher.ende = alt || ''; } }
     // Anderer Monat: Die Seite „stand“ zeigt nur die Einzelantworten. Zuhause, Geld und Besitz bestätigt die Person auf ihren eigenen Seiten, dort stehen die Werte (Fund 25.12.2026)
     if (!frisch(w.stand, tag)) Object.keys(STIMMT).forEach(function (k) { delete w[k]; });
-    w.stand = tag; w.endeStand = txt(w.ende); delete w.endeFest; return w;
+    w.stand = tag; w.endeStand = txt(w.ende); delete w.endeFest; return stempel(a, w, 'WBA', -1);
   }
   function sauber(a) { var k = JSON.parse(JSON.stringify(a || {})); if (!k.personen) k.personen = []; return putzen(K().kennungen(k)); } // Lesen ändert die Akte nie
 
@@ -217,15 +283,28 @@ var AkteAnlagen = (function () {
   function elternIndex(a, p) { return p.rolle !== 'kind' ? -1 : p.beziehung === 'leiblich' ? 0 : p.beziehung === 'partnerkind' ? partnerIndex(a) : -1; }
   function sicht(a, i, tag) {
     var p = a.personen[i], e = i ? elternIndex(a, p) : -1;
-    return { a: a, p: p, i: i, tag: tag, alter: K().alter(p.geb, tag), eltern: e, imHaushalt: e >= 0, blatt: K().blatt(p, i, tag), jn: function (id) { return jn((p.jn || {})[id]); } };
+    return { a: a, p: p, i: i, tag: tag, alter: K().alter(p.geb, tag), vaterMoeglich: i > 0 || partnerIndex(a) > 0, eltern: e, imHaushalt: e >= 0, blatt: K().blatt(p, i, tag), jn: function (id) { return jn((p.jn || {})[id]); } };
   }
   var bgIndex = function (a, id, tag) { for (var i = 0; i < a.personen.length; i++) if (a.personen[i].id === id && K().blatt(a.personen[i], i, tag)) return i; return -1; };
 
+  // UH2: Die Antwort „Wohnt der Vater hier?“ gilt nur für die Menschen, die damals hier lebten (hierFuer). Zieht jemand ein oder aus, wird neu gefragt; steht auf einer Karte jemand anderes, erst „Ist das noch dieselbe Person?“. Nur Kennungen: hierFuer geht mit der Weitergabe mit
+  function vaterHier(a, i, wert, tag) { var o = ablage(a, i, 'UH2', tag); o.vaterHier = wert; return o; }
+  // „Mit jemandem von euch verwandt?“ hängt an der antragstellenden Person und der Partnerin oder dem Partner
+  function verwandt(a, i, wert, tag) { var s = ablage(a, i, '', tag); s.verwandt = wert; s.verwandtFuer = partnerId(a); return s; }
+  function vaterGilt(a, i) { var o = (a.anlagen[(a.personen[i] || {}).id] || {}).UH2 || {}; return o.hierFuer === hierLeben(a, i) && !a.personen.some(function (p, j) { return gesperrt(a, j); }) ? jn(o.vaterHier) : ''; }
+  // Hauptantrag und „Weitere Anlagen“ zeigen dieselbe Liste: Vater lebt hier → kein UH2; lebt sicher woanders oder niemand sonst kann es sein → ohne „nur, wenn“ (Antwort nur aus diesem Monat)
+  function uh2Liste(a, l, tag) {
+    a = sauber(a); return l.map(function (f) {
+      if (f.vordruck !== 'UH2') return f; var i = f.person || 0, o = (a.anlagen[(a.personen[i] || {}).id] || {}).UH2 || {}, v = i > 0 || partnerIndex(a) > 0 ? (frisch(o.stand, tag) ? vaterGilt(a, i) : '') : 'nein';
+      return v === 'ja' ? null : v === 'nein' ? { vordruck: 'UH2', person: i } : { vordruck: 'UH2', person: i, vielleicht: 'wenn der Vater nicht mit im Haushalt lebt' };
+    }).filter(Boolean);
+  }
   // Formulare des Hauptantrags; für „andere“ Personen entscheidet die Frage „verwandt?“. Antragstellende Person unter 25 mit Verwandten: Eltern gehörten in die
   // Bedarfsgemeinschaft (HA Nr. 80, Anlage WEP) → weiter „?“
   function formulare(a, tag) {
     a = sauber(a); var x = K().alter((a.personen[0] || {}).geb, tag);
-    return K().formulare(a, tag).map(function (f) {
+    return uh2Liste(a, K().formulare(a, tag), tag).map(function (f) {
+      if (f.vordruck === 'UH2') return { vordruck: 'UH2', person: f.person || 0 };
       var p = f.vordruck === '?' && f.person ? a.personen[f.person] : null, v = p && p.rolle === 'andere' ? jn((a.anlagen[p.id] || {}).verwandt) : '';
       return v === 'nein' ? { vordruck: 'VE', person: f.person, vielleicht: 'nur, wenn das Jobcenter danach fragt (zum Beispiel bei WG oder Untermiete)' } : v === 'ja' && x !== null && x >= 25 ? { vordruck: 'HG', person: f.person } : f;
     });
@@ -253,11 +332,12 @@ var AkteAnlagen = (function () {
     if (q.art === 'jn' || q.art === 'kreuz') return jn(v);
     if (q.art === 'wahl') return Object.prototype.hasOwnProperty.call(q.kreuze, v) ? v : '';
     if (q.art === 'bg') return bgIndex(x.a, v, x.tag) >= 0 && v !== x.p.id ? v : '';
-    if (q.art === 'datum') { var d = datum(v, q.vergangen, x.tag), t = q.vorTrennung ? K().seit(x.p, x.tag) : ''; return d && t && iso(d) > iso(t) ? '' : d; }
+    if (q.art === 'datum') { var d = datum(v, q.vergangen, x.tag), t = q.vorTrennung ? K().seit(x.p, x.tag) : ''; if (q.termin && d && x.tag && Date.parse(iso(d)) < Date.parse(x.tag) - 21 * 864e5) return ''; return d && t && iso(d) > iso(t) ? '' : d; }
     if (v === UNBEKANNT && q.unbekannt) return '';
     if (q.art === 'monat') { var mo = monat(v); return mo && q.kuenftig && x.tag && mo.slice(3) + '-' + mo.slice(0, 2) < x.tag.slice(0, 7) ? '' : mo; } // „voraussichtlich“ nie in der Vergangenheit
-    return q.art === 'betrag' ? K().betrag(v) : q.art === 'plz' ? plz(v) : txt(v);
+    return q.art === 'betrag' ? K().betrag(v) : q.art === 'plz' ? plz(v) : q.re ? tagMonat(txt(v), q.re) : txt(v);
   }
+  function tagMonat(v, re) { var m = re.exec(v); return m ? ('0' + +m[1]).slice(-2) + '.' + ('0' + +m[2]).slice(-2) : ''; } // BB Nr. 9 (TT.MM)
   // Geschwister mit denselben Eltern: elternWie = Kennung eines früheren Kindes mit gleicher Beziehung und eigener Anlage UH3; 'andere' = andere Eltern
   function elternWahl(a, i, tag, auchAlt) {
     var p = a.personen[i], aus = []; if (!p || p.rolle !== 'kind' || !p.beziehung) return aus;
@@ -267,6 +347,7 @@ var AkteAnlagen = (function () {
   // Alles, was für eine Anlage gilt: { x, w, fragen: [{ q, person }], quelle, wahl }
   function stand(a, v, i, tag) {
     var x = sicht(a, i, tag), o = Object.assign({}, (a.anlagen[x.p.id] || {})[v]), quelle = i, wahl = [], liste = FRAGEN[v], pruefen1 = false, waise = false, quelleAlt = false;
+    if (v === 'UH2' && x.vaterMoeglich && !vaterGilt(a, i)) delete o.vaterHier;
     if (v === 'UH3') {
       wahl = elternWahl(a, i, tag); var wie = o.elternWie && o.elternWie !== 'andere' ? o.elternWie : '';
       if (wie) {
@@ -277,11 +358,11 @@ var AkteAnlagen = (function () {
       if (x.imHaushalt) liste = liste.filter(function (q) { return !/^e1/.test(q.id); }); // „der eine Elternteil“ steht schon in der Akte
     }
     var w = function (id) { var q = liste.filter(function (y) { return y.id === id; })[0]; return !q || (q.wenn && !q.wenn(w, x)) ? '' : pruefen(q, o[id], x); };
-    var offen = wahl.length && quelle === i && o.elternWie !== 'andere' && !pruefen1, zu = offen || pruefen1 || quelleAlt, leer = Object.keys(o).every(function (k) { return /^(stand|bez|fam|seit)$/.test(k); }); // offen: erst klären, ob es dieselben Eltern sind
+    var offen = wahl.length && quelle === i && o.elternWie !== 'andere' && !pruefen1, zu = offen || pruefen1 || quelleAlt, leer = Object.keys(o).every(function (k) { return MERKER.test(k); }); // offen: erst klären, ob es dieselben Eltern sind
     // Derselbe Mensch wäre „der eine“ und „der andere“ Elternteil (zum Beispiel nach geänderter Beziehung)
     var e = x.imHaushalt ? K().wer(a.personen[x.eltern]) : v === 'UH3' ? K().wer({ vor: w('e1Vor'), nach: w('e1Nach'), geb: w('e1Geb') }) : null, e2 = v === 'UH3' ? K().wer({ vor: w('e2Vor'), nach: w('e2Nach'), geb: w('e2Geb') }) : ['', ''];
     var gleich = !!e && !!e[0].trim() && e[0] === e2[0] && (e[1] === e2[1] || !e2[1]), vater = v === 'UH3' && w('vaterschaft') === 'ja' && (w('e1Stand') === 'unbekannt' || w('e2Stand') === 'unbekannt');
-    return { x: x, w: w, o: o, quelle: quelle, wahl: wahl, wahlOffen: !!offen, pruefen: pruefen1, waise: waise, quelleAlt: quelleAlt, gleich: gleich, vater: vater, alt: !leer && !frisch(o.stand, tag),
+    return { x: x, w: w, o: o, quelle: quelle, wahl: wahl, wahlOffen: !!offen, zu: !!zu, pruefen: pruefen1, waise: waise, quelleAlt: quelleAlt, gleich: gleich, vater: vater, alt: !leer && !frisch(o.stand, tag),
       fragen: liste.filter(function (q) { return (!q.wenn || q.wenn(w, x)) && !(zu && ELTERN.test(q.id)); }).map(function (q) { return { q: q, person: /^e[12]/.test(q.id) ? quelle : i }; }) };
   }
 
@@ -311,6 +392,7 @@ var AkteAnlagen = (function () {
       if (s.gleich && !s.pruefen) aus.push({ id: 'e2Stand', seite: v, person: s.quelle, grund: 'widerspruch' }); if (s.vater) aus.push({ id: 'vaterschaft', seite: v, person: i, grund: 'widerspruch' });
     }
     s.fragen.forEach(function (y) { if (!y.q.hand && !s.w(y.q.id) && !(y.q.unbekannt && s.o[y.q.id] === UNBEKANNT)) aus.push({ id: y.q.id, seite: v, person: y.person }); });
+    if (v === 'UH2' && s.w('unterhalt') === 'ja' && ['bar', 'ausstattung', 'kleidung'].every(function (y) { return s.w(y) === 'nein'; })) aus.push({ id: 'unterhalt', seite: v, person: i, grund: 'widerspruch' });
     if (v === 'VE' && p.rolle !== 'partner' && s.w('partner') === 'ja') aus.push({ id: 'partner', seite: v, person: i, grund: 'widerspruch' }); // dann ist die Rolle im Haushalt falsch
     return aus;
   }
@@ -324,9 +406,11 @@ var AkteAnlagen = (function () {
   function eintraege(a, v, person, tag) {
     a = sauber(a); if (!a.personen.length) return []; if (v === 'WBA') return eintraegeWba(a, tag); if (v === 'VM') return vmStimmt(a, tag) ? K().eintraege(a, 'VM', 0, tag) : [];
     var i = person || 0, f = KOPFPERSON[v] && a.personen[i] ? noetig(a, v, i, tag) : null; if (!f || ungeklaert(a, f) || sperren(a, v, i).length) return [];
-    var s = schreiber(), st = stand(a, v, i, tag); if (st.alt) return []; var x = st.x, p = x.p, kp = KOPFPERSON[v];
+    var s = schreiber(), st = stand(a, v, i, tag); if (st.alt) return []; var x = st.x, p = x.p, kp = KOPFPERSON[v]; if (v === 'UH2' && x.vaterMoeglich && st.w('vaterHier') !== 'nein') return [];
+    // Nr. 10 der Anlage BB: Grund und, bei einmaligem Bedarf, warum kein Darlehen geht, in einem Feld; nur beides zusammen
     kopf(s, a); s.t(kp[0], txt(p.vor)); s.t(kp[1], txt(p.nach)); if (kp[2]) s.t(kp[2], datum(p.geb));
     if (v === 'VE') { if (p.rolle === 'partner') s.k('rbtnPartner', 'ja'); else if (st.w('partner') === 'ja') return []; }
+    if (v === 'BB' && st.w('grund') && (st.w('wann') !== 'einmal' || st.w('darlehen'))) s.t('txtAreaBedarfGrund', st.w('grund') + (st.w('wann') === 'einmal' ? ' Ein Darlehen ist nicht möglich: ' + st.w('darlehen') : ''));
     if (v === 'HG' && x.imHaushalt) { var mit = a.personen[x.eltern]; s.t('txtfBGVorname', txt(mit.vor)); s.t('txtfBGNachname', txt(mit.nach)); s.t('txtfVerwandschaftsverhaeltnis', 'Kind'); }
     if (v === 'UH1') {
       var g = p.familienstand === 'getrennt', seit = !g ? st.w('scheidungAm') : K().seit(p, tag);
@@ -359,8 +443,10 @@ var AkteAnlagen = (function () {
     var st = stand(a, v, i, tag); if (st.alt) return ['ganz', 'unterschrift']; var x = st.x, w = st.w, dazu = function (k) { if (aus.indexOf(k) < 0) aus.push(k); };
     if (v === 'VE' && x.p.rolle !== 'partner' && w('partner') === 'ja') return ['ganz', 'unterschrift'];
     st.fragen.forEach(function (y) { if (y.q.hand && !w(y.q.id)) dazu(y.q.hand); else if (y.q.unbekannt && st.o[y.q.id] === UNBEKANNT) dazu('unbekanntAussen'); });
-    if (['e1Land', 'e2Land', 'exLand'].some(function (l) { return w(l) && !inland(w(l)); })) dazu('plzAusland');
-    if (w('e1Stand') === 'verstorben' || w('e2Stand') === 'verstorben' || w('exVerstorben') === 'ja') dazu('erben');
+    if (['e1Land', 'e2Land', 'exLand', 'vaLand'].some(function (l) { return w(l) && !inland(w(l)); })) dazu('plzAusland');
+    if (w('e1Stand') === 'verstorben' || w('e2Stand') === 'verstorben' || w('exVerstorben') === 'ja' || (v === 'UH2' && w('vaStand') === 'verstorben')) dazu('erben');
+    if (v === 'UH2') { if (x.vaterMoeglich && w('vaterHier') !== 'nein') return ['ganz', 'unterschrift']; dazu('mutterpass'); if (w('anerkannt') === 'ja') dazu('anerkennung'); if (w('unterhalt') === 'ja') dazu('unterhaltBelege'); }
+    if (v === 'BB') { dazu('bedarfBelege'); if (w('mehrBedarf') === 'ja') dazu('bedarfMehr'); }
     if (v === 'UH3' && x.imHaushalt) { dazu('landEltern'); if (!txt(a.personen[x.eltern].geburtsname)) dazu('geburtsnameEltern'); if (!anschrift(a).str && jn((a.personen[0].jn || {}).keinWohnsitz) === 'ja') dazu('anschrift'); }
     if (v === 'SV') { var alle = st.fragen.filter(function (y) { return y.q.id !== 'zuschuss'; }); if (alle.every(function (y) { return w(y.q.id) === 'nein'; })) dazu('kasseWaehlen'); dazu('merkblaetter'); }
     return aus.concat('unterschrift');
@@ -510,7 +596,7 @@ var AkteAnlagen = (function () {
     if (/^txtfPerson(Str|HausNr|Plz|Ort)$/.test(feld)) return /^txtfPerson(Str|HausNr|Plz|Ort)$/;
     if (/^txtfVertretung/.test(feld)) return /^txtfVertretung/; if (/^txtf(BG(Vorname|Nachname)|Verwandschaftsverhaeltnis)$/.test(feld)) return /^txtf(BG(Vorname|Nachname)|Verwandschaftsverhaeltnis)$/;
     if (/^txtfUnterstuetzter/.test(feld)) return /^txtfUnterstuetzter/;
-    var b = /^txtf(Eltern2|Eltern|UHBEhe)(Vorname|Nachname|Str|HausNr|Plz|Ort|Land)$/.exec(feld); if (b) return new RegExp(/name$/.test(b[2]) ? '^(txtf|dat[ea]|txtarea)' + b[1] + '(?!2)' : '^txtf' + b[1] + '(Str|HausNr|Plz|Ort|Land)$');
+    var b = /^txtf(Eltern2|Eltern|UHBEhe|Kindsvater)(Vorname|Nachname|Str|HausNr|Plz|Ort|Land)$/.exec(feld); if (b) return new RegExp(/name$/.test(b[2]) ? '^(txtf|dat[ea]|txtarea)' + b[1] + '(?!2)' : '^txtf' + b[1] + '(Str|HausNr|Plz|Ort|Land)$');
     return new RegExp('^' + feld + '$');
   }
   // P = PdfAusfuellen, L = pdf-lib → Promise { bytes, zuLang: [Feld], leer }. leer: nichts eingetragen (bytes = null), das Blatt ganz von Hand
@@ -525,14 +611,18 @@ var AkteAnlagen = (function () {
     return versuch(liste);
   }
   // Texte zu vonHand() (Deutsch; Übersetzung mit der Einbindung)
-  var HAND = { ganz: 'Das ganze Formular', wohnungAlt: 'Alles zur Wohnung: Die Angaben sind noch nicht für die neue Anschrift bestätigt', unterschrift: 'Datum und Unterschrift', geburtsnameAussen: 'Früherer Name des Elternteils oder der früheren Partnerin oder des früheren Partners, wenn anders', wohnhaftBeiAussen: 'Bei wem diese Person wohnt, wenn du es weißt', plzAusland: 'Postleitzahl im Ausland',
+  var HAND = { bedarfMehr: 'Für den anderen besonderen Bedarf eine weitere Anlage BB ausfüllen oder ein Extrablatt beilegen', ganz: 'Das ganze Formular', wohnungAlt: 'Alles zur Wohnung: Die Angaben sind noch nicht für die neue Anschrift bestätigt', unterschrift: 'Datum und Unterschrift', geburtsnameAussen: 'Früherer Name des Elternteils oder der früheren Partnerin oder des früheren Partners, wenn anders', wohnhaftBeiAussen: 'Bei wem diese Person wohnt, wenn du es weißt', plzAusland: 'Postleitzahl im Ausland',
     erben: 'Wer geerbt hat, mit Kontaktdaten (unter „Sonstige Mitteilungen“)', landEltern: 'Land des Elternteils im Haushalt', geburtsnameEltern: 'Früherer Name des Elternteils im Haushalt, wenn anders', anschrift: 'Anschrift', gruende: 'Warum ihr nicht füreinander einsteht, falls das so ist',
     gesamtkosten: 'Kosten der ganzen Wohnung, wenn du sie kennst', kasseWaehlen: 'Eine gesetzliche Krankenkasse wählen und den Nachweis in zwei Wochen abgeben', merkblaetter: 'Vor der Unterschrift die zwei Merkblätter zur Krankenversicherung lesen (steht im Formular)', mitbewohner: 'Mit wem du sonst noch zusammenwohnst',
     mehrPersonen: 'Weitere Personen im Haushalt (die Tabelle hat 7 Zeilen)', 'zu:zweiteStelle': 'Zweiter Arbeitgeber mit Lohn', mehrArbeit: 'Weitere Personen mit Arbeit', selbstEinkommen: 'Einkommen aus Selbständigkeit (Anlage EKS)', kinderEinkommen: 'Fragen 16, 18, 19, 21 und 22: eigenes Geld eines Kindes unter 15', bgUnklar: 'Fragen 16 und 18 bis 21, soweit offen: Es ist nicht sicher, wer zu deiner Bedarfsgemeinschaft gehört. Frag das Jobcenter',
     schwangerschaft: 'Schwangerschaft: Weiß das Jobcenter schon davon? Wenn nicht, bei Frage 26 eintragen', unbekanntAussen: 'Angaben zum Elternteil oder zur früheren Partnerin oder zum früheren Partner, die du nicht weißt', zuLang: 'Passt nicht ins Feld. Diese Zeile bitte selbst eintragen', mehrLeistungen: 'Weitere Leistungen (die Tabelle hat 4 Zeilen)',
-    mehrAbsetzungen: 'Weitere geänderte Kosten', mehrEhrenamt: 'Weitere Ehrenämter', mehrAenderungen: 'Weitere Änderungen', anspruchAndere: 'Frage 24: Jemand in deinem Haushalt hat Ansprüche gegen andere', unfallAndere: 'Frage 25: Jemand in deinem Haushalt wurde durch andere verletzt', kontoauszuege: 'Kontoauszüge aller Konten der letzten drei Monate beilegen' };
+    mehrAbsetzungen: 'Weitere geänderte Kosten', mehrEhrenamt: 'Weitere Ehrenämter', mehrAenderungen: 'Weitere Änderungen', anspruchAndere: 'Frage 24: Jemand in deinem Haushalt hat Ansprüche gegen andere', unfallAndere: 'Frage 25: Jemand in deinem Haushalt wurde durch andere verletzt', kontoauszuege: 'Kontoauszüge aller Konten der letzten drei Monate beilegen',
+    mutterpass: 'Nachweise zur Schwangerschaft in Kopie beilegen, zum Beispiel vom Mutterpass die Seite mit dem Termin', anerkennung: 'Vaterschaftsanerkennung mit Zustimmung der Mutter in Kopie beilegen', unterhaltBelege: 'Nachweise über den Unterhalt beilegen, zum Beispiel Kontoauszüge oder Quittungen', bedarfBelege: 'Belege zum besonderen Bedarf beilegen, zum Beispiel einen Kostenvoranschlag. Das Geld ist nur für diesen Zweck, Quittungen aufheben' };
 
-  return { FRAGEN: FRAGEN, FRAGENWBA: FRAGENWBA, STIMMT: STIMMT, ABSEHBAR: ABSEHBAR, LEISTUNG: LEISTUNG, HAND: HAND, UNBEKANNT: UNBEKANNT, ablage: ablage, dieselbePerson: dieselbePerson, bestaetige: bestaetige, gleicheEltern: gleicheEltern, ablageWba: ablageWba, neuerWba: neuerWba, elternWahl: function (a, i, tag) { return elternWahl(sauber(a), i, tag); },
+  // Antworten, die für dieses Blatt gerade gelten (gleicher Lesweg wie eintraege())
+  function gueltige(a, v, i, tag) { a = sauber(a); if (!a.personen[i] || sperren(a, v, i).length) return {}; var s = stand(a, v, i, tag), o = s.alt ? {} : Object.assign({}, s.o); if (s.zu) Object.keys(o).forEach(function (k) { if (ELTERN.test(k)) delete o[k]; }); return o; }
+  function gueltigeWba(a, tag) { return wbaVon(sauber(a), tag); }
+  return { gueltige: gueltige, gueltigeWba: gueltigeWba, sauber: sauber, aufraeumen: aufraeumen, vonAussen: vonAussen, verwandt: verwandt, uh2Liste: uh2Liste, vaterHier: vaterHier, FRAGEN: FRAGEN, FRAGENWBA: FRAGENWBA, STIMMT: STIMMT, ABSEHBAR: ABSEHBAR, LEISTUNG: LEISTUNG, HAND: HAND, UNBEKANNT: UNBEKANNT, ablage: ablage, dieselbePerson: dieselbePerson, bestaetige: bestaetige, gleicheEltern: gleicheEltern, ablageWba: ablageWba, neuerWba: neuerWba, elternWahl: function (a, i, tag) { return elternWahl(sauber(a), i, tag); },
     formulare: formulare, formulareWba: formulareWba, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, fuellen: fuellen };
 })();
 if (typeof module !== 'undefined') module.exports = AkteAnlagen;

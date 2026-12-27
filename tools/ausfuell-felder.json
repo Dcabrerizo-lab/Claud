@@ -40,6 +40,9 @@
   ["\\=Ja \\| .*(escheid|Policen|Nachweis|erklärung|Angaben zum Verm|Sonstiges)|^sonstiges","unterlagen"],
   ["Name|Datum|Euro|^JA|^NEIN|^\\d","~"]
 ],
+"BB-2026-10": [
+  ["^dateUnterschrift","unterschrift"]
+],
 "BE": [
   ["Antragsnummer|Eingangsst","=amt"],
   ["Person/","ungeborenesKind"],
@@ -344,6 +347,17 @@
   ["Pkt-7","zu:ausland"],
   ["Datum-","unterschrift"]
 ],
+"KG12A": [
+  ["KG-Nr\\[","kindergeldnummer"],
+  ["KG-Nr-bisher","pkNummer"],
+  ["Sonstiges","pkSonst"],
+  ["Datum-1","unterschrift"]
+],
+"KG1ANEU": [
+  ["KG-Nr\\[","kindergeldnummer"],
+  ["zum-Antrag-vom","antragVomEu"],
+  ["Datum-1","unterschrift"]
+],
 "KI": [
   ["^txtf(AZR|NatID)Nr","auslaenderNummern"],
   ["^rbtn(Schulbedarf|Schwanger|Einnahmen)|^dateEntbindung","kindRest"],
@@ -371,6 +385,21 @@
 "KIZ1ANA": [
   ["KG-Nr\\[","kindergeldnummer"],
   ["Antragsdatum|Datum.*Antrag","datum"]
+],
+"KIZ1K": [
+  ["KG-Nr\\[","kindergeldnummer"],
+  ["KG-Nr-zweiter","kindergeldnummerPartner"],
+  ["Titel\\[","titel"],
+  ["Datum.*Antrag","datum"],
+  ["-ja\\[","=ohneja"]
+],
+"KIZ5C": [
+  ["KG-Nr\\[","kindergeldnummer"],
+  ["Datum.*Antrag","datum"]
+],
+"KIZ6": [
+  ["KG-Nr\\[","kindergeldnummer"],
+  ["Datum.*Antrag","datum"]
 ],
 "KIZ1ANK": [
   ["KG-Nr\\[","kindergeldnummer"],
@@ -563,6 +592,9 @@
 ],
 "UH1": [
   ["^txtareaSonstiges","erben"]
+],
+"UH2": [
+  ["^txtareaSonstige","=freiwillig"]
 ],
 "UH3": [
   ["^txtareaSonstiges","=freiwillig"]

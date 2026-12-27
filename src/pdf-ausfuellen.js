@@ -103,7 +103,12 @@ var PdfAusfuellen = (function () {
       fa('UH1', 'Anlage UH1', 'anlageuh1_ba032990', 41, '15fdeca7e93bdd',
         ['txtfUHBVorname', 'txtfUHBNachname', 'dateUHBGebDatum', 'dateUHBVerheiratet', 'dateUHBGetrennt', 'dateUHBScheidungAntrag', 'dateUHBScheidung'].concat(aussen('UHBEhe', 'dataUHBEheGebDatum'), ['numfUHZahlung', 'numfUHZahlungVereinbart'], vertr),
         ['chbxUHBVerheiratet', 'chbxUHBScheidungAntrag', 'chbxUHBScheidung', 'chbxUHBEheVerstorben'].concat(durch), ['rbtnUH', 'rbtnUHVereinbarung', 'rbtnVertretung']),
-      fa('SV', 'Anlage SV', 'anlagesv_ba033005', 14, 'f262e65404ad8', ['txtfBGVorname', 'txtfBGNachname', 'dateBGGebDatum'], [], ['rbtnPKV', 'rbtnSelbstaendig', 'rbtnBeihilfe', 'rbtnVersFrei', 'rbtnKVPVZuschuss'])
+      fa('SV', 'Anlage SV', 'anlagesv_ba033005', 14, 'f262e65404ad8', ['txtfBGVorname', 'txtfBGNachname', 'dateBGGebDatum'], [], ['rbtnPKV', 'rbtnSelbstaendig', 'rbtnBeihilfe', 'rbtnVersFrei', 'rbtnKVPVZuschuss']),
+      // UH2 und BB: Feldhilfen gelesen und am Seitenbild geprüft 27.12.2026
+      fa('UH2', 'Anlage UH2', 'anlageuh2_ba032995', 41, '1143f3980e5b53', ['txtfBGVorname', 'txtfBGNachname', 'dateBGGebDatum', 'dateBGEntbindung'].concat(aussen('Kindsvater', 'dateKindsvaterGebDatum'), ['dateVaterschaft', 'numfUHBarunterhalt'], vertr),
+        ['chbxKindsvaterUnbekannt', 'chbxKindsvaterBekannt', 'chbxKindsvaterVerstorben', 'chbxUHBarunterhalt', 'chbxUHAusstattung', 'chbxUHBekleidung', 'chbxVertretungJugendamt'].concat(durch), ['rbtnVaterschaft', 'rbtnUH', 'rbtnVertretung']),
+      fa('BB', 'Anlage BB', 'anlagebb_ba032985', 25, '1a1c6b402922c2', ['txtfBGVorname', 'txtfBGNachname', 'dateBGGebDatum', 'txtAreaBGBedarf', 'dateBedarfEinmalig', 'dateBedarfMonatlich', 'dateBedarfVierteljaehrlich', 'dateBedarfHalbjaehrlich', 'txtfBedarfZahlungsrhythmus', 'txtAreaBedarfGrund', 'txtfBedarfHoehe', 'txtfBedarfVorschussHoehe'],
+        ['chbxBedarfEinmalig', 'chbxBedarfMonatlich', 'chbxBedarfVierteljaehrlich', 'chbxBedarfHalbjaehrlich', 'chbxBedarfZahlungsrhythmus'], ['rbtnBedarfHoeheFest', 'rbtnBedarfVorschuss'])
     ];
   }
   // privat (Entscheidung David 25.12.2026): Konto, Steuer-ID, Rentenversicherungsnummer, Geschlecht; nur mit aus: 'privat' (Akte.privatEintraege, wird nie gespeichert)
@@ -185,11 +190,12 @@ var PdfAusfuellen = (function () {
   function gueltig(feld, wert) {
     var v = String(wert == null ? '' : wert).trim();
     if (!v) return false;
+    if (feld === 'dateBedarfEinmalig') return /^(0[1-9]|1[0-2])\.\d{4}$/.test(v); if (/^dateBedarf/.test(feld)) return /^\d{2}\.\d{2}$/.test(v); // BB Nr. 9: MM.JJJJ bzw. TT.MM
     if (/^dat[ea](?=[A-Z])/.test(feld)) /* FALLE: UH1 Nr. 11 heißt im PDF „data…“ */ return /^\d{2}\.\d{2}\.\d{4}$/.test(v);
     if (/StIDNr$/.test(feld)) return /^\d{11}$/.test(v);
     if (/^numf/.test(feld)) return /^(\d{1,3}(\.\d{3})*|\d+)(,\d{1,2})?$/.test(v);
     if (/Plz$/.test(feld)) return /^\d{5}$/.test(v);
-    return v.length <= (/^txtarea|^txtfEinstehensgemeinschaft$/.test(feld) ? 2000 : 200); // mehrzeilige Felder: Platz prüft passt()
+    return v.length <= (/^txtarea|^txtArea|^txtfEinstehensgemeinschaft$/.test(feld) ? 2000 : 200); // mehrzeilige Felder: Platz prüft passt()
   }
   // Vorschläge für eine erkannte Fassung: [{ feld, w, wert, alt, vorschlag }] in der Reihenfolge von fassung.sicher.
   // alt = Wert, der schon im PDF steht. Steht dort schon etwas anderes, bleibt es (wert = alt) und SoLo zeigt den Vorschlag nur an.

@@ -19,10 +19,11 @@
 //   alle: einStand, ausStand (jjjj-mm-tt), ein, aus: [Kürzel aus EIN/AUS] | ['Keine'], lohnNachweis: abrechnung | bescheinigung, selbstNachweis: ja | nein, km, tage
 var KinderzuschlagAntrag = (function () {
   'use strict';
-  /* global Akte, Gleich, PersonenStand */
+  /* global Akte, Gleich, KizWeitere, PersonenStand */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
   var PS = function () { return typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('./personen-stand.js') : null; };
   var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : node ? require('./gleich.js') : null; };
+  var WV = function () { return typeof KizWeitere !== 'undefined' ? KizWeitere : node ? require('./kiz-weitere.js') : null; }; // Anlagen KiZ 5c und KiZ 6
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, jn = function (v) { return v === 'ja' || v === 'nein' ? v : ''; };
   var VERH = { leiblich: 'Kind', adoptiv: 'Adoptivkind', stief: 'Stiefkind', pflege: 'Pflegekind', enkel: 'Enkelkind', geschwister: 'Bruder/Schwester', keins: 'nicht verwandt' };
   var STATUS = ['beantragen', 'wohnt', 'zeitweise', 'anders', 'nein'], IM = /^(beantragen|wohnt|zeitweise)$/, MAX = { beantragen: 6, abwesend: 3, zeitweise: 3, wohnt: 4 };
@@ -91,8 +92,10 @@ var KinderzuschlagAntrag = (function () {
   // ---------- Zu wem und zu welcher Wohnung gehören die Antworten? ----------
   // Neue Partnerin, neuer Partner, anderes Kind auf derselben Karte: was an der alten Person hängt, neu fragen. War sie die stellende Person, stelle wieder ich den Antrag
   var BEREICHE = function () { return [PS().FAMILIE, { bereich: 'kiz', weg: function (a, w) {
-    var h = a.kiz || {}, l = a.personen || []; l.forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) delete p.kiz; }); if (!w.partner) return;
-    delete h.steller; ['vermoegen', 'mehrbedarf', 'schwanger', 'entbindung'].forEach(function (k) { delete h[k]; }); l.forEach(function (p) { var o = p.kiz; if (!o) return; delete o.kgAn; delete o.verhPartner; if (o.elternteil === 'hier') delete o.elternteil; });
+    var h = a.kiz || {}, l = a.personen || [], neu = function (id) { return w.karten.indexOf(id) >= 0; }, ich = neu((l[0] || {}).id); l.forEach(function (p) { if (neu(p.id)) delete p.kiz; });
+    if (h.vm && l.some(function (p) { return p.rolle !== 'andere' && neu(p.id); })) { delete h.vm.fuer; [h.vm, h.vm.alt || {}].forEach(function (v) { ['bargeld', 'renteWer'].forEach(function (k) { if (Array.isArray(v[k])) v[k] = v[k].filter(function (z) { return z && !neu(z.wem); }); }); }); } // Zeilen des alten Menschen weg, auch als Vorschlag; der Rest wird neu bestätigt
+    if (!w.partner && !ich) return; // andere Person stellt den Antrag: Was an ihr hängt, neu fragen
+    delete h.steller; if (ich) delete h.laeuft; ['vermoegen', 'vm', 'mehrbedarf', 'schwanger', 'entbindung'].forEach(function (k) { delete h[k]; }); l.forEach(function (p) { var o = p.kiz; if (!o) return; delete o.uh; delete o.kgAn; if (w.partner) delete o.verhPartner; if (o.elternteil === 'hier') delete o.elternteil; });
   } }]; };
   // Umzug: Einzug, Nachweise (Miete, Neben- und Heizkosten) und Warmwasser gelten für die Wohnung, für die sie angegeben wurden (kiz.wohnFuer = Anschrift, gemerkt in aufraeumen()). Weicht sie ab:
   // nichts davon im Vordruck und fehlende 'umgezogen' → wohnungNeu(a, true) = andere Wohnung, alles neu; false = nur anders geschrieben. Andere Schreibweise allein ist kein Umzug (src/gleich.js)
@@ -178,7 +181,7 @@ var KinderzuschlagAntrag = (function () {
     if (BELEGE[a.wohnen] && !h.umzugOffen) { wahl(h, null, 'belege', BELEGE[a.wohnen], 'kizWohnen'); if (['zentral', 'dezentral'].indexOf(a.warmwasser) < 0) dazu('warmwasser', 'heizung'); }
     if (a.wohnen === 'eigentum' && !h.umzugOffen) { var kd = eingezogen(h, tag); if (!kd) dazu('kurzDa', 'kizWohnen'); else if (kd === 'ja' && !einzug(h.einzug, tag)) dazu('einzug', 'kizWohnen', null, K.datum(h.einzug) ? 'widerspruch' : ''); }
     if (!jn(h.vermoegen)) dazu('vermoegen', 'kizVermoegen'); bedarf(h, null, 'kizMehrbedarf', true);
-    return aus;
+    return aus.concat(WV().offen(H, a, tag));
   }
 
   // ---------- Einträge: { k, wert } Text, { k } Kreuz ----------
@@ -239,9 +242,11 @@ var KinderzuschlagAntrag = (function () {
     if (!u && !v) return w === 'verstorben' ? 'pruefen' : 'keiner'; if (w === 'verstorben' || !u) return 'pruefen'; if (v) return ''; return wenigFrage(a, p, tag) ? (wenig(p, tag) === 'ja' ? 'wenig' : '') : 'pruefen';
   }
 
-  // [{ vordruck: 'KIZ1' }, { vordruck: 'KIZ1ANA' }, { vordruck: 'KIZ1ANK', person }]
-  function formulare(a, tag) { a = passend(a); return [{ vordruck: 'KIZ1' }, { vordruck: 'KIZ1ANA' }].concat(anlagen(a, tag).map(function (x) { return { vordruck: 'KIZ1ANK', person: x.i }; })); }
-  function eintraege(a, privat, tag, f) { a = passend(a); privat = sichtPrivat(a, privat); a = sicht(aktuell(a, tag)); return f.vordruck === 'KIZ1' ? hauptantrag(a, privat, tag) : f.vordruck === 'KIZ1ANA' ? anlageA(a, privat, tag) : anlageK(a, privat, tag, f.person); }
+  // Helfer für src/kiz-weitere.js. kindergeldAn: wer das Kindergeld für dieses Kind bekommt; offen → leer
+  var H = { kz: kz, verh: verh, partner: partner, ich: ichVon, name: name, anlagen: anlagen, werkzeug: werkzeug, anlageUnterhalt: anlageUnterhalt, vomPartner: vomPartner, kindergeldAn: function (a, p) { return vomPartner(a, p) ? partner(a) : !partner(a) || kz(p).kgAn === 'ich' ? ichVon(a) : {}; } };
+  // [{ vordruck: 'KIZ1' }, { vordruck: 'KIZ1ANA' }, { vordruck: 'KIZ1ANK', person }], bei Bedarf dazu { vordruck: 'KIZ5C', person }, { vordruck: 'KIZ6' }
+  function formulare(a, tag) { a = passend(a); return [{ vordruck: 'KIZ1' }, { vordruck: 'KIZ1ANA' }].concat(anlagen(a, tag).map(function (x) { return { vordruck: 'KIZ1ANK', person: x.i }; }), WV().formulare(H, a, tag)); }
+  function eintraege(a, privat, tag, f) { a = passend(a); privat = sichtPrivat(a, privat); a = sicht(aktuell(a, tag)); return f.vordruck === 'KIZ1' ? hauptantrag(a, privat, tag) : f.vordruck === 'KIZ1ANA' ? anlageA(a, privat, tag) : f.vordruck === 'KIZ1ANK' ? anlageK(a, privat, tag, f.person) : WV().eintraege(H, a, privat, tag, f); }
 
   // Was SoLo nicht einträgt. 'anlage:…' = weiterer Vordruck der Familienkasse nötig
   // 'aufenthaltstitel:nichtEU': Text immer mit der Bedingung „nur ohne EU-, EWR- oder Schweizer Staatsangehörigkeit“ (Hinweise 1, 2, 4); SoLo kennt nur „nicht deutsch“
@@ -251,6 +256,7 @@ var KinderzuschlagAntrag = (function () {
     a = passend(a); var e = ergebnis || {}, i = steller(a); return liste(sicht(aktuell(a, tag)), sichtPrivat(a, privat), tag, f).map(function (k) { return i && k === 'telefon' ? 'telefonSteller' : k; }).concat((e.zuLang || []).map(function (k) { return 'zuLang:' + k; }), (e.ohneFeld || []).map(function (k) { return 'feld:' + k; }));
   }
   function liste(a, privat, tag, f) {
+    if (/^KIZ[56]/.test(f.vordruck)) return WV().hand(H, a, tag, f);
     var aus = ['unterschrift', 'datum', 'kindergeldnummer'], K = A(), ich = ichVon(a), p2 = partner(a), w = werkzeug(a, privat, ''), h = a.kiz || {}, dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); };
     var fremd = function (p) { return !!p && !!txt(p.staat) && !/^deutsch/i.test(txt(p.staat)); }, bedarf = function (o) { if (o.mehrbedarf === 'ja') { dazu('nachweis:mehrbedarf'); dazu('anlage:kiz7'); } };
     if (f.vordruck === 'KIZ1') {
@@ -263,12 +269,12 @@ var KinderzuschlagAntrag = (function () {
       if (fremd(ich) || fremd(p2)) dazu('aufenthaltstitel:nichtEU'); if (PS().fremd(ich.wohnland)) dazu('auslandKlaeren'); return aus;
     }
     if (f.vordruck === 'KIZ1ANA') {
-      if (a.wohnen === 'keine') dazu('zu:wohnen'); if (h.vermoegen === 'ja') dazu('anlage:vermoegen'); bedarf(h);
+      if (a.wohnen === 'keine') dazu('zu:wohnen'); bedarf(h);
       erwachsene(a).forEach(function (x) { if (hat(x.p, 'ein', EIN, 'E', 'selbst', tag)) dazu('anlage:selbst'); if (['ausbildung', 'stationaer', 'auslandGeld'].some(function (k) { return kz(x.p)[k] === 'ja'; })) dazu('nachweis:person'); if (hat(x.p, 'ein', EIN, 'E', 'lohn', tag) && kz(x.p).lohnNachweis === 'spaeter') dazu('nachweis:lohn'); }); return aus;
     }
     var p = (a.personen || [])[f.person] || {}, u = anlageUnterhalt(a, p, tag), o = kz(p); if (vomPartner(a, p)) { aus[0] = 'unterschriftPartner'; aus[2] = 'kindergeldnummerPartner'; }
     if ([verh(p, 'zuMir'), p2 ? verh(p, 'zuPartner') : ''].some(function (v) { return v && !/^(leiblich|stief|keins)$/.test(v); })) dazu('verwandtschaft'); // „eigenes (leibliches) Kind“, „Stiefkind“: für andere kein Kästchen
-    if (hat(p, 'ein', EIN, 'K', 'selbst', tag)) dazu('anlage:selbst'); if (hat(p, 'ein', EIN, 'K', 'lohn', tag) && o.lohnNachweis === 'spaeter') dazu('nachweis:lohn'); if (u) dazu(u === 'pruefen' ? 'pruefen:unterhalt' : 'anlage:unterhalt'); bedarf(o); if (['berufsschule', 'wohnheim', 'stationaer'].some(function (k) { return hat(p, 'lage', LAGE, 'K', k, tag); })) dazu('nachweis:lage'); if (fremd(p)) dazu('aufenthaltstitel:nichtEU');
+    if (hat(p, 'ein', EIN, 'K', 'selbst', tag)) dazu('anlage:selbst'); if (hat(p, 'ein', EIN, 'K', 'lohn', tag) && o.lohnNachweis === 'spaeter') dazu('nachweis:lohn'); if (u && !WV().unterhalt(H, a, p, tag)) dazu(u === 'pruefen' ? 'pruefen:unterhalt' : 'anlage:unterhalt'); /* sonst füllt SoLo die KiZ 5c selbst */ bedarf(o); if (['berufsschule', 'wohnheim', 'stationaer'].some(function (k) { return hat(p, 'lage', LAGE, 'K', k, tag); })) dazu('nachweis:lage'); if (fremd(p)) dazu('aufenthaltstitel:nichtEU');
     return aus;
   }
 
@@ -315,7 +321,7 @@ var KinderzuschlagAntrag = (function () {
     { id: 'KIZ1-2024-09', xfa: true, art: 'KIZ1', name: 'Antrag auf Kinderzuschlag (KiZ 1)', stand: 'September 2024', pruef: [[71, 'b6817489a2726']], felder: kiz1() },
     { id: 'KIZ1ANA-2026-07', xfa: true, art: 'KIZ1ANA', name: 'Anlage Antragsteller(in) und Partner(in) (KiZ 1-AnA)', stand: 'Juli 2026', pruef: [[82, '163f1da78d0d2d']], felder: ana() },
     { id: 'KIZ1ANK-2026-07', xfa: true, art: 'KIZ1ANK', name: 'Anlage Kind (KiZ 1-AnK)', stand: 'Juli 2026', pruef: [[45, '796c52384ca37']], felder: ank() }
-  ];
-  return { wohnungNeu: wohnungNeu, anschrift: function (p) { return PS().anschrift(p); }, aufraeumen: aufraeumen, frisch: frisch, eingezogen: eingezogen, wenig: wenig, frueherGilt: frueherGilt, verh: verh, steller: steller, sicht: sicht, FASSUNGEN: FASSUNGEN, VERH: VERH, STATUS: STATUS, EIN: EIN, AUS: AUS, LAGE: LAGE, BELEGE: BELEGE, unterhaltGrenze: unterhaltGrenze, formulare: formulare, bestaetige: bestaetige, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand };
+  ].concat(WV().FASSUNGEN);
+  return { wohnungNeu: wohnungNeu, anschrift: function (p) { return PS().anschrift(p); }, aufraeumen: aufraeumen, frisch: frisch, eingezogen: eingezogen, wenig: wenig, frueherGilt: frueherGilt, verh: verh, steller: steller, sicht: sicht, FASSUNGEN: FASSUNGEN, VERH: VERH, STATUS: STATUS, EIN: EIN, AUS: AUS, LAGE: LAGE, BELEGE: BELEGE, unterhaltGrenze: unterhaltGrenze, formulare: formulare, bestaetige: bestaetige, vorbilder: function (a, i, tag) { return WV().vorbilder(H, sicht(aktuell(a, tag)), i, tag); }, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = KinderzuschlagAntrag;

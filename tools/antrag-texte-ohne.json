@@ -1,4 +1,5 @@
-["{1}/{2}//stand",
+[
+"{1}/{2}//stand",
 "{1}/{2}/{3}/stand",
 "person/{1}/wohnt",
 "Andere Person, lebt nicht bei dir",
@@ -501,4 +502,8 @@
 "{1} Weihnachts- und Urlaubsgeld steht im Antrag extra. Es zählt hier nicht als Lohn im Monat.",
 "{1} und ein zweites Einkommen",
 "{1} Im Check steht: {2}.",
-"Weitere Person {1}"]
+"Weitere Person {1}",
+"UH2_bar",
+"UH2_ausstattung",
+"UH2_kleidung"
+]

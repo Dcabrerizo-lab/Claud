@@ -4,7 +4,7 @@
 //   { akte, speichern(akte), privat, kopf (true: Zurück-Knopf und Schließen kommen von src/antragsweg-app.js), vordrucke(namen, weiter) (holt fehlende PDFs, ruft dann weiter()), speichernPrivat(privat oder null), tag: () => 'jjjj-mm-tt', vorgang: () => id, pdf: { lib, schrift, vordruck(name) → Promise<Bytes|null>, ausgeben(bytes, name) } }
 var Antragsweg = (function () {
   'use strict';
-  /* global Akte, PdfAusfuellen, FragenVerzeichnis, BelegeSeite */
+  /* global Akte, AkteAnlagen, PdfAusfuellen, FragenVerzeichnis, BelegeSeite */
   var node = typeof module !== 'undefined' && typeof require === 'function';
   var A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
   var P = function () { return typeof PdfAusfuellen !== 'undefined' ? PdfAusfuellen : node ? require('./pdf-ausfuellen.js') : null; };
@@ -325,7 +325,7 @@ var Antragsweg = (function () {
   }
   function paket() {
     A().folgern(c.akte, tag(), privat);
-    var o = offen(), un = ungesehen(), a = c.akte, alle = A().formulare(a, tag()), kann = alle.filter(function (x) { return FORMULAR[x.vordruck]; }), mehr = alle.filter(function (x) { return !FORMULAR[x.vordruck]; });
+    var o = offen(), un = ungesehen(), a = c.akte, alle = A().formulare(a, tag()), kann = alle.filter(function (x) { return FORMULAR[x.vordruck]; }), mehr = alle.filter(function (x) { return !FORMULAR[x.vordruck]; }); if (typeof AkteAnlagen !== 'undefined') mehr = AkteAnlagen.uh2Liste(a, mehr, tag()); // Vater lebt hier: kein UH2, wie bei „Weitere Anlagen“
     streit().forEach(function (x) { var s = seiteVon(x); if (un.indexOf(s) < 0) un.push(s); });
     var k = el('div', 'aw-kopf'); k.appendChild(knopf('aw-zurueck', '← Angaben ändern', function () { seite = 'haushalt'; zeichnen('h'); })); box.appendChild(k);
     var h = el('h2', '', o.length || un.length ? 'Fast fertig' : 'Dein Antrag ist vorbereitet'); h.tabIndex = -1; box.appendChild(h); var b = el('div', 'aw-inhalt'); box.appendChild(b);
@@ -337,7 +337,7 @@ var Antragsweg = (function () {
       var z = el('details', 'aw-form'); z.setAttribute('data-aw-form', x.vordruck + (x.person || '')); z.appendChild(el('summary', '', name(x))); z.appendChild(el('p', 'aw-klein', 'Das trägst du selbst ein:')); var ul = el('ul');
       A().vonHand(a, x.vordruck, x.person, tag(), privat).forEach(function (y) { ul.appendChild(el('li', '', HAND[y] || 'Einzelheiten zu: ' + (FRAGE[y.slice(3)] || [y])[0])); }); z.appendChild(ul); z.appendChild(knopf('aw-link', 'Nur dieses Formular speichern', function () { if (un.length) { m.textContent = 'Sieh dir zuerst die offenen Seiten an. Oben auf „Jetzt ansehen“ tippen.'; return; } speichern([x], m); })); f.appendChild(z);
     }); b.appendChild(f);
-    if (mehr.length) { var z = el('div', 'aw-karte'); z.appendChild(el('h3', '', 'Diese Formulare brauchst du auch')); var geht = !!c.anlagen && mehr.some(function (x) { return /^(VE|UH1|UH3|SV|HG)$/.test(x.vordruck); }); z.appendChild(el('p', 'aw-klein', geht ? 'Speichere zuerst die Formulare oben. Danach füllt SoLo auch diese Blätter aus, soweit es sie kennt.' : 'SoLo füllt sie noch nicht aus. Du bekommst sie beim Jobcenter.')); var ul = el('ul'); mehr.forEach(function (x) { ul.appendChild(el('li', '', x.mitbewohner ? 'Für Mitbewohner: Frag das Jobcenter, welche Anlage nötig ist' : ZUSATZ[x.vordruck] + ' (' + rufname(x.person || 0) + ')' + (x.vielleicht ? ', nur ' + x.vielleicht : ''))); }); z.appendChild(ul); if (geht) z.appendChild(knopf('aw-chip aw-anlagen', 'Weitere Anlagen ausfüllen', function () { c.anlagen(); })); b.appendChild(z); }
+    if (mehr.length) { var z = el('div', 'aw-karte'); z.appendChild(el('h3', '', 'Diese Formulare brauchst du auch')); var geht = !!c.anlagen && mehr.some(function (x) { return /^(VE|UH1|UH2|UH3|SV|HG|BB)$/.test(x.vordruck); }); z.appendChild(el('p', 'aw-klein', geht ? 'Speichere zuerst die Formulare oben. Danach füllt SoLo auch diese Blätter aus, soweit es sie kennt.' : 'SoLo füllt sie noch nicht aus. Du bekommst sie beim Jobcenter.')); var ul = el('ul'); mehr.forEach(function (x) { ul.appendChild(el('li', '', x.mitbewohner ? 'Für Mitbewohner: Frag das Jobcenter, welche Anlage nötig ist' : ZUSATZ[x.vordruck] + ' (' + rufname(x.person || 0) + ')' + (x.vielleicht ? ', nur ' + x.vielleicht : ''))); }); z.appendChild(ul); if (geht) z.appendChild(knopf('aw-chip aw-anlagen', 'Weitere Anlagen ausfüllen', function () { c.anlagen(); })); b.appendChild(z); }
     var kontoStreit = streit().some(function (x) { return x.id === 'konto' && !x.fakt; }); if (kontoStreit) privat.offen = true;
     if (!un.length || kontoStreit) b.appendChild(privatKarte()); // bei diesem Widerspruch muss die IBAN erreichbar bleiben (Prüfer-Fund N1)
     b.appendChild(el('p', '', 'Lies alles einmal durch. Du unterschreibst den Antrag, nicht SoLo.'));
