@@ -9,9 +9,10 @@
 //   vertreterIch ja|nein (Vormund, Vollmacht, Betreuung für eine andere Person der Akte: ist es Person 1? Nie still angenommen), vertreter { vor, nach, str, nr, plz, ort, tel } (bei „eltern“ leer = Person 1, wenn das Kind in der Akte ihr leibliches oder angenommenes ist), termin (Name und Telefon für den Termin)
 var PflegegradAntrag = (function () {
   'use strict';
-  /* global Akte, Gleich */
+  /* global Akte, Gleich, PersonenStand */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
   var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : node ? require('./gleich.js') : null; };
+  var PS = function () { return typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('./personen-stand.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
   var WO = { zuhause: 'zu Hause', krankenhaus: 'im Krankenhaus', reha: 'in einer stationären Rehabilitationseinrichtung', hospiz: 'in einem Hospiz', heim: 'in einem Pflegeheim' };
   var LEISTUNG = { geld: 'Pflegegeld', sach: 'Pflegesachleistung (Pflegedienst)', kombi: 'Kombination aus Pflegegeld und Pflegesachleistung', heim: 'Leistungen bei Pflege im Heim', beratung: 'Pflegeberatung' };
@@ -32,6 +33,11 @@ var PflegegradAntrag = (function () {
   function frisch(stand, tag) { var a = String(stand || ''), b = String(tag || ''); return /^\d{4}-\d{2}-\d{2}$/.test(a) && /^\d{4}-\d{2}-\d{2}$/.test(b) && a <= b && a.slice(0, 7) === b.slice(0, 7); }
   function bestaetige(a, i, tag) { var p = (a.personen || [])[i]; if (p) (p.pg = p.pg || {}).stand = tag; }
 
+  // Anderer Mensch auf derselben Karte: sein Antrag ist weg. Andere Person auf der ersten Karte: „Hast du die Vollmacht?“ meinte den alten Menschen und wird neu gefragt
+  var BEREICHE = [{ bereich: 'pg', alt: function (a) { return (a.personen || []).map(function (p) { return p.pg; }); }, weg: function (a, w) { var ich = (a.personen || [])[0] || {}; (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) delete p.pg; else if (p.pg && w.karten.indexOf(ich.id) >= 0) delete p.pg.vertreterIch; }); } }];
+  function aufraeumen(a) { return PS().aufraeumen(a, BEREICHE); }
+  function gueltige(a) { return PS().passend(a, BEREICHE); }
+
   function formulare(a) { return (a.personen || []).map(function (p, i) { return { vordruck: 'PG', person: i }; }).filter(function (f) { return (a.personen[f.person].pg || {}).antrag === 'ja'; }); }
   function name(p) { return txt(p.vor) && txt(p.nach) ? txt(p.vor) + ' ' + txt(p.nach) : ''; }
   function anschrift(p) { return txt(p.str) && txt(p.nr) && A().plz(p.plz) && txt(p.ort) ? [txt(p.str) + ' ' + txt(p.nr), A().plz(p.plz) + ' ' + txt(p.ort)] : null; }
@@ -50,7 +56,7 @@ var PflegegradAntrag = (function () {
 
   // Offene Angaben: [{ id, seite, person, grund? }]
   function fehlende(a, tag) {
-    var aus = [], K = A(), l = formulare(a); if (!l.length) return [{ id: 'antrag', seite: 'pgWer' }];
+    var aus = PS().offene(a, BEREICHE); a = PS().passend(a, BEREICHE, true); var K = A(), l = formulare(a); if (!l.length) return aus.concat({ id: 'antrag', seite: 'pgWer' });
     l.forEach(function (f) {
       var i = f.person, p = a.personen[i], g = p.pg, dazu = function (id, seite, grund) { var x = { id: id, seite: seite, person: i }; if (grund) x.grund = grund; aus.push(x); }, x = K.alter(p.geb, tag);
       ['vor', 'nach'].forEach(function (k) { if (!txt(p[k])) dazu(k, 'person'); }); if (!K.datumLage(p.geb, 'vor', tag)) dazu('geb', 'person');
@@ -79,7 +85,7 @@ var PflegegradAntrag = (function () {
 
   // Schreiben: { absender, empfaenger, betreff, bezug, absaetze, gruss, anlagen, offen }. null, solange eine Pflichtangabe fehlt (kein halber Antrag)
   function brief(a, tag, i) {
-    var p = a.personen[i] || {}, g = p.pg || {}; if (g.antrag !== 'ja' || fehlende(a, tag).some(function (f) { return f.person === i; })) return null;
+    if (fehlende(a, tag).some(function (f) { return f.person === i || f.id === 'personGewechselt'; })) return null; a = gueltige(a); var p = a.personen[i] || {}, g = p.pg || {}; if (g.antrag !== 'ja') return null;
     var v = vertreter(a, i), an = haus(a, i), ges = g.versicherung === 'gesetzlich', hoeher = g.art === 'hoeher', n = name(p), e = eilig(g), l = leistungen(g), s = ['Sehr geehrte Damen und Herren,']; if (v && (!name(v.p) || !v.an)) return null; // Name von Person 1 fehlt
     var fuer = v ? { eltern: 'für mein Kind ' + n, vormund: 'als Vormund für ' + n, pflegeeltern: 'als Pflegeperson (§ 1688 BGB) für ' + n, bevollmaechtigt: 'mit Vollmacht für ' + n, betreuer: 'als rechtliche Betreuung für ' + n }[g.schreibt] + ' ' : '';
     s.push('hiermit beantrage ich ' + fuer + (ges ? 'Leistungen der sozialen Pflegeversicherung nach dem SGB XI' : 'Leistungen aus der privaten Pflegepflichtversicherung') + (hoeher ? ' und die Einstufung in einen höheren Pflegegrad.' : ' und die Feststellung des Pflegegrades.'));
@@ -94,6 +100,7 @@ var PflegegradAntrag = (function () {
       absaetze: s, gruss: 'Mit freundlichen Grüßen', anlagen: g.schreibt === 'bevollmaechtigt' ? ['Kopie der Vollmacht'] : g.schreibt === 'betreuer' ? ['Kopie des Betreuerausweises'] : g.schreibt === 'vormund' ? ['Kopie der Bestallungsurkunde'] : g.schreibt === 'pflegeeltern' ? ['Nachweis über das Pflegeverhältnis'] : [], offen: vonHand(a, i, tag) };
   }
   function vonHand(a, i, tag) {
+    a = gueltige(a);
     var x = A().alter((a.personen[i] || {}).geb, tag || new Date().toISOString().slice(0, 10)), g = (a.personen[i] || {}).pg || {}, aus = ['ortDatum', 'unterschrift', 'sofortAbschicken']; // Geld gibt es erst ab dem Monat, in dem der Antrag bei der Kasse ist (§ 33 Abs. 1 SGB XI)
     if (g.schreibt === 'pflegeeltern') aus.push('nachweisPflege', 'pflegeelternHinweis'); if (g.schreibt === 'selbst' && x !== null && x < 18) aus.push('selbstAb15'); if (!kasseAn(a.personen[i] || {})) aus.push('offen:kasseAnschrift'); if (!txt(g.termin)) aus.push('offen:termin'); if (!txt(g.vnr)) aus.push('vnr'); // offen: freiwillig, SoLo kann es eintragen
     if (g.art === 'hoeher') aus.push('bisherigerPflegegrad'); if (g.schreibt === 'bevollmaechtigt') aus.push('vollmacht'); if (g.schreibt === 'betreuer') aus.push('betreuerausweis'); if (g.schreibt === 'vormund') aus.push('bestallungsurkunde'); if (g.wo === 'heim' && mitGeld(g)) aus.push('pflegegeldImHeim'); // Pflegegeld ist für die Pflege zu Hause (§ 37 SGB XI)
@@ -102,7 +109,7 @@ var PflegegradAntrag = (function () {
 
   // Für das Formular, das die Pflegekasse danach schickt: { zeilen: [{ gruppe, name, wert }], fehlt }
   function datenblatt(a, privat, tag) {
-    var z = [], K = A(), pr = K.privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || { personen: {} }, ich = (a.personen || [])[0] || {}, an, gruppe = '', alleF = formulare(a), t = function (n, v) { v = txt(v); if (v) z.push({ gruppe: gruppe, name: n, wert: v }); };
+    var roh = a; a = gueltige(a); var z = [], K = A(), pr = K.privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || { personen: {} }, ich = (a.personen || [])[0] || {}, an, gruppe = '', alleF = formulare(a), t = function (n, v) { v = txt(v); if (v) z.push({ gruppe: gruppe, name: n, wert: v }); };
     alleF.forEach(function (f) {
       var p = a.personen[f.person], g = p.pg, v = vertreter(a, f.person), l = leistungen(g), neu = frisch(g.stand, tag), q = (pr.personen || {})[p.id] || {}, zu = alleF.length > 1 ? ' (' + name(p) + ')' : '';
       an = haus(a, f.person); gruppe = 'Pflegebedürftige Person' + zu; t('Nachname', p.nach); t('Vorname', p.vor); t('Geburtsname', p.geburtsname); t('Geburtsdatum', K.datumLage(p.geb, 'vor', tag)); t('Geschlecht', { w: 'weiblich', m: 'männlich', d: 'divers' }[q.geschlecht]);
@@ -113,8 +120,8 @@ var PflegegradAntrag = (function () {
       if (v) { gruppe = 'Vertretung' + zu; t('Name', name(v.p)); t('Art der Vertretung', SCHREIBT[g.schreibt]); if (v.an) t('Anschrift', v.an.join(', ')); t('Telefon', v.p.tel); }
       if (p === ich && K.iban(pr.iban) && mitGeld(g)) { gruppe = 'Konto für Pflegegeld' + zu; t('Kontoinhaber', txt(pr.inhaber) || name(ich)); t('IBAN', K.iban(pr.iban)); } // Konto nur bei der Person, der es gehört
     });
-    return { zeilen: z, fehlt: fehlende(a, tag) };
+    return { zeilen: z, fehlt: fehlende(roh, tag) };
   }
-  return { FRAGEN: FRAGEN, LEISTUNG: LEISTUNG, WO: WO, formulare: formulare, fehlende: fehlende, brief: brief, vonHand: vonHand, datenblatt: datenblatt, eilig: eilig, bestaetige: bestaetige };
+  return { FRAGEN: FRAGEN, LEISTUNG: LEISTUNG, WO: WO, formulare: formulare, fehlende: fehlende, brief: brief, vonHand: vonHand, datenblatt: datenblatt, eilig: eilig, gueltige: gueltige, aufraeumen: aufraeumen, bestaetige: bestaetige };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PflegegradAntrag;

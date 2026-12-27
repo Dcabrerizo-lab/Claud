@@ -3,7 +3,7 @@
 // Antworten: p.but = je Kind. Platzhalter: {k} = Rufname des Kindes (sonst „dein Kind“), {d} = nach „von“, „bei“, „mit“ (sonst „deinem Kind“). Zusätze (freiwillig, grund) wie in src/fragen/unterhaltsvorschuss.js.
 var FragenBildung = (function () {
   'use strict';
-  /* global ButAntrag, Akte, Gehoert */
+  /* global ButAntrag, Akte, Gehoert, PersonenStand */
   var node = typeof require === 'function', M = function () { return typeof ButAntrag !== 'undefined' ? ButAntrag : node ? require('../but-antrag.js') : null; }, A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('../akte.js') : null; };
   var GE = function () { return typeof Gehoert !== 'undefined' ? Gehoert : node ? require('../gehoert.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, ART = { jn: 'jn', w: 'wahl', l: 'mehr', t: 'text', da: 'datum', b: 'betrag' };
@@ -101,9 +101,10 @@ var FragenBildung = (function () {
       lies: function () { return undefined; }, setz: function (k, v) { var r = bezug(k); if (r && v) GE().antwort(r, v === 'andere'); } };
   }
   gleichFrage('gleich:schule', 'Hat das Kind die Schule, Kita oder andere Einrichtung gewechselt?', 'Ja, eine andere Einrichtung', 'Nein, der Name ist nur anders geschrieben');
+  fragen.personGewechselt = (typeof PersonenStand !== 'undefined' ? PersonenStand : require('../personen-stand.js')).frage(); // anderer Vorname auf derselben Karte: nie still löschen, fragen
   function lauf(a) {
     if (!Array.isArray(a.personen) || !a.personen.length) return;
-    M().bezuege(a).forEach(GE().nachfuehren);
+    A().kennungen(a); M().aufraeumen(a);
   }
 
   return {
@@ -112,7 +113,7 @@ var FragenBildung = (function () {
       butStart: { titel: 'Deine Angaben', hilfe: '' }, butKind: { titel: 'Zu diesem Kind', hilfe: '' }, butBezug: { titel: 'Was das Kind schon bekommt', hilfe: 'Davon hängt ab, welche Stelle zuständig ist.' }, butLeistungen: { titel: 'Wofür du Geld brauchst', hilfe: '' }, butSchule: { titel: 'Schule oder Kita', hilfe: '' },
       butAusflug: { titel: 'Ausflug und Klassenfahrt', hilfe: '' }, butWeg: { titel: 'Schulweg', hilfe: '' }, butLernen: { titel: 'Nachhilfe', hilfe: '' }, butMittag: { titel: 'Mittagessen', hilfe: '' }, butTeilhabe: { titel: 'Sport, Musik und Freizeit', hilfe: '' }
     },
-    fragen: fragen, freiwillig: freiwillig, hand: hand, gruende: { widerspruch: function (k) { var q = fragen[(k.x || {}).id] || {}, g = typeof q.grund === 'function' ? q.grund(k) : q.grund; return g || 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.'; }, sperre: 'Bildung und Teilhabe gibt es möglicherweise nicht für erwachsene Kinder ohne Schule und ab 25 Jahren. Lass dich beraten, wenn du unsicher bist.', veraltet: 'Die Angaben sind aus einem früheren Monat. Bitte prüfe sie kurz.' },
+    fragen: fragen, freiwillig: freiwillig, hand: hand, gruende: { widerspruch: function (k) { if ((k.x || {}).id === 'personGewechselt') return 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.'; var q = fragen[(k.x || {}).id] || {}, g = typeof q.grund === 'function' ? q.grund(k) : q.grund; return g || 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.'; }, sperre: 'Bildung und Teilhabe gibt es möglicherweise nicht für erwachsene Kinder ohne Schule und ab 25 Jahren. Lass dich beraten, wenn du unsicher bist.', veraltet: 'Die Angaben sind aus einem früheren Monat. Bitte prüfe sie kurz.' },
     lauf: lauf
   };
 })();

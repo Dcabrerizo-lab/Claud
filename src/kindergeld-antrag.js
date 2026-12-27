@@ -149,6 +149,6 @@ var KindergeldAntrag = (function () {
     { id: 'KG1-2025-09', xfa: true, art: 'KG1', name: 'Antrag auf Kindergeld (KG 1)', stand: 'September 2025', pruef: [[92, '6efca1dee05b6']], felder: kg1() },
     { id: 'KG1ANK-2025-09', xfa: true, art: 'KG1ANK', name: 'Anlage Kind (KG 1 AnK)', stand: 'September 2025', pruef: [[124, '1fff98eb34ffd9']], felder: ank() }
   ].concat(WV().FASSUNGEN);
-  return { aufraeumen: aufraeumen, FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, ART: ART, STATUS: STATUS, kinder: kinder, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, ab18: ab18, brauchtAnderen: brauchtAnderen };
+  return { gueltige: function (a) { return passend(a); }, aufraeumen: aufraeumen, FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, ART: ART, STATUS: STATUS, kinder: kinder, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, ab18: ab18, brauchtAnderen: brauchtAnderen };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = KindergeldAntrag;

@@ -1,6 +1,7 @@
 {
  "wohngeld": {
   "brutto": {"vordruck":"Bundesmuster Mietzuschuss 01/2023 (B), Bayern 01/2023 (BY), Sachsen-Anhalt 251 001 (ST)","zeile":"B/ST 12; BY 13","sinn":"Art, Bruttobetrag und Turnus jeder Einnahme, auch „keine“; bei Selbständigen der Gewinn (BY: positive Einkünfte)","geprueft":"2026-12-25","summe":"8e81bf2ffe"},
+  "personGewechselt": {"vordruck":"SoLo","zeile":"kein Feld","sinn":"gelten die Antworten noch für die Person auf dieser Karte","geprueft":"2026-12-27","summe":"096dacb9a7"},
   "schonDa": {"vordruck":"Bundesmuster Mietzuschuss 01/2023 (B), Bayern 01/2023 (BY), Sachsen-Anhalt 251 001 (ST)","zeile":"B/ST 2; BY 3","sinn":"Wohnung schon bewohnt oder Einzug erst geplant","geprueft":"2026-12-27","summe":"0fcea3df1b"},
   "neueAnschrift": {"vordruck":"SoLo","zeile":"Ablauf nach dem Einzug","sinn":"neue Anschrift bestätigen, bevor sie in den Vordruck kommt","geprueft":"2026-12-25","summe":"156ce77a7c"},
   "imAusland": {"vordruck":"SoLo","zeile":"Umzug nach Deutschland","sinn":"Anschrift im Ausland ohne deutsche Postleitzahl möglich","geprueft":"2026-12-25","summe":"ebbbc78f9a"},
@@ -83,6 +84,7 @@
  },
  "wbs": {
   "ohneWohnung": {"vordruck":"SoLo","zeile":"BY, BB, BW, RP, DB: dann entfallen die Wohnungsfragen","sinn":"ohne festen Wohnsitz","geprueft":"2026-12-27","summe":"30a681d98e"},
+  "personGewechselt": {"vordruck":"SoLo","zeile":"kein Feld","sinn":"gelten die Antworten noch für die Person auf dieser Karte","geprueft":"2026-12-27","summe":"096dacb9a7"},
   "imAusland": {"vordruck":"SoLo","zeile":"Umzug nach Deutschland","sinn":"Anschrift im Ausland ohne deutsche Postleitzahl möglich","geprueft":"2026-12-25","summe":"ebbbc78f9a"},
   "umgezogen": {"vordruck":"SoLo","zeile":"Ablauf bei geänderter Anschrift","sinn":"gelten die Angaben zur Wohnung noch","geprueft":"2026-12-25","summe":"c549e0e147"},
   "geschwisterArt": {"vordruck":"BauWohn 502 (BE), 504 (BE-E), WBS I 04/2026 und Stabau III a (BY), Brandenburg 2020 (BB), Anlage 4 LWoFG (BW), Anlage 3.1 LWoFG (RP), Datenblatt (DB)","zeile":"BE 1, BY 2, BW Verhältnis","sinn":"Verhältnis zur antragstellenden Person: Geschwister oder Nichte/Neffe","geprueft":"2026-12-25","summe":"13fa31b0fc"},
@@ -192,6 +194,7 @@
  },
  "rundfunk": {
   "grund": {"vordruck":"§§ 2, 4 RBStV; Online-Formular nur nach der Abschrift in src/rundfunk-antrag.js, nicht selbst geöffnet","zeile":"Auswahl des Grundes; § 4 Abs. 1, 2, 6","sinn":"Grund mit vorliegendem Nachweis; RF nur Ermäßigung","geprueft":"2026-12-25","summe":"782760897f"},
+  "personGewechselt": {"vordruck":"SoLo","zeile":"kein Feld","sinn":"gelten die Antworten noch für die Person auf dieser Karte","geprueft":"2026-12-27","summe":"86fb20c339"},
   "wer": {"vordruck":"§§ 2, 4 RBStV; Online-Formular nur nach der Abschrift in src/rundfunk-antrag.js, nicht selbst geöffnet","zeile":"Persönliche Daten; § 4 Abs. 1","sinn":"volljährige Person, die die Leistung bekommt","geprueft":"2026-12-25","summe":"7102d82632"},
   "minderjaehrig": {"vordruck":"§§ 2, 4 RBStV; Online-Formular nur nach der Abschrift in src/rundfunk-antrag.js, nicht selbst geöffnet","zeile":"§ 2 Abs. 2","sinn":"antragstellende Person muss volljährig sein","geprueft":"2026-12-25","summe":"7102d82632"},
   "nachweis": {"vordruck":"§§ 2, 4 RBStV; Online-Formular nur nach der Abschrift in src/rundfunk-antrag.js, nicht selbst geöffnet","zeile":"Hinweis im Formular","sinn":"kein Antrag, solange der Nachweis nicht vorliegt","geprueft":"2026-12-25","summe":"e9f0674d1c"},

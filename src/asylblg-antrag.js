@@ -28,11 +28,16 @@ var AsylblgAntrag = (function () {
   function weitere(a) { return personen(a).filter(function (x) { return x.i && (x.p.rolle === 'kind' || x.p.rolle === 'andere'); }); } // kindAussen: lebt nicht hier, gehört nicht hinein
   function klein(p, tag, n) { var x = A().alter(p.geb, tag); return x !== null && x < n; }
 
-  var BEREICHE = function () { return [{ bereich: 'asl', weg: function (a, w) { (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) delete p.asl; }); if (!w.partner || !a.asl) return;
+  var BEREICHE = function () { return [{ bereich: 'asl', weg: function (a, w) { (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) delete p.asl; });
+    // Andere Person auf der ersten Karte: „mit dir verwandt“ und wer den Antrag stellt, meinte den alten Menschen. Läuft der Antrag nur für die Partnerin oder den Partner, bleibt deren Vertretung
+    var ich = (a.personen || [])[0] || {}, h = a.asl, nurPartner = !!h && !!h.wer && h.wer !== 'beide' && h.wer !== ich.id;
+    if (w.karten.indexOf(ich.id) >= 0) { a.personen.forEach(function (p) { if (p.asl) delete p.asl.verwandt; }); if (h && !nurPartner) ['wer', 'vertreter', 'vertretung'].forEach(function (k) { delete h[k]; }); if (h && h.stand) h.stand = '2000-01-01'; } // veraltet: „Stimmen diese Angaben noch?“ zeigt, was bleibt; ohne Stand würde still bestätigt
+    if (!w.partner || !a.asl) return;
     // Lief der Antrag nur für die Person, die nicht mehr da ist, gehen auch ihre Vertretung und die Bestätigung mit (Prüferfund 25.12.2026)
     var x = a.asl.wer; if (x && x !== 'beide' && (w.karten.indexOf(x) >= 0 || !(a.personen || []).some(function (p) { return p.id === x; }))) ['vertreter', 'vertretung', 'stand'].forEach(function (k) { delete a.asl[k]; }); delete a.asl.wer; } }]; };
   function aufraeumen(a) { return PS().aufraeumen(a, BEREICHE()); }
   function frisch(stand, tag) { var s = String(stand || ''), t = String(tag || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) && /^\d{4}-\d{2}-\d{2}$/.test(t) && s <= t && s.slice(0, 7) === t.slice(0, 7); }
+  function gueltige(a, tag) { return aktuell(PS().passend(a, BEREICHE()), tag); } // was im Blatt steht
   function bestaetige(a, tag) { (a.asl = a.asl || {}).stand = tag; }
   function aktuell(a, tag) { if (frisch((a.asl || {}).stand, tag)) return a; var b = PS().kopie(a); (b.personen || []).forEach(function (p) { if (p.asl) WECHSELND.forEach(function (f) { delete p.asl[f]; }); }); return b; }
 
@@ -91,6 +96,6 @@ var AsylblgAntrag = (function () {
     if (ja(function (o) { return o.statusWeiss === true; })) aus.push('status'); if (ja(function (o) { return o.einreiseWeiss === true; })) aus.push('einreise'); if (ja(function (o) { return hat(KV, o.kv) && o.kv !== 'nein'; })) aus.push('versichertennummer');
     if (h.vertreter === 'ja') aus.push('vollmacht'); if (ja(function (o) { return o.arbeit === 'ja' || geldListe(o).length > 0 || hatVermoegen(o); })) aus.push('belegeGeld'); if (weitere(a).some(function (x) { return klein(x.p, tag, 25); })) aus.push('bildung'); if (!txt(((a.personen || [])[0] || {}).tel)) aus.push('offen:tel'); return aus;
   }
-  return { STATUS: STATUS, KV: KV, VERWANDT: VERWANDT, WECHSELND: WECHSELND, paar: paar, weitere: weitere, hatVermoegen: hatVermoegen, bekommt: bekommt, aufraeumen: aufraeumen, bestaetige: bestaetige, fehlende: fehlende, zeilen: zeilen, datenblatt: datenblatt, formulare: formulare, vonHand: vonHand, eintraege: function () { return []; } };
+  return { STATUS: STATUS, KV: KV, VERWANDT: VERWANDT, WECHSELND: WECHSELND, paar: paar, weitere: weitere, hatVermoegen: hatVermoegen, bekommt: bekommt, gueltige: gueltige, aufraeumen: aufraeumen, bestaetige: bestaetige, fehlende: fehlende, zeilen: zeilen, datenblatt: datenblatt, formulare: formulare, vonHand: vonHand, eintraege: function () { return []; } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = AsylblgAntrag;
