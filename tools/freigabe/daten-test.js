@@ -9,7 +9,7 @@
 //   4. Nichts verlässt das Gerät: jede Anfrage außer file:/data:/blob: wird abgefangen und ist ein Befund
 // Ergänzt die dauerhaften Tests test/test-krypto.js, test/test-sicherheit*.js, test/test-weitergabe*.js, test/e2e-sicherheit.js (JSDOM/Browser),
 // die der Workflow freigabe.yml im selben Schritt ausführt.
-// Aufruf: node tools/freigabe/daten-test.js [--datei sozialleistungslotse.html|solo-pflege.html] [--aus <Ordner>]
+// Aufruf: node tools/freigabe/daten-test.js [--datei solo-start.html|solo-pflege.html] [--aus <Ordner>]
 // Rückgabe: 0 grün, 1 rot, 2 Fehler.
 /* global document, localStorage, window, navigator, File */
 'use strict';
@@ -17,7 +17,7 @@ const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const WURZEL = path.join(__dirname, '..', '..');
-const DATEI = arg('datei', 'sozialleistungslotse.html');
+const DATEI = arg('datei', 'solo-start.html');
 const APP = 'file://' + path.join(WURZEL, 'dist', DATEI);
 const KURZ = DATEI.includes('pflege') ? 'pflege' : 'solo';
 const NAME = KURZ === 'pflege' ? 'SoLo Pflege & Rente' : 'SoLo';

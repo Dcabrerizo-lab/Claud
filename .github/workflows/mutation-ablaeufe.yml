@@ -14,6 +14,13 @@ on:
       anzahl:
         description: 'Zahl der eingebauten Fehler je Lauf (Stichprobe über alle 4 Teile, 0 = alle)'
         default: '128'
+      anzahl_antraege:
+        description: 'Zahl der eingebauten Fehler im Satz „Anträge“ (Stichprobe über 8 Teile)'
+        default: '200'
+  # Probelauf, wenn sich die Messung selbst ändert
+  push:
+    branches-ignore: ['main']
+    paths: ['tools/mutation-ablaeufe-auftrag.txt']
   schedule:
     - cron: '47 4 * * 0'   # sonntags, nach den schweren Tests und der Fallbibliothek
 
@@ -94,6 +101,75 @@ jobs:
           path: mutation-ablaeufe-gesamt.md
           if-no-files-found: ignore
 
+  # Zweiter Satz „Anträge“ (Prüfkonzept Abgabe, David 27.12.2026): Fehler in den Teilen, die Anträge ausfüllen, eigene Quote (mindestens 90 %)
+  antraege:
+    name: Mutationstest Anträge ${{ matrix.teil }}/8
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: PDF-Bibliothek (sonst überspringen die PDF-Tests und zählen nichts)
+        run: cd app && npm ci
+      - name: Eingebaute Fehler beim Ausfüllen der Anträge
+        env:
+          MUT_SATZ: antraege
+          SHARD: ${{ matrix.teil }}/8
+          MUT_ANZAHL: ${{ inputs.anzahl_antraege || '200' }}
+          MUT_MINDEST: '0'   # bewertet wird die Gesamtquote (Job „gesamt-antraege“)
+          MUT_SEED: ${{ github.run_number }}
+          MUT_PARALLEL: '4'
+          MUT_BERICHT: mutation-antraege-${{ matrix.teil }}.md
+          MUT_JSON: mutation-antraege-${{ matrix.teil }}.json
+        run: |
+          set -o pipefail
+          node tools/mutation-ablaeufe.js | tee mutation-antraege-${{ matrix.teil }}.log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutation-antraege-${{ matrix.teil }}
+          path: |
+            mutation-antraege-${{ matrix.teil }}.md
+            mutation-antraege-${{ matrix.teil }}.json
+            mutation-antraege-${{ matrix.teil }}.log
+          if-no-files-found: ignore
+
+  gesamt-antraege:
+    name: Gesamtquote Mutationstest Anträge
+    needs: [antraege]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { pattern: 'mutation-antraege-[0-9]*', merge-multiple: true, path: teile }
+        continue-on-error: true
+      - name: Gesamtquote Anträge (mindestens 90 % über alle Teile)
+        env:
+          MUT_SATZ: antraege
+          MUT_GESAMT: teile
+          MUT_TEILE: '8'
+          MUT_BERICHT: mutation-antraege-gesamt.md
+        run: node tools/mutation-ablaeufe.js
+      - name: Zusammenfassung
+        if: always()
+        run: if [ -f mutation-antraege-gesamt.md ]; then cat mutation-antraege-gesamt.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutation-antraege-gesamt
+          path: mutation-antraege-gesamt.md
+          if-no-files-found: ignore
+
   zufallsreisen-gross:
     name: Zufallsreisen groß (${{ matrix.fassung }})
     runs-on: ubuntu-latest
@@ -132,7 +208,7 @@ jobs:
 
   issue:
     name: Befund melden
-    needs: [mutation, gesamt, zufallsreisen-gross, grundregeln-gross]
+    needs: [mutation, gesamt, antraege, gesamt-antraege, zufallsreisen-gross, grundregeln-gross]
     if: always() && github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -140,11 +216,14 @@ jobs:
       - uses: actions/download-artifact@v7
         with: { pattern: 'mutation-ablaeufe-*', merge-multiple: true }
         continue-on-error: true
+      - uses: actions/download-artifact@v7
+        with: { name: mutation-antraege-gesamt }
+        continue-on-error: true
       - name: Issue anlegen, ergänzen oder schließen
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          ROT: ${{ needs.gesamt.result != 'success' || needs.zufallsreisen-gross.result != 'success' || needs.grundregeln-gross.result != 'success' }}
+          ROT: ${{ needs.gesamt.result != 'success' || needs.gesamt-antraege.result != 'success' || needs.zufallsreisen-gross.result != 'success' || needs.grundregeln-gross.result != 'success' }}
           LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           label=pruefung-mutation-ablaeufe
@@ -152,9 +231,10 @@ jobs:
           offen=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
           {
             echo "Mutationstest Abläufe / Zufallsreisen / Grundregeln (Lauf $LAUF)"
-            echo "Ergebnis: Gesamtquote Mutation ${{ needs.gesamt.result }} (Teile: ${{ needs.mutation.result }}), Zufallsreisen ${{ needs.zufallsreisen-gross.result }}, Grundregeln ${{ needs.grundregeln-gross.result }}"
+            echo "Ergebnis: Gesamtquote Mutation ${{ needs.gesamt.result }} (Teile: ${{ needs.mutation.result }}), Mutation Anträge ${{ needs.gesamt-antraege.result }}, Zufallsreisen ${{ needs.zufallsreisen-gross.result }}, Grundregeln ${{ needs.grundregeln-gross.result }}"
             echo
             if [ -f mutation-ablaeufe-gesamt.md ]; then head -c 30000 mutation-ablaeufe-gesamt.md; echo; else for f in mutation-ablaeufe-*.md; do [ -f "$f" ] && { head -c 12000 "$f"; echo; }; done; fi
+            if [ -f mutation-antraege-gesamt.md ]; then echo; head -c 25000 mutation-antraege-gesamt.md; echo; fi
             echo "Abarbeiten: docs/PRUEFBIBLIOTHEK.md, Abschnitt „Qualitätstor: Zufallsreisen, Grundregeln, Mutationstest Abläufe“."
           } > issue.md
           if [ "$ROT" = "true" ]; then

@@ -4,26 +4,10 @@
 
 Übersicht der wiederkehrenden Prüfungen. Je Prüfung ein eigener Abschnitt (mehrere Sitzungen ergänzen diese Datei; nur den eigenen Abschnitt ändern). Ergebnisse zeigt `tools/sitzung-start.sh` zu Beginn jeder Sitzung.
 
-## Verkaufsreife-Prüfung vor jeder Version
+## Abgabe-Prüfung in fünf Toren
 
-Fest verankert (Wunsch des Nutzers 05.12.2026), für SoLo und SoLo Pflege & Rente, vor jedem Bau einer neuen Version.
-
-**Pflicht-Reihenfolge (Vorgabe des Nutzers 12.12.2026, „immer“, auch für Reife- und Vertriebsreife-Prüfungen):**
-
-1. Stufe 1 komplett: `pruefbibliothek.yml` von Hand (`ci_erzwingen` an; alle drei Fassungen), großer Abgleich amtliche Rechner (`gross-abgleich.yml`, `gross-schwer.yml`), schwere Tests (`schwer.yml`), Freigabe-Prüfung (`freigabe.yml`).
-2. Stufe 3: Fable-Rechtsprüfung (Rest-Prüfauftrag Stufe 3: Regeln, Beträge, Grenzen, Fristen, Rechtsaussagen).
-3. Alle roten Funde beheben (jeder Fund Test + Katalogeintrag); Stufe 1 wieder grün.
-4. Erst dann die Reifeprüfung (Stufe 4): Opus nur für Urteilsfragen und Neues seit der letzten Prüfung (`node tools/pruefbibliothek.js --rest --seit <Commit>`).
-5. Davids Teil: `docs/FREIGABE-CHECKLISTE.md` Schritte 2–4.
-
-| Punkt | Inhalt |
-|---|---|
-| Bereiche | Rechnen und Brief/Pflege (Rechtsteil: Fable, Stufe 3; Rest Opus), Bedienung, Sprachen, Technik/Store, Recht/Markt (Opus, Stufe 4); Ampel 🟢/🟡/🔴 je Bereich |
-| Neues prüfen | Jedes Mal Dinge und Details, die bis dahin noch nicht getestet wurden: frühere Berichte (Projekt-Doku `claude/verkaufsreife-*.md`) lesen, dann neue Haushalte, Briefe, Wege, Geräte, Texte und Grenzfälle wählen |
-| Abgleich amtliche Rechner | **Pflicht vor jeder Version und nach jeder Werte-Umstellung** (Vorgabe des Nutzers 12.12.2026): `gross-abgleich.yml` (3.000 Wohngeld-Haushalte gegen den Wohngeldrechner, 300 Familien gegen den KiZ-Lotsen) und `gross-schwer.yml` (Grenz- und Sonderfälle) auf main starten; Ergebnis in den Verkaufsreife-Bericht. Läuft auf GitHub, kostet kein Claude-Guthaben. Nach Werten 2027 erst, wenn die amtlichen Rechner umgestellt sind |
-| Bedienung | Bereich „Bedienung“ prüft alle Bildschirme zusätzlich gegen die Entwurfs-Prüfliste `docs/ENTWURF-PRUEFLISTE.md` (17 Blickwinkel, seit 11.12.2026, Nr. 15–16 seit 13.12.2026, Nr. 17 seit 25.12.2026); neue Entwürfe werden schon vor dem Bauen damit geprüft |
-| Ergebnis | `claude/verkaufsreife-<app>-<datum>.md` im Projekt; rote Funde vor dem Bau beheben; neue Fehlerarten als dauerhaften Test verankern |
-| Bisher | SoLo Start-Version 02.12.2026; SoLo Pflege & Rente 05.12.2026 |
+Seit 27.12.2026 (David) fest verankert, ersetzt die frühere Verkaufsreife-Prüfung: **`docs/ABGABE-PRUEFUNG.md`**. Tor 1 startet mit einem Knopfdruck: Actions → „Abgabe-Prüfung Tor 1“ (`.github/workflows/abgabe.yml`, `tools/abgabe.js`, Test `test/test-abgabe.js`).
+Der Abgleich mit den amtlichen Rechnern bleibt Pflicht vor jeder Version und nach jeder Werte-Umstellung (nach den Werten 2027 erst, wenn die amtlichen Rechner umgestellt sind). Neue Fehlerarten werden ein dauerhafter Test mit Katalogeintrag.
 
 ## Prüfbibliothek Inhalte (Stufe 1, kostenlos auf GitHub, seit 12.12.2026)
 
@@ -654,18 +638,18 @@ Stand 12.12.2026 (Fahrplan 1e). Zentrale Sammlung fester Referenzfälle, deren S
 
 ## Freigabe-Prüfung vor jedem Release
 
-Auftrag David 05.12.2026. Workflow: `.github/workflows/freigabe.yml` (von Hand: Actions → „Freigabe-Prüfung“ → Run workflow, Eingabe `app` = solo, pflege oder beide; Probelauf bei Pull Requests, die die Prüfung selbst ändern). Werkzeuge: `tools/freigabe/`. Ergebnis: Ampel je Punkt und App in der Zusammenfassung des Laufs, Berichte im Artefakt `freigabe-<app>-klick` / `freigabe-<app>-berichte`, Bilder in `freigabe-<app>-bilder` (Referenz für den nächsten Lauf). Danach die Handprüfung `docs/FREIGABE-CHECKLISTE.md` (Punkte 16–18).
+Auftrag David 05.12.2026. Workflow: `.github/workflows/freigabe.yml` (von Hand: Actions → „Freigabe-Prüfung“ → Run workflow, Eingabe `app` = solo (Standard, ausgelieferte Fassung `dist/solo-start.html`; bis 27.12.2026 lief hier die Vollversion), pflege oder beide; Probelauf bei Pull Requests, die die Prüfung selbst ändern). Werkzeuge: `tools/freigabe/`. Ergebnis: Ampel je Punkt und App in der Zusammenfassung des Laufs, Berichte im Artefakt `freigabe-<app>-klick` / `freigabe-<app>-berichte`, Bilder in `freigabe-<app>-bilder` (Referenz für den nächsten Lauf). Danach die Handprüfung `docs/FREIGABE-CHECKLISTE.md` (Punkte 16–18).
 
 | Punkt | Werkzeug | Rot, wenn | Gelb, wenn |
 |---|---|---|---|
 | 10 Klick-Vollabdeckung | `tools/freigabe/klick-abdeckung.js` | Skript-/Konsolenfehler, Sackgasse (Seite ohne Weg hinaus), Android-Zurück schließt ein Blatt nicht oder führt nicht genau eine Ebene hoch, seitliches Scrollen, NaN/undefined, App verlassen, App hängt (25 s), Anfrage ins Netz | Zeit (40 min) reichte nicht für jeden Knopf, Seite über den Klickweg nicht wieder erreichbar |
-| 11 Bildvergleich | `tools/bildvergleich.js --variante pflege` bzw. `--datei sozialleistungslotse.html`, `--konsole`, 390 und 360 px, de + ar | Befund wie in „Bildvergleich“ (Überlauf, abgeschnitten, Wortumbruch, Überlappung, Richtung) oder Skript-/Konsolenfehler | – (Pixelvergleich mit dem letzten Lauf auf main nur als Hinweis) |
+| 11 Bildvergleich | `tools/bildvergleich.js --variante pflege` bzw. `--datei solo-start.html`, `--konsole`, 390 und 360 px, de + ar | Befund wie in „Bildvergleich“ (Überlauf, abgeschnitten, Wortumbruch, Überlappung, Richtung) oder Skript-/Konsolenfehler | – (Pixelvergleich mit dem letzten Lauf auf main nur als Hinweis) |
 | 12 Design-Einheitlichkeit | `tools/freigabe/design.js` (15/16 Hauptseiten, hell und dunkel) | Farbe außerhalb der Palette in `:root` (auch keine Mischung zweier Palettenfarben) | Knopf- oder Kartenart in mehreren Fassungen, seltene Schriftgröße, Abstand außerhalb des 2-px-Rasters |
 | 13 Rechtschreibung | `tools/freigabe/rechtschreibung.js` (nspell + dictionary-de, Zerlegung zusammengesetzter Wörter) | unbekanntes Wort in den deutschen Texten (`src/lang/de.json`, `einfach.json`, alle Modul-Ordner, Pflege-Ordner) | – |
 | 14 Update-Test | `tools/freigabe/update-test.js`, alte Version aus `tools/freigabe/versionen.json` | Daten der alten Version (Vorgang, Angaben, Name, Frist, große Schrift, dunkles Design) fehlen nach dem Update oder nach erneutem Start, Klartext im Speicher, Skriptfehler | – |
 | 15 Daten-Test | `tools/freigabe/daten-test.js` + `test-krypto`, `test-sicherheit*`, `test-weitergabe*`, `test-vorgaenge-app`, `e2e-sicherheit` | nicht verschlüsselt, Export/Import `.solo` scheitert oder enthält Klartext, „Alles löschen“ lässt Reste, Anfrage ins Netz, ein Test rot | – |
 
-**Lokal nachstellen** (lange Läufe auf GitHub, lokal nur einzelne Punkte): `node scripts/build.js` bzw. `VARIANTE=pflege node scripts/build.js`, dann z. B. `node tools/freigabe/klick-abdeckung.js --datei solo-pflege.html --zeit 300` (Abdeckungsliste: `freigabe-aus/klick-pflege-abdeckung.txt`, jeder Knopf mit Ergebnis), `node tools/freigabe/rechtschreibung.js`, `node tools/freigabe/design.js`. Mit `CHROME_PFAD` ein eigener Chromium.
+**Lokal nachstellen** (lange Läufe auf GitHub, lokal nur einzelne Punkte): `UMFANG=start node scripts/build.js` bzw. `VARIANTE=pflege node scripts/build.js`, dann z. B. `node tools/freigabe/klick-abdeckung.js --datei solo-pflege.html --zeit 300` (Abdeckungsliste: `freigabe-aus/klick-pflege-abdeckung.txt`, jeder Knopf mit Ergebnis), `node tools/freigabe/rechtschreibung.js`, `node tools/freigabe/design.js`. Mit `CHROME_PFAD` ein eigener Chromium.
 
 **Befund abarbeiten:** Zeile in der Zusammenfassung lesen (Seite › Knopf). Klick-Befund: Klickweg steht in der Abdeckungsliste, lokal mit `FV_LOG=1` nachklicken. Rechtschreibung: Tippfehler im Text beheben; echte Fachwörter, Namen und Abkürzungen in `test/listen/rechtschreibung-ausnahmen.txt`. Design: Farbe aus der Palette nehmen (`docs/FARBEN.md`), Hinweise (gelb) ansehen und gewollte Abweichungen so lassen. Nach jeder Veröffentlichung `tools/freigabe/versionen.json` nachtragen (Version, Commit auf main).
 
@@ -730,6 +714,8 @@ Auftrag David 12.12.2026 (Prüfpyramide Stufe 1: automatische, kostenlose Prüfu
 ## Mutationstest Abläufe (Qualitätstor Punkt 3)
 
 Qualitätstor Punkt 3 (13.12.2026, Bewertung geändert durch David am 14.12.2026). `tools/mutation-ablaeufe.js` baut Fehler in die Abläufe (Weitergabe, Klient-Blatt, Vorschau/Bescheid- und Pflege-Prüfung, Widerspruch, Fristen, Vorgänge) und prüft, ob die Ablauf-Tests sie finden. Workflow `mutation-ablaeufe.yml` (sonntags und auf Knopfdruck): **128 Fehler je Lauf** (Stichprobe, 4 Teile × 32), **bewertet wird die Gesamtquote des Laufs über alle Teile: mindestens 90 %** (Job „Gesamtquote“, Bericht `mutation-ablaeufe-gesamt.md`). Ein einzelner Teil entscheidet nicht (mit 32 Fehlern schwankt seine Quote stark); Teile liefern ihr Ergebnis als `mutation-ablaeufe-<n>.json`. Issue `pruefung-mutation-ablaeufe` bei Gesamtquote unter 90 % (oder rotem Zufallsreisen-/Grundregeln-Lauf), mit allen Überlebenden (Datei:Zeile). Abarbeiten: Ablauf-Tests für ganze Module (`test/test-kette-bild-*.js`, Bild je Schritt gegen geprüfte Referenz, `test/kette-bild/hilfe.js`) statt einzelner Nachzügler; gleichwertige Fehler mit Begründung in `tools/mutation-ablaeufe-gleichwertig.json`. Lokal: `tools/mutation-schnell.js` (Fehler direkt in dist, `MUT_STELLEN` = Liste von Überlebenden), `tools/abdeckung-ablaeufe.js` (nie ausgeführte Zeilen). Gesamtquote aus vorhandenen Teil-Ergebnissen: `MUT_GESAMT=<ordner> node tools/mutation-ablaeufe.js`. Katalog `qt-mutation-ablaeufe`; Einzelheiten `docs/PRUEFBIBLIOTHEK.md`.
+
+**Zweiter Satz „Anträge“ (27.12.2026):** `MUT_SATZ=antraege` baut Fehler in die Teile, die Anträge ausfüllen (Haushaltsakte, Fragen, Rechenteil je Antrag, PDF, Antrag ohne Vordruck). Eigene Jobs im selben Workflow, 200 Fehler je Lauf (8 Teile), eigene Gesamtquote mindestens 90 %. Je Datei laufen zuerst die schnellen Modultests, dann die Ketten des Antragswegs in der gebauten Start-Fassung. Die PDF-Tests brauchen `cd app && npm ci`, sonst überspringen sie. Auf einem Zweig startet eine Änderung an `tools/mutation-ablaeufe-auftrag.txt` den Lauf. Katalog `qt-mutation-antraege`.
 
 **Vollerhebung je Datei (Freigabe 15.12.2026):** Workflow `mutation-voll.yml` (nur auf Knopfdruck; Eingaben Datei und Zahl der Teile) prüft ALLE eingebauten Fehler einer Datei mit demselben Werkzeug (`MUT_DATEI`, gleiche Fehlerarten, Ablauf-Tests und Ausnahmeliste). Ergebnis: Quote der Datei und `ueberlebende.txt` (Artefakt `mutation-voll-<datei>`, je Zeile `datei:zeile:spalte`, nutzbar für `tools/mutation-schnell.js` mit `MUT_STELLEN`). Grund: Die Stichprobe von 128 Fehlern zieht jeden Lauf neue Stellen; gezielt erledigte Überlebende kommen selten wieder vor, die Quote zeigt so nur die Gesamtabdeckung (Läufe 14./15.12.2026: 76,6–86,7 %). Abarbeiten blockweise nach Funktion (Tests der ganzen Funktion, App-Code nur bei echten Fehlern).
 

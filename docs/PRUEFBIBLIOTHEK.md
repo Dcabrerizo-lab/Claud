@@ -14,16 +14,9 @@ noch ein Mensch oder Prüf-Agent tun muss. Grundlage ist die **Prüfpyramide nac
 | Befund | Issue mit Label `pruefung-bibliothek` (zeigt `tools/sitzung-start.sh` zu Beginn jeder Sitzung) |
 | Landkarte (Funktionen und Abläufe mit Test) | `tools/landkarte.js`, Abläufe `docs/ABLAEUFE.md`, Bericht `docs/LANDKARTE.md` + `test/pruefbibliothek/landkarte.json`, Test `test/test-landkarte.js` (Marke `landkarte`) |
 
-## Der Katalog in Zahlen (12.12.2026)
+## Der Katalog in Zahlen (27.12.2026)
 
-| Art | Anzahl | Bedeutung |
-|---|---|---|
-| automatisch | 105 | läuft auf GitHub ohne Zutun (2 davon „im Bau“: Prüfbibliothek Oberfläche und Inhalte) |
-| teilweise | 9 | Rechner prüft einen Teil, Rest macht Claude, ein Prüf-Agent oder David |
-| manuell | 35 | nur ein Mensch oder Prüf-Agent kann es beurteilen (16 davon: Entwurfs-Prüfliste) |
-| Lücke | 3 | sollte geprüft werden, es gibt aber noch keinen Weg (main-Schutz, Startzeit auf schwachem Gerät, Store-Bilder) |
-
-Geschätzt **etwa drei Viertel** aller Prüfungen laufen automatisch. Anzahl je Bereich: `node tools/pruefbibliothek.js --zaehlen`.
+455 Prüfungen: 402 automatisch, 12 teilweise, 37 manuell, 4 Lücken (main-Schutz, Startzeit auf schwachem Gerät, Store-Bilder, Verlust von Gerät oder Browser). Immer aktuell: `node tools/pruefbibliothek.js --zaehlen`.
 
 Jeder Eintrag hat: Bereich (Rechnen/Recht, Brief/Fristen, Pflege, Bedienung, Sprachen, Technik/Sicherheit, Store, Rechtstexte/Vertrieb),
 Prüfung in Laiensprache, Herkunft, Art, Risiko (Beträge/Recht/Datenschutz = hoch, Text/Optik = niedrig), Tests, Fassungen (Start, Voll,
@@ -44,14 +37,9 @@ Pflege), wer prüft, Stufe der Prüfpyramide, wann, und bei Handarbeit: warum ni
 - **Jeder Fund wird ein Test und ein Katalogeintrag** (oder ergänzt einen vorhandenen). Der Katalog-Test wird rot, wenn eine laufende Testdatei in keinem Eintrag steht.
 - **Wöchentliche Prüf-Sitzung:** montags eine geplante Sitzung liest den Wochenbericht und die offenen `pruefung-*`-Issues; ohne Funde endet sie sofort.
 
-## Reihenfolge vor jeder Reife-, Verkaufsreife- oder Vertriebsreife-Prüfung (Pflicht, Vorgabe David 12.12.2026)
+## Reihenfolge vor jeder Abgabe
 
-1. **Stufe 1 komplett:** Prüfbibliothek von Hand starten (Actions → „Prüfbibliothek“ → Run workflow, `ci_erzwingen` an; baut alle drei Fassungen, CI neu),
-   dazu der Abgleich mit den amtlichen Rechnern (`gross-abgleich.yml`, `gross-schwer.yml`) und die schweren Tests (`schwer.yml`), die Freigabe-Prüfung (`freigabe.yml`).
-2. **Stufe 3:** Fable-Rechtsprüfung (nur Regeln, Beträge, Grenzen, Fristen, Rechtsaussagen; Rest-Prüfauftrag Stufe 3).
-3. **Alle roten Funde beheben** (jeder Fund wird Test + Katalogeintrag), Stufe 1 danach wieder grün.
-4. **Erst dann die Reifeprüfung (Stufe 4):** Opus nur für Urteilsfragen und Neues seit der letzten Prüfung (Rest-Prüfauftrag Stufe 4 + `git log`).
-5. Davids Teil (Stufe 5): Geräte, Nutzer, Store-Vorprüfung (`docs/FREIGABE-CHECKLISTE.md` Schritte 2–4).
+Verbindlich: `docs/ABGABE-PRUEFUNG.md` (fünf Tore, David 27.12.2026). Stufe 1 = Tor 1, Stufe 3 und Runde 10 = Tor 2, Stufe 5 = Tor 3, Stufe 4 = Tor 4.
 
 ## Was automatisch läuft und wann
 
@@ -65,7 +53,8 @@ Pflege), wer prüft, Stufe der Prüfpyramide, wann, und bei Handarbeit: warum ni
 | montags | Sicherheit der Abhängigkeiten (02:41), Link-Prüfung (03:41), Gesetzes-Wächter (04:23) | je eigener Workflow |
 | mittwochs 03:17 | Bildvergleich 13 Sprachen | `bildvergleich.yml` |
 | monatlich (3.) | amtliche Rechner unverändert? Zuständige Stellen neu abrufen | `amtliche-rechner.yml`, `behoerden-pvog.yml` |
-| vor jeder Version (Claude startet) | Freigabe-Prüfung 10–15, großer Abgleich amtliche Rechner | `freigabe.yml`, `gross-*.yml` |
+| mittwochs 04:47 (sobald auf main) | Vordruck-Wächter und Ausfüll-Nachweis | `vordruck-waechter.yml` |
+| vor jeder Abgabe (ein Knopfdruck) | Tor 1: alle Prüfläufe auf genau einem Stand | `abgabe.yml` |
 
 Der Wochenlauf **wiederholt keine Tests**: Hat der letzte vollständige CI-Lauf auf main denselben Code geprüft, ist grün und höchstens 7 Tage alt, zählt
 sein Ergebnis. Sonst ruft er `ci.yml` auf. Ergebnisse der anderen Workflows liest er aus deren letztem Lauf auf main (zu alt = gelb).
@@ -109,7 +98,7 @@ Auftrag David: Qualitätstor Punkte 3 und 9 (CLAUDE.md). Alles läuft auf GitHub
 **Teil (c) Bescheid-Prüfung** ist scharf (`WARTET_AUF_KETTE_BESCHEID = false`, seit `claude/kette-bescheid` zusammengeführt ist): ein Fund ist rot.
 **Überlebende Mutation abarbeiten:** Ablauf-Test ergänzen, der genau diesen Fehler merkt (oder als gleichwertig begründen, z. B. reine Ausgabe in der Konsole); jeder Fund wird Test + Katalogeintrag.
 
-**Bewertung seit 14.12.2026 (Entscheidung David):** Gemessen wird die **Gesamtquote eines Laufs über alle Teile (mindestens 90 %)**, nicht jeder Teil einzeln; dafür größere Probe: **128 Fehler je Lauf** (4 Teile × 32, vorher 64). Die Teile schreiben `mutation-ablaeufe-<n>.json` (`MUT_JSON`, Teilquote ohne Bewertung, `MUT_MINDEST=0`); der Job „Gesamtquote“ fasst sie mit `MUT_GESAMT=<ordner>` zusammen (rot, wenn ein Teil fehlt oder die Gesamtquote unter 90 % liegt) und liefert den Bericht fürs Issue.
+**Bewertung seit 14.12.2026 (Entscheidung David):** Gemessen wird die **Gesamtquote eines Laufs über alle Teile (mindestens 90 %)**, nicht jeder Teil einzeln; dafür größere Probe: **128 Fehler je Lauf** (4 Teile × 32, vorher 64; seit 27.12.2026 dazu der Satz „Anträge“ mit 200 Fehlern und eigener Quote). Die Teile schreiben `mutation-ablaeufe-<n>.json` (`MUT_JSON`, Teilquote ohne Bewertung, `MUT_MINDEST=0`); der Job „Gesamtquote“ fasst sie mit `MUT_GESAMT=<ordner>` zusammen (rot, wenn ein Teil fehlt oder die Gesamtquote unter 90 % liegt) und liefert den Bericht fürs Issue.
 
 **Seit 14.12.2026 (Issue #357):**
 - Testsatz: neben `test-kette-*`, `test-weitergabe-*`, Zufallsreisen und Grundregeln auch die Oberflächen-Tests genau dieser Module (`test-fristen-dom`, `test-vorgaenge-app`, `test-vorgang-pin-dom`, `test-vorgang-wechsel-dom`, `test-klient-dom`, `test-gespraech-dom`, `test-profi-dom`, `test-statistik-dom`, `test-ansicht-ratsuchende`, `test-ansicht-rs-leck`) und die schnellen Modultests `test-fristen`, `test-fristen-sprachneutral`, `test-vorgaenge`, `test-vorgang-pin`.

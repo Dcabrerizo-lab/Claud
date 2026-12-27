@@ -31,6 +31,11 @@
 //                mutation-voll.yml). Mit MUT_GESAMT zusätzlich MUT_UEBER=<Datei>: Liste aller Überlebenden als „datei:zeile:spalte“ (für MUT_STELLEN)
 //   MUT_TESTS    nur diese Ablauf-Tests, z. B. "test-kette-fristen.js,test-weitergabe-teile.js" (lokales Nachstellen, spart Zeit; nie in CI)
 //
+//   MUT_SATZ=antraege  zweiter Satz „Anträge“ (Prüfkonzept Abgabe, David 27.12.2026): Fehler in den Teilen, die Anträge ausfüllen (DATEIEN_ANTRAEGE).
+//                Eigene Quote, ebenfalls mindestens 90 %, damit die Quote der Abläufe vergleichbar bleibt. Je Datei zuerst die schnellen
+//                Modultests (VORTESTS, lesen src/ direkt, ohne Bau), dann die Ketten des Antragswegs in der gebauten Start-Fassung.
+//                MUT_DATEI mit einer Antragsdatei wählt diesen Satz von selbst.
+//
 // Gleichwertige Fehler (kein beobachtbarer Unterschied, z. B. Schutzabfrage, die über die Oberfläche nie erreicht wird, oder Code nur
 // für die native App): tools/mutation-ablaeufe-gleichwertig.json, je Eintrag Datei, Zeilentext (getrimmt, statt Zeilennummer, damit
 // Einträge Verschiebungen überstehen), Fehlerart und Begründung. Sie werden nicht gezogen und nicht gezählt. Nur mit Begründung eintragen.
@@ -42,26 +47,32 @@ const { execSync, spawn } = require('child_process');
 const { zufall } = require('../test/zufall.js');
 
 const ROOT = path.join(__dirname, '..');
-const DATEIEN = ['src/weitergabe.js', 'src/klient.js', 'erweiterungen/vorschau.js', 'erweiterungen/widerspruch.js', 'src/fristen.js', 'src/vorgaenge.js', 'src/antragsweg-app.js']; // antragsweg-app.js seit 25.12.2026 (Ketten test-kette-antraege*.js, test-kette-absender.js)
+const DATEIEN_ABLAEUFE = ['src/weitergabe.js', 'src/klient.js', 'erweiterungen/vorschau.js', 'erweiterungen/widerspruch.js', 'src/fristen.js', 'src/vorgaenge.js', 'src/antragsweg-app.js']; // antragsweg-app.js seit 25.12.2026 (Ketten test-kette-antraege*.js, test-kette-absender.js)
+// Alles, was eine Angabe in einen Antrag bringt: Haushaltsakte, Fragen, Rechenteil je Antrag, PDF, Antrag ohne Vordruck
+const DATEIEN_ANTRAEGE = ['src/akte.js', 'src/akte-anlagen.js', 'src/antragsweg.js', 'src/antragsfragen.js', 'src/antrag-fertig.js', 'src/pdf-ausfuellen.js']
+  .concat(fs.readdirSync(path.join(ROOT, 'src')).filter((f) => /^[a-z]+-antrag\.js$/.test(f)).sort().map((f) => 'src/' + f));
+const ANTRAEGE = process.env.MUT_SATZ === 'antraege' || DATEIEN_ANTRAEGE.includes(process.env.MUT_DATEI || '');
+if (process.env.MUT_SATZ && !['ablaeufe', 'antraege'].includes(process.env.MUT_SATZ)) { console.log('MUT_SATZ unbekannt: ' + process.env.MUT_SATZ + ' (erlaubt: ablaeufe, antraege)'); process.exit(2); }
+const DATEIEN = ANTRAEGE ? DATEIEN_ANTRAEGE : DATEIEN_ABLAEUFE, TITEL = ANTRAEGE ? 'Mutationstest Anträge' : 'Mutationstest Abläufe', KATALOG_ID = ANTRAEGE ? 'qt-mutation-antraege' : 'qt-mutation-ablaeufe';
 const ANZAHL = process.env.MUT_ANZAHL === undefined ? 48 : Number(process.env.MUT_ANZAHL);
 const SEED = Number(process.env.MUT_SEED) || 20261213;
 const PARALLEL = Number(process.env.MUT_PARALLEL) || 4;
 const MINDEST = process.env.MUT_MINDEST === undefined ? 90 : Number(process.env.MUT_MINDEST);
 // ---------- Gesamtquote aus den Teilen (CI-Job „Gesamtquote“) ----------
 if (process.env.MUT_GESAMT) {
-  const TEILE = Number(process.env.MUT_TEILE) || 4, ord = process.env.MUT_GESAMT, teile = fs.existsSync(ord) ? fs.readdirSync(ord).filter((f) => /^mutation-ablaeufe-.*\.json$/.test(f)).sort() : [];
+  const TEILE = Number(process.env.MUT_TEILE) || 4, ord = process.env.MUT_GESAMT, teile = fs.existsSync(ord) ? fs.readdirSync(ord).filter((f) => /^mutation-(ablaeufe|antraege)-.*\.json$/.test(f)).sort() : [];
   const alle = teile.map((f) => JSON.parse(fs.readFileSync(path.join(ord, f), 'utf8')));
   const erg = [].concat(...alle.map((t) => t.ergebnis));
   const ent = erg.filter((x) => x.entdeckt).length, quote = erg.length ? Math.round(1000 * ent / erg.length) / 10 : 0;
   const dateien = [...new Set(erg.map((x) => x.datei))];
   const ueber = erg.filter((x) => !x.entdeckt);
   const fehlt = alle.length < TEILE && alle.length ? ' (nur ' + alle.length + ' Teile geliefert)' : '';
-  const md = ['# Mutationstest Abläufe – Gesamtquote', '', 'Stand: ' + new Date().toISOString().slice(0, 10) + ', Startwert ' + (alle[0] ? alle[0].seed : '?') + ', ' + erg.length + ' eingebaute Fehler aus ' + alle.length + ' Teilen' + fehlt, '',
+  const md = ['# ' + TITEL + ' – Gesamtquote', '', 'Stand: ' + new Date().toISOString().slice(0, 10) + ', Startwert ' + (alle[0] ? alle[0].seed : '?') + ', ' + erg.length + ' eingebaute Fehler aus ' + alle.length + ' Teilen' + fehlt, '',
     '**Mutationsquote gesamt: ' + quote + ' %** (' + ent + ' von ' + erg.length + ' entdeckt; Mindestwert ' + MINDEST + ' %, bewertet wird die Gesamtquote des Laufs)', '',
     '| Teil | geprüft | entdeckt | Quote |', '|---|---|---|---|'].concat(alle.map((t) => { const e = t.ergebnis.filter((x) => x.entdeckt).length; return '| ' + t.teil + ' | ' + t.ergebnis.length + ' | ' + e + ' | ' + (t.ergebnis.length ? Math.round(1000 * e / t.ergebnis.length) / 10 : 0) + ' % |'; }),
     ['', '| Datei | geprüft | entdeckt |', '|---|---|---|'], dateien.map((d) => { const x = erg.filter((e) => e.datei === d); return '| ' + d + ' | ' + x.length + ' | ' + x.filter((e) => e.entdeckt).length + ' |'; }),
-    ['', ueber.length ? '## Überlebende Fehler (kein Ablauf-Test merkt sie)' : 'Alle eingebauten Fehler wurden entdeckt.', ''], ueber.map((x) => '- `' + x.datei + ':' + x.zeile + '` ' + x.art + ': `' + x.alt + '` → `' + x.neu + '`'),
-    ['', 'Abarbeiten: Ablauf-Tests für ganze Module ergänzen (test/test-kette-bild-*.js) oder gleichwertige Fehler begründen; lokal nachmessen mit tools/mutation-schnell.js (MUT_STELLEN). Katalog `qt-mutation-ablaeufe`.']).join('\n');
+    ['', ueber.length ? '## Überlebende Fehler (kein Test merkt sie)' : 'Alle eingebauten Fehler wurden entdeckt.', ''], ueber.map((x) => '- `' + x.datei + ':' + x.zeile + '` ' + x.art + ': `' + x.alt + '` → `' + x.neu + '`'),
+    ['', 'Abarbeiten: Ablauf-Tests für ganze Module ergänzen (test/test-kette-bild-*.js) oder gleichwertige Fehler begründen; lokal nachmessen mit MUT_NUR (Abläufe auch tools/mutation-schnell.js, MUT_STELLEN). Katalog `' + KATALOG_ID + '`.']).join('\n');
   if (process.env.MUT_BERICHT) fs.writeFileSync(process.env.MUT_BERICHT, md + '\n');
   if (process.env.MUT_UEBER) fs.writeFileSync(process.env.MUT_UEBER, ueber.map((x) => x.datei + ':' + x.zeile + ':' + x.spalte + '  ' + x.art + '  | ' + (x.text || '').slice(0, 160)).join('\n') + (ueber.length ? '\n' : '')); // leer = kein Issue (Issue #389 kam trotz 0 Überlebender)
   console.log(md);
@@ -94,7 +105,7 @@ const OPS = [
   ['true', 'false', 'Wert vertauscht', true], ['false', 'true', 'Wert vertauscht', true], ['0', '1', 'Wert vertauscht', true], ['1', '0', 'Wert vertauscht', true]
 ];
 const GLEICH_DATEI = path.join(ROOT, 'tools', 'mutation-ablaeufe-gleichwertig.json');
-const GLEICH = fs.existsSync(GLEICH_DATEI) ? JSON.parse(fs.readFileSync(GLEICH_DATEI, 'utf8')).eintraege : [];
+const GLEICH = fs.existsSync(GLEICH_DATEI) ? JSON.parse(fs.readFileSync(GLEICH_DATEI, 'utf8')).eintraege.filter((g) => DATEIEN.includes(g.datei)) : [];
 const gleichSchluessel = (datei, text, art, nr, mal) => datei + '\u0000' + text + '\u0000' + art + '\u0000' + (nr || 0) + '\u0000' + (mal || 0);
 // Steht derselbe Zeilentext mehrmals in der Datei, meint ein Eintrag nur EIN Vorkommen („mal“: 0 = erstes, 1 = zweites …) und muss es nennen. Sonst
 // nähme er auch echte, ungetestete Fehler an den anderen Stellen aus (Prüfer-Fund #394: fünf Einträge verdeckten Datenverlust-Fehler).
@@ -182,13 +193,24 @@ const ABLAUF_TESTS = /^test-(kette-.*|weitergabe-.*|zufallsreisen|grundregeln|fr
 // Nachtests je Datei (kurze zuerst): „Datei“ oder „Datei Argument“ (Teil eines langen Tests); eigenes, längeres Zeitlimit
 const NACHTESTS = { 'erweiterungen/vorschau.js': ['test-reife-pflege-1213.js', 'test-miet-frage.js', 'test-fehlerarten-bescheid.js', 'test-pflege-r8.js', 'test-runde9-bescheid.js 1', 'test-runde9-bescheid.js 2', 'test-runde9.js'] };
 const NACH_ZEIT = Math.max(ZEIT, 1200 * 1000);
+// Satz „Anträge“: schnelle Modultests je Datei, der eigene Test der Datei zuerst; langsame ans Ende
+const VOR_ALLE = ['test-akte.js', 'test-akte-anlagen.js', 'test-antragsweg.js', 'test-pdf-ausfuellen.js', 'test-antrag-fertig.js'];
+const VOR_LANG = ['test-fragen-rueckzug.js', 'test-antragsfragen-schleife.js', 'test-antragsweg-bekannt.js', 'test-antragsfragen.js'];
+const FRAGEN_TEST = { alg: 'arbeitslosengeld', asylblg: 'asylbewerberleistungen', but: 'bildung', uvg: 'unterhaltsvorschuss' };
+const vortests = (datei) => {
+  if (!ANTRAEGE) return [];
+  const k = path.basename(datei, '.js'), a = /^(\w+)-antrag$/.exec(k);
+  const eigene = ['test-' + k + '.js'].concat(a ? ['test-fragen-' + (FRAGEN_TEST[a[1]] || a[1]) + '.js'] : []).filter((t) => fs.existsSync(path.join(tmp, 'test', t)));
+  return [...new Set(eigene.concat(VOR_ALLE, VOR_LANG))].filter((t) => !NUR_TESTS || NUR_TESTS.has(t));
+};
+const KETTEN_ANTRAEGE = /^test-kette-(antraege.*|absender)\.js$/;
 const NUR_TESTS = process.env.MUT_TESTS ? new Set(process.env.MUT_TESTS.split(',').map((x) => x.trim())) : null;
-const TESTS = fs.readdirSync(path.join(tmp, 'test')).filter((f) => ABLAUF_TESTS.test(f) && (!NUR_TESTS || NUR_TESTS.has(f))).sort()
+const TESTS = fs.readdirSync(path.join(tmp, 'test')).filter((f) => (ANTRAEGE ? KETTEN_ANTRAEGE : ABLAUF_TESTS).test(f) && (!NUR_TESTS || NUR_TESTS.has(f))).sort()
   // langsame zuerst starten (laufen parallel)
   .sort((a, b) => { const L = ['test-ansicht-rs-leck.js', 'test-zufallsreisen.js', 'test-weitergabe-rueckweg.js', 'test-grundregeln.js', 'test-kette-pflege.js']; const x = (t) => (L.indexOf(t) < 0 ? 99 : L.indexOf(t)); return x(a) - x(b); });
 const nachtests = (datei) => (NACHTESTS[datei] || []).filter((t) => !NUR_TESTS || NUR_TESTS.has(t.split(' ')[0]));
 for (const t of [].concat(...Object.values(NACHTESTS))) if (!fs.existsSync(path.join(tmp, 'test', t.split(' ')[0]))) { console.log('FEHLER: Nachtest fehlt: ' + t); process.exit(2); }
-const bauen = () => { for (const env of [{}, { UMFANG: 'start' }, { VARIANTE: 'pflege' }]) execSync('node scripts/build.js', { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, env) }); };
+const bauen = () => { for (const env of ANTRAEGE ? [{ UMFANG: 'start' }] : [{}, { UMFANG: 'start' }, { VARIANTE: 'pflege' }]) execSync('node scripts/build.js', { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, env) }); };
 function testLauf(t, zeit = ZEIT) {
   return new Promise((res) => {
     const k = spawn(process.execPath, ['-r', './test/haenger.js', ...('test/' + t).split(' ')], { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, TEST_ENV) });
@@ -225,12 +247,14 @@ async function alleTests(tests = TESTS, zeit = ZEIT) {
 
 (async () => {
   const t0 = Date.now();
-  console.log('Mutationstest Abläufe: ' + ALLE.length + ' mögliche Fehler in ' + DATEIEN.length + ' Dateien, geprüft ' + AUSWAHL.length + (+SHARD[2] > 1 ? ' (Teil ' + SHARD[1] + '/' + SHARD[2] + ')' : '') + ', Startwert ' + SEED);
+  console.log(TITEL + ': ' + ALLE.length + ' mögliche Fehler in ' + DATEIEN.length + ' Dateien, geprüft ' + AUSWAHL.length + (+SHARD[2] > 1 ? ' (Teil ' + SHARD[1] + '/' + SHARD[2] + ')' : '') + ', Startwert ' + SEED);
   console.log('Ablauf-Tests: ' + TESTS.join(', '));
   bauen();
   const nachDateien = [...new Set(AUSWAHL.map((f) => f.datei))].filter((d) => nachtests(d).length);
   if (nachDateien.length) console.log('Nachtests: ' + nachDateien.map((d) => d + ' → ' + nachtests(d).join(', ')).join('; '));
-  const grund = await alleTests() || await alleTests([...new Set([].concat(...nachDateien.map(nachtests)))], NACH_ZEIT);
+  const vorDateien = [...new Set([].concat(...[...new Set(AUSWAHL.map((f) => f.datei))].map(vortests)))];
+  if (vorDateien.length) console.log('Vortests: ' + vorDateien.join(', '));
+  const grund = (vorDateien.length && await alleTests(vorDateien)) || await alleTests() || await alleTests([...new Set([].concat(...nachDateien.map(nachtests)))], NACH_ZEIT);
   if (grund) {
     console.log('Ohne Fehler laufen die Ablauf-Tests nicht durch (rot: ' + grund.t + (grund.zeit ? ', Zeitlimit' : '') + ') – erst reparieren.');
     fs.rmSync(tmp, { recursive: true, force: true }); process.exit(1);
@@ -243,7 +267,7 @@ async function alleTests(tests = TESTS, zeit = ZEIT) {
     if (neu === null) { console.log('UNGÜLTIG: ' + f.datei + ':' + f.zeile); continue; }
     fs.writeFileSync(p, neu);
     let r;
-    try { bauen(); r = await alleTests() || await alleTests(nachtests(f.datei), NACH_ZEIT); } catch (e) { r = { t: 'Bau', rot: true }; } // Bau bricht ab = Fehler sofort sichtbar
+    try { r = ANTRAEGE ? await alleTests(vortests(f.datei)) : null; if (!r) bauen(); r = r || await alleTests() || await alleTests(nachtests(f.datei), NACH_ZEIT); } catch (e) { r = { t: 'Bau', rot: true }; } // Bau bricht ab = Fehler sofort sichtbar
     fs.writeFileSync(p, ORIG[f.datei]);
     ergebnis.push({ f, r });
     console.log((r ? 'entdeckt' : 'NICHT ENTDECKT') + ': ' + f.datei + ':' + f.zeile + ' ' + f.art + (r ? ' (von ' + r.t + (r.zeit ? ', Zeitlimit' : '') + ')' : ''));
@@ -251,11 +275,11 @@ async function alleTests(tests = TESTS, zeit = ZEIT) {
   fs.rmSync(tmp, { recursive: true, force: true });
   const entdeckt = ergebnis.filter((x) => x.r).length, quote = ergebnis.length ? Math.round(1000 * entdeckt / ergebnis.length) / 10 : 100;
   const ueber = ergebnis.filter((x) => !x.r);
-  const md = ['# Mutationstest Abläufe', '', 'Stand: ' + new Date().toISOString().slice(0, 10) + ', Startwert ' + SEED + ', ' + ergebnis.length + ' eingebaute Fehler' + (+SHARD[2] > 1 ? ' (Teil ' + SHARD[1] + '/' + SHARD[2] + ')' : '') + ', Dauer ' + Math.round((Date.now() - t0) / 60000) + ' min', '',
+  const md = ['# ' + TITEL, '', 'Stand: ' + new Date().toISOString().slice(0, 10) + ', Startwert ' + SEED + ', ' + ergebnis.length + ' eingebaute Fehler' + (+SHARD[2] > 1 ? ' (Teil ' + SHARD[1] + '/' + SHARD[2] + ')' : '') + ', Dauer ' + Math.round((Date.now() - t0) / 60000) + ' min', '',
     '**Mutationsquote: ' + quote + ' %** (' + entdeckt + ' von ' + ergebnis.length + ' entdeckt; ' + (+SHARD[2] > 1 ? 'Teilergebnis – bewertet wird die Gesamtquote aller Teile, Mindestwert 90 %' : 'Mindestwert ' + MINDEST + ' %') + ')', '',
     '| Datei | geprüft | entdeckt |', '|---|---|---|'].concat(DATEIEN.map((d) => { const x = ergebnis.filter((e) => e.f.datei === d); return '| ' + d + ' | ' + x.length + ' | ' + x.filter((e) => e.r).length + ' |'; }),
-    ['', ueber.length ? '## Überlebende Fehler (kein Ablauf-Test merkt sie)' : 'Alle eingebauten Fehler wurden entdeckt.', ''], ueber.map((x) => '- `' + x.f.datei + ':' + x.f.zeile + '` ' + x.f.art + ': `' + x.f.alt.slice(0, 80) + '` → `' + x.f.neu.slice(0, 80) + '`'),
-    ['', 'Nachstellen: `MUT_SEED=' + SEED + ' MUT_ANZAHL=' + ANZAHL + ' node tools/mutation-ablaeufe.js`. Abarbeiten: je Überlebendem einen Ablauf-Test ergänzen (oder als gleichwertig begründen), Katalog `qt-mutation-ablaeufe`.']).join('\n');
+    ['', ueber.length ? '## Überlebende Fehler (kein Test merkt sie)' : 'Alle eingebauten Fehler wurden entdeckt.', ''], ueber.map((x) => '- `' + x.f.datei + ':' + x.f.zeile + '` ' + x.f.art + ': `' + x.f.alt.slice(0, 80) + '` → `' + x.f.neu.slice(0, 80) + '`'),
+    ['', 'Nachstellen: `MUT_SEED=' + SEED + ' MUT_ANZAHL=' + ANZAHL + ' ' + (ANTRAEGE ? 'MUT_SATZ=antraege ' : '') + 'node tools/mutation-ablaeufe.js`. Abarbeiten: je Überlebendem einen Test ergänzen (oder als gleichwertig begründen), Katalog `' + KATALOG_ID + '`.']).join('\n');
   if (process.env.MUT_BERICHT) fs.writeFileSync(process.env.MUT_BERICHT, md + '\n');
   if (process.env.MUT_JSON) fs.writeFileSync(process.env.MUT_JSON, JSON.stringify({ teil: SHARD[1] + '/' + SHARD[2], seed: SEED, ergebnis: ergebnis.map((x) => ({ datei: x.f.datei, zeile: x.f.zeile, spalte: x.f.spalte, art: x.f.art, alt: x.f.alt.slice(0, 80), neu: x.f.neu.slice(0, 80), text: (x.f.text || '').slice(0, 160), entdeckt: !!x.r, von: x.r ? x.r.t : null })) }) + '\n');
   console.log('\n' + md);

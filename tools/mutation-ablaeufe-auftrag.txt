@@ -1,0 +1,2 @@
+Änderung an dieser Datei startet auf einem Arbeitszweig den Workflow „Mutationstest Abläufe“ (beide Sätze: Abläufe und Anträge).
+2026-12-27: erste Messung Satz „Anträge“ (Prüfkonzept Abgabe)

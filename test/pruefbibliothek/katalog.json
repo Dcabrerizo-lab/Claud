@@ -1,6 +1,6 @@
 {
  "hinweis": "Prüfbibliothek (Auftrag David 12.12.2026): jede wiederkehrende Prüfung genau einmal. Anleitung docs/PRUEFBIBLIOTHEK.md, Test test/test-pruefbibliothek-katalog.js, Bericht tools/pruefbibliothek.js.",
- "stand": "2026-12-12",
+ "stand": "2026-12-27",
  "eintraege": [
   {
    "id": "rr-raster",
@@ -2203,7 +2203,7 @@
   {
    "id": "be-nutzertest",
    "bereich": "Bedienung",
-   "pruefung": "Test mit 3–5 echten Menschen aus der Zielgruppe (zögern, falsch tippen, unklare Wörter)",
+   "pruefung": "Test mit 3–5 echten Menschen aus der Zielgruppe (zögern, falsch tippen, unklare Wörter), seit 27.12.2026 auch „Füll einen Antrag aus“",
    "herkunft": "docs/NUTZERTEST.md; docs/FREIGABE-CHECKLISTE.md Punkt 17",
    "art": "manuell",
    "risiko": "mittel",
@@ -3443,7 +3443,7 @@
   {
    "id": "ts-formulare",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Amtliche Formulare: SoLo liefert keine Vordrucke mit und füllt nichts aus",
+   "pruefung": "Verzeichnis der amtlichen Formulare: jeder Eintrag mit amtlicher Seite; die Liste selbst enthält keine Vordruck-Datei (ausgefüllt wird im Antragsweg, siehe rr-ausfuellen)",
    "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -4269,6 +4269,101 @@
    ],
    "stufe": 1,
    "warumManuell": "Messung läuft automatisch (Issue pruefung-mutation-ablaeufe bei Gesamtquote unter 90 %). Überlebende Fehler in Ablauf-Tests für ganze Module umsetzen (oder als gleichwertig begründen) macht Claude."
+  },
+  {
+   "id": "qt-mutation-antraege",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Mutationsquote der Anträge: eingebaute Fehler in Haushaltsakte, Fragen, Rechenteil je Antrag, PDF-Ausfüllen und Antrag ohne Vordruck werden gefunden – eigene Gesamtquote mindestens 90 % (200 Fehler je Lauf, 8 Teile); Überlebende zu Person, Betrag, Datum, Kreuz und Konto vor der Abgabe alle geschlossen",
+   "herkunft": "Prüfkonzept Abgabe (David 27.12.2026), docs/ABGABE-PRUEFUNG.md Tor 1; tools/mutation-ablaeufe.js mit MUT_SATZ=antraege",
+   "art": "teilweise",
+   "risiko": "hoch",
+   "test": [
+    "workflow:mutation-ablaeufe.yml#antraege",
+    "workflow:mutation-ablaeufe.yml#gesamt-antraege"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "sonntags, vor jeder Abgabe",
+   "wer": [
+    "github",
+    "claude"
+   ],
+   "stufe": 1,
+   "warumManuell": "Messung läuft automatisch. Überlebende Fehler in Tests umsetzen (oder als gleichwertig begründen) macht Claude."
+  },
+  {
+   "id": "qt-abgabe-tor1",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Abgabe-Prüfung Tor 1: alle Prüfläufe mit einem Knopfdruck, gewertet nur auf genau diesem Stand; Freigabe-Prüfung und 390-px-Test laufen auf der ausgelieferten Fassung (Fund 27.12.2026: liefen auf der Vollversion ohne Antragsweg)",
+   "herkunft": "Prüfkonzept Abgabe (David 27.12.2026), docs/ABGABE-PRUEFUNG.md",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-abgabe.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ab-runde-antraege",
+   "bereich": "Bedienung",
+   "pruefung": "Runde 10 „Anträge“: jeder Antrag mit mindestens zwei der sechs festen Haushalte; der Prüfer schreibt zuerst auf, was im Antrag stehen muss, und vergleicht dann Feld für Feld; Störungen Fallwechsel, Umzug, Trennung, Kind dazu, Unterbrechen, Weitergabe",
+   "herkunft": "Prüfkonzept Abgabe (David 27.12.2026), docs/ABGABE-PRUEFUNG.md Tor 2",
+   "art": "manuell",
+   "risiko": "hoch",
+   "test": [],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 2,
+   "wer": [
+    "opus"
+   ],
+   "turnus": "einmal vor der ersten Abgabe, danach bei neuen Anträgen",
+   "warumManuell": "Die Automatik vergleicht mit der eigenen Zuordnung. Ob die Frage des Amts richtig verstanden ist, sieht nur, wer das Ergebnis unabhängig davon selbst aufschreibt."
+  },
+  {
+   "id": "ab-antrag-lesen",
+   "bereich": "Bedienung",
+   "pruefung": "Fertige Anträge gedruckt und Feld für Feld gelesen: David je echtem Fall einen, eine Beratungsfachkraft fünf („Würde ich so abgeben“)",
+   "herkunft": "Prüfkonzept Abgabe (David 27.12.2026), docs/ABGABE-PRUEFUNG.md Tor 3",
+   "art": "manuell",
+   "risiko": "mittel",
+   "test": [],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 5,
+   "wer": [
+    "david"
+   ],
+   "turnus": "vor der ersten Abgabe und bei neuen Anträgen",
+   "warumManuell": "Fast alle anderen Prüfer sind KI und können dieselben Fehler übersehen."
+  },
+  {
+   "id": "ts-geraet-verloren",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Gerät oder Browser verloren: Sagt SoLo vorher deutlich, dass es keine Sicherung gibt, und findet eine Beratungsstelle den Weg, Fälle zu sichern?",
+   "herkunft": "Prüfkonzept Abgabe (David 27.12.2026), Risiko R7",
+   "art": "luecke",
+   "risiko": "mittel",
+   "test": [],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "claude"
+   ],
+   "turnus": "einmal vor der ersten Abgabe",
+   "warumManuell": "Noch nicht untersucht. Zuerst in Runde 10 ansehen, dann Test oder Entwurf."
   },
   {
    "id": "pf-kette-rest",
@@ -5163,7 +5258,8 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-ort-geheim.js#og-alt", "test/test-ort-geheim.js#og-alte-datei"
+    "test/test-ort-geheim.js#og-alt",
+    "test/test-ort-geheim.js#og-alte-datei"
    ],
    "fassungen": [
     "start"
@@ -5220,7 +5316,8 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-mappe-sprache-browser.js#mappe-sprache", "test/test-mappe-sprache-browser.js#mappe-unterlagen"
+    "test/test-mappe-sprache-browser.js#mappe-sprache",
+    "test/test-mappe-sprache-browser.js#mappe-unterlagen"
    ],
    "fassungen": [
     "start"

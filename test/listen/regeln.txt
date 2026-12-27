@@ -199,3 +199,5 @@ node test/test-kette-klient-modul.js
 node test/test-kette-fristen-modul.js
 node test/test-kette-weitergabe-modul.js
 node test/test-p5-fable.js
+# Abgabe-Prüfung Tor 1 (docs/ABGABE-PRUEFUNG.md)
+node test/test-abgabe.js

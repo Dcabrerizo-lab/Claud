@@ -11,7 +11,7 @@
 // Hilfe, Suche …). Zu jeder neuen Seite merkt sich das Werkzeug den Klickweg; um eine Seite wieder zu erreichen, startet es die App neu
 // (frischer Speicher) und klickt den Weg nach. Externe Links (http, mailto, tel, target=_blank) und Dateiauswahl werden nicht geklickt,
 // aber in der Abdeckungsliste genannt.
-// Aufruf: node tools/freigabe/klick-abdeckung.js [--datei sozialleistungslotse.html|solo-pflege.html] [--aus <Ordner>] [--zeit Sekunden, Standard 2400]
+// Aufruf: node tools/freigabe/klick-abdeckung.js [--datei solo-start.html|solo-pflege.html] [--aus <Ordner>] [--zeit Sekunden, Standard 2400]
 //         [--tiefe 6] [--seiten 400] [--breite 390] [--name SoLo]
 // Umgebung: CHROME_PFAD (eigener Chromium). Rückgabe: 0 grün, 1 rot (Befund), 3 gelb (nur Hinweise, z. B. Zeit reichte nicht für alles), 2 Fehler.
 /* global window, document, getComputedStyle, history, localStorage, navigator, location, CSS */
@@ -20,7 +20,7 @@ const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const WURZEL = path.join(__dirname, '..', '..');
-const DATEI = arg('datei', 'sozialleistungslotse.html');
+const DATEI = arg('datei', 'solo-start.html');
 const APP = 'file://' + path.join(WURZEL, 'dist', DATEI);
 const NAME = arg('name', DATEI.includes('pflege') ? 'SoLo Pflege & Rente' : 'SoLo');
 const AUS = path.resolve(arg('aus', path.join(WURZEL, 'freigabe-aus')));

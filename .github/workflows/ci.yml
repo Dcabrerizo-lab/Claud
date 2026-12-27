@@ -296,15 +296,16 @@ jobs:
         run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
       - name: Beide Apps bauen
         if: steps.ui.outputs.an == 'true'
-        run: node scripts/build.js && VARIANTE=pflege node scripts/build.js
+        run: UMFANG=start node scripts/build.js && VARIANTE=pflege node scripts/build.js
       - name: 390 px durchklicken (SoLo und SoLo Pflege & Rente, de + ar)
         if: steps.ui.outputs.an == 'true'
         run: |
+          # SoLo = ausgelieferte Fassung (UMFANG=start) seit 27.12.2026, vorher Vollversion
           set +e   # Rückgaben der Teilprüfungen selbst auswerten (3 = gelb ist hier kein Fehler)
           O="$RUNNER_TEMP/o390"; mkdir -p "$O"
-          node tools/bildvergleich.js --datei sozialleistungslotse.html --konsole --breiten 390 --sprachen de,ar --ohne-bilder --aus "$O/bv-solo" --titel "390 px – SoLo" > "$O/bv-solo.log" 2>&1 & p1=$!
+          node tools/bildvergleich.js --datei solo-start.html --konsole --breiten 390 --sprachen de,ar --ohne-bilder --aus "$O/bv-solo" --titel "390 px – SoLo" > "$O/bv-solo.log" 2>&1 & p1=$!
           node tools/bildvergleich.js --variante pflege --konsole --breiten 390 --sprachen de,ar --ohne-bilder --aus "$O/bv-pflege" --titel "390 px – SoLo Pflege & Rente" > "$O/bv-pflege.log" 2>&1 & p2=$!
-          node tools/freigabe/klick-abdeckung.js --datei sozialleistungslotse.html --tiefe 2 --zeit 100 --aus "$O/kl" > "$O/kl-solo.log" 2>&1 & p3=$!
+          node tools/freigabe/klick-abdeckung.js --datei solo-start.html --tiefe 2 --zeit 100 --aus "$O/kl" > "$O/kl-solo.log" 2>&1 & p3=$!
           node tools/freigabe/klick-abdeckung.js --datei solo-pflege.html --tiefe 2 --zeit 100 --aus "$O/kl" > "$O/kl-pflege.log" 2>&1 & p4=$!
           F=0
           wait $p1 || F=1; wait $p2 || F=1

@@ -1,0 +1,41 @@
+# Tor 1 der Abgabe-Prüfung (docs/ABGABE-PRUEFUNG.md, David 27.12.2026): startet mit einem Knopfdruck alle Prüfläufe für den gewählten Stand.
+# Actions → „Abgabe-Prüfung Tor 1“ → Run workflow → Zweig wählen → „starten“. Später noch einmal mit „bericht“: Tabelle für das Freigabeblatt.
+# Kostet kein Guthaben. Keine Builds für die Stores, keine Änderung am Abgabestand.
+name: Abgabe-Prüfung Tor 1
+
+on:
+  workflow_dispatch:
+    inputs:
+      was:
+        description: 'starten = alle Prüfläufe anstoßen, bericht = Ergebnisse dieses Stands zusammenfassen'
+        type: choice
+        options: [starten, bericht]
+        default: starten
+
+permissions:
+  contents: read
+
+concurrency:
+  group: abgabe-${{ github.ref }}-${{ inputs.was }}
+  cancel-in-progress: false
+
+jobs:
+  tor1:
+    name: Tor 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write    # Läufe anstoßen
+      contents: write   # nur für die Kopie „abgabe/amtlich-…“ des Abgleichs mit den amtlichen Rechnern
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          ZWEIG: ${{ github.ref_name }}
+          WAS: ${{ inputs.was }}
+        run: |
+          set +e; set -o pipefail
+          if [ "$WAS" = bericht ]; then node tools/abgabe.js --bericht "$ZWEIG" "$GITHUB_SHA" | tee t.md; else node tools/abgabe.js --start "$ZWEIG" | tee t.md; fi
+          rc=$?; cat t.md >> "$GITHUB_STEP_SUMMARY"; exit $rc
