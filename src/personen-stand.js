@@ -54,6 +54,7 @@ var PersonenStand = (function () {
   }
   // Bereich „familie“: das Verhältnis der Kinder und das Datum der Heirat, von Kindergeld und Kinderzuschlag gemeinsam genutzt
   var FAMILIE = { bereich: 'familie', weg: function (a, w) {
+    var ich = (a.personen || [])[0] || {}; if (w.karten.indexOf(ich.id) >= 0) a.personen.forEach(function (p) { if (p.rolle !== 'kind') return; delete p.kg; if (p.kiz) { delete p.kiz.zuMir; delete p.kiz.elternteil; } }); // andere Person stellt den Antrag: Verhältnis zum Kind, Wohnen und Arbeit gehören zur alten
     (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) { delete p.kg; delete p.familienstandSeit; } if (!w.partner) return; if (p.kg) delete p.kg.zuPartner; if (p.kiz) delete p.kiz.zuPartner; if (/^(verheiratet|eingetragen)$/.test((p.familienstandSeit || {}).stand)) delete p.familienstandSeit; });
   } };
   // „seit“ beim Familienstand (KG 1 und KiZ 1: bei allem außer ledig): p.familienstandSeit = { stand, am } gilt nur für genau diesen Stand, sonst stünde nach einer Scheidung noch das Datum der Trennung da.

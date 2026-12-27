@@ -71,7 +71,7 @@ function fall(k, g, art, start) {
   const e = { a, privat: null, tag: TAG, land: LAND[k] || LAND[g] ? land : /^(WG|WBS|SB)$/.test(g) ? land : 'NI', form: g === 'SGB12' ? k.slice(6) : '' };
   if (k === 'KIZ1K') a.personen.forEach((p) => { if (p.geb === '10.10.2026') p.geb = '10.10.2022'; }); // Geburt in den letzten 6 Monaten: Kurzantrag geht nicht
   if (k === 'KG12A') a.personen.filter((p) => p.rolle === 'kind').slice(-2).forEach((p) => { p.kg = { status: 'beantragen', zuMir: 'pflege', beiMir: 'ja' }; });
-  if (k === 'KG1ANEU') { Object.assign(a.personen[0], { staat: 'polnisch', kgEu: { euStaat: 'ja' } }); a.personen.filter((p) => p.rolle === 'kind').forEach((p, i) => { p.kg = i ? { status: 'nein' } : { status: 'beantragen', auslandGeld: 'nein', arbeitAusland: 'nein', stelleAusland: 'nein', entsandt: 'nein' }; }); }
+  if (k === 'KG1ANEU') { Object.assign(a.personen[0], { staat: 'polnisch', kgEu: { euStaat: 'ja', staatFuer: 'polnisch' } }); a.personen.filter((p) => p.rolle === 'kind').forEach((p, i) => { p.kg = i ? { status: 'nein' } : { status: 'beantragen', auslandGeld: 'nein', arbeitAusland: 'nein', stelleAusland: 'nein', entsandt: 'nein' }; }); }
   if (g === 'EG' && art === 'einfach') a.personen[1].geb = '10.10.2026';
   if (g === 'WG') { const last = /^WGL-/.test(k); a.wohnen = last ? 'eigentum' : 'miete'; a.wg = { art: a.wohnen }; } // Mietzuschuss oder Lastenzuschuss
   if (g === 'BAF') a.personen[art === 'einfach' ? 0 : 4].baf = { will: z() < 0.7 ? 'bafoeg' : z.aus(['bab', 'abg']) };

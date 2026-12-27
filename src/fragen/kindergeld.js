@@ -108,7 +108,7 @@ var FragenKindergeld = (function () {
       anlageAusland: 'Zusätzlich die „Anlage Ausland“ der Familienkasse ausfüllen', weiterePerson: 'Es gibt noch einen weiteren Elternteil, die Zeile reicht nur für eine Person: Schreibe die Angaben auf ein Extrablatt', annahmebeschluss: 'Bei einem Adoptivkind: Beschluss des Familiengerichts über die Adoption beilegen',
       'zuLang:': function (rest, k) { return 'Zu lang für das Feld, bitte klein von Hand eintragen: ' + feld(rest) + wert(k); }, 'feld:': function (rest, k) { return 'Bitte selbst eintragen: ' + feld(rest) + wert(k); }
     }),
-    gruende: { widerspruch: function (k) { return WF.gruende[(k.x || {}).id] ? WF.gruende[k.x.id] : (k.x || {}).id === 'personGewechselt' ? 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.' : 'Bisher steht bei keinem Kind, dass du Kindergeld beantragen möchtest. Ohne Kind gibt es keinen Antrag.'; } },
+    gruende: { veraltet: 'Diese Angaben sind aus einem früheren Monat.', widerspruch: function (k) { return WF.gruende[(k.x || {}).id] ? WF.gruende[k.x.id] : (k.x || {}).id === 'personGewechselt' ? 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.' : 'Bisher steht bei keinem Kind, dass du Kindergeld beantragen möchtest. Ohne Kind gibt es keinen Antrag.'; } },
     lauf: function (a) { A().kennungen(a); modul().aufraeumen(a); } // neue Partnerin, neuer Partner, anderes Kind auf derselben Karte: alte Antworten weg
   };
 })();

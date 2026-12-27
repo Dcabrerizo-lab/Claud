@@ -92,7 +92,9 @@ var KinderzuschlagAntrag = (function () {
   // ---------- Zu wem und zu welcher Wohnung gehören die Antworten? ----------
   // Neue Partnerin, neuer Partner, anderes Kind auf derselben Karte: was an der alten Person hängt, neu fragen. War sie die stellende Person, stelle wieder ich den Antrag
   var BEREICHE = function () { return [PS().FAMILIE, { bereich: 'kiz', weg: function (a, w) {
-    var h = a.kiz || {}, l = a.personen || []; l.forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) delete p.kiz; }); if (!w.partner) return;
+    var h = a.kiz || {}, l = a.personen || [], neu = function (id) { return w.karten.indexOf(id) >= 0; }, ich = neu((l[0] || {}).id); l.forEach(function (p) { if (neu(p.id)) delete p.kiz; });
+    if (h.vm) ['bargeld', 'renteWer'].forEach(function (k) { if (Array.isArray(h.vm[k]) && h.vm[k].some(function (z) { return neu(z.wem); })) h.vm[k] = h.vm[k].filter(function (z) { return !neu(z.wem); }); });
+    if (!w.partner && !ich) return; // andere Person stellt den Antrag: Was an ihr hängt, neu fragen
     delete h.steller; ['vermoegen', 'vm', 'mehrbedarf', 'schwanger', 'entbindung'].forEach(function (k) { delete h[k]; }); l.forEach(function (p) { var o = p.kiz; if (!o) return; delete o.uh; delete o.kgAn; delete o.verhPartner; if (o.elternteil === 'hier') delete o.elternteil; });
   } }]; };
   // Umzug: Einzug, Nachweise (Miete, Neben- und Heizkosten) und Warmwasser gelten für die Wohnung, für die sie angegeben wurden (kiz.wohnFuer = Anschrift, gemerkt in aufraeumen()). Weicht sie ab:
@@ -320,6 +322,6 @@ var KinderzuschlagAntrag = (function () {
     { id: 'KIZ1ANA-2026-07', xfa: true, art: 'KIZ1ANA', name: 'Anlage Antragsteller(in) und Partner(in) (KiZ 1-AnA)', stand: 'Juli 2026', pruef: [[82, '163f1da78d0d2d']], felder: ana() },
     { id: 'KIZ1ANK-2026-07', xfa: true, art: 'KIZ1ANK', name: 'Anlage Kind (KiZ 1-AnK)', stand: 'Juli 2026', pruef: [[45, '796c52384ca37']], felder: ank() }
   ].concat(WV().FASSUNGEN);
-  return { wohnungNeu: wohnungNeu, anschrift: function (p) { return PS().anschrift(p); }, aufraeumen: aufraeumen, frisch: frisch, eingezogen: eingezogen, wenig: wenig, frueherGilt: frueherGilt, verh: verh, steller: steller, sicht: sicht, FASSUNGEN: FASSUNGEN, VERH: VERH, STATUS: STATUS, EIN: EIN, AUS: AUS, LAGE: LAGE, BELEGE: BELEGE, unterhaltGrenze: unterhaltGrenze, formulare: formulare, bestaetige: bestaetige, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand };
+  return { wohnungNeu: wohnungNeu, anschrift: function (p) { return PS().anschrift(p); }, aufraeumen: aufraeumen, frisch: frisch, eingezogen: eingezogen, wenig: wenig, frueherGilt: frueherGilt, verh: verh, steller: steller, sicht: sicht, FASSUNGEN: FASSUNGEN, VERH: VERH, STATUS: STATUS, EIN: EIN, AUS: AUS, LAGE: LAGE, BELEGE: BELEGE, unterhaltGrenze: unterhaltGrenze, formulare: formulare, bestaetige: bestaetige, vorbilder: function (a, i, tag) { return WV().vorbilder(H, sicht(aktuell(a, tag)), i, tag); }, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = KinderzuschlagAntrag;

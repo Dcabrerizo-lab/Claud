@@ -5,8 +5,8 @@
 //   oder weniger Unterhalt als 227/299/394 Euro ohne Unterhaltsvorschuss ('wenig', Punkte 1, 3, 4, 5). Verstorbener Elternteil oder nur Unterhaltsvorschuss: Vordruck nicht eindeutig → nicht anbieten, „pruefen:unterhalt“ bleibt.
 //   Nicht eingebaut: KiZ 5a (Monatstabelle, fast alles von Hand), KiZ 5 (Arbeitgeber), KiZ 7 (Arzt).
 // STAND: Beide meinen die Lage beim Antrag bzw. die 6 Monate davor. Antworten gelten nur im Kalendermonat, in dem sie gegeben wurden (vm.stand, uh.stand); setzen nur über setz().
-// a.kiz.vm: arten: [Kürzel aus ARTEN] | ['Keine'], bargeld: [{ wem, betrag }], rente: ja | nein, renteWer: [{ wem, jahre }], renteWas, sonst: ja | nein, sonstWas: [{ was, wert }], schenkung: ja | nein, schenkungWas: [{ an, wert, zweck, zeit }]
-// p.kiz.uh: warum: [Kürzel aus KEINER bzw. WENIG], adresse, vater, grund (Texte), schritte: [Kürzel aus SCHRITTE] | ['Keine'], am: { Kürzel: Datum | 'weiss' }, jugendamt, schrittText, vorschuss: abgelehnt | offen | kein | sonst, keinGrund: Kürzel aus KEINGRUND, vorschussText
+// a.kiz.vm: arten: [Kürzel aus ARTEN] | ['Keine'], bargeld: [{ wem, betrag }], rente: ja | nein, renteWer: [{ wem, jahre }], renteWas, sonst: ja | nein, sonstWas: [{ was, wert }], schenkung: ja | nein, schenkungWas: [{ an, wert, zweck, zeit }], bargeldMehr | renteMehr | sonstMehr | schenkungMehr: ja | nein (alle Zeilen voll, es gibt noch mehr → Extrablatt)
+// p.kiz.uh: wie: Kennung eines früheren Kindes mit demselben anderen Elternteil (dessen Antworten werden nur vorgeschlagen) | 'andere', warum: [Kürzel aus KEINER bzw. WENIG], adresse, vater, grund (Texte), schritte: [Kürzel aus SCHRITTE] | ['Keine'], am: { Kürzel: Datum | 'weiss' }, jugendamt, schrittText, vorschuss: abgelehnt | offen | kein | sonst, keinGrund: Kürzel aus KEINGRUND, vorschussText
 var KizWeitere = (function () {
   'use strict';
   /* global Akte */
@@ -32,6 +32,10 @@ var KizWeitere = (function () {
   function sonstGut(z) { return !!txt(z.was) && !!A().betrag(z.wert); }
   function geschenkGut(z) { return !!txt(z.an) && !!A().betrag(z.wert) && !!txt(z.zeit); }
 
+  // Alle Zeilen im Vordruck belegt? Dann wird gefragt, ob es noch mehr gibt
+  var ZEILEN = { bargeld: [3, bargeldGut], sonstWas: [3, function () { return sonstGut; }], schenkungWas: [1, function () { return geschenkGut; }], renteWer: [3, renteGut] }, MEHR = { bargeld: 'bargeldMehr', sonstWas: 'sonstMehr', schenkungWas: 'schenkungMehr', renteWer: 'renteMehr' };
+  function belegt(a, v, id) { var z = ZEILEN[id], l = zeilen(v[id], z[0], z[1](a)); return !!l && l.length === z[0]; }
+
   // ---------- Wann? ----------
   function vermoegen(a) { return (a.kiz || {}).vermoegen === 'ja'; }
   // 'keiner' | 'wenig' | '' (nicht nötig oder nicht sicher)
@@ -40,6 +44,11 @@ var KizWeitere = (function () {
     var u = H.anlageUnterhalt(a, p, tag); return u === 'keiner' || u === 'wenig' ? u : '';
   }
   function kinder(H, a, tag) { return H.anlagen(a, tag).map(function (x) { return { p: x.p, i: x.i, art: unterhalt(H, a, x.p, tag) }; }).filter(function (x) { return x.art; }); }
+  // Frühere Kinder, deren Antworten zu Unterhalt aus diesem Monat auch hier passen könnten: gleiches Verhältnis zu den Erwachsenen im Haushalt → [Kennung]
+  function vorbilder(H, a, i, tag) {
+    var l = kinder(H, a, tag), x = l.filter(function (y) { return y.i === i; })[0]; if (!x) return []; var art = function (p) { return H.verh(p, 'zuMir') + '/' + H.verh(p, 'zuPartner'); };
+    return l.filter(function (y) { return y.i < i && y.p.id && art(y.p) === art(x.p) && wahl(block(y.p, 'uh', tag).warum, y.art === 'keiner' ? KEINER : WENIG); }).map(function (y) { return y.p.id; });
+  }
   function formulare(H, a, tag) { return kinder(H, a, tag).map(function (x) { return { vordruck: 'KIZ5C', person: x.i }; }).concat(vermoegen(a) ? [{ vordruck: 'KIZ6' }] : []); }
 
   // ---------- Was noch fehlt ----------
@@ -48,13 +57,14 @@ var KizWeitere = (function () {
     if (vermoegen(a)) {
       var v = block(a, 'vm', tag), alt = (a.kiz.vm || {}).stand && !frisch(a.kiz.vm, tag) ? 'veraltet' : '', w = wahl(v.arten, ARTEN, true), d = function (id, g) { dazu(id, 'kizVermoegenMehr', null, g || alt); };
       if (!w) d('vmArten'); else if (!w.length && v.sonst === 'nein') d('vmArten', 'widerspruch'); // „viel Vermögen“, aber gar keines genannt
-      if (w && w.indexOf('bargeld') >= 0 && !zeilen(v.bargeld, 3, bargeldGut(a))) d('vmBargeld');
-      if (!jn(v.sonst)) d('vmSonst'); else if (v.sonst === 'ja' && !zeilen(v.sonstWas, 3, sonstGut)) d('vmSonstWas');
-      if (!jn(v.schenkung)) d('vmSchenkung'); else if (v.schenkung === 'ja' && !zeilen(v.schenkungWas, 1, geschenkGut)) d('vmSchenkungWas');
-      if (!jn(v.rente)) d('vmRente'); else if (v.rente === 'ja') { if (!zeilen(v.renteWer, 3, renteGut(a))) d('vmRenteWer'); if (!txt(v.renteWas)) d('vmRenteWas'); }
+      if (w && w.indexOf('bargeld') >= 0 && !zeilen(v.bargeld, 3, bargeldGut(a))) d('vmBargeld'); else if (w && w.indexOf('bargeld') >= 0 && belegt(a, v, 'bargeld') && !jn(v.bargeldMehr)) d('vmBargeldMehr');
+      if (!jn(v.sonst)) d('vmSonst'); else if (v.sonst === 'ja') { if (!zeilen(v.sonstWas, 3, sonstGut)) d('vmSonstWas'); else if (belegt(a, v, 'sonstWas') && !jn(v.sonstMehr)) d('vmSonstMehr'); }
+      if (!jn(v.schenkung)) d('vmSchenkung'); else if (v.schenkung === 'ja') { if (!zeilen(v.schenkungWas, 1, geschenkGut)) d('vmSchenkungWas'); else if (!jn(v.schenkungMehr)) d('vmSchenkungMehr'); }
+      if (!jn(v.rente)) d('vmRente'); else if (v.rente === 'ja') { if (!zeilen(v.renteWer, 3, renteGut(a))) d('vmRenteWer'); else if (belegt(a, v, 'renteWer') && !jn(v.renteMehr)) d('vmRenteMehr'); if (!txt(v.renteWas)) d('vmRenteWas'); }
     }
     kinder(H, a, tag).forEach(function (x) {
       var o = block(x.p, 'uh', tag), alt2 = (x.p.kiz.uh || {}).stand && !frisch(x.p.kiz.uh, tag) ? 'veraltet' : '', f = function (id, g) { dazu(id, 'kizUnterhalt', x.i, g || alt2); }, w2 = wahl(o.warum, x.art === 'keiner' ? KEINER : WENIG), s = wahl(o.schritte, SCHRITTE, true), n = A().alter(x.p.geb, tag);
+      var vb = vorbilder(H, a, x.i, tag); if (vb.length && o.wie !== 'andere' && vb.indexOf(o.wie) < 0) { f('uhWie'); return; } // zuerst: derselbe andere Elternteil wie bei einem Geschwisterkind?
       if (!w2) f(x.art === 'keiner' ? 'uhWarum' : 'uhWarumWenig'); else { if (w2.indexOf('adresse') >= 0 && !txt(o.adresse)) f('uhAdresse'); if (w2.indexOf('vater') >= 0 && !txt(o.vater)) f('uhVater'); if (w2.indexOf('grund') >= 0 && !txt(o.grund)) f('uhGrund'); }
       if (!s) f('uhSchritte'); else { if (s.indexOf('beistand') >= 0 && !txt(o.jugendamt)) f('uhJugendamt'); s.forEach(function (k) { if (k !== 'anderes' && (o.am || {})[k] !== 'weiss' && !A().datumLage((o.am || {})[k], 'vor', tag)) f(AM[k]); }); if (s.indexOf('anderes') >= 0 && !txt(o.schrittText)) f('uhSchrittText'); }
       if (VORSCHUSS.indexOf(o.vorschuss) < 0) f('uhVorschuss'); else if (o.vorschuss === 'sonst' && !txt(o.vorschussText)) f('uhVorschussText');
@@ -90,7 +100,8 @@ var KizWeitere = (function () {
   // ---------- Von Hand ----------
   function hand(H, a, tag, f) {
     var aus = ['unterschrift', 'datum', 'kindergeldnummer'], dazu = function (k) { if (aus.indexOf(k) < 0) aus.push(k); };
-    if (f.vordruck === 'KIZ6') { var v = block(a, 'vm', tag); (wahl(v.arten, ARTEN, true) || []).forEach(function (k) { if (k !== 'bargeld') dazu('nachweis:vm_' + k); }); if (v.sonst === 'ja') dazu('nachweis:vm_sonst'); return aus; }
+    if (f.vordruck === 'KIZ6') { var v = block(a, 'vm', tag); (wahl(v.arten, ARTEN, true) || []).forEach(function (k) { if (k !== 'bargeld') dazu('nachweis:vm_' + k); }); if (v.sonst === 'ja') dazu('nachweis:vm_sonst');
+      if ((v.arten || []).indexOf('bargeld') >= 0 && belegt(a, v, 'bargeld') && v.bargeldMehr === 'ja') dazu('bargeldExtrablatt'); [['sonst', 'sonstWas'], ['schenkung', 'schenkungWas'], ['rente', 'renteWer']].forEach(function (z) { if (v[z[0]] === 'ja' && belegt(a, v, z[1]) && v[MEHR[z[1]]] === 'ja') dazu(z[0] + 'Extrablatt'); }); return aus; }
     var q = kinder(H, a, tag).filter(function (y) { return y.i === f.person; })[0]; if (!q) return aus; var o = block(q.p, 'uh', tag), s = wahl(o.schritte, SCHRITTE, true);
     if (H.vomPartner(a, q.p)) { aus[0] = 'unterschriftPartner'; aus[2] = 'kindergeldnummerPartner'; }
     if ((o.warum || []).indexOf('wechsel') >= 0) dazu('nachweis:uhVereinbarung'); if (s && s.length) { dazu('nachweis:uhSchritte'); if (s.some(function (k) { return (o.am || {})[k] === 'weiss'; })) dazu('uhDatum'); } else if (s) dazu('uhNichts'); if (o.vorschuss === 'abgelehnt') dazu('nachweis:uhAblehnung');
@@ -117,6 +128,6 @@ var KizWeitere = (function () {
     { id: 'KIZ5C-2026-02', xfa: true, art: 'KIZ5C', name: 'Anlage zu Unterhalt und Unterhaltsvorschuss (KiZ 5c)', stand: 'Februar 2026', pruef: [[34, '1fcaac08231cf8']], felder: kiz5c() },
     { id: 'KIZ6-2024-09', xfa: true, art: 'KIZ6', name: 'Anlage zum erheblichen Vermögen (KiZ 6)', stand: 'September 2024', pruef: [[36, '1a66fe362274c8']], felder: kiz6() }
   ];
-  return { FASSUNGEN: FASSUNGEN, ARTEN: ARTEN, KEINER: KEINER, WENIG: WENIG, SCHRITTE: SCHRITTE, VORSCHUSS: VORSCHUSS, KEINGRUND: KEINGRUND, AM: AM, frisch: frisch, block: block, setz: setz, keinPasst: keinPasst, unterhalt: unterhalt, formulare: formulare, offen: offen, eintraege: eintraege, hand: hand };
+  return { FASSUNGEN: FASSUNGEN, ARTEN: ARTEN, KEINER: KEINER, WENIG: WENIG, SCHRITTE: SCHRITTE, VORSCHUSS: VORSCHUSS, KEINGRUND: KEINGRUND, AM: AM, frisch: frisch, block: block, setz: setz, keinPasst: keinPasst, unterhalt: unterhalt, vorbilder: vorbilder, formulare: formulare, offen: offen, eintraege: eintraege, hand: hand };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = KizWeitere;

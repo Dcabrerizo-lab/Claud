@@ -5690,6 +5690,46 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-kurzantrag-haushalt",
+   "bereich": "Bedienung",
+   "pruefung": "Fehlerart „Antwort überlebt eine Änderung im Haushalt“ (Prüfung 27.12.2026): Kurzantrag Kinderzuschlag nach neuem, anderem oder fehlendem Partner, weiterem, ausgezogenem oder anderem Kind, ohne Kinder, Kind in den letzten 6 Monaten 25 geworden, spätere andere Antwort im ganzen Antrag → neu gefragt, kein Kurzantrag",
+   "herkunft": "Unabhängige Prüfung der neuen Vordrucke, 27.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kiz-weitere.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-liste-voll-extrablatt",
+   "bereich": "Bedienung",
+   "pruefung": "Fehlerart „mehr Einträge als Zeilen“ (Prüfung 27.12.2026): KiZ 6, Anlage EU und Anlage BB. Nach jeder vollen Liste fragt SoLo nach weiteren; „ja“ steht als Extrablatt unter „selbst eintragen“. Eine neue begrenzte Liste ohne diese Frage macht den Test rot",
+   "herkunft": "Unabhängige Prüfung der neuen Vordrucke, 27.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kiz-weitere.js",
+    "test/test-kindergeld-weitere.js",
+    "test/test-jobcenter-uh2-bb.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-fragen-kinderzuschlag",
    "bereich": "Bedienung",
    "pruefung": "Fragen-Tabelle Kinderzuschlag: 600 Zufallshaushalte werden immer fertig (auch im nächsten Monat mit veralteten Angaben), richtiger 6-Monats-Zeitraum mit und ohne laufenden Kinderzuschlag, genaue Tage bei 1 bis 12 Tagen, Bestätigung immer mit Datum, jeder Punkt „von Hand“ mit Text; stellt die zweite Person den Antrag, landet jede Antwort bei der echten Person; neue Partnerin, neuer Partner, anderes Kind, Umzug erben keine Antworten, Schreibfehler löscht nichts; jede Frage mit der Vordruckzeile verglichen (fragen-wortlaut-familie.json); „Stimmt das noch?“ zeigt jede Angabe aus dem Antrag; anderer Vorname auf derselben Karte: fragen statt still löschen",
@@ -5770,6 +5810,44 @@
    "bereich": "Bedienung",
    "pruefung": "Kindergeld, weitere Vordrucke: Erklärung für ein Pflegekind KG 12a nur für Pflegekinder der antragstellenden Person, die hier leben und für die Kindergeld beantragt wird; Anlage EU KG 1-AnEU nur, wenn die antragstellende Person selbst EU- oder EWR-Bürgerin (nicht auch deutsch) ist und keine Anlage Ausland nötig ist; Staat wird gefragt, nie aus dem Namen geschlossen; „weder noch“ nur aus zwei Antworten; Zeiträume nie rückwärts; „Weiß ich nicht“ steht unter selbst eintragen; Unterschrift, Datum, Kindergeldnummer nie",
    "herkunft": "Auftrag David 27.12.2026 (weitere Vordrucke automatisch ausfüllen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kindergeld-weitere.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-taetigkeit-beendet",
+   "bereich": "Bedienung",
+   "pruefung": "Fehlerart „Vergangenes als Gegenwart“ (Prüfung 27.12.2026): Anlage EU Punkt 2.1 d mit jeder Lage der Tätigkeiten (beendet, endet heute, später, dauert an; angestellt, selbständig; weitere ja/nein). SoLo rät das Kreuz nie, fragt nach Zeiten ohne Arbeit und dem Lebensunterhalt; „nie ohne Arbeit“ bei lauter beendeten Tätigkeiten ist ein Widerspruch; KG 54 nur bei laufender Arbeit; Tage ohne führende Null richtig verglichen",
+   "herkunft": "Unabhängige Prüfung der neuen Vordrucke, 27.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kindergeld-weitere.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antwort-ueberlebt-wechsel",
+   "bereich": "Bedienung",
+   "pruefung": "Fehlerart „Antwort überlebt den Wechsel“ (Prüfung 27.12.2026): Staatsangehörigkeit geändert, andere Person auf der ersten Karte, neuer Monat → Anlage EU neu gefragt, nichts Altes eingetragen, Aufenthaltstitel genannt; andere Schreibweise ist kein Wechsel",
+   "herkunft": "Unabhängige Prüfung der neuen Vordrucke, 27.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
@@ -7942,6 +8020,25 @@
    "bereich": "Bedienung",
    "pruefung": "Jobcenter, Anlage UH2 (Schwangerschaft) und BB (besonderer Bedarf), Fassung 10/2026: UH2 nur, wenn die Person schwanger und nicht verheiratet ist und der Vater nicht im Haushalt lebt (wird gefragt, nie geraten); Termin nie mehr als 3 Wochen alt; Vater unbekannt → Abschnitte E und F leer; BB nur bei „ja“ zum besonderen Bedarf, je Person ein Blatt, bei einmaligem Bedarf mit Satz zum Darlehen; offene Angaben gefragt, nie „nein“; Antworten nur aus dem laufenden Monat; Unterschrift nie",
    "herkunft": "Auftrag David 27.12.2026 (weitere Vordrucke automatisch ausfüllen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-jobcenter-uh2-bb.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-uh2-vater-haushalt",
+   "bereich": "Bedienung",
+   "pruefung": "Anlage UH2: „Wohnt der Vater hier?“ gilt nur für die Menschen, die damals im Haushalt lebten. Einzug, Auszug, anderer Partner → neu gefragt; Hauptantrag und „Weitere Anlagen“ zeigen dieselbe Liste (Prüfung 27.12.2026)",
+   "herkunft": "Unabhängige Prüfung der neuen Vordrucke, 27.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [

@@ -34,7 +34,9 @@ var KindergeldAntrag = (function () {
   function fragtAnderen(a, k) { return brauchtAnderen(a, k) && !partnerIstAndere(a, k); }
 
   // Neue Partnerin, neuer Partner: Die Fragen zu Arbeit und Ausland meinen alle Eltern zusammen → neu fragen
-  var BEREICHE = function () { return [PS().FAMILIE, { bereich: 'kg', weg: function (a, w) { if (w.partner) kinder(a).forEach(function (x) { var k = x.p.kg; if (!k) return; FRAGEN.forEach(function (q) { delete k[q[0]]; }); if (k.status === 'andere') delete k.status; }); } }]; };
+  var BEREICHE = function () { return [PS().FAMILIE, { bereich: 'kg', weg: function (a, w) {
+    var ich = (a.personen || [])[0] || {}; if (w.karten.indexOf(ich.id) >= 0) delete ich.kgEu; // Anlage EU meint nur die antragstellende Person
+    if (w.partner) kinder(a).forEach(function (x) { var k = x.p.kg; if (!k) return; FRAGEN.forEach(function (q) { delete k[q[0]]; }); if (k.status === 'andere') delete k.status; }); } }]; };
   function aufraeumen(a) { return PS().aufraeumen(a, BEREICHE()); }
   function passend(a, nurSicher) { return PS().passend(a, BEREICHE(), nurSicher); }
   function eigene(a) { return mit(a, 'andere').filter(function (x) { return eltern(x.p.kg.zuMir); }); }
@@ -103,7 +105,7 @@ var KindergeldAntrag = (function () {
     var weitere = /^KG1(2A|ANEU)$/.test(f.vordruck), w = werkzeug(a, privat, ''), aus = weitere ? WV().hand(H, a, tag, f) : ['titel', 'kindergeldnummer', 'unterschrift'], K = A(), ich = (a.personen || [])[0] || {}, dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); };
     // Staatsangehörigkeit nicht deutsch: EU/EWR → Anlage EU, Schweiz → nichts, sonst Aufenthaltstitel. SoLo ordnet Staaten nicht selbst zu → beides mit Bedingung nennen
     // Die antragstellende Person hat „EU oder EWR?“ beantwortet: Dann füllt SoLo die Anlage EU, oder es braucht den Aufenthaltstitel. Die Anlage EU meint nur sie, nicht Partner und Kinder
-    var staat = function (p) { if (!txt(p.staat) || /^deutsch/i.test(txt(p.staat))) return; if (p !== ich) dazu('staatTitel'); else if (WV().eu(H, a) || /deutsch/i.test(txt(p.staat))) return; else dazu((p.kgEu || {}).euStaat === 'nein' ? 'staatTitel' : 'staatEuOderTitel'); };
+    var staat = function (p) { if (!txt(p.staat) || /^deutsch/i.test(txt(p.staat))) return; if (p !== ich) dazu('staatTitel'); else if (WV().eu(H, a) || /deutsch/i.test(txt(p.staat))) return; else dazu(WV().angaben(a, tag).euStaat === 'nein' ? 'staatTitel' : 'staatEuOderTitel'); };
     if (ergebnis) (ergebnis.zuLang || []).forEach(function (k) { dazu('zuLang:' + k); }); if (ergebnis) (ergebnis.ohneFeld || []).forEach(function (k) { dazu('feld:' + k); });
     if (weitere) return aus;
     var ohne = function (p) { if (!K.steuer(((w.pr.personen || {})[p.id] || {}).steuer) || K.doppelt(w.pr, 'steuer', p.id)) dazu('steuer'); if (!w.g(p)) dazu('geschlecht'); };

@@ -123,7 +123,8 @@ var AkteAnlagen = (function () {
       { id: 'andersWie', art: 'text', feld: 'txtfBedarfZahlungsrhythmus', wenn: wann('anders'), frage: 'Wie oft?' },
       { id: 'grund', art: 'text', frage: 'Weshalb entsteht der Bedarf?' }, { id: 'darlehen', art: 'text', wenn: wann('einmal'), frage: 'Weshalb ist ein Darlehen über das Jobcenter nicht möglich?' }, // Nr. 10: ein Feld für beides → eintraege()
       { id: 'fest', art: 'jn', feld: 'rbtnBedarfHoeheFest', frage: 'Steht die Höhe schon fest?' }, { id: 'hoehe', art: 'betrag', feld: 'txtfBedarfHoehe', wenn: ist('fest', 'ja'), frage: 'Wie hoch ist der Bedarf?' },
-      { id: 'vorschuss', art: 'jn', feld: 'rbtnBedarfVorschuss', frage: 'Brauchst du einen Vorschuss?' }, { id: 'vorschussHoehe', art: 'betrag', feld: 'txtfBedarfVorschussHoehe', wenn: ist('vorschuss', 'ja'), frage: 'Wie hoch soll der Vorschuss sein?' }],
+      { id: 'vorschuss', art: 'jn', feld: 'rbtnBedarfVorschuss', frage: 'Brauchst du einen Vorschuss?' }, { id: 'vorschussHoehe', art: 'betrag', feld: 'txtfBedarfVorschussHoehe', wenn: ist('vorschuss', 'ja'), frage: 'Wie hoch soll der Vorschuss sein?' },
+      { id: 'mehrBedarf', art: 'jn', frage: 'Gibt es noch einen anderen besonderen Bedarf?' }], // der Vordruck hat nur Platz für einen
     HG: [
       { id: 'mitWem', art: 'bg', feld: ['txtfBGVorname', 'txtfBGNachname'], wenn: function (w, x) { return !x.imHaushalt; }, frage: 'Mit wem von euch ist die Person verwandt?' },
       { id: 'verhaeltnis', art: 'text', feld: 'txtfVerwandschaftsverhaeltnis', wenn: function (w, x) { return !x.imHaushalt; }, frage: 'Wie ist sie verwandt? Zum Beispiel Mutter, Bruder, Schwiegervater' },
@@ -240,13 +241,22 @@ var AkteAnlagen = (function () {
   }
   var bgIndex = function (a, id, tag) { for (var i = 0; i < a.personen.length; i++) if (a.personen[i].id === id && K().blatt(a.personen[i], i, tag)) return i; return -1; };
 
+  // UH2: Die Antwort „Wohnt der Vater hier?“ gilt nur für die Menschen, die damals hier lebten (hierFuer). Zieht jemand ein oder steht auf einer Karte ein anderer Vorname, wird neu gefragt
+  function hierLeben(a, i) { return a.personen.filter(function (p, j) { return j !== i; }).map(function (p) { return (p.id || '') + ':' + txt(p.vor).toLowerCase(); }).sort().join('|'); }
+  function vaterHier(a, i, wert, tag) { merken(a); var o = ablage(a, i, 'UH2', tag); o.vaterHier = wert; o.hierFuer = hierLeben(a, i); return o; }
+  function vaterGilt(a, i) { var o = (a.anlagen[(a.personen[i] || {}).id] || {}).UH2 || {}; return o.hierFuer === hierLeben(a, i) ? jn(o.vaterHier) : ''; }
+  // Hauptantrag und „Weitere Anlagen“ zeigen dieselbe Liste: Vater lebt hier → kein UH2; lebt sicher woanders oder niemand sonst kann es sein → ohne „nur, wenn“ (Antwort nur aus diesem Monat)
+  function uh2Liste(a, l, tag) {
+    a = sauber(a); return l.map(function (f) {
+      if (f.vordruck !== 'UH2') return f; var i = f.person || 0, o = (a.anlagen[(a.personen[i] || {}).id] || {}).UH2 || {}, v = i > 0 || partnerIndex(a) > 0 ? (frisch(o.stand, tag) ? vaterGilt(a, i) : '') : 'nein';
+      return v === 'ja' ? null : v === 'nein' ? { vordruck: 'UH2', person: i } : { vordruck: 'UH2', person: i, vielleicht: 'wenn der Vater nicht mit im Haushalt lebt' };
+    }).filter(Boolean);
+  }
   // Formulare des Hauptantrags; für „andere“ Personen entscheidet die Frage „verwandt?“. Antragstellende Person unter 25 mit Verwandten: Eltern gehörten in die
   // Bedarfsgemeinschaft (HA Nr. 80, Anlage WEP) → weiter „?“
   function formulare(a, tag) {
     a = sauber(a); var x = K().alter((a.personen[0] || {}).geb, tag);
-    return K().formulare(a, tag).filter(function (f) { // UH2: Der Vater lebt hier → nicht nötig (Antwort nur aus diesem Monat)
-      var o = f.vordruck === 'UH2' ? (a.anlagen[a.personen[f.person || 0].id] || {}).UH2 || {} : {}; return !(o.vaterHier === 'ja' && frisch(o.stand, tag) && (f.person > 0 || partnerIndex(a) > 0));
-    }).map(function (f) {
+    return uh2Liste(a, K().formulare(a, tag), tag).map(function (f) {
       if (f.vordruck === 'UH2') return { vordruck: 'UH2', person: f.person || 0 };
       var p = f.vordruck === '?' && f.person ? a.personen[f.person] : null, v = p && p.rolle === 'andere' ? jn((a.anlagen[p.id] || {}).verwandt) : '';
       return v === 'nein' ? { vordruck: 'VE', person: f.person, vielleicht: 'nur, wenn das Jobcenter danach fragt (zum Beispiel bei WG oder Untermiete)' } : v === 'ja' && x !== null && x >= 25 ? { vordruck: 'HG', person: f.person } : f;
@@ -290,6 +300,7 @@ var AkteAnlagen = (function () {
   // Alles, was für eine Anlage gilt: { x, w, fragen: [{ q, person }], quelle, wahl }
   function stand(a, v, i, tag) {
     var x = sicht(a, i, tag), o = Object.assign({}, (a.anlagen[x.p.id] || {})[v]), quelle = i, wahl = [], liste = FRAGEN[v], pruefen1 = false, waise = false, quelleAlt = false;
+    if (v === 'UH2' && x.vaterMoeglich && !vaterGilt(a, i)) delete o.vaterHier;
     if (v === 'UH3') {
       wahl = elternWahl(a, i, tag); var wie = o.elternWie && o.elternWie !== 'andere' ? o.elternWie : '';
       if (wie) {
@@ -388,7 +399,7 @@ var AkteAnlagen = (function () {
     if (['e1Land', 'e2Land', 'exLand', 'vaLand'].some(function (l) { return w(l) && !inland(w(l)); })) dazu('plzAusland');
     if (w('e1Stand') === 'verstorben' || w('e2Stand') === 'verstorben' || w('exVerstorben') === 'ja' || (v === 'UH2' && w('vaStand') === 'verstorben')) dazu('erben');
     if (v === 'UH2') { if (x.vaterMoeglich && w('vaterHier') !== 'nein') return ['ganz', 'unterschrift']; dazu('mutterpass'); if (w('anerkannt') === 'ja') dazu('anerkennung'); if (w('unterhalt') === 'ja') dazu('unterhaltBelege'); }
-    if (v === 'BB') dazu('bedarfBelege');
+    if (v === 'BB') { dazu('bedarfBelege'); if (w('mehrBedarf') === 'ja') dazu('bedarfMehr'); }
     if (v === 'UH3' && x.imHaushalt) { dazu('landEltern'); if (!txt(a.personen[x.eltern].geburtsname)) dazu('geburtsnameEltern'); if (!anschrift(a).str && jn((a.personen[0].jn || {}).keinWohnsitz) === 'ja') dazu('anschrift'); }
     if (v === 'SV') { var alle = st.fragen.filter(function (y) { return y.q.id !== 'zuschuss'; }); if (alle.every(function (y) { return w(y.q.id) === 'nein'; })) dazu('kasseWaehlen'); dazu('merkblaetter'); }
     return aus.concat('unterschrift');
@@ -553,7 +564,7 @@ var AkteAnlagen = (function () {
     return versuch(liste);
   }
   // Texte zu vonHand() (Deutsch; Übersetzung mit der Einbindung)
-  var HAND = { ganz: 'Das ganze Formular', wohnungAlt: 'Alles zur Wohnung: Die Angaben sind noch nicht für die neue Anschrift bestätigt', unterschrift: 'Datum und Unterschrift', geburtsnameAussen: 'Früherer Name des Elternteils oder der früheren Partnerin oder des früheren Partners, wenn anders', wohnhaftBeiAussen: 'Bei wem diese Person wohnt, wenn du es weißt', plzAusland: 'Postleitzahl im Ausland',
+  var HAND = { bedarfMehr: 'Für den anderen besonderen Bedarf eine weitere Anlage BB ausfüllen oder ein Extrablatt beilegen', ganz: 'Das ganze Formular', wohnungAlt: 'Alles zur Wohnung: Die Angaben sind noch nicht für die neue Anschrift bestätigt', unterschrift: 'Datum und Unterschrift', geburtsnameAussen: 'Früherer Name des Elternteils oder der früheren Partnerin oder des früheren Partners, wenn anders', wohnhaftBeiAussen: 'Bei wem diese Person wohnt, wenn du es weißt', plzAusland: 'Postleitzahl im Ausland',
     erben: 'Wer geerbt hat, mit Kontaktdaten (unter „Sonstige Mitteilungen“)', landEltern: 'Land des Elternteils im Haushalt', geburtsnameEltern: 'Früherer Name des Elternteils im Haushalt, wenn anders', anschrift: 'Anschrift', gruende: 'Warum ihr nicht füreinander einsteht, falls das so ist',
     gesamtkosten: 'Kosten der ganzen Wohnung, wenn du sie kennst', kasseWaehlen: 'Eine gesetzliche Krankenkasse wählen und den Nachweis in zwei Wochen abgeben', merkblaetter: 'Vor der Unterschrift die zwei Merkblätter zur Krankenversicherung lesen (steht im Formular)', mitbewohner: 'Mit wem du sonst noch zusammenwohnst',
     mehrPersonen: 'Weitere Personen im Haushalt (die Tabelle hat 7 Zeilen)', 'zu:zweiteStelle': 'Zweiter Arbeitgeber mit Lohn', mehrArbeit: 'Weitere Personen mit Arbeit', selbstEinkommen: 'Einkommen aus Selbständigkeit (Anlage EKS)', kinderEinkommen: 'Fragen 16, 18, 19, 21 und 22: eigenes Geld eines Kindes unter 15', bgUnklar: 'Fragen 16 und 18 bis 21, soweit offen: Es ist nicht sicher, wer zu deiner Bedarfsgemeinschaft gehört. Frag das Jobcenter',
@@ -561,7 +572,7 @@ var AkteAnlagen = (function () {
     mehrAbsetzungen: 'Weitere geänderte Kosten', mehrEhrenamt: 'Weitere Ehrenämter', mehrAenderungen: 'Weitere Änderungen', anspruchAndere: 'Frage 24: Jemand in deinem Haushalt hat Ansprüche gegen andere', unfallAndere: 'Frage 25: Jemand in deinem Haushalt wurde durch andere verletzt', kontoauszuege: 'Kontoauszüge aller Konten der letzten drei Monate beilegen',
     mutterpass: 'Nachweise zur Schwangerschaft in Kopie beilegen, zum Beispiel vom Mutterpass die Seite mit dem Termin', anerkennung: 'Vaterschaftsanerkennung mit Zustimmung der Mutter in Kopie beilegen', unterhaltBelege: 'Nachweise über den Unterhalt beilegen, zum Beispiel Kontoauszüge oder Quittungen', bedarfBelege: 'Belege zum besonderen Bedarf beilegen, zum Beispiel einen Kostenvoranschlag. Das Geld ist nur für diesen Zweck, Quittungen aufheben' };
 
-  return { FRAGEN: FRAGEN, FRAGENWBA: FRAGENWBA, STIMMT: STIMMT, ABSEHBAR: ABSEHBAR, LEISTUNG: LEISTUNG, HAND: HAND, UNBEKANNT: UNBEKANNT, ablage: ablage, dieselbePerson: dieselbePerson, bestaetige: bestaetige, gleicheEltern: gleicheEltern, ablageWba: ablageWba, neuerWba: neuerWba, elternWahl: function (a, i, tag) { return elternWahl(sauber(a), i, tag); },
+  return { uh2Liste: uh2Liste, vaterHier: vaterHier, FRAGEN: FRAGEN, FRAGENWBA: FRAGENWBA, STIMMT: STIMMT, ABSEHBAR: ABSEHBAR, LEISTUNG: LEISTUNG, HAND: HAND, UNBEKANNT: UNBEKANNT, ablage: ablage, dieselbePerson: dieselbePerson, bestaetige: bestaetige, gleicheEltern: gleicheEltern, ablageWba: ablageWba, neuerWba: neuerWba, elternWahl: function (a, i, tag) { return elternWahl(sauber(a), i, tag); },
     formulare: formulare, formulareWba: formulareWba, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, fuellen: fuellen };
 })();
 if (typeof module !== 'undefined') module.exports = AkteAnlagen;

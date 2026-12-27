@@ -157,6 +157,10 @@
    "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 a",
    "meint": "Arbeitgeber, Zeitraum, Wochenstunden, Beschäftigungsort"
   },
+  "euArbeitMehr": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 a",
+   "meint": "weitere Arbeitgeber seit der Einreise; der Vordruck hat Platz für einen"
+  },
   "euSelbst": {
    "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 b",
    "meint": "derzeit oder seit der Einreise selbständig"
@@ -164,6 +168,14 @@
   "euBetrieb": {
    "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 b",
    "meint": "Betrieb, Zeitraum, Wochenstunden, Beschäftigungsort"
+  },
+  "euBetriebMehr": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 b",
+   "meint": "weitere Betriebe seit der Einreise; der Vordruck hat Platz für einen"
+  },
+  "euOhne": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 d",
+   "meint": "derzeit oder seit der Einreise weder nichtselbständig noch selbständig erwerbstätig"
   },
   "euKv": {
    "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1",
@@ -185,6 +197,10 @@
    "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 c",
    "meint": "von und bis"
   },
+  "euSuchMehr": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 c",
+   "meint": "weitere Zeiten der Arbeitsuche; der Vordruck hat Platz für eine"
+  },
   "euGemeldet": {
    "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 c",
    "meint": "bei der Arbeitsvermittlung gemeldet"
@@ -204,6 +220,10 @@
   "euGeldWas": {
    "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.2",
    "meint": "Art, Stelle und Zeitraum der Geldleistung"
+  },
+  "euGeldMehr": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.2",
+   "meint": "weitere Geldleistung wegen der Unterbrechung; der Vordruck hat Platz für eine"
   }
  },
  "kinderzuschlag": {
@@ -367,6 +387,10 @@
    "zeile": "KiZ 6 (September 2024) Punkt 1 Bargeld",
    "meint": "Eigentümer und Gesamtbetrag in Euro"
   },
+  "vmBargeldMehr": {
+   "zeile": "KiZ 6 (September 2024) Punkt 1",
+   "meint": "weiteres Bargeld, wenn drei Personen eingetragen sind"
+  },
   "vmSonst": {
    "zeile": "KiZ 6 (September 2024) Punkt 3",
    "meint": "sonstiges Vermögen (Antiquitäten, Gemälde, Edelmetalle, Schmuck) im Haushalt"
@@ -374,6 +398,10 @@
   "vmSonstWas": {
    "zeile": "KiZ 6 (September 2024) Punkt 3 Tabelle",
    "meint": "Bezeichnung und Wert in Euro"
+  },
+  "vmSonstMehr": {
+   "zeile": "KiZ 6 (September 2024) Punkt 3",
+   "meint": "weiteres sonstiges Vermögen, wenn alle drei Zeilen belegt sind"
   },
   "vmSchenkung": {
    "zeile": "KiZ 6 (September 2024) Punkt 4",
@@ -383,6 +411,10 @@
    "zeile": "KiZ 6 (September 2024) Punkt 4",
    "meint": "Empfänger, Wert, Zweck, Zeitpunkt"
   },
+  "vmSchenkungMehr": {
+   "zeile": "KiZ 6 (September 2024) Punkt 4",
+   "meint": "weitere Schenkung oder Spende; der Vordruck hat Platz für eine"
+  },
   "vmRente": {
    "zeile": "KiZ 6 (September 2024) Punkt 2",
    "meint": "hauptberuflich selbständig ohne Beiträge zu gesetzlicher Rente oder Versorgungswerk, jetzt oder früher"
@@ -390,6 +422,14 @@
   "vmRenteWer": {
    "zeile": "KiZ 6 (September 2024) Punkt 2 Tabelle",
    "meint": "Name und Anzahl der Jahre der Selbständigkeit"
+  },
+  "vmRenteMehr": {
+   "zeile": "KiZ 6 (September 2024) Punkt 2",
+   "meint": "weitere Selbständige, wenn alle drei Zeilen belegt sind"
+  },
+  "uhWie": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 1",
+   "meint": "derselbe andere Elternteil wie bei einem Geschwisterkind; nur für Vorschläge, kein Feld"
   },
   "vmRenteWas": {
    "zeile": "KiZ 6 (September 2024) Punkt 2",

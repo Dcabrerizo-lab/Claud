@@ -124,7 +124,8 @@ var AntragswegApp = (function () {
   // Braucht dieser Haushalt eine Anlage, die SoLo füllen kann?
   function anlagenDa(a) { try { return !!a && AkteAnlagen.formulare(a, heute()).some(function (f) { return /^(UH3|UH1|VE|HG|SV|UH2|BB)$/.test(f.vordruck); }); } catch (e) { return false; } }
   // Kurzantrag nur anbieten, wenn Kinderzuschlag läuft: laut Check oder laut Antwort im ganzen Antrag
-  function kizLaeuft(a) { return (ctx.laeuft ? ctx.laeuft() : []).indexOf('kiz') >= 0 || ((a || {}).kiz || {}).laeuft === 'ja'; }
+  // Kurzantrag: nur, solange noch ein Kind im Haushalt steht
+  function kizLaeuft(a) { var l = (a || {}).personen || []; if (l.length && !l.some(function (p) { return p.rolle === 'kind' && !p.lebtWoanders; })) return false; return (ctx.laeuft ? ctx.laeuft() : []).indexOf('kiz') >= 0 || ((a || {}).kiz || {}).laeuft === 'ja'; }
   var danach = ''; // aus dem Hauptantrag zu den Anlagen gewechselt: Zurück führt dorthin
   function wechseln(id, zurueckZu) { antrag.modul().zuruecksetzen(); danach = zurueckZu || ''; startId = id; antragId = id; antrag = ANTRAEGE[id]; holSeite = false; neben = null; lauf++; geruest(); starten(); try { window.scrollTo(0, 0); } catch (e) { /* ohne Fenster */ } }
 
