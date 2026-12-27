@@ -172,7 +172,11 @@ var Arbeitsplatz = (function () {
     });
     links.addEventListener('keydown', function (e) { pfeile(e, [].slice.call(links.querySelectorAll('.pc-thema')), 'ArrowUp', 'ArrowDown'); }); links.appendChild(el('p', 'pc-klein', 'Einmal erfasst, gilt für alle Anträge dieses Falls.')); return links;
   }
-  function hin() { var h = kasten.querySelector('h2'); if (!h) return; fokusAuf(h); try { kasten.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ohne Fenster */ } }
+  // Nur rollen, wenn die Überschrift nicht ganz zu sehen ist (verdeckt vom festen Fallkopf oder unterhalb des Fensters); sonst sprang die Seite beim Öffnen um 26 px (Fund 27.12.2026, Test [ap-ruhig])
+  function hin() {
+    var h = kasten.querySelector('h2'), k = $('apKopf'), r; if (!h) return; fokusAuf(h); r = h.getBoundingClientRect(); if (r.top >= Math.max(0, k ? k.getBoundingClientRect().bottom : 0) && r.bottom <= window.innerHeight) return;
+    try { h.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ohne Fenster */ }
+  }
   function fertigZeile(zahl, da) {
     if (!platz.ids.length) return; var z = el('div', 'pc-zeile'), n = zahl[thema], w = THEMEN.filter(function (t) { return t[0] !== thema && da[t[0]] && zahl[t[0]]; })[0];
     z.appendChild(el('p', '', n ? 'Verschoben: ' + (n === 1 ? 'Eine Frage ist' : n + ' Fragen sind') + ' noch offen.' : 'Hier ist alles beantwortet.')); if (n) z.appendChild(knopf('pc-knopf', 'Jetzt beantworten', function () { spaeter = {}; angaben(true); }, 'apJetzt'));

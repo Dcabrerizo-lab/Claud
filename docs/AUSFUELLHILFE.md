@@ -11,7 +11,7 @@ Stand: 13.12.2026. Entscheidung David 02.12.2026; **in SoLo Start an** (Entschei
 | Sprache | Deutsch und Einfache Sprache in den Modulen. Die 12 anderen App-Sprachen (seit 03.12.2026): `src/lang/ausfuellhilfe/<Sprache>.json`, Schlüssel `afh.*` (Oberfläche `afh.ui.*`, Werte `afh.w.*`, PDF `afh.pdf.*`, Inhalte `afh.<Antrag>.<Abschnitt>.<Frage>.<Feld>`; Liste `Ausfuellhilfe.texte()`). Formular- und Behördenbegriffe, Vordruck-Namen (Anlage KDU …), Feldnummern, „Ja“/„Ab sofort“ bleiben deutsch in Klammern bzw. Anführungszeichen; Quellen, Vordruck-Fassungen und Werte zum Abschreiben bleiben deutsch (`lang="de"`). Fehlt eine Übersetzung: deutscher Text mit Hinweis `pu.nurDe`. **Nicht muttersprachlich geprüft.** |
 | Laden | Erst bei Bedarf (Startgröße): beim Start nur `src/ausfuellhilfe-lader.js`. Web: Code als gepackter Datenblock `solo-daten-ausfuellhilfe`, beim ersten Öffnen als Skript eingefügt (CSP: Prüfsumme, kein eval). App: `module/ausfuellhilfe.js` im Paket. Übersetzungen kommen mit der Sprache. |
 | Keine Vordrucke | nur Links auf amtliche Formularseiten |
-| Einstieg | Antragsmappe: Knopf „Antragsformular ausfüllen“ je Antrag (`data-afh`); Brief-Karte „Antragsformular“ (`#afStart` in SoLo Start, `#scan` in der vollen Fassung): Auswahl der 5 Anträge |
+| Einstieg | Antragsmappe: Knopf „Antragsformular ausfüllen“ je Antrag (`data-afh`); Brief-Karte „Antragsformular“ (dort „Selbst ausfüllen, SoLo erklärt das Formular“; `#afStart` in SoLo Start, `#scan` in der vollen Fassung): Auswahl der 5 Anträge |
 
 ## Dateien
 
@@ -28,7 +28,7 @@ Stand: 13.12.2026. Entscheidung David 02.12.2026; **in SoLo Start an** (Entschei
 ## Schalter
 
 `scripts/build.js`, `UMFAENGE[..].ausfuellhilfe` (fehlt = an; `false` = Modul nicht im Paket, kein Knopf). In SoLo Start an (13.12.2026), in SoLo Pflege & Rente
-immer aus. In `#afStart` erscheint der Knopf „Antragsformular ausfüllen“, in der Antragsmappe je Antrag ein Knopf.
+immer aus. In `#afStart` erscheint der Knopf „Selbst ausfüllen, SoLo erklärt das Formular“ (Hauptweg dort: „Antrag ausfüllen lassen“), in der Antragsmappe je Antrag ein Knopf.
 
 ## Quellen (alle abgerufen am 03.12.2026)
 

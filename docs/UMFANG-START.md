@@ -15,7 +15,7 @@ SoLo Pflege & Rente (`VARIANTE=pflege`) nutzt `UMFANG` nicht, blendet aber diese
 
 ## In der Start-Version an (13.12.2026, Entscheidung David)
 
-- **Ausfüllhilfe für die 5 häufigsten Anträge** (`docs/AUSFUELLHILFE.md`): Knopf in der Antragsmappe und in `#afStart` („Antragsformular ausfüllen“).
+- **Ausfüllhilfe für die 5 häufigsten Anträge** (`docs/AUSFUELLHILFE.md`): Knopf in der Antragsmappe und in `#afStart` („Selbst ausfüllen, SoLo erklärt das Formular“).
 - **Werte vom Kontoauszug übernehmen** (`docs/KONTOAUSZUG.md`): Knopf im Einkommens-Teil des Leistungs-Checks.
 - **Installierbare Web-App** (`docs/PWA.md`): gebaut aus SoLo Start, nicht veröffentlicht.
 - Alle drei für Ratsuchende ohne Lizenz sichtbar, ohne Berater-Inhalte. Schalter `UMFAENGE[..].ausfuellhilfe` / `.kontoauszug` in `scripts/build.js` (fehlt = an).
@@ -30,7 +30,7 @@ Nicht im Paket (`UMFAENGE.start.ohne` in `scripts/build.js`, David 13.12.2026): 
 |---|---|---|
 | Geld und Schulden (`geld`) | `#sparen`, `#schulden`, `#haushalt`, `#pfaendung` | Startkachel, Suche (alle Ziele `geld`, `g-…`), Zeilen in „Mein Ordner“ (Haushaltsplan, Schulden-Liste, Pfändung), Knopf „Pfändung: Was muss mir bleiben?“ im Brief „Anderer Brief“, Löschliste in den Einstellungen |
 | Ich ziehe aus (`ausziehen`) | `#ausziehen` | Startkachel, Suche (`ausziehen`, `a-…`), Zeile in „Mein Ordner“, Löschliste |
-| Formular-Hilfe „Formular erklären lassen“ (Entscheidung David 02.12.2026) | `#scan` (öffnet die Brief-Startseite) | Abschnitt `#scan` (Felder erklären, „Formular scannen“ `sc.take`, Texte `sc.*`) ist versteckt (`FORMULAR_AUS` in `src/app.js`). Erkennt die Brief-Funktion ein Antragsformular (Briefart `af`) oder wählt man „Antragsformular“ (Unterkarte, Suchziel `b-af`), kommt eine kurze Karte `#afStart`: „Das ist ein Antragsformular. So geht's weiter:“ mit „Antrag vorbereiten“ (Antragsmappe, ohne Angaben erst der Check) und „Amtliches Formular und zuständige Stelle finden“ (Leistungs-Check; Links und Stellen stehen in den Ergebnis-Karten). Keine Feld-Erklärungen. Texte `af.start.*` in 13 Sprachen + Einfache Sprache; Unterkarte heißt „Antragsformular“ (`src/lang/start/`). Volle Fassung und SoLo Pflege & Rente unverändert |
+| Formular-Hilfe „Formular erklären lassen“ (Entscheidung David 02.12.2026) | `#scan` (öffnet die Brief-Startseite) | Abschnitt `#scan` (Felder erklären, „Formular scannen“ `sc.take`, Texte `sc.*`) ist versteckt (`FORMULAR_AUS` in `src/app.js`). Erkennt die Brief-Funktion ein Antragsformular (Briefart `af`) oder wählt man „Antragsformular“ (Unterkarte, Suchziel `b-af`), kommt eine kurze Karte `#afStart`: „Das ist ein Antragsformular. So geht's weiter:“ mit „Antrag ausfüllen lassen“ (Auswahl der Anträge; geändert 27.12.2026), „Selbst ausfüllen, SoLo erklärt das Formular“ (Ausfüllhilfe) und „Amtliches Formular und zuständige Stelle finden“ (Leistungs-Check; Links und Stellen stehen in den Ergebnis-Karten). Keine Feld-Erklärungen. Texte `af.start.*` in 13 Sprachen + Einfache Sprache; Unterkarte heißt „Antragsformular“ (`src/lang/start/`). Volle Fassung und SoLo Pflege & Rente unverändert |
 
 - Adressen und alte gespeicherte Ansichten in diese Bereiche öffnen die Startseite.
 - Suche: Wörter zu Inkasso und Mahnbescheid führen zu „Anderer Brief“ (dort sind beide Briefarten erklärt).

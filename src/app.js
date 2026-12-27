@@ -1549,7 +1549,10 @@
   function ausgeblendet(r) { return (r.level === 'nein' && r.hl === 'land') || gekoppelt(r); }
   // Rundfunkbeitrag, wenn eine befreiende Leistung im Ergebnis steht: Zeile in deren Karte statt eigener Karte (rundfunkKoppeln in src/rules.js)
   function gekoppelt(r) { return !VAR_PFLEGE && !!(r.an && r.an.length); }
-  function rfZeile(r) { return r.rundfunk && !VAR_PFLEGE ? '<p class="karte-stelle karte-rf">' + esc(t(r.rundfunk)) + ' <button type="button" class="linkbtn" data-antrag="rundfunk">' + esc(t('rfk.knopf')) + '</button></p>' : ''; }
+  // „7 wahrscheinlich · 7 möglich“: eine Zählung für Ergebnis, „Mein Ordner“ und Startseite, genau wie die Karten (Fund 27.12.2026: Ordner und Startseite zählten den gekoppelten Rundfunkbeitrag mit). Test [erg-zahl]
+  function ergZahl(results) { var n = { ja: 0, vielleicht: 0 }; results.forEach(function (r) { if (r.level in n && !gekoppelt(r)) n[r.level]++; }); return n; }
+  function ergZahlText(results) { var n = ergZahl(results); return [n.ja ? t('c.ja', { n: n.ja }) : '', n.vielleicht ? t('c.vielleicht', { n: n.vielleicht }) : ''].filter(Boolean).join(' · ') || t('c.none'); }
+  function rfZeile(r) { return r.rundfunk&& !VAR_PFLEGE ? '<p class="karte-stelle karte-rf">' + esc(t(r.rundfunk)) + ' <button type="button" class="linkbtn" data-antrag="rundfunk">' + esc(t('rfk.knopf')) + '</button></p>' : ''; }
   function kartenReihe(results) {
     results = results.filter(function (r) { return !ausgeblendet(r); });
     var bad = results.filter(function (r) { return r.level === 'nein'; });
@@ -1768,12 +1771,7 @@
     var out = varFilter(Rules.evaluate(state));
     lastOut = out;
     if (window.Statistik) Statistik.ergebnis(out.results); // Statistik (nur Beratungsmodus mit Lizenz, eingeschaltet): gezählt erst beim Abschluss
-    var n = { ja: 0, vielleicht: 0 };
-    out.results.forEach(function (r) { if (r.level in n && !gekoppelt(r)) n[r.level]++; });
-    var parts = [];
-    if (n.ja) parts.push(t('c.ja', { n: n.ja }));
-    if (n.vielleicht) parts.push(t('c.vielleicht', { n: n.vielleicht }));
-    var summary = parts.length ? parts.join(' · ') : t('c.none');
+    var n = ergZahl(out.results), summary = ergZahlText(out.results);
     kopfErgebnis(n.ja, n.ja + n.vielleicht, out);
     $('count').textContent = summary;
     $('jumpText').textContent = summary;
@@ -5426,8 +5424,7 @@
       }
     }
     if (erg && (!ORDNER_TEILE || ordnerTeil('ergebnis'))) {
-      var n = { ja: 0, vielleicht: 0 }; erg.forEach(function (r) { if (r.level in n) n[r.level]++; });
-      var st = [n.ja ? t('c.ja', { n: n.ja }) : '', n.vielleicht ? t('c.vielleicht', { n: n.vielleicht }) : ''].filter(Boolean).join(' · ') || t('c.none');
+      var st = ergZahlText(erg);
       if (ordnerTeil('ergebnis')) zeile('ergebnis', t('ordner.ergebnis'), st, '<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>', function () { oeffneVon('leistungen', false); var e = $('ergebnis'); if (e) { e.scrollIntoView({ block: 'start' }); e.focus({ preventScroll: true }); } });
       var gew = erg.filter(function (r) { return picked[r.id]; }).length;
       var ast = null; if (window.Antraege) { try { ast = Antraege.stand(); } catch (e) {} }
@@ -5940,7 +5937,7 @@
   // Brief prüfen: Kachel öffnet den passenden Teil des Prüfpakets (Abschnitte aus erweiterungen/vorschau.html)
   var BRIEF_TEIL = { jc: 'p-bescheid', sa: 'p-gsa', wg: 'p-wg', fk: 'p-kiz', pk: 'p-pflege', vm: 'p-nk', an: 'p-andere', af: 'scan', ab: 'abWahl', rv: 'p-andere', va: 'p-andere', kk: 'p-andere' }; // rv, va, kk nur in der Pflege-Variante
   // Start-Version (Entscheidung David 02.12.2026): „Formular erklären lassen“ (SCAN) ist ausgeblendet; ein Antragsformular führt zu einer kurzen Karte
-  // „Antrag vorbereiten“ / „Amtliches Formular und zuständige Stelle finden“ (#afStart). Volle Fassung und SoLo Pflege & Rente unverändert.
+  // „Antrag ausfüllen lassen“ / „Amtliches Formular und zuständige Stelle finden“ (#afStart). Volle Fassung und SoLo Pflege & Rente unverändert.
   var FORMULAR_AUS = VAR_START;
   if (FORMULAR_AUS) { BRIEF_TEIL.af = 'afStart'; if ($('scan')) { $('scan').hidden = true; $('scan').classList.add('umfang-aus'); } }
   else if ($('afStart')) $('afStart').remove();
@@ -5991,7 +5988,7 @@
   // Überschrift oben: ohne Kachel „Von wem ist der Brief?“, in einer Kachel das, was gewählt wurde
   function briefKopf() { mitFach(briefKopfJetzt); }
   function briefKopfJetzt() {
-    document.querySelectorAll('#briefWahlBtn [data-t], #abWahl [data-t]').forEach(function (e) { e.textContent = t(e.getAttribute('data-t')); }); // in Fachsprache auch die festen Texte der Startseite
+    document.querySelectorAll('#briefWahlBtn [data-t], #abWahl [data-t], #afStart [data-t]').forEach(function (e) { e.textContent = t(e.getAttribute('data-t')); }); // in Fachsprache auch die festen Texte der Startseite
     var x = null; BRIEFE.concat(BRIEFE_UNTER).forEach(function (b) { if (b[0] === briefArt) x = b; });
     $('h-briefe').textContent = briefTitel || (!x ? t('home.brief') : briefArt === 'af' || briefArt === 'an' || briefArt === 'ab' ? t(x[1]) : t('briefe.von', { name: t(x[1]) }));
     // Eine sichtbare Überschrift (UX-Audit B): Hat die Prüfung eine eigene (z. B. „Bescheid Grundsicherungsgeld prüfen“), bleibt „Brief von: …“ nur für Screenreader
@@ -6344,9 +6341,9 @@
   if ($('elSeiten')) $('elSeiten').hidden = !(NATIVE && DOKUMENT_SCANNER); // Hinweis „mehrere Seiten nacheinander“ nur mit Dokument-Scanner
   if (NATIVE && $('scLocalNote')) { $('scLocalNote').setAttribute('data-t', 'el.privat'); $('scLocalNote').textContent = t('el.privat'); }
   $('elLesen').addEventListener('click', function () { elGesammelt = ''; elQuelle = { foto: false, unsicher: [] }; textLesen($('elText').value); });
-  // Start-Version: Karte „Das ist ein Antragsformular“ (#afStart): Antrag vorbereiten (Antragsmappe, sonst erst der Check) oder
-  // amtliches Formular und zuständige Stelle finden (geprüfte Links und Stelle stehen in den Ergebnis-Karten, src/formulare.js, src/behoerden.js)
-  if ($('afAntrag')) $('afAntrag').addEventListener('click', function () { if (started) openMappe(); else oeffneVon('leistungen', true); });
+  // Start-Version: Karte „Das ist ein Antragsformular“ (#afStart): Hauptweg „Antrag ausfüllen lassen“ (Auswahl der Anträge, src/antragsweg-app.js; ohne das Modul Antragsmappe bzw. Check) oder
+  // amtliches Formular und zuständige Stelle finden (geprüfte Links und Stelle stehen in den Ergebnis-Karten, src/formulare.js, src/behoerden.js). Test [af-start]
+  if ($('afAntrag')) $('afAntrag').addEventListener('click', function () { if (window.AntragswegApp) AntragswegApp.oeffnen('wahl'); else if (started)openMappe(); else oeffneVon('leistungen', true); });
   if ($('afFinden')) $('afFinden').addEventListener('click', function () { oeffneVon('leistungen', true); });
 
   function briefZurueckTun() {
@@ -6970,14 +6967,14 @@
       ergebnis: function () { return started && lastOut ? lastOut.results.filter(function (r) { return r.level === 'ja' || r.level === 'vielleicht'; }).map(function (r) { return { id: r.id, name: pcName(r.id), stufe: r.level, stufeText: t('lvl.' + r.level) }; }) : []; },
       // „Hier geht es weiter“: Frist zuerst, dann angefangene Anträge, dann der Check. Nur aus dem geöffneten Vorgang, nur lesen
       weiter: function () {
-        var l = [], f = null, a = null, weg = {}, n = { ja: 0, vielleicht: 0 }, p = window.Schritte ? Schritte.pos() : ''; try { f = window.FristenOrdner ? FristenOrdner.stand() : null; } catch (e) { f = null; }
+        var l = [], f = null, a = null, weg = {}, p = window.Schritte ? Schritte.pos() : ''; try { f = window.FristenOrdner ? FristenOrdner.stand() : null; } catch (e) { f = null; }
         if (f) l.push({ art: 'frist', titel: f.titel, text: f.datum, knopf: t('pc.frist.los') }); if (f && f.laufend) l.push({ art: 'frist', titel: f.laufend.titel, text: f.laufend.datum, knopf: t('pc.frist.los') }); // erste Frist vorbei: die nächste laufende dazu
         if (window.Antraege) Antraege.liste().forEach(function (x) { if (x.s !== 'vor') weg[x.id] = true; });
         Store.get('lotse.akte', function (v) { try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } });
         Object.keys((a && a.gefragt) || {}).map(function (x) { return PC_ANTRAG[x] || x; }).filter(function (x) { return Rules.NAMES[x] && !weg[x] && window.AntragswegApp && AntragswegApp.kann(x); }).slice(0, 3).forEach(function (x) { l.push({ art: 'antrag', id: x, titel: pcName(x), text: t('pc.antrag'), knopf: t('pc.antrag.los') }); });
         if (started && edited && lastOut) {
           if (window.Schritte && Schritte.weg() === 'schritt' && p && p !== 'ergebnis' && (p !== 'uebersicht' || Schritte.offen())) l.push({ art: 'check', titel: t('pc.check'), text: t('pc.check.offen'), knopf: t('pc.check.los') });
-          else { lastOut.results.forEach(function (r) { if (r.level in n) n[r.level]++; }); l.push({ art: 'check', titel: t('pc.check'), text: [n.ja ? t('c.ja', { n: n.ja }) : '', n.vielleicht ? t('c.vielleicht', { n: n.vielleicht }) : ''].filter(Boolean).join(' · ') || t('c.none'), knopf: t('pc.erg.los') }); }
+          else l.push({ art: 'check', titel: t('pc.check'), text: ergZahlText(lastOut.results), knopf: t('pc.erg.los') });
         }
         return l;
       },

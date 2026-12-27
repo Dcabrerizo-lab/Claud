@@ -176,7 +176,7 @@ const MOCK = () => {
     ok('[app-start] Foto vom Brief: Kamera ohne Galerie-Speicherung', (await calls('Camera.getPhoto')).slice(vorCam).some((o) => o.saveToGallery === false && o.source === 'CAMERA'));
     ok('[app-start] Foto vom Brief: Texterkennung des Geräts mit Fotopfad', (await calls('TextRecognition.recognize')).some((o) => /foto\.jpg$/.test(o.path)));
     ok('[app-start] Foto danach gelöscht', (await calls('Filesystem.deleteFile')).some((o) => /foto\.jpg$/.test(o.path)));
-    ok('[app-start] Antragsformular erkannt: Karte mit „Antrag vorbereiten“ und „Formular finden“', await p.isVisible('#afStart') && await p.isVisible('#afAntrag') && await p.isVisible('#afFinden'));
+    ok('[app-start] Antragsformular erkannt: Karte mit „Antrag ausfüllen lassen“ und „Formular finden“', await p.isVisible('#afStart') && await p.isVisible('#afAntrag') && await p.isVisible('#afFinden'));
     ok('[app-start] kein Formular-Scan (kein Kamera-Knopf der Kachel Antragsformular sichtbar)', !(await p.isVisible('#sc-take')));
     if (await p.isVisible('#afFinden')) { await p.click('#afFinden'); await warte(() => { const v = document.getElementById('v-leistungen'); return !!v && v.offsetParent !== null; }); }
     ok('[app-start] „Formular finden“ führt zum Leistungs-Check', await p.isVisible('#v-leistungen'));
