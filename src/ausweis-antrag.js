@@ -65,7 +65,7 @@ var AusweisAntrag = (function () {
     formulare(b, 'DB').forEach(function (f) { var p = b.personen[f.person]; if (frisch(p.sb.stand, tag)) return; ['lage', 'diabetes', 'erwerb', 'hausarzt', 'aerzte', 'aerzteKeine', 'kliniken', 'klinikenKeine', 'pflege', 'rente', 'vertretung', 'vertretung2'].forEach(function (k) { delete p.sb[k]; }); delete p.arbeit; if (p.jn) delete p.jn.selbstJetzt; }); return b;
   }
   // Anderer Mensch auf derselben Karte: seine Gesundheitsangaben sind weg. Andere Person auf der ersten Karte: „Bist du der Vormund?“ und das Sorgerecht der Eltern ohne eigenen Namen meinten den alten Menschen
-  var BEREICHE = [{ bereich: 'sb', weg: function (a, w) {
+  var BEREICHE = [{ bereich: 'sb', alt: function (a) { return (a.personen || []).map(function (p) { return p.sb; }); }, weg: function (a, w) {
     var ich = (a.personen || [])[0] || {}, neu = w.karten.indexOf(ich.id) >= 0;
     (a.personen || []).forEach(function (p) { var v = (p.sb || {}).vertretung; if (w.karten.indexOf(p.id) >= 0) delete p.sb; else if (neu && v) { delete v.ich; if (v.art === 'eltern' && !txt(v.nach) && !txt(v.vor)) { delete v.sorge; delete p.sb.vertretung2; } } });
   } }];

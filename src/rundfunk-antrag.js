@@ -11,8 +11,10 @@
 //   a.rf = { wer: personen[].id (wer die Leistung bekommt), grund, nachweis: ja | nein, beiEltern, knapp, verzicht, leistung, stationaer45, inWohnung, studGrund, beduerftig, stand, angemeldet: ja | nein, beitragsnummer, nummerUnbekannt: true (→ vonHand), zusatz, geparkt }
 var RundfunkAntrag = (function () {
   'use strict';
-  /* global Akte */
+  /* global Akte, AkteAnlagen, Gehoert, PersonenStand */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
+  var PS = function () { return typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('./personen-stand.js') : null; }, GE = function () { return typeof Gehoert !== 'undefined' ? Gehoert : node ? require('./gehoert.js') : null; };
+  var ort = function (a) { return (typeof AkteAnlagen !== 'undefined' ? AkteAnlagen : require('./akte-anlagen.js')).ortMerker(a); }; // Prüfzahl der Anschrift
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, jn = function (v) { return v === 'ja' || v === 'nein' ? v : ''; };
   var BESCHEID = 'Bewilligungsbescheid oder Bescheinigung der Behörde (mit Name, Leistung und Zeitraum)', RF = 'Schwerbehindertenausweis mit Merkzeichen RF (Vorder- und Rückseite) oder Bescheinigung der Behörde über das Merkzeichen RF';
   var S = 'aus sozialen Gründen', G = 'aus gesundheitlichen Gründen', W = 'weitere Leistungen', H = 'besonderer Härtefall', B = 'Sozialleistung nach § 4 Abs. 1 RBStV'; // H, B: nur als Schreiben
@@ -51,16 +53,24 @@ var RundfunkAntrag = (function () {
   // Andere Person oder anderer Grund: Die Antworten dazu gelten nicht weiter. Sie werden je Person bzw. Person und Grund geparkt und kommen nur im selben Monat der Bestätigung zurück
   // grund gehört zum Bescheid einer Person: für eine andere wird er neu gefragt (Prüferfund 25.12.2026)
   var JE_PERSON = ['grund', 'inWohnung', 'beiEltern', 'angemeldet', 'beitragsnummer', 'nummerUnbekannt'], JE_GRUND = ['nachweis', 'knapp', 'stationaer45', 'verzicht', 'leistung', 'studGrund', 'beduerftig'];
-  function parken(r, key, l) { var o = {}; l.forEach(function (k) { if (r[k] !== undefined) o[k] = r[k]; delete r[k]; }); if (Object.keys(o).length) (r.geparkt = r.geparkt || {})[key] = { monat: String(r.stand || '').slice(0, 7), werte: o }; }
-  function holen(r, key, l) { var g = (r.geparkt || {})[key]; if (!g) return; if (g.monat && g.monat === String(r.stand || '').slice(0, 7)) l.forEach(function (k) { if (g.werte[k] !== undefined) r[k] = g.werte[k]; }); delete r.geparkt[key]; }
+  function parken(r, key, l, wo) { var o = {}; l.forEach(function (k) { if (r[k] !== undefined) o[k] = r[k]; delete r[k]; }); if (Object.keys(o).length) (r.geparkt = r.geparkt || {})[key] = { ort: wo || '', monat: String(r.stand || '').slice(0, 7), werte: o }; }
+  function holen(r, key, l, wo) { var g = (r.geparkt || {})[key]; if (!g) return; if (g.monat && g.monat === String(r.stand || '').slice(0, 7)) l.forEach(function (k) { if (g.werte[k] !== undefined && (AM_ORT.indexOf(k) < 0 || !g.ort || !wo || g.ort === wo)) r[k] = g.werte[k]; }); delete r.geparkt[key]; }
   // Die Person, für die der Antrag lief, lebt nicht mehr hier: Grund, Nachweis und alle Antworten gehörten zu ihr und gehen mit ihr (Prüferfund 25.12.2026)
-  function ausgezogen(a) { var r = a.rf; if (!r || !r.wer || (a.personen || []).some(function (p) { return p.id === r.wer && hier(p); })) return; JE_PERSON.concat(JE_GRUND, ['wer', 'grund', 'stand', 'zusatz']).forEach(function (k) { delete r[k]; }); aufraeumen(a); }
+  function ausgezogen(a) { var r = a.rf; if (!r || !r.wer || (a.personen || []).some(function (p) { return p.id === r.wer && hier(p); })) return; leeren(r); geparktPutzen(a); }
+  function leeren(r) { JE_PERSON.concat(JE_GRUND, ['wer', 'grund', 'stand', 'zusatz', 'zu']).forEach(function (k) { delete r[k]; }); }
+  // Anderer Mensch auf derselben Karte (src/personen-stand.js): Lief der Antrag für ihn, gehen Grund, Bescheid und Beitragsnummer mit; Geparktes zu ihm auch
+  var BEREICHE = [{ bereich: 'rf', alt: function (a) { return [a.rf]; }, weg: function (a, w) { var r = a.rf, neu = function (id) { return w.karten.indexOf(id) >= 0; }; if (!r) return; Object.keys(r.geparkt || {}).forEach(function (k) { if (neu(k.split(':')[1])) delete r.geparkt[k]; }); if (neu(r.wer || ((a.personen || [])[0] || {}).id)) leeren(r); } }];
+  // Umzug: „Wohnst du selbst in der Wohnung?“ und „bei den Eltern“ meinten die alte Wohnung. Die Beitragsnummer gehört zur Person und bleibt
+  var AM_ORT = ['inWohnung', 'beiEltern'];
+  function bezug(a) { return { id: '', o: a.rf, fest: [ort(a)], text: [], felder: AM_ORT }; }
+  function gueltige(a, nurSicher) { a = PS().passend(a, BEREICHE, nurSicher); if (!a.rf || !(a.personen || []).length || !GE().gewechselt(bezug(a)).length) return a; var c = PS().kopie(a); GE().gewechselt(bezug(c)).forEach(function (k) { delete c.rf[k]; }); return c; }
   // Geparktes von Personen, die nicht mehr da sind, wird gelöscht
-  function aufraeumen(a) { var r = rf(a), ids = (a.personen || []).map(function (p) { return p.id; }); Object.keys(r.geparkt || {}).forEach(function (k) { if (ids.indexOf(k.split(':')[1]) < 0) delete r.geparkt[k]; }); if (r.geparkt && !Object.keys(r.geparkt).length) delete r.geparkt; }
+  function aufraeumen(a) { if ((a.personen || []).length) { A().kennungen(a); PS().aufraeumen(a, BEREICHE); GE().nachfuehren(bezug(a)); } geparktPutzen(a); }
+  function geparktPutzen(a) { var r = rf(a), ids = (a.personen || []).map(function (p) { return p.id; }); Object.keys(r.geparkt || {}).forEach(function (k) { if (ids.indexOf(k.split(':')[1]) < 0) delete r.geparkt[k]; }); if (r.geparkt && !Object.keys(r.geparkt).length) delete r.geparkt; }
   function wechsle(a, was, neu) {
     var r = a.rf = a.rf || {}, alt = r[was], ich = ((a.personen || [])[0] || {}).id; if (was === 'wer') ausgezogen(a); alt = r[was]; if (alt === neu) return;
-    if (was === 'wer' && (alt || neu !== ich)) { parken(r, 'grund:' + (alt || ich) + ':' + (r.grund || ''), JE_GRUND); parken(r, 'person:' + (alt || ich), JE_PERSON); r.wer = neu; holen(r, 'person:' + neu, JE_PERSON); holen(r, 'grund:' + neu + ':' + (r.grund || ''), JE_GRUND); }
-    if (was === 'grund' && alt) { var w = r.wer || ich; parken(r, 'grund:' + w + ':' + alt, JE_GRUND); holen(r, 'grund:' + w + ':' + neu, JE_GRUND); } r[was] = neu; aufraeumen(a);
+    if (was === 'wer' && (alt || neu !== ich)) { parken(r, 'grund:' + (alt || ich) + ':' + (r.grund || ''), JE_GRUND); parken(r, 'person:' + (alt || ich), JE_PERSON, ort(a)); r.wer = neu; holen(r, 'person:' + neu, JE_PERSON, ort(a)); holen(r, 'grund:' + neu + ':' + (r.grund || ''), JE_GRUND); }
+    if (was === 'grund' && alt) { var w = r.wer || ich; parken(r, 'grund:' + w + ':' + alt, JE_GRUND); holen(r, 'grund:' + w + ':' + neu, JE_GRUND); } r[was] = neu; geparktPutzen(a);
   }
   function bestaetige(a, tag) { (a.rf = a.rf || {}).stand = tag; }
   // Zusatzfragen zum gewählten Grund: [Frage, nötige Antwort]
@@ -82,7 +92,7 @@ var RundfunkAntrag = (function () {
 
   // [{ id, seite, person?, grund? }]; grund 'sperre' = so ist kein Antrag möglich
   function fehlende(a, tag) {
-    var aus = [], K = A(), r = rf(a), g = grund(a), w = wer(a), ich = (a.personen || [])[0] || {}, dazu = function (id, seite, i, gr) { var x = { id: id, seite: seite }; if (i != null) x.person = i; if (gr) x.grund = gr; aus.push(x); };
+    var aus = PS().offene(a, BEREICHE); a = gueltige(a, true); var K = A(), r = rf(a), g = grund(a), w = wer(a), ich = (a.personen || [])[0] || {}, dazu = function (id, seite, i, gr) { var x = { id: id, seite: seite }; if (i != null) x.person = i; if (gr) x.grund = gr; aus.push(x); };
     if (!w && sperre(a, tag) !== 'keineWohnung') { dazu('wer', 'rfGrund'); return aus; } // zuerst die Person: alle übrigen Antworten gehören zu ihr
     if (!g) dazu('grund', 'rfGrund'); if (!jn(r.nachweis)) dazu('nachweis', 'rfGrund'); if (!jn(r.inWohnung)) dazu('inWohnung', 'rfGrund'); if (g && g[0] === 'verzicht' && !LEISTUNG[r.leistung]) dazu('leistung', 'rfGrund'); zusatz(a).forEach(function (x) { if (!jn(r[x[0]])) dazu(x[0], 'rfGrund'); }); if (g && g[0] === 'studium' && !STUDIUM[r.studGrund]) dazu('studGrund', 'rfGrund'); if (!frisch(r.stand, tag)) dazu('stand', 'rfGrund', null, r.stand ? 'veraltet' : ''); if (sperre(a, tag)) dazu(sperre(a, tag), 'rfGrund', null, 'sperre');
     if (!jn(r.angemeldet)) dazu('angemeldet', 'rfKonto'); if (r.angemeldet === 'ja' && !bekannt(r) && r.nummerUnbekannt !== true) dazu('beitragsnummer', 'rfKonto');
@@ -93,6 +103,7 @@ var RundfunkAntrag = (function () {
   function anrede(a, privat, p) { var pr = A().privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || {}; return { w: 'Frau', m: 'Herr', k: 'keine Angabe' }[((pr.personen || {})[p.id] || {}).geschlecht] || ''; } // „divers“ steht nicht zur Auswahl → selbst wählen
   // Leer, solange Grund, Nachweis oder Person fehlen: ohne sie wäre es kein Antrag
   function datenblatt(a, privat, tag) {
+    a = gueltige(a);
     var aus = [], K = A(), r = rf(a), g = grund(a), w = wer(a), ich = (a.personen || [])[0] || {}, grp = '', t = function (n, v) { v = txt(v); if (v) aus.push({ gruppe: grp, name: n, wert: v }); }; if (!bereit(a, tag) || !w) return aus; var m = mitbewohner(a, tag, w);
     grp = 'Allgemeine Angaben'; if (weg(a) === 'schreiben') { t(g[1] === H ? 'Befreiung als besonderer Härtefall' : 'Befreiung, weil ich diese Leistung erhalte', g[2]); t('Verzicht auf', g[0] === 'verzicht' ? LEISTUNG[r.leistung] : ''); t('Grund', STUDIUM[g[0] === 'studium' ? r.studGrund : '']); } else { t('Ich möchte befreit oder ermäßigt werden', g[1]); t(g[6] ? 'Ermäßigung, weil ich zu diesem Personenkreis gehöre' : g[1] === G ? 'Befreiung, weil ich zu diesem Personenkreis gehöre' : 'Befreiung, weil ich diese Leistung erhalte', g[2]); t('Weitere Leistung', g[5]); if (g[4] === 'beiEltern') t('Ich wohne bei meinen Eltern', r.beiEltern); }
     grp = 'Persönliche Daten'; t('Schon mit einer Wohnung angemeldet', jn(r.angemeldet)); if (r.angemeldet === 'ja') t('Beitragsnummer', bekannt(r)); t('Anrede', anrede(a, privat, w.p)); t('Vorname', w.p.vor); t('Nachname', w.p.nach); t('Geburtsdatum', K.datumLage(w.p.geb, 'vor', tag));
@@ -113,7 +124,7 @@ var RundfunkAntrag = (function () {
     nichtFuerEltern: 'Die Befreiung gilt möglicherweise nicht für deine Eltern.' + MIT, nichtFuerMitbewohner: 'Die Befreiung gilt möglicherweise nicht für alle Erwachsenen in der Wohnung, zum Beispiel unverheiratete Partner, Kinder ab 25 oder Mitbewohner.' + MIT };
   // Formloser Antrag für die beiden Härtefälle: { an, betreff, absaetze }; null, solange Angaben fehlen oder das Online-Formular gilt
   function schreiben(a, privat, tag) {
-    if (weg(a) !== 'schreiben' || fehlende(a, tag).length) return null; var r = rf(a), g = grund(a), w = wer(a), ich = a.personen[0], K = A(), m = mitbewohner(a, tag, w), ab = ['Sehr geehrte Damen und Herren,'];
+    if (fehlende(a, tag).length) return null; a = gueltige(a); if (weg(a) !== 'schreiben') return null; var r = rf(a), g = grund(a), w = wer(a), ich = a.personen[0], K = A(), m = mitbewohner(a, tag, w), ab = ['Sehr geehrte Damen und Herren,'];
     ab.push('hiermit beantrage ich die Befreiung von der Rundfunkbeitragspflicht' + (g[1] === H ? ' als besonderer Härtefall (§ 4 Abs. 6 Rundfunkbeitragsstaatsvertrag).' : ' nach § 4 Abs. 1 Rundfunkbeitragsstaatsvertrag.'));
     ab.push(g[1] === B ? 'Ich erhalte diese Leistung: ' + g[2] + '.' : g[0] === 'verzicht' ? 'Mir wurde diese Leistung bewilligt: ' + LEISTUNG[r.leistung] + '. Darauf habe ich gegenüber der Sozialbehörde schriftlich verzichtet (§ 46 Abs. 1 SGB I).'
       : 'Ich studiere und erhalte kein BAföG. Grund: ' + STUDIUM[r.studGrund] + '. Mein Einkommen liegt nach Abzug der Wohnkosten und der Krankenkassenbeiträge unter dem Regelsatz der Hilfe zum Lebensunterhalt oder überschreitet ihn um weniger als die Höhe des Rundfunkbeitrags.');
@@ -123,11 +134,12 @@ var RundfunkAntrag = (function () {
     return { an: AN, betreff: 'Antrag auf Befreiung von der Rundfunkbeitragspflicht' + (g[1] === H ? ' (besonderer Härtefall)' : ''), absaetze: ab };
   }
   function vonHand(a, privat, tag) {
+    a = gueltige(a);
     var w = wer(a), brief = weg(a) === 'schreiben', aus = [brief ? 'schreiben' : 'onlineFormular', 'unterschrift', 'nachweisKopie']; if (w && !brief && !anrede(a, privat, w.p)) aus.push('anrede'); if (w && !brief && !FAMTEXT[w.p.familienstand]) aus.push('familienstand');
     if (rf(a).grund === 'studium') aus.push('nachweisBedarf'); if (rf(a).angemeldet === 'ja' && !bekannt(rf(a))) aus.push('beitragsnummer');
     // Hinweise: bis drei Jahre rückwirkend (§ 4 Abs. 4); nach knapper Ablehnung nur ein Jahr (Abs. 6 Satz 4), Grenze „weniger als der Rundfunkbeitrag“ ohne Zahl; gilt nicht für Mitbewohner und bei Kindern nicht für die Eltern (Abs. 3)
     aus.push('hinweis:rueckwirkend'); if (rf(a).grund === 'knapp') aus.push('hinweis:einJahr'); if (w && w.p.rolle === 'kind') aus.push('hinweis:nichtFuerEltern'); if (w && (a.personen || []).some(function (p, i) { return i !== w.i && hier(p) && !erstreckt(a, tag, w, p, i); })) aus.push('hinweis:nichtFuerMitbewohner'); if (w && mitbewohner(a, tag, w).offen) aus.push('mitbewohner'); return aus;
   }
-  return { GRUENDE: GRUENDE, STUDIUM: STUDIUM, LEISTUNG: LEISTUNG, HINWEIS: HINWEIS, weg: weg, wechsle: wechsle, aufraeumen: aufraeumen, ausgezogen: ausgezogen, bestaetige: bestaetige, schreiben: schreiben, AN: AN, ONLINE: ONLINE, FASSUNGEN: [], sperre: sperre, bereit: bereit, fehlende: fehlende, datenblatt: datenblatt, vonHand: vonHand };
+  return { GRUENDE: GRUENDE, STUDIUM: STUDIUM, LEISTUNG: LEISTUNG, HINWEIS: HINWEIS, weg: weg, wechsle: wechsle, aufraeumen: aufraeumen, gueltige: gueltige, ausgezogen: ausgezogen, bestaetige: bestaetige, schreiben: schreiben, AN: AN, ONLINE: ONLINE, FASSUNGEN: [], sperre: sperre, bereit: bereit, fehlende: fehlende, datenblatt: datenblatt, vonHand: vonHand };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = RundfunkAntrag;

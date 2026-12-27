@@ -163,7 +163,7 @@ var AkteAnlagen = (function () {
   var MERKER = /^(stand|bez|fam|seit|hierFuer|bgFuer|ortFuer|partnerFuer|elternPruefen)$/;
   function hierLeben(a, i, nurBg) { return a.personen.filter(function (p, j) { return j !== i && !(nurBg && p.rolle === 'andere'); }).map(function (p) { return p.id || '?'; }).sort().join(); }
   function partnerId(a) { var p = a.personen.filter(function (x, i) { return i && x.rolle === 'partner'; })[0]; return p ? p.id || '?' : ''; }
-  function ortMerker(a) { var p = a.personen[0] || {}, t = jn((p.jn || {}).keinWohnsitz) !== 'ja' && txt(p.str) && plz(p.plz) && txt(p.ort) ? GL().schluessel({ str: p.str, nr: p.nr, plz: p.plz, ort: p.ort }) : '', h = 5381; if (!t) return ''; for (var i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return h.toString(36); }
+  function ortMerker(a) { var p = a.personen[0] || {}, t = jn((p.jn || {}).keinWohnsitz) !== 'ja' && txt(p.str) && /\d|ohne|keine/i.test(p.str + ' ' + txt(p.nr)) /* Hausnummer nachgetragen ist kein Umzug */ && plz(p.plz) && txt(p.ort) ? GL().schluessel({ str: p.str, nr: p.nr, plz: p.plz, ort: p.ort }) : '', h = 5381; if (!t) return ''; for (var i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return h.toString(36); }
   function stempel(a, o, v, i) { if (HAUS[v]) o.hierFuer = hierLeben(a, i); if (BG[v]) o.bgFuer = hierLeben(a, i, true); if (ORT[v]) o.ortFuer = ortMerker(a); if (v === 'UH3') o.partnerFuer = partnerId(a); return o; }
   function ohne(o, l) { l.forEach(function (k) { delete o[k]; }); }
   // Die Eltern im Haushalt haben gewechselt: Wer „der eine“ und „der andere“ Elternteil ist, erst wieder bestätigen lassen (elternPruefen); Geld und Vertretung gegenüber dem alten Elternteil außerhalb neu fragen
@@ -218,7 +218,7 @@ var AkteAnlagen = (function () {
   var BLEIBT = /^(id|rolle|vor|nach|geb|geburtsname|geburtsort|geburtsland|staat|str|nr|plz|ort|wohnland|lebtWoanders)$/;
   function karteLeeren(a, p) {
     var klein = function (v) { return txt(v).toLowerCase(); }, namen = [((a.anlagenWer || {})[p.id] || [])[0]], ps = a.personenStand || {}, ohneFest = jn((p.jn || {}).keinWohnsitz); Object.keys(ps).forEach(function (b) { var k = (ps[b].karten || {})[p.id]; if (k) namen.push(k[0] + ' ' + k[1]); }); namen = namen.map(klein).filter(Boolean);
-    var geheim = (p.uvg || {}).geheim === 'ja'; Object.keys(p).forEach(function (k) { if (!BLEIBT.test(k)) delete p[k]; }); p.jn = {}; if (geheim) p.uvg = { geheim: 'ja' }; Object.keys(a.erzeugt || {}).forEach(function (x) { a.erzeugt[x].alt = true; }); // gespeicherte Formulare nennen den alten Menschen (src/antragsweg-app.js prüft jedes nach). „Ort geheim halten“ bleibt, bis es jemand selbst ändert (src/uvg-antrag.js)
+    var geheim = (p.uvg || {}).geheim === 'ja'; Object.keys(p).forEach(function (k) { if (!BLEIBT.test(k)) delete p[k]; }); p.jn = {}; if (geheim) p.uvg = { geheim: 'ja', zu: { geheim: { f: ['alt'], t: [] } } }; Object.keys(a.erzeugt || {}).forEach(function (x) { a.erzeugt[x].alt = true; }); // gespeicherte Formulare nennen den alten Menschen (src/antragsweg-app.js prüft jedes nach). „Ort geheim halten“ bleibt, bis es jemand selbst ändert (src/uvg-antrag.js)
     if (ohneFest && p === a.personen[0]) p.jn.keinWohnsitz = ohneFest;
     if (p === a.personen[0]) delete a.bgNr; // die Nummer gehörte zur Bedarfsgemeinschaft des alten Menschen: neu fragen
     if (p.rolle === 'andere') return; if (a.vermoegen) a.vermoegen = {}; if (Array.isArray(a.autos)) a.autos = a.autos.filter(function (x) { return !(x && namen.indexOf(klein(x.wem)) >= 0); });

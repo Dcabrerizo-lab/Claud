@@ -26,7 +26,7 @@
 //   BAB/Ausbildungsgeld: massnahme, beruf, betrieb, beginn, ende, studium, berufsabschluss, jugendhilfe, asyl, duldung, seit15, wegGrund, einEhe, einKinder: 'nein' | Betrag, bahncard, bahncardPreis, bahncardBis, unfall, wohntBei, wohntSeit, ueber2h, wohnheim, wertmarke, fahrten: 'nein' | [{ zweck, womit, von, nach, kosten, km, tage }]
 var BafoegAntrag = (function () {
   'use strict';
-  /* global Akte, Gleich, PersonenStand, WohngeldAntrag */
+  /* global Akte, Gehoert, Gleich, PersonenStand, WohngeldAntrag */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
   var W = function () { return typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('./wohngeld-antrag.js') : null; };
   var PS = function () { return typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('./personen-stand.js') : null; };
@@ -128,10 +128,18 @@ var BafoegAntrag = (function () {
     var ist = function (id) { return !!id && karten.indexOf(id) >= 0; }, zeilen = function (o, da, liste) { if (!Array.isArray(o[liste])) return; var l = o[liste].filter(function (z) { return !ist((z || {}).wer); }); l.forEach(function (z) { if (z && ist((z.anderer || {}).wer)) delete z.anderer; }); if (l.length < o[liste].length) { delete o.einKinder; if (!l.length) delete o[da]; } if (l.length || !o[liste].length) o[liste] = l; else delete o[liste]; }, nicht = function (o) { if (Array.isArray(o.nichtKind)) o.nichtKind = o.nichtKind.filter(function (id) { return !ist(id); }); };
     WO.forEach(function (w) { var o = b[w]; if (!o) return; if ((w === 'ehe' || o.lage === 'akte') && ist(o.wer)) elternteilWeg(b, w); else { zeilen(o, 'kinderDa', 'kinder'); nicht(o); } }); zeilen(b, 'kinder', 'kinderListe'); nicht(b);
   }
-  var BEREICHE = [{ bereich: 'baf', weg: function (a, w) { var neu = w.karten.indexOf(((a.personen || [])[0] || {}).id) >= 0; (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) { delete p.baf; delete p.bafEink; } else if (p.baf) { verweiseWeg(p.baf, w.karten); if (neu) delete p.baf.konto; } }); } }];
-  function aufraeumen(a) { return PS().aufraeumen(a, BEREICHE); }
+  var BEREICHE = [{ bereich: 'baf', alt: function (a) { return (a.personen || []).map(function (p) { return p.baf; }); }, weg: function (a, w) { var neu = w.karten.indexOf(((a.personen || [])[0] || {}).id) >= 0; (a.personen || []).forEach(function (p, i) { if (w.karten.indexOf(p.id) >= 0) { delete p.baf; delete p.bafEink; } else if (p.baf) {
+    verweiseWeg(p.baf, w.karten); if (neu) delete p.baf.konto; if (i && p.rolle !== 'partner') return; if (a.personen.some(function (x, j) { return j !== i && (!j || x.rolle === 'partner') && w.karten.indexOf(x.id) >= 0; })) delete p.baf.einEhe; if (a.personen.some(function (x) { return x.rolle === 'kind' && w.karten.indexOf(x.id) >= 0; })) delete p.baf.einKinder;
+  } }); } }];
+  // Unterhalt für Ehe- oder Lebenspartner gehört zu genau diesem Menschen, Unterhalt für Kinder zu genau diesen Kindern: Karte entfernt, neu angelegt oder anderer Mensch → neu fragen
+  var GE = function () { return typeof Gehoert !== 'undefined' ? Gehoert : node ? require('./gehoert.js') : null; };
+  function bezuege(a) {
+    var l = a.personen || [], karte = function (p) { return p ? (p.id || '?') + (p.mensch ? '#' + p.mensch : '') : 'keine'; }, ich = l[0], pa = l.filter(function (p, i) { return i && p.rolle === 'partner'; })[0], kinder = l.filter(function (p, i) { return i && p.rolle === 'kind'; }).map(karte).join() || 'keine';
+    return l.filter(function (p) { return !!p.baf; }).reduce(function (z, p) { var paar = p === ich || p === pa; return z.concat({ id: '', o: p.baf, fest: [paar ? karte(p === ich ? pa : ich) : ''], text: [], felder: ['einEhe'] }, { id: '', o: p.baf, fest: [paar ? kinder : ''], text: [], felder: ['einKinder'] }); }, []);
+  }
+  function aufraeumen(a) { PS().aufraeumen(a, BEREICHE); bezuege(a).forEach(GE().nachfuehren); return a; }
   function passend(a, roh) {
-    var fort = function (p) { return ['e1', 'e2'].filter(function (w) { var o = (p.baf || {})[w] || {}; return o.lage === 'akte' && !nachId(a, o.wer); }); }; a = PS().passend(a, BEREICHE, roh); if (roh || !(a.personen || []).some(function (p) { return fort(p).length; })) return a;
+    var fort = function (p) { return ['e1', 'e2'].filter(function (w) { var o = (p.baf || {})[w] || {}; return o.lage === 'akte' && !nachId(a, o.wer); }); }; a = PS().passend(a, BEREICHE, roh); if (bezuege(a).some(function (r) { return GE().gewechselt(r).length; })) { a = PS().kopie(a); bezuege(a).forEach(function (r) { GE().gewechselt(r).forEach(function (f) { delete r.o[f]; }); }); } if (roh || !(a.personen || []).some(function (p) { return fort(p).length; })) return a;
     a = PS().kopie(a); a.personen.forEach(function (p) { fort(p).forEach(function (w) { elternteilWeg(p.baf, w); }); }); return a;
   }
   // roh: für fehlende() und formulare() (Fragen auch bei altem Stand zeigen); sonst ohne veraltete Angaben

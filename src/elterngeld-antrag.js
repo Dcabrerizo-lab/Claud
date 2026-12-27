@@ -49,8 +49,10 @@ var ElterngeldAntrag = (function () {
     if (w.partner && e.anderer === 'haushalt') { delete e.anderer; elternteilWeg(a); }
     if (w.karten.indexOf('aussen') >= 0) { e.aussen = { vor: e.aussen.vor, nach: e.aussen.nach, geb: e.aussen.geb }; elternteilWeg(a); }
   } }]; };
-  function anderesKind(a) { var e = a.eg || {}; return !!e.kindFuer && !!e.kind && e.kindFuer !== e.kind; }
-  function kindStempel(a) { if (anderesKind(a)) kindWeg(a); if ((a.eg || {}).kind) a.eg.kindFuer = a.eg.kind; return a; }
+  // Karte des Kindes entfernt: wie ein anderes Kind
+  function kindFort(a) { var e = a.eg || {}; return !!e.kind && !(a.personen || []).some(function (p) { return p.id === e.kind; }); }
+  function anderesKind(a) { var e = a.eg || {}; return kindFort(a) || !!e.kindFuer && !!e.kind && e.kindFuer !== e.kind; }
+  function kindStempel(a) { if (anderesKind(a)) { var fort = kindFort(a); kindWeg(a); if (fort) delete a.eg.kind; } if ((a.eg || {}).kind) a.eg.kindFuer = a.eg.kind; return a; }
   function kindWaehlen(a, id) { var e = a.eg = a.eg || {}; if (e.kind) e.kindFuer = e.kind; e.kind = id; return kindStempel(a); }
   // Einkommen, Abgaben und Leistungen vor der Geburt gelten für den Zeitraum, nach dem gefragt wurde. Er hängt an den Gründen in ausklammern und daran, ob es Gewinneinkünfte gab. zeitFuer { Frage: Zeitraum }
   function zeitraumVor(g) { return (Array.isArray(g.ausklammern) ? g.ausklammern.filter(function (x) { return x !== 'keine'; }).sort().join() : '') + '|' + (g.gewinn === 'ja' ? 'jahr' : 'monate'); }

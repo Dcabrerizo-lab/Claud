@@ -66,7 +66,7 @@ var ButAntrag = (function () {
   // Angaben, die zu einer anderen gehören (src/gehoert.js). Rein lesend
   function bezuege(a) { return kinder(a).filter(function (x) { return !!x.p.but; }).reduce(function (l, x) { var v = x.p.but; return l.concat({ id: 'gleich:schule', seite: 'butSchule', person: x.i, o: v, fest: [v.einrichtung], text: [v.einrName], felder: ['einrAnschrift', 'klasse'] }, { id: '', seite: 'butBezug', person: x.i, o: v, fest: [bezug(v, 'bewilligt').join(), v.stelleWahl], text: [], felder: ['bezugNr'] }); }, []); }
   // Anderes Kind auf derselben Karte: seine Angaben sind weg. Neue erste Person, neuer Partner, Umzug: Welche Stelle zahlt und wer den Bescheid hat, kann anders sein → alles gilt erst wieder nach „Stimmen diese Angaben noch?“
-  var BEREICHE = [{ bereich: 'but', weg: function (a, w) { var ich = (a.personen || [])[0] || {}; (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) delete p.but; }); if (a.but && (w.partner || w.karten.indexOf(ich.id) >= 0)) delete a.but.stand; } }];
+  var BEREICHE = [{ bereich: 'but', alt: function (a) { return [a.but]; }, weg: function (a, w) { var ich = (a.personen || [])[0] || {}; (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) delete p.but; }); if (a.but && (w.partner || w.karten.indexOf(ich.id) >= 0)) delete a.but.stand; } }];
   function umzug(a) { return { id: '', seite: 'butStart', o: a.but, fest: [N().ortMerker(a)], text: [], felder: ['stand'] }; }
   function aufraeumen(a) { PS().aufraeumen(a, BEREICHE); bezuege(a).concat(umzug(a)).forEach(GE().nachfuehren); }
   // nurSicher: für fehlende() (src/personen-stand.js)

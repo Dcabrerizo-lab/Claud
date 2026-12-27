@@ -5,7 +5,7 @@
 // buendel: Dasselbe Frage-Objekt steht bei mehreren Kürzeln und beantwortet alle auf einmal → nur einmal zeichnen. „Du“ = Person 1 der Akte.
 var FragenWohngeld = (function () {
   'use strict';
-  /* global WohngeldAntrag, WohngeldEigentumFragen */
+  /* global PersonenStand, WohngeldAntrag, WohngeldEigentumFragen */
   var node = typeof require === 'function', M = function () { return typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('../wohngeld-antrag.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, jnWert = function (v) { return v === 'ja' || v === 'nein' ? v : undefined; };
   var wg = function (k) { return (k.a.wg = k.a.wg || {}); }, by = function (k) { return k.land === 'BY' && !eigen(k); }, st = function (k) { return k.land === 'ST' && !eigen(k); }; function eigen(k) { return M().wohnArt(k.a) === 'eigentum'; }
@@ -210,10 +210,11 @@ var FragenWohngeld = (function () {
   };
   // Lange Auswahllisten: Das zeigt der Bildschirm zuerst, der Rest steht hinter „Weitere anzeigen“
   fragen.brutto.felder.art.oft = ['Lohn', 'Rente', 'Arbeitslosengeld', 'Ausbildungsvergütung', 'Unterhalt', 'Selbständige Arbeit']; fragen.mitVerwandt.oft = ['eltern', 'geschwister', 'enkel', 'grosseltern', 'nein'];
+  fragen.personGewechselt = (typeof PersonenStand !== 'undefined' ? PersonenStand : require('../personen-stand.js')).frage(); // anderer Vorname auf derselben Karte: nie still löschen, fragen
   return {
     antrag: 'wohngeld', name: 'Wohngeld', kurz: 'Ein Zuschuss zur Miete oder zu den Kosten für das eigene Haus, wenn das Einkommen niedrig ist.', modul: M, laender: null,
     seiten: Object.assign({ person: { titel: 'Zur Person', hilfe: '' }, familie: { titel: 'Deine Familie', hilfe: '' }, wgWohnung: { titel: 'Deine Wohnung', hilfe: '' } }, EIGEN.seiten, { wgVerwandt: { titel: 'Wer gehört zum Haushalt?', hilfe: '' }, wgHaushalt: { titel: 'Dein Haushalt', hilfe: 'Zum Haushalt zählen dein Partner oder deine Partnerin, Kinder und andere Verwandte, die bei dir leben. Mitbewohner und Untermieter nicht.' }, arbeit: { titel: 'Arbeit und Ausbildung', hilfe: '' }, brutto: { titel: 'Einnahmen', hilfe: '' }, wgGeld: { titel: 'Weitere Fragen zum Geld', hilfe: 'Die Fragen gelten für alle in deinem Haushalt.' }, wgMiete: { titel: 'Deine Miete', hilfe: 'Leg am besten den Mietvertrag bereit.' }, wgStart: { titel: 'Stimmt das noch?', hilfe: '' } }),
-    fragen: fragen, hand: Object.assign(hand, EIGEN.hand), gruende: { widerspruch: 'Zwei deiner Angaben passen nicht zusammen. Bitte prüfe sie noch einmal.', veraltet: 'Es ist ein neuer Monat, oder bei euch hat sich etwas geändert. Bitte prüfe diese Angaben.' }, lauf: function (a) { M().merkeWohnung(a); }
+    fragen: fragen, hand: Object.assign(hand, EIGEN.hand), gruende: { widerspruch: function (k) { return ((k || {}).x || {}).id === 'personGewechselt' ? 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.' : 'Zwei deiner Angaben passen nicht zusammen. Bitte prüfe sie noch einmal.'; }, veraltet: 'Es ist ein neuer Monat, oder bei euch hat sich etwas geändert. Bitte prüfe diese Angaben.' }, lauf: function (a) { M().aufraeumen(a); }
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenWohngeld;

@@ -134,15 +134,17 @@ var UvgAntrag = (function () {
   var FEST = { u: ['status', 'eigen', 'elternteil', 'fuer', 'frueher', 'ehelich', 'frueherUV', 'fuvAmt', 'fuvBis'], m: ['stand', 'frueher', 'anrede', 'eltern'], e: ['lage', 'vor', 'nach', 'geb', 'staat', 'frueher', 'gebort'] };
   // u.fuer: für welchen anderen Elternteil die Antworten in VOM_ELTERNTEIL gelten. Gewechselt → sie werden neu gefragt
   var VOM_ELTERNTEIL = ['geheim', 'lebtSeitAnderer', 'betreut', 'std1', 'std2', 'std3', 'std4', 'std5', 'std6', 'std7', 'ferien', 'kgAn', 'verstorben', 'waise', 'waiseAntrag', 'schaden', 'ehelich', 'vaterschaft', 'vaterAntrag', 'vaterGericht', 'vaterVor', 'vaterNach', 'titel', 'titelAntrag', 'vergleich', 'vergleichArt', 'titelOrt', 'tpVor', 'tpNach', 'tpStr', 'tpOrt', 'tpZusatz', 'tpAusland', 'tpLand', 'gezahlt', 'zahlungen', 'voraus', 'vorausAm', 'vorausHoehe', 'vorausVon', 'vorausBis', 'bemueht', 'bemuehtWas'];
+  // „ja“ von vor einem Wechsel des Kindes oder der ersten Person: Der Ort bleibt verborgen, aber das Kreuz (Gewalt angedroht) steht erst nach neuer Antwort im Vordruck. Eine neue Antwort nimmt den Merker weg (Gehoert.neu)
+  function geheimAlt(u) { return (((u.zu || {}).geheim || {}).f || [])[0] === 'alt'; }
   // Beim Wechsel wird nichts gelöscht: Die Antworten zu jedem Elternteil liegen geparkt in u.alt[id] und kommen beim Zurückwechseln wieder.
   // geheim: Ein „ja“ bleibt in jedem Fall stehen, bis die Person es selbst ändert; nur ein „nein“ gilt für den neuen Elternteil nicht
   function OG() { return typeof OrtGeheim !== 'undefined' ? OrtGeheim : require('./ort-geheim.js'); } // eine Regel für alle Stellen
   function gewechselt(u) { return OG().gewechselt(u); }
   function umstellen(u, von, nach) {
-    var park = {}, da = (u.alt || {})[nach] || {}, ja = u.geheim === 'ja'; u.alt = Object.assign({}, u.alt);
+    var park = {}, da = (u.alt || {})[nach] || {}, ja = u.geheim === 'ja', gAlt = geheimAlt(u); u.alt = Object.assign({}, u.alt);
     VOM_ELTERNTEIL.forEach(function (k) { if (u[k] !== undefined) park[k] = u[k]; delete u[k]; if (da[k] !== undefined) u[k] = da[k]; }); if (ja) u.geheim = 'ja';
     // Merker, wozu eine Angabe gehört, wandern mit
-    var z = Object.assign({}, u.zu), mit0 = {}; VOM_ELTERNTEIL.forEach(function (k) { if (z[k]) mit0[k] = z[k]; delete z[k]; if ((da.zu || {})[k]) z[k] = da.zu[k]; }); if (Object.keys(mit0).length) park.zu = mit0; if (Object.keys(z).length) u.zu = z; else delete u.zu;
+    var z = Object.assign({}, u.zu), mit0 = {}; VOM_ELTERNTEIL.forEach(function (k) { if (z[k]) mit0[k] = z[k]; delete z[k]; if ((da.zu || {})[k]) z[k] = da.zu[k]; }); if (ja && gAlt) { z.geheim = mit0.geheim; delete mit0.geheim; } if (Object.keys(mit0).length) park.zu = mit0; if (Object.keys(z).length) u.zu = z; else delete u.zu;
     u.alt[von] = park; delete u.alt[nach]; u.fuer = nach; return u;
   }
   // Für die Oberfläche: Nur diese beiden Funktionen ändern die Akte. Den Elternteil immer über elternteilWaehlen setzen; wurde er direkt geändert, holt bestaetige() das nach
@@ -163,9 +165,9 @@ var UvgAntrag = (function () {
   // Andere Menschen auf denselben Karten (src/personen-stand.js). Anderes Kind: seine Angaben sind weg. Andere Person auf der ersten Karte: „Bist du Mutter oder Vater?“, „der andere Elternteil“, Unterhalt und Familie meinten
   // den alten Menschen, der jetzt selbst der andere Elternteil sein kann; es bleibt, was nur das Kind oder nur den Elternteil draußen beschreibt. Ein „ja“ zum geheimen Ort bleibt immer stehen, bis es jemand selbst ändert
   var VOM_PARTNER = ['partnerHeim', 'lpGetrennt', 'lpGetrenntSeit', 'steuerklasse'], ZU_MIR = ['paar', 'trennung', 'ehe', 'zusammen', 'gemeinsame', 'geheimGrund'];
-  var BEREICHE = [{ bereich: 'uvg', weg: function (a, w) {
+  var BEREICHE = [{ bereich: 'uvg', alt: function (a) { return [a.uvg]; }, weg: function (a, w) {
     var neu = w.karten.indexOf(((a.personen || [])[0] || {}).id) >= 0, m = a.uvg, e = (m || {}).eltern || {}, raus = function (o, l) { l.forEach(function (f) { delete o[f]; if (o.zu) delete o.zu[f]; }); };
-    (a.personen || []).forEach(function (p) { var u = p.uvg, k = u && w.karten.indexOf(p.id) >= 0; if (!u || !(k || neu)) return; var n = k ? {} : B.nur(u, ['frueher', 'aufenthalt']); if (u.geheim === 'ja') n.geheim = 'ja'; if (Object.keys(n).length) p.uvg = n; else delete p.uvg; });
+    (a.personen || []).forEach(function (p) { var u = p.uvg, k = u && w.karten.indexOf(p.id) >= 0; if (!u || !(k || neu)) return; var n = k ? {} : B.nur(u, ['frueher', 'aufenthalt']); if (u.geheim === 'ja') { n.geheim = 'ja'; n.zu = { geheim: { f: ['alt'], t: [] } }; } if (Object.keys(n).length) p.uvg = n; else delete p.uvg; });
     if (neu && m) { Object.keys(e).forEach(function (id) { raus(e[id], ZU_MIR); }); Object.keys(m).forEach(function (f) { if (f !== 'eltern') delete m[f]; }); }
     if (w.partner && m) { raus(m, VOM_PARTNER); Object.keys(e).forEach(function (id) { raus(e[id], ['ehe', 'zusammen', 'paar']); }); }
   } }];
@@ -259,6 +261,7 @@ var UvgAntrag = (function () {
       stamm(x.p, x.i, tag).forEach(dazu); if (!txt(c.u.elternteil)) dazu({ id: 'elternteil', seite: 'uvgAnderer', person: x.i });
       B.sammeln(FRAGEN, c, tag).forEach(function (z) { if (z.lage !== 'fehlt' || c.wartet[z.f.o].indexOf(z.f.id) >= 0 || (geheim(a) && ORT.test(z.f.k)) || (z.f.o === 'e' && !txt(c.u.elternteil))) return; var o = z.f.o; dazu(o === 'u' ? { id: z.f.id, seite: z.f.gruppe, person: x.i } : o === 'm' ? { id: z.f.id, seite: z.f.gruppe, bereich: 'ich' } : { id: z.f.id, seite: z.f.gruppe, bereich: 'elternteil', elternteil: c.u.elternteil }); });
       bezuege(a).forEach(function (r) { if (!r.id || !GE().wartet(r).length || !(r.person === x.i || r.bereich === 'ich' || (r.bereich === 'elternteil' && r.elternteil === c.u.elternteil))) return; var q = { id: r.id, seite: r.seite }; if (r.person != null) q.person = r.person; if (r.bereich) q.bereich = r.bereich; if (r.elternteil) q.elternteil = r.elternteil; dazu(q); });
+      if (geheimAlt(c.u)) dazu({ id: 'geheim', seite: 'uvgWohnen', person: x.i }); // noch einmal bestätigen
       if (c.u.gezahlt === 'ja') { var zl = zahlungen(c, tag); if (!zl.length || zl.some(function (z) { return !z.am || !z.hoehe; })) dazu({ id: 'zahlungen', seite: 'uvgZahlung', person: x.i }); }
       if (c.u.elternteil) {
         gemeinsame(c).forEach(function (k) { if (k.i != null ? !c.a.personen[k.i].uvg.lebt || !kindOk(k, tag) : !kindOk(k, tag) || !/^(mir|anderer|person)$/.test(k.bei)) dazu(k.i != null ? { id: 'geschwister', seite: 'uvgGeschwister', person: k.i } : { id: 'gemeinsame', seite: 'uvgGeschwister', bereich: 'elternteil', elternteil: c.u.elternteil }); });
@@ -305,7 +308,7 @@ var UvgAntrag = (function () {
       if (/^(jobcenter|bg)$/.test(z.k) && !erhaelt('sgb2') || /^(amt|amtAz)$/.test(z.k) && !erhaelt('sgb12')) z = { k: z.k + 'B', wert: z.wert }; // nur beantragt: diese Frage gibt es erst im Vordruck von 2026
       aus.push(z); if (/^kgAntrag_(abgelehnt|offen)$/.test(z.k)) x('kgAntrag_ja');
     });
-    if (c.u.geheim === 'ja' && c.e.geheimGrund === 'ja') x('geheim_ja');
+    if (c.u.geheim === 'ja' && c.e.geheimGrund === 'ja' && !geheimAlt(c.u)) x('geheim_ja');
     familie(c, tag).forEach(function (z) { aus.push(z); });
     // Zeilen: Schlüssel e<Zeile>a1…, damit WohngeldAntrag.fuellen eine Zeile ganz oder gar nicht einträgt
     var zeile = function (z, k, kreuz) { var v = 'e' + z; t(v + 'a1', k.vor); t(v + 'a2', k.nach); t(v + 'a3', k.frueher); t(v + 'b1', K.datumLage(k.geb, 'vor', tag)); if (kreuz >= 0) x(v + 't' + (kreuz + 1)); };
@@ -328,7 +331,7 @@ var UvgAntrag = (function () {
   }
   function vonHand(a, privat, tag, fo, ergebnis) {
     a = gueltige(a); var c = kontext(a, fo.person), aus = c.u.eigen === 'nein' ? ['hinweis:andererAntrag', 'datenblatt'] : ['unterschrift', 'stelle'], dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); }, ko = B.konto(a, privat0(a, privat)), fs = c.ich.familienstand; if (c.u.eigen === 'nein') return aus;
-    hinweise(c, tag).forEach(function (h) { dazu('hinweis:' + h); }); if (geheim(a)) { dazu('geheim'); if (c.u.geheim === 'ja' && c.e.geheimGrund !== 'ja') dazu('geheimKreuz'); geheimLeer(c, tag).forEach(function (k) { dazu('geheimLeer:' + k); }); } else if (ohneOrt(c)) dazu('geheimOffen');
+    hinweise(c, tag).forEach(function (h) { dazu('hinweis:' + h); }); if (geheim(a)) { dazu('geheim'); if (c.u.geheim === 'ja' && (c.e.geheimGrund !== 'ja' || geheimAlt(c.u))) dazu('geheimKreuz'); geheimLeer(c, tag).forEach(function (k) { dazu('geheimLeer:' + k); }); } else if (ohneOrt(c)) dazu('geheimOffen');
     if (geschwisterOffen(a, c.i)) dazu('offen:geschwister');
     if (!ko || (!ko.eigen && !ko.inhaber)) dazu('konto'); dazu('bic'); if (!B.frisch(c.m.stand, tag)) dazu('stand'); if (ohneWohnung(c)) dazu('keinWohnsitz'); if (!txt(c.ich.tel) && !geheim(a)) dazu('offen:tel'); if (!txt(c.ich.geburtsort)) dazu('offen:m_gebort');
     if (c.e.lage === 'unbekannt') dazu('andererUnbekannt'); if (hat('e', 'einkuenfte', 'rente')(c) && bekannt(c)) dazu('offen:et_renteNr');

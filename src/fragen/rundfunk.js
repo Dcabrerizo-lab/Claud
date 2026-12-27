@@ -3,7 +3,7 @@
 // grund 'sperre' (k.x.grund): So ist kein Antrag möglich. Warum, steht dann in der Hilfe der Frage. Vierter Wert einer Auswahl (wahl) = Überschrift, unter der sie steht. „Du“ = Person 1 der Akte.
 var FragenRundfunk = (function () {
   'use strict';
-  /* global RundfunkAntrag */
+  /* global PersonenStand, RundfunkAntrag */
   var node = typeof require === 'function', M = function () { return typeof RundfunkAntrag !== 'undefined' ? RundfunkAntrag : node ? require('../rundfunk-antrag.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, rf = function (k) { return (k.a.rf = k.a.rf || {}); }, sperre = function (k) { return (k.x || {}).grund === 'sperre'; };
   // Wer beantragt (wie wer() im Rechenteil): allein ist es klar, sonst die gewählte Person; −1 = noch offen
@@ -71,6 +71,7 @@ var FragenRundfunk = (function () {
   };
   // Lange Auswahllisten: Das zeigt der Bildschirm zuerst, der Rest steht hinter „Weitere anzeigen“
   ['grund', 'leistung'].forEach(function (id) { fragen[id].oft = ['ggeld', 'gsa', 'hlu', 'asylblg', 'bafoeg', 'bab']; });
+  fragen.personGewechselt = (typeof PersonenStand !== 'undefined' ? PersonenStand : require('../personen-stand.js')).frage(); // anderer Vorname auf derselben Karte: nie still löschen, fragen
   return {
     antrag: 'rundfunk', name: 'Befreiung vom Rundfunkbeitrag', kurz: 'Mit bestimmten Bescheiden zahlst du keinen Rundfunkbeitrag oder weniger.', modul: M, laender: null,
     seiten: { rfGrund: { titel: 'Dein Bescheid', hilfe: 'Der Antrag geht erst, wenn der Bescheid da ist.' }, person: { titel: 'Zur Person', hilfe: '' }, rfKonto: { titel: 'Beitragsservice', hilfe: '' } },
@@ -81,7 +82,7 @@ var FragenRundfunk = (function () {
       nachweisBedarf: 'Nachweise über Einkommen, Miete und Krankenkasse dazulegen', anrede: 'Im Formular die Anrede wählen', familienstand: 'Familienstand, freiwillig', mitbewohner: 'Namen der anderen Erwachsenen in der Wohnung dazuschreiben. SoLo kennt nicht alle.',
       'hinweis:': function (r) { return HINWEIS[r]; }
     },
-    gruende: { sperre: 'So ist kein Antrag möglich.', veraltet: 'Diese Angaben sind aus einem früheren Monat.' }, lauf: function (a) { M().ausgezogen(a); M().aufraeumen(a); }
+    gruende: { widerspruch: 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.', sperre: 'So ist kein Antrag möglich.', veraltet: 'Diese Angaben sind aus einem früheren Monat.' }, lauf: function (a) { M().ausgezogen(a); M().aufraeumen(a); }
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenRundfunk;

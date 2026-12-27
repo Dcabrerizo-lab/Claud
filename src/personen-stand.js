@@ -6,7 +6,7 @@
 // weg(a, { partner: true|false, karten: [Kennungen] }) nimmt die Antworten des Bereichs heraus. passend() ist dasselbe für den Rechenteil auf einer Kopie: Die Akte bleibt, wie sie ist.
 var PersonenStand = (function () {
   'use strict';
-  /* global Akte, AkteAnlagen, AlgAntrag, AsylblgAntrag, AusweisAntrag, BafoegAntrag, ButAntrag, ElterngeldAntrag, Gleich, KindergeldAntrag, KinderzuschlagAntrag, KizKurzAntrag, PflegegradAntrag, SozialhilfeAntrag, UvgAntrag */
+  /* global Akte, AkteAnlagen, AlgAntrag, AsylblgAntrag, AusweisAntrag, BafoegAntrag, ButAntrag, ElterngeldAntrag, Gleich, KindergeldAntrag, KinderzuschlagAntrag, KizKurzAntrag, PflegegradAntrag, RundfunkAntrag, SozialhilfeAntrag, UvgAntrag, WbsAntrag, WohngeldAntrag */
   var A = function () { return typeof Akte !== 'undefined' ? Akte : typeof require === 'function' ? require('./akte.js') : null; };
   var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : typeof require === 'function' ? require('./gleich.js') : null; };
   function kopie(o) { return JSON.parse(JSON.stringify(o)); }
@@ -31,9 +31,12 @@ var PersonenStand = (function () {
     Object.keys(l).forEach(function (id) { var w = teile(l[id]), v = (alt.anders || {})[id] ? null : (alt.karten || {})[id]; k[id] = !v ? w : offen.indexOf(id) >= 0 ? v : w.map(function (t, i) { return t || v[i] || ''; }); });
     (a.personenStand = a.personenStand || {})[bereich] = { partner: p ? p.id || '' : '', karten: k };
   }
-  // l: [{ bereich, weg, zusatz: function (a) }]
+  // l: [{ bereich, weg, zusatz: function (a), alt: function (a) → Stellen mit .stand }]
+  // alt: Akte aus einer Fassung, die sich noch nicht gemerkt hat, wer auf den Karten stand: Niemand weiß, ob inzwischen jemand gewechselt hat → einmal „Stimmen diese Angaben noch?“ (nur beim Aufräumen, also vor jedem Bildschirm)
+  function ohneStand(a, b) { if (!b.alt || (a.personenStand || {})[b.bereich]) return; b.alt(a).forEach(function (o) { if (o && o.stand) o.stand = ALT; }); }
+  var ALT = '2000-01-01';
   function mit(b, a) { return b.zusatz ? b.zusatz(a) : null; }
-  function aufraeumen(a, l) { A().menschMerken(a); l.forEach(function (b) { var w = wechsel(a, b.bereich, mit(b, a)); if (w) b.weg(a, w); merke(a, b.bereich, mit(b, a)); }); return a; }
+  function aufraeumen(a, l) { A().menschMerken(a); l.forEach(function (b) { ohneStand(a, b); var w = wechsel(a, b.bereich, mit(b, a)); if (w) b.weg(a, w); merke(a, b.bereich, mit(b, a)); }); return a; }
   // nurSicher: für fehlende(): Fraglich zählt weiter als beantwortet, gefragt wird nur 'personGewechselt'
   function passend(a, l, nurSicher) { var w = l.map(function (b) { return wechsel(a, b.bereich, mit(b, a), !nurSicher); }), c; if (!w.some(Boolean)) return a; c = kopie(a); l.forEach(function (b, i) { if (w[i]) b.weg(c, w[i]); }); return c; }
   // Offene Fragen: [{ id, seite, person | wer, grund }]. grund widerspruch: solange füllt der Bildschirm nichts
@@ -50,7 +53,8 @@ var PersonenStand = (function () {
     var node = typeof require === 'function', m = { kg: function () { return typeof KindergeldAntrag !== 'undefined' ? KindergeldAntrag : node ? require('./kindergeld-antrag.js') : null; }, kiz: function () { return typeof KinderzuschlagAntrag !== 'undefined' ? KinderzuschlagAntrag : node ? require('./kinderzuschlag-antrag.js') : null; },
       kizk: function () { return typeof KizKurzAntrag !== 'undefined' ? KizKurzAntrag : node ? require('./kizkurz-antrag.js') : null; }, eg: function () { return typeof ElterngeldAntrag !== 'undefined' ? ElterngeldAntrag : node ? require('./elterngeld-antrag.js') : null; },
       asl: function () { return typeof AsylblgAntrag !== 'undefined' ? AsylblgAntrag : node ? require('./asylblg-antrag.js') : null; }, al: function () { return typeof AlgAntrag !== 'undefined' ? AlgAntrag : node ? require('./alg-antrag.js') : null; },
-      pg: function () { return typeof PflegegradAntrag !== 'undefined' ? PflegegradAntrag : node ? require('./pflegegrad-antrag.js') : null; }, sb: function () { return typeof AusweisAntrag !== 'undefined' ? AusweisAntrag : node ? require('./ausweis-antrag.js') : null; }, but: function () { return typeof ButAntrag !== 'undefined' ? ButAntrag : node ? require('./but-antrag.js') : null; }, uvg: function () { return typeof UvgAntrag !== 'undefined' ? UvgAntrag : node ? require('./uvg-antrag.js') : null; }, gs: function () { return typeof SozialhilfeAntrag !== 'undefined' ? SozialhilfeAntrag : node ? require('./sozialhilfe-antrag.js') : null; }, baf: function () { return typeof BafoegAntrag !== 'undefined' ? BafoegAntrag : node ? require('./bafoeg-antrag.js') : null; } };
+      pg: function () { return typeof PflegegradAntrag !== 'undefined' ? PflegegradAntrag : node ? require('./pflegegrad-antrag.js') : null; }, sb: function () { return typeof AusweisAntrag !== 'undefined' ? AusweisAntrag : node ? require('./ausweis-antrag.js') : null; }, but: function () { return typeof ButAntrag !== 'undefined' ? ButAntrag : node ? require('./but-antrag.js') : null; }, uvg: function () { return typeof UvgAntrag !== 'undefined' ? UvgAntrag : node ? require('./uvg-antrag.js') : null; }, gs: function () { return typeof SozialhilfeAntrag !== 'undefined' ? SozialhilfeAntrag : node ? require('./sozialhilfe-antrag.js') : null; }, baf: function () { return typeof BafoegAntrag !== 'undefined' ? BafoegAntrag : node ? require('./bafoeg-antrag.js') : null; },
+      wg: function () { return typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('./wohngeld-antrag.js') : null; }, wbs: function () { return typeof WbsAntrag !== 'undefined' ? WbsAntrag : node ? require('./wbs-antrag.js') : null; }, rf: function () { return typeof RundfunkAntrag !== 'undefined' ? RundfunkAntrag : node ? require('./rundfunk-antrag.js') : null; } };
     Object.keys(m).forEach(function (b) { if (!(a.personenStand || {})[b]) return; var x = m[b](); if (x) x.aufraeumen(a); });
   }
   // Der eine Weg für jede ausdrückliche Antwort „dieselbe“ oder „andere Person“, egal wo gefragt (Fragen-Tabellen, Jobcenter, Konto und Nummern): merken, Karte leeren (AkteAnlagen.dieselbePerson), alle Anträge aufräumen

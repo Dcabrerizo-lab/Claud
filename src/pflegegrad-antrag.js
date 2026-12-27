@@ -34,7 +34,7 @@ var PflegegradAntrag = (function () {
   function bestaetige(a, i, tag) { var p = (a.personen || [])[i]; if (p) (p.pg = p.pg || {}).stand = tag; }
 
   // Anderer Mensch auf derselben Karte: sein Antrag ist weg. Andere Person auf der ersten Karte: „Hast du die Vollmacht?“ meinte den alten Menschen und wird neu gefragt
-  var BEREICHE = [{ bereich: 'pg', weg: function (a, w) { var ich = (a.personen || [])[0] || {}; (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) delete p.pg; else if (p.pg && w.karten.indexOf(ich.id) >= 0) delete p.pg.vertreterIch; }); } }];
+  var BEREICHE = [{ bereich: 'pg', alt: function (a) { return (a.personen || []).map(function (p) { return p.pg; }); }, weg: function (a, w) { var ich = (a.personen || [])[0] || {}; (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) delete p.pg; else if (p.pg && w.karten.indexOf(ich.id) >= 0) delete p.pg.vertreterIch; }); } }];
   function aufraeumen(a) { return PS().aufraeumen(a, BEREICHE); }
   function gueltige(a) { return PS().passend(a, BEREICHE); }
 
