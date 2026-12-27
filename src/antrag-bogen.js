@@ -40,7 +40,7 @@ var AntragBogen = (function () {
   function gleicherName(i, p) { var t = function (s) { return txt(s).toLowerCase().split(/[\s,]+/).filter(Boolean).sort().join(' '); }; return !!t(i) && t(i) === t(txt(p.vor) + ' ' + txt(p.nach)); }
   // Konto → { iban, eigen, inhaber (Person im Haushalt mit genau diesem Namen), name }; null = kein gültiges Konto
   function konto(a, pr) { var n = A().iban((pr || {}).iban), i = txt((pr || {}).inhaber), l = a.personen || []; if (!n) return null; var eigen = !i || gleicherName(i, l[0] || {}), t = l.filter(function (p) { return gleicherName(i, p); }); return { iban: n, eigen: eigen, name: i, inhaber: !eigen && t.length === 1 ? t[0] : null }; }
-  function anschrift(p) { var K = A(); return { str: txt(p.str) && txt(p.nr) ? txt(p.str) + ' ' + txt(p.nr) : '', ort: K.plz(p.plz) && txt(p.ort) ? K.plz(p.plz) + ' ' + txt(p.ort) : '' }; }
+  function anschrift(p) { var K = A(); if (((p || {}).jn || {}).keinWohnsitz === 'ja') return { str: '', ort: '' }; return { str: txt(p.str) && txt(p.nr) ? txt(p.str) + ' ' + txt(p.nr) : '', ort: K.plz(p.plz) && txt(p.ort) ? K.plz(p.plz) + ' ' + txt(p.ort) : '' }; }
   function deutsch(p) { return /^deutsch/i.test(txt(p.staat)); }
 
   // Manche amtliche Datei nennt für ihre Textfelder eine Schrift, die in ihr fehlt (Unterhaltsvorschuss Göppingen, „HeBo“), oder gar keine (Bildung und Teilhabe Heilbronn). Der Text stünde dann im Feld, wäre aber

@@ -1,7 +1,7 @@
 {
  "wohngeld": {
   "brutto": {"vordruck":"Bundesmuster Mietzuschuss 01/2023 (B), Bayern 01/2023 (BY), Sachsen-Anhalt 251 001 (ST)","zeile":"B/ST 12; BY 13","sinn":"Art, Bruttobetrag und Turnus jeder Einnahme, auch „keine“; bei Selbständigen der Gewinn (BY: positive Einkünfte)","geprueft":"2026-12-25","summe":"8e81bf2ffe"},
-  "schonDa": {"vordruck":"Bundesmuster Mietzuschuss 01/2023 (B), Bayern 01/2023 (BY), Sachsen-Anhalt 251 001 (ST)","zeile":"B/ST 2; BY 3","sinn":"Wohnung schon bewohnt oder Einzug erst geplant","geprueft":"2026-12-25","summe":"d980eb7d70"},
+  "schonDa": {"vordruck":"Bundesmuster Mietzuschuss 01/2023 (B), Bayern 01/2023 (BY), Sachsen-Anhalt 251 001 (ST)","zeile":"B/ST 2; BY 3","sinn":"Wohnung schon bewohnt oder Einzug erst geplant","geprueft":"2026-12-27","summe":"0fcea3df1b"},
   "neueAnschrift": {"vordruck":"SoLo","zeile":"Ablauf nach dem Einzug","sinn":"neue Anschrift bestätigen, bevor sie in den Vordruck kommt","geprueft":"2026-12-25","summe":"156ce77a7c"},
   "imAusland": {"vordruck":"SoLo","zeile":"Umzug nach Deutschland","sinn":"Anschrift im Ausland ohne deutsche Postleitzahl möglich","geprueft":"2026-12-25","summe":"ebbbc78f9a"},
   "umgezogen": {"vordruck":"SoLo","zeile":"Ablauf bei geänderter Anschrift","sinn":"gelten die Angaben zur Wohnung noch","geprueft":"2026-12-25","summe":"c549e0e147"},
@@ -82,12 +82,12 @@
   "eAufwandB:rente": {"vordruck":"Bundesmuster Lastenzuschuss (BW, BB, HB); gleiche Fragen in den Fassungen BE/SN und RP/MV","zeile":"28","sinn":"Renten und sonstige wiederkehrende Leistungen mit Art, Betrag je Monat (SoLo rechnet um)","geprueft":"2026-12-25","summe":"fe50da8549"}
  },
  "wbs": {
-  "ohneWohnung": {"vordruck":"SoLo","zeile":"BY, BB, BW, RP, DB: dann entfallen die Wohnungsfragen","sinn":"ohne festen Wohnsitz","geprueft":"2026-12-25","summe":"b8cd02c07e"},
+  "ohneWohnung": {"vordruck":"SoLo","zeile":"BY, BB, BW, RP, DB: dann entfallen die Wohnungsfragen","sinn":"ohne festen Wohnsitz","geprueft":"2026-12-27","summe":"30a681d98e"},
   "imAusland": {"vordruck":"SoLo","zeile":"Umzug nach Deutschland","sinn":"Anschrift im Ausland ohne deutsche Postleitzahl möglich","geprueft":"2026-12-25","summe":"ebbbc78f9a"},
   "umgezogen": {"vordruck":"SoLo","zeile":"Ablauf bei geänderter Anschrift","sinn":"gelten die Angaben zur Wohnung noch","geprueft":"2026-12-25","summe":"c549e0e147"},
   "geschwisterArt": {"vordruck":"BauWohn 502 (BE), 504 (BE-E), WBS I 04/2026 und Stabau III a (BY), Brandenburg 2020 (BB), Anlage 4 LWoFG (BW), Anlage 3.1 LWoFG (RP), Datenblatt (DB)","zeile":"BE 1, BY 2, BW Verhältnis","sinn":"Verhältnis zur antragstellenden Person: Geschwister oder Nichte/Neffe","geprueft":"2026-12-25","summe":"13fa31b0fc"},
   "alleHier": {"vordruck":"BauWohn 502 (BE), 504 (BE-E), WBS I 04/2026 und Stabau III a (BY), Brandenburg 2020 (BB), Anlage 4 LWoFG (BW), Anlage 3.1 LWoFG (RP), Datenblatt (DB)","zeile":"BE 2A und 2B; BB 4","sinn":"wohnen alle aufzunehmenden Personen schon jetzt in der Wohnung","geprueft":"2026-12-25","summe":"214b029b5c"},
-  "statusBE": {"vordruck":"BauWohn 502 (BE), 504 (BE-E), WBS I 04/2026 und Stabau III a (BY), Brandenburg 2020 (BB), Anlage 4 LWoFG (BW), Anlage 3.1 LWoFG (RP), Datenblatt (DB)","zeile":"BE 2A","sinn":"Hauptmiete, Untermiete, bei den Eltern, Eigentum, ohne festen Wohnsitz","geprueft":"2026-12-25","summe":"27489dce06"},
+  "statusBE": {"vordruck":"BauWohn 502 (BE), 504 (BE-E), WBS I 04/2026 und Stabau III a (BY), Brandenburg 2020 (BB), Anlage 4 LWoFG (BW), Anlage 3.1 LWoFG (RP), Datenblatt (DB)","zeile":"BE 2A","sinn":"Hauptmiete, Untermiete, bei den Eltern, Eigentum, ohne festen Wohnsitz","geprueft":"2026-12-27","summe":"c0e34de3f2"},
   "statusBB": {"vordruck":"BauWohn 502 (BE), 504 (BE-E), WBS I 04/2026 und Stabau III a (BY), Brandenburg 2020 (BB), Anlage 4 LWoFG (BW), Anlage 3.1 LWoFG (RP), Datenblatt (DB)","zeile":"BB 2","sinn":"Hauptmiete, Untermiete, bei den Eltern, mitwohnend, Wohnheim; sonst freilassen","geprueft":"2026-12-25","summe":"b5aa604117"},
   "vermieterArt": {"vordruck":"BauWohn 502 (BE), 504 (BE-E), WBS I 04/2026 und Stabau III a (BY), Brandenburg 2020 (BB), Anlage 4 LWoFG (BW), Anlage 3.1 LWoFG (RP), Datenblatt (DB)","zeile":"BB 2","sinn":"Eigentümer privat, kommunal, kommunale Gesellschaft, genossenschaftlich","geprueft":"2026-12-25","summe":"927f47dcff"},
   "sozialwohnung": {"vordruck":"BauWohn 502 (BE), 504 (BE-E), WBS I 04/2026 und Stabau III a (BY), Brandenburg 2020 (BB), Anlage 4 LWoFG (BW), Anlage 3.1 LWoFG (RP), Datenblatt (DB)","zeile":"BE 2A; BY 1; BW I","sinn":"jetzige Wohnung ist eine Sozialmietwohnung","geprueft":"2026-12-25","summe":"c8cf2cb0ab"},

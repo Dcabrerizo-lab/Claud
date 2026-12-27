@@ -139,6 +139,10 @@ node test/test-fragen-auszug.js
 node test/test-vordruck-plugin.js
 node test/test-antraege-einbau.js
 node test/test-antragsweg-bekannt.js
+node test/test-keine-doppelfrage.js
+node test/test-weitergabe-verneint.js
+node test/test-ohne-wohnung.js
+node test/test-andere-person.js
 node test/test-antragsweg-umzug-zufall.js
 node test/test-wohngeld-antrag.js
 node test/test-lastenzuschuss.js

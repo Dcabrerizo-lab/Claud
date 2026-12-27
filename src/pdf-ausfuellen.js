@@ -49,27 +49,28 @@ var PdfAusfuellen = (function () {
         'rbtnWehrdienst', 'rbtnPflege', 'rbtnAnspruchDritte', 'rbtnSchadenDritte', 'rbtnKVPV', 'rbtnPKV', 'rbtnWohnsituation', 'rbtnBedarfUnterkunft'] },
     { id: 'KDU-2026-10', antrag: 'ggeld', vordruck: 'KDU', name: 'Anlage KDU', stand: '10/2026', q: 'baKDU', abgerufen: '03.12.2026', anzahl: 77, hash: '1599c25526145a',
       sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'].concat(ANSCHRIFT),
-      akte: ['txtfBGNr', 'numfUnterkunftAnzahlPersonen', 'numfBedarfGrundmiete', 'numfBedarfNebenkosten', 'numfBedarfHeizkosten', 'numfBedarfPauschalmiete', 'numfBedarfSonstiges'],
-      kreuze: ['chbxWohnenMiete', 'chbxWohnenEigentum', 'chbxBedarfGrundmiete', 'chbxBedarfNebenkosten', 'chbxBedarfHeizkosten', 'chbxBedarfPauschalmiete', 'chbxBedarfSonstiges', 'chbxWasserZentral', 'chbxWasserDezentral'] },
+      akte: ['txtfBGNr', 'numfUnterkunftAnzahlPersonen', 'numfBedarfGrundmiete', 'numfBedarfNebenkosten', 'numfBedarfHeizkosten', 'numfBedarfPauschalmiete', 'numfBedarfSonstiges', 'numfUnterkunftGesamt', 'txtfEnergiequellenSonstiges', 'txtfVermieterName', 'txtfVermieterStr', 'txtfVermieterHausNr', 'txtfVermieterPlz', 'txtfVermieterOrt'],
+      kreuze: ['chbxEnergiequellenStrom', 'chbxEnergiequellenGas', 'chbxEnergiequellenOel', 'chbxEnergiequellenFernwaerme', 'chbxEnergiequellenHolz', 'chbxEnergiequellenSonstiges', 'chbxWohnenMiete', 'chbxWohnenEigentum', 'chbxBedarfGrundmiete', 'chbxBedarfNebenkosten', 'chbxBedarfHeizkosten', 'chbxBedarfPauschalmiete', 'chbxBedarfSonstiges', 'chbxWasserZentral', 'chbxWasserDezentral'], knoepfe: ['rbtnMieteDirekt'] },
     { id: 'EK-2026-10', antrag: 'ggeld', vordruck: 'EK', name: 'Anlage EK', stand: '10/2026', q: 'baEK', abgerufen: '03.12.2026', anzahl: 68, hash: '5a60b04d7c673',
       sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'],
-      akte: ['txtfBGNr', 'txtfBGVorname', 'txtfBGNachname', 'dateBGGebDatum', 'txtfAGName', 'txtfAGStr', 'txtfAGHausNr', 'txtfAGPlz', 'txtfAGOrt'],
-      kreuze: ['chbxEinkommenMonat', 'chbxEinkommenFolgemonat'].concat(EINNAHMEN),
-      knoepfe: ['rbtnEinkommen', 'rbtnEinkommenFreiberuflich', 'rbtnAufwandEhrenamtlich', 'rbtnAusgabeFahrt', 'rbtnAusgabe', 'rbtnKind', 'rbtnUnterhaltszahlung'] },
+      akte: ['txtfBGNr', 'txtfBGVorname', 'txtfBGNachname', 'dateBGGebDatum', 'txtfAGName', 'txtfAGStr', 'txtfAGHausNr', 'txtfAGPlz', 'txtfAGOrt', 'txtfArbeitsstaetteStr', 'txtfArbeitsstaetteHausNr', 'txtfArbeitsstaettePlz', 'txtfArbeitsstaetteOrt', 'numfArbeitsstaetteStrecke', 'numfArbeitsstaetteFahrtWoche', 'txtfArbeitsstaetteFahrtSonstiges'],
+      kreuze: ['chbxEinkommenMonat', 'chbxEinkommenFolgemonat', 'chbxArbeitsstaetteFahrtKFZ', 'chbxArbeitsstaetteFahrtOeffis', 'chbxArbeitsstaetteFahrtSonstiges', 'chbxVersicherungKfz', 'chbxVersicherungGesetzlich', 'chbxVersicherungAltersvorsorge', 'chbxVersicherungPrivat'].concat(EINNAHMEN),
+      knoepfe: ['rbtnEinkommen', 'rbtnEinkommenFreiberuflich', 'rbtnAufwandEhrenamtlich', 'rbtnAusgabeFahrt', 'rbtnAusgabe', 'rbtnKind', 'rbtnUnterhaltszahlung', 'rbtnFahrkostenZuschuss'] },
     { id: 'VM-2026-10', antrag: 'ggeld', vordruck: 'VM', name: 'Anlage VM', stand: '10/2026', q: 'baVM', abgerufen: '03.12.2026', anzahl: 196, hash: '6fd0b9354dcf5',
       sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'],
-      akte: ['txtfBGNr'].concat([1, 2, 3, 4, 5, 6].reduce(function (l, i) { return l.concat(['txtfKfZNameZ' + i, 'txtfKfZModellZ' + i, 'numfKfZWertZ' + i]); }, [])), kreuze: [],
+      akte: ['txtfBGNr'].concat([1, 2, 3, 4, 5, 6].reduce(function (l, i) { return l.concat(['txtfKfZNameZ' + i, 'txtfKfZModellZ' + i, 'numfKfZWertZ' + i, 'dateKfZBaujahrZ' + i, 'numfKfZKmStandZ' + i]); }, [])).concat([[7, 'txtfBargeldName', 'numfBargeldGesamt'], [10, 'txtfKontoName', 'txtfKontoNr', 'numfKontoStand'], [8, 'txtfSparEinlageName', 'txtfSparEinlageKontoNr', 'numfSparEinlageStand'], [5, 'txtfSparBriefName', 'txtfSparBriefKontoNr', 'numfSparBriefWert'], // Tabellen wie Akte.BESITZLISTE
+        [5, 'txtfBausparName', 'txtfBausparKonto', 'numfBausparStand'], [5, 'txtfAltersvorsorgeName', 'txtfAltersvorsorgeVermoegenArt', 'numfAltersvorsorgeWert'], [4, 'txtfVersicherungName', 'txtfVersicherungArt', 'numfVersicherungWert'], [3, 'txtfVermoegenName', 'txtfVermoegenArt', 'numfVermoegenWert']].reduce(function (l, t) { for (var i = 1; i <= t[0]; i++) t.slice(1).forEach(function (f) { l.push(f + 'Z' + i); }); return l; }, [])), kreuze: [],
       knoepfe: ['rbtnBGImmobBewohnt', 'rbtnBGImmobWeitere', 'rbtnBGGrund', 'rbtnBGKfZ', 'rbtnSchenkung', 'rbtnBargeld', 'rbtnKonto', 'rbtnSparEinlagen', 'rbtnSparBrief', 'rbtnBauspar', 'rbtnAltersvorsorge',
         'rbtnVersicherung', 'rbtnVermoegen', 'rbtnSelbstaendig'] },
     { id: 'KI-2026-10', antrag: 'ggeld', vordruck: 'KI', name: 'Anlage KI', stand: '10/2026', q: 'baKI', abgerufen: '25.12.2026', anzahl: 63, hash: 'f53246e0912ce',
       sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'],
-      akte: ['txtfBGNr', 'txtfKindVorname', 'txtfKindNachname', 'dateKindGebDatum', 'txtfKindGebOrt', 'txtfKindGebLand', 'txtfKindStaatsangehoerigkeit', 'txtfKV'],
+      akte: ['txtfBGNr', 'txtfKindVorname', 'txtfKindNachname', 'dateKindGebDatum', 'txtfKindGebName', 'txtfKindGebOrt', 'txtfKindGebLand', 'txtfKindStaatsangehoerigkeit', 'txtfKV'],
       kreuze: ['chbxBeziehungAdoptiv', 'chbxBeziehungPartner', 'chbxBeziehungBruder', 'chbxBeziehungSonstiges'],
       knoepfe: ['rbtnKindVormund', 'rbtnAufenthalt', 'rbtnAsylbLG', 'rbtnKostenUebernahme', 'rbtnBGElternAusserhalb', 'rbtnElternHaushalt', 'rbtnSchueler', 'rbtnMEB', 'rbtnBB', 'rbtnStationaer', 'rbtnBUEG',
         'rbtnAnspruchDritte', 'rbtnSchadenDritte', 'rbtnKVPV', 'rbtnPKV'] },
     { id: 'WEP-2026-10', antrag: 'ggeld', vordruck: 'WEP', name: 'Anlage WEP', stand: '10/2026', q: 'baWEP', abgerufen: '25.12.2026', anzahl: 104, hash: 'd2b38d6a8e476',
       sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'],
-      akte: ['txtfBGNr', 'txtfBGVorname', 'txtfBGNachname', 'dateBGGebDatum', 'txtfBGGebOrt', 'txtfBGGebLand', 'txtfBGStaatsangehoerigkeit', 'dateGetrennt', 'txtfKV'],
+      akte: ['txtfBGNr', 'txtfBGVorname', 'txtfBGNachname', 'dateBGGebDatum', 'txtfBGGebName', 'txtfBGGebOrt', 'txtfBGGebLand', 'txtfBGStaatsangehoerigkeit', 'dateGetrennt', 'txtfKV'],
       kreuze: ['chbxAdoptiv', 'chbxEhegatte', 'chbxPartner', 'chbxFamStandLedig', 'chbxFamStandVerheiratet', 'chbxFamStandVerwitwet', 'chbxFamStandEingetragen', 'chbxFamStandGetrennt', 'chbxFamStandGeschieden', 'chbxFamStandAufgehoben'],
       knoepfe: ['rbtnBGBetreuer', 'rbtnAufenthalt', 'rbtnAsylbLG', 'rbtnKostenUebernahme', 'rbtnErwerbsfaehig', 'rbtnSchwanger', 'rbtnElternHaushalt', 'rbtnBGElternAusserhalb', 'rbtnSchueler', 'rbtnLeistungAndere',
         'rbtnMEB', 'rbtnMEBBehinderung', 'rbtnBehinderung', 'rbtnLeistungTeilhabe', 'rbtnBB', 'rbtnStationaer', 'rbtnBUEG', 'rbtnAngestellt', 'rbtnLohnanspruch', 'rbtnSelbstaendig', 'rbtnEntgeltersatz', 'rbtnWehrdienst', 'rbtnPflege',
@@ -191,6 +192,8 @@ var PdfAusfuellen = (function () {
     var v = String(wert == null ? '' : wert).trim();
     if (!v) return false;
     if (feld === 'dateBedarfEinmalig') return /^(0[1-9]|1[0-2])\.\d{4}$/.test(v); if (/^dateBedarf/.test(feld)) return /^\d{2}\.\d{2}$/.test(v); // BB Nr. 9: MM.JJJJ bzw. TT.MM
+    if (/^dateKfZBaujahr/.test(feld)) return /^(19|20)\d{2}$/.test(v); // Feldhilfe: JJJJ
+    if (/^numfKontoStand/.test(feld)) v = v.replace(/^-/, ''); // Konto im Minus
     if (/^dat[ea](?=[A-Z])/.test(feld)) /* FALLE: UH1 Nr. 11 heißt im PDF „data…“ */ return /^\d{2}\.\d{2}\.\d{4}$/.test(v);
     if (/StIDNr$/.test(feld)) return /^\d{11}$/.test(v);
     if (/^numf/.test(feld)) return /^(\d{1,3}(\.\d{3})*|\d+)(,\d{1,2})?$/.test(v);

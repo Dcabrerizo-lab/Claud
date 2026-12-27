@@ -8981,6 +8981,234 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-keine-doppelfrage",
+   "bereich": "Bedienung",
+   "pruefung": "Keine Tatsache wird zweimal gefragt: Was in einem Antrag steht (Miete, Wohnfläche, Heizung, früherer Name, Pflegegrad, Behinderung, Geld vom Amt, Kindergeldnummer, Konten und anderer Besitz mit Betrag, Auto, Weg zur Arbeit, Versicherungen …), zeigt SoLo an derselben Frage der anderen Anträge mit Herkunft; es gilt erst nach der Bestätigung, eigene Antworten bleiben, nach Umzug, bei anderer Person oder fehlenden Teilbeträgen kein Vorschlag; jede neue Frage mit gleichem Wortlaut braucht einen gemeinsamen Ort oder eine Ausnahme mit Grund. Anlagen VM, EK und KDU: jede Tabellenzeile bei der richtigen Person, Unvollständiges bleibt unter „selbst eintragen“, Kontonummern und fremde IBAN trägt SoLo nicht ein",
+   "herkunft": "Auftrag David 27.12.2026 (Funde L1–L7, L10, L11)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-keine-doppelfrage.js#doppelfrage"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-besitz-person",
+   "bereich": "Bedienung",
+   "pruefung": "Vermögen nie bei der falschen Person: Gehört eine gespeicherte Zeile niemandem mehr (Person entfernt, nicht mehr im Haushalt des Jobcenters, andere Person auf der Karte, nie zugeordnet), fragt SoLo „Wem gehört es?“ und hängt sie nie still um; alle acht Arten, Hauptantrag und Weiterbewilligung",
+   "herkunft": "Unabhängige Prüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-keine-doppelfrage.js#doppel-besitz"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-entfernte-person",
+   "bereich": "Bedienung",
+   "pruefung": "Wer entfernt ist, hinterlässt nichts: Konten, anderer Besitz, Auto, Weg zur Arbeit, Versicherungen und Nummern verschwinden aus der Akte und gehen nie in die Weitergabe; „Rückgängig“ holt alles zurück; auch verneinte Angaben und der Vermieter der früheren Wohnung gehen nicht mit",
+   "herkunft": "Unabhängige Prüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-keine-doppelfrage.js#doppel-entfernt"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-keine-trotz-bekannt",
+   "bereich": "Bedienung",
+   "pruefung": "„Keine Einnahmen“ entsteht nie durch „Weiter“, wenn in einem anderen Antrag Geld steht: Der Hinweis nennt die Art und bleibt stehen, auch bei teilweiser Antwort; „keine“ nur mit eigenem Knopf",
+   "herkunft": "Unabhängige Prüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-keine-doppelfrage.js#doppel-keine"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ausgerechnet",
+   "bereich": "Bedienung",
+   "pruefung": "Beträge aus verschiedenen Mieten werden nie verrechnet; jede Summe heißt „ausgerechnet“ und wird nur mit dem Knopf übernommen; steht die Miete in einem anderen Antrag anders, zeigt SoLo beide Beträge und ändert nichts",
+   "herkunft": "Unabhängige Prüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-keine-doppelfrage.js#doppel-rechnen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "wg-verneint",
+   "bereich": "Bedienung",
+   "pruefung": "„Nein“ heißt weg, auch in der Weitergabe: Jede Auswahlfrage (ja/nein, eine, mehrere) jeder Fragen-Tabelle und jeder Schalter im Hauptantrag wird mit Einzelheiten beantwortet und dann anders; keine Einzelheit geht mit, deren Frage in keinem Land mehr gilt. Wohngeld und Wohnberechtigungsschein in allen 16 Ländern. Neue Fragen findet der Lauf von selbst",
+   "herkunft": "Nachprüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-verneint.js#wg-verneint"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "wg-verneint-bleibt",
+   "bereich": "Bedienung",
+   "pruefung": "Gegenprobe zur Weitergabe, in allen Ländern: Alles, was gilt, kommt unverändert an, auch wenn von mehreren Schaltern nur einer „ja“ sagt (Brandenburg: Raumbedarf erst später); eine offene Frage zählt nie als „nein“ und löscht nichts",
+   "herkunft": "Nachprüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-verneint.js#wg-verneint-bleibt"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ohne-wohnung",
+   "bereich": "Bedienung",
+   "pruefung": "Kein fester Wohnsitz: Die alte Anschrift steht in keinem Antrag, Blatt, Brief und keiner Weitergabe; es gibt einen Hinweis statt einer Sackgasse; „feste Wohnung“ bringt die Eingabe am Gerät zurück",
+   "herkunft": "Nachprüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ohne-wohnung.js#ohne-wohnung"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-andere-person",
+   "bereich": "Bedienung",
+   "pruefung": "Die ausdrückliche Antwort „andere Person“ gilt immer, auch bei gleichem oder leerem Geburtsdatum und auf jedem Weg, auf dem SoLo fragt: Konto, Steuer-ID, Rentennummer, Kindergeldnummer, Arbeitsweg und Besitz der vorigen Person stehen nirgends mehr; bei „dieselbe Person“ bleibt alles",
+   "herkunft": "Nachprüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-andere-person.js#andere-person"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ergaenzt-oder-wechsel",
+   "bereich": "Bedienung",
+   "pruefung": "Name oder Geburtsdatum ergänzen und berichtigen verliert keine Angabe; steht ein anderer Mensch auf der Karte, erbt er nichts; ist es unklar, fragt SoLo. Gilt für Arbeitsweg, Versicherungen, Besitz, Konto und Nummern, im Vordruck, auf dem Bildschirm und in der Weitergabe",
+   "herkunft": "Nachprüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-keine-doppelfrage.js#doppel-ergaenzt"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-vorschlag-ehrlich",
+   "bereich": "Bedienung",
+   "pruefung": "Vorschläge: Geleertes kommt nach „Weiter“ und nach dem Öffnen nicht wieder, Vorangetipptes nennt Person und Quelle, Unvollständiges nennt, wer fehlt; Kindergeldnummer und frühere Namen im Kindergeldantrag bei der richtigen Person",
+   "herkunft": "Unabhängige Prüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-keine-doppelfrage.js#doppel-ehrlich"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "wg-kindergeldnummer",
+   "bereich": "Bedienung",
+   "pruefung": "Weitergabe: Der Haken für Kontonummer, Steuer-ID und Versicherungsnummern nennt auch die Kindergeldnummer (13 Sprachen) und gibt sie mit; Formatversion 6, damit ältere Fassungen „Bitte SoLo aktualisieren“ sagen",
+   "herkunft": "Unabhängige Prüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-werte.js#wg-kgnr"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

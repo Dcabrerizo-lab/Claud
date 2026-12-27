@@ -318,10 +318,14 @@
 ],
 "KDU": [
   ["^numfUnterkunft|^txtfUnterkunftBaujahr","flaeche"],
+  ["^numfUnterkunft|^txtfUnterkunftBaujahr","raeume"],
   ["^chbxEigentum|^txtfEigentum|ohneinheit","eigentum"],
   ["^(chbx|txtf)(Energiequellen|Heizungsart|Kochen)|^rbtnBrenstoff","heizart"],
+  ["^(chbx|txtf)(Energiequellen|Heizungsart|Kochen)|^rbtnBrenstoff","heizartRest"],
   ["Warmwasser","warmwasserBrennstoff"],
-  ["MieteDirekt|^txtfVermieter","direktzahlung"]
+  ["MieteDirekt|^txtfVermieter","direktzahlung"],
+  ["^txtfVermieter(Name|Str|HausNr|Plz|Ort)","vermieter"],
+  ["^txtfVermieterIBAN","vermieterIban"]
 ],
 "KG1": [
   ["BIC","=auslandskonto"],
@@ -620,7 +624,16 @@
   ["SparBrief","zu:wertpapiere"],
   ["Selbstaendig","zu:selbstImHaushalt"],
   ["Vermoegen(Name|Art|Wert)Z","zu:sonstigesVermoegen"],
-  ["Versicherung(Name|Art|Wert)Z","zu:versicherung"]
+  ["Versicherung(Name|Art|Wert)Z","zu:versicherung"],
+  ["Bargeld","offen:besitz:bargeld"],
+  ["SparEinlage","offen:besitz:sparen"],
+  ["Konto(Name|Nr|Stand)Z\\d","offen:besitz:konto"],
+  ["Altersvorsorge","offen:besitz:altersvorsorge"],
+  ["Bauspar","offen:besitz:bausparen"],
+  ["SparBrief","offen:besitz:wertpapiere"],
+  ["Vermoegen(Name|Art|Wert)Z","offen:besitz:sonstigesVermoegen"],
+  ["Versicherung(Name|Art|Wert)Z","offen:besitz:versicherung"],
+  ["(KontoNr|BausparKonto)Z\\d","kontonummern"]
 ],
 "WEP": [
   ["^txtf(AZR|NatID)Nr","auslaenderNummern"],

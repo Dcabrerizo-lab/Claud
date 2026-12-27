@@ -321,7 +321,7 @@ var AntragswegApp = (function () {
   function konto(brauch, weiter) {
     var p = lies(PRIVAT, privatOk); holSeite = false; lauf++;
     neben = function (neu) { neben = null; lauf++; if (gilt()) weiter(neu === undefined ? lies(PRIVAT, privatOk) : neu); };
-    AntragKonto.zeigen(box, { akte: offeneAkte, privat: p, brauch: brauch, speichern: function (x) { schreibe(PRIVAT, x); }, fertig: function (x) { if (neben) neben(x); } });
+    AntragKonto.zeigen(box, { akte: offeneAkte, privat: p, brauch: brauch, speichern: function (x) { schreibe(PRIVAT, x); }, antwort: function (p, gleich, frage) { PersonenStand.entscheide(offeneAkte, p.id, gleich, null, frage); schreibe(AKTE, offeneAkte); }, fertig: function (x) { if (neben) neben(x); } });
   }
   // Seite „Vom Papier übernehmen“ (src/belege-seite.js) im selben Blatt; weiter(tun, n): tun() schreibt die bestätigten Werte, null = nichts übernommen. Spätes Lesen nach Schließen oder Vorgangswechsel gilt nicht mehr
   function beleg(art, person, ziele, weiter) {
@@ -361,9 +361,9 @@ var AntragswegApp = (function () {
     var l = laufend(); if (VORAB_LAEUFT[id].some(function (k) { return l.indexOf(k) >= 0; })) return null;
     // Unterhaltsvorschuss: nur für Kinder, für die er beantragt wird, mit Namen im Brief
     var kinder = id === 'uvg' ? offeneAkte.personen.filter(function (p, i) { return i && p.rolle === 'kind' && (p.uvg || {}).status === 'beantragen' && p.uvg.eigen !== 'nein'; }).map(function (p) { return !String(p.vor == null ? '' : p.vor).trim() ? '' : [p.vor, p.nach].map(function (v) { return String(v == null ? '' : v).trim(); }).filter(Boolean).join(' '); }) : null; if (kinder && (!kinder.length || !kinder.every(Boolean))) return null;
-    var p = offeneAkte.personen[0] || {}, plz = Akte.plz(p.plz) || '', r = ctx.vorab(id, plz), s = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }; if (!r) return null;
+    var p = offeneAkte.personen[0] || {}, ohneFest = (p.jn || {}).keinWohnsitz === 'ja', plz = ohneFest ? '' : Akte.plz(p.plz) || '', r = ctx.vorab(id, plz), s = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }; if (!r) return null;
     var name = s(s(p.vor) + ' ' + s(p.nach)), str = s(s(p.str) + ' ' + s(p.nr)), ort = s(plz + ' ' + s(p.ort)), zeile = function (v, alt) { return v || alt || '______________________________'; }, ganz = s(p.str) && plz && s(p.ort);
-    r.zeilen = [zeile(s(p.vor) && s(p.nach) ? name : '', r.absender[0]), zeile(ganz ? str : '', ganz ? '' : r.absender[1]), zeile(ganz ? ort : '', ganz || !/[a-zäöü]{2}/i.test(r.absender[2]) ? '' : r.absender[2])]; r.wann = VORAB[id]; if (id === 'uvg') { r.geheim = OrtGeheim.lage(offeneAkte); if (r.geheim) r.zeilen = r.geheim === 'ja' ? [r.zeilen[0]] : [r.zeilen[0], zeile(''), zeile('')]; } if (kinder) r.satz = 'hiermit beantrage ich Unterhaltsvorschuss für ' + (kinder.length > 1 ? kinder.slice(0, -1).join(', ') + ' und ' : '') + kinder[kinder.length - 1] + '.';
+    r.zeilen = [zeile(s(p.vor) && s(p.nach) ? name : '', r.absender[0]), zeile(ganz ? str : '', ganz ? '' : r.absender[1]), zeile(ganz ? ort : '', ganz || !/[a-zäöü]{2}/i.test(r.absender[2]) ? '' : r.absender[2])]; if (ohneFest) r.zeilen = [r.zeilen[0], 'zurzeit ohne feste Wohnung']; r.wann = VORAB[id]; if (id === 'uvg') { r.geheim = OrtGeheim.lage(offeneAkte); if (r.geheim) r.zeilen = r.geheim === 'ja' ? [r.zeilen[0]] : [r.zeilen[0], zeile(''), zeile('')]; } if (kinder) r.satz = 'hiermit beantrage ich Unterhaltsvorschuss für ' + (kinder.length > 1 ? kinder.slice(0, -1).join(', ') + ' und ' : '') + kinder[kinder.length - 1] + '.';
     r.warnung = id === 'ggeld' || id === 'gsa' || id === 'hlu' ? 'Bekommst du schon Wohngeld oder Kinderzuschlag? Lass dich vor diesem Antrag beraten. Er kann das Wohngeld beenden, auch wenn er später abgelehnt wird, und den nächsten Kinderzuschlag verhindern.' : ''; return r;
   }
   // Am fertigen Antrag weg: Dann geht gleich der Antrag selbst raus. Fehlt am Schluss noch etwas, bleibt der Knopf

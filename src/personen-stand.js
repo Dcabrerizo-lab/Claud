@@ -33,7 +33,7 @@ var PersonenStand = (function () {
   }
   // l: [{ bereich, weg, zusatz: function (a) }]
   function mit(b, a) { return b.zusatz ? b.zusatz(a) : null; }
-  function aufraeumen(a, l) { l.forEach(function (b) { var w = wechsel(a, b.bereich, mit(b, a)); if (w) b.weg(a, w); merke(a, b.bereich, mit(b, a)); }); return a; }
+  function aufraeumen(a, l) { A().menschMerken(a); l.forEach(function (b) { var w = wechsel(a, b.bereich, mit(b, a)); if (w) b.weg(a, w); merke(a, b.bereich, mit(b, a)); }); return a; }
   // nurSicher: für fehlende(): Fraglich zählt weiter als beantwortet, gefragt wird nur 'personGewechselt'
   function passend(a, l, nurSicher) { var w = l.map(function (b) { return wechsel(a, b.bereich, mit(b, a), !nurSicher); }), c; if (!w.some(Boolean)) return a; c = kopie(a); l.forEach(function (b, i) { if (w[i]) b.weg(c, w[i]); }); return c; }
   // Offene Fragen: [{ id, seite, person | wer, grund }]. grund widerspruch: solange füllt der Bildschirm nichts
@@ -42,7 +42,8 @@ var PersonenStand = (function () {
     return aus.map(function (id) { var i = (a.personen || []).map(function (p) { return p.id; }).indexOf(id), e = { id: 'personGewechselt', seite: 'person' }; if (i >= 0) e.person = i; else e.wer = 'B'; e.grund = 'widerspruch'; return e; });
   }
   // Eine Antwort gilt für alle Anträge, in denen dieselbe Karte fraglich ist. Bei „Ja“ räumt jeder Antrag selbst auf
-  function antworte(a, id, ja, zusatz) { Object.keys(a.personenStand || {}).forEach(function (b) { if (fraglich(a, b, zusatz).indexOf(id) < 0) return; var s = a.personenStand[b]; if (ja) (s.anders = s.anders || {})[id] = true; else s.karten[id] = teile(alle(a, zusatz)[id]); }); }
+  function antworte(a, id, ja, zusatz, frage) { Object.keys(a.personenStand || {}).forEach(function (b) { if (fraglich(a, b, zusatz).indexOf(id) < 0) return; var s = a.personenStand[b]; if (ja) (s.anders = s.anders || {})[id] = true; else s.karten[id] = teile(alle(a, zusatz)[id]); });
+    var p = (a.personen || []).filter(function (x) { return x.id === id; })[0]; if (p) { if (ja) A().menschNeu(a, p); else A().menschGleich(p, frage); } } // gilt auch für Konto, Nummern, Arbeitsweg und Besitz
   // „Ein anderer Mensch“ steht fest, auch wenn anderer() es nicht vermutet (Vater und Sohn mit gleichem Namen); sofort räumen, sonst löschte es später neu Beantwortetes
   function andererMensch(a, id) { Object.keys(a.personenStand || {}).forEach(function (b) { var s = a.personenStand[b]; if ((s.karten || {})[id]) (s.anders = s.anders || {})[id] = true; }); sofort(a); }
   function sofort(a) {
@@ -51,6 +52,11 @@ var PersonenStand = (function () {
       asl: function () { return typeof AsylblgAntrag !== 'undefined' ? AsylblgAntrag : node ? require('./asylblg-antrag.js') : null; }, al: function () { return typeof AlgAntrag !== 'undefined' ? AlgAntrag : node ? require('./alg-antrag.js') : null; } };
     Object.keys(m).forEach(function (b) { if (!(a.personenStand || {})[b]) return; var x = m[b](); if (x) x.aufraeumen(a); });
   }
+  // Der eine Weg für jede ausdrückliche Antwort „dieselbe“ oder „andere Person“, egal wo gefragt (Fragen-Tabellen, Jobcenter, Konto und Nummern): merken, Karte leeren (AkteAnlagen.dieselbePerson), alle Anträge aufräumen
+  // frage: Stand (fuer), nach dem die Stelle gefragt hat
+  function entscheide(a, id, gleich, zusatz, frage) {
+    A().menschMerken(a); antworte(a, id, !gleich, zusatz, frage); if (zusatz || !id) return; var X = typeof AkteAnlagen !== 'undefined' ? AkteAnlagen : typeof require === 'function' ? require('./akte-anlagen.js') : null; if (X) X.vonAussen(a, id, gleich); /* Jobcenter fragt dann nicht noch einmal */ if (!gleich) sofort(a);
+  }
   // Die Frage dazu, gleich in allen Fragen-Tabellen
   function frage() {
     var karte = function (k) { var x = k.x || {}, aussen = x.wer === 'B' && x.person == null; return { id: aussen ? 'aussen' : (k.p || {}).id, p: (aussen ? (k.a.eg || {}).aussen : k.p) || {}, z: aussen ? { aussen: (k.a.eg || {}).aussen } : null }; };
@@ -58,7 +64,7 @@ var PersonenStand = (function () {
     return { art: 'wahl', zurueckAnders: true, text: function (k) { return kind(k) ? 'Ist das ein anderes Kind als vorher?' : 'Ist das eine andere Person als vorher?'; },
       hilfe: function (k) { var v = alt(k), n = teile(karte(k).p), t = v ? 'Vorher: ' + v[0] + (v[2] ? ', geboren am ' + v[2] : '') + '. Jetzt: ' + n[0] + (n[2] ? ', geboren am ' + n[2] : '') + '.' : ''; return t.length > 140 ? 'Der Vorname ist anders als bei deinen letzten Antworten.' : t; },
       wahl: function (k) { return [['ja', kind(k) ? 'Ja, ein anderes Kind' : 'Ja, eine andere Person', 'Dann fragen wir die Angaben dazu neu'], ['nein', 'Nein, ich habe nur etwas berichtigt', 'Alle Antworten bleiben']]; },
-      lies: function () { return undefined; }, setz: function (k, v) { var c = karte(k); antworte(k.a, c.id, v === 'ja', c.z); if (c.z || !c.id) return; var X = typeof AkteAnlagen !== 'undefined' ? AkteAnlagen : typeof require === 'function' ? require('./akte-anlagen.js') : null; if (X) X.vonAussen(k.a, c.id, v !== 'ja'); /* Jobcenter fragt dann nicht noch einmal */ if (v === 'ja') sofort(k.a); } };
+      lies: function () { return undefined; }, setz: function (k, v) { var c = karte(k); entscheide(k.a, c.id, v !== 'ja', c.z); } };
   }
   // Andere Person auf der ersten Karte: Alles, was „zu mir“ meint, gehört zur alten (Verhältnis zum Kind und zu anderen, Wohnen, Arbeit der Eltern). „Zum Partner“ bleibt
   function zuMirWeg(a) {
@@ -81,7 +87,9 @@ var PersonenStand = (function () {
   function fremd(land) { var l = txt(land); return l && !/^(deutsch|brd\b|bundesrepublik)/i.test(l) ? l : ''; }
   function hausNr(v) { return /^(ohne|keine|-)$/i.test(txt(v)) ? '' : txt(v); }
   function plzFehlt(p) { return A().plz(p.plz) || (txt(p.plz) && fremd(p.wohnland)) ? '' : txt(p.plz) && !txt(p.wohnland) ? 'wohnland' : 'plz'; }
-  function anschrift(p) { return txt(p.str) && txt(p.nr) && !plzFehlt(p) && txt(p.ort) ? txt(p.str) + (hausNr(p.nr) ? ' ' + hausNr(p.nr) : '') + ', ' + txt(p.plz) + ' ' + txt(p.ort) + (fremd(p.wohnland) ? ', ' + fremd(p.wohnland) : '') : ''; }
-  return { frage: frage, offene: offene, antworte: antworte, andererMensch: andererMensch, partner: partner, wechsel: wechsel, aufraeumen: aufraeumen, passend: passend, kopie: kopie, FAMILIE: FAMILIE, zuMirWeg: zuMirWeg, seit: seit, seitFehlt: seitFehlt, fremd: fremd, hausNr: hausNr, plzFehlt: plzFehlt, anschrift: anschrift };
+  // „Kein fester Wohnsitz“: Die gespeicherte Anschrift gehört zu früher, sie steht in keinem Antrag und geht nicht mit. Auf dem Gerät bleibt sie, „feste Wohnung“ bringt sie zurück
+  function ohneFest(p) { return ((p || {}).jn || {}).keinWohnsitz === 'ja'; }
+  function anschrift(p) { return !ohneFest(p) && txt(p.str) && txt(p.nr) && !plzFehlt(p) && txt(p.ort) ? txt(p.str) + (hausNr(p.nr) ? ' ' + hausNr(p.nr) : '') + ', ' + txt(p.plz) + ' ' + txt(p.ort) + (fremd(p.wohnland) ? ', ' + fremd(p.wohnland) : '') : ''; }
+  return { frage: frage, offene: offene, antworte: antworte, entscheide: entscheide, andererMensch: andererMensch, partner: partner, wechsel: wechsel, aufraeumen: aufraeumen, passend: passend, kopie: kopie, FAMILIE: FAMILIE, zuMirWeg: zuMirWeg, seit: seit, seitFehlt: seitFehlt, fremd: fremd, hausNr: hausNr, plzFehlt: plzFehlt, ohneFest: ohneFest, anschrift: anschrift };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PersonenStand;

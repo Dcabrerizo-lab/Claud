@@ -29,7 +29,7 @@ var FragenKizKurz = (function () {
     antrag: 'kizkurz', name: 'Kinderzuschlag: Kurzantrag', kurz: 'Kinderzuschlag weiter bekommen, wenn sich nichts Wesentliches geändert hat.', modul: M, laender: null, stelle: 'bei der Familienkasse',
     seiten: { kizkPruefen: { titel: 'Geht der Kurzantrag?', hilfe: '' }, kizkWer: { titel: 'Wer stellt den Antrag?', hilfe: '' }, kizkPerson: { titel: 'Weitere Angaben', hilfe: '' } },
     fragen: fragen, ende: ende,
-    hand: { unterschrift: KZ.hand.unterschrift, datum: KZ.hand.datum, kindergeldnummer: KZ.hand.kindergeldnummer, titel: KZ.hand.titel, unterschriftPartner: 'Zwei weitere Unterschriften der zweiten Person, die auch Kindergeld bekommt: unter dem Antrag und unter dem Einverständnis', kindergeldnummerPartner: KZ.hand.kindergeldnummerPartner, auslandKlaeren: KZ.hand.auslandKlaeren, 'zuLang:': KZ.hand['zuLang:'], 'feld:': KZ.hand['feld:'] },
+    hand: { keinWohnsitz: KZ.hand.keinWohnsitz, unterschrift: KZ.hand.unterschrift, datum: KZ.hand.datum, kindergeldnummer: KZ.hand.kindergeldnummer, titel: KZ.hand.titel, unterschriftPartner: 'Zwei weitere Unterschriften der zweiten Person, die auch Kindergeld bekommt: unter dem Antrag und unter dem Einverständnis', kindergeldnummerPartner: KZ.hand.kindergeldnummerPartner, auslandKlaeren: KZ.hand.auslandKlaeren, 'zuLang:': KZ.hand['zuLang:'], 'feld:': KZ.hand['feld:'] },
     gruende: { passtNicht: function (k) { var t = ende[(k.x || {}).id]; return typeof t === 'function' ? t(k) : t || ''; } },
     lauf: function (a) { M().aufraeumen(a); }
   };

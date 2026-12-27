@@ -32,7 +32,9 @@ var Akte = (function () {
   function datumLage(v, lage, tag) { var g = datum(v); if (!g || !tag) return g; var iso = g.split('.').reverse().join('-'); return (lage === 'vor' ? iso <= tag : iso > tag) ? g : ''; }
   function zahl(v) { var t = txt(v); return /^\d{1,3}$/.test(t) && +t > 0 ? String(+t) : ''; }
   function plz(v) { var t = txt(v); return /^\d{5}$/.test(t) ? t : ''; }
-  var FORM = { text: txt, datum: datum, betrag: betrag, zahl: zahl, plz: plz };
+  // Quadratmeter: „62“, „62,5“; unter 5 oder über 999 ist es keine Wohnung
+  function flaeche(v) { var t = txt(v).replace(/\s*(m²|qm)$/i, ''); return /^\d{1,3}(,\d{1,2})?$/.test(t) && parseFloat(t.replace(',', '.')) >= 5 ? t : ''; }
+  var FORM = { flaeche: flaeche, text: txt, datum: datum, betrag: betrag, zahl: zahl, plz: plz };
 
   // Alter in vollen Jahren am Stichtag (ISO jjjj-mm-tt); null, wenn unbekannt oder nach dem Stichtag geboren
   function alter(geb, tag) {
@@ -55,8 +57,13 @@ var Akte = (function () {
     { id: 'pauschalmiete', seite: 'miete', art: 'betrag', wenn: function (a) { return a.wohnen === 'miete' && a.pauschal === 'ja'; } },
     { id: 'sonstigeKosten', seite: 'miete', wahl: ['nein', 'ja'], wenn: warm }, // KDU Nr. 20 „Sonstige Wohnkosten“
     { id: 'sonstigerBetrag', seite: 'miete', art: 'betrag', wenn: function (a) { return warm(a) && a.sonstigeKosten === 'ja'; } },
-    { id: 'warmwasser', seite: 'heizung', wahl: ['zentral', 'dezentral'], wenn: function (a) { return a.wohnen === 'miete' || a.wohnen === 'eigentum'; } }
+    { id: 'warmwasser', seite: 'heizung', wahl: ['zentral', 'dezentral'], wenn: function (a) { return a.wohnen === 'miete' || a.wohnen === 'eigentum'; } },
+    // KDU Nr. 14 und 24, eine Angabe mit Wohngeld, Wohnberechtigungsschein und Sozialhilfe (src/fragen-bekannt.js). Darf offen bleiben: dann von Hand
+    { id: 'flaeche', seite: 'heizung', art: 'flaeche', frei: true, wenn: function (a) { return a.wohnen === 'miete' || a.wohnen === 'eigentum'; } },
+    { id: 'heizart', seite: 'heizung', wahl: ['gas', 'fern', 'oel', 'strom', 'wp', 'holz', 'kohle', 'sonst'], frei: true, wenn: function (a) { return a.wohnen === 'miete' || a.wohnen === 'eigentum'; } }
   ];
+  // KDU Nr. 24 kennt nur Strom, Gas, Heizöl, Fernwärme, Holz und „Sonstiges“ mit Text; „etwas anderes“ ohne Namen bleibt von Hand
+  var HEIZUNG = { gas: ['Gas'], fern: ['Fernwaerme'], oel: ['Oel'], strom: ['Strom'], holz: ['Holz'], wp: ['Sonstiges', 'Wärmepumpe'], kohle: ['Sonstiges', 'Kohle'] };
   // Haushalt: personen[0] = antragstellende Person. rolle: ich | partner | kind | andere. Alle Angaben je Person stehen bei der Person.
   // jn: { id: 'ja' | 'nein' }. arbeit: 'ja' | 'nein' (jetzt); dazu ag, agStr, agNr, agPlz, agOrt, lohnMonat: 'laufend' | 'folge'.
   // einnahmen: [Kürzel wie im Vordruck EK Nr. 23], ['Keine'] = ausdrücklich keine. beziehung (Kind): leiblich | partnerkind | geschwister | sonstig
@@ -144,7 +151,7 @@ var Akte = (function () {
   // Miete, Nebenkosten, Heizung, Personenzahl, Warmwasser gehören zu einer Wohnung (Fehlerart „alte Miete nach dem Umzug“, 25.12.2026). a.wohnungFuer = Anschrift, für die sie
   // gelten. Ist die Anschrift jetzt eine andere, egal wo sie geändert wurde, fragt SoLo einmal: andere Wohnung oder nur anders geschrieben (src/gleich.js)? Bis zur Antwort und,
   // bei anderer Wohnung, bis zur Bestätigung (a.wohnungPruefen) steht nichts davon in HA, KDU, VM oder im Weiterbewilligungsantrag. Die Beträge bleiben sichtbar, gelöscht wird nichts.
-  var WOHNKOSTEN = ['personenWohnung', 'pauschal', 'grundmiete', 'nebenkosten', 'heizkosten', 'sonstigeKosten', 'sonstigerBetrag', 'pauschalmiete'], WOHNUNG = WOHNKOSTEN.concat(['wohnen', 'warmwasser']);
+  var WOHNKOSTEN = ['personenWohnung', 'pauschal', 'grundmiete', 'nebenkosten', 'heizkosten', 'sonstigeKosten', 'sonstigerBetrag', 'pauschalmiete'], WOHNUNG = WOHNKOSTEN.concat(['wohnen', 'warmwasser', 'flaeche', 'heizart']);
   /* global Gleich */
   function gl() { return typeof Gleich !== 'undefined' ? Gleich : require('./gleich.js'); }
   function wohnort(a) { var p = (a.personen || [])[0] || {}; return jnVon(p.jn, 'keinWohnsitz') === 'ja' ? { ohne: true } : { str: txt(p.str), nr: txt(p.nr), plz: txt(p.plz), ort: txt(p.ort) }; }
@@ -155,7 +162,7 @@ var Akte = (function () {
     var ohneNr = !/\d/.test(alt.str + alt.nr) || !/\d/.test(neu.str + neu.nr), haus = function (o) { return ohneNr ? o.str.replace(/\s*\d+\s*[a-z]?$/i, '') : o.str + ' ' + o.nr; };
     return [[haus(alt), haus(neu)], [alt.plz, neu.plz], [alt.ort, neu.ort]].some(function (x) { return !!txt(x[0]) && !!txt(x[1]) && gl().text(x[0]) !== gl().text(x[1]); }); // leer = noch nicht eingetragen
   }
-  function hatWohnkosten(a) { return WOHNKOSTEN.some(function (k) { return !leerWert(a[k]) && (a._auto || {})[k] !== a[k]; }) || (!!a.wohnen && !!(a.gesehen || {}).wohnen); } // selbst Gefolgertes zählt nicht
+  function hatWohnkosten(a) { return !!txt(a.flaeche) || !!txt(a.heizart) || !!a.mieteDirekt || WOHNKOSTEN.some(function (k) { return !leerWert(a[k]) && (a._auto || {})[k] !== a[k]; }) || (!!a.wohnen && !!(a.gesehen || {}).wohnen); } // selbst Gefolgertes zählt nicht
   // Wofür gelten die Angaben? Eigener Merker, sonst der eines anderen Antrags, in dem die Miete zuerst eingegeben wurde
   function wohnungBisher(a) {
     if (a.wohnungFuer) return a.wohnungFuer; var gs = (((a.gs || {}).zu || {}).miete || {}).t, l = [(a.kiz || {}).wohnFuer, (a.wbs || {}).wohnung, (a.wg || {}).schonDa === 'ja' ? a.wg.wohnung : '', Array.isArray(gs) && gs[0] !== '?' ? gs[0] : ''], neu = wohnort(a);
@@ -168,8 +175,33 @@ var Akte = (function () {
   // Merker setzen bzw. um später Eingetragenes (z. B. Postleitzahl) ergänzen; nie, solange die Frage offen ist
   function wohnungMerken(a) { var o = wohnort(a); if (!hatWohnkosten(a) || umzugOffen(a) || !(o.ohne || (o.str && o.ort))) return; var alt = a.wohnungFuer; if (alt && !alt.ohne && !o.ohne) { if (!/\d/.test(o.str + o.nr) || !o.str) { o.str = alt.str; o.nr = alt.nr; } o.plz = o.plz || alt.plz; o.ort = o.ort || alt.ort; } a.wohnungFuer = o; }
   // Antwort: andere = true (andere Wohnung: Angaben zeigen und bestätigen lassen) oder false (nur anders geschrieben: alles gilt weiter)
+  // ---------- Besitz mit Einzelheiten (Anlage VM Nr. 13, 18 bis 25), Weg zur Arbeit und Versicherungen (Anlage EK Nr. 25 bis 34), Miete direkt (Anlage KDU Nr. 30 bis 35) ----------
+  // a.besitz[<Art>] = [{ wem: Kennung, fuer: Akte.wer beim Auswählen, art, wert }]. Art → [Zeilen im Vordruck, Name, Bezeichnung, Betrag]. Kontonummern fragt SoLo hier nicht ab
+  var BESITZLISTE = { bargeld: [7, 'txtfBargeldName', '', 'numfBargeldGesamt'], konto: [10, 'txtfKontoName', 'txtfKontoNr', 'numfKontoStand'], sparen: [8, 'txtfSparEinlageName', 'txtfSparEinlageKontoNr', 'numfSparEinlageStand'], wertpapiere: [5, 'txtfSparBriefName', 'txtfSparBriefKontoNr', 'numfSparBriefWert'],
+    bausparen: [5, 'txtfBausparName', 'txtfBausparKonto', 'numfBausparStand'], altersvorsorge: [5, 'txtfAltersvorsorgeName', 'txtfAltersvorsorgeVermoegenArt', 'numfAltersvorsorgeWert'], versicherung: [4, 'txtfVersicherungName', 'txtfVersicherungArt', 'numfVersicherungWert'], sonstigesVermoegen: [3, 'txtfVermoegenName', 'txtfVermoegenArt', 'numfVermoegenWert'] };
+  // Ein Konto kann im Minus sein, alles andere nicht
+  function stand(v, art) { var t = txt(v).replace(/^[\u2212\u2013-]\s*/, '-'); if (t.charAt(0) !== '-') return betrag(t); return art === 'konto' && betrag(t.slice(1)) ? (betrag(t.slice(1)) === '0,00' ? '' : '-') + betrag(t.slice(1)) : ''; }
+  // Nur Zeilen zu Menschen, für die das Jobcenter zusammen rechnet; steht auf der Karte jetzt jemand anderes, gilt die Zeile nicht mehr
+  function besitzZeilen(a, art, tag) {
+    var l = (a.besitz || {})[art]; return (Array.isArray(l) ? l : []).map(function (z) {
+      var p = null; z = z || {}; (a.personen || []).forEach(function (y, i) { if (y.id && y.id === z.wem && blatt(y, i, tag)) p = y; }); if (p && passung(z.fuer, p) !== 'gleich') p = null;
+      return { p: p, name: p ? txt(txt(p.vor) + ' ' + txt(p.nach)) : '', art: txt(z.art).length <= 36 ? txt(z.art) : '', wert: stand(z.wert, art) }; // länger passt nicht in die Spalte → von Hand
+    });
+  }
+  function besitzVoll(a, art, tag) { var l = besitzZeilen(a, art, tag); return l.length > 0 && l.length <= BESITZLISTE[art][0] && l.every(function (z) { return z.p && z.wert && (z.art || !BESITZLISTE[art][2]); }); }
+  function baujahr(v, tag) { var t = txt(v); return /^(19|20)\d\d$/.test(t) && (!tag || t <= String(tag).slice(0, 4)) ? t : ''; }
+  function kmStand(v) { var t = txt(v).replace(/\s*km$/i, ''); return /^(\d{1,7}|[1-9]\d{0,2}(\.\d{3})+)$/.test(t) ? t.replace(/\./g, '').replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.') : ''; }
+  // Weg zur Arbeit: { wo: gleich | anders, str, nr, plz, ort, km, tage, wie: [kfz, oeffis, sonst], sonst, zuschuss }
+  function fahrt(p) {
+    var f = ekLage(p) !== 'gleich' ? {} : p.fahrt || {}, o = { str: '', nr: '', plz: '', ort: '' }, km = txt(f.km).replace(/\s*km$/i, '').replace('.', ','), wie = (Array.isArray(f.wie) ? f.wie : []).filter(function (x) { return /^(kfz|oeffis|sonst)$/.test(x); });
+    if (f.wo === 'gleich') o = { str: txt(p.agStr), nr: txt(p.agNr), plz: plz(p.agPlz), ort: txt(p.agOrt) }; else if (f.wo === 'anders') o = { str: txt(f.str), nr: txt(f.nr), plz: plz(f.plz), ort: txt(f.ort) };
+    o.km = /^\d{1,3}(,\d)?$/.test(km) && parseFloat(km.replace(',', '.')) > 0 ? km : ''; o.tage = /^[1-7]$/.test(txt(f.tage)) ? txt(f.tage) : ''; o.wie = wie; o.sonst = wie.indexOf('sonst') >= 0 ? txt(f.sonst) : ''; o.zuschuss = f.zuschuss === 'ja' || f.zuschuss === 'nein' ? f.zuschuss : '';
+    o.voll = !!(o.str && o.plz && o.ort && o.km && o.tage && o.zuschuss && wie.length && (wie.indexOf('sonst') < 0 || o.sonst)); return o;
+  }
+  var VERSICHERUNG = { kfz: 'chbxVersicherungKfz', gesetzlich: 'chbxVersicherungGesetzlich', altersvorsorge: 'chbxVersicherungAltersvorsorge', kinder: 'chbxVersicherungPrivat' };
+  function versichert(p) { return ekLage(p) === 'gleich' && Array.isArray(p.versicherungen) ? p.versicherungen : []; }
   function wohnungNeu(a, andere, tag) {
-    a.wohnungFuer = wohnort(a); if (!andere) { nurOrtNeu(a, tag); return a; } var alt = {}; WOHNKOSTEN.forEach(function (k) { if (!leerWert(a[k])) alt[k] = a[k]; }); a.wohnungPruefen = { alt: alt }; if (a.gesehen) delete a.gesehen.wohnen;
+    a.wohnungFuer = wohnort(a); if (!andere) { nurOrtNeu(a, tag); return a; } var alt = {}; WOHNKOSTEN.forEach(function (k) { if (!leerWert(a[k])) alt[k] = a[k]; }); a.wohnungPruefen = { alt: alt }; delete a.flaeche; delete a.heizart; delete a.mieteDirekt; delete a.vermieter; if (a.gesehen) delete a.gesehen.wohnen;
     ['wohnungStimmt', 'haushaltStimmt', 'zinsen', 'nebenkostenEigentum', 'heizkostenEigentum'].forEach(function (k) { if (a.wba) delete a.wba[k]; }); return a;
   }
   // Nur anders geschrieben: Die Bestätigung der Seite gilt weiter, wenn sich außer der Schreibweise nichts geändert hat
@@ -266,7 +298,7 @@ var Akte = (function () {
     return p.beziehung === 'partnerkind' || jnVon(p.jn, 'wechselmodell') === 'ja' || (p.beziehung === 'leiblich' && jnVon((a.personen[0] || {}).jn, 'alleinerziehend') === 'ja' && !a.personen.some(function (x) { return x.rolle === 'partner'; }));
   }
   // Gültige IBAN, die der antragstellenden Person gehört (Inhaber leer oder derselbe Name)
-  function eigenesKonto(a, privat) { var ich = (a.personen || [])[0] || {}, inh = txt((privat || {}).inhaber).toLowerCase(); return !!iban((privat || {}).iban) && (!inh || inh === (txt(ich.vor) + ' ' + txt(ich.nach)).toLowerCase()); }
+  function eigenesKonto(a, privat) { var ich = (a.personen || [])[0] || {}, inh = txt((privat || {}).inhaber).toLowerCase(); return passung((privat || {}).fuer, ich) === 'gleich' && !!iban((privat || {}).iban) && (!inh || inh === (txt(ich.vor) + ' ' + txt(ich.nach)).toLowerCase()); }
 
   // ---------- Bekannt aus dem Check (Prüfer-Funde E2, M1 25.12.2026) ----------
   // Fehlerart „Weiter macht aus Bekanntem ein Nein“: Was im Check steht, wird als Fakt gemerkt. Sagt die Akte überall das Gegenteil, ist das ein Widerspruch,
@@ -426,7 +458,7 @@ var Akte = (function () {
       if (bl !== vordruck) return [];
       var ki = vordruck === 'KI', v = ki ? 'txtfKind' : 'txtfBG';
       t(v + 'Vorname', txt(p.vor)); t(v + 'Nachname', txt(p.nach)); t(ki ? 'dateKindGebDatum' : 'dateBGGebDatum', datum(p.geb));
-      t(v + 'GebOrt', txt(p.geburtsort)); t(v + 'GebLand', txt(p.geburtsland)); t(v + 'Staatsangehoerigkeit', txt(p.staat));
+      t(v + 'GebName', txt(p.geburtsname)); t(v + 'GebOrt', txt(p.geburtsort)); t(v + 'GebLand', txt(p.geburtsland)); t(v + 'Staatsangehoerigkeit', txt(p.staat));
       if (ki) x('chbxBeziehung' + BEZIEHUNG[p.beziehung], !!BEZIEHUNG[p.beziehung]);
       else { fam(); x('chbxEhegatte', p.rolle === 'partner' && ehe(a)); x('chbxPartner', p.rolle === 'partner' && !!STAND[p.familienstand] && !!STAND[ich.familienstand] && !ehe(a)); x('chbxAdoptiv', p.rolle === 'kind' && /^(leiblich|partnerkind)$/.test(p.beziehung)); }
       jn(vordruck); t('txtfKV', txt(p.kasse));
@@ -436,6 +468,8 @@ var Akte = (function () {
       [['grundmiete', 'Grundmiete'], ['nebenkosten', 'Nebenkosten'], ['heizkosten', 'Heizkosten'], ['sonstigerBetrag', 'Sonstiges'], ['pauschalmiete', 'Pauschalmiete']].forEach(function (y) {
         if (f[y[0]] && f[y[0]] !== '0,00') { x('chbxBedarf' + y[1], true); t('numfBedarf' + y[1], f[y[0]]); }
       });
+      t('numfUnterkunftGesamt', f.flaeche); if (HEIZUNG[f.heizart]) { x('chbxEnergiequellen' + HEIZUNG[f.heizart][0], true); t('txtfEnergiequellenSonstiges', HEIZUNG[f.heizart][1]); }
+      if (a.wohnen === 'miete' && wohnungGilt(a)) { k('rbtnMieteDirekt', a.mieteDirekt); if (a.mieteDirekt === 'ja') { var vm = a.vermieter || {}; t('txtfVermieterName', txt(vm.name)); t('txtfVermieterStr', txt(vm.str)); t('txtfVermieterHausNr', txt(vm.nr)); t('txtfVermieterPlz', plz(vm.plz)); t('txtfVermieterOrt', txt(vm.ort)); } }
       x('chbxWasserZentral', f.warmwasser === 'zentral'); x('chbxWasserDezentral', f.warmwasser === 'dezentral');
     } else if (vordruck === 'EK') {
       if (bl !== 'HA' && bl !== 'WEP') return [];
@@ -445,12 +479,18 @@ var Akte = (function () {
         t('txtfAGName', txt(p.ag)); t('txtfAGStr', txt(p.agStr)); t('txtfAGHausNr', txt(p.agNr)); t('txtfAGPlz', plz(p.agPlz)); t('txtfAGOrt', txt(p.agOrt));
         x('chbxEinkommenMonat', p.lohnMonat === 'laufend'); x('chbxEinkommenFolgemonat', p.lohnMonat === 'folge');
       }
+      if (p.arbeit === 'ja' && jnVon(p.jn, 'fahrtkosten') === 'ja') { var w = fahrt(p); t('txtfArbeitsstaetteStr', w.str); t('txtfArbeitsstaetteHausNr', w.nr); t('txtfArbeitsstaettePlz', w.plz); t('txtfArbeitsstaetteOrt', w.ort); t('numfArbeitsstaetteStrecke', w.km); t('numfArbeitsstaetteFahrtWoche', w.tage);
+        x('chbxArbeitsstaetteFahrtKFZ', w.wie.indexOf('kfz') >= 0); x('chbxArbeitsstaetteFahrtOeffis', w.wie.indexOf('oeffis') >= 0); x('chbxArbeitsstaetteFahrtSonstiges', w.wie.indexOf('sonst') >= 0); t('txtfArbeitsstaetteFahrtSonstiges', w.sonst); k('rbtnFahrkostenZuschuss', w.zuschuss); }
+      versichert(p).forEach(function (y) { if (VERSICHERUNG[y]) x(VERSICHERUNG[y], true); });
       EKJN.forEach(function (q) { if (q[1] && (!q[3] || q[3](p))) k(q[1], jnVon(p.jn, q[0])); });
       einnahmen(p).forEach(function (y) { if (y !== 'Keine' || !kindergeldOffen(a, tag)) x('chbxEinnahme' + y, true); });
     } else if (vordruck === 'VM') {
       VMJN.forEach(function (q) { if (wohnt || q[0] !== 'eigenheim') k(q[1], jnVon(a.vermoegen, q[0])); });
       if (jnVon(a.vermoegen, 'auto') === 'ja') (a.autos || []).slice(0, 6).forEach(function (au, i) {
-        var z = 'Z' + (i + 1); t('txtfKfZName' + z, txt(au.wem)); t('txtfKfZModell' + z, txt(au.modell)); t('numfKfZWert' + z, betrag(au.wert));
+        var z = 'Z' + (i + 1); t('txtfKfZName' + z, txt(au.wem)); t('txtfKfZModell' + z, txt(au.modell)); t('numfKfZWert' + z, betrag(au.wert)); t('dateKfZBaujahr' + z, baujahr(au.baujahr, tag)); t('numfKfZKmStand' + z, kmStand(au.km));
+      });
+      Object.keys(BESITZLISTE).forEach(function (art) {
+        var f = BESITZLISTE[art]; if (jnVon(a.vermoegen, art) !== 'ja') return; besitzZeilen(a, art, tag).filter(function (z) { return z.p && (z.art || z.wert); }).slice(0, f[0]).forEach(function (z, i) { var n = 'Z' + (i + 1); t(f[1] + n, z.name); if (f[2]) t(f[2] + n, z.art); t(f[3] + n, z.wert); });
       });
     } else return [];
     return aus;
@@ -465,22 +505,24 @@ var Akte = (function () {
   var FOLGE = ['schwanger', 'asylblg', 'schueler', 'andereLeistung', 'einrichtung', 'bezug3Jahre', 'angestellt5Jahre', 'lohnOffen', 'ersatzleistung5Jahre'];
   function vonHand(a, vordruck, person, tag, privat) {
     var da = {}; privatEintraege(a, privat, vordruck, person, tag).forEach(function (e) { da[e.feld] = true; });
-    var weg = { konto: da.txtfKontoIBAN, nummern: da.numfStIDNr && (da.txtfRVNr || da.txtfBGRVNr || da.txtfKindRVNr), geschlecht: Object.keys(da).some(function (f) { return Object.keys(GESCHLECHT).some(function (g) { return GESCHLECHT[g].indexOf(f) >= 0; }); }) };
+    var weg = { geburtsname: !!txt(((a.personen || [])[person || 0] || {}).geburtsname), konto: da.txtfKontoIBAN, nummern: da.numfStIDNr && (da.txtfRVNr || da.txtfBGRVNr || da.txtfKindRVNr), geschlecht: Object.keys(da).some(function (f) { return Object.keys(GESCHLECHT).some(function (g) { return GESCHLECHT[g].indexOf(f) >= 0; }); }) };
     var aus = [], personen = a.personen || [], p = personen[person || 0] || {}, bl = blatt(p, person || 0, tag);
     var folge = function (b) { jnFragen(p, b, tag).forEach(function (q) { if (FOLGE.indexOf(q[0]) >= 0 && jnVon(p.jn, q[0]) === 'ja') aus.push('zu:' + q[0]); }); };
     if (vordruck === 'HA') { aus = ['konto', 'nummern', 'geschlecht', 'geburtsname', 'postfach'].concat(da.txtfKontoIBAN ? [] : ['kontoGrund'], andererStaat(p)); if (jnVon(p.jn, 'keinWohnsitz') === 'ja') aus.push('wohnhaftBei'); if (ausland(p)) aus.push('einreise'); if (nichts5(p)) aus.push('lebensunterhalt');
       if (mitbewohner(a, tag) || personen.some(function (y, i) { return i && !blatt(y, i, tag); })) aus.push('mitbewohner'); folge('HA'); }
     else if (vordruck === 'WEP' || vordruck === 'KI') { aus = ['nummern', 'geschlecht', 'geburtsname'].concat(vordruck === 'KI' ? ['kindRest'] : [], andererStaat(p), ausland(p) ? ['einreise'] : [], vordruck === 'WEP' && nichts5(p) ? ['lebensunterhalt'] : []); if (bl === vordruck) folge(vordruck); }
-    else if (vordruck === 'KDU') aus = ['flaeche', 'heizart'].concat(a.wohnen === 'eigentum' ? ['eigentum'] : [], a.warmwasser === 'dezentral' ? ['warmwasserBrennstoff'] : [], ['direktzahlung']);
-    else if (vordruck === 'EK') aus = ['versicherungen', 'ausbildungsfoerderung'].concat(p.arbeit === 'ja' && jnVon(p.jn, 'zweiteStelle') === 'ja' ? ['zu:zweiteStelle'] : [], p.arbeit === 'ja' && jnVon(p.jn, 'fahrtkosten') === 'ja' ? ['zu:fahrtkosten'] : [], einnahmen(p).indexOf('Sonstige') >= 0 ? ['zu:sonstigeEinnahmen'] : [], kindergeldOffen(a, tag) ? ['kindergeld'] : []);
-    else if (vordruck === 'VM') VMJN.forEach(function (q) { if (jnVon(a.vermoegen, q[0]) === 'ja' && q[0] !== 'eigenheim') aus.push('zu:' + q[0]); });
+    else if (vordruck === 'KDU') aus = [wohnungGilt(a) && flaeche(a.flaeche) ? 'raeume' : 'flaeche', wohnungGilt(a) && HEIZUNG[a.heizart] ? 'heizartRest' : 'heizart'].concat(a.wohnen === 'eigentum' ? ['eigentum'] : [], a.warmwasser === 'dezentral' ? ['warmwasserBrennstoff'] : [], a.wohnen !== 'miete' || !wohnungGilt(a) || !/^(ja|nein)$/.test(a.mieteDirekt || '') ? ['direktzahlung'] : a.mieteDirekt === 'nein' ? [] : (['name', 'str', 'ort'].every(function (y) { return txt((a.vermieter || {})[y]); }) && plz((a.vermieter || {}).plz) ? [] : ['vermieter']).concat('vermieterIban'));
+    else if (vordruck === 'EK') aus = (versichert(p).length ? [] : ['versicherungen']).concat('ausbildungsfoerderung').concat(p.arbeit === 'ja' && jnVon(p.jn, 'zweiteStelle') === 'ja' ? ['zu:zweiteStelle'] : [], p.arbeit === 'ja' && jnVon(p.jn, 'fahrtkosten') === 'ja' && !fahrt(p).voll ? ['zu:fahrtkosten'] : [], einnahmen(p).indexOf('Sonstige') >= 0 ? ['zu:sonstigeEinnahmen'] : [], kindergeldOffen(a, tag) ? ['kindergeld'] : []);
+    else if (vordruck === 'VM') VMJN.forEach(function (q) {
+      var id = q[0]; if (jnVon(a.vermoegen, id) !== 'ja' || id === 'eigenheim') return; if (id === 'auto' ? (a.autos || []).length && a.autos.every(function (x) { return baujahr(x.baujahr, tag) && kmStand(x.km); }) : BESITZLISTE[id] && besitzVoll(a, id, tag)) { if (/^(konto|sparen|wertpapiere|bausparen)$/.test(id) && aus.indexOf('kontonummern') < 0) aus.push('kontonummern'); return; } aus.push('zu:' + id);
+    });
     else aus = ['ganz'];
     if (vordruck === 'VM' && jnVon(a.vermoegen, 'auto') === 'ja' && (a.autos || []).length > 6) aus.push('mehrAutos');
     if (/^(HA|KDU|VM)$/.test(vordruck) && !wohnungGilt(a)) aus.unshift('wohnungAlt'); // weggelassen, bis die Angaben für die neue Anschrift bestätigt sind
     return aus.filter(function (x) { return !weg[x]; }).concat('unterschrift');
   }
 
-  // ---------- Konto und Nummern: { inhaber, iban, personen: { <id>: { steuer, rv, geschlecht } } } ----------
+  // ---------- Konto und Nummern: { inhaber, iban, personen: { <id>: { steuer, rv, geschlecht, kgnr } } } ----------
   // Prüfziffern fangen Tippfehler ab; nur Richtiges kommt ins Formular. IBAN: ISO 13616 (Rest 1 bei Teilung durch 97). Steuer-ID: 11 Ziffern, Prüfziffer nach ISO 7064
   // Mod 11,10. Rentenversicherungsnummer: Bereich, Geburtsdatum, Buchstabe, Seriennummer, Prüfziffer (Faktoren 2 1 2 5 7 1 2 1 2 1 2 1, Quersummen, Rest bei 10).
   function iban(v) {
@@ -496,12 +538,56 @@ var Akte = (function () {
     var z = t.slice(0, 8) + ('0' + (t.charCodeAt(8) - 64)).slice(-2) + t.slice(9, 11), f = [2, 1, 2, 5, 7, 1, 2, 1, 2, 1, 2, 1], q = 0;
     for (var i = 0; i < 12; i++) { var y = +z.charAt(i) * f[i]; q += Math.floor(y / 10) + y % 10; } return q % 10 === +t.charAt(11) ? t : '';
   }
+  // Kindergeldnummer: drei Ziffern, FK, sechs Ziffern (Feldhilfe in KG 1 und KiZ 1 der Familienkasse, gelesen 27.12.2026). Keine Prüfziffer
+  function kgnr(v) { var t = txt(v).replace(/[\s.\-\/]/g, '').toUpperCase(); return /^\d{3}FK\d{6}$/.test(t) ? t : ''; }
   var GESCHLECHT = { m: ['chbxMaennlich', 'chbxBGMaennlich', 'chbxKindMaennlich'], w: ['chbxWeiblich', 'chbxBGWeiblich', 'chbxKindWeiblich'], d: ['chbxDivers', 'chbxBGDivers', 'chbxKindDivers'], k: ['chbxKeineAngabe', 'chbxBGKeine', 'chbxKindKeine'] };
   // Karte überschrieben statt entfernt (Name UND Geburtsdatum anders als beim Eintippen): Nummern gehören einem anderen Menschen → verwerfen
-  function wer(p) { return [(txt(p.vor) + ' ' + txt(p.nach)).toLowerCase(), datum(p.geb)]; }
-  function privatPassend(a, privat) {
+  function wer(p) { var w = [(txt(p.vor) + ' ' + txt(p.nach)).toLowerCase(), datum(p.geb)]; if (p.mensch) w.push(p.mensch); return w; }
+  // Ausdrückliche Antwort auf „Ist das eine andere Person?“, egal in welchem Antrag gefragt (Prüfer-Fund 27.12.2026). Sie gilt immer, auch bei gleichem oder leerem Geburtsdatum.
+  // Konto und Nummern liegen getrennt von der Akte: Darum bekommt die Karte eine neue laufende Nummer (p.mensch, nie zweimal dieselbe: a.menschNr). Alles, was vorher eingetragen wurde (fuer ohne diese Nummer), ist damit überall fremd.
+  // „fremd“ bleibt für immer fremd: menschMerken() sieht bei jedem Zeichnen und vor jedem Aufräumen nach, ob inzwischen sicher jemand anderes auf der Karte steht, und vergibt dann sofort eine neue Nummer. Erst danach zählt eine Berichtigung.
+  // p.hiess = [[Name, Geburtsdatum], …]: so hieß derselbe Mensch auf dieser Karte (seit der letzten neuen Nummer); der letzte Eintrag ist der zuletzt geklärte Stand. „Dieselbe Person“ hängt nur den jetzigen Namen an: Sie gibt frei, was direkt vor der
+  // Umbenennung gepasst hat, nie etwas Älteres (Prüfer-Fund 27.12.2026: Mira → Jan → „Jonas, dieselbe“ gab Miras Konto frei). Reist nie mit. Einzige Stelle dafür; aufgerufen über PersonenStand.entscheide und AkteAnlagen.dieselbePerson
+  function jetzt(p) { return wer(p).slice(0, 2); }
+  function menschNeu(a, p) { a.menschNr = Math.max(+a.menschNr || 0, +p.mensch || 0) + 1; p.mensch = a.menschNr; p.hiess = [jetzt(p)]; delete p.fahrt; delete p.versicherungen; p.ekFuer = wer(p); }
+  function letzter(p) { return Array.isArray(p.hiess) && p.hiess.length ? p.hiess[p.hiess.length - 1] : null; }
+  function kennt(f, p) { return Array.isArray(p.hiess) && Array.isArray(f) && p.hiess.some(function (x) { return x[0] === f[0] && x[1] === f[1]; }); }
+  function anhaengen(p) { var n = jetzt(p), l = letzter(p); if (!l) p.hiess = [n]; else { n[1] = n[1] || l[1]; if (n[0] !== l[0] || n[1] !== l[1]) p.hiess = p.hiess.filter(function (x) { return x[0] !== n[0] || x[1] !== n[1]; }).concat([n]).slice(-20); } }
+  // frage: Stand, nach dem gerade gefragt wurde (Konto, Arbeitsweg); sonst der letzte geklärte
+  function menschGleich(p, frage) {
+    if (Array.isArray(frage) && (frage[2] || 0) === (p.mensch || 0) && !kennt(frage, p) && vergleich(frage, p) !== 'fremd') p.hiess = [[frage[0], frage[1]]].concat(p.hiess || []);
+    if (letzter(p) && vergleich(letzter(p), p) === 'fremd') p.hiess = []; anhaengen(p);
+  }
+  function menschMerken(a) {
+    (a.personen || []).forEach(function (p) {
+      if (!jetzt(p)[0].trim()) return; var alt = letzter(p);
+      if (!alt) { // Akte von früher: Weiß schon eine andere Stelle, wer hier stand?
+        var da = [p.ekFuer, (a.anlagenWer || {})[p.id]].concat(Object.keys(a.personenStand || {}).map(function (b) { var k = ((a.personenStand[b] || {}).karten || {})[p.id]; return k ? [(txt(k[0]) + ' ' + txt(k[1])).toLowerCase(), datum(k[2])] : null; })).filter(function (f) { return Array.isArray(f) && String(f[0] || '').trim() && (f[2] || 0) === (f === p.ekFuer ? p.mensch || 0 : f[2] || 0); });
+        if (da.some(function (f) { return vergleich(f, p) === 'fremd'; })) { menschNeu(a, p); return; } alt = da.filter(function (f) { return vergleich(f, p) === 'unklar'; })[0]; p.hiess = [alt ? [alt[0], alt[1]] : jetzt(p)]; return;
+      }
+      var x = vergleich(alt, p); if (x === 'fremd') menschNeu(a, p); else if (x === 'gleich' && !((/^ /.test(jetzt(p)[0]) && !/^ /.test(alt[0])) || (/ $/.test(jetzt(p)[0]) && !/ $/.test(alt[0])))) anhaengen(p); // Vor- oder Nachname gerade geleert: noch kein neuer Stand
+    }); return a;
+  }
+  // Gehört eine Angabe noch zu dem Menschen auf der Karte? f = wer() beim Eintragen, p = Person jetzt → gleich | fremd | unklar (Prüfer-Fund 27.12.2026: Nachname und Geburtsdatum nachgetragen löschte Angaben)
+  // Ergänzen (Leeres wird gefüllt), Heirat und ein Tippfehler im Tag oder Monat sind kein Wechsel. fremd nur, wenn Name UND Geburtsdatum vorher und jetzt dastehen, sich beide widersprechen und der Name nichts gemeinsam hat.
+  // Sonst unklar: fragen. Dazu gehören Zwillinge (gleiches Datum, anderer Vorname), Vater und Sohn (gleicher Name, anderes Jahr) und zugleich berichtigter Name und Datum (Prüfer-Fund 27.12.2026, dritte Prüfung)
+  function anderesGeb(x, y) { x = x.split('.'); y = y.split('.'); return x[2] !== y[2] || (x[0] !== y[0] && x[1] !== y[1] && (x[0] !== y[1] || x[1] !== y[0])); } // wie src/akte-anlagen.js; Tag und Monat vertauscht ist ein Tippfehler
+  function passung(f, p) {
+    if (p.mensch ? !Array.isArray(f) || f[2] !== p.mensch : Array.isArray(f) && f[2]) return 'fremd'; if (!Array.isArray(f)) return 'gleich';
+    return kennt(f, p) ? vergleich(letzter(p), p) : vergleich(f, p);
+  }
+  // Nur Namen und Datum, ohne Vorgeschichte
+  function vergleich(f, p) {
+    var n = wer(p), alt = String(f[0] || ''), neu = n[0], a = alt.trim(), b = neu.trim(), d = !!f[1] && !!n[1] && f[1] !== n[1];
+    if (a === b) return !d || (a && !anderesGeb(f[1], n[1])) ? 'gleich' : 'unklar';
+    var teil = function (x, y) { return !x.trim() || (/ $/.test(x) && y.indexOf(x) === 0) || (/^ /.test(x) && y.slice(-x.length) === x); }; // „mira “ → „mira beispiel“
+    if (teil(alt, neu) || teil(neu, alt)) return d ? 'unklar' : 'gleich'; var x = a.split(' '), y = b.split(' '); if (!d && x[0].length < 3 && y[0].indexOf(x[0]) === 0) return 'gleich'; /* beim Tippen */ return d ? (x.some(function (w) { return y.indexOf(w) >= 0; }) ? 'unklar' : 'fremd') : f[1] && f[1] === n[1] && x[0] === y[0] ? 'gleich' : 'unklar';
+  }
+  // Konto und Nummern im Zweifel nie bei einem anderen Menschen: Bei „unklar“ stehen sie nirgends, bleiben aber gespeichert, bis die Person antwortet (src/antragsweg.js, Konto und Nummern). nurFremd: für die Ablage selbst, löscht nur bei „fremd“
+  function privatFremd(f, p) { return passung(f, p) !== 'gleich'; }
+  function privatPassend(a, privat, nurFremd) {
     if (!privat) return privat; privat.personen = privat.personen || {};
-    var fremd = function (f, p) { var n = wer(p); return !!f && f[0] !== n[0] && f[1] !== n[1]; }, ich = (a.personen || [])[0];
+    var fremd = nurFremd ? function (f, p) { return passung(f, p) === 'fremd'; } : privatFremd, ich = (a.personen || [])[0];
     // Konto: gehört zur antragstellenden Person beim Eintippen, auch wenn ein anderer Inhaber dasteht
     if (ich && fremd(privat.fuer, ich)) { delete privat.iban; delete privat.inhaber; delete privat.fuer; }
     Object.keys(privat.personen).forEach(function (id) {
@@ -512,7 +598,7 @@ var Akte = (function () {
   }
   // Dieselbe Steuer-ID oder Rentennummer bei zwei Personen: eine ist falsch, niemand weiß welche → bei beiden leer
   function doppelt(privat, art, id) {
-    var lies = art === 'rv' ? rente : steuer, pp = (privat || {}).personen || {}, v = lies((pp[id] || {})[art]);
+    var lies = art === 'rv' ? rente : art === 'kgnr' ? kgnr : steuer, pp = (privat || {}).personen || {}, v = lies((pp[id] || {})[art]);
     return !!v && Object.keys(pp).some(function (x) { return x !== id && lies(pp[x][art]) === v; });
   }
   function privatEintraege(a, privat, vordruck, person, tag) {
@@ -558,6 +644,17 @@ var Akte = (function () {
   // Haushalt oder Wohnung, bleibt keine alte Annahme als vermeintlich eigene Antwort stehen. Eine abweichende eigene Antwort bleibt immer.
   function zurueck(o, halter) { var m = halter._auto || {}; Object.keys(m).forEach(function (k) { if (o[k] === m[k]) delete o[k]; }); }
   function annahme(o, halter, k, v) { if (!leerWert(o[k])) return; o[k] = v; (halter._auto = halter._auto || {})[k] = v; }
+  var GSBESITZ = { bargeld: 'bargeld', giro: 'konto', onlinekonto: 'konto', verwahr: 'konto', spar: 'sparen', sparvertrag: 'sparen', bauspar: 'bausparen', wertpapier: 'wertpapiere', kfz: 'auto', privatvorsorge: 'altersvorsorge', vermSonst: 'sonstigesVermoegen' };
+  function ausAntraegen(p) {
+    var g = p.gs || {}, w = p.wbs || {}, l = [], geld = g.geld || {}, dazu = function (an, id, aus) { if (an) l.push([id, aus || 'sozialhilfe']); };
+    dazu(g.behindert === 'ja', 'behinderung'); dazu(w.schwerbehindert === 'ja', 'behinderung', 'wbs'); dazu(g.schwanger === 'ja', 'schwanger'); dazu(g.ernaehrung === 'ja', 'ernaehrung'); dazu((geld.gewerbe || {}).da === 'ja', 'selbstJetzt'); dazu((geld.ehrenamt || {}).da === 'ja', 'ehrenamt'); dazu((geld.asylblg || {}).da === 'ja', 'asylblg');
+    dazu(/^(pflicht|familie|rentner)$/.test(g.kvArt || ''), 'gesetzlich'); dazu(/^(freiwillig|privat|keine)$/.test(g.kvArt || ''), 'nichtPflicht'); if (p.arbeit === 'ja') dazu([].concat((p.kiz || {}).aus || []).some(function (x) { return x === 'kfz' || x === 'bahn'; }), 'fahrtkosten', 'kinderzuschlag'); return l;
+  }
+  // Woher kommt ein vorangetipptes „ja“? → [Antrag]; leer = eigene Antwort oder nicht aus einem anderen Antrag. person -1: Vermögen aller
+  function vonAntrag(a, id, person, tag) {
+    if (person >= 0) { var p = (a.personen || [])[person] || {}; return (p._auto || {})[id] === 'ja' && (p.jn || {})[id] === 'ja' ? ausAntraegen(p).filter(function (x) { return x[0] === id; }).map(function (x) { return x[1]; }) : []; }
+    var v = a.vermoegen || {}; return (v._auto || {})[id] === 'ja' && v[id] === 'ja' && (a.personen || []).some(function (p, i) { var g = (p.gs || {}).vermoegen || {}; return blatt(p, i, tag) && Object.keys(GSBESITZ).some(function (x) { return GSBESITZ[x] === id && (g[x] || {}).da === 'ja'; }); }) ? ['sozialhilfe'] : [];
+  }
   function folgern(a, tag, privat) {
     var pp = a.personen || [], allein = !pp.some(function (p) { return p.rolle === 'partner' || p.rolle === 'andere'; }), kind = false;
     zurueck(a, a); delete a._auto;
@@ -566,6 +663,8 @@ var Akte = (function () {
       var x = alter(p.geb, tag);
       if (i && p.rolle === 'kind') { if (x !== null && x < 18) { kind = true; if (x >= 15) annahme(p, p, 'familienstand', 'ledig'); } if (x !== null && x >= 7 && x < 15) annahme(p.jn, p, 'schueler', 'ja'); }
     });
+    // Dieselbe Tatsache steht schon in einem anderen Antrag: angetippt zeigen, damit „Weiter“ daraus kein „nein“ macht. Gilt erst, wenn die Seite bestätigt ist
+    pp.forEach(function (p, i) { var b = blatt(p, i, tag); if (!b) return; ausAntraegen(p).forEach(function (x) { var id = x[0]; if (jnFragen(p, b, tag).concat(b === 'KI' ? [] : EKJN).some(function (q) { return q[0] === id; })) annahme(p.jn, p, id, 'ja'); }); });
     var selbst = false;
     pp.forEach(function (p, i) {
       var b = blatt(p, i, tag); if (b !== 'HA' && b !== 'WEP') return;
@@ -573,6 +672,8 @@ var Akte = (function () {
       if (jnVon(p.jn, 'selbst5Jahre') === 'ja') selbst = true;
     });
     a.vermoegen = a.vermoegen || {}; zurueck(a.vermoegen, a.vermoegen); delete a.vermoegen._auto;
+    // Vermögen aus der Sozialhilfe (Arten wie in src/fragen-bekannt.js ALSBESITZ); nur Menschen, für die das Jobcenter zusammen rechnet
+    pp.forEach(function (p, i) { var g = (p.gs || {}).vermoegen; if (!g || !blatt(p, i, tag)) return; Object.keys(GSBESITZ).forEach(function (x) { if ((g[x] || {}).da === 'ja') annahme(a.vermoegen, a.vermoegen, GSBESITZ[x], 'ja'); }); });
     if (selbst) annahme(a.vermoegen, a.vermoegen, 'selbstImHaushalt', 'ja'); if (a.wohnen === 'eigentum') annahme(a.vermoegen, a.vermoegen, 'eigenheim', 'ja');
     if (allein && kind && !a.andereDa) annahme(pp[0].jn, pp[0], 'alleinerziehend', 'ja');
     pp.forEach(function (p, i) { if (elternteilWoanders(a, p, i, tag)) annahme(p.jn, p, 'elternteilAussen', 'ja'); });
@@ -595,8 +696,26 @@ var Akte = (function () {
   }
   function bestaetige(a, seite, tag) { wohnungMerken(a); (a.gesehen = a.gesehen || {})[seite] = grundlage(a, seite, tag); if (a.checkNeu) a.checkNeu = a.checkNeu.filter(function (k) { return eckSeite(a, k, tag) !== seite; }); }
   function bestaetigt(a, seite, tag) { return !!a.gesehen && a.gesehen[seite] === grundlage(a, seite, tag); }
+  // Besitz einer entfernten Person: a.besitz über die Kennung, a.autos über den Namen (dort steht nur Text). → das Entfernte, für „Rückgängig“ (besitzZurueck)
+  function besitzWeg(a, p) {
+    // Name in jeder Reihenfolge und mit Zusatz („Demir, Emre“, „Partner Emre Demir“); nur die Rolle („meine Partnerin“) zählt bei der Partnerin oder dem Partner
+    var ROLLE = /^(mein|meine|meinem|meiner|unser|unsere|unserem|unserer|herr|frau|mann|partner|partnerin|ehemann|ehefrau|lebensgefährte|lebensgefährtin|sohn|tochter|kind)$/, worte = function (v) { return txt(v).toLowerCase().split(/[\s,;()]+/).filter(Boolean); }, kern = function (v) { return worte(v).filter(function (w) { return !ROLLE.test(w); }).sort().join(' '); };
+    var weg = { besitz: {}, autos: [] }, voll = kern(txt(p.vor) + ' ' + txt(p.nach)), vor = kern(p.vor), rest = (a.personen || []).filter(function (y) { return y !== p && y.id !== p.id; }), bleibt = rest.some(function (y) { return vor && kern(y.vor) === vor; }), gleich = rest.some(function (y) { return kern(txt(y.vor) + ' ' + txt(y.nach)) === voll; });
+    Object.keys(a.besitz || {}).forEach(function (art) { var l = a.besitz[art]; if (!Array.isArray(l)) return; var ihre = l.filter(function (z) { return z && p.id && z.wem === p.id; }); if (ihre.length) { weg.besitz[art] = ihre; a.besitz[art] = l.filter(function (z) { return ihre.indexOf(z) < 0; }); } });
+    if (Array.isArray(a.autos)) { weg.autos = a.autos.filter(function (z) { var t = (z || {}).wem, w = kern(t); return w ? (voll && w === voll && !gleich) || (vor && w === vor && !bleibt) : p.rolle === 'partner' && worte(t).some(function (x) { return /partner|ehe|lebensgef|^(mann|frau)$/.test(x); }); }); a.autos = a.autos.filter(function (z) { return weg.autos.indexOf(z) < 0; }); }
+    return weg;
+  }
+  function besitzZurueck(a, weg) { if (!weg) return; Object.keys(weg.besitz).forEach(function (art) { a.besitz = a.besitz || {}; a.besitz[art] = (a.besitz[art] || []).concat(weg.besitz[art]); }); a.autos = (a.autos || []).concat(weg.autos); }
+  // Weg zur Arbeit und Versicherungen gehören zu dem Menschen, der beim Eintragen auf der Karte stand (p.ekFuer); sonst gelten sie nicht mehr
+  // → gleich | fremd | unklar; bei „unklar“ bleibt alles gespeichert, steht aber in keinem Vordruck, bis die Person antwortet (ekAntwort)
+  function ekLage(p) { return p.fahrt || p.versicherungen ? passung(p.ekFuer, p) : 'gleich'; }
+  function ekPruefen(p) { var x = ekLage(p); if (x === 'fremd') { delete p.fahrt; delete p.versicherungen; } if (x !== 'unklar') p.ekFuer = wer(p); return x; }
+  function ekAntwort(p, gleich, a) { if (gleich) menschGleich(p, p.ekFuer); else menschNeu(a, p); p.ekFuer = wer(p); }
   // Haushalt geändert: Antworten, die am Haushalt hängen, neu fragen (sonst bliebe z. B. „alleinerziehend: nein“ nach dem Auszug des Partners)
-  function haushaltGeaendert(a) { (a.personen || []).forEach(function (p) { if (p.jn) delete p.jn.alleinerziehend; }); delete a.personenWohnung;
+  function haushaltGeaendert(a) {
+    // Besitz von Menschen, die nicht mehr in der Akte stehen, bleibt nirgends liegen (Prüfer-Fund 27.12.2026: ging mit Name und Kontostand in die Weitergabe)
+    var da = {}; (a.personen || []).forEach(function (p) { if (p.id) da[p.id] = true; }); Object.keys(a.besitz || {}).forEach(function (art) { if (Array.isArray(a.besitz[art])) a.besitz[art] = a.besitz[art].filter(function (z) { return z && (!z.wem || da[z.wem]); }); });
+    (a.personen || []).forEach(function (p) { if (p.jn) delete p.jn.alleinerziehend; }); delete a.personenWohnung;
     // Weiterbewilligung: Diese Antworten gelten für alle im Haushalt. Kommt oder geht jemand, zeigt SoLo die Seiten noch einmal (Fund 25.12.2026: „Nein“ für ein Kind, nach dem niemand gefragt hatte)
     ['haushaltStimmt', 'wohnungStimmt', 'geldStimmt', 'anspruchStimmt', 'vermoegenStimmt', 'kinderEinkommen', 'kinderSozial'].forEach(function (k) { if (a.wba) delete a.wba[k]; });
     ['absetzung', 'vergangen'].forEach(function (k) { if (a.wba && a.wba[k] === 'nein') delete a.wba[k]; }); if (a.wba && String(a.wba.absehbar) === 'Keine') delete a.wba.absehbar; // „nichts geändert“ passt dann nicht mehr von selbst
@@ -658,6 +777,6 @@ var Akte = (function () {
     if (JSON.stringify(m) !== vor) { a.absender = m; aus.geaendert = true; } return aus;
   }
   function absenderAntwort(a, frage, nehmen) { var m = a.absender = a.absender || {}; if (nehmen) m[frage.feld] = frage.neu; else (m.nein = m.nein || {})[frage.feld] = frage.neu; return a; }
-  return { absenderWerte: absenderWerte, absenderAbgleich: absenderAbgleich, absenderAntwort: absenderAntwort, WOHNUNG: WOHNUNG, wohnort: wohnort, wohnortText: wohnortText, wohnungBisher: wohnungBisher, umzugOffen: umzugOffen, wohnungGilt: wohnungGilt, wohnungMerken: wohnungMerken, wohnungNeu: wohnungNeu, wohnungBestaetigt: wohnungBestaetigt, wohnungOhneMerker: wohnungOhneMerker, wohnungAngaben: wohnungAngaben, seit: seit, seitSetzen: seitSetzen, seitAlt: seitAlt, kindGeld: kindGeld, KINDERGELD: KINDERGELD, kindergeldFragen: kindergeldFragen, kindergeldAntwort: kindergeldAntwort, elternVon: elternVon, bekommtKindergeld: bekommtKindergeld, faktenAus: faktenAus, faktStand: faktStand, faktenOffen: faktenOffen, stimmtNicht: stimmtNicht, checkHinweise: checkHinweise, elternteilWoanders: elternteilWoanders, eigenesKonto: eigenesKonto, doppelt: doppelt, datumLage: datumLage, plz: plz, wer: wer, privatPassend: privatPassend, kennungen: kennungen, iban: iban, steuer: steuer, rente: rente, privatEintraege: privatEintraege, bestaetige: bestaetige, bestaetigt: bestaetigt, haushaltGeaendert: haushaltGeaendert, ausCheck: ausCheck, folgern: folgern, ausweis: ausweis, FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
+  return { menschNeu: menschNeu, menschGleich: menschGleich, menschMerken: menschMerken, menschKennt: kennt, besitzWeg: besitzWeg, besitzZurueck: besitzZurueck, passung: passung, ekLage: ekLage, ekPruefen: ekPruefen, ekAntwort: ekAntwort, versichert: versichert, vonAntrag: vonAntrag, GSBESITZ: GSBESITZ, BESITZLISTE: BESITZLISTE, besitzZeilen: besitzZeilen, stand: stand, baujahr: baujahr, kmStand: kmStand, fahrt: fahrt, VERSICHERUNG: VERSICHERUNG, kgnr: kgnr, flaeche: flaeche, absenderWerte: absenderWerte, absenderAbgleich: absenderAbgleich, absenderAntwort: absenderAntwort, WOHNUNG: WOHNUNG, wohnort: wohnort, wohnortText: wohnortText, wohnungBisher: wohnungBisher, umzugOffen: umzugOffen, wohnungGilt: wohnungGilt, wohnungMerken: wohnungMerken, wohnungNeu: wohnungNeu, wohnungBestaetigt: wohnungBestaetigt, wohnungOhneMerker: wohnungOhneMerker, wohnungAngaben: wohnungAngaben, seit: seit, seitSetzen: seitSetzen, seitAlt: seitAlt, kindGeld: kindGeld, KINDERGELD: KINDERGELD, kindergeldFragen: kindergeldFragen, kindergeldAntwort: kindergeldAntwort, elternVon: elternVon, bekommtKindergeld: bekommtKindergeld, faktenAus: faktenAus, faktStand: faktStand, faktenOffen: faktenOffen, stimmtNicht: stimmtNicht, checkHinweise: checkHinweise, elternteilWoanders: elternteilWoanders, eigenesKonto: eigenesKonto, doppelt: doppelt, datumLage: datumLage, plz: plz, wer: wer, privatPassend: privatPassend, kennungen: kennungen, iban: iban, steuer: steuer, rente: rente, privatEintraege: privatEintraege, bestaetige: bestaetige, bestaetigt: bestaetigt, haushaltGeaendert: haushaltGeaendert, ausCheck: ausCheck, folgern: folgern, ausweis: ausweis, FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
 })();
 if (typeof module !== 'undefined') module.exports = Akte;

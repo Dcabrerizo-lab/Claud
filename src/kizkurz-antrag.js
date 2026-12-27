@@ -70,7 +70,7 @@ var KizKurzAntrag = (function () {
     t('kopf', name); FRAGEN.forEach(function (id) { aus.push({ k: id + '_nein' }); }); t('name', name); t('geb', A().datumLage(p.geb, 'vor', tag)); if (frueher(p, i) === 'ja') t('frueher', q.frueherName); t('anschrift', PS().anschrift(a.personen[0])); return aus;
   }
   function vonHand(a, privat, tag, f, ergebnis) {
-    var e = ergebnis || {}, aus = ['unterschrift', 'datum', 'kindergeldnummer', 'titel']; if (zwei(passend(a)) === 'ja') aus.push('unterschriftPartner', 'kindergeldnummerPartner'); if (PS().fremd(((a.personen || [])[0] || {}).wohnland)) aus.push('auslandKlaeren');
+    var e = ergebnis || {}, aus = ['unterschrift', 'datum', 'kindergeldnummer', 'titel']; if (zwei(passend(a)) === 'ja') aus.push('unterschriftPartner', 'kindergeldnummerPartner'); var ich = (a.personen || [])[0] || {}; if (PS().ohneFest(ich)) aus.push('keinWohnsitz'); else if (PS().fremd(ich.wohnland)) aus.push('auslandKlaeren');
     return aus.concat((e.zuLang || []).map(function (k) { return 'zuLang:' + k; }), (e.ohneFeld || []).map(function (k) { return 'feld:' + k; }));
   }
   function felder() {

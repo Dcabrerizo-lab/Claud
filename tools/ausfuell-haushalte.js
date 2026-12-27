@@ -17,8 +17,8 @@ const mensch = (rolle, vor, nach, geb, mehr) => Object.assign({ rolle, vor, nach
 const ADRESSE = { str: 'Birkenallee', nr: '27b', plz: '31134', ort: 'Hildesheim', tel: '05121 4711' };
 const HAUSHALT = {
   einfach: () => ({ v: 1, wohnen: 'miete', personen: [mensch('ich', 'Mira', 'Ahrens', '04.05.1990', Object.assign({ familienstand: 'ledig' }, ADRESSE)), mensch('kind', 'Leo', 'Ahrens', '16.03.2018', { beziehung: 'leiblich', familienstand: 'ledig' })] }),
-  voll: () => ({ v: 1, wohnen: 'miete', pauschal: 'nein', grundmiete: '742,50', nebenkosten: '131', heizkosten: '96', personen: [
-    mensch('ich', 'Mira', 'Ahrens', '04.05.1980', Object.assign({ familienstand: 'verheiratet', kasse: 'Musterkasse', arbeit: 'ja', ag: 'Bäckerei Beispiel' }, ADRESSE)),
+  voll: () => ({ v: 1, wohnen: 'miete', pauschal: 'nein', grundmiete: '742,50', nebenkosten: '131', heizkosten: '96', flaeche: '78,5', heizart: 'wp', personen: [
+    mensch('ich', 'Mira', 'Ahrens', '04.05.1980', Object.assign({ familienstand: 'verheiratet', kasse: 'Musterkasse', arbeit: 'ja', ag: 'Bäckerei Beispiel', geburtsname: 'Lorenz' }, ADRESSE)),
     mensch('partner', 'Emre', 'Yılmaz', '03.04.1978', { staat: 'türkisch', geburtsort: 'Izmir', geburtsland: 'Türkei', familienstand: 'verheiratet', kasse: 'Musterkasse' }),
     mensch('kind', 'Leo', 'Ahrens', '16.03.2018', { beziehung: 'leiblich', familienstand: 'ledig' }), mensch('kind', 'Ida', 'Ahrens', '10.10.2026', { beziehung: 'leiblich', familienstand: 'ledig' }),
     mensch('kind', 'Can', 'Yılmaz', '05.06.2007', { beziehung: 'leiblich', familienstand: 'ledig' }), mensch('andere', 'Olga', 'Brandt', '08.09.1950', { familienstand: 'verwitwet' })] })
@@ -30,7 +30,7 @@ const suche = (n, bau, gut) => { const l = []; for (let i = 0; l.length < n && i
 const NUMMERN = { steuer: suche(9, (i) => String(47036892800 + i * 7), A.steuer), rv: suche(9, (i) => '65170839J' + String(i).padStart(3, '0'), A.rente) };
 function privat(a) {
   const pr = { iban: 'DE89370400440532013000', inhaber: '', fuer: null, personen: {} };
-  a.personen.forEach((p, i) => { const o = pr.personen[p.id] = { geschlecht: ['w', 'm', 'm', 'w', 'd', 'w', 'w', 'm', 'm'][i] || 'w', fuer: A.wer(p) }, s = NUMMERN.steuer[i], r = NUMMERN.rv[i]; if (s && A.steuer(s)) o.steuer = s; if (r && A.rente(r)) o.rv = r; });
+  a.personen.forEach((p, i) => { const o = pr.personen[p.id] = { geschlecht: ['w', 'm', 'm', 'w', 'd', 'w', 'w', 'm', 'm'][i] || 'w', fuer: A.wer(p) }, s = NUMMERN.steuer[i], r = NUMMERN.rv[i]; if (s && A.steuer(s)) o.steuer = s; if (r && A.rente(r)) o.rv = r; if (i < 2) o.kgnr = ['123FK456789', '123FK456780'][i]; });
   pr.fuer = A.wer(a.personen[0]); return pr;
 }
 

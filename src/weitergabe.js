@@ -29,7 +29,7 @@
 var Weitergabe = (function () {
   'use strict';
   var PREFIX = 'SOLO:';
-  var FV = 5; // Formatversion des Inhalts (siehe oben). 5 (26.12.2026): Feld og = 'ja' (Wohnort vor dem anderen Elternteil geheim), geht immer still mit (Entscheidung David 26.12.2026), jeder andere Wert wird beim Einlesen ignoriert; 2 (19.12.2026): neue Schreiben-Art „pfh“ (Höherstufung); 3 (21.12.2026): lotse.pruefung; 4 (25.12.2026): lotse.akte (Angaben für Anträge)
+  var FV = 6; // Formatversion des Inhalts (siehe oben). 6 (27.12.2026): Kindergeldnummer (kgnr) in lotse.akte-privat, ältere Fassungen lehnen das Feld ab; 5 (26.12.2026): Feld og = 'ja' (Wohnort vor dem anderen Elternteil geheim), geht immer still mit (Entscheidung David 26.12.2026), jeder andere Wert wird beim Einlesen ignoriert; 2 (19.12.2026): neue Schreiben-Art „pfh“ (Höherstufung); 3 (21.12.2026): lotse.pruefung; 4 (25.12.2026): lotse.akte (Angaben für Anträge)
   // Krypto-Bausteine aus src/krypto.js (in der App davor eingebunden, in Node per require); Parameter dort, unverändert
   var K = typeof Krypto !== 'undefined' ? Krypto : require('./krypto.js');
   /* global AkteAuszug */
@@ -150,8 +150,10 @@ var Weitergabe = (function () {
   }
   // Nur für die Größenprüfung vor dem QR-Code (ohne Schlüsselableitung, schnell, wird nie weitergegeben): unverschlüsselter Kode
   function packenProbe(inhalt) { return packenIntern(inhalt, null, 0); }
-  // Kleinste Formatversion, die diesen Inhalt lesen kann: 5 mit geheimem Wohnort (ältere Fassungen würden die Anschrift nennen), 4 mit Angaben für Anträge, 3 mit Eingaben aus „Brief prüfen“, 2 mit einem Antrag auf Höherstufung (Art „pfh“)
+  function mitKgnr(o) { var j = jsonOder(((o || {}).daten || {})['lotse.akte-privat']), l = j && istObj(j.personen) ? j.personen : {}; return Object.keys(l).some(function (id) { return istObj(l[id]) && l[id].kgnr != null; }); }
+  // Kleinste Formatversion, die diesen Inhalt lesen kann: 6 mit Kindergeldnummer, 5 mit geheimem Wohnort (ältere Fassungen würden die Anschrift nennen), 4 mit Angaben für Anträge, 3 mit Eingaben aus „Brief prüfen“, 2 mit einem Antrag auf Höherstufung (Art „pfh“)
   function fvNoetig(o) {
+    if (mitKgnr(o)) return 6;
     if (o && o.og === 'ja') return 5;
     if (o && o.daten && o.daten['lotse.akte'] != null) return 4;
     if (o && o.daten && o.daten['lotse.pruefung'] != null) return 3;
