@@ -53,6 +53,7 @@
   "vertretung2": {"vordruck":"BE II","bedeutung":"Elternteil 2","frage":"Wer ist der andere Elternteil mit Sorgerecht?"}
  },
  "bafoeg": {
+  "personGewechselt": {"vordruck":"–","bedeutung":"kein Feld: gelten die Antworten noch für die Person auf dieser Karte","frage":"Ist das ein anderes Kind als vorher?"},
   "werWill": {"vordruck":"–","bedeutung":"für wen","frage":"Für wen soll Geld für eine Ausbildung beantragt werden?"},
   "will": {"vordruck":"–","bedeutung":"BAföG, BAB oder Ausbildungsgeld","frage":"Welche Ausbildung macht Leo oder hat Leo vor?"},
   "stand": {"vordruck":"–","bedeutung":"Bestätigung","frage":"Stimmen die Angaben von Leo noch?"},
