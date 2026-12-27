@@ -24,7 +24,8 @@ const RECHENTEIL = { ggeld: 'src/pdf-ausfuellen.js', KG: 'src/kindergeld-antrag.
 const gruppe = (k) => Object.keys(ANTRAG).filter((g) => k.startsWith(g)).sort((a, b) => b.length - a.length)[0] || '';
 
 // ---------------------------------------------------------------- Liste (eine Quelle: die App)
-function dateien() { return new Function(fs.readFileSync(path.join(ROOT, 'src', 'antragsweg-app.js'), 'utf8') + '\nreturn AntragswegApp.DATEIEN;')(); }
+// Beratungs- und Prozesskostenhilfe sind in der App noch ausgeschaltet (GERICHT, Anwaltsprüfung). Überwacht werden sie trotzdem, sonst wären sie beim Einschalten vielleicht veraltet
+function dateien() { return new Function(fs.readFileSync(path.join(ROOT, 'src', 'antragsweg-app.js'), 'utf8').replace('var GERICHT = false;', 'var GERICHT = true;') + '\nreturn AntragswegApp.DATEIEN;')(); }
 // Alle Fassungen aller Rechenteile: jede Datei in src/, die eine Liste FASSUNGEN mit Fingerabdruck ausgibt (neue Rechenteile fallen so auf)
 function fassungen() {
   const aus = [];
