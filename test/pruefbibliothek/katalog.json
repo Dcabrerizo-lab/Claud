@@ -5371,14 +5371,13 @@
   {
    "id": "af-personenfrage",
    "bereich": "Bedienung",
-   "pruefung": "„Wer steht auf der Karte?“ gehört zur Karte, nicht zum Antrag: jedes Paar aus allen Anträgen (A ausgefüllt, Karte 1, 2 oder 3 mit anderem Vornamen überschrieben, Frage offen, B zum ersten Mal geöffnet). B fragt zuerst und füllt nichts; „nur berichtigt“ in A oder B: alles wie vorher und in keinem Antrag eine Frage mehr; „andere Person“ in A oder B: nichts Altes, danach neu Eingetragenes bleibt. Weitergabe mit offener Frage hin und zurück, alte Akten ohne gemeinsamen Merker. An den Bildschirmen: jeder Antrag, Konto und Nummern, Antrag ohne Formular, PC-Arbeitsplatz, kurzer Brief vorab zeigen zuerst nur diese Frage",
+   "pruefung": "„Wer steht auf der Karte?“ gehört zur Karte, nicht zum Antrag: jedes Paar aus allen Anträgen (A ausgefüllt, Karte 1, 2 oder 3 mit anderem Vornamen überschrieben, Frage offen, B zum ersten Mal geöffnet). B fragt zuerst und füllt nichts; „nur berichtigt“ in A oder B: alles wie vorher und in keinem Antrag eine Frage mehr; „andere Person“ in A oder B: nichts Altes, danach neu Eingetragenes bleibt. Weitergabe mit offener Frage hin und zurück, alte Akten ohne gemeinsamen Merker. An den Bildschirmen: jeder Antrag, Konto und Nummern, Antrag ohne Formular, PC-Arbeitsplatz zeigen zuerst nur diese Frage (kurzer Brief: af-antrag-vorab)",
    "herkunft": "Opus-Prüfer und Vorgabe David, 27.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
     "test/test-personenfrage-paare.js#personenfrage-paare",
-    "test/test-personenfrage-schirm.js#personenfrage-schirm",
-    "test/test-antrag-vorab-browser.js#antrag-vorab"
+    "test/test-personenfrage-schirm.js#personenfrage-schirm"
    ],
    "fassungen": [
     "start"
