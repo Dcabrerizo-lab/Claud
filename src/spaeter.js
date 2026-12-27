@@ -7,7 +7,7 @@
 /* exported Spaeter */
 var Spaeter = (function () {
   'use strict';
-  var KEY = 'lotse.ort', ORT = /^(leistungen|pflege|briefe\/(jc|sa|wg|fk|pk|vm)|einfach|antrag\/[a-zA-Z]{2,30})$/, btn = null, app = null, letzte = null, warBlatt = false;
+  var KEY = 'lotse.ort', ORT = /^(leistungen|pflege|briefe\/(jc|sa|wg|fk|pk|vm)|einfach|antrag\/[a-zA-Z]{2,30})$/, btn = null, app = null, letzte = null, warBlatt = false, meldung = [];
   function $(id) { return document.getElementById(id); }
   function speicher() { return window.SoloMehr && window.SoloMehr.speicher; }
   function ansicht() { var a = $('app'); return a ? a.getAttribute('data-ansicht') : ''; }
@@ -19,8 +19,15 @@ var Spaeter = (function () {
     var l = [].slice.call(document.querySelectorAll(KOPF[h.split('/')[0]])).filter(function (k) { return k.getClientRects().length || !k.closest('[hidden]'); });
     return l.filter(function (k) { return k.querySelector('.pa-zur'); })[0] || l[0] || null;
   }
+  // Texte in der Sprache der App. Der Sprachwechsel beschriftet nur, was gerade im Dokument steht; wird die Kopfzeile dabei neu gezeichnet, hängt der Knopf nirgends und blieb deutsch
+  // (Zufallsreise 31702, Test [spaeter-sprache]). Nur bei echter Änderung setzen (Beobachter)
+  function setze(e, x) { if (e && e.textContent.replace(/\u00ad/g, '') !== x) e.textContent = x; }
+  function beschriften() {
+    if (!btn || !window.SoloMehr) return; var t = window.SoloMehr.t; setze(btn, t('spaeter.btn', 'Später weitermachen'));
+    if ($('spaeterOk') && $('spaeterOk').textContent) setze($('spaeterOk'), meldung.map(function (k) { return t(k, ''); }).join(' '));
+  }
   function zeigen() {
-    if (!btn) return;
+    if (!btn) return; beschriften();
     var h = hier(), k = h && kopf(h); if (btn.hidden !== !k) btn.hidden = !k;
     if (k && btn.parentNode !== k) k.appendChild(btn); // auch, wenn die Seite ihre Kopfzeile neu gezeichnet hat
     // Antrag verlassen und auf der Startseite: „Mit den letzten Angaben weitermachen“ steht gleich da, nicht erst nach dem nächsten Öffnen
@@ -57,7 +64,7 @@ var Spaeter = (function () {
     setTimeout(function () { (app ? app.sichern() : Promise.resolve(false)).then(function (gut) {
       var m = $('spaeterOk'), w = $('startWeiter'), t = window.SoloMehr.t; if (ansicht() !== 'start') return;
       if (app) app.zeigen();
-      if (m) m.textContent = [gut ? t('f.gespeichertWahl', 'Gespeichert.') : '', text ? t('spaeter.text', '') : ''].filter(Boolean).join(' ');
+      if (m) { meldung = [gut ? 'f.gespeichertWahl' : '', text ? 'spaeter.text' : ''].filter(Boolean); m.textContent = meldung.map(function (k) { return t(k, ''); }).join(' '); }
       if (w && w.offsetHeight) w.focus({ preventScroll: true });
     }); }, 60);
   }
@@ -76,6 +83,7 @@ var Spaeter = (function () {
     ['input', 'change', 'click'].forEach(function (n) { document.addEventListener(n, eingabe); });
     if (window.MutationObserver) new MutationObserver(zeigen).observe($('app'), { attributes: true, attributeFilter: ['data-ansicht', 'class'] });
     if (window.MutationObserver) ['schritte', 'einfach', 'pflegeAssist'].forEach(function (id) { if ($(id)) new MutationObserver(zeigen).observe($(id), { childList: true, subtree: true }); });
+    if (window.MutationObserver) new MutationObserver(beschriften).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     zeigen();
   }
   if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start(); }

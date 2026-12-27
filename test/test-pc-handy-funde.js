@@ -4,6 +4,7 @@
 //  - [af-start] Seite „Antragsformular“: ein Hauptknopf „Antrag ausfüllen lassen“ (öffnet die Auswahl der Anträge), kein Knopf mit dem Namen der Seite, keine überholte Aussage
 //    „SoLo erklärt keine einzelnen Felder“; in 13 Sprachen, Einfacher Sprache und Fachsprache.
 //  - [bw-karte-frist] Fallliste am Handy: Fall ohne Frist zeigt „Nächste Frist: keine“, nicht nur „keine“.
+//  - [spaeter-sprache] Texte aus src/spaeter.js und dem frischen Start (Knopf, Meldung, „Weitermachen“) nach jedem Sprachwechsel richtig, auch wenn der Knopf gerade umgehängt wird (Zufallsreise 31702).
 // Aufruf: node test/test-pc-handy-funde.js (vorher node scripts/build.js)
 'use strict';
 const fs = require('fs'), path = require('path'), K = require('./kette-hilfe.js'), TL = require('./profi-testlizenz.js'), FACH = require('../src/lang/fach/de.json');
@@ -42,5 +43,18 @@ const formular = async (s) => { s.$('goBriefe').click(); await K.warte(10); s.$(
   // ---------- bw-karte-frist ----------
   { const L = await TL.testLizenzen(), F = { 'lotse.vorgaenge': JSON.stringify({ v: 1, tage: 0, zuletzt: 0, klar: { aktiv: '0000000000a1', liste: [['0000000000a1', 'Fall Mira', { 'lotse.state': JSON.stringify({ s: HAUSHALTE.allein, p: {}, e: true }) }], ['0000000000b2', 'Fall Okan', { 'lotse.fristliste': JSON.stringify({ v: 1, e: [{ id: 'f1', art: 'eigen', titel: 'Unterlagen', basis: { fest: '2099-12-31' }, neu: 1 }] }) }]].map(([id, name, daten]) => ({ id, name, erstellt: 1, geaendert: 1, daten })) } }) }, s = K.seite(Object.assign({ 'lotse.ack': '1', 'lotse.checkWeg': 'alles' }, F), { breite: 390, html: L.html(K.roh('start')) }); await K.warte(80); await TL.lizenzEinlesen(s.w, L.gueltig); K.nav(s, 'einst'); if (s.$('beratungBtn').getAttribute('aria-checked') !== 'true') s.$('beratungBtn').click(); K.nav(s, 'start'); await K.bis(() => s.d.querySelector('.bw-c3'));
     const z = [...s.d.querySelectorAll('.bw-c3')], ohne = z.filter((c) => c.querySelector('.bw-f.keine')); ck('[bw-karte-frist] Fallkarte am Handy ohne Frist: „Nächste Frist: keine“ sichtbar beschriftet', ohne.length > 0 && ohne.length < z.length && ohne.every((c) => /^Nächste Frist: keine/.test(rein(c)) && !c.querySelector('.bw-lab.vh')), ohne.map(rein)); s.w.close(); }
+  // ---------- spaeter-sprache ----------
+  { const s = K.seite({ 'lotse.ack': '1', 'lotse.checkWeg': 'schritt' }, { breite: 390 }); await K.warte(80); const L = fs.readdirSync(LANG).filter((f) => /^[\w-]+\.json$/.test(f)).map((f) => f.slice(0, -5)), T = Object.fromEntries(L.map((l) => [l, lies(l + '.json')])), falsch = [], btn = s.$('spaeterBtn');
+    const SEITEN = { check: () => s.$('goLeistungen').click(), brief: async () => { s.$('goBriefe').click(); await K.warte(10); s.$('brief-jc').click(); }, pflege: () => s.$('paStart').click() }, stelle = async (l) => { s.w.__solo.lang(l); await K.bis(() => s.d.documentElement.lang === l, 4000); await K.warte(15); };
+    const soll = (wo, l) => { const x = [['spaeter.btn', btn]].concat(s.$('app').getAttribute('data-ansicht') === 'start' ? [['home.weiter', s.$('startWeiter')]] : []); x.forEach(([k, e]) => { if (rein(e) !== rein({ textContent: T[l][k] })) falsch.push([wo, l, k, rein(e)]); }); };
+    for (const n of Object.keys(SEITEN)) for (const l of ['ar', 'de', 'tr', 'so', 'de']) {
+      K.nav(s, 'start'); await K.warte(10); await SEITEN[n](); await K.warte(20); await stelle(l); soll(n + ', offene Seite', l);
+      // Kopfzeile wird neu gezeichnet: Der Knopf hängt gerade nirgends, wenn die Sprache wechselt
+      const k = btn.parentNode, m = l === 'de' ? 'ar' : 'de'; k.removeChild(btn); await stelle(m); s.w.Spaeter.melde(); await K.warte(5); if (btn.isConnected) soll(n + ', Kopfzeile neu', m); await stelle(l);
+    }
+    ck('[spaeter-sprache] „Später weitermachen“ und „Weitermachen“ nach jedem Sprachwechsel in der gewählten Sprache', !falsch.length, falsch.slice(0, 6)); falsch.length = 0;
+    await stelle('de'); K.nav(s, 'start'); await K.warte(10); await SEITEN.check(); await K.warte(30); s.d.querySelector('#schritte .es-wahl .es-btn').click(); await K.warte(30); btn.click(); await K.bis(() => rein(s.$('spaeterOk')), 5000); ck('[spaeter-sprache] Meldung „Gespeichert.“ steht da', rein(s.$('spaeterOk')) === 'Gespeichert.', rein(s.$('spaeterOk')));
+    for (const l of ['ar', 'tr', 'de']) { await stelle(l); soll('Startseite', l); if (/Gespeichert/.test(rein(s.$('spaeterOk'))) !== (l === 'de') || !rein(s.$('spaeterOk'))) falsch.push(['Meldung', l, rein(s.$('spaeterOk'))]); }
+    ck('[spaeter-sprache] Startseite und Meldung wechseln die Sprache mit', !falsch.length, falsch); ck('[spaeter-sprache] kein Skriptfehler', !s.errors.length, s.errors); s.w.close(); }
   ende();
 })().catch((e) => { ck(e.stack.split('\n').slice(0, 5).join(' | '), false); ende(); });
