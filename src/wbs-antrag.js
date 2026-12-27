@@ -69,7 +69,7 @@ var WbsAntrag = (function () {
     if (art === 'gdb') return /^([5-9]0|100)$/.test(t) ? t : ''; if (art === 'grad') return /^[1-5]$/.test(t) ? t : ''; return t;
   }
   function gilt(q, a, l) { return q[2].split(' ').indexOf(l) >= 0 && (!q[4] || q[4](a, l)) && !(q[1] === 'wbsWohnung' && ohne(a, l) && !/^(ohneWohnung|alleHier|statusBE)$/.test(q[0])); }
-  function hw(a, id, tag) { var q = HAUS.filter(function (x) { return x[0] === id; })[0], w = a.wbs || {}, v = lies(q[3], w[id], tag); if (id === 'vermoegen60' && w.vermoegenN && w.vermoegenN !== alle(a).length) return ''; if (!v && id === 'flaeche' && (a.wg || {}).schonDa === 'ja' && !W().wohnungAb(a)) v = lies('menge', a.wg.flaeche); return v; } // Wohngeld „schon da“ = dieselbe Wohnung
+  function hw(a, id, tag) { var q = HAUS.filter(function (x) { return x[0] === id; })[0], w = a.wbs || {}, v = lies(q[3], w[id], tag); if (id === 'vermoegen60' && w.vermoegenN && w.vermoegenN !== alle(a).length) return ''; return v; } // Größe aus dem Wohngeld: src/fragen-bekannt.js zeigt sie an der Frage, übernommen wird sie erst mit der Bestätigung
   // Hochzeitstag gehört zu einer bestimmten Ehe: eheMit = Kennung der Partnerin/des Partners beim Beantworten
   function eheAlt(a, p) { var m = (p.wbs || {}).eheMit, pa = (a.personen || []).filter(function (y) { return y !== p && (y.rolle === 'partner' || y.rolle === 'ich'); })[0]; return !!m && (!pa || pa.id !== m); }
   function pw(p, id, l, tag) { var q = PERSON.filter(function (x) { return x[0] === id; })[0]; return !q[3] || q[3](p, l) ? lies(q[2], (p.wbs || {})[id], tag) : ''; }

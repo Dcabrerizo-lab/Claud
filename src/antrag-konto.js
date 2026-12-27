@@ -1,5 +1,5 @@
 // Seite „Konto und Nummern“ für alle Anträge mit dem Fragen-Bildschirm (src/antragsfragen.js, ctx.konto): fragt nur, was der geöffnete Antrag braucht oder schon gespeichert ist.
-// Derselbe Speicher wie beim Jobcenter-Antrag (lotse.akte-privat: { inhaber, iban, fuer, personen: { <id>: { steuer, rv, geschlecht, fuer } } }), nie in der Akte. Prüfziffern: src/akte.js.
+// Derselbe Speicher wie beim Jobcenter-Antrag (lotse.akte-privat: { inhaber, iban, fuer, personen: { <id>: { steuer, rv, geschlecht, kgnr, fuer } } }), nie in der Akte. Prüfziffern: src/akte.js.
 // Gespeichert wird bei jeder Eingabe; falsche Nummern bleiben sichtbar markiert und kommen nie in ein Formular.
 var AntragKonto = (function () {
   'use strict';
@@ -9,7 +9,7 @@ var AntragKonto = (function () {
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function knopf(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
   function txt(v) { return String(v == null ? '' : v).trim(); }
-  // o: { akte, privat (oder null), brauch: { konto, steuer: [Personen-Nummern], geschlecht: [Personen-Nummern] }, speichern(privat oder null), fertig(privat oder null) }
+  // o: { akte, privat (oder null), brauch: { konto, steuer: [Personen-Nummern], geschlecht: [Personen-Nummern], kgnr: [Personen-Nummern] }, speichern(privat oder null), fertig(privat oder null) }
   function zeigen(box, o) {
     var p = o.privat ? JSON.parse(JSON.stringify(o.privat)) : {}; p.personen = p.personen || {}; A().privatPassend(o.akte, p);
     var ich = o.akte.personen[0], merken = function () { o.speichern(JSON.parse(JSON.stringify(p))); }, nochmal = function () { zeigen(box, Object.assign({}, o, { privat: p })); };
@@ -28,9 +28,10 @@ var AntragKonto = (function () {
       feld(k, p, 'inhaber', 'Konto gehört (leer lassen, wenn es dein eigenes ist)', null, '', ich); box.appendChild(k);
     }
     o.akte.personen.forEach(function (q, i) {
-      var z = p.personen[q.id] || {}, st = (b.steuer || []).indexOf(i) >= 0 || !!txt(z.steuer), ge = (b.geschlecht || []).indexOf(i) >= 0 || !!z.geschlecht; if (!st && !ge) return; p.personen[q.id] = z;
+      var z = p.personen[q.id] || {}, st = (b.steuer || []).indexOf(i) >= 0 || !!txt(z.steuer), ge = (b.geschlecht || []).indexOf(i) >= 0 || !!z.geschlecht, kn = (b.kgnr || []).indexOf(i) >= 0 || !!txt(z.kgnr); if (!st && !ge && !kn) return; p.personen[q.id] = z;
       k = el('div', 'aw-karte'); k.appendChild(el('h3', '', txt(q.vor) || (i ? 'Weitere Person' : 'Du'))); geaendert(k, z, q);
       if (st) feld(k, z, 'steuer', 'Steuer-ID (11 Ziffern)', function (v) { return A().steuer(v) && !A().doppelt(p, 'steuer', q.id); }, 'Diese Steuer-ID stimmt nicht oder steht schon bei einer anderen Person. Du findest sie zum Beispiel auf der Lohnabrechnung.', q);
+      if (kn) feld(k, z, 'kgnr', 'Kindergeldnummer, wenn es schon eine gibt', function (v) { return A().kgnr(v) && !A().doppelt(p, 'kgnr', q.id); }, 'So sieht sie aus: 3 Ziffern, dann FK, dann 6 Ziffern. Sie steht im Kindergeldbescheid und auf dem Kontoauszug.', q);
       if (ge) {
         var w = el('fieldset', 'aw-wahl'), r = el('div', 'aw-reihe'); w.setAttribute('data-ak-geschlecht', i); w.appendChild(el('legend', '', 'Geschlecht'));
         GESCHLECHT.forEach(function (x) { var c = knopf('aw-chip', x[1], function () { z.geschlecht = z.geschlecht === x[0] ? '' : x[0]; z.fuer = z.fuer || A().wer(q); merken(); [].slice.call(r.children).forEach(function (y) { y.setAttribute('aria-pressed', 'false'); }); c.setAttribute('aria-pressed', String(z.geschlecht === x[0])); }); c.setAttribute('aria-pressed', String(z.geschlecht === x[0])); r.appendChild(c); }); w.appendChild(r); k.appendChild(w);

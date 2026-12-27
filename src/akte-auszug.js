@@ -44,7 +44,7 @@ var AkteAuszug = (function () {
   function nummern(a, mitNr) {
     var n = 0; gehe(a, [], function (o, k, v, w) { var feld = !Array.isArray(o); if (w[0] === 'gefragt' && /^[\w:.-]{1,60}$/.test(k)) return istObj(v) ? false : hatNummer(v, ''); // nur welche Frage beantwortet ist, nie die Antwort
       if (feld && !erlaubt(k)) { if (STILL.test(k)) return true; if (mitNr && NIE.indexOf(k) >= 0) return false; n++; return true; } if (mitNr) return false; if (/^(id|geb)$/.test(k)) return false;
-      if ((feld && /^(steuer|rv)$/.test(k) && !istObj(v) && /\d/.test(String(v))) || hatNummer(v, feld ? k : '')) { n++; return true; } return false; }); return n;
+      if ((feld && /^(steuer|rv|kgnr)$/.test(k) && !istObj(v) && /\d/.test(String(v))) || hatNummer(v, feld ? k : '')) { n++; return true; } return false; }); return n;
   }
   // ---------- Altes ----------
   var FRUEHER = 'frühere Anschrift';
@@ -83,8 +83,8 @@ var AkteAuszug = (function () {
     var a = kopie(akte), n; delete a.erzeugt; /* Prüfzahlen der erzeugten Formulare gehören zu diesem Gerät (src/formular-stand.js) */ kennungen(a); ohneAltes(a); n = nummern(a, mitNr) + (fehltNoch ? 1 : 0); if (!mitAufenthalt) n += aufenthalt(a); if (n) a.weggelassen = 1; return a;
   }
   // Gibt es Konto oder Nummern, für die der Haken etwas bewirkt?
-  function hatNummern(akte, privat) { var a = kopie(akte); ohneAltes(a); nummern(a, true); var p = privatAuszug(privat, akte); return !!(p.iban || p.inhaber) || Object.keys(p.personen).some(function (id) { return !!(p.personen[id].steuer || p.personen[id].rv); }) || nummern(a, false) > 0; } // nur das Geschlecht: kein Haken für Nummern
-  // lotse.akte-privat: { inhaber, iban, fuer, personen: { <id>: { steuer, rv, geschlecht, fuer } } }. Nur Bekanntes und nur Personen, die in der Akte schon mit dieser Kennung stehen.
+  function hatNummern(akte, privat) { var a = kopie(akte); ohneAltes(a); nummern(a, true); var p = privatAuszug(privat, akte); return !!(p.iban || p.inhaber) || Object.keys(p.personen).some(function (id) { return !!(p.personen[id].steuer || p.personen[id].rv || p.personen[id].kgnr); }) || nummern(a, false) > 0; } // nur das Geschlecht: kein Haken für Nummern
+  // lotse.akte-privat: { inhaber, iban, fuer, personen: { <id>: { steuer, rv, geschlecht, kgnr, fuer } } }. Nur Bekanntes und nur Personen, die in der Akte schon mit dieser Kennung stehen.
   // Dieselbe Regel wie Akte.privatPassend: Wurde die Karte überschrieben (Name UND Geburtsdatum anders als beim Eintippen), gehören die Nummern einem anderen Menschen und gehen nicht mit. Test vergleicht beide
   function tag(v) { var m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(v == null ? '' : v).replace(/\s+/g, ' ').trim()), d; if (!m) return ''; d = new Date(Date.UTC(+m[3], m[2] - 1, +m[1])); return d.getUTCFullYear() === +m[3] && d.getUTCMonth() === m[2] - 1 && d.getUTCDate() === +m[1] && +m[3] >= 1900 ? ('0' + m[1]).slice(-2) + '.' + ('0' + m[2]).slice(-2) + '.' + m[3] : ''; }
   function wer(p) { var t = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }; return [(t(p.vor) + ' ' + t(p.nach)).toLowerCase(), tag(p.geb)]; }
@@ -92,14 +92,14 @@ var AkteAuszug = (function () {
   function privatAuszug(privat, akte) {
     var p = istObj(privat) ? privat : {}, aus = { personen: {} }, text = function (z, q, k) { if (typeof q[k] === 'string' && q[k].trim()) z[k] = q[k]; }, fuer = function (z, q) { if (q.fuer != null) z.fuer = kopie(q.fuer); };
     var ich = ((akte || {}).personen || [])[0]; if (ich && !fremd(p.fuer, ich)) { text(aus, p, 'inhaber'); text(aus, p, 'iban'); } if (aus.iban || aus.inhaber) fuer(aus, p);
-    ((akte || {}).personen || []).forEach(function (x) { var q = x && x.id && istObj(p.personen) && Object.prototype.hasOwnProperty.call(p.personen, x.id) ? p.personen[x.id] : null, z = {}; if (!istObj(q) || fremd(q.fuer, x)) return; ['steuer', 'rv', 'geschlecht'].forEach(function (k) { text(z, q, k); }); if (Object.keys(z).length) { fuer(z, q); aus.personen[x.id] = z; } });
+    ((akte || {}).personen || []).forEach(function (x) { var q = x && x.id && istObj(p.personen) && Object.prototype.hasOwnProperty.call(p.personen, x.id) ? p.personen[x.id] : null, z = {}; if (!istObj(q) || fremd(q.fuer, x)) return; ['steuer', 'rv', 'geschlecht', 'kgnr'].forEach(function (k) { text(z, q, k); }); if (Object.keys(z).length) { fuer(z, q); aus.personen[x.id] = z; } });
     return aus;
   }
   function privatVoll(p) { return !!(p.iban || p.inhaber || Object.keys(p.personen).length); }
   // Form beim Empfang: nichts Unbekanntes, nur kurze Texte
   function privatOk(j) {
     var obj = function (o) { return istObj(o) && !Array.isArray(o); }, nur = function (o, l) { return obj(o) && Object.keys(o).every(function (k) { return l.indexOf(k) >= 0; }); }, kurz = function (v, n) { return v == null || (typeof v === 'string' && v.length <= n); }, wer = function (f) { return f == null || kurz(f, 200) || (istObj(f) && JSON.stringify(f).length <= 400 && Object.keys(f).every(function (k) { return f[k] == null || typeof f[k] !== 'object'; })); };
-    return nur(j, ['inhaber', 'iban', 'fuer', 'personen']) && kurz(j.inhaber, 200) && kurz(j.iban, 60) && wer(j.fuer) && obj(j.personen) && Object.keys(j.personen).length <= 20 && Object.keys(j.personen).every(function (id) { var z = j.personen[id]; return /^p\d{1,4}$/.test(id) && nur(z, ['steuer', 'rv', 'geschlecht', 'fuer']) && kurz(z.steuer, 40) && kurz(z.rv, 40) && kurz(z.geschlecht, 2) && wer(z.fuer); });
+    return nur(j, ['inhaber', 'iban', 'fuer', 'personen']) && kurz(j.inhaber, 200) && kurz(j.iban, 60) && wer(j.fuer) && obj(j.personen) && Object.keys(j.personen).length <= 20 && Object.keys(j.personen).every(function (id) { var z = j.personen[id]; return /^p\d{1,4}$/.test(id) && nur(z, ['steuer', 'rv', 'geschlecht', 'kgnr', 'fuer']) && kurz(z.steuer, 40) && kurz(z.rv, 40) && kurz(z.geschlecht, 2) && kurz(z.kgnr, 40) && wer(z.fuer); });
   }
   // Jede Person braucht eine eigene Kennung, sonst ordnete der Empfänger Nummern der falschen Person zu (wie Akte.kennungen)
   function kennungen(a) { var m = 0; a.personen.forEach(function (p) { m = Math.max(m, +String((p || {}).id || '').slice(1) || 0); }); m = Math.max(m, ganz(a.zaehler) ? a.zaehler : 0); a.personen.forEach(function (p) { if (istObj(p) && !p.id) p.id = 'p' + (++m); }); a.zaehler = m; }

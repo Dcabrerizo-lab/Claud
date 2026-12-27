@@ -184,7 +184,7 @@ var KinderzuschlagAntrag = (function () {
   // ---------- Einträge: { k, wert } Text, { k } Kreuz ----------
   function werkzeug(a, privat, art) {
     var aus = [], K = A(), pr = K.privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || { personen: {} }; aus.art = art;
-    return { aus: aus, pr: pr, t: function (k, v) { v = txt(v); if (v) aus.push({ k: k, wert: v }); }, x: function (k) { aus.push({ k: k }); }, name: name,
+    return { aus: aus, pr: pr, t: function (k, v) { v = txt(v); if (v) aus.push({ k: k, wert: v }); }, x: function (k) { aus.push({ k: k }); }, name: name, nummer: function (p) { return p && !K.doppelt(pr, 'kgnr', p.id) ? K.kgnr(((pr.personen || {})[p.id] || {}).kgnr) : ''; },
       g: function (p) { return { w: 'weiblich', m: 'männlich', d: 'divers' }[((pr.personen || {})[p.id] || {}).geschlecht] || ''; } };
   }
   function name(p) { return txt(p.nach) && txt(p.vor) ? txt(p.nach) + ', ' + txt(p.vor) : ''; }
@@ -194,6 +194,7 @@ var KinderzuschlagAntrag = (function () {
   function abwesend(a) { return mit(a, 'beantragen').filter(function (x) { return kz(x.p).staendig === 'nein'; }); }
   function hauptantrag(a, privat, tag) {
     var K = A(), w = werkzeug(a, privat, 'KIZ1'), t = w.t, ich = ichVon(a), p2 = partner(a), f = ich.familienstand, geb = function (p) { return K.datumLage(p.geb, 'vor', tag); };
+    t('kgnr', w.nummer(ich)); if (p2 && mit(a, 'beantragen').some(function (x) { return vomPartner(a, x.p); })) t('p_kgnr', w.nummer(p2));
     t('kopf', name(ich)); t('name', name(ich)); t('geb', geb(ich)); t('frueher', frueher(ich, 0)); t('g', w.g(ich)); t('staat', ich.staat); t('tel', ich.tel);
     t('anschrift', PS().anschrift(ich));
     var fs = { ledig: 'ledig', verheiratet: 'verheiratet', eingetragen: 'verheiratet', getrennt: 'getrennt', geschieden: 'geschieden', aufgehoben: 'geschieden', verwitwet: 'verwitwet' }; if (K.FAM.indexOf(f) >= 0) w.x('fs_' + fs[f]); t('fsSeit', PS().seit(ich, tag));
@@ -217,7 +218,7 @@ var KinderzuschlagAntrag = (function () {
   }
   function bedarfEin(w, o, schwanger, tag) { if (o.mehrbedarf !== 'ja') return; w.x('mehrbedarf'); if (schwanger && o.schwanger === 'ja') w.t('entbindung', termin(o.entbindung, tag)); }
   function anlageA(a, privat, tag) {
-    var w = werkzeug(a, privat, 'KIZ1ANA'), h = a.kiz || {}; w.t('kopf', name(ichVon(a)));
+    var w = werkzeug(a, privat, 'KIZ1ANA'), h = a.kiz || {}; w.t('kopf', name(ichVon(a))); w.t('kgnr', w.nummer(ichVon(a)));
     erwachsene(a).forEach(function (x) { var v = x.i ? 'p_' : 'i_'; ['ausbildung', 'stationaer', 'auslandGeld'].forEach(function (f) { if (kz(x.p)[f] === 'ja') w.x(v + f); }); geldEin(w, x.p, 'E', v, tag); });
     if (BELEGE[a.wohnen]) { w.x(a.wohnen); (gueltig(h, 'belege', BELEGE[a.wohnen], tag).l || []).forEach(function (b) { w.x(a.wohnen + '_' + b); }); if (/^(zentral|dezentral)$/.test(a.warmwasser)) w.x('ww_' + a.warmwasser); }
     if (a.wohnen === 'eigentum' && eingezogen(h, tag) === 'ja') w.t('einzug', einzug(h.einzug, tag));
@@ -227,7 +228,7 @@ var KinderzuschlagAntrag = (function () {
   function vomPartner(a, p) { return kz(p).status === 'beantragen' && !!partner(a) && kz(p).kgAn === 'partner'; }
   function anlageK(a, privat, tag, person) {
     var K = A(), w = werkzeug(a, privat, 'KIZ1ANK'), x = anlagen(a, tag).filter(function (y) { return y.i === person; })[0]; if (!x) return w.aus; var p = x.p, o = kz(p), t = w.t, tausch = vomPartner(a, p), n = K.alter(p.geb, tag);
-    if (tausch || o.status !== 'beantragen' || !partner(a) || o.kgAn === 'ich') t('kopf', name(tausch ? partner(a) : ichVon(a))); // offen, wer das Kindergeld bekommt → leer
+    if (tausch || o.status !== 'beantragen' || !partner(a) || o.kgAn === 'ich') { t('kopf', name(tausch ? partner(a) : ichVon(a))); t('kgnr', w.nummer(tausch ? partner(a) : ichVon(a))); } // offen, wer das Kindergeld bekommt → leer
     t('name', name(p)); t('staat', p.staat); t('geb', K.datumLage(p.geb, 'vor', tag));
     if (tausch || o.status !== 'beantragen' || !partner(a) || o.kgAn === 'ich') [['mir', tausch ? 'zuPartner' : 'zuMir'], ['partner', tausch ? 'zuMir' : 'zuPartner']].forEach(function (q) { if (q[1] === 'zuPartner' && !partner(a)) return; var v = verh(p, q[1]); if (v === 'leiblich' || v === 'stief') w.x('v_' + q[0] + '_' + v); });
     var l = auswahl(o.lage, erlaubt(LAGE, 'K')).l; if (l) { l.forEach(function (k) { w.x('l_' + k); }); if (!l.length) w.x('l_keine'); }
@@ -250,7 +251,9 @@ var KinderzuschlagAntrag = (function () {
   function vonHand(a, privat, tag, f, ergebnis) {
     a = passend(a); var e = ergebnis || {}, i = steller(a); return liste(sicht(aktuell(a, tag)), sichtPrivat(a, privat), tag, f).map(function (k) { return i && k === 'telefon' ? 'telefonSteller' : k; }).concat((e.zuLang || []).map(function (k) { return 'zuLang:' + k; }), (e.ohneFeld || []).map(function (k) { return 'feld:' + k; }));
   }
-  function liste(a, privat, tag, f) {
+  // Bekannte Kindergeldnummern stehen im Vordruck, nicht in der Liste „selbst eintragen“
+  function liste(a, privat, tag, f) { var w = werkzeug(a, privat, ''), aus = liste0(a, privat, tag, f), da = { kindergeldnummer: !!w.nummer(ichVon(a)), kindergeldnummerPartner: !!w.nummer(partner(a)) }; return aus.filter(function (k) { return !da[k]; }); }
+  function liste0(a, privat, tag, f) {
     var aus = ['unterschrift', 'datum', 'kindergeldnummer'], K = A(), ich = ichVon(a), p2 = partner(a), w = werkzeug(a, privat, ''), h = a.kiz || {}, dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); };
     var fremd = function (p) { return !!p && !!txt(p.staat) && !/^deutsch/i.test(txt(p.staat)); }, bedarf = function (o) { if (o.mehrbedarf === 'ja') { dazu('nachweis:mehrbedarf'); dazu('anlage:kiz7'); } };
     if (f.vordruck === 'KIZ1') {
@@ -275,7 +278,7 @@ var KinderzuschlagAntrag = (function () {
   // ---------- Felder (am Seitenbild geprüft) ----------
   function kiz1() {
     var s = 'Formular1[0].Seite-1[0].', a = s + 'Frage-1[0].', b = s + 'Frage-2[0].', c = s + 'Frage-3[0].', q = 'Formular1[0].Seite-2[0].Frage-', f = {
-      kopf: s + 'Kopfzeile[0].#area[2].Name_Vorname_KGB[0]', name: a + 'Name-KGB[0]', geb: a + 'Geburtsdatum-KGB[0]', frueher: a + 'abweichenderGeburtsname[0]', anschrift: a + 'Anschrift[0]', g: a + 'Geschlecht[0]', tel: a + 'Telefonnr[0]', staat: a + 'Staatsangeh-KGB[0]',
+      kgnr: s + 'Kopfzeile[0].#area[2].KG-Nr[0]', p_kgnr: 'Formular1[0].Seite-2[0].#area[3].KG-Nr-zweiter-Antragsteller[0]', kopf: s + 'Kopfzeile[0].#area[2].Name_Vorname_KGB[0]', name: a + 'Name-KGB[0]', geb: a + 'Geburtsdatum-KGB[0]', frueher: a + 'abweichenderGeburtsname[0]', anschrift: a + 'Anschrift[0]', g: a + 'Geschlecht[0]', tel: a + 'Telefonnr[0]', staat: a + 'Staatsangeh-KGB[0]',
       fs_ledig: a + 'ledig[0]', fs_verheiratet: a + 'verheiratet[0]', fs_getrennt: a + 'getrennt-lebend[0]', fs_geschieden: a + 'geschieden[0]', fs_verwitwet: a + 'verwitwet[0]', fsSeit: a + 'Fam-stand-seit[0]',
       p_name: b + 'Name-Partner[0]', p_geb: b + 'Geburtsdatum-Partner[0]', p_staat: b + 'Staatsangeh-Partner[0]', iban: c + 'IBAN[0]', inhaber: c + 'Kontoinhaber[0]' }, i, z;
     for (i = 1; i <= 6; i++) { z = s + 'Frage-4[0].Kindertabelle-P-4[0].Zeile' + i + '[0].Zelle'; f['k' + i + 'name'] = z + '1[0]'; f['k' + i + 'geb'] = z + '2[0]'; }
@@ -287,7 +290,7 @@ var KinderzuschlagAntrag = (function () {
   }
   function ana() {
     var P = 'topmostSubform[0].Page', a = P + '1[0].Frage-1[0].', b = P + '1[0].Frage-2[0].', c = P + '2[0].', e = c + 'Frage-5[0].Zeile-', g = P + '3[0].Frage-6[0].Zeile-', wk = g + 'Werbungskosten[0].#area[', v = g + 'Versicherungen[0].', n = e + 'and-EK[0].', f = {
-      kopf: P + '1[0].Kopfzeile[0].Name_Vorname_KGB[0]', miete: b + 'Miete[0]', eigentum: b + 'Eigenheim[0]', miete_mietvertrag: b + 'Mietvertrag[0]', miete_kontoauszug: b + 'Kontoauszug[0]', miete_heizkosten: b + 'Heizkosten-Miete[0]', miete_nebenkosten: b + 'Betriebskosten[0]', miete_wohngeld: b + 'Wohngeldbescheid-Miete[0]', miete_mietzuschuss: b + '#area[3].Mietzuschuss[0]',
+      kgnr: P + '1[0].Kopfzeile[0].KG-Nr[0]', kopf: P + '1[0].Kopfzeile[0].Name_Vorname_KGB[0]', miete: b + 'Miete[0]', eigentum: b + 'Eigenheim[0]', miete_mietvertrag: b + 'Mietvertrag[0]', miete_kontoauszug: b + 'Kontoauszug[0]', miete_heizkosten: b + 'Heizkosten-Miete[0]', miete_nebenkosten: b + 'Betriebskosten[0]', miete_wohngeld: b + 'Wohngeldbescheid-Miete[0]', miete_mietzuschuss: b + '#area[3].Mietzuschuss[0]',
       eigentum_schuldzinsen: b + 'Schuldzinsen[0]', eigentum_grundsteuer: b + 'Grundsteuer[0]', eigentum_heizkosten: b + 'Heizkosten-Eigenheim[0]', eigentum_nebenkosten: b + 'Nebenkosten[0]', eigentum_wohngeld: b + 'Wohngeldbescheid-Eigenheim[0]', einzug: b + '#area[4].Einzugsdatum[0]', ww_zentral: b + 'WW-Erzeugung[0].zentral[0]', ww_dezentral: b + 'WW-Erzeugung[0].dezentral[0]',
       vermoegen_ja: c + 'Frage-3[0].Vermögen-ja[0]', vermoegen_nein: c + 'Frage-3[0].Vermögen-nein[0]', mehrbedarf: c + 'Frage-4[0].Mehrbedarf-ja[0]', entbindung: c + 'Frage-4[0].Entbindungstermin[0]' };
     // FALLE: „Alg-1“ steht in der Zeile Grundsicherungsgeld, „Alg-2“ in der Zeile Arbeitslosengeld (in der Anlage Kind ist es umgekehrt)
@@ -303,7 +306,7 @@ var KinderzuschlagAntrag = (function () {
   }
   function ank() {
     var P = 'topmostSubform[0].Page', a = P + '1[0].Punkt-1[0].', k = a + 'Angaben-Kind[0].', r = a + 'Verwandschaftsverhältnis[0].', l = a + 'Verhältnisse[0].', b = P + '1[0].Punkt-2[0].', c = P + '1[0].Punkt-3[0].Zeile-', d = P + '2[0].Punkt-3-Fortsetzung[0].Zeile-', n = d + 'and-Einkommen[0].', u = d + 'Unterhalt[0].', g = P + '2[0].Punkt-4[0].Zeile-', wk = g + 'Werbungskosten[0].', v = g + 'Versicherungen[0].';
-    return { kopf: P + '1[0].Kopfzeile[0].Name_Vorname_KGB[0]', name: k + 'Name_Vorname_Kind[0]', staat: k + 'Staatsangehörigkeit[0]', geb: k + 'Geburtsdatum[0]', v_mir_leiblich: r + 'eigenes-A[0]', v_partner_leiblich: r + 'eigenes-P[0]', v_mir_stief: r + 'Stief-A[0]', v_partner_stief: r + 'Stief-P[0]',
+    return { kgnr: P + '1[0].Kopfzeile[0].KG-Nr[0]', kopf: P + '1[0].Kopfzeile[0].Name_Vorname_KGB[0]', name: k + 'Name_Vorname_Kind[0]', staat: k + 'Staatsangehörigkeit[0]', geb: k + 'Geburtsdatum[0]', v_mir_leiblich: r + 'eigenes-A[0]', v_partner_leiblich: r + 'eigenes-P[0]', v_mir_stief: r + 'Stief-A[0]', v_partner_stief: r + 'Stief-P[0]',
       l_verheiratet: l + 'verheiratet[0]', l_eigenesKind: l + 'eigenes-Kind[0]', l_zusammen: l + 'zusammenlebend[0]', l_berufsschule: l + 'Schule[0]', l_wohnheim: l + 'Wohnheim[0]', l_stationaer: l + 'stationäre-Unterbring[0]', l_keine: l + 'keine-Angabe[0]', mehrbedarf: b + 'Mehrbedarf-ja[0]', entbindung: b + 'Entbindungstermin[0]',
       e_lohn_abrechnung: c + 'Lohn[0].Lohn-Kind[0]', e_lohn_bescheinigung: c + 'Lohn[0].Verdienstbesch-Kind[0]', ferienZeit: c + 'Lohn[0].Ferienjob[0]', e_selbst: c + 'Selbständige[0].KiZ5a-Kind[0]', e_dienst: c + 'FWD[0].FWD-Kind[0]',
       e_grundsicherung: n + 'Alg-2-Kind[0]', e_alg: n + 'Alg-1-Kind[0]', e_krankengeld: n + 'Krankengeld-Kind[0]', e_rente: n + 'Rente-Kind[0]', e_bafoeg: n + 'Bafög-Kind[0]', e_staatlich: n + 'staatl-Leist-Kind[0]',

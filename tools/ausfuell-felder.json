@@ -315,8 +315,10 @@
 ],
 "KDU": [
   ["^numfUnterkunft|^txtfUnterkunftBaujahr","flaeche"],
+  ["^numfUnterkunft|^txtfUnterkunftBaujahr","raeume"],
   ["^chbxEigentum|^txtfEigentum|ohneinheit","eigentum"],
   ["^(chbx|txtf)(Energiequellen|Heizungsart|Kochen)|^rbtnBrenstoff","heizart"],
+  ["^(chbx|txtf)(Energiequellen|Heizungsart|Kochen)|^rbtnBrenstoff","heizartRest"],
   ["Warmwasser","warmwasserBrennstoff"],
   ["MieteDirekt|^txtfVermieter","direktzahlung"]
 ],

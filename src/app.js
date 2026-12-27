@@ -6815,7 +6815,7 @@
   if (window.Klient) {
     Klient.init({
       nummernErlaubt: kwNrErlaubt,
-      kontoDa: function (id) { var a = tresor && tresor.bereit() ? id || (tresor.aktiv() || {}).id : ''; return !!a && tresor.ueberall('lotse.akte-privat').some(function (v) { return v.id === a && !!v.wert && /"(iban|inhaber|steuer|rv|geschlecht)":"[^"]/.test(v.wert); }); }, // nur ob, nie was
+      kontoDa: function (id) { var a = tresor && tresor.bereit() ? id || (tresor.aktiv() || {}).id : ''; return !!a && tresor.ueberall('lotse.akte-privat').some(function (v) { return v.id === a && !!v.wert && /"(iban|inhaber|steuer|rv|geschlecht|kgnr)":"[^"]/.test(v.wert); }); }, // nur ob, nie was
       t: t, lang: function () { return lang; }, beratung: function () { return beratung; },
       sprachen: function () { return Array.prototype.map.call($('lang').options, function (o) { return { code: o.value, name: o.textContent }; }); },
       inSprache: function (l, ein, fn) { var a = lang, e = einfachSprache; lang = I18N[l] && (typeof SprachLaden === 'undefined' || SprachLaden.da(l) || (SprachLaden.laden(l, function (ok) { if (ok) Klient.sprache(); }), false)) ? l : 'de'; einfachSprache = !!ein; try { return fn(); } finally { lang = a; einfachSprache = e; } },
