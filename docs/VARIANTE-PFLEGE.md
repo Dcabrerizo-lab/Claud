@@ -1,5 +1,7 @@
 # Variante „SoLo Pflege & Rente“
 
+> Seit 27.12.2026 baut GitHub diese Variante nicht mehr als App (Jobs `android-pflege` und `ios-pflege-probebau.yml` entfernt, wird nicht ausgeliefert). Bei Bedarf aus der Git-Geschichte zurückholen.
+
 Eigene App für Menschen in Rente, dauerhaft Erwerbsgeminderte und pflegende Angehörige, aus demselben Code wie SoLo
 (Entscheidung David 24.11.2026). Name: **SoLo Pflege & Rente**, unter dem Symbol auf dem Handy **SoLo Pflege**.
 

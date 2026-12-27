@@ -1,5 +1,7 @@
 # Prüfbibliothek
 
+> „Qualitätstor Punkt n“ ist die alte Nummerierung vom 13.12.2026. Verbindlich sind seit 27.12.2026 die fünf Tore in `docs/ABGABE-PRUEFUNG.md`.
+
 Stand 12.12.2026 (Auftrag David: „Übernehme alles in eine Prüfbibliothek, was es besser und günstiger macht“).
 Die Prüfbibliothek sammelt **jede wiederkehrende Prüfung genau einmal** – aus Tests, Workflows, Freigabe-Checkliste,
 Entwurfs-Prüfliste, Nutzertest und den Funden der Verkaufsreife-Prüfungen. Sie zeigt, was der Rechner von selbst prüft und was
@@ -91,7 +93,7 @@ Auftrag David: Qualitätstor Punkte 3 und 9 (CLAUDE.md). Alles läuft auf GitHub
 
 | Was | Wie | Wann |
 |---|---|---|
-| Zufallsreisen (Punkt 9) | `test/test-zufallsreisen.js` [`zufallsreisen`]: bedient die App (JSDOM, alle drei Fassungen) zufällig, aber nachstellbar; nach **jedem** Schritt Prüfregeln R1–R6 (Skriptfehler, Daten verloren, fremder Vorgang sichtbar, Sprachreste, Weg zurück, leere Seite). Fund nachstellen: `node test/test-zufallsreisen.js <fassung> <startwert> [schritte]` (steht in der Fehlermeldung) | jede Änderung 3 × 3 × 200 Schritte (`test/listen/oberflaeche.txt`); sonntags 8 × 1.000 je Fassung |
+| Zufallsreisen (Punkt 9) | `test/test-zufallsreisen.js` [`zufallsreisen`]: bedient die App (JSDOM, alle drei Fassungen) zufällig, aber nachstellbar; nach **jedem** Schritt Prüfregeln R1–R6 (Skriptfehler, Daten verloren, fremder Vorgang sichtbar, Sprachreste, Weg zurück, leere Seite). Fund nachstellen: `node test/test-zufallsreisen.js <fassung> <startwert> [schritte]` (steht in der Fehlermeldung) | jede Änderung 3 × 3 × 200 Schritte (`test/listen/oberflaeche.txt`); sonntags 8 × 1.000 (nur Start) |
 | Grundregeln | `test/test-grundregeln.js` [`grundregeln`]: Regeln, die für jeden Zufallsfall gelten (Sprache egal, Weitergabe hin und zurück, Bescheid = eigene Rechnung, Widerspruch vollständig) | jede Änderung 30 Fälle je Teil (`test/listen/regeln.txt`); sonntags 300 |
 | Mutationstest Abläufe (Punkt 3) | `tools/mutation-ablaeufe.js`: baut Fehler in `src/weitergabe.js`, `src/klient.js`, `erweiterungen/vorschau.js`, `erweiterungen/widerspruch.js`, `src/fristen.js`, `src/vorgaenge.js` (Vergleiche umkehren, Bedingungen negieren, `&&`/`\|\|`, Werte vertauschen), baut neu, lässt die Ablauf-Tests laufen (`test-kette-*`, `test-weitergabe-*`, Zufallsreisen, Grundregeln). Quote = entdeckt / geprüft, Überlebende mit Datei:Zeile | sonntags und auf Knopfdruck (`mutation-ablaeufe.yml`, 4 Teile, 64 Fehler, Startwert = Laufnummer); Issue `pruefung-mutation-ablaeufe` bei Quote unter 90 % |
 
@@ -113,8 +115,8 @@ Qualitätstor Punkte 7, 8 und 13 (CLAUDE.md). Alle drei laufen kostenlos auf Git
 | Punkt | Test (Marke) | Workflow / Liste | Prüft | Issue |
 |---|---|---|---|---|
 | 7 | `test/test-browser-engines.js` (`[engines]`) | `browser-engines.yml` (Matrix webkit, firefox), `test/listen/browser-engines.txt` | jede Seite der Seitenkarte aller drei Fassungen + Haupt-Abläufe am Stück (Check, Ergebnis, Antragsmappe, Brief „Text einfügen“, Frist, Mein Ordner, Weitergabe senden/empfangen, Beratungsmodus) + e2e-rundgang/-briefe/-pflege/-variante-kinder mit `BROWSER=…` | `pruefung-engines` |
-| 8 | `test/test-layout-waechter.js` (`[layout]`) | `layout-waechter.yml` (6 Teile), `test/listen/layout.txt` | jede Seite × 360/768/1280 px × Schrift 100/200 % × Deutsch/Arabisch: Überlappung (Knöpfe und Text), abgeschnitten/auslaufender Text, Tippziele, seitliches Scrollen, verdeckt, Schrift unter `--fs-xs`; Zwischenstufen und Abstände Warnliste. Ergänzt `pb-seiten` (390 px) und `pb-schwer` (320 px, 390 px 200 %/Arabisch) | `pruefung-layout` |
-| 13 | `tools/emulator-alt.js` + `.sh` (`[android-alt]`) | `android-alt.yml` (API 24 und 28 × Start- und Pflege-App, 720×1280, 2 GB; sonntags, von Hand vor jeder Version) | Start, Check mit Beispiel, Ergebnis, Mein Ordner, Weitergabe als Datei; Absturz, „reagiert nicht“, Speichermangel, JS-Fehler (WebView-Debugging per CDP, geht auch mit alten WebViews), seitliches Scrollen; Fotos je Schritt | `pruefung-android-alt` |
+| 8 | `test/test-layout-waechter.js` (`[layout]`) | `layout-waechter.yml` (2 Teile, nur Start), `test/listen/layout.txt` | jede Seite × 360/768/1280 px × Schrift 100/200 % × Deutsch/Arabisch: Überlappung (Knöpfe und Text), abgeschnitten/auslaufender Text, Tippziele, seitliches Scrollen, verdeckt, Schrift unter `--fs-xs`; Zwischenstufen und Abstände Warnliste. Ergänzt `pb-seiten` (390 px) und `pb-schwer` (320 px, 390 px 200 %/Arabisch) | `pruefung-layout` |
+| 13 | `tools/emulator-alt.js` + `.sh` (`[android-alt]`) | `android-alt.yml` (API 24 und 28, Start-App, 720×1280, 2 GB; sonntags, von Hand vor jeder Version) | Start, Check mit Beispiel, Ergebnis, Mein Ordner, Weitergabe als Datei; Absturz, „reagiert nicht“, Speichermangel, JS-Fehler (WebView-Debugging per CDP, geht auch mit alten WebViews), seitliches Scrollen; Fotos je Schritt | `pruefung-android-alt` |
 
 Lokal: Fassungen bauen, dann `BROWSER=webkit node test/test-browser-engines.js --teil seiten` bzw. `LW_EINSTELLUNGEN=h360 PB_MAX=10 node test/test-layout-waechter.js pflege`. Browser: `npx playwright install webkit firefox`.
 Auch die Seiten-Prüfungen der Prüfbibliothek (`seiten.js`) und `e2e-pflege`, `e2e-briefe`, `e2e-variante-kinder` laufen jetzt mit `BROWSER=webkit|firefox`.

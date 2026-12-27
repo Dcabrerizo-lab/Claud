@@ -71,6 +71,10 @@ jobs:
           else
             gh issue create --title "$titel" --label pruefung-vordrucke --body-file /tmp/issue.md
           fi
+      # Von Hand (Abgabe-Prüfung Tor 1) ist ein Befund rot; im Wochenlauf genügt das Issue
+      - name: Befund ist rot (nur von Hand gestartet)
+        if: github.event_name == 'workflow_dispatch'
+        run: '[ "$(cat ergebnis/bericht.md.status 2>/dev/null)" = ok ] || { echo "::error::Vordruck-Wächter mit Befund, siehe Zusammenfassung"; exit 1; }'
 
   ausfuellen:
     if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Merge')

@@ -1,5 +1,7 @@
 # Automatische Prüfungen
 
+> „Qualitätstor Punkt n“ in dieser Datei und in Testkommentaren ist die alte Nummerierung vom 13.12.2026. Verbindlich sind seit 27.12.2026 die fünf Tore in `docs/ABGABE-PRUEFUNG.md`.
+
 > **Prüfpyramide nach Risiko (verbindlich seit 12.12.2026, ersetzt „Fable pausiert“ vom 12.12.2026 und „Fable sparsam“ vom 06.12.2026):** (1) GitHub: Tests, Fall- und Prüfbibliothek, amtliche Rechner bei jeder Änderung; (2) je PR ein Opus-Prüfer nur für die Änderung (Diff + betroffene Regeln/Fälle, keine Testwiederholung); (3) Fable nur für die Rechtsprüfung (Regeln, Beträge, Grenzen, Fristen, Rechtsaussagen) bei Gesetzesänderung und einmal vor jeder Version; (4) Urteilsfragen Opus nur vor einer Version mit Rest-Prüfauftrag; (5) Geräte, Nutzer, Muttersprachler: David. Risiko niedrig = nur Tests. Wo unten „Fable“ für andere Prüfungen steht, gilt Opus. Einzelheiten, Katalog aller Prüfungen und Wochenlauf: Abschnitt „Prüfbibliothek“ und `docs/PRUEFBIBLIOTHEK.md`.
 
 Übersicht der wiederkehrenden Prüfungen. Je Prüfung ein eigener Abschnitt (mehrere Sitzungen ergänzen diese Datei; nur den eigenen Abschnitt ändern). Ergebnisse zeigt `tools/sitzung-start.sh` zu Beginn jeder Sitzung.
@@ -638,7 +640,7 @@ Stand 12.12.2026 (Fahrplan 1e). Zentrale Sammlung fester Referenzfälle, deren S
 
 ## Freigabe-Prüfung vor jedem Release
 
-Auftrag David 05.12.2026. Workflow: `.github/workflows/freigabe.yml` (von Hand: Actions → „Freigabe-Prüfung“ → Run workflow, Eingabe `app` = solo (Standard, ausgelieferte Fassung `dist/solo-start.html`; bis 27.12.2026 lief hier die Vollversion), pflege oder beide; Probelauf bei Pull Requests, die die Prüfung selbst ändern). Werkzeuge: `tools/freigabe/`. Ergebnis: Ampel je Punkt und App in der Zusammenfassung des Laufs, Berichte im Artefakt `freigabe-<app>-klick` / `freigabe-<app>-berichte`, Bilder in `freigabe-<app>-bilder` (Referenz für den nächsten Lauf). Danach die Handprüfung `docs/FREIGABE-CHECKLISTE.md` (Punkte 16–18).
+Auftrag David 05.12.2026. Workflow: `.github/workflows/freigabe.yml` (von Hand: Actions → „Freigabe-Prüfung“ → Run workflow, nur SoLo in der ausgelieferten Fassung `dist/solo-start.html`; bis 27.12.2026 lief hier die Vollversion; Probelauf bei Pull Requests, die die Prüfung selbst ändern). Werkzeuge: `tools/freigabe/`. Ergebnis: Ampel je Punkt und App in der Zusammenfassung des Laufs, Berichte im Artefakt `freigabe-<app>-klick` / `freigabe-<app>-berichte`, Bilder in `freigabe-<app>-bilder` (Referenz für den nächsten Lauf). Danach die Handprüfung `docs/FREIGABE-CHECKLISTE.md` (Punkte 16–18).
 
 | Punkt | Werkzeug | Rot, wenn | Gelb, wenn |
 |---|---|---|---|
@@ -653,7 +655,7 @@ Auftrag David 05.12.2026. Workflow: `.github/workflows/freigabe.yml` (von Hand: 
 
 **Befund abarbeiten:** Zeile in der Zusammenfassung lesen (Seite › Knopf). Klick-Befund: Klickweg steht in der Abdeckungsliste, lokal mit `FV_LOG=1` nachklicken. Rechtschreibung: Tippfehler im Text beheben; echte Fachwörter, Namen und Abkürzungen in `test/listen/rechtschreibung-ausnahmen.txt`. Design: Farbe aus der Palette nehmen (`docs/FARBEN.md`), Hinweise (gelb) ansehen und gewollte Abweichungen so lassen. Nach jeder Veröffentlichung `tools/freigabe/versionen.json` nachtragen (Version, Commit auf main).
 
-**390-px-Test bei Pull Requests (B1):** Job „Oberfläche 390 px (beide Apps)“ in `ci.yml`, nur wenn ein PR Oberflächendateien ändert (Vorlage, CSS, `src/app.js` und Module mit Anzeige, `src/lang/*`, `src/variante/*`, `erweiterungen/*`, Bauskripte). Beide Apps bei 390 px, de + ar: Hauptseiten mit den Prüfungen aus `tools/bildvergleich.js` und eine kurze Klick-Runde (zwei Ebenen, 100 s je App); Ziel unter 5 Minuten.
+**390-px-Test bei Pull Requests (B1):** Job „Oberfläche 390 px“ (ausgelieferte Fassung) in `ci.yml`, nur wenn ein PR Oberflächendateien ändert (Vorlage, CSS, `src/app.js` und Module mit Anzeige, `src/lang/*`, `src/variante/*`, `erweiterungen/*`, Bauskripte). 390 px, de + ar: Hauptseiten mit den Prüfungen aus `tools/bildvergleich.js` und eine kurze Klick-Runde (zwei Ebenen, 100 s); Ziel unter 5 Minuten.
 
 **Erster Lauf (05.12.2026):** behoben: SoLo Pflege & Rente, „Was steht mir zu?“ → Thema → Leistung → Zurück landete auf der Startseite mit offenem Such-Fenster statt auf dem Thema (Leistungskarten nutzten den Sprung der Suche; `src/app.js` senCtx, Test in `test/test-variante-pflege.js`). SoLo: Pflege → „Welche Unterstützung gibt es?“ → Pflegegrad X → „Höherstufung prüfen“ bzw. „Pflegegrad selbst einschätzen“ → Zurück führte zur Pflege-Auswahl statt zurück zur Liste des Pflegegrads (`src/app.js` paStartSeite, Test in `test/test-navigation.js`).
 ## Dauerhafte Tests aus Block B (05.12.2026)
@@ -719,7 +721,7 @@ Qualitätstor Punkt 3 (13.12.2026, Bewertung geändert durch David am 14.12.2026
 
 **Vollerhebung je Datei (Freigabe 15.12.2026):** Workflow `mutation-voll.yml` (nur auf Knopfdruck; Eingaben Datei und Zahl der Teile) prüft ALLE eingebauten Fehler einer Datei mit demselben Werkzeug (`MUT_DATEI`, gleiche Fehlerarten, Ablauf-Tests und Ausnahmeliste). Ergebnis: Quote der Datei und `ueberlebende.txt` (Artefakt `mutation-voll-<datei>`, je Zeile `datei:zeile:spalte`, nutzbar für `tools/mutation-schnell.js` mit `MUT_STELLEN`). Grund: Die Stichprobe von 128 Fehlern zieht jeden Lauf neue Stellen; gezielt erledigte Überlebende kommen selten wieder vor, die Quote zeigt so nur die Gesamtabdeckung (Läufe 14./15.12.2026: 76,6–86,7 %). Abarbeiten blockweise nach Funktion (Tests der ganzen Funktion, App-Code nur bei echten Fehlern).
 
-**Fest verankert (David 15.12.2026, nach Bedarf seit 19.12.2026):** Vollerhebung einmal im Monat automatisch (`mutation-voll-monat.yml`, am 1. bis 6. jedes Monats, je Tag eine Datei, höchstens 12 Teile gleichzeitig; seit 35 Tagen unveränderte Dateien werden übersprungen), vor jeder Version von Hand für alle Dateien, nach großen Umbauten einer Datei nur für diese. Überlebende werden Issue `pruefung-mutation-voll` (je Datei eins, Folgeläufe kommentieren) und werden blockweise nach Funktion abgearbeitet.
+**Nur bei Bedarf (seit 27.12.2026):** Der Monatslauf und die Vollerhebung vor jeder Version sind entfallen; sie dauerte Tage. Gestartet wird sie von Hand für eine Datei, in der die Stichprobe schwach ist. Überlebende werden Issue `pruefung-mutation-voll` und blockweise nach Funktion abgearbeitet.
 
 **Abarbeitung der Vollerhebung 18./19.12.2026 (Issues #390–#393):** vier Modultests laden je eine Quelldatei allein (Sekunden statt Minuten): `test-kette-tresor-schutz.js` (vorgaenge.js), `test-kette-klient-modul.js`, `test-kette-fristen-modul.js`, `test-kette-weitergabe-modul.js`. Neue Überlebende dieser Dateien zuerst dort ergänzen, nicht über die ganze App. Gleichwertige Fehler mit Begründung in `tools/mutation-ablaeufe-gleichwertig.json`.
 

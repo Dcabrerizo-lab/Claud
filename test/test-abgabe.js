@@ -15,13 +15,25 @@ for (const l of A.LAEUFE) {
   const schreibt = /contents: write/.test(t) && /git push/.test(t);
   ck('[abgabe] ' + l.wf + ': wer in den Zweig schreibt, läuft auf der Kopie', !schreibt || l.kopie === true);
 }
-const lauf = (conclusion, created_at, status = 'completed') => ({ conclusion, created_at, status, html_url: 'u' });
-const amp = (...r) => A.werten({}, r).ampel;
-ck('[abgabe] kein Lauf ist nicht grün', amp() === '⚪');
-ck('[abgabe] nur abgebrochen ist nicht grün', amp(lauf('cancelled', '2026-12-27')) === '⚪');
-ck('[abgabe] laufend ist nicht grün', amp(lauf(null, '2026-12-27', 'in_progress')) === '🟡');
-ck('[abgabe] der neueste Lauf zählt: grün, dann rot', amp(lauf('success', '2026-12-27T01'), lauf('failure', '2026-12-27T02')) === '🔴');
-ck('[abgabe] der neueste Lauf zählt: rot, dann grün', amp(lauf('failure', '2026-12-27T01'), lauf('success', '2026-12-27T02')) === '🟢');
+const L = { pflicht: ['^A$', '^B'] }, alle = [{ name: 'A', conclusion: 'success' }, { name: 'B 1', conclusion: 'success' }, { name: 'B 2', conclusion: 'success' }];
+const lauf = (conclusion, created_at, mehr) => Object.assign({ conclusion, created_at, status: 'completed', html_url: 'u', event: 'workflow_dispatch', display_title: '' }, mehr);
+const amp = (r, jobs = alle, l = L) => A.werten(l, r, jobs).ampel;
+ck('[abgabe] grün, wenn alle Pflicht-Jobs liefen', amp([lauf('success', '2026-12-27')]) === '🟢');
+ck('[abgabe] kein Lauf ist nicht grün', amp([]) === '⚪');
+ck('[abgabe] Probelauf an einem Pull Request zählt nicht', amp([lauf('success', '2026-12-27', { event: 'pull_request' })]) === '⚪');
+ck('[abgabe] Wochenlauf zählt nicht', amp([lauf('success', '2026-12-27', { event: 'schedule' })]) === '⚪');
+ck('[abgabe] neuester Lauf abgebrochen: älterer grüner zählt nicht', amp([lauf('success', '2026-12-27T01'), lauf('cancelled', '2026-12-27T02')]) === '⚪');
+ck('[abgabe] laufend ist nicht grün', amp([lauf(null, '2026-12-27', { status: 'in_progress' })]) === '🟡');
+ck('[abgabe] der neueste Lauf zählt', amp([lauf('success', '2026-12-27T01'), lauf('failure', '2026-12-27T02')]) === '🔴' && amp([lauf('failure', '2026-12-27T01'), lauf('success', '2026-12-27T02')]) === '🟢');
+ck('[abgabe] Pflicht-Job übersprungen oder fehlt: nicht grün', amp([lauf('success', '2026-12-27')], [alle[0], alle[1], { name: 'B 2', conclusion: 'skipped' }]) === '⚪' && amp([lauf('success', '2026-12-27')], [alle[0]]) === '⚪');
+const T = { pflicht: ['^A$'], titel: '(128 + 200)' };
+ck('[abgabe] kleine Probe beim Mutationslauf zählt nicht', amp([lauf('success', '2026-12-27', { display_title: 'Mutationstest Abläufe (1 + 200)' })], alle, T) === '⚪' && amp([lauf('success', '2026-12-27', { display_title: 'Mutationstest Abläufe (128 + 200)' })], alle, T) === '🟢');
+// Jeder Pflicht-Job heißt im Workflow wirklich so (sonst wäre der Bericht nie grün oder die Prüfung leer)
+for (const l of A.LAEUFE) {
+  const t = lies('.github/workflows/' + l.wf), job = [...t.matchAll(/^ {2}([\w-]+):\n(?: {4}#.*\n)*(?: {4}name: (.+)\n)?/gm)].flatMap((m) => [m[1], m[2] || '']);
+  l.pflicht.forEach((p) => { const wort = p.replace(/[\\^$]/g, '').replace(/\(.*/, '').replace(/( (API )?\d+.*| \d\/\d.*)$/, '').replace(/\.\*.*/, '').replace(/^Teil$|^API$/, '').trim(); ck('[abgabe] ' + l.wf + ': Pflicht-Job „' + p + '“ gibt es', !wort || job.some((x) => x.includes(wort)) || t.includes(wort)); });
+}
+ck('[abgabe] Kopie für die amtlichen Rechner je Start neu', A.kopieZweig('a'.repeat(40), 1000) !== A.kopieZweig('a'.repeat(40), 3000));
 const z = (a) => ({ l: A.LAEUFE[0], e: { ampel: a, text: '', url: '' } });
 ck('[abgabe] Bericht: ein offener Punkt = nicht bestanden', A.tabelle('main', 'a'.repeat(40), [z('🟢'), z('⚪')]).offen === 1 && /Nicht bestanden/.test(A.tabelle('main', 'a'.repeat(40), [z('🟢'), z('⚪')]).md));
 ck('[abgabe] Bericht: alles grün = bestanden', /\*\*Bestanden/.test(A.tabelle('main', 'a'.repeat(40), [z('🟢')]).md));
@@ -29,7 +41,7 @@ ck('[abgabe] Bericht: alles grün = bestanden', /\*\*Bestanden/.test(A.tabelle('
 // Fund 27.12.2026: Freigabe-Prüfung und 390-px-Test liefen auf der Vollversion, dort fehlt „Antrag ausfüllen lassen“
 const f = lies('.github/workflows/freigabe.yml'), ci = lies('.github/workflows/ci.yml');
 ck('[abgabe] Freigabe-Prüfung klickt die ausgelieferte Fassung', /else UMFANG=start node scripts\/build\.js; fi/.test(f) && (f.match(/D=solo-start\.html/g) || []).length >= 4 && !/D=sozialleistungslotse\.html/.test(f));
-ck('[abgabe] Freigabe-Prüfung: Standard ist SoLo', /default: solo\b/.test(f) && /inputs\.app \|\| 'solo'/.test(f));
+ck('[abgabe] Freigabe-Prüfung nur für SoLo', /app: \[solo\]/.test(f));
 ck('[abgabe] 390-px-Test auf der ausgelieferten Fassung', /klick-abdeckung\.js --datei solo-start\.html --tiefe 2/.test(ci) && !/klick-abdeckung\.js --datei sozialleistungslotse/.test(ci));
 
 // Eingebaute Fehler, Satz „Anträge“: jeder Rechenteil ist dabei; der Satz „Abläufe“ bleibt unverändert
@@ -38,6 +50,7 @@ const antraege = liste('antraege'), ablaeufe = liste('ablaeufe');
 const teile = fs.readdirSync(path.join(W, 'src')).filter((x) => /^[a-z]+-antrag\.js$/.test(x)).concat('akte.js', 'akte-anlagen.js', 'antragsweg.js', 'antragsfragen.js', 'antrag-fertig.js', 'pdf-ausfuellen.js');
 teile.forEach((x) => ck('[abgabe] Satz „Anträge“ enthält ' + x, antraege.includes('src/' + x + ':')));
 ck('[abgabe] Satz „Abläufe“ ohne Antragsteile', ablaeufe.includes('src/fristen.js:') && !ablaeufe.includes('src/akte.js:'));
+ck('[abgabe] Vordruck-Befund ist rot, wenn von Hand gestartet', /workflow_dispatch'\n\s+run: '\[ .*bericht\.md\.status.*= ok \]/.test(lies('.github/workflows/vordruck-waechter.yml')));
 const m = lies('.github/workflows/mutation-ablaeufe.yml');
 ck('[abgabe] Mutationslauf installiert die PDF-Bibliothek (sonst überspringen die PDF-Tests)', /cd app && npm ci[\s\S]*MUT_SATZ: antraege/.test(m));
 ck('[abgabe] rote Gesamtquote „Anträge“ meldet ein Issue', /ROT: .*gesamt-antraege/.test(m));

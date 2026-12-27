@@ -1,23 +1,17 @@
 # Freigabe-Prüfung vor jedem Release (Auftrag David 05.12.2026, Punkte 10–15; Checkliste für David: docs/FREIGABE-CHECKLISTE.md, Punkte 16–18).
-# Standard ist SoLo; SoLo Pflege & Rente (VARIANTE=pflege, nicht ausgeliefert) nur auf Wunsch (David 27.12.2026). Automatisch:
+# SoLo in der ausgelieferten Fassung, automatisch:
 #   10 Klick-Vollabdeckung (tools/freigabe/klick-abdeckung.js)   11 Bildvergleich 390/360 px, de + ar (tools/bildvergleich.js)
 #   12 Design-Einheitlichkeit (tools/freigabe/design.js)          13 Rechtschreibung (tools/freigabe/rechtschreibung.js)
 #   14 Update-Test alte → neue Version (tools/freigabe/update-test.js, alte Version aus tools/freigabe/versionen.json)
 #   15 Daten-Test (tools/freigabe/daten-test.js + test-krypto, test-sicherheit*, test-weitergabe*, e2e-sicherheit)
 # Ergebnis: Ampel je Punkt und App in der Zusammenfassung des Laufs, Berichte und Bilder als Artefakt „freigabe-<app>-…“.
-# Start: Actions → Freigabe-Prüfung → Run workflow (app = solo, pflege oder beide). Rot = vor dem Release beheben (docs/PRUEFUNGEN.md).
+# Start: Actions → Freigabe-Prüfung → Run workflow. Rot = vor dem Release beheben (docs/PRUEFUNGEN.md).
 # Seit 27.12.2026 läuft „solo“ auf der ausgelieferten Fassung (UMFANG=start, dist/solo-start.html); vorher auf der Vollversion, der „Antrag ausfüllen
 # lassen“ fehlt.
 name: Freigabe-Prüfung
 
 on:
   workflow_dispatch:
-    inputs:
-      app:
-        description: 'Welche App? solo, pflege oder beide'
-        type: choice
-        options: [solo, pflege, beide]
-        default: solo
   # Probelauf, wenn sich die Prüfung selbst ändert (workflow_dispatch geht erst, wenn die Datei auf main liegt)
   pull_request:
     paths: ['.github/workflows/freigabe.yml', 'tools/freigabe/**']
@@ -31,30 +25,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  apps:
-    name: Apps wählen
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    outputs:
-      liste: ${{ steps.w.outputs.liste }}
-    steps:
-      - id: w
-        env:
-          APP: ${{ github.event.inputs.app || 'solo' }}
-        run: |
-          case "$APP" in solo) l='["solo"]';; pflege) l='["pflege"]';; *) l='["solo","pflege"]';; esac
-          echo "liste=$l" >> "$GITHUB_OUTPUT"; echo "Apps: $l"
-
   # Punkt 10 braucht am längsten (jeder Knopf jeder Seite): eigener Job je App, parallel zu den übrigen Punkten
   klick:
     name: 10 Klick-Vollabdeckung (${{ matrix.app }})
-    needs: apps
     runs-on: ubuntu-latest
     timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
-        app: ${{ fromJSON(needs.apps.outputs.liste) }}
+        app: [solo]   # nur die ausgelieferte Fassung (David 27.12.2026)
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -96,13 +75,12 @@ jobs:
 
   pruefen:
     name: 11–15 (${{ matrix.app }})
-    needs: apps
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        app: ${{ fromJSON(needs.apps.outputs.liste) }}
+        app: [solo]   # nur die ausgelieferte Fassung (David 27.12.2026)
     env:
       APP: ${{ matrix.app }}
     steps:
@@ -174,8 +152,8 @@ jobs:
           D=solo-start.html; [ "$APP" = pflege ] && D=solo-pflege.html
           if [ -n "$C" ]; then
             git fetch --depth=1 origin "$C" && git worktree add --detach "$RUNNER_TEMP/alt-app" "$C" && ln -s "$PWD/node_modules" "$RUNNER_TEMP/alt-app/node_modules" || { echo "::error::Alte Version $V ($C) nicht abrufbar"; echo rot > "$AUS/ampel-14-$APP.txt"; exit 0; }
-            if [ "$APP" = pflege ]; then (cd "$RUNNER_TEMP/alt-app" && VARIANTE=pflege node scripts/build.js); else (cd "$RUNNER_TEMP/alt-app" && node scripts/build.js); fi
-            A="$D"; [ "$APP" = solo ] && A=sozialleistungslotse.html   # 1.10.0 war die Vollversion; ab der ersten Start-Fassung auf solo-start.html umstellen
+            if [ "$APP" = pflege ]; then (cd "$RUNNER_TEMP/alt-app" && VARIANTE=pflege node scripts/build.js); else (cd "$RUNNER_TEMP/alt-app" && node scripts/build.js && UMFANG=start node scripts/build.js); fi
+            A="$D"; [ "$APP" = solo ] && [ "$(node -p "(require('./tools/freigabe/versionen.json').solo || {}).umfang || 'voll'")" = voll ] && A=sozialleistungslotse.html   # umfang der veröffentlichten Fassung: tools/freigabe/versionen.json
             ALT="$RUNNER_TEMP/alt-app/dist/$A"; NAME_ALT="$V"
           else
             ALT="dist/$D"; NAME_ALT="noch nicht veröffentlicht: Neustart-Test"

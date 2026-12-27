@@ -13,6 +13,8 @@ const lies = (art) => fs.readdirSync(dir, { recursive: true }).filter((n) => new
 const { wg, kiz, eg, egInp } = require('./gross-solo.js');
 const Ref = require('../../test/referenz.js');
 let fehler = 0;
+// Ein Lauf ohne echte Vergleiche darf nicht grün sein (amtlicher Rechner gestört oder umgebaut): mindestens 80 % der Fälle müssen verglichen sein
+const zuWenig = (art, verglichen, alle) => { if (verglichen >= 0.8 * alle) return 0; console.log('  ZU WENIG VERGLICHEN (' + art + '): nur ' + verglichen + ' von ' + alle + ' Fällen'); return 1; };
 const W = ['wohngeld', 'wg2', 'wggrenz'].flatMap(lies);
 if (W.length) {
   let gleich = 0, ohne = 0, offen = 0; const anders = [];
@@ -26,7 +28,7 @@ if (W.length) {
   }
   console.log('Wohngeld: ' + W.length + ' Fälle, gleich ' + gleich + ', ANDERS ' + anders.length + ', SoLo ohne Betrag ' + ohne + ', amtlich ohne Ergebnis ' + offen);
   anders.slice(0, 40).forEach((a) => console.log('  ANDERS ' + JSON.stringify(a)));
-  fehler += anders.length;
+  fehler += anders.length + zuWenig('Wohngeld', gleich + anders.length, W.length);
 }
 const K = ['kiz', 'kiz2', 'kizgrenz'].flatMap(lies);
 if (K.length) {
@@ -40,7 +42,7 @@ if (K.length) {
   }
   console.log('KiZ: ' + K.length + ' Familien (Lotse ja ' + ja + ', nein ' + nein + ', ohne Ergebnis ' + offen + '), WIDERSPRÜCHE ' + wider.length);
   wider.slice(0, 40).forEach((a) => console.log('  WIDERSPRUCH ' + JSON.stringify(a)));
-  fehler += wider.length;
+  fehler += wider.length + zuWenig('KiZ', ja + nein, K.length);
 }
 const E = lies('elterngeld');
 if (E.length) {

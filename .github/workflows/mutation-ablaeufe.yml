@@ -1,4 +1,6 @@
 name: Mutationstest Abläufe
+# Der Titel nennt die Probengröße: tools/abgabe.js wertet nur Läufe mit voller Probe
+run-name: Mutationstest Abläufe (${{ inputs.anzahl || '128' }} + ${{ inputs.anzahl_antraege || '200' }})
 
 # Qualitätstor (CLAUDE.md) Punkt 3 und 9, Auftrag David 13.12.2026:
 #  - mutation: (4 Teile, je ein Viertel der Probe) tools/mutation-ablaeufe.js baut kleine Fehler in den Code der Abläufe (Weitergabe, Klient-Blatt, Vorschau/Bescheid-Prüfung,
@@ -177,13 +179,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fassung: [voll, start, pflege]
+        fassung: [start]   # nur die ausgelieferte Fassung (David 27.12.2026)
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: node scripts/build.js && UMFANG=start node scripts/build.js && VARIANTE=pflege node scripts/build.js
+      - run: UMFANG=start node scripts/build.js
       - name: Zufallsreisen (8 Startwerte × 1.000 Schritte, Startwert aus der Laufnummer)
         env:
           ZUFALLSREISEN_SEEDS: '8'

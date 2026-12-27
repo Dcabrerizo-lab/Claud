@@ -34,8 +34,7 @@ jobs:
       fail-fast: false
       matrix:
         api: [24, 28]
-        # start = Store-Fassung SoLo (ab 1.11.0, docs/UMFANG-START.md), pflege = SoLo Pflege & Rente; die Vollversion ist dieselbe App-Technik
-        app: [start, pflege]
+        app: [start]   # nur die ausgelieferte Fassung (David 27.12.2026)
     env:
       APP_PKG: ${{ matrix.app == 'pflege' && 'com.Sozialleistungslotse.pflege.test' || 'com.Sozialleistungslotse.test' }}
     steps:

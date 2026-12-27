@@ -1946,9 +1946,7 @@
     "test/test-layout-waechter.js"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Oberflächen-Änderung (eigener Check, nicht Pflicht), sonntags",
    "label": "pruefung-layout",
@@ -2011,8 +2009,7 @@
     "workflow:ci.yml#oberflaeche-390"
    ],
    "fassungen": [
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "je PR mit Oberflächenänderung",
    "nurPR": true,
@@ -2130,8 +2127,7 @@
     "workflow:freigabe.yml#klick"
    ],
    "fassungen": [
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "vor jeder Version (Claude startet)",
    "wer": [
@@ -2150,8 +2146,7 @@
     "workflow:freigabe.yml#pruefen"
    ],
    "fassungen": [
-    "voll",
-    "pflege"
+    "start"
    ],
    "turnus": "vor jeder Version (Claude startet)",
    "wer": [
@@ -3000,13 +2995,12 @@
   {
    "id": "ts-android",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Android-Apps bauen (SoLo und Pflege-Test-App): Signatur, Paket, Name, Symbol, keine Diagnosedaten",
+   "pruefung": "Android-App bauen (SoLo): Signatur, Paket, Name, Symbol, keine Diagnosedaten",
    "herkunft": "ci.yml",
    "art": "automatisch",
    "risiko": "mittel",
    "test": [
-    "workflow:ci.yml#android",
-    "workflow:ci.yml#android-pflege"
+    "workflow:ci.yml#android"
    ],
    "fassungen": [
     "voll",
@@ -3070,8 +3064,7 @@
     "workflow:android-alt.yml#android-alt"
    ],
    "fassungen": [
-    "start",
-    "pflege"
+    "start"
    ],
    "turnus": "sonntags, von Hand vor jeder Version",
    "label": "pruefung-android-alt",

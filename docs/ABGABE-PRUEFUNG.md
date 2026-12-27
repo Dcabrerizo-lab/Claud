@@ -19,13 +19,14 @@ Gilt vor jeder Weitergabe an Beratungsstellen oder andere von außen (Pilot) und
 
 ## Tor 0: Einfrieren
 
+- Die Automatisierung der Anträge ist fertig (David 25.12.2026: vorher kein Pilot). Was davon offen ist, ist benannt und von David in die nächste Version geschoben.
 - Ein fester Stand auf main (Commit, Version). Danach nur Korrekturen. Neue Wünsche in die nächste Version, außer David sagt „noch rein“; dann beginnt Tor 1 neu.
 - main ist geschützt. David hat die Testfassung angesehen.
 - Nach einer Korrektur am Abgabestand: CI neu und die betroffenen Prüfungen neu. Tor 1 gilt nur für genau einen Commit: vor Tor 4 einmal komplett auf dem endgültigen Stand.
 
 ## Tor 1: Maschine (GitHub, kein Guthaben)
 
-Actions → **„Abgabe-Prüfung Tor 1“** → Run workflow → Zweig wählen → `starten`. Wenn alles durch ist: dasselbe mit `bericht` (oder `node tools/abgabe.js --bericht main`). Die Tabelle kommt ins Freigabeblatt. Solange der Ablauf nicht auf main liegt: `node tools/abgabe.js --start <Zweig>` in einer Sitzung.
+Actions → **„Abgabe-Prüfung Tor 1“** → Run workflow → Zweig wählen → `starten`. Wenn alles durch ist: dasselbe mit `bericht` (oder `node tools/abgabe.js --bericht main`). Die Tabelle kommt ins Freigabeblatt. Gewertet werden nur von Hand gestartete, vollständige Läufe auf genau diesem Stand; Probeläufe an Pull Requests, Teilläufe und abgebrochene zählen nicht. Solange der Ablauf nicht auf main liegt: `node tools/abgabe.js --start <Zweig>` in einer Sitzung.
 
 | Prüfung | Bestanden, wenn |
 |---|---|
@@ -33,9 +34,9 @@ Actions → **„Abgabe-Prüfung Tor 1“** → Run workflow → Zweig wählen �
 | Schwere Tests mit Emulator, Netzmitschnitt, iOS; ältere Android-Handys | grün, nichts Ungeplantes im Mitschnitt |
 | Eingebaute Fehler, Satz Abläufe und Satz Anträge | je Satz mindestens 90 % entdeckt |
 | Überlebende im Satz Anträge | alle zu Person, Betrag, Datum, Kreuz, Konto geschlossen |
-| Vollerhebung je Datei (`mutation-voll.yml`) | für die sechs Ablauf-Dateien wie bisher; bei `vorschau.js` müssen vor dem Pilot nur Beträge, Fristen und Personenwechsel geschlossen sein. Antragsdateien nur, wo die Stichprobe schwach ist (rund 15.000 mögliche Fehler) |
+| Vollerhebung einer Datei (`mutation-voll.yml`) | **nur bei Bedarf:** wenn die Stichprobe in einer Datei schwach ist. Bei `vorschau.js` bleiben Beträge, Fristen und Personenwechsel vor dem Pilot Pflicht (David 22.12.2026) |
 | Amtliche Rechner | keine ungeklärte Abweichung (läuft auf einer Kopie, weil er Testfälle in seinen Zweig schreibt) |
-| Vordruck-Wächter, Ausfüll-Nachweis | 0 Fehler. Nicht prüfbare Vordrucke von Hand laden und örtlich prüfen oder abschalten |
+| Vordruck-Wächter, Ausfüll-Nachweis | 0 Fehler, kein offener Befund (von Hand gestartet ist ein Befund rot). Nicht prüfbare Vordrucke von Hand laden und örtlich prüfen oder abschalten |
 | Landkarte | 100 % der Funktionen und Abläufe mit Test |
 
 **Fassung:** Geprüft wird die ausgelieferte (`UMFANG=start`, `dist/solo-start.html`). Bis 27.12.2026 liefen Freigabe-Prüfung und 390-px-Test auf der Vollversion, der „Antrag ausfüllen lassen“ fehlt.
@@ -56,7 +57,7 @@ Actions → **„Abgabe-Prüfung Tor 1“** → Run workflow → Zweig wählen �
 - **Ergebnis je Antrag:** Haushalt, geprüfte Felder, Funde mit Stufe und Fehlerart, was nicht geprüft wurde.
 
 ### Recht
-Ein Fable-Durchgang nur für offene Rechtssätze und Abweichungen aus dem Abgleich mit dem Bundesgesetzblatt. **Jedes eingeschaltete Gesetz ist verkündet und abgeglichen, sonst Schalter aus** (`docs/GESETZES-WAECHTER.md`).
+Ein Fable-Durchgang für alle Regeln, Beträge, Grenzen, Fristen und Rechtssätze, die seit der letzten Rechtsprüfung neu, geändert oder offen sind, dazu Abweichungen aus dem Abgleich mit dem Bundesgesetzblatt. Unverändertes, schon Geprüftes nicht noch einmal. **Jedes eingeschaltete Gesetz ist verkündet und abgeglichen, sonst Schalter aus** (`docs/GESETZES-WAECHTER.md`).
 
 ## Tor 3: Abnahme durch Menschen
 
@@ -69,7 +70,7 @@ Fast alle anderen Prüfer sind KI und können dieselben Fehler übersehen. Diese
 
 ## Tor 4: Freigabe
 
-- Opus nur für Urteilsfragen und Neues: `node tools/pruefbibliothek.js --rest --seit <Commit der letzten Freigabe>` (zuletzt 123b035b8), dazu ein älterer Bereich gründlich, reihum.
+- Opus nur für Urteilsfragen und Neues: `node tools/pruefbibliothek.js --rest --seit <Commit der letzten Freigabe>` (zuletzt 123b035b8). Dazu ein freier Durchgang mit Dingen, die laut den früheren Berichten noch niemand getestet hat. Keine Tests wiederholen.
 - Die **Datei, die hinausgeht**, selbst prüfen: starten, einen Antrag ausfüllen, Version ablesen, Prüfsumme notieren.
 - Zurück-Weg einmal üben (`docs/NOTFALL-KORREKTUR.md`).
 - Freigabeblatt (Vorlage im Projekt-Dokument, Abschnitt 7) als `claude/freigabe-<datum>.md`. **David entscheidet.**
@@ -77,4 +78,13 @@ Fast alle anderen Prüfer sind KI und können dieselben Fehler übersehen. Diese
 
 ## Tor 5: Pilot
 
-Eine wohlgesonnene Stelle, offen als Pilot, feste Ansprechperson. Ernster Fehler: Funktion sofort nicht mehr nutzen lassen, Stelle informieren, korrigieren. Weitere Stellen erst nach 2 bis 3 Wochen ohne ernsten Fehler.
+Eine wohlgesonnene Stelle, offen als Pilot, feste Ansprechperson. „Fehler melden“ hängt technische Angaben an (Version, Gerät, Seite, letzte Fehlermeldung), nie persönliche Daten. Ernster Fehler: Funktion sofort nicht mehr nutzen lassen, Stelle informieren, korrigieren. Weitere Stellen erst nach 2 bis 3 Wochen ohne ernsten Fehler.
+
+## Was bewusst nicht mehr läuft (David 27.12.2026: nur, was Mehrwert hat)
+
+| Entfernt | Warum |
+|---|---|
+| Android- und iPhone-Probebau der Pflege-App, Pflege-App auf alten Handys, Vollversion und Pflege-App in Layout-Wächter, Freigabe-Prüfung, 390-px-Test und großen Zufallsreisen | Werden nicht ausgeliefert. Die normalen Tests ihres gemeinsamen Codes laufen weiter |
+| Vollerhebung jeden Monat und vor jeder Version | Tagelange Läufe, die die Warteschlange blockieren. Die Stichprobe zeigt schwache Dateien, dort dann gezielt |
+| Prüfbibliothek noch einmal von Hand vor der Abgabe | Wiederholt nur die CI, die in Tor 1 ohnehin läuft. Der Wochenbericht bleibt |
+| „Ein älterer Bereich reihum“ und Urteilsprüfung von schon Geprüftem | Ohne Anlass kein neuer Erkenntnisgewinn; ersetzt durch den freien Durchgang in Tor 4 |

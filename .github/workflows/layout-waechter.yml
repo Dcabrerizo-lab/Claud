@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   layout:
-    name: Layout-Wächter Teil ${{ matrix.teil }}/6
+    name: Layout-Wächter Teil ${{ matrix.teil }}/2
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        teil: [1, 2, 3, 4, 5, 6]
+        teil: [1, 2]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -55,11 +55,11 @@ jobs:
       - name: Systempakete für den Browser (bei Treffer im Zwischenspeicher)
         if: steps.pwcache.outputs.cache-hit == 'true'
         run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
-      - name: Alle drei Fassungen bauen
-        run: node scripts/build.js && UMFANG=start node scripts/build.js && VARIANTE=pflege node scripts/build.js
-      - name: Jede Seite × Breite × Schrift × Sprache (Teil ${{ matrix.teil }}/6)
+      - name: Ausgelieferte Fassung bauen
+        run: UMFANG=start node scripts/build.js
+      - name: Jede Seite × Breite × Schrift × Sprache (Teil ${{ matrix.teil }}/2)
         env: { PB_AUS: layout-ergebnis }
-        run: node tools/tests.js layout --teil ${{ matrix.teil }}/6
+        run: node tools/tests.js layout --teil ${{ matrix.teil }}/2
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -73,6 +73,6 @@ jobs:
           LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           gh label create pruefung-layout --color B60205 --description "Layout-Wächter: Überlappung, abgeschnitten, Tippziel, Überlauf" 2>/dev/null || true
-          T="Layout-Wächter Teil ${{ matrix.teil }}/6: Lauf rot ($LAUF, Branch ${GITHUB_REF_NAME}). Funde in der Zusammenfassung des Laufs und im Artefakt layout-ergebnis-${{ matrix.teil }}. Abarbeiten: docs/PRUEFUNGEN.md, „Layout-Wächter“."
+          T="Layout-Wächter Teil ${{ matrix.teil }}/2: Lauf rot ($LAUF, Branch ${GITHUB_REF_NAME}). Funde in der Zusammenfassung des Laufs und im Artefakt layout-ergebnis-${{ matrix.teil }}. Abarbeiten: docs/PRUEFUNGEN.md, „Layout-Wächter“."
           NR=$(gh issue list --label pruefung-layout --state open --json number -q '.[0].number')
           if [ -n "$NR" ]; then gh issue comment "$NR" --body "$T"; else gh issue create --title "Layout-Wächter: neuer Fund" --label pruefung-layout --body "$T"; fi
