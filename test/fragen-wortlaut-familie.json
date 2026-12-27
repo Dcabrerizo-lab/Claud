@@ -222,6 +222,102 @@
   "personGewechselt": {
    "zeile": "kein Feld",
    "meint": "gelten die Antworten noch für die Person auf dieser Karte"
+  },
+  "vmArten": {
+   "zeile": "KiZ 6 (September 2024) Punkt 1",
+   "meint": "Art des Vermögens, zu dem ein Nachweis beigelegt wird; alle in der Bedarfsgemeinschaft"
+  },
+  "vmBargeld": {
+   "zeile": "KiZ 6 (September 2024) Punkt 1 Bargeld",
+   "meint": "Eigentümer und Gesamtbetrag in Euro"
+  },
+  "vmSonst": {
+   "zeile": "KiZ 6 (September 2024) Punkt 3",
+   "meint": "sonstiges Vermögen (Antiquitäten, Gemälde, Edelmetalle, Schmuck) im Haushalt"
+  },
+  "vmSonstWas": {
+   "zeile": "KiZ 6 (September 2024) Punkt 3 Tabelle",
+   "meint": "Bezeichnung und Wert in Euro"
+  },
+  "vmSchenkung": {
+   "zeile": "KiZ 6 (September 2024) Punkt 4",
+   "meint": "Vermögen im In- oder Ausland verschenkt, gespendet oder übertragen, ohne Zeitraum"
+  },
+  "vmSchenkungWas": {
+   "zeile": "KiZ 6 (September 2024) Punkt 4",
+   "meint": "Empfänger, Wert, Zweck, Zeitpunkt"
+  },
+  "vmRente": {
+   "zeile": "KiZ 6 (September 2024) Punkt 2",
+   "meint": "hauptberuflich selbständig ohne Beiträge zu gesetzlicher Rente oder Versorgungswerk, jetzt oder früher"
+  },
+  "vmRenteWer": {
+   "zeile": "KiZ 6 (September 2024) Punkt 2 Tabelle",
+   "meint": "Name und Anzahl der Jahre der Selbständigkeit"
+  },
+  "vmRenteWas": {
+   "zeile": "KiZ 6 (September 2024) Punkt 2",
+   "meint": "welche Geldanlagen aus Punkt 1 der Alterssicherung dienen"
+  },
+  "uhWarum": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 2",
+   "meint": "Grund, warum in den letzten sechs Monaten gar kein Unterhalt kam; mehrere möglich"
+  },
+  "uhWarumWenig": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 3",
+   "meint": "Grund, warum weniger als der Betrag für das Alter kam"
+  },
+  "uhAdresse": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 2",
+   "meint": "was zur Ermittlung der Adresse unternommen wurde"
+  },
+  "uhVater": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 2",
+   "meint": "was zur Anerkennung oder Feststellung der Vaterschaft unternommen wurde"
+  },
+  "uhGrund": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 2 und 3",
+   "meint": "Erläuterung der sonstigen Gründe"
+  },
+  "uhSchritte": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 4",
+   "meint": "was beantragt wurde, um (mehr) Unterhalt zu erhalten; mit Nachweis"
+  },
+  "uhAmAnwalt": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 4",
+   "meint": "Datum zum Unterhalt über Rechtsanwalt oder Rechtsanwältin"
+  },
+  "uhAmBeistand": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 4",
+   "meint": "Datum zur Beistandschaft"
+  },
+  "uhAmGericht": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 4",
+   "meint": "Datum zum Antrag beim Familiengericht"
+  },
+  "uhAmZwang": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 4",
+   "meint": "Datum zur Zwangsvollstreckung"
+  },
+  "uhJugendamt": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 4",
+   "meint": "Beistandschaft beim Jugendamt in: Ort"
+  },
+  "uhSchrittText": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 4",
+   "meint": "Erläuterung zu Sonstiges"
+  },
+  "uhVorschuss": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 5",
+   "meint": "Grund, warum in den letzten sechs Monaten kein Unterhaltsvorschuss kam"
+  },
+  "uhKeinGrund": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 5",
+   "meint": "fehlende Voraussetzung; Beispiele des Vordrucks (18 Jahre, verheiratet, Solomutterschaft)"
+  },
+  "uhVorschussText": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 5",
+   "meint": "Begründung oder Erläuterung sonstiger Gründe"
   }
  },
  "elterngeld": {

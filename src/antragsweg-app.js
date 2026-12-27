@@ -7,7 +7,7 @@
 // ctx (src/app.js): { t, lang, vorgang(), laden(key, cb), schreiben(key, text|null) → false wenn nicht gespeichert, defekt(key, text), check() → { state, person } | null,
 //   beleg: { foto(art) → Promise<Text> | null, datei(file, merk) → Promise<Text> | null, nurPdf } (Papier lesen: src/belege-seite.js), unterlage: { kann(sache), ab(sache) } (Unterlagenliste der Antragsmappe), lib() → Promise<pdf-lib>, schrift() → Promise<{ schrift, fontkit }>, ausgeben(bytes, name) → Promise }
 /* global AntragFertig, Akte, Antragsweg, PdfAusfuellen, Formulare, Navigation, Plz, Antragsfragen, AntragKonto, BelegeSeite, FragenVerzeichnis, Schriftzug, WohngeldAntrag, WbsFelder, AntragSprache, AntragLeseblatt */
-/* global AkteAnlagen, FragenWeiterbewilligung, FragenAnlagen, FragenKindergeld, FragenKinderzuschlag, FragenElterngeld, FragenWohngeld, FragenWbs, FragenRundfunk, FragenSozialhilfe, FragenUnterhaltsvorschuss, FragenBildung, FragenBafoeg, FragenAusweis, FragenPflegegrad, FragenArbeitslosengeld, FragenAsylbewerberleistungen */
+/* global AkteAnlagen, FragenWeiterbewilligung, FragenAnlagen, FragenKindergeld, FragenKinderzuschlag, FragenKizKurz, FragenElterngeld, FragenWohngeld, FragenWbs, FragenRundfunk, FragenSozialhilfe, FragenUnterhaltsvorschuss, FragenBildung, FragenBafoeg, FragenAusweis, FragenPflegegrad, FragenArbeitslosengeld, FragenAsylbewerberleistungen */
 /* global AkteCheck, AkteCheckApp */
 /* exported AntragswegApp */
 var AntragswegApp = (function () {
@@ -41,6 +41,7 @@ var AntragswegApp = (function () {
   var DATEIEN = {
     KG1: [['Antrag auf Kindergeld (KG 1)', 'der Antrag selbst'], { url: BA + 'kg1-antrag-kindergeld_ba036550.pdf' }], KG1ANK: [['Anlage Kind (KG 1 AnK)', 'für jedes Kind'], { url: BA + 'kg1-anlagekind_ba033765.pdf' }],
     KIZ1: [['Antrag auf Kinderzuschlag (KiZ 1)', 'der Antrag selbst'], { url: BA + 'kiz1-antrag_ba036540.pdf' }], KIZ1ANA: [['Anlage Antragsteller (KiZ 1-AnA)', 'Wohnung und Einkommen'], { url: BA + 'kiz1-ana_ba034980.pdf' }], KIZ1ANK: [['Anlage Kind (KiZ 1-AnK)', 'für jedes Kind'], { url: BA + 'kiz1-ank_ba035005.pdf' }],
+    KIZ1K: [['Kurzantrag auf Kinderzuschlag (KiZ 1-K)', 'der Antrag selbst'], { url: BA + 'kiz1-k_ba034985.pdf' }], KIZ5C: [['Anlage zu Unterhalt (KiZ 5c)', 'wenn kein oder wenig Unterhalt kommt'], { url: BA + 'erklaerung-kiz5c_ba036530.pdf' }], KIZ6: [['Anlage zum Vermögen (KiZ 6)', 'bei viel Vermögen'], { url: BA + 'erklaerung-kiz6_ba034560.pdf' }],
     'EG-BUND': [['Antrag auf Elterngeld', 'Bundeseinheitlicher Vordruck, Datei vom Landkreis Zwickau'], { url: 'https://www.landkreis-zwickau.de/uploads/formulare/BundeseinheitlicherElterngeldantragab01042025_851.pdf', ohne: ['SN'], vielleicht: true }, { land: ['SN'], url: 'https://www.landkreis-zwickau.de/uploads/formulare/BundeseinheitlicherElterngeldantragab01042025_851.pdf' }],
     BAF1: [['Formblatt 1', 'der BAföG-Antrag selbst'], { url: BAF + '1.pdf?__blob=publicationFile' }], BAF3: [['Formblatt 3', 'Einkommen der Eltern oder des Ehepartners'], { url: BAF + '3.pdf?__blob=publicationFile' }], BAF4: [['Formblatt 4', 'eigene Kinder'], { url: BAF + '4.pdf?__blob=publicationFile' }],
     'WG-BW': [[MZ, 'Baden-Württemberg'], { url: 'https://sbwmedia.landbw.de/documents/wm/wohngeld/Mietzuschuss%20nach%20dem%20Wohngeldgesetz%20BUND%20bf%20v2.3.pdf' }], 'WG-BB': [[MZ, 'Brandenburg'], { url: 'https://mil.brandenburg.de/sixcms/media.php/9/Mietzuschuss_nach_WoGG_BUND.pdf' }],
@@ -101,7 +102,7 @@ var AntragswegApp = (function () {
   }
   var offeneAkte = null; // Akte des geöffneten Blatts (dasselbe Objekt, an dem der Fragen-Bildschirm arbeitet)
   var FK = 'der Familienkasse', JA = 'des Jugendamts';
-  ANTRAEGE.kindergeld = mitFragen('kindergeld', function () { return FragenKindergeld; }, FK); ANTRAEGE.kiz = mitFragen('kiz', function () { return FragenKinderzuschlag; }, FK);
+  ANTRAEGE.kindergeld = mitFragen('kindergeld', function () { return FragenKindergeld; }, FK); ANTRAEGE.kiz = mitFragen('kiz', function () { return FragenKinderzuschlag; }, FK); ANTRAEGE.kizkurz = mitFragen('kizkurz', function () { return FragenKizKurz; }, FK);
   ANTRAEGE.elterngeld = mitFragen('elterngeld', function () { return FragenElterngeld; }, 'der Elterngeldstelle'); ANTRAEGE.wohngeld = mitFragen('wohngeld', function () { return FragenWohngeld; }, 'der Wohngeldstelle', function () { return null; });
   ANTRAEGE.wbs = mitFragen('wbs', function () { return FragenWbs; }, 'der Behörde', function () { return WbsFelder.FASSUNGEN; }); ANTRAEGE.rundfunk = mitFragen('rundfunk', function () { return FragenRundfunk; }, 'des Beitragsservice');
   ANTRAEGE.gsa = mitFragen('gsa', function () { return FragenSozialhilfe; }, 'des Sozialamts'); ANTRAEGE.uvg = mitFragen('uvg', function () { return FragenUnterhaltsvorschuss; }, JA); ANTRAEGE.but = mitFragen('but', function () { return FragenBildung; }, 'der Behörde');
@@ -109,7 +110,7 @@ var AntragswegApp = (function () {
   ANTRAEGE.alg1 = mitFragen('alg1', function () { return FragenArbeitslosengeld; }, 'der Agentur für Arbeit'); ANTRAEGE.asylblg = mitFragen('asylblg', function () { return FragenAsylbewerberleistungen; }, 'des Amts'); // beide ohne Vordruck: Blatt
   // ---------- Jobcenter: Weiterbewilligung und weitere Anlagen ----------
   // Keine eigene Leistung im Check: nicht in alle(), nur in der Auswahl der Anträge und am Ende des Hauptantrags. Gefüllt wird mit src/akte-anlagen.js und pdf-lib (wie der Hauptantrag)
-  var ZUSATZ = { wba: ['Grundsicherungsgeld: Weiterbewilligung', 'Dein Bescheid läuft bald ab'], anlagen: ['Grundsicherungsgeld: Weitere Anlagen', 'Zum Beispiel zu Unterhalt oder Verwandten im Haushalt'] };
+  var ZUSATZ = { wba: ['Grundsicherungsgeld: Weiterbewilligung', 'Dein Bescheid läuft bald ab'], anlagen: ['Grundsicherungsgeld: Weitere Anlagen', 'Zum Beispiel zu Unterhalt oder Verwandten im Haushalt'], kizkurz: ['Kinderzuschlag: Kurzantrag', 'Nur, wenn schon Kinderzuschlag läuft und alles gleich geblieben ist'] };
   function jobcenter(id, tabelle, nur) {
     [['WBA', 'Weiterbewilligungsantrag', 'der Antrag selbst'], ['VM', 'Anlage VM', 'Vermögen'], ['UH3', 'Anlage UH3', 'Elternteil außerhalb des Haushalts'], ['UH1', 'Anlage UH1', 'Unterhalt nach der Trennung'], ['VE', 'Anlage VE', 'zusammen wohnen'], ['HG', 'Anlage HG', 'Verwandte im Haushalt'], ['SV', 'Anlage SV', 'Krankenversicherung']].forEach(function (x) { if (!DATEIEN[x[0]] && AMT[x[0]]) DATEIEN[x[0]] = [[x[1], x[2]], { url: AMT[x[0]] }]; });
     return Object.assign(mitFragen(id, tabelle, 'des Jobcenters'), {
@@ -121,6 +122,8 @@ var AntragswegApp = (function () {
   function zusatz(id) { return Object.prototype.hasOwnProperty.call(ZUSATZ, id); }
   // Braucht dieser Haushalt eine Anlage, die SoLo füllen kann?
   function anlagenDa(a) { try { return !!a && AkteAnlagen.formulare(a, heute()).some(function (f) { return /^(UH3|UH1|VE|HG|SV)$/.test(f.vordruck); }); } catch (e) { return false; } }
+  // Kurzantrag nur anbieten, wenn Kinderzuschlag läuft: laut Check oder laut Antwort im ganzen Antrag
+  function kizLaeuft(a) { return (ctx.laeuft ? ctx.laeuft() : []).indexOf('kiz') >= 0 || ((a || {}).kiz || {}).laeuft === 'ja'; }
   var danach = ''; // aus dem Hauptantrag zu den Anlagen gewechselt: Zurück führt dorthin
   function wechseln(id, zurueckZu) { antrag.modul().zuruecksetzen(); danach = zurueckZu || ''; startId = id; antragId = id; antrag = ANTRAEGE[id]; holSeite = false; neben = null; lauf++; geruest(); starten(); try { window.scrollTo(0, 0); } catch (e) { /* ohne Fenster */ } }
 
@@ -467,9 +470,10 @@ var AntragswegApp = (function () {
     // Zwei Leistungen mit demselben Antrag (hlu/gsa, bab/bafoeg): eine Zeile, mit dem Namen der passenden Leistung
     (ctx.passend() || []).forEach(function (x) { var id = Object.prototype.hasOwnProperty.call(AUCH, x.id) ? AUCH[x.id] : x.id; if (!Object.prototype.hasOwnProperty.call(ANTRAEGE, id) || da1[id]) return; da1[id] = true; passt.push({ id: id, zeig: x.id, level: x.level }); });
     if ((ctx.laeuft ? ctx.laeuft() : []).indexOf('grundsicherungsgeld') >= 0) { da1.wba = true; passt.unshift({ id: 'wba', level: 'ja', text: 'Damit du das Geld weiter bekommst' }); }
+    if (kizLaeuft(lies(AKTE, akteOk))) { da1.kizkurz = true; passt.push({ id: 'kizkurz', level: 'ja', text: 'Für die nächsten 6 Monate, wenn alles gleich geblieben ist' }); }
     if (anlagenDa(lies(AKTE, akteOk))) { da1.anlagen = true; passt.push({ id: 'anlagen', level: 'ja', text: 'Gehört zu deinem Antrag beim Jobcenter' }); }
     passt = passt.filter(function (x) { return x.level === 'ja'; }).concat(passt.filter(function (x) { return x.level !== 'ja'; }));
-    var rest = Object.keys(ANTRAEGE).filter(function (id) { return !da1[id] && id !== 'anlagen'; }).map(function (id) { return { id: id }; });
+    var rest = Object.keys(ANTRAEGE).filter(function (id) { return !da1[id] && id !== 'anlagen' && id !== 'kizkurz'; }).map(function (id) { return { id: id }; });
     if (passt.length) {
       box.appendChild(el('p', 'aw-klein', 'Das passt zu deinen Angaben im Check:')); liste(passt, box);
       if (rest.length) { var d = el('details', 'aw-mehr'); d.appendChild(el('summary', '', 'Andere Anträge (' + rest.length + ')')); liste(rest, d); box.appendChild(d); if (ziel && d.contains(ziel)) d.open = true; }

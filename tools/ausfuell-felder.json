@@ -372,6 +372,21 @@
   ["KG-Nr\\[","kindergeldnummer"],
   ["Antragsdatum|Datum.*Antrag","datum"]
 ],
+"KIZ1K": [
+  ["KG-Nr\\[","kindergeldnummer"],
+  ["KG-Nr-zweiter","kindergeldnummerPartner"],
+  ["Titel\\[","titel"],
+  ["Datum.*Antrag","datum"],
+  ["-ja\\[","=ohneja"]
+],
+"KIZ5C": [
+  ["KG-Nr\\[","kindergeldnummer"],
+  ["Datum.*Antrag","datum"]
+],
+"KIZ6": [
+  ["KG-Nr\\[","kindergeldnummer"],
+  ["Datum.*Antrag","datum"]
+],
 "KIZ1ANK": [
   ["KG-Nr\\[","kindergeldnummer"],
   ["Antragsdatum|Datum.*Antrag","datum"]

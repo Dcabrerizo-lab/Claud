@@ -11,6 +11,8 @@
 | `src/antragsweg-app.js` | Einbau: ein Eintrag je Leistung (`mitFragen`), amtliche Dateien je Wohnort (`DATEIEN`), Vordrucke wählen und prüfen, Speicher je Vorgang |
 | `src/akte-check.js` | Haushaltsakte → Check: Unterschiede finden, Leeres füllen, bei Widerspruch fragen; Schnittstelle im Kopf der Datei, Anzeige im Arbeitsplatz am PC |
 | `src/vendor/pdfjs/` | repariertes pdf.js für den Browser, erzeugt mit `node tools/pdfjs-web.js`; in der App liegt dieselbe Fassung im Paket |
+| `src/kiz-weitere.js`, `src/kiz-weitere-fragen.js` | Anlagen KiZ 5c (Unterhalt) und KiZ 6 (Vermögen), Teil des Kinderzuschlags; Antworten gelten im laufenden Monat (`setz`, `block`) |
+| `src/kizkurz-antrag.js`, `src/fragen/kiz-kurz.js` | Kurzantrag KiZ 1-K: eigener Eintrag `kizkurz` (`ZUSATZ`), nur bei laufendem Kinderzuschlag sichtbar |
 
 Ladereihenfolge (Liste `ANTRAGSWEG` in `scripts/build.js`, geprüft von `test/test-antraege-einbau.js`): `gleich.js`, `gehoert.js`, `personen-stand.js`, Akte und Rechenteile, dann `gemeinsam.js`, `verzeichnis.js`, die Tabellen (`unterhaltsvorschuss.js` vor `bildung.js`), zuletzt `antragsfragen.js`.
 

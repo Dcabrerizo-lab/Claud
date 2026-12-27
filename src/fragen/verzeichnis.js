@@ -15,7 +15,7 @@
 //   hinweise(e)          → Sätze, die vor dem Drucken zu lesen sind;  online: Adresse, wenn der Antrag im Netz gestellt wird
 var FragenVerzeichnis = (function () {
   'use strict';
-  /* global Akte, AkteAnlagen, AlgAntrag, AntragBogen, AsylblgAntrag, AusweisAntrag, BafoegAntrag, ButAntrag, ElterngeldAntrag, Gehoert, Gleich, KindergeldAntrag, KinderzuschlagAntrag, PdfAusfuellen, PflegegradAntrag, RundfunkAntrag, SozialhilfeAntrag, UvgAntrag, WbsAntrag, WbsFelder, WohngeldAntrag */
+  /* global Akte, AkteAnlagen, AlgAntrag, AntragBogen, AsylblgAntrag, AusweisAntrag, BafoegAntrag, ButAntrag, ElterngeldAntrag, Gehoert, Gleich, KindergeldAntrag, KinderzuschlagAntrag, KizKurzAntrag, PdfAusfuellen, PflegegradAntrag, RundfunkAntrag, SozialhilfeAntrag, UvgAntrag, WbsAntrag, WbsFelder, WohngeldAntrag */
   var node = typeof module !== 'undefined' && typeof require === 'function';
   var K = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('../akte.js') : null; }, W = function () { return typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('../wohngeld-antrag.js') : null; }, B = function () { return typeof AntragBogen !== 'undefined' ? AntragBogen : node ? require('../antrag-bogen.js') : null; };
   var WF = function () { return typeof WbsFelder !== 'undefined' ? WbsFelder : node ? require('../wbs-felder.js') : null; }, PA = function () { return typeof PdfAusfuellen !== 'undefined' ? PdfAusfuellen : node ? require('../pdf-ausfuellen.js') : null; };
@@ -68,7 +68,8 @@ var FragenVerzeichnis = (function () {
       var wba = T.antrag === 'weiterbewilligung', alle = function (e) { return wba ? M.formulareWba(e.a, e.tag) : M.formulare(e.a, e.tag).filter(function (f) { return !/^(HA|WEP|KI|KDU|EK|VM)$/.test(f.vordruck); }); }, kann = function (f) { return PA().FASSUNGEN.some(function (x) { return x.vordruck === f.vordruck; }); };
       return weg(M, { fehlende: function (e) { return alle(e).reduce(function (l, f) { return l.concat(M.fehlende(e.a, f.vordruck, f.person || 0, e.tag)); }, []); }, formulare: function (e) { return alle(e).map(function (f) { return { vordruck: kann(f) ? f.vordruck : '', name: f.vordruck === 'WBA' ? 'Weiterbewilligungsantrag' : f.vordruck === '?' ? 'Weitere Anlage: bitte beim Jobcenter fragen' : 'Anlage ' + f.vordruck, person: f.person, vielleicht: !!f.vielleicht, f: f }; }); },
         eintraege: function (e, x) { return M.eintraege(e.a, x.f.vordruck, x.f.person || 0, e.tag); }, vonHand: function (e, x, erg) { return x.vordruck ? M.vonHand(e.a, x.f.vordruck, x.f.person || 0, e.tag, erg) : wba && x.f.vordruck === '?' ? [] : ['ganz:' + (x.f.vordruck || '?')]; }, fuellen: function (w, bytes, liste, x) { return M.fuellen(PA(), w.L, bytes, x.f.vordruck, liste, w.schrift || {}); }, blatt: function () { return null; } });
-    }]
+    }],
+    [function () { return typeof KizKurzAntrag !== 'undefined' ? KizKurzAntrag : node ? require('../kizkurz-antrag.js') : null; }, function (M) { return weg(M, { kinderAussen: true, stelle: 'bei der Familienkasse', hinweise: function () { return ['Der Kurzantrag geht nur jedes zweite Mal. Beim nächsten Antrag brauchst du wieder den ganzen Antrag mit Nachweisen.']; } }); }]
   ];
   // Verzeichnis-Eintrag zur Tabelle; null = unbekannter Antrag
   // Ein Kind, das nicht hier lebt (p.lebtWoanders oder Antwort „nein“ auf „Wohnt … bei dir?“ beim Kindergeld), zählt nur in Anträgen mit kinderAussen: true. Für alle anderen heißt seine Rolle

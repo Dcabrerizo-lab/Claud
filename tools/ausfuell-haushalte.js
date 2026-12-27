@@ -8,7 +8,7 @@ const A = src('akte.js'), P = src('pdf-ausfuellen.js'), AN = src('akte-anlagen.j
 const { zufall, antwort } = require(path.join(ROOT, 'test', 'fragen-lauf.js'));
 global.Akte = A; global.Gleich = src('gleich.js'); // wie in der App: beide sind da (spart das ständige Nachladen)
 const TAG = '2026-12-25', VERSUCHE = 40, MEHR = 8;
-const TABELLE = { KG: 'kindergeld', KIZ: 'kinderzuschlag', EG: 'elterngeld', BAF: 'bafoeg', WG: 'wohngeld', WBS: 'wbs', UVG: 'unterhaltsvorschuss', BUT: 'bildung', SGB12: 'sozialhilfe', SB: 'ausweis', WBA: 'weiterbewilligung', ANL: 'anlagen' };
+const TABELLE = { KG: 'kindergeld', KIZ: 'kinderzuschlag', KIZ1K: 'kiz-kurz', EG: 'elterngeld', BAF: 'bafoeg', WG: 'wohngeld', WBS: 'wbs', UVG: 'unterhaltsvorschuss', BUT: 'bildung', SGB12: 'sozialhilfe', SB: 'ausweis', WBA: 'weiterbewilligung', ANL: 'anlagen' };
 const LAND = { UVG: 'NI', BUT: 'BW', 'SGB12-H': 'NI', 'SGB12-SR': 'BY' };
 const kopie = (o) => JSON.parse(JSON.stringify(o)), zwei = (n) => String(n).padStart(2, '0');
 
@@ -69,6 +69,7 @@ const SCHL = (q) => q.k || q.feld + (typeof q.ja === 'boolean' ? (q.ja ? '=ja' :
 function fall(k, g, art, start) {
   const { T, N } = weg(g), z = zufall(start * 7919 + ({ voll: 13, gross: 29 }[art] || 0)), a = A.kennungen(HAUSHALT[art]()), land = LAND[k] || LAND[g] || k.replace(/^[^-]+-/, '').slice(0, 2);
   const e = { a, privat: null, tag: TAG, land: LAND[k] || LAND[g] ? land : /^(WG|WBS|SB)$/.test(g) ? land : 'NI', form: g === 'SGB12' ? k.slice(6) : '' };
+  if (k === 'KIZ1K') a.personen.forEach((p) => { if (p.geb === '10.10.2026') p.geb = '10.10.2022'; }); // Geburt in den letzten 6 Monaten: Kurzantrag geht nicht
   if (g === 'EG' && art === 'einfach') a.personen[1].geb = '10.10.2026';
   if (g === 'WG') { const last = /^WGL-/.test(k); a.wohnen = last ? 'eigentum' : 'miete'; a.wg = { art: a.wohnen }; } // Mietzuschuss oder Lastenzuschuss
   if (g === 'BAF') a.personen[art === 'einfach' ? 0 : 4].baf = { will: z() < 0.7 ? 'bafoeg' : z.aus(['bab', 'abg']) };

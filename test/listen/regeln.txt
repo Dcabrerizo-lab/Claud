@@ -152,6 +152,7 @@ node test/test-lastenzuschuss.js
 node test/test-angaben-vollstaendig.js
 node test/test-wbs-antrag.js
 node test/test-kinderzuschlag-antrag.js
+node test/test-kiz-weitere.js
 node test/test-fragen-kinderzuschlag.js
 node test/test-schriftzug.js
 node test/test-kindergeld-antrag.js

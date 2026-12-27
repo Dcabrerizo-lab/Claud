@@ -5671,6 +5671,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-kiz-weitere",
+   "bereich": "Bedienung",
+   "pruefung": "Kinderzuschlag, weitere Vordrucke: Kurzantrag KiZ 1-K nur bei laufendem Kinderzuschlag und fünfmal sicherem „Nein“ (nie bei „Weiß ich nicht“, offener oder alter Antwort, Baby in den letzten 6 Monaten); Anlage Unterhalt KiZ 5c nur für Kinder mit Kinderzuschlag, deren anderer Elternteil woanders lebt und die keinen oder zu wenig Unterhalt und keinen Vorschuss bekommen; Anlage Vermögen KiZ 6 nur bei erheblichem Vermögen; Grund passt zu Alter und Familienstand; keine halben Zeilen; richtige Person oben; Antworten nur aus dem laufenden Monat; Unterschrift, Datum, Kindergeldnummer nie",
+   "herkunft": "Auftrag David 27.12.2026 (weitere Vordrucke automatisch ausfüllen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kiz-weitere.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-fragen-kinderzuschlag",
    "bereich": "Bedienung",
    "pruefung": "Fragen-Tabelle Kinderzuschlag: 600 Zufallshaushalte werden immer fertig (auch im nächsten Monat mit veralteten Angaben), richtiger 6-Monats-Zeitraum mit und ohne laufenden Kinderzuschlag, genaue Tage bei 1 bis 12 Tagen, Bestätigung immer mit Datum, jeder Punkt „von Hand“ mit Text; stellt die zweite Person den Antrag, landet jede Antwort bei der echten Person; neue Partnerin, neuer Partner, anderes Kind, Umzug erben keine Antworten, Schreibfehler löscht nichts; jede Frage mit der Vordruckzeile verglichen (fragen-wortlaut-familie.json); „Stimmt das noch?“ zeigt jede Angabe aus dem Antrag; anderer Vorname auf derselben Karte: fragen statt still löschen",
