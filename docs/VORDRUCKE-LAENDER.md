@@ -355,3 +355,53 @@ Kein Landesvordruck gefunden; Städte und Landkreise haben eigene. SoLo liefert 
 | Bremen, AntragAsylbLG.pdf | unbekannt | Server lehnt ab (403): Datei nachreichen, prüfen, ob sie landesweit gilt |
 | Potsdam 2024 | unbekannt | Verbindung abgebrochen: Datei nachreichen |
 | Berlin (service.berlin.de/dienstleistung/324475) | – | nicht geöffnet, offen |
+
+# Bayerisches Landespflegegeld (Stand 27.12.2026)
+Ein Vordruck für ganz Bayern: „Antrag auf Landespflegegeld“, Landesamt für Pflege, 46 Felder, Datei vom 03.09.2026. `src/lpg-antrag.js`, Fragen `src/fragen/landespflegegeld.js`, Test am Original: `LPG_PDF=<Datei> node test/test-lpg-antrag.js`.
+
+- Quellen (geladen 27.12.2026): Datei https://www.lfp.bayern.de/wp-content/uploads/2024/01/Antrag_Landespflegegeld.pdf (verlinkt im BayernPortal, https://www.bayernportal.de/dokumente/leistung/012516151850); lfp.bayern.de/landespflegegeld führt über bestellen.bayern.de zur bytegleichen Datei. Gesetz: https://www.gesetze-bayern.de/Content/Document/BayLPflGG/true (Fassung ab 01.01.2026).
+- Angeboten nur bei Meldung in Bayern (Frage), ab Pflegegrad 2 und wenn es noch nicht bewilligt ist (der Antrag wirkt fort, Art. 3 Abs. 1 Satz 3).
+- 31 Felder füllt SoLo, 12 stehen in „selbst eintragen“, 3 haben einen Grund (BIC nur Ausland, Kreuze zu den Anlagen).
+- Fallen: Das Feld für die E-Mail der vertretenden Person heißt wie die Einwilligung zum KI-Training. Feldhilfe „Wohnort“ steht am Feld Straße. Felder in Kästchen: Nachname, Vorname höchstens 30, Straße und Ort höchstens 21 Zeichen; längeres steht in „selbst eintragen“.
+
+# Beratungshilfe und Prozess- oder Verfahrenskostenhilfe (Stand 27.12.2026, Anwaltsprüfung steht aus)
+**Schalter:** `GERICHT` in `src/antragsweg-app.js`, seit 27.12.2026 **aus**, bis der Anwalt zustimmt (die Browser-Tests überspringen beide dann mit Hinweis). `false` nimmt beide Vordrucke, ihre Einträge und Adressen weg (Test `test/test-gericht-schalter.js`). `src/recht-antrag.js` (Rechenteil), `src/recht-fragen.js` (ein Wortlaut für beide), `src/fragen/beratungshilfe.js`, `src/fragen/prozesskostenhilfe.js`. Test am Original: `RECHT_PDF=<Ordner mit BH-BY.pdf, PKH.pdf> node test/test-recht-antrag.js`.
+
+| Vordruck | Geltung | Datei | Felder | SoLo füllt | selbst | Quelle, geladen 27.12.2026 |
+|---|---|---|---|---|---|---|
+| Antrag auf Bewilligung von Beratungshilfe (AVR 070, 07.26) | Formular nach Anlage 1 BerHFV, bundesweit vorgeschrieben; SoLo nimmt die Datei nur in Bayern | 05.11.2026 | 121 | 96 | 18 (7 füllt das Gericht) | https://www.justiz.bayern.de/media/pdf/lebenslagen/bayernportal/antrag_auf_bewilligung_von_beratungshilfe.pdf, verlinkt auf https://www.bayernportal.de/dokumente/leistung/765535030442 |
+| Erklärung über die persönlichen und wirtschaftlichen Verhältnisse | bundesweit, § 1 PKHFV | 08.07.2026 | 286 (2 Unterschriftsfelder) | 208 | 78 | https://service.justiz.de/Erklaerung_Prozesskostenhilfe.pdf (gleiche Felder: mv-justiz.de) |
+
+Beratungshilfe, andere Dateien (geladen 27.12.2026), bewusst nicht aufgenommen → Blatt, Hinweis auf Amtsgericht und service.justiz.de:
+
+| Land | Datei | Grund |
+|---|---|---|
+| NI | JV 200, Amtsgerichte Northeim (113 Felder, 2021) und Bersenbrück (114, 2020) | Text veraltet („Arbeitslosengeld II“) |
+| NI | JV 200, Amtsgericht Hannover (64, 2008) | Fassung vor der Verordnung von 2014 |
+| SN | Amtsgericht Leipzig (186) | vier Personenzeilen teilen einen Feldnamen; Knopf „Absenden“ und Adressen eines Testservers in der Datei |
+| SN | Amtsgericht Marienberg | ausgefülltes Muster, kein leerer Vordruck |
+| NW | justiz.nrw | Verbindung abgebrochen: Datei nachreichen |
+| HH, HB | – | öffentliche Rechtsberatung statt Beratungshilfe (§ 12 Abs. 1 BerHG) |
+
+- Offen für den Anwalt: Darf die Datei aus Bayern bundesweit angeboten werden? Das Formular ist nach § 1 Nr. 1 BerHFV überall dasselbe.
+- Fallen: Die Schrift der Felder ist nach MacRoman kodiert, Umlaute stünden falsch im Ausdruck; zwei Felder der Beratungshilfe sind niedriger als ihre Schrift, der Eintrag wäre unsichtbar. `FrageBau.fuellen` behebt beides vor dem Füllen. Feldnamen der Erklärung sind nach 100 Zeichen abgeschnitten. „Raten laufen bis“ fasst zwei Zeichen, „Ich zahle davon“ (D) höchstens zwei Ziffern → von Hand.
+- Recht (gelesen 27.12.2026, gesetze-im-internet.de): §§ 1, 2 BerHFV, §§ 6, 12 BerHG, §§ 114, 117 ZPO, § 1 PKHFV, § 113 FamFG. Nicht abrufbar: § 2 PKHFV (die Regel zur Sozialhilfe steht im Vordruck selbst).
+
+# Änderung beim Jobcenter mitteilen (Stand 27.12.2026)
+`src/jcmeldung-antrag.js`, Fragen `src/fragen/jcmeldung.js`, Test am Original: `VAEM_PDF=<Ordner mit VAEM-K.pdf, VAEM-S.pdf> node test/test-jcmeldung-antrag.js`. Einstieg: Auswahl der Anträge und Seite „Hat sich etwas geändert?“ beim Grundsicherungsgeld.
+
+| Jobcenter | Vordruck | Felder | SoLo füllt | selbst | Quelle, geladen 27.12.2026 |
+|---|---|---|---|---|---|
+| Köln | Jobcenter-VÄM - 04/2026 | 105 | 103 | 2 (Datum der Unterschriften) | https://www.jobcenterkoeln.de/wp-content/uploads/2026/06/veraenderungsmitteilung-sgb2.pdf |
+| Stuttgart | Jobcenter VÄM 07/26 | 89 | 86 | 3 (dazu das Aktenzeichen) | https://www.stuttgart.de/medien/ibs/antrag_vaem.pdf |
+| alle anderen | Brief mit denselben Angaben | | | Anschrift des Jobcenters | § 60 Abs. 1 Satz 1 Nr. 2 und Abs. 2 SGB I |
+
+- Welches Jobcenter zahlt, wählt die Person selbst. Aus dem Wohnort wird nichts abgeleitet: Nach einem Umzug wäre das neue Jobcenter falsch.
+- Der Kölner Vordruck sieht aus wie ein bundesweites Muster der Bundesagentur für Arbeit. Die Bundesagentur veröffentlicht ihn aber nicht: „Das PDF-Formular … erhalten Sie bei Bedarf bei Ihrem Jobcenter“ (https://www.arbeitsagentur.de/arbeitslos-arbeit-finden/downloads-arbeitslos-arbeit-finden, gelesen 27.12.2026). Deshalb gilt er in SoLo nur für Köln.
+- Falle Stuttgart: Spalten der Tabelle „Einzug“ heißen `TextField`, `TextField_1` …, die letzte Spalte der ersten Zeile heißt `Person`. Kein Kreuz für „Anspruch gegenüber Dritten“ und „Unfall“ → Hinweis.
+
+# Zuzahlungsbefreiung der Krankenkasse: nicht gebaut (geprüft 27.12.2026)
+§ 62 SGB V (docs/gesetze-stand.json, Abruf 03.12.2026) nennt keine Form. Trotzdem kein eigenes Schreiben:
+- Abs. 1 und 2: Die Kasse rechnet mit den Bruttoeinnahmen des ganzen Jahres aller Angehörigen im Haushalt, Freibeträgen und den gezahlten Zuzahlungen. SoLo kennt diese Jahreswerte und Quittungen nicht, sie müssten ganz neu gefragt werden. Bei schwerer chronischer Krankheit braucht die Kasse zusätzlich den Nachweis der Dauerbehandlung (Abs. 1 Satz 6).
+- § 60 Abs. 2 SGB I: Vorgesehene Vordrucke sollen benutzt werden, jede Kasse hat ihren eigenen.
+- Die Karte „Zuzahlungen“ nennt Grenze, Stelle und Quittungen schon; ein Brief ohne diese Angaben brächte nur den Vordruck der Kasse ins Haus.

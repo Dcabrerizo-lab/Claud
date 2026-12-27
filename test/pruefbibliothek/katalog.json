@@ -7477,6 +7477,168 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-recht-pdf",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Beratungshilfe (Vordruck nur in Bayern, sonst Blatt und Amtsgericht) und Erklärung zur Prozess- oder Verfahrenskostenhilfe (bundesweit): kein Vordruck, wenn eines der vier Kreuze der Beratungshilfe nicht passt, und keiner in Hamburg und Bremen; eine Antwort gilt für beide Vordrucke; offene Frage nie „nein“, auch nicht bei Einnahmearten und Vermögen; Angaben zum Ehepartner nur bei Verheirateten; Zahlbetrag nur bei Angehörigen außerhalb; Summen nur aus bestätigten Beträgen, einmaliges Geld nie geschätzt; Miete der alten Wohnung nie; Umlaute und kleine Felder im Ausdruck lesbar; keine Aussage zu Erfolgsaussichten; Unterschrift, Ort, Datum und Felder des Gerichts nie",
+   "herkunft": "Auftrag David 27.12.2026 (weitere Formulare)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-recht-antrag.js#rechtantrag"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-jcmeldung",
+   "bereich": "Bedienung",
+   "pruefung": "Änderung beim Jobcenter mitteilen: Vordruck nur für die Jobcenter Köln und Stuttgart und nur, wenn die Person ihr Jobcenter selbst nennt, für alle anderen ein Brief mit denselben Angaben; nur Gewähltes angekreuzt; richtige Person bei jeder Änderung; altes Konto nie als neues eingetragen; Mitteilung aus einem früheren Monat fängt leer an; Anlagen je Änderung genannt; Unterschrift und ihr Datum nie",
+   "herkunft": "Auftrag David 27.12.2026 (weitere Formulare)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-jcmeldung-antrag.js#jcmeldung"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-gericht-schalter",
+   "bereich": "Bedienung",
+   "pruefung": "Ein Schalter (GERICHT in src/antragsweg-app.js) nimmt Beratungshilfe und Prozess- oder Verfahrenskostenhilfe ganz aus der App: Auswahl, Fragen, Adressen; alle anderen Anträge bleiben gleich. Beide Stellungen geprüft, solange die Anwaltsprüfung aussteht",
+   "herkunft": "Auftrag David 27.12.2026 (weitere Formulare)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-gericht-schalter.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antwort-bezug",
+   "bereich": "Bedienung",
+   "pruefung": "Fehlerart „alte Antwort überlebt einen Wechsel“ (Landespflegegeld, Beratungshilfe, Prozesskostenhilfe, Änderung beim Jobcenter): Jede Frage nennt in BINDUNG, woran ihre Antwort hängt (Person, Rolle, Haushalt, Familienstand, Anschrift, Monat, Jahr, Rechtssache); jeder Wechsel wird ausgeführt, danach gilt die Antwort nicht und steht in keinem Vordruck; Ergänzen löscht nichts; eine neue Frage ohne Bindung macht den Test rot. Folgebeträge (Eigenanteil, Netto, Steuern, Sozialbeiträge): Jeder Betrag ist zugeordnet, jede Quelle wird einzeln geändert, der Folgebetrag wird neu gefragt; ein Teil über dem Ganzen ist ein Widerspruch. Übersicht: node test/test-antwort-bezug.js --tabelle",
+   "herkunft": "Opus-Prüfung der neuen Vordrucke, 27.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antwort-bezug.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-lpg-stichtag",
+   "bereich": "Bedienung",
+   "pruefung": "Landespflegegeld: Wohnsitz zählt am 31. Dezember, Pflegegrad 2 an einem Tag des Jahres genügt (Art. 2 BayLPflGG); nie Absage nur wegen des heutigen Pflegegrads oder der heutigen Anschrift; laufender Widerspruch: Antrag mit Hinweis; Januar bis März wird nach dem Jahr gefragt; passt nur das letzte Jahr nicht, führt die Seite zur Jahresfrage; früherer Pflegegrad mit Datum nach dem Antragsjahr ist ein Widerspruch; Meldeanschrift einer anderen Person nie still die eigene; Vertretung wandert nicht von Betreuung zu Vollmacht (Marken [lpg-jahr], [lpg-melde], [lpg-rolle])",
+   "herkunft": "Opus-Prüfung der neuen Vordrucke, 27.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-lpg-antrag.js#lpg-jahr",
+    "test/test-lpg-antrag.js#lpg-melde",
+    "test/test-lpg-antrag.js#lpg-rolle"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-vaem-person",
+   "bereich": "Bedienung",
+   "pruefung": "Änderung beim Jobcenter: Wird die gemeldete Person entfernt, fragt SoLo neu und nimmt nie die übrige; Kasse, Nummer, Arbeitgeber und Tage wandern bei anderer Person nicht mit; „Mutter“ beim Einzug nicht nach Personenwechsel; Jobcenter nach Umzug neu gefragt; Nummer der Bedarfsgemeinschaft nach Jobcenterwechsel nie still weiterverwendet (Marken [vaem-fort], [vaem-person], [vaem-zeile], [vaem-jc], [vaem-bg])",
+   "herkunft": "Opus-Prüfung der neuen Vordrucke, 27.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-jcmeldung-antrag.js#vaem-fort",
+    "test/test-jcmeldung-antrag.js#vaem-person",
+    "test/test-jcmeldung-antrag.js#vaem-zeile",
+    "test/test-jcmeldung-antrag.js#vaem-jc",
+    "test/test-jcmeldung-antrag.js#vaem-bg"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-recht-wechsel",
+   "bereich": "Bedienung",
+   "pruefung": "Beratungs- und Prozesskostenhilfe: Bei Ehe wird nach dem Vermögen, den Schulden und Belastungen beider gefragt; nach Umzug Fläche, Zimmer und Eigenanteil neu; nach Scheidung im selben Monat steht nichts vom früheren Ehepartner im Vordruck, Eigenes bleibt; andere Rechtssache: Kreuze B 1 bis 4 neu (Marken [recht-ehe], [recht-umzug], [recht-scheidung], [recht-sache], [recht-hand])",
+   "herkunft": "Opus-Prüfung der neuen Vordrucke, 27.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-recht-antrag.js#recht-ehe",
+    "test/test-recht-antrag.js#recht-umzug",
+    "test/test-recht-antrag.js#recht-scheidung",
+    "test/test-recht-antrag.js#recht-sache",
+    "test/test-recht-antrag.js#recht-hand"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-lpg-pdf",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Bayerisches Landespflegegeld, je Person ein Antrag (Vordruck des Landesamts für Pflege, 46 Felder): kein Vordruck bei Meldung außerhalb Bayerns, schon bewilligtem Landespflegegeld oder Pflegegrad 1 und keinem; Anschrift außerhalb Bayerns ist ein Widerspruch; wer unterschreibt, passt zum Alter, bei Vertretung wird gefragt, wer es ist; Konto nur, wenn der gespeicherte Inhaber zur Antwort passt; Angaben nie bei der falschen Person; Pflegegrad und Konto nur mit Bestätigung aus diesem Kalendermonat; Unterschrift, Datum, Einwilligung und „Anlage liegt bei“ nie",
+   "herkunft": "Auftrag David 27.12.2026 (weitere Formulare)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-lpg-antrag.js#lpgantrag"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-but-pdf",
    "bereich": "Bedienung",
    "pruefung": "Haushaltsakte → Bildung und Teilhabe, je Kind ein Antrag (Datenblatt bundesweit, Vordruck Landkreis Heilbronn): Art der Stelle folgt aus der bezogenen Leistung (Jobcenter, Sozialamt, Stelle für Asylbewerberleistungen, kommunale Stelle), bei mehreren wählt die Person, nie SoLo; je Leistung bewilligt/beantragt/nein, nur Bewilligtes angekreuzt; nur beantragt bei verschiedenen Stellen: Hinweis ohne Stelle; Anschrift und Schule stehen immer da, auch wenn der Wohnort beim Unterhaltsvorschuss geheim ist (David 26.12.2026); Ausbildungsvergütung und ab 25 sperren nur Bildungsleistungen, nicht Teilhabe; jede offene Frage gemeldet, nie „nein“; veränderliche Angaben nur mit Bestätigung aus diesem Kalendermonat; Schulbedarf, Schulweg und Lernförderung nur mit Schule, Teilhabe nur unter 18; Zuschuss und Schule nie halb eingetragen; Angaben nie beim falschen Kind; „ist beigefügt“, Einwilligung und Unterschrift nie; Text im Ausdruck sichtbar",
