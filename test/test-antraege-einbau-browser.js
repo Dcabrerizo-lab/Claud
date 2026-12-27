@@ -131,7 +131,7 @@ if (/var GERICHT = false;/.test(fs.readFileSync(path.join(ROOT, 'src', 'antragsw
     const vorher = await p.evaluate(() => window.Antragsfragen.offen(window.__awCtx.antraege[0]).map((e) => e.key)); ck('keine Frage nach Name, Geburtsdatum, Anschrift', !vorher.some((k) => /#(vor|nach|geb|str|nr|plz|ort|anschrift)$/.test(k)), vorher);
     const r2 = await fahren(KI, START + 6), doppelt = r2.gefragt.filter((k) => /^(person|familie|kasse|wohnen)\//.test(k) && r1.gefragt.includes(k)); ck('Kinderzuschlag danach vollständig', !r2.fehler.length, r2); ck('keine gemeinsame Frage doppelt', !doppelt.length, doppelt);
     // ---------- Konto ----------
-    const kn = p.locator('#aw button', { hasText: 'Konto, Steuer-ID' }); ck('Knopf „Konto“ im Kinderzuschlag', !!(await kn.count()));
+    const kn = p.locator('#aw button', { hasText: 'Konto und Nummern' }); ck('Knopf „Konto“ im Kinderzuschlag', !!(await kn.count()));
     if (await kn.count()) {
       await kn.click(); ck('Seite „Konto und Nummern“', /Konto und Nummern/.test(await h())); await p.fill('#aw [data-ak="iban"]', 'DE89370400440532013001'); await p.locator('#aw [data-ak="iban"]').blur(); ck('falsche IBAN wird erklärt', /IBAN stimmt nicht/.test(await p.textContent('#aw .aw')));
       await p.fill('#aw [data-ak="iban"]', 'DE89370400440532013000'); await masse('Konto'); await bild('Konto'); await p.click('#awClose'); ck('Zurück von der Konto-Seite: wieder der Antrag', /Dein Antrag|Fast fertig|Noch nicht/.test(await h()), await h());
