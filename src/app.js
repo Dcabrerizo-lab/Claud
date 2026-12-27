@@ -4719,7 +4719,7 @@
   // Mit PIN schneller speichern: beim Verlassen eines Feldes sofort
   document.addEventListener('focusout', function (e) { if (tresor && tresor.bereit() && (tresor.pinAn() || tresor.aktiv().gesperrt) && e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && saveTimer) flush(); });
   // Web: in einem anderen Fenster geändert -> neu laden, damit nichts überschrieben wird
-  window.addEventListener('storage', function (e) { if (e.key === Vorgaenge.SCHLUESSEL) { clearTimeout(saveTimer); saveTimer = null; vgNeuStart(); } });
+  window.addEventListener('storage', function (e) { if (e.key === Vorgaenge.SCHLUESSEL) { clearTimeout(saveTimer); saveTimer = null; if (tresor) tresor.stilllegen(); vgNeuStart(); } }); // stilllegen: sonst schriebe dieses Fenster beim Verlassen seinen alten Stand über den neuen
   // Angaben des geöffneten Vorgangs neu laden (nach Wechsel, neuem Vorgang, Löschen)
   function vgNeuLaden() {
     if (!$('mappe').hidden) closeMappe();
@@ -4995,7 +4995,8 @@
   // Nach dem Öffnen von SoLo beginnt immer ein leerer Vorgang (src/vorgaenge.js sitzungBeginnen, David 27.12.2026). Der Knopf auf der Startseite öffnet
   // den letzten wieder; nicht für die Beratung (dort die Fallliste) und nie in der Ansicht für Ratsuchende. Test [frischer-start]
   function vgWeiterZeigen() { var b = $('startWeiter'); if (b) b.hidden = !!rsAnsicht || faelleAn() || !(tresor && tresor.bereit && tresor.bereit() && tresor.vorher()); }
-  if ($('startWeiter')) $('startWeiter').addEventListener('click', function () { var id = tresor.vorher(); if (!id) return; vgOeffnen(id); bwZuOrdner(true); });
+  if ($('startWeiter')) $('startWeiter').addEventListener('click', function () { flush(); var id = tresor.vorher(); if (!id) { vgWeiterZeigen(); return; } vgOeffnen(id); bwZuOrdner(true); });
+  if (window.MutationObserver) new MutationObserver(vgWeiterZeigen).observe($('app'), { attributes: true, attributeFilter: ['data-ansicht'] }); // zurück auf der Startseite: Knopf weg, sobald neue Angaben da sind
   function vgRender() {
     schutzAnwenden(); vgWeiterZeigen();
     vgKopf(); fzOeffnen();
@@ -5033,7 +5034,9 @@
     if (!mehrere) h3.classList.add('vh'); // ein Vorgang: keine Liste, Überschrift nur für Screenreader
     var msg = vgEl('p', 'msg', msgAlt); msg.id = 'vgMsg'; msg.setAttribute('role', 'status');
     var ul = vgEl('ul', 'vg-liste');
+    var startLeer = !beratung && !!tresor.vorher(); // leerer Vorgang nach dem Öffnen: für Ratsuchende keine eigene Zeile „Ohne Namen“
     if (mehrere) liste.forEach(function (v) {
+      if (startLeer && v.id === a.id) return;
       var offen = v.id === a.id, zu = v.gesperrt && !v.offen, li = vgEl('li', (offen ? 'vg-offen' : '') + (v.gesperrt ? ' vg-gesperrt' : ''));
       var z = vgEl(offen ? 'div' : 'button', 'vg-zeile'); if (!offen) { z.type = 'button'; z.addEventListener('click', function () { if (zu) { vgGForm(li, z, v, 'oeffnen'); return; } vgOeffnen(v.id); var h = $('vgH'); if (h) h.focus(); }); }
       if (zu) z.setAttribute('aria-expanded', 'false');
@@ -5042,7 +5045,7 @@
       if (v.gesperrt) z.appendChild(vgSchloss()); else z.appendChild(vgEl('span', 'vg-kreis', vgKuerzel(v))).setAttribute('aria-hidden', 'true');
       // Gesperrt und zu: nur neutraler Titel (und ein freiwilliger Kurzname), kein Datum
       var tx = vgEl('span', 'vg-txt'); tx.appendChild(vgEl('b', null, zu ? t('vgp.titel') : vgName(v)));
-      var st = vgEl('span', 'vg-st', offen ? t(v.gesperrt ? 'vgp.st.offen' : 'vg.offen') : zu ? (v.name || t('vgp.st.zu')) : t('vg.geaendert', { datum: vgDatum(v.geaendert) }));
+      var st = vgEl('span', 'vg-st', offen ? t(v.gesperrt ? 'vgp.st.offen' : 'vg.offen') : zu ? (v.name || t('vgp.st.zu')) : t('vg.geaendert', { datum: vgDatum(v.geaendert) + (v.name ? '' : ', ' + new Date(v.geaendert).toTimeString().slice(0, 5)) })); // ohne Namen nur an der Uhrzeit zu unterscheiden
       tx.appendChild(st);
       if (v.ablauf && !zu) tx.appendChild(vgEl('span', 'vg-st vg-ablauf', t('vg.loeschtAm', { datum: vgDatum(v.ablauf) })));
       z.appendChild(tx);
@@ -6410,6 +6413,7 @@
       t: tL, lang: function () { return lang; }, datum: function (d) { return Fmt.datum(d, lang); }, roh: StoreRoh, neu: ordnerRender,
       alle: function () { return friAlle(false); }, // Anzeige: in der Ansicht für Ratsuchende nur der geöffnete Vorgang (rsSicht)
       geraetAlle: function () { return friAlle(true); },
+      andere: function () { return !rsAnsicht && !beratung; }, // Fristen der übrigen eigenen Vorgänge mitzeigen (nie in der Beratung: andere Personen)
       nurLesen: function () { return !!rsAnsicht; }, // Ansicht für Ratsuchende: kein Erinnerungs-Schalter // nur für die Erinnerungen auf dem Handy (Texte ohne Namen): alle Vorgänge des Geräts
       mitteilung: function () { return NATIVE ? plug('LocalNotifications') : null; }, // Erinnerung auf dem Handy (nur App, freiwillig)
       ablauf: function () { var a = tresor && tresor.bereit() ? tresor.aktiv() : null; return a && a.ablauf ? new Date(a.ablauf) : null; },

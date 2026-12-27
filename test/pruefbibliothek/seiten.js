@@ -108,6 +108,8 @@ async function sitzung(browser, f, opt) {
   if (opt.einfach) basis['lotse.einfachSprache'] = '1';
   await ctx.addInitScript(() => { window.SOLO_TRENNUNG = true; }); // weiche Trennstellen wie beim Nutzer (src/trennung.js)
   await ctx.addInitScript(([lage, basis]) => {
+    // Jede Seite wird mit vorgegebenem Speicher neu geöffnet; der frische Start (leerer Vorgang nach dem Schließen) hat seinen eigenen Test (test-frischer-start.js)
+    window.__SOLO_TEST__ = true;
     window.__fvLage = new Function('return (' + lage + ')()');
     // Speicher für die nächste Seite (geheZu): im selben Dokument vor dem App-Code setzen, übergeben über window.name. Setzt man ihn auf
     // einer anderen Seite (eigener Renderer), sieht die App unter Last manchmal noch den alten Stand (localStorage wird zwischen Prozessen

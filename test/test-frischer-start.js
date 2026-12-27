@@ -40,6 +40,18 @@ async function tresorTeil() {
   // Große Schrift bleibt, Name zählt als Vorgang
   mem = {}; neueSitzung(); t = auf(mem); t.set('lotse.state', ST(620, { big: true })); await t.fertig(); neueSitzung(); t = auf(mem); ck('große Schrift bleibt, sonst leer', JSON.parse(lies(t)).big === true && !Object.keys(JSON.parse(lies(t)).s).length && !!t.vorher(), lies(t));
   mem = {}; neueSitzung(); t = auf(mem); t.neu('Familie M.'); await t.fertig(); neueSitzung(); t = auf(mem); ck('benannter Vorgang ist nach dem Öffnen nicht geöffnet', t.aktiv().name === '', t.aktiv());
+  // Prüfer-Funde 27.12.2026: jeder Schreibweg direkt nach dem Öffnen (falsche PIN eines alten gesperrten Vorgangs, Sperren) zieht richtig nach
+  mem = {}; neueSitzung(); t = auf(mem); t.neu('B'); t.set('lotse.state', ST(9)); await t.fertig(); const gb = t.aktiv().id; await t.gSperren(gb, '739154', ''); await t.fertig(); t.set('lotse.state', ST(620)); await t.fertig(); neueSitzung(); t = auf(mem);
+  ck('gesperrter Vorgang daneben: leer geöffnet', lies(t) == null, lies(t)); await t.gOeffnen(gb, '111119').catch(() => {}); t = auf(mem); ck('falsche PIN nach dem Öffnen, dann neu laden: weiter leer, nichts doppelt', lies(t) == null && alle(t).join() === ST(620), [lies(t), alle(t)]);
+  // Speicher voll: Löschen oder Anlegen direkt nach dem Öffnen nimmt dem vorigen Vorgang nichts
+  for (const tu of ['neu', 'loeschen', 'oeffnen', 'kopie']) {
+    mem = {}; neueSitzung(); t = auf(mem); t.neu('X'); t.set('lotse.state', ST(7)); await t.fertig(); const x7 = t.aktiv().id; t.neu('Y'); t.set('lotse.state', ST(620)); await t.fertig(); neueSitzung();
+    t = auf(mem, {}, { voll: (k) => k === 'lotse.vorgaenge' }); t[tu](tu === 'neu' ? 'Neu' : tu === 'loeschen' ? t.aktiv().id : x7, 'K'); await t.fertig(); neueSitzung(); t = auf(mem);
+    ck('Speicher voll bei „' + tu + '“: voriger Vorgang noch da', alle(t).includes(ST(620)) && alle(t).includes(ST(7)), alle(t));
+  }
+  // Nicht lesbarer Stand ist keine Leere; Browser holt sessionStorage beim Neustart zurück (Navigation nicht „reload“)
+  mem = {}; neueSitzung(); t = auf(mem); t.set('lotse.pflegecheck', '{kaputt'); await t.fertig(); neueSitzung(); t = auf(mem); ck('nicht lesbarer Stand bleibt als Vorgang erhalten', t.liste().length === 2 && !!t.vorher(), t.liste());
+  mem = {}; neueSitzung(); t = auf(mem); t.set('lotse.state', ST(620)); await t.fertig(); const perf = globalThis.performance.getEntriesByType; globalThis.performance.getEntriesByType = () => [{ type: 'back_forward' }]; t = auf(mem); ck('Browser stellt die Sitzung wieder her: trotzdem leer', lies(t) == null && !!t.vorher(), lies(t)); globalThis.performance.getEntriesByType = perf;
   // PIN
   mem = {}; neueSitzung(); t = auf(mem); t.set('lotse.state', ST(620)); await t.fertig(); await t.pinSetzen('739154'); t = auf(mem); await t.entsperren('739154'); ck('PIN, automatisch gesperrt und entsperrt: Angaben noch da', lies(t) === ST(620));
   neueSitzung(); t = auf(mem); await t.entsperren('739154'); ck('PIN, neu geöffnet: leer', lies(t) == null && !!t.vorher()); t.set('lotse.state', ST(5)); await t.fertig(); neueSitzung(); t = auf(mem); await t.entsperren('739154'); ck('PIN: beide gespeichert', [620, 5].every((x) => alle(t).includes(ST(x))), alle(t));
@@ -66,11 +78,27 @@ async function browserTeil() {
     await setze(620); if (rolle === 'PIN') await p.evaluate(() => window.__solo.pinSetzen('739154'));
     await p.evaluate(() => { location.hash = '#leistungen'; }); await p.waitForFunction(() => document.getElementById('app').getAttribute('data-ansicht') === 'leistungen'); await p.goBack(); await p.waitForFunction(() => document.getElementById('app').getAttribute('data-ansicht') !== 'leistungen'); ck(wo + 'Zurück: Eingaben bleiben', await miete() === '620');
     await p.reload(); await bereit(); await pin(); ck(wo + 'Neuladen: Eingaben bleiben', await miete() === '620', await miete());
+    // testguete: ok Frist „in 3 Tagen“ muss zur echten Uhr des Browsers passen
+    if (rolle === 'privat') await p.evaluate(() => { /* testguete: ok wie oben */ const d = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10); window.SoloMehr.speicher.set('lotse.fristliste', JSON.stringify({ v: 1, e: [{ id: 'f1', art: 'eigen', titel: 'Unterlagen Jobcenter', basis: { fest: d }, neu: 1, quelle: 'hand' }] })); return window.__solo.fertig(); });
     await zu(); await auf(); await pin();
     const st = await p.evaluate(() => ({ karten: document.querySelectorAll('#cards .card').length, leistung: document.getElementById('naechst') && document.getElementById('naechst').textContent.trim(), ansicht: document.getElementById('app').getAttribute('data-ansicht'), n: window.__solo.vgListe().length }));
     ck(wo + 'neu geöffnet: Startseite, keine Angaben, kein Ergebnis', await miete() === '' && st.karten === 0 && !st.leistung && /^(start|sen)$/.test(st.ansicht), [await miete(), st]);
     if (rolle === 'Beratung') { ck(wo + 'Fallliste statt Knopf', !(await knopf()) && await p.isVisible('#bwStart')); } else {
       ck(wo + 'Knopf „Weitermachen“ sichtbar', await knopf() && (await p.isVisible('#startWeiter') || await p.isVisible('#pc-startWeiter')));
+      if (rolle === 'privat') {
+        for (const mal of [1, 2]) { // auch beim zweiten Öffnen am selben Tag
+          await p.evaluate(() => { location.hash = '#ordner'; }); await p.waitForFunction(() => document.getElementById('app').getAttribute('data-ansicht') === 'ordner'); const o = await p.innerText('#v-ordner');
+          ck(wo + 'Frist des vorigen Vorgangs steht in „Mein Ordner“ (' + mal + '. Öffnen)', /Unterlagen Jobcenter/.test(o) && !/Keine offene Frist/.test(o), o.slice(0, 400)); ck(wo + 'keine Zeile für den leeren Vorgang', (await p.locator('#setHaushalte .vg-zeile:not(.vg-plus)').count()) === 1);
+          if (mal === 1) { await zu(); await auf(); }
+        }
+        await p.click('#or-fristen'); await p.waitForSelector('.fri-andere'); ck(wo + 'Fristen-Seite nennt sie mit „Ansehen“', /Unterlagen Jobcenter[\s\S]*Ansehen/.test(await p.innerText('#friListe'))); await zu(); await auf();
+        await p.evaluate(() => document.getElementById('startWeiter').click()); ck(wo + 'Weitermachen: alles wieder da, ein Vorgang', await miete() === '620' && await p.evaluate(() => window.__solo.vgListe().length) === 1, await miete()); await zu(); await auf();
+        // zwei leere Fenster: Eingabe im einen überlebt das Neuladen des anderen
+        const q = await c.newPage(); await q.goto(url); await q.waitForFunction(() => window.__solo && document.getElementById('miete')); await p.waitForTimeout(2500); /* testguete: ok das erste Fenster zieht den neuen Stand nach */ await bereit(); await setze(777); await p.waitForTimeout(2500); // testguete: ok das zweite Fenster lädt sich selbst neu
+        await bereit(); ck(wo + 'zwei Fenster: Eingabe geht nicht verloren', await p.evaluate(() => window.__solo.vgListe().some((v) => /777/.test(JSON.stringify(window.__solo.vgDaten(v.id))))));
+        await p.evaluate(() => { location.hash = '#leistungen'; }); await p.evaluate(() => { location.hash = '#start'; }); await p.waitForFunction(() => document.getElementById('app').getAttribute('data-ansicht') === 'start'); ck(wo + 'nach neuen Eingaben kein toter Knopf', !(await knopf()));
+        await c.close(); ck(wo + 'keine Skriptfehler', !err.length, err); continue;
+      }
       await p.evaluate(() => document.getElementById('startWeiter').click()); ck(wo + 'Weitermachen: alles wieder da, ein Vorgang', await miete() === '620' && await p.evaluate(() => window.__solo.vgListe().length) === 1, await miete()); }
     ck(wo + 'keine Skriptfehler', !err.length, err); await c.close();
   }

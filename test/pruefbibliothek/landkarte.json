@@ -8770,8 +8770,8 @@
     "test/pruefbibliothek/oberflaeche-listen.js",
     "test/test-beratung.js",
     "test/test-browser-engines.js",
-    "test/test-fristen-dom.js",
-    "test/test-gespraech-dom.js"
+    "test/test-frischer-start.js",
+    "test/test-fristen-dom.js"
    ]
   },
   {
