@@ -193,10 +193,10 @@ var AntragswegApp = (function () {
   }
   function geruest() {
     var s = blatt(); s.textContent = '';
-    var k = Navigation.kopf(document, ctx.t, { id: 'awClose' }); k.classList.add('no-print'); s.appendChild(k);
+    var k = Navigation.kopf(document, ctx.t, { id: 'awClose' }); k.classList.add('no-print'); s.appendChild(k); var auf = knopf('linkbtn spaeter-k', ctx.t('spaeter.btn'), beenden); auf.setAttribute('data-t', 'spaeter.btn'); k.appendChild(auf); // oben rechts wie überall (src/spaeter.js)
     var hin = ctx.lang() !== 'de' ? s.appendChild(el('p', 'small aw-nurde', ctx.t('ant.nurDe'))) : null;
     box = el('div', 'aw'); box.lang = 'de'; box.dir = 'ltr'; s.appendChild(box); // deutsch gezeichnet, Anzeige: uebersetzen()
-    var ende = el('p', 'aw-ende'); ende.lang = 'de'; ende.dir = 'ltr'; ende.appendChild(knopf('linkbtn', 'Aufhören und später weitermachen', beenden)); vorabKnopf(ende); var st = el('span', 'small aw-stand'); st.setAttribute('role', 'status'); ende.appendChild(st); s.appendChild(ende); stand(true);
+    var ende = el('p', 'aw-ende'); ende.lang = 'de'; ende.dir = 'ltr'; vorabKnopf(ende); var st = el('span', 'small aw-stand'); st.setAttribute('role', 'status'); ende.appendChild(st); s.appendChild(ende); stand(true);
     leseKnopf(ende); uebersetzen([box, ende].concat([].slice.call(s.querySelectorAll('.aw-lauf, .aw-neu'))), hin);
   }
   // ---------- Lese-Blatt (src/antrag-leseblatt.js): zweisprachig, nur auf dem Schluss-Bildschirm eines Antrags ----------
@@ -455,7 +455,7 @@ var AntragswegApp = (function () {
   var ausWahl = false;
   function wahlSeite(zuletzt) {
     var nummer = ++oeffnung, alt = zuletzt || ''; antrag = null; antragId = ''; offeneAkte = null; holSeite = false; lauf++; geruest();
-    sek.querySelector('.aw-ende').hidden = true; // hier gibt es noch nichts zu speichern
+    sek.querySelector('.aw-ende').hidden = sek.querySelector('.spaeter-k').hidden = true; // hier gibt es noch nichts zu speichern
     var h = el('h2', '', 'Welchen Antrag möchtest du ausfüllen?'), da1 = {}, passt = [], ziel = null; h.tabIndex = -1; box.appendChild(h);
     var los = function (id, zeig) { if (nummer !== oeffnung || !gilt()) return; startId = zeig || id; antragId = id; antrag = ANTRAEGE[id]; lauf++; geruest(); starten(); try { window.scrollTo(0, 0); } catch (e) { /* ohne Fenster */ } };
     var liste = function (l, wohin) {
@@ -487,7 +487,7 @@ var AntragswegApp = (function () {
   function beenden() {
     if (!offen() || bleibt()) return;
     if (!checkSeite && antrag && gilt() && AkteCheckApp.stand().faellig) {
-      lauf++; oeffnung++; BelegeSeite.abbrechen(); liestGerade = false; wartend = false; antrag.modul().zuruecksetzen(); holSeite = false; neben = null; geruest(); sek.querySelector('.aw-ende').hidden = true;
+      lauf++; oeffnung++; BelegeSeite.abbrechen(); liestGerade = false; wartend = false; antrag.modul().zuruecksetzen(); holSeite = false; neben = null; geruest(); sek.querySelector('.aw-ende').hidden = sek.querySelector('.spaeter-k').hidden = true;
       if (AkteCheckApp.seite(box, function () { schliessen(); }, true, true)) { checkSeite = true; try { window.scrollTo(0, 0); } catch (e) { /* ohne Fenster */ } return; }
     }
     schliessen();

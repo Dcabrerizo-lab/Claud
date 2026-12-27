@@ -9132,7 +9132,7 @@
   {
    "id": "be-spaeter",
    "bereich": "Bedienung",
-   "pruefung": "„Aufhören und später weitermachen“ steht auf jeder Seite mit Fragen (Check, sechs Brief-Prüfungen, Pflegegrad, Antrag) und führt auch nach dem Schließen an dieselbe Stelle mit denselben Eingaben zurück; ohne Eingabe keine Meldung „Gespeichert“; der Merker enthält nur den Ort",
+   "pruefung": "„Später weitermachen“ steht oben rechts gegenüber „← Zurück“ auf jeder Seite mit Fragen (Check, sechs Brief-Prüfungen, Pflegegrad, Antrag) und führt auch nach dem Schließen an dieselbe Stelle mit denselben Eingaben zurück; ohne Eingabe keine Meldung „Gespeichert“; der Merker enthält nur den Ort",
    "herkunft": "Vorgabe David 27.12.2026",
    "art": "automatisch",
    "risiko": "hoch",

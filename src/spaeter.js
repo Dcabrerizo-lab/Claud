@@ -1,62 +1,77 @@
-// „Aufhören und später weitermachen“ (David 27.12.2026: „das sollte es immer möglich sein“). Ein Satz, eine Stelle: unten auf jeder Seite mit Fragen (Leistungs-Check, Prüfung
-// eines Briefs). Antrag (src/antragsweg-app.js) und Pflegegrad (erweiterungen/pflege-assistent.js) haben denselben Satz in ihrer eigenen Fußzeile.
+// „Später weitermachen“ (David 27.12.2026: Aufhören und später weitermachen „sollte immer möglich sein“, nicht als Leiste ganz unten, sondern im Gesamtbild). Ein kleiner Knopf
+// oben rechts gegenüber „← Zurück“, auf jeder Seite mit Fragen: Leistungs-Check, Prüfung eines Briefs, Pflegegrad. Der Antrag hat ihn an derselben Stelle (src/antragsweg-app.js).
 // Eingaben speichert die App ohnehin sofort. Dieses Modul merkt sich nur den Ort (lotse.ort im Vorgang: Pfad der Navigation, keine Angabe zur Person) und führt mit
 // „Mit den letzten Angaben weitermachen“ (#startWeiter, src/app.js) wieder genau dorthin. Gemerkt wird erst, wenn auf der Seite etwas getippt oder gewählt wurde:
 // bloßes Ansehen ändert keinen Vorgang. „Andere Briefe“ fehlt mit Absicht: Diese Felder werden nicht gespeichert. Test [spaeter]
 /* exported Spaeter */
 var Spaeter = (function () {
   'use strict';
-  var KEY = 'lotse.ort', ORT = /^(leistungen|pflege|briefe\/(jc|sa|wg|fk|pk|vm))$/, gemerkt = null;
+  var KEY = 'lotse.ort', ORT = /^(leistungen|pflege|briefe\/(jc|sa|wg|fk|pk|vm)|einfach)$/, btn = null, app = null, letzte = null;
   function $(id) { return document.getElementById(id); }
   function speicher() { return window.SoloMehr && window.SoloMehr.speicher; }
   function ansicht() { var a = $('app'); return a ? a.getAttribute('data-ansicht') : ''; }
   function blatt() { var a = $('app'); return !!a && a.classList.contains('pm'); }
-  function hier() { var a = ansicht(), pfad = window.Navigation ? window.Navigation.pfad() : ''; return blatt() ? '' : a === 'pflege' || a === 'leistungen' ? a : ORT.test(pfad) && pfad.split('/')[0] === a ? pfad : ''; }
+  function hier() { var a = ansicht(), pfad = window.Navigation ? window.Navigation.pfad() : ''; return blatt() ? '' : a === 'leistungen' && $('einfach') && !$('einfach').hidden && $('einfach').children.length ? 'einfach' : a === 'pflege' || a === 'leistungen' ? a : ORT.test(pfad) && pfad.split('/')[0] === a ? pfad : ''; }
+  // Kopfzeile der offenen Seite: die mit dem sichtbaren „← Zurück“
+  var KOPF = { einfach: '#einfach .pa-zeile, #leistungenKopf', leistungen: '#schritte .nav-kopf, #leistungenKopf', pflege: '#pflegeAssist .pa-zeile', briefe: '#briefKachelKopf' };
+  function kopf(h) {
+    var l = [].slice.call(document.querySelectorAll(KOPF[h.split('/')[0]])).filter(function (k) { return k.getClientRects().length || !k.closest('[hidden]'); });
+    return l.filter(function (k) { return k.querySelector('.pa-zur'); })[0] || l[0] || null;
+  }
   function zeigen() {
-    var z = $('spaeter'); if (!z) return;
-    var h = hier(), zu = !h || h === 'pflege'; if (z.hidden !== zu) z.hidden = zu;
-    // Im Check in dessen Spalte (am PC steht links die Liste der Abschnitte), sonst unter der Ansicht
-    var ziel = h === 'leistungen' ? $('v-leistungen') : $('inhalt'), vor = h === 'leistungen' ? null : $('v-ordner'); if (h && ziel && z.parentNode !== ziel) ziel.insertBefore(z, vor);
+    if (!btn) return;
+    var h = hier(), k = h && kopf(h); if (btn.hidden !== !k) btn.hidden = !k;
+    if (k && btn.parentNode !== k) k.appendChild(btn); // auch, wenn die Seite ihre Kopfzeile neu gezeichnet hat
     if (ansicht() !== 'start' && $('spaeterOk') && $('spaeterOk').textContent) $('spaeterOk').textContent = '';
   }
-  function merken() { var h = hier(), s = speicher(); if (!h || !s || h === gemerkt) return; gemerkt = h; s.set(KEY, h); }
+  function ort() { var o = null, s = speicher(); if (s) s.get(KEY, function (v) { o = v && ORT.test(v) ? v : null; }); return o; }
+  function merken() { var h = hier(), s = speicher(); if (h && s && h !== ort()) s.set(KEY, h); }
+  // Eingefügter Brieftext und Dateien werden nie gespeichert: kein Ort, und beim Aufhören steht das dabei
+  var TEXT = ['elText', 'pf-text'];
   function eingabe(e) {
-    if (!e.target || !e.target.closest) return;
-    if (e.target.closest(e.type === 'click' ? '#schritte .es-btn, #einfach .es-btn, #pflegeAssist .es-btn, #v-briefe .es-btn' : '#inhalt')) merken();
+    var z = e.target; if (!z || !z.closest || z.type === 'file' || TEXT.indexOf(z.id) >= 0) return;
+    if (e.type === 'input' && z.tagName === 'INPUT') letzte = { el: z, roh: String(z.value).trim() };
+    if (z.closest(e.type === 'click' ? '#schritte .es-btn, #einfach .es-btn, #pflegeAssist .es-btn, #v-briefe .es-btn' : '#inhalt')) merken();
+  }
+  // Zahl nicht lesbar („abc“): Die App leert das Feld. Dann nicht einfach gehen, sondern am Feld sagen, was fehlt; der zweite Tipp geht trotzdem
+  function unlesbar() {
+    var l = letzte; letzte = null; if (!l || !l.roh || l.el.value !== '' || /^\d/.test(l.roh) || !document.body.contains(l.el) || !/decimal|numeric/.test(l.el.inputMode)) return false;
+    if (window.Bausteine) window.Bausteine.feldFehler(l.el, window.SoloMehr.t('sf.warn.zahl', 'Bitte eine Zahl eintragen, zum Beispiel 450.')); else l.el.focus();
+    return true;
   }
   function aufhoeren() {
     if (ansicht() === 'leistungen' && window.Schritte && !window.Schritte.darfWeg()) return; // getippte Zahl: übernehmen oder Hinweis am Feld
-    var da = gemerkt; location.hash = '#start';
-    setTimeout(function () {
-      var m = $('spaeterOk'), w = $('startWeiter');
-      if (m && da && ansicht() === 'start') m.textContent = window.SoloMehr.t('f.gespeichertWahl', 'Gespeichert.');
-      try { window.scrollTo(0, 0); } catch (x) { /* ohne Fenster */ }
+    if (unlesbar()) return;
+    var text = ansicht() === 'briefe' && TEXT.some(function (id) { return $(id) && String($(id).value).trim(); });
+    location.hash = '#start'; try { window.scrollTo(0, 0); } catch (x) { /* ohne Fenster */ }
+    // „Gespeichert.“ erst, wenn es wirklich gespeichert ist (Speicher voll: die Warnung der App steht oben)
+    setTimeout(function () { (app ? app.sichern() : Promise.resolve(false)).then(function (gut) {
+      var m = $('spaeterOk'), w = $('startWeiter'), t = window.SoloMehr.t; if (ansicht() !== 'start') return;
+      if (app) app.zeigen();
+      if (m) m.textContent = [gut ? t('f.gespeichertWahl', 'Gespeichert.') : '', text ? t('spaeter.text', '') : ''].filter(Boolean).join(' ');
       if (w && w.offsetHeight) w.focus({ preventScroll: true });
-    }, 60);
+    }); }, 60);
   }
   // Zum gemerkten Ort des geöffneten Vorgangs; sonst() ohne Merker
   function hin(sonst) {
-    var s = speicher(); if (!s) { sonst(); return; }
-    s.get(KEY, function (v) {
-      if (!v || !ORT.test(v)) { sonst(); return; }
-      var x = v.split('/'); gemerkt = v;
-      if (v === 'pflege' && $('paStart')) { $('paStart').click(); return; } // öffnet die Einschätzung bei der offenen Frage
-      location.hash = '#' + x[0];
-      if (x[1]) setTimeout(function () { var k = $('brief-' + x[1]); if (k) k.click(); }, 60);
-    });
+    var v = ort(); if (!v) { sonst(); return; }
+    if (v === 'pflege' && $('paStart')) { $('paStart').click(); return; } // öffnet die Einschätzung bei der offenen Frage
+    var x = v.split('/'); location.hash = '#' + x[0];
+    if (x[1]) setTimeout(function () { var k = $('brief-' + x[1]); if (k) k.click(); }, 60);
   }
   function start() {
-    if (!$('spaeterBtn')) return;
-    $('spaeterBtn').addEventListener('click', aufhoeren);
+    btn = $('spaeterBtn'); if (!btn) return;
+    btn.addEventListener('click', aufhoeren);
     ['input', 'change', 'click'].forEach(function (n) { document.addEventListener(n, eingabe); });
     if (window.MutationObserver) new MutationObserver(zeigen).observe($('app'), { attributes: true, attributeFilter: ['data-ansicht', 'class'] });
+    if (window.MutationObserver) ['schritte', 'einfach', 'pflegeAssist'].forEach(function (id) { if ($(id)) new MutationObserver(zeigen).observe($(id), { childList: true, subtree: true }); });
     zeigen();
   }
   if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start(); }
   return {
     melde: zeigen, // von src/navigation.js nach jedem Wechsel der Ebene (auch Prüfung innerhalb der Briefe geöffnet)
-    neu: function () { gemerkt = null; }, // anderer Vorgang geöffnet
-    da: function () { return !!gemerkt; }, // in diesem Vorgang wurde seit dem Öffnen etwas eingegeben oder an einen Ort zurückgekehrt
+    init: function (a) { app = a; }, // src/app.js: sichern() → Promise(gespeichert und nicht leer), zeigen() → Knopf auf der Startseite
+    da: function () { return !!ort(); }, // im geöffneten Vorgang gibt es einen Ort zum Weitermachen
     hin: hin
   };
 })();

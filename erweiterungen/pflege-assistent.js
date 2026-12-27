@@ -126,11 +126,9 @@ const PflegeAssistent = (function () {
         h('button', { type: 'button', class: 'es-btn' + (gewaehlt === i ? ' an' : ''), 'aria-pressed': gewaehlt === i ? 'true' : 'false', onclick: () => wahl(i) },
           h('span', { class: 'pa-a', text: x.text }))));
     }
-    // Unten: „Weiß ich nicht“ (nur bei Einzelfragen) und „Später weitermachen“, beides schlicht als Link
+    // Unten nur „Weiß ich nicht“ (bei Einzelfragen); „Später weitermachen“ steht oben rechts (src/spaeter.js)
     function nav(weissNicht) {
-      return h('div', { class: 'pa-unten' },
-        weissNicht ? h('button', { type: 'button', class: 'linkbtn', onclick: weissNicht, text: T('weissNicht', 'Weiß ich nicht') }) : null,
-        h('button', { type: 'button', class: 'linkbtn', onclick: () => opt.abbrechen && opt.abbrechen(), text: T('spaeter', 'Aufhören und später weitermachen') }));
+      return h('div', { class: 'pa-unten' }, weissNicht ? h('button', { type: 'button', class: 'linkbtn', onclick: weissNicht, text: T('weissNicht', 'Weiß ich nicht') }) : null);
     }
 
     function zeige(fokus) {

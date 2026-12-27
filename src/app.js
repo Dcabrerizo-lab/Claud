@@ -4725,7 +4725,6 @@
     if (!$('mappe').hidden) closeMappe();
     state = blankState(); person = { name: '', geb: '', strasse: '', ort: '', tel: '' }; picked = {}; pickedUser = {}; started = false; edited = false;
     // Erst nach dem Leeren von „person“: briefOeffnen trägt Name und Anschrift aus „person“ in die Schreiben ein (sonst stünde der vorige Klient darin)
-    if (window.Spaeter) Spaeter.neu(); // gemerkter Ort gehört zum vorigen Vorgang
     einleseResteLeeren(); // nichts vom vorigen Vorgang sichtbar lassen (Scan, Brief, Prüfung, Blatt für Klienten)
     ['p-name', 'p-geb', 'p-strasse', 'p-ort', 'p-tel'].forEach(function (id) { $(id).value = ''; });
     absenderVerteilen(); // auch die Absender-Felder der Briefe (Widerspruch, Musterschreiben) leeren
@@ -4996,11 +4995,12 @@
   // Nach dem Öffnen von SoLo beginnt immer ein leerer Vorgang (src/vorgaenge.js sitzungBeginnen, David 27.12.2026). Der Knopf auf der Startseite öffnet
   // den letzten wieder; nicht für die Beratung (dort die Fallliste) und nie in der Ansicht für Ratsuchende. Test [frischer-start]
   // Auch ohne Schließen: nach „Aufhören und später weitermachen“ (src/spaeter.js) führt er zurück an dieselbe Stelle. Test [spaeter]
-  function vgWeiterHier() { return !!(window.Spaeter && Spaeter.da()); }
+  function vgWeiterHier() { if (saveTimer) flush(); return !!(window.Spaeter && Spaeter.da() && !tresor.leer()); }
+  if (window.Spaeter) Spaeter.init({ zeigen: function () { vgWeiterZeigen(); }, sichern: function () { flush(); return tresor.fertig().then(function () { return !tresor.ungesichert() && !tresor.leer(); }); } });
   function vgWeiterZeigen() { var b = $('startWeiter'); if (b) b.hidden = !!rsAnsicht || faelleAn() || !(tresor && tresor.bereit && tresor.bereit() && (tresor.vorher() || (aktAnsicht === 'start' && vgWeiterHier()))); }
   if ($('startWeiter')) $('startWeiter').addEventListener('click', function () {
-    flush(); var id = tresor.vorher(), ord = function () { bwZuOrdner(true); };
-    if (id) vgOeffnen(id); else if (!vgWeiterHier()) { vgWeiterZeigen(); return; }
+    flush(); var hier = vgWeiterHier(), id = hier ? '' : tresor.vorher(), ord = function () { bwZuOrdner(true); }; // eben Eingegebenes geht vor
+    if (id) vgOeffnen(id); else if (!hier) { vgWeiterZeigen(); return; }
     if (window.Spaeter) Spaeter.hin(ord); else ord();
   });
   if (window.MutationObserver) new MutationObserver(function () {

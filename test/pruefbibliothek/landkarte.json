@@ -1262,7 +1262,7 @@
     "test/app-test.js",
     "test/dom-test.js",
     "test/e2e-briefe.js",
-    "test/e2e-pwa.js"
+    "test/e2e-pflege.js"
    ]
   },
   {

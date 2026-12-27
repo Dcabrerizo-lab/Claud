@@ -1637,7 +1637,9 @@
   .rb-satz { margin: 12px 0 0; }
   .sf-leiste .sf-kurz { flex-basis: 100%; margin: 0; }
   /* Startseite: Datenschutz als kleine Zeile ohne Kasten */
-  .spaeter { margin: 20px 0 0; } .spaeter[hidden] { display: none; } .spaeter .linkbtn { min-height: 48px; } #spaeterOk:empty { display: none; }
+  /* „Später weitermachen“ (David 27.12.2026: im Gesamtbild, keine eigene Leiste): oben rechts gegenüber „← Zurück“, gleiche ruhige Schrift; der Fortschritt steht darunter */
+  .linkbtn.spaeter-k { margin-inline-start: auto; min-height: 44px; padding: 8px 0; font-size: 0.95em; font-weight: 400; color: var(--muted); text-decoration: none; text-align: end; } .linkbtn.spaeter-k[hidden] { display: none; } .linkbtn.spaeter-k:hover { text-decoration: underline; }
+  #schritte .sf-bereich, #pflegeAssist .pa-zeile > .es-prog { order: 3; flex: 1 0 100%; } #spaeterOk:empty { display: none; }
   .start-weiter { width: 100%; margin: 14px 0 0; } .start-weiter[hidden] { display: none; }
   .start-sicher { display: flex; gap: 8px; align-items: center; margin: 14px 0 0; color: var(--muted); font-size: var(--fs-xs); background: none; border: 0; padding: 10px 0; min-height: 44px; font-family: inherit; text-align: start; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; } /* antippbar: Einstellungen › Sicherheit und Daten */
   .start-sicher > svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -2808,8 +2810,8 @@
 
     </div>
 
-    <!-- „Aufhören und später weitermachen“ unten auf jeder Seite mit Fragen (src/spaeter.js) -->
-    <p id="spaeter" class="spaeter no-print" hidden><button type="button" class="linkbtn" id="spaeterBtn" data-t="spaeter.btn"></button></p>
+    <!-- „Später weitermachen“: steht oben rechts neben „← Zurück“ (src/spaeter.js setzt den Knopf in die Kopfzeile der offenen Seite) -->
+    <button type="button" class="linkbtn spaeter-k no-print" id="spaeterBtn" data-t="spaeter.btn" hidden></button>
 
     <!-- Mein Ordner: oben die Vorgänge (vgRender in app.js; nur hier, sonst nirgends), darunter der Inhalt des geöffneten Vorgangs (ordnerRender). PIN und automatisch löschen: Einstellungen → Sicherheit und Daten -->
     <section id="v-ordner" class="ansicht" aria-labelledby="h-ordner" hidden>

@@ -46,8 +46,9 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   await tippe('Nein');
   ok('Fortschritt: Bereich 2 von 6', /Bereich 2 von 6/.test(await p.textContent('#pflegeAssist .es-prog')));
   // Später weitermachen: Stand bleibt
-  await p.click('text=Später weitermachen');
-  ok('Später weitermachen führt zurück zum Fragebogen', await p.isVisible('#v-leistungen'));
+  await p.click('text=Später weitermachen'); await sichtbar('#v-start');
+  ok('Später weitermachen führt zur Startseite', await p.isVisible('#v-start'));
+  await p.evaluate(() => { location.hash = '#leistungen'; }); await sichtbar('#paStart');
   await p.click('#paStart');
   ok('Beim nächsten Öffnen geht es an derselben Stelle weiter', /Verstehen, Erinnern/.test(await frage()), await frage());
   await tippe('Nein'); await tippe('Nein'); // Bereich 2 und 3
@@ -180,7 +181,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   ok('Kind 10 Monate: Frage zum Füttern statt Waschen', /Füttern/.test(await frage()), await frage());
   ok('Kind: Erklärungen erwähnen den Vergleich mit gesunden Kindern', true);
   // Fremde Sprache: Hinweis „nur auf Deutsch“
-  await p.click('text=Später weitermachen'); await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, 'tr'); await p.click('#paStart');
+  await p.click('text=Später weitermachen'); await sichtbar('#v-start'); await p.evaluate(() => { location.hash = '#leistungen'; }); await sichtbar('#paStart'); await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, 'tr'); await p.click('#paStart');
   ok('Türkisch: Einschätzung übersetzt, kein Hinweis „nur Deutsch“', !(await p.isVisible('#paNurDe')) && !/Wie alt|Wahrscheinlich|Bereich \d/.test(await p.textContent('#pflegeAssist')), await p.textContent('#pflegeAssist'));
   ok('Keine Skriptfehler', fehler.length === 0, fehler);
   await b.close();

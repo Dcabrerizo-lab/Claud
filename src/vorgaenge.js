@@ -282,6 +282,8 @@ const Vorgaenge = (function () {
     function ohneAngaben(v) {
       if (gesp(v)) return false;
       var d = v.daten || {}, w = globalThis.Weitergabe;
+      // Beantwortete Fragen im Check sind Angaben, auch wenn die Antwort der Voreinstellung entspricht („Allein“): sonst löschte „Weitermachen“ sie (Prüfer-Fund 27.12.2026)
+      try { var sf = (JSON.parse(d['lotse.state'] || 'null') || {}).sf; if (sf && Array.isArray(sf.ja) && sf.ja.length) return false; } catch (e) { /* unten */ }
       // Nicht lesbarer Stand zählt als Angabe: nie als „leer“ weglegen
       if (Object.keys(d).some(function (k) { if (typeof d[k] !== 'string' || !/^\s*[[{]/.test(d[k])) return false; try { JSON.parse(d[k]); return false; } catch (e) { return true; } })) return false;
       try { return w && w.vorgangLeer ? w.vorgangLeer(d) : !Object.keys(d).length; } catch (e) { return !Object.keys(d).length; }
@@ -553,6 +555,8 @@ const Vorgaenge = (function () {
       ueberall: function (k) { if (!bereit) return []; return c.liste.map(function (v) { return { id: v.id, name: gName(v), aktiv: v.id === c.aktiv, wert: v.daten && v.daten[k] != null ? v.daten[k] : null }; }); }, // gesperrt und nicht geöffnet: keine Angaben
       aktiv: function () { if (!bereit) return null; var v = aktiv(c); return { id: v.id, name: gName(v), geaendert: v.geaendert, ablauf: ablauf(v, meta.tage || 0), gesperrt: gesp(v) }; },
       // Knopf „Mit den letzten Angaben weitermachen“: solange der geöffnete Vorgang leer ist, die Kennung des zuletzt geänderten mit Angaben (nie eines gesperrten)
+      // Hat der geöffnete Vorgang keine Angaben?
+      leer: function () { return !bereit || ohneAngaben(aktiv(c)); },
       vorher: function () {
         if (!bereit || !sitzung() || aktiv(c).name || !ohneAngaben(aktiv(c))) return '';
         var v = c.liste.filter(function (x) { return x !== aktiv(c) && !gesp(x) && !ohneAngaben(x); }).sort(function (a, b) { return b.geaendert - a.geaendert; })[0];

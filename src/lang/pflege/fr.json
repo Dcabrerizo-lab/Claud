@@ -204,7 +204,7 @@
   "pfl.ui.kopf.bereich": "Domaine {m} sur 6 : {name}",
   "pfl.ui.kopf.frage": "Question {k} sur {n}",
   "pfl.ui.weissNicht": "Je ne sais pas",
-  "pfl.ui.spaeter": "Arrêter et continuer plus tard",
+  "pfl.ui.spaeter": "Continuer plus tard",
   "pfl.ui.alter.frage": "Quel âge a la personne dont on s'occupe ?",
   "pfl.ui.alter.monate": "Âge total en mois (par exemple 1 an et 8 mois = 20)",
   "pfl.ui.alter.widerspruch": "Les années et les mois ne correspondent pas. Veuillez indiquer l’âge total en mois (par exemple 1 an et 8 mois = 20 mois).",

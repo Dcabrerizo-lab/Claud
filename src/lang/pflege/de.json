@@ -204,7 +204,7 @@
   "pfl.ui.kopf.bereich": "Bereich {m} von 6: {name}",
   "pfl.ui.kopf.frage": "Frage {k} von {n}",
   "pfl.ui.weissNicht": "Weiß ich nicht",
-  "pfl.ui.spaeter": "Aufhören und später weitermachen",
+  "pfl.ui.spaeter": "Später weitermachen",
   "pfl.ui.alter.frage": "Wie alt ist die Person, die gepflegt wird?",
   "pfl.ui.alter.monate": "Alter in Monaten insgesamt (zum Beispiel 1 Jahr und 8 Monate = 20)",
   "pfl.ui.alter.widerspruch": "Jahre und Monate passen nicht zusammen. Bitte das Alter in Monaten insgesamt eintragen (zum Beispiel 1 Jahr und 8 Monate = 20 Monate).",

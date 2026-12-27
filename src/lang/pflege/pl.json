@@ -204,7 +204,7 @@
   "pfl.ui.kopf.bereich": "Obszar {m} z 6: {name}",
   "pfl.ui.kopf.frage": "Pytanie {k} z {n}",
   "pfl.ui.weissNicht": "Nie wiem",
-  "pfl.ui.spaeter": "Przerwij i dokończ później",
+  "pfl.ui.spaeter": "Kontynuuj później",
   "pfl.ui.alter.frage": "Ile lat ma osoba, która otrzymuje opiekę?",
   "pfl.ui.alter.monate": "Łączny wiek w miesiącach (na przykład 1 rok i 8 miesięcy = 20)",
   "pfl.ui.alter.widerspruch": "Lata i miesiące do siebie nie pasują. Proszę podać łączny wiek w miesiącach (na przykład 1 rok i 8 miesięcy = 20 miesięcy).",
