@@ -295,8 +295,6 @@
 "Zum Beispiel Deutschland.":"For example Germany.",
 "Staatsangehörigkeit":"Nationality",
 "Zum Beispiel deutsch. Bei mehreren alle nennen.":"For example German. If there are several, list all.",
-"Früherer Nachname, zum Beispiel der Geburtsname":"Former last name, for example the name at birth",
-"Nur, wenn er anders ist als heute.":"Only if it is different from today.",
 "In welchem Land ist diese Anschrift?":"In which country is this address?",
 "Eine deutsche Postleitzahl hat fünf Ziffern. Stimmt sie nicht, ändere sie.":"A German postcode has five digits. If it is not correct, change it.",
 "Telefonnummer":"Phone number",
@@ -6834,7 +6832,6 @@
 "Übernehmen: {1} ({2})":"Use: {1} ({2})",
 "Übernehmen: {1}":"Use: {1}",
 "Größe der Wohnung in Quadratmetern (wenn du sie weißt)":"Size of the home in square metres (if you know it)",
-"Früherer Nachname, falls es einen gibt":"Previous surname, if there is one",
 "Baujahr, Zahl der Räume und welche Flächen ihr selbst nutzt":"Year of construction, number of rooms and which areas you use yourselves",
 "Art der Heizung, wer den Brennstoff kauft und womit gekocht wird":"Type of heating, who buys the fuel and what is used for cooking",
 "IBAN des Vermieters (steht oft im Mietvertrag)":"Landlord’s IBAN (often in the rental contract)",
@@ -6925,4 +6922,9 @@
 "mit Heizung, ausgerechnet":"with heating, calculated",
 "ohne Heizung, ausgerechnet":"without heating, calculated",
 "Miete ohne Nebenkosten":"Rent without additional costs",
-"Grundmiete":"Basic rent"}
+"Grundmiete":"Basic rent",
+"Weg zur Arbeit und Versicherungen von {1}":"Way to work and insurances for {1}",
+"Diese Angaben hast du eingetragen, als hier ein anderer Name oder ein anderes Geburtsdatum stand. Geht es um dieselbe Person?":"You entered these details when a different name or date of birth was shown here. Is it the same person?",
+"Ja, dieselbe Person":"Yes, the same person",
+"Nein, eine andere Person":"No, a different person",
+"Familienname aus einer früheren Ehe, wenn es einen gibt":"Surname from a previous marriage, if there is one"}

@@ -685,8 +685,6 @@
 "Alle Vornamen, wie sie im Ausweis stehen.":"ټول نومونه، لکه څنګه چې په پېژندپاڼه کې لیکل شوي.",
 "Zum Beispiel Deutschland.":"لکه آلمان.",
 "Zum Beispiel deutsch. Bei mehreren alle nennen.":"لکه آلماني. که څو تابعیتونه وي، ټول ولیکئ.",
-"Früherer Nachname, zum Beispiel der Geburtsname":"پخوانی کورنی نوم، لکه د زېږېدو پر مهال کورنی نوم",
-"Nur, wenn er anders ist als heute.":"یوازې که د نن له نوم سره توپیر ولري.",
 "In welchem Land ist diese Anschrift?":"دا پته په کوم هېواد کې ده؟",
 "Eine deutsche Postleitzahl hat fünf Ziffern. Stimmt sie nicht, ändere sie.":"آلماني پوستي کوډ پنځه رقمونه لري. که سم نه وي، بدل یې کړئ.",
 "Seit wann lebst du getrennt?":"له کله راهیسې جلا اوسېږئ؟",
@@ -6834,7 +6832,6 @@
 "Übernehmen: {1} ({2})":"وکاروئ: {1} ({2})",
 "Übernehmen: {1}":"وکاروئ: {1}",
 "Größe der Wohnung in Quadratmetern (wenn du sie weißt)":"د کور اندازه په متر مربع (که پوهېږئ)",
-"Früherer Nachname, falls es einen gibt":"پخوانی تخلص، که وي",
 "Baujahr, Zahl der Räume und welche Flächen ihr selbst nutzt":"د جوړېدو کال، د کوټو شمېر او کومې برخې چې تاسو یې پخپله کاروئ",
 "Art der Heizung, wer den Brennstoff kauft und womit gekocht wird":"د تودوخې ډول، څوک سونتوکي اخلي او په څه پخلی کېږي",
 "IBAN des Vermieters (steht oft im Mietvertrag)":"د کور د خاوند IBAN (ډېر ځله د کرایې په تړون کې وي)",
@@ -6925,4 +6922,9 @@
 "mit Heizung, ausgerechnet":"له تودوخې سره، حساب شوي",
 "ohne Heizung, ausgerechnet":"بې له تودوخې، حساب شوي",
 "Miete ohne Nebenkosten":"کرایه بې له اضافي لګښتونو",
-"Grundmiete":"اساسي کرایه"}
+"Grundmiete":"اساسي کرایه",
+"Weg zur Arbeit und Versicherungen von {1}":"کار ته لاره او بیمې: {1}",
+"Diese Angaben hast du eingetragen, als hier ein anderer Name oder ein anderes Geburtsdatum stand. Geht es um dieselbe Person?":"دا معلومات مو هغه وخت لیکلي چې دلته بل نوم یا د زېږېدو بله نېټه وه. ایا دا هماغه کس دی؟",
+"Ja, dieselbe Person":"هو، هماغه کس",
+"Nein, eine andere Person":"نه، بل کس",
+"Familienname aus einer früheren Ehe, wenn es einen gibt":"د پخواني واده تخلص، که وي"}

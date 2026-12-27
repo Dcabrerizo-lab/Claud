@@ -50,9 +50,46 @@ var AkteAuszug = (function () {
   var FRUEHER = 'frühere Anschrift';
   var VOM_ELTERNTEIL = ['geheim', 'lebtSeitAnderer', 'betreut', 'std1', 'std2', 'std3', 'std4', 'std5', 'std6', 'std7', 'ferien', 'kgAn', 'verstorben', 'waise', 'waiseAntrag', 'schaden', 'ehelich', 'vaterschaft', 'vaterAntrag', 'vaterGericht', 'vaterVor', 'vaterNach', 'titel', 'titelAntrag', 'vergleich', 'vergleichArt', 'titelOrt', 'tpVor', 'tpNach', 'tpStr', 'tpOrt', 'tpZusatz', 'tpAusland', 'tpLand', 'gezahlt', 'zahlungen', 'voraus', 'vorausAm', 'vorausHoehe', 'vorausVon', 'vorausBis', 'bemueht', 'bemuehtWas']; // gleich mit src/uvg-antrag.js (Test)
   function norm(v) { return String(v == null ? '' : v).toLowerCase().replace(/ß/g, 'ss').replace(/strasse|str\./g, 'str').replace(/[^a-z0-9äöü]/g, ''); }
+  // ---------- „Nein“ heißt: Die Einzelheiten dazu gehen nicht mit (Prüfer-Fund 27.12.2026) ----------
+  // Bereich → [[Schalter], [Einzelheiten]]. Weg damit nur bei ausdrücklichem „nein“ und wenn kein anderer Schalter der Zeile „ja“ sagt; offene Fragen löschen nie etwas.
+  // Neue Ja/Nein-Frage mit Einzelheiten: hier eintragen, test/test-weitergabe-verneint.js findet sie
+  var LAST = 'eKredit eKredite eAufwand eAufwandB eZuschuss eZuschuesse eGarage eGaragen eErsetzt eErsatz eVers eVersicherung';
+  var VERNEINT = {
+    wg: [['eLast', LAST], ['eKredit', 'eKredite eErsetzt eErsatz eVers eVersicherung'], ['eZuschuss', 'eZuschuesse'], ['eErsetzt', 'eErsatz'], ['eVers', 'eVersicherung']],
+    wbs: [['raumbedarf barrierefrei', 'raumGrund'], ['bedarfBE', 'bedarfGrundBE'], ['aussicht', 'wunschAnschrift wunschVermieter wunschZimmer wunschFlaeche wunschAb'], ['behindertengerecht', 'behindertengerechtGrund'], ['dringend', 'dringendGrund'], ['nebenwohnsitz', 'nebenSeit nebenOrt'], ['wohneigentum', 'eigentumSeit eigentumOrt'], ['schwanger', 'entbindung']],
+    kiz: [['kurzDa', 'einzug'], ['mehrbedarf', 'schwanger entbindung'], ['schwanger', 'entbindung']], eg: [['frueh', 'errechnet']], rf: [['angemeldet', 'beitragsnummer']],
+    wba: [['absetzung', 'absetzungen'], ['vergangen', 'aenderungen']],
+    'p.al': [['neben', 'nebenStunden nebenArt nebenLohn']], 'p.asl': [['antraege', 'antraegeBei'], ['arbeit', 'ag']], 'p.sb': [['frueher', 'behoerde az']], 'p.but': [['mittagZuschuss', 'mittagBetrag']], 'p.eg': [['adoptiert', 'aufgenommen']], 'p.kg': [['oeffentlich', 'bund ba']], 'p.kiz': [['frueher', 'frueherName'], ['mehrbedarf', 'schwanger entbindung'], ['schwanger', 'entbindung']],
+    'p.baf': [['frueher', 'amt nummer unterbrochen'], ['bahncard', 'bahncardPreis bahncardBis']],
+    'p.gs': [['ausland', 'arbeitAusland'], ['erwerbsgemindert', 'emDauer'], ['erwerbsgemindert behindert pflegebeduerftig', 'fremdverschulden'], ['pflegebeduerftig', 'pflegegrad'], ['ausweis', 'merkG gdb ausweisBis'], ['schwanger', 'entbindung'], ['taetig', 'taetigkeit']],
+    UH3: [['unterhalt', 'unterhaltBetrag'], ['vereinbarung', 'vereinbartBetrag'], ['vertretung', 'vertretungDurch vertretungName vertretungStr vertretungNr vertretungPlz vertretungOrt'], ['ausbildungGeplant', 'ausbildungAb']],
+    HG: [['hilfe', 'hilfeWer hilfeBetrag hilfeWann'], ['wohnungInhaber', 'wirKostenlos wirZahlen gesamtkosten']]
+  };
+  VERNEINT.mit = [['mit', 'vermoegen sgb2oder12 spaetaussiedler ausland arbeitAusland betreuung tagsueber verlassen2Monate minderjaehrigAussen umzug12 eingliederung angehoerige100000 erwerbsgemindert emDauer behindert pflegebeduerftig pflegegrad fremdverschulden ausweis merkG gdb ausweisBis schwanger entbindung alleinerziehend ernaehrung mittagessen hilfePflege beihilfe taetig taetigkeit leistungOffen uebertragen kvArt kvBeitrag']]; // Sozialhilfe nicht für diese Person; für die Partnerin oder den Partner fragt der Vordruck trotzdem
+  VERNEINT.UH1 = VERNEINT.UH3;
+  function weg(o, felder) { if (istObj(o)) felder.split(' ').forEach(function (f) { delete o[f]; }); }
+  function ohneVerneintes(a) {
+    var regel = function (o, l) { if (istObj(o)) (l || []).forEach(function (r) { var s = r[0].split(' ').map(function (f) { return o[f]; }); if (s.indexOf('ja') < 0 && s.indexOf('nein') >= 0) weg(o, r[1]); }); }, nein = function (o) { if (istObj(o)) Object.keys(o).forEach(function (k) { if (istObj(o[k]) && o[k].da === 'nein') o[k] = { da: 'nein' }; }); };
+    Object.keys(VERNEINT).forEach(function (b) { if (b.indexOf('p.') === 0) (a.personen || []).forEach(function (p) { if (b === 'p.sb' && /^(aenderung|merkzeichen)$/.test((p.sb || {}).art || '')) return; /* dort gab es sicher einen früheren Bescheid */ regel(p[b.slice(2)], VERNEINT[b]); }); else if (!/^(UH1|UH3|HG|mit)$/.test(b)) regel(a[b], VERNEINT[b]); });
+    nein((a.wg || {}).enthalten); nein((a.gs || {}).enthalten); if ((a.vermoegen || {}).auto !== 'ja' && Array.isArray(a.autos)) a.autos = [];
+    // Hauptantrag beim Jobcenter: Wohnen, Beginn
+    if (a.sonstigeKosten === 'nein') delete a.sonstigerBetrag; if (a.pauschal === 'nein') delete a.pauschalmiete; if (a.pauschal === 'ja') weg(a, 'grundmiete nebenkosten heizkosten sonstigeKosten sonstigerBetrag'); if (/^(eigentum|keine)$/.test(a.wohnen || '')) weg(a, 'pauschal pauschalmiete grundmiete nebenkosten heizkosten sonstigeKosten sonstigerBetrag mieteDirekt vermieter'); if (a.wohnen === 'keine') weg(a, 'flaeche heizart warmwasser'); if (a.beginn === 'sofort') delete a.beginnAb;
+    var w = istObj(a.wba) ? a.wba : {}, an = istObj(a.anlagen) ? a.anlagen : {}; if (Array.isArray(w.absehbar) && w.absehbar.indexOf('Sonstiges') < 0) delete w.absehbarText; if (!(a.personen || []).some(function (p) { return (p.jn || {}).ehrenamt === 'ja'; }) && (a.personen || []).some(function (p) { return (p.jn || {}).ehrenamt === 'nein'; })) delete w.ehrenaemter;
+    (a.personen || []).forEach(function (p) {
+      var j = p.jn || {}, g = p.gs || {}, x = istObj(an[p.id]) ? an[p.id] : {}, u = p.uvg, l = (w.leistungen || {})[p.id]; ['geld', 'abzug', 'vermoegen'].forEach(function (t) { nein(g[t]); }); if (/^(kind|andere)$/.test(p.rolle || '')) regel(p.gs, VERNEINT.mit);
+      if (p.arbeit === 'nein') { weg(p, 'ag agStr agNr agPlz agOrt lohnMonat fahrt'); if (istObj(w.lohn)) delete w.lohn[p.id]; } if (/^(ledig)$/.test(p.familienstand || '')) weg(p, 'familienstandSeit getrenntSeit');
+      if (Array.isArray((p.kiz || {}).aus) && p.kiz.aus.indexOf('kfz') < 0) weg(p.kiz, 'km tage'); if (istObj(l) && Array.isArray(p.einnahmen)) Object.keys(l).forEach(function (art) { if (p.einnahmen.indexOf(art) < 0) delete l[art]; }); if (istObj(l) && p.rolle === 'kind' && !Array.isArray(p.einnahmen) && w.kinderSozial === 'nein') delete w.leistungen[p.id];
+      // Anlagen: nur, solange der Grund dafür besteht
+      if (j.elternteilAussen === 'nein') delete x.UH3; if (j.nichtPflicht === 'nein') delete x.SV; if (/^(ledig|verheiratet|eingetragen|verwitwet)$/.test(p.familienstand || '')) delete x.UH1; regel(x.UH3, VERNEINT.UH3); regel(x.UH1, VERNEINT.UH1); regel(x.HG, VERNEINT.HG); if (j.schueler === 'nein') weg(x.UH3, 'lernort schule schuleEnde beruf'); if (p.rolle !== 'partner') regel(x.VE, [['partner ueberEinJahr gemeinsamesKind versorgen verfuegen', 'gruende']]);
+      // Unterhaltsvorschuss für ein Kind, das nicht das eigene ist: Diesen Antrag stellt jemand anderes. „Wohnort geheim“ bleibt immer
+      if (istObj(u) && u.eigen === 'nein') Object.keys(u).forEach(function (k) { if (!/^(status|eigen|stand)$/.test(k) && !(k === 'geheim' && u[k] === 'ja')) delete u[k]; });
+    });
+  }
   function ohneAltes(a) {
+    ohneVerneintes(a);
     var leute = a.personen || [], ich = leute[0] || {}, w = a.wg || {}, ids = {}, adr = {}, dazu = function (s, n, p, o) { if (s) adr[norm([s, n, p, o].join(' '))] = true; }, jetzt = function (v) { return !v || adr[norm(v)] === true; };
     leute.forEach(function (p) { ids[p.id] = true; }); dazu(ich.str, ich.nr, ich.plz, ich.ort); dazu(w.neuStr, w.neuNr, w.neuPlz, w.neuOrt);
+    leute.forEach(function (p) { var o = (p.baf || {}).aus; if (istObj(o)) { dazu(o.str, o.nr, o.plz, o.ort); dazu(o.str, o.nr, o.plz, [o.ort, o.land].join(' ')); } }); // Anschrift während der Ausbildung: jetzige Angabe, keine frühere
     // Unterhaltsvorschuss: nur Elternteile, denen ein Kind zugeordnet ist; Antworten zu einem früheren Elternteil nicht
     var da = {}; leute.forEach(function (p) { var u = p.uvg; if (!istObj(u)) return; if (u.elternteil) da[u.elternteil] = true; if (u.fuer && u.fuer !== u.elternteil) { VOM_ELTERNTEIL.forEach(function (k) { if (k !== 'geheim' || u[k] !== 'ja') delete u[k]; if (istObj(u.zu)) delete u.zu[k]; }); u.fuer = u.elternteil; if (!u.fuer) delete u.fuer; } });
     if (istObj(a.uvg) && istObj(a.uvg.eltern)) Object.keys(a.uvg.eltern).forEach(function (id) { if (!da[id]) delete a.uvg.eltern[id]; });
@@ -67,8 +104,8 @@ var AkteAuszug = (function () {
     gehe(a, [], function (o, k, v, weg) { if (typeof v === 'string' && v !== '?' && v && weg.length > 3 && weg[weg.length - 2] === 't' && weg[weg.length - 4] === 'zu' && !jetzt(v) && !alle[norm(v)]) o[k] = '?'; return false; });
     // Besitz, Arbeitsweg, Versicherungen, Vermieter: nur von Menschen, die jetzt in der Akte stehen, nur bei „ja“ und nur zur jetzigen Wohnung (Prüfer-Fund 27.12.2026)
     var von = function (z) { return leute.filter(function (p) { return p.id && p.id === z.wem; })[0]; };
-    if (istObj(a.besitz)) Object.keys(a.besitz).forEach(function (k) { if (!Array.isArray(a.besitz[k]) || (a.vermoegen || {})[k] !== 'ja') { delete a.besitz[k]; return; } a.besitz[k] = a.besitz[k].filter(function (z) { return istObj(z) && (!z.wem || (von(z) && !fremd(z.fuer, von(z)))); }); a.besitz[k].forEach(function (z) { if (z.wem) z.fuer = wer(von(z)); else delete z.fuer; }); });
-    leute.forEach(function (p) { if (fremd(p.ekFuer, p)) { delete p.fahrt; delete p.versicherungen; } if ((p.jn || {}).fahrtkosten !== 'ja') delete p.fahrt; delete p.ekFuer; if (p.fahrt || p.versicherungen) p.ekFuer = wer(p); });
+    if (istObj(a.besitz)) Object.keys(a.besitz).forEach(function (k) { if (!Array.isArray(a.besitz[k]) || (a.vermoegen || {})[k] !== 'ja') { delete a.besitz[k]; return; } a.besitz[k] = a.besitz[k].filter(function (z) { return istObj(z) && (!z.wem || (von(z) && passung(z.fuer, von(z)) === 'gleich')); }); a.besitz[k].forEach(function (z) { if (z.wem) z.fuer = wer(von(z)); else delete z.fuer; }); });
+    leute.forEach(function (p) { if (passung(p.ekFuer, p) !== 'gleich') { delete p.fahrt; delete p.versicherungen; } if ((p.jn || {}).fahrtkosten !== 'ja') delete p.fahrt; delete p.ekFuer; if (p.fahrt || p.versicherungen) p.ekFuer = wer(p); });
     if (a.mieteDirekt !== 'ja') delete a.vermieter; if (a.wohnungFuer === FRUEHER) { delete a.vermieter; delete a.mieteDirekt; }
     ['wba', 'anlagen'].forEach(function (t) { if (istObj(a[t])) gehe(a[t], [t], function (o, k, v) { return Array.isArray(o) ? istObj(v) && /^p\d+$/.test(v.wem || '') && !ids[v.wem] : /^p\d+$/.test(k) && !ids[k]; }); });
     // Personen, die nicht mehr da sind
@@ -94,7 +131,13 @@ var AkteAuszug = (function () {
   // Dieselbe Regel wie Akte.privatPassend: Wurde die Karte überschrieben (Name UND Geburtsdatum anders als beim Eintippen), gehören die Nummern einem anderen Menschen und gehen nicht mit. Test vergleicht beide
   function tag(v) { var m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(v == null ? '' : v).replace(/\s+/g, ' ').trim()), d; if (!m) return ''; d = new Date(Date.UTC(+m[3], m[2] - 1, +m[1])); return d.getUTCFullYear() === +m[3] && d.getUTCMonth() === m[2] - 1 && d.getUTCDate() === +m[1] && +m[3] >= 1900 ? ('0' + m[1]).slice(-2) + '.' + ('0' + m[2]).slice(-2) + '.' + m[3] : ''; }
   function wer(p) { var t = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }; return [(t(p.vor) + ' ' + t(p.nach)).toLowerCase(), tag(p.geb)]; }
-  function fremd(f, p) { var n = wer(p); return !!f && f[0] !== n[0] && f[1] !== n[1]; }
+  // Dieselben Regeln wie Akte.passung und Akte.privatFremd (Test vergleicht beide)
+  function passung(f, p) {
+    if (!Array.isArray(f)) return 'gleich'; var n = wer(p), alt = String(f[0] || ''), neu = n[0], a = alt.trim(), b = neu.trim(), d = !!f[1] && !!n[1] && f[1] !== n[1]; if (a === b) return a || !d ? 'gleich' : 'unklar';
+    var teil = function (x, y) { return !x.trim() || (/ $/.test(x) && y.indexOf(x) === 0) || (/^ /.test(x) && y.slice(-x.length) === x); };
+    if (teil(alt, neu) || teil(neu, alt)) return d ? 'unklar' : 'gleich'; return d ? 'fremd' : f[1] && f[1] === n[1] ? 'gleich' : 'unklar';
+  }
+  function fremd(f, p) { var x = passung(f, p); return x === 'fremd' || (x === 'unklar' && String(f[1] || '') !== wer(p)[1]); }
   function privatAuszug(privat, akte) {
     var p = istObj(privat) ? privat : {}, aus = { personen: {} }, text = function (z, q, k) { if (typeof q[k] === 'string' && q[k].trim()) z[k] = q[k]; }, fuer = function (z, q) { if (q.fuer != null) z.fuer = kopie(q.fuer); };
     var ich = ((akte || {}).personen || [])[0]; if (ich && !fremd(p.fuer, ich)) { text(aus, p, 'inhaber'); text(aus, p, 'iban'); } if (aus.iban || aus.inhaber) fuer(aus, p);
@@ -127,6 +170,6 @@ var AkteAuszug = (function () {
     if (a.autos && !a.autos.every(obj)) return false; if (a.besitz && !Object.keys(a.besitz).every(function (k) { return Array.isArray(a.besitz[k]) && a.besitz[k].every(obj); })) return false;
     return a.personen.every(function (p, i) { if (!obj(p) || !typen(p) || (i === 0) !== (p.rolle === 'ich') || (i && !/^(partner|kind|andere)$/.test(p.rolle)) || typeof p.id !== 'string' || !/^p\d{1,4}$/.test(p.id) || da[p.id]) return false; da[p.id] = true; return !p.brutto || p.brutto.every(obj); });
   }
-  return { auszug: auszug, themen: themen, voll: voll, formOk: formOk, ohneAufenthalt: function (a) { var b = kopie(a); if (istObj(b)) delete b.erzeugt; aufenthalt(b); return b; }, hatAufenthalt: function (a) { return istObj(a) && aufenthalt(kopie(a)) > 0; }, AUF_FELD: AUF_FELD, AUF_WERT: AUF_WERT, hatNummern: hatNummern, privatAuszug: privatAuszug, privatVoll: privatVoll, privatOk: privatOk, NIE: NIE, erlaubt: erlaubt, hatNummer: hatNummer, VOM_ELTERNTEIL: VOM_ELTERNTEIL };
+  return { auszug: auszug, themen: themen, voll: voll, formOk: formOk, ohneAufenthalt: function (a) { var b = kopie(a); if (istObj(b)) delete b.erzeugt; aufenthalt(b); return b; }, hatAufenthalt: function (a) { return istObj(a) && aufenthalt(kopie(a)) > 0; }, AUF_FELD: AUF_FELD, AUF_WERT: AUF_WERT, hatNummern: hatNummern, privatAuszug: privatAuszug, privatVoll: privatVoll, privatOk: privatOk, passung: passung, VERNEINT: VERNEINT, NIE: NIE, erlaubt: erlaubt, hatNummer: hatNummer, VOM_ELTERNTEIL: VOM_ELTERNTEIL };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = AkteAuszug;

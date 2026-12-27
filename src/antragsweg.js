@@ -50,7 +50,7 @@ var Antragsweg = (function () {
   var ROLLE = { partner: 'Partnerin oder Partner', kind: 'Kind', andere: 'Andere Person' }, BEZ = { leiblich: 'Mein leibliches oder adoptiertes Kind', partnerkind: 'Kind meiner Partnerin oder meines Partners', geschwister: 'Mein Geschwister- oder Geschwisterkind', sonstig: 'Anderes' };
   var FELD = { vor: 'Vorname', nach: 'Nachname', geb: 'Geburtsdatum', str: 'Straße', nr: 'Hausnummer', plz: 'Postleitzahl', ort: 'Ort', tel: 'Telefon (freiwillig)', geburtsort: 'Geburtsort', geburtsland: 'Geburtsland', staat: 'Staatsangehörigkeit',
     kasse: 'Name der Krankenkasse', ag: 'Arbeitgeber', agStr: 'Straße', agNr: 'Hausnummer', agPlz: 'Postleitzahl', agOrt: 'Ort', getrenntSeit: 'Seit wann?', grundmiete: 'Grundmiete ohne Nebenkosten und Heizung', nebenkosten: 'Nebenkosten ohne Heizung',
-    heizkosten: 'Heizkosten', pauschalmiete: 'Miete mit allen Kosten', sonstigerBetrag: 'Sonstige Wohnkosten', personenWohnung: 'Wie viele Personen wohnen in der Wohnung?', beginnAb: 'Ab welchem Tag?', flaeche: 'Größe der Wohnung in Quadratmetern (wenn du sie weißt)', geburtsname: 'Früherer Nachname, falls es einen gibt' };
+    heizkosten: 'Heizkosten', pauschalmiete: 'Miete mit allen Kosten', sonstigerBetrag: 'Sonstige Wohnkosten', personenWohnung: 'Wie viele Personen wohnen in der Wohnung?', beginnAb: 'Ab welchem Tag?', flaeche: 'Größe der Wohnung in Quadratmetern (wenn du sie weißt)', geburtsname: 'Geburtsname, wenn er anders ist als der Nachname' };
   var HEIZT = { gas: 'Gas', fern: 'Fernwärme', oel: 'Öl', strom: 'Strom', wp: 'Wärmepumpe', holz: 'Holz', kohle: 'Kohle', sonst: 'Etwas anderes' };
   var FORMULAR = { HA: 'Hauptantrag', WEP: 'Anlage für', KI: 'Anlage Kind', KDU: 'Anlage Miete und Heizung', EK: 'Anlage Einkommen', VM: 'Anlage Vermögen' };
   var ZUSATZ = { VE: 'Anlage VE: zusammen wohnen ohne Ehe', UH1: 'Anlage UH1: Unterhalt nach Trennung', UH2: 'Anlage UH2: Unterhalt bei Schwangerschaft', UH3: 'Anlage UH3: Elternteil außerhalb des Haushalts', SV: 'Anlage SV: Versicherung', EKS: 'Anlage EKS: Selbständige',
@@ -110,8 +110,13 @@ var Antragsweg = (function () {
   // Weg zur Arbeit (Anlage EK Nr. 25 bis 32)
   var FAHRT = [['kfz', 'Mit dem Auto oder Motorrad'], ['oeffis', 'Mit Bus oder Bahn'], ['sonst', 'Anders, zum Beispiel mit dem Fahrrad']], VERS = [['kfz', 'Haftpflicht für ein Auto oder Motorrad'], ['altersvorsorge', 'Geförderte Altersvorsorge, zum Beispiel Riester-Rente'], ['kinder', 'Private Versicherung für Kinder unter 18'], ['gesetzlich', 'Versicherung, die für den Beruf vorgeschrieben ist']];
   function namen(liste, l) { return l.map(function (z) { return liste.filter(function (q) { return q[0] === z; })[0][1]; }).join(', '); }
+  // Name und Geburtsdatum passen nicht mehr sicher zu dem Menschen, für den Arbeitsweg und Versicherungen eingetragen sind: fragen, nichts still löschen
+  function ekFrage(b, i) {
+    var p = c.akte.personen[i], k = karte(i, 'Weg zur Arbeit und Versicherungen von ' + rufname(i)); k.setAttribute('data-aw-ek', i); k.appendChild(el('p', '', 'Diese Angaben hast du eingetragen, als hier ein anderer Name oder ein anderes Geburtsdatum stand. Geht es um dieselbe Person?'));
+    var r = el('div', 'aw-reihe'); [['Ja, dieselbe Person', true], ['Nein, eine andere Person', false]].forEach(function (x) { r.appendChild(knopf('aw-chip', x[0], function () { A().ekAntwort(p, x[1]); sichern(); zeichnen('h'); })); }); k.appendChild(r); b.appendChild(k);
+  }
   function fahrtKarte(b, i) {
-    var p = c.akte.personen[i], f = p.fahrt = p.fahrt || {}, k = karte(i, 'Weg zur Arbeit von ' + rufname(i));
+    var p = c.akte.personen[i], f = p.fahrt = p.fahrt || {}, k; p.ekFuer = p.ekFuer || A().wer(p); k = karte(i, 'Weg zur Arbeit von ' + rufname(i));
     k.appendChild(wahl(f, 'wo', 'Wo wird gearbeitet?', ['gleich', 'anders'], { gleich: 'An der Anschrift des Arbeitgebers', anders: 'An einem anderen Ort' }, i)); if (f.wo === 'anders') ['str', 'nr', 'plz', 'ort'].forEach(function (x) { k.appendChild(feld(f, x)); });
     feldBekannt(k, 'fahrtKm', 'zahl', i, f, 'km', 'Kilometer zur Arbeit, nur der Hinweg'); feldBekannt(k, 'fahrtTage', 'zahl', i, f, 'tage', 'An wie vielen Tagen in der Woche?');
     var l = Array.isArray(f.wie) ? f.wie : [], da = l.length ? [] : schonDa('fahrtWie', i, {}); if (da.length) k.appendChild(schonDaBauen(da, '', da.map(function (y) { return [namen(FAHRT, y.wert), function () { f.wie = y.wert.slice(); }]; })));
@@ -255,11 +260,12 @@ var Antragsweg = (function () {
       b.appendChild(k); jnListe('kasse').forEach(function (x) { b.appendChild(jnFrage(x)); });
     }, fertig: function () { restNein(jnListe('kasse')); } },
     arbeit: { rest: true, zeigen: function (b) { belegKnopf(b, 'lohn', 0); c.akte.personen.forEach(function (p) { if (p.fahrt || p.versicherungen) A().ekPruefen(p); });
+      erwachsene().forEach(function (i) { if (A().ekLage(c.akte.personen[i]) === 'unklar') ekFrage(b, i); });
       b.appendChild(werTrifft('arbeit', erwachsene(), function (i) { return c.akte.personen[i].arbeit === 'ja'; }, function (i, an) { c.akte.personen[i].arbeit = an ? 'ja' : 'nein'; }, ['Wer arbeitet gerade bei einem Arbeitgeber?', 'Auch Minijob, Ausbildung oder Ferienjob']));
       erwachsene().forEach(function (i) { var p = c.akte.personen[i]; if (p.arbeit !== 'ja') return; var k = karte(i, 'Arbeit von ' + rufname(i)); ['ag', 'agStr', 'agNr', 'agPlz', 'agOrt'].forEach(function (x) { k.appendChild(feld(p, x)); });
         k.appendChild(wahl(p, 'lohnMonat', 'Wann kommt der Lohn?', ['laufend', 'folge'], { laufend: 'Im selben Monat', folge: 'Erst im nächsten Monat' })); b.appendChild(k); });
-      ekListe().forEach(function (x) { b.appendChild(jnFrage(x)); if (x.id === 'fahrtkosten') x.wer.forEach(function (i) { if (ja(c.akte.personen[i].jn, 'fahrtkosten')) fahrtKarte(b, i); }); });
-      erwachsene().forEach(function (i) { versicherungen(b, i); });
+      ekListe().forEach(function (x) { b.appendChild(jnFrage(x)); if (x.id === 'fahrtkosten') x.wer.forEach(function (i) { if (ja(c.akte.personen[i].jn, 'fahrtkosten') && A().ekLage(c.akte.personen[i]) !== 'unklar') fahrtKarte(b, i); }); });
+      erwachsene().forEach(function (i) { if (A().ekLage(c.akte.personen[i]) !== 'unklar') versicherungen(b, i); });
     }, fertig: function () { erwachsene().forEach(function (i) { if (c.akte.personen[i].arbeit !== 'ja') c.akte.personen[i].arbeit = 'nein'; if (!(c.akte.personen[i].versicherungen || []).length && !schonDa('versicherungen', i, {}).length) c.akte.personen[i].versicherungen = ['Keine']; if (c.akte.personen[i].fahrt || c.akte.personen[i].versicherungen) A().ekPruefen(c.akte.personen[i]); }); restNein(ekListe()); } },
     einnahmen: { rest: true, zeigen: function (b) {
       // Kindergeld je Kind ausdrücklich, solange es weder im Check steht noch bei jemandem angetippt ist (oder schon beantwortet wurde)

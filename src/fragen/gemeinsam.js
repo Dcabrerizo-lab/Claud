@@ -36,7 +36,7 @@ var FragenGemeinsam = (function () {
   var FRAGEN = {
     vor: feld('vor', 'text', 'Vorname', { hilfe: 'Alle Vornamen, wie sie im Ausweis stehen.' }), nach: feld('nach', 'text', 'Nachname'), geb: feld('geb', 'datum', 'Geburtsdatum', { zufall: geb }),
     geburtsort: feld('geburtsort', 'text', 'Geburtsort'), geburtsland: feld('geburtsland', 'text', 'Geburtsland', { hilfe: 'Zum Beispiel Deutschland.' }),
-    staat: feld('staat', 'text', 'Staatsangehörigkeit', { hilfe: 'Zum Beispiel deutsch. Bei mehreren alle nennen.' }), geburtsname: feld('geburtsname', 'text', 'Früherer Nachname, zum Beispiel der Geburtsname', { hilfe: 'Nur, wenn er anders ist als heute.' }),
+    staat: feld('staat', 'text', 'Staatsangehörigkeit', { hilfe: 'Zum Beispiel deutsch. Bei mehreren alle nennen.' }), geburtsname: feld('geburtsname', 'text', 'Geburtsname, wenn er anders ist als der Nachname', { hilfe: '' }),
     str: adresse('str', 'Straße'), // Wohnland fragt nur das Kindergeld, wenn die Postleitzahl nicht deutsch aussieht (src/personen-stand.js). Dort heißt „ohne“ bei der Hausnummer: gibt es nicht
     wohnland: adresse('wohnland', 'In welchem Land ist diese Anschrift?', { hilfe: 'Eine deutsche Postleitzahl hat fünf Ziffern. Stimmt sie nicht, ändere sie.', aendern: ['plz'] }),
     nr: adresse('nr', 'Hausnummer', { kurz: true, weiss: function (k) { var l = txt(wohnt(k).wohnland); return l && !/^(deutsch|brd\b|bundesrepublik)/i.test(l) ? 'Gibt es nicht' : false; }, lies: function (k) { var v = wohnt(k).nr; return v === 'ohne' ? 'weiss' : v; }, setz: function (k, v) { wohnt(k).nr = v === 'weiss' ? 'ohne' : v; } }), plz: adresse('plz', 'Postleitzahl', { kurz: true, ziffern: true, zufall: plzZufall }), ort: adresse('ort', 'Wohnort'),
@@ -109,9 +109,9 @@ geschwisterArt: feld('geschwisterArt', 'wahl', function (k) { return 'Wie ist ' 
   function kinderLies(k) { return kinderVon(k.a).map(alsZeile); }
   function kinderSetz(k, v) {
     var a = k.a, da = kinderVon(a), vorher = da.length, neu = (v || []).filter(function (o) { return txt(o.vor) || txt(o.nach) || txt(o.geb); }), n = 0;
-    while (da.length > neu.length) { for (n = 0; n < neu.length && JSON.stringify(alsZeile(da[n])) === JSON.stringify(alsZeile(neu[n])); n++); a.personen.splice(a.personen.indexOf(da[n]), 1); da.splice(n, 1); }
+    while (da.length > neu.length) { for (n = 0; n < neu.length && JSON.stringify(alsZeile(da[n])) === JSON.stringify(alsZeile(neu[n])); n++); A().besitzWeg(a, da[n]); a.personen.splice(a.personen.indexOf(da[n]), 1); da.splice(n, 1); }
     // Anderer Vorname und anderes Geburtsdatum in derselben Zeile: ein anderes Kind, es erbt nichts (Prüferfund 25.12.2026)
-    var anders = false; neu.forEach(function (o, i) { var p = da[i]; if (!p || !txt(p.vor) || !txt(o.vor) || !txt(p.geb) || !txt(o.geb) || txt(p.vor).toLowerCase() === txt(o.vor).toLowerCase() || A().datum(p.geb) === A().datum(o.geb)) return; anders = true; a.personen[a.personen.indexOf(p)] = da[i] = { rolle: 'kind', jn: {} }; });
+    var anders = false; neu.forEach(function (o, i) { var p = da[i]; if (!p || !txt(p.vor) || !txt(o.vor) || !txt(p.geb) || !txt(o.geb) || txt(p.vor).toLowerCase() === txt(o.vor).toLowerCase() || A().datum(p.geb) === A().datum(o.geb)) return; anders = true; A().besitzWeg(a, p); a.personen[a.personen.indexOf(p)] = da[i] = { rolle: 'kind', jn: {} }; });
     neu.forEach(function (o, i) { var p = da[i]; if (!p) { p = { rolle: 'kind', jn: {} }; a.personen.push(p); } ['vor', 'nach', 'geb'].forEach(function (f) { if (o[f] !== undefined) p[f] = o[f]; }); });
     A().kennungen(a); if (vorher !== neu.length || anders) A().haushaltGeaendert(a);
   }

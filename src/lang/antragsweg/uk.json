@@ -295,8 +295,6 @@
 "Zum Beispiel Deutschland.":"Наприклад Німеччина.",
 "Staatsangehörigkeit":"Громадянство",
 "Zum Beispiel deutsch. Bei mehreren alle nennen.":"Наприклад німецьке. Якщо їх кілька, вкажи всі.",
-"Früherer Nachname, zum Beispiel der Geburtsname":"Колишнє прізвище, наприклад прізвище при народженні",
-"Nur, wenn er anders ist als heute.":"Лише якщо воно відрізняється від теперішнього.",
 "In welchem Land ist diese Anschrift?":"У якій країні ця адреса?",
 "Eine deutsche Postleitzahl hat fünf Ziffern. Stimmt sie nicht, ändere sie.":"Німецький поштовий індекс має п’ять цифр. Якщо він неправильний, зміни його.",
 "Telefonnummer":"Номер телефону",
@@ -6834,7 +6832,6 @@
 "Übernehmen: {1} ({2})":"Взяти: {1} ({2})",
 "Übernehmen: {1}":"Взяти: {1}",
 "Größe der Wohnung in Quadratmetern (wenn du sie weißt)":"Площа житла у квадратних метрах (якщо знаєш)",
-"Früherer Nachname, falls es einen gibt":"Попереднє прізвище, якщо воно є",
 "Baujahr, Zahl der Räume und welche Flächen ihr selbst nutzt":"Рік будівництва, кількість кімнат і які площі ви використовуєте самі",
 "Art der Heizung, wer den Brennstoff kauft und womit gekocht wird":"Вид опалення, хто купує паливо і на чому готують",
 "IBAN des Vermieters (steht oft im Mietvertrag)":"IBAN орендодавця (часто вказаний у договорі оренди)",
@@ -6925,4 +6922,9 @@
 "mit Heizung, ausgerechnet":"з опаленням, обчислено",
 "ohne Heizung, ausgerechnet":"без опалення, обчислено",
 "Miete ohne Nebenkosten":"Оренда без додаткових витрат",
-"Grundmiete":"Базова оренда"}
+"Grundmiete":"Базова оренда",
+"Weg zur Arbeit und Versicherungen von {1}":"Дорога на роботу і страховки: {1}",
+"Diese Angaben hast du eingetragen, als hier ein anderer Name oder ein anderes Geburtsdatum stand. Geht es um dieselbe Person?":"Ці дані внесено, коли тут стояло інше ім’я або інша дата народження. Це та сама людина?",
+"Ja, dieselbe Person":"Так, та сама людина",
+"Nein, eine andere Person":"Ні, інша людина",
+"Familienname aus einer früheren Ehe, wenn es einen gibt":"Прізвище з попереднього шлюбу, якщо воно є"}

@@ -295,8 +295,6 @@
 "Zum Beispiel Deutschland.":"Например Германия.",
 "Staatsangehörigkeit":"Гражданство",
 "Zum Beispiel deutsch. Bei mehreren alle nennen.":"Например немецкое. Если их несколько, укажи все.",
-"Früherer Nachname, zum Beispiel der Geburtsname":"Прежняя фамилия, например фамилия при рождении",
-"Nur, wenn er anders ist als heute.":"Только если она отличается от нынешней.",
 "In welchem Land ist diese Anschrift?":"В какой стране находится этот адрес?",
 "Eine deutsche Postleitzahl hat fünf Ziffern. Stimmt sie nicht, ändere sie.":"В немецком почтовом индексе пять цифр. Если он неверный, измени его.",
 "Telefonnummer":"Номер телефона",
@@ -6834,7 +6832,6 @@
 "Übernehmen: {1} ({2})":"Взять: {1} ({2})",
 "Übernehmen: {1}":"Взять: {1}",
 "Größe der Wohnung in Quadratmetern (wenn du sie weißt)":"Площадь жилья в квадратных метрах (если знаешь)",
-"Früherer Nachname, falls es einen gibt":"Прежняя фамилия, если она есть",
 "Baujahr, Zahl der Räume und welche Flächen ihr selbst nutzt":"Год постройки, число комнат и какие площади вы используете сами",
 "Art der Heizung, wer den Brennstoff kauft und womit gekocht wird":"Вид отопления, кто покупает топливо и на чём готовят",
 "IBAN des Vermieters (steht oft im Mietvertrag)":"IBAN арендодателя (часто указан в договоре аренды)",
@@ -6925,4 +6922,9 @@
 "mit Heizung, ausgerechnet":"с отоплением, рассчитано",
 "ohne Heizung, ausgerechnet":"без отопления, рассчитано",
 "Miete ohne Nebenkosten":"Аренда без дополнительных расходов",
-"Grundmiete":"Базовая аренда"}
+"Grundmiete":"Базовая аренда",
+"Weg zur Arbeit und Versicherungen von {1}":"Дорога на работу и страховки: {1}",
+"Diese Angaben hast du eingetragen, als hier ein anderer Name oder ein anderes Geburtsdatum stand. Geht es um dieselbe Person?":"Эти данные внесены, когда здесь стояло другое имя или другая дата рождения. Это тот же человек?",
+"Ja, dieselbe Person":"Да, тот же человек",
+"Nein, eine andere Person":"Нет, другой человек",
+"Familienname aus einer früheren Ehe, wenn es einen gibt":"Фамилия из прежнего брака, если она есть"}

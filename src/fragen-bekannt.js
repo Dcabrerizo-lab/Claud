@@ -59,6 +59,7 @@ var FragenBekannt = (function () {
   var KV_GROB = karte({ pflicht: 'gesetzlich', freiwillig: 'gesetzlich', familie: 'gesetzlich', rentner: 'gesetzlich', privat: 'privat', keine: 'keine', gesetzlich: 'gesetzlich' });
   var KV_FEIN = karte({ pflicht: 'pflicht', freiwillig: 'freiwillig', familie: 'familie', privat: 'privat' });
   var datum = function (v) { return A().datum(v) || undefined; }, zeile = function (feld) { return function (l) { return txt((l[0] || {})[feld]) || undefined; }; };
+  function kizSteller(k) { var s = (k.a.kiz || {}).steller; return s ? (k.p || {}).id === s : k.i === 0; }
   var FAKTEN = [
     // Wohnung
     { id: 'flaeche', wohnung: true, orte: [['*', 'flaeche', ohneWeiss], ['wohngeld', 'flaeche'], ['wbs', 'flaeche'], ['sozialhilfe', 'flaeche', ohneWeiss]] },
@@ -81,7 +82,9 @@ var FragenBekannt = (function () {
     { id: 'beruf', person: true, orte: [['sozialhilfe', 'taetigkeit'], ['wbs', 'taetigkeit'], ['asylbewerberleistungen', 'beruf', ohneWeiss]] },
     { id: 'steuerklasse', person: true, nurIch: true, orte: [['arbeitslosengeld', 'klasse', ohneWeiss, karte({ 1: '1', 2: '2', 3: '3', 4: '4', 5: '5', 6: '6' })], ['unterhaltsvorschuss', 'm_steuerklasse', karte({ 1: '1', 2: '2', 3: '3', 4: '4', 5: '5', 6: '6', I: '1', II: '2', III: '3', IV: '4', V: '5', VI: '6' }), null, 'uvgIch']] },
     // Person
-    { id: 'frueherName', person: true, orte: [['*', 'geburtsname'], ['kinderzuschlag', 'frueherName'], ['unterhaltsvorschuss', 'm_frueher', null, null, 'uvgIch'], ['unterhaltsvorschuss', 'frueher', null, null, 'uvgKind']] },
+    // Ein früherer Name kann aus einer früheren Ehe sein: Er wird nie als Geburtsname vorgeschlagen, umgekehrt schon. Der Kinderzuschlag fragt die zweite Person nur nach dem Geburtsnamen
+    { id: 'geburtsname', person: true, orte: [['*', 'geburtsname'], ['kinderzuschlag', 'frueherName', function (v, k) { return ((k.p || {}).kiz || {}).frueherAls === 'zweite' ? v : undefined; }, function (v, k) { return kizSteller(k) ? undefined : v; }]] },
+    { id: 'frueherName', person: true, orte: [['*', 'geburtsname', null, nie], ['kinderzuschlag', 'frueherName', null, function (v, k) { return kizSteller(k) ? v : undefined; }], ['unterhaltsvorschuss', 'm_frueher', null, null, 'uvgIch'], ['unterhaltsvorschuss', 'frueher', null, null, 'uvgKind']] },
     { id: 'mail', person: true, orte: [['bafoeg', 'mail', null, null, 'bafoeg'], ['unterhaltsvorschuss', 'm_mail', null, null, 'uvgIch']] },
     { id: 'einreise', person: true, orte: [['elterngeld', 'seit', datum, null, 'eg'], ['asylbewerberleistungen', 'einreise', datum]] },
     { id: 'heirat', person: true, orte: [['*', 'familienstandSeit', function (v, k) { return /^(verheiratet|eingetragen)$/.test((k.p || {}).familienstand) ? datum(v) : undefined; }, function (v, k) { return /^(verheiratet|eingetragen)$/.test((k.p || {}).familienstand) ? v : undefined; }], ['kindergeld', 'familienstandSeit', nie, function (v, k) { return /^(verheiratet|eingetragen)$/.test((k.p || {}).familienstand) ? v : undefined; }],
@@ -152,7 +155,7 @@ var FragenBekannt = (function () {
     '*:heizkosten': function (k) { var c = anteil(k.a, 'heizung'); return c ? [w1(euro(c), 'wohngeld')] : []; },
     '*:nebenkosten': function (k) { // Warmmiete minus Kaltmiete minus Heizung, alle drei aus Angaben zu dieser Wohnung
       var a = k.a, t = WOHNT.wbs(a), warm = t ? cent(a.wbs.warmmiete) : null, kalt = t ? cent(a.wbs.kaltmiete) : null, h = anteil(a, 'heizung') || (a.pauschal === 'nein' ? cent(a.heizkosten) : null); if (warm === null || kalt === null || !h) return [];
-      var g = cent(a.grundmiete), eig = a.pauschal === 'nein' ? cent(a.heizkosten) : null, wg = anteil(a, 'heizung'); if (g !== null && g !== kalt) return []; if (eig !== null && wg && eig !== wg) return []; // Beträge aus verschiedenen Mieten nie mischen (Prüfer-Fund 27.12.2026)
+      var g = cent(a.grundmiete), eig = a.pauschal === 'nein' ? cent(a.heizkosten) : null, wg = anteil(a, 'heizung'); if (g !== null ? g !== kalt : wgMiete(a) !== warm) return []; if (eig !== null && wg && eig !== wg) return []; // Beträge aus verschiedenen Mieten nie mischen (Prüfer-Fund 27.12.2026): Ohne eigene Grundmiete müssen Wohngeld und Wohnberechtigungsschein dieselbe Miete nennen
       var r = warm - kalt - h; return r > 0 ? [w1(euro(r), 'wbs', RECH)] : [];
     },
     '*:pauschalmiete': function (k) { var g = wgMiete(k.a), l = [], ww = WOHNT.wbs(k.a) ? cent(k.a.wbs.warmmiete) : null; if (g && ((k.a.wg.enthalten || {}).heizung || {}).da === 'ja') l.push(w1(euro(g), 'wohngeld')); if (ww) l.push(w1(euro(ww), 'wbs')); return l; },
@@ -309,9 +312,9 @@ var FragenBekannt = (function () {
   RECHNEN['*:fahrtKm'] = function (k) { return kizAus(k).indexOf('kfz') >= 0 ? [w1(txt(k.p.kiz.km), 'kinderzuschlag')] : []; }; RECHNEN['*:fahrtTage'] = function (k) { return kizAus(k).indexOf('kfz') >= 0 ? [w1(txt(k.p.kiz.tage), 'kinderzuschlag')] : []; };
   RECHNEN['*:fahrtWie'] = function (k) { var l = kizAus(k), o = []; if (l.indexOf('kfz') >= 0) o.push('kfz'); if (l.indexOf('bahn') >= 0) o.push('oeffis'); return o.length ? [w1(o, 'kinderzuschlag')] : []; };
   RECHNEN['kinderzuschlag:km'] = function (k) { var f = weg(k); return f.wie.join() === 'kfz' && f.km ? [w1(f.km, '*')] : []; }; RECHNEN['kinderzuschlag:tage'] = function (k) { var f = weg(k); return f.wie.join() === 'kfz' && f.tage ? [w1(f.tage, '*')] : []; };
-  RECHNEN['kinderzuschlag:aus'] = function (k) { var f = weg(k), v = (k.p || {}).versicherungen || [], l = []; if (f.wie.indexOf('kfz') >= 0) l.push('kfz'); if (f.wie.indexOf('oeffis') >= 0) l.push('bahn'); if (v.indexOf('kfz') >= 0) l.push('kfzVersicherung'); if (v.indexOf('altersvorsorge') >= 0) l.push('altersvorsorge'); return l.length ? [{ wert: l, aus: '*', dazu: true }] : []; };
+  RECHNEN['kinderzuschlag:aus'] = function (k) { var f = weg(k), v = k.p ? A().versichert(k.p) : [], l = []; if (f.wie.indexOf('kfz') >= 0) l.push('kfz'); if (f.wie.indexOf('oeffis') >= 0) l.push('bahn'); if (v.indexOf('kfz') >= 0) l.push('kfzVersicherung'); if (v.indexOf('altersvorsorge') >= 0) l.push('altersvorsorge'); return l.length ? [{ wert: l, aus: '*', dazu: true }] : []; };
   RECHNEN['*:versicherungen'] = function (k) { var l = kizAus(k), o = [], aus = [], ab = ((k.p || {}).gs || {}).abzug || {}; if (l.indexOf('kfzVersicherung') >= 0) o.push('kfz'); if (l.indexOf('altersvorsorge') >= 0) o.push('altersvorsorge'); if (o.length) aus.push({ wert: o, aus: 'kinderzuschlag', dazu: true }); if ((ab.kfz || {}).da === 'ja' && o.indexOf('kfz') < 0) aus.push({ wert: ['kfz'], aus: 'sozialhilfe', dazu: true }); return aus; };
-  RECHNEN['sozialhilfe:alle:versicherung'] = function (k) { var v = (k.p || {}).versicherungen || [], l = ['kfz', 'altersvorsorge'].filter(function (x) { return v.indexOf(x) >= 0; }); return l.length ? [{ wert: l, aus: '*', dazu: true }] : []; };
+  RECHNEN['sozialhilfe:alle:versicherung'] = function (k) { var v = k.p ? A().versichert(k.p) : [], l = ['kfz', 'altersvorsorge'].filter(function (x) { return v.indexOf(x) >= 0; }); return l.length ? [{ wert: l, aus: '*', dazu: true }] : []; };
   function vorschlaege(k, antrag, id) {
     var l = [], da = {}, ohne = function (v) { return JSON.stringify(v); }; try { l = ausFakten(k, antrag, id).concat(RECHNEN[antrag + ':' + id] ? RECHNEN[antrag + ':' + id](k) : []); } catch (_) { return []; }
     return l.filter(function (v) { if (leer(v.wert)) return false; var s = ohne(v.wert); if (da[s]) return false; return (da[s] = true); }).map(function (v) { return { wert: JSON.parse(JSON.stringify(v.wert)), aus: name(v.aus), teile: v.teile || '', dazu: v.dazu === true, fehlt: v.fehlt || '' }; });

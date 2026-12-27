@@ -737,8 +737,6 @@
 "Alle Vornamen, wie sie im Ausweis stehen.":"Tüm adlar, kimlikte yazdığı gibi.",
 "Zum Beispiel Deutschland.":"Örneğin Almanya.",
 "Zum Beispiel deutsch. Bei mehreren alle nennen.":"Örneğin Alman. Birden fazlaysa hepsini yaz.",
-"Früherer Nachname, zum Beispiel der Geburtsname":"Önceki soyadı, örneğin doğum soyadı",
-"Nur, wenn er anders ist als heute.":"Yalnızca bugünkünden farklıysa.",
 "In welchem Land ist diese Anschrift?":"Bu adres hangi ülkede?",
 "Eine deutsche Postleitzahl hat fünf Ziffern. Stimmt sie nicht, ändere sie.":"Almanya’da posta kodu beş rakamlıdır. Doğru değilse değiştir.",
 "Seit wann lebst du getrennt?":"Ne zamandan beri ayrı yaşıyorsun?",
@@ -6834,7 +6832,6 @@
 "Übernehmen: {1} ({2})":"Aktar: {1} ({2})",
 "Übernehmen: {1}":"Aktar: {1}",
 "Größe der Wohnung in Quadratmetern (wenn du sie weißt)":"Konutun metrekare olarak büyüklüğü (biliyorsan)",
-"Früherer Nachname, falls es einen gibt":"Önceki soyadı, varsa",
 "Baujahr, Zahl der Räume und welche Flächen ihr selbst nutzt":"Yapım yılı, oda sayısı ve hangi alanları kendiniz kullanıyorsunuz",
 "Art der Heizung, wer den Brennstoff kauft und womit gekocht wird":"Isıtma türü, yakıtı kimin satın aldığı ve neyle yemek pişirildiği",
 "IBAN des Vermieters (steht oft im Mietvertrag)":"Ev sahibinin IBAN’ı (çoğu zaman kira sözleşmesinde yazar)",
@@ -6925,4 +6922,9 @@
 "mit Heizung, ausgerechnet":"ısıtma dahil, hesaplandı",
 "ohne Heizung, ausgerechnet":"ısıtma hariç, hesaplandı",
 "Miete ohne Nebenkosten":"Yan giderler hariç kira",
-"Grundmiete":"Temel kira"}
+"Grundmiete":"Temel kira",
+"Weg zur Arbeit und Versicherungen von {1}":"İşe gidiş ve sigortalar: {1}",
+"Diese Angaben hast du eingetragen, als hier ein anderer Name oder ein anderes Geburtsdatum stand. Geht es um dieselbe Person?":"Bu bilgileri, burada başka bir ad veya doğum tarihi yazarken girdin. Aynı kişi mi?",
+"Ja, dieselbe Person":"Evet, aynı kişi",
+"Nein, eine andere Person":"Hayır, başka bir kişi",
+"Familienname aus einer früheren Ehe, wenn es einen gibt":"Önceki evlilikten kalan soyadı, varsa"}

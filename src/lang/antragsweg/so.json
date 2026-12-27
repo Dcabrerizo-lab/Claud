@@ -736,8 +736,6 @@
 "Alle Vornamen, wie sie im Ausweis stehen.":"Dhammaan magacyada koowaad, sida aqoonsiga ugu qoran.",
 "Zum Beispiel Deutschland.":"Tusaale Jarmalka.",
 "Zum Beispiel deutsch. Bei mehreren alle nennen.":"Tusaale Jarmal. Haddii ay dhowr yihiin, dhammaan qor.",
-"Früherer Nachname, zum Beispiel der Geburtsname":"Magacii qoyska ee hore, tusaale magacii dhalashada",
-"Nur, wenn er anders ist als heute.":"Keliya haddii uu ka duwan yahay kan maanta.",
 "In welchem Land ist diese Anschrift?":"Cinwaankani dalkee ayuu ku yaal?",
 "Eine deutsche Postleitzahl hat fünf Ziffern. Stimmt sie nicht, ändere sie.":"Koodhka boostada Jarmalku wuxuu leeyahay shan lambar. Haddii uu khaldan yahay, beddel.",
 "Seit wann lebst du getrennt?":"Tan iyo goorma ayaad kala nooshihiin?",
@@ -6832,7 +6830,6 @@
 "Übernehmen: {1} ({2})":"Isticmaal: {1} ({2})",
 "Übernehmen: {1}":"Isticmaal: {1}",
 "Größe der Wohnung in Quadratmetern (wenn du sie weißt)":"Cabbirka guriga oo mitir laba jibbaaran ah (haddii aad garanayso)",
-"Früherer Nachname, falls es einen gibt":"Magacii qoyska ee hore, haddii uu jiro",
 "Baujahr, Zahl der Räume und welche Flächen ihr selbst nutzt":"Sannadka la dhisay, tirada qolalka iyo meelaha aad idinku isticmaashaan",
 "Art der Heizung, wer den Brennstoff kauft und womit gekocht wird":"Nooca kulaylka, cidda iibsata shidaalka iyo waxa wax lagu kariyo",
 "IBAN des Vermieters (steht oft im Mietvertrag)":"IBAN-ka mulkiilaha guriga (badanaa wuxuu ku qoran yahay heshiiska kirada)",
@@ -6925,4 +6922,9 @@
 "mit Heizung, ausgerechnet":"oo kulaylku ku jiro, la xisaabiyey",
 "ohne Heizung, ausgerechnet":"kulayl la'aan, la xisaabiyey",
 "Miete ohne Nebenkosten":"Kirada oo aan lahayn kharashyada dheeraadka ah",
-"Grundmiete":"Kirada aasaasiga ah"}
+"Grundmiete":"Kirada aasaasiga ah",
+"Weg zur Arbeit und Versicherungen von {1}":"Jidka shaqada iyo caymisyada: {1}",
+"Diese Angaben hast du eingetragen, als hier ein anderer Name oder ein anderes Geburtsdatum stand. Geht es um dieselbe Person?":"Xogtan waxaad gelisay markii halkan uu ku qornaa magac kale ama taariikh dhalasho oo kale. Ma isla qofkii baa?",
+"Ja, dieselbe Person":"Haa, isla qofkii",
+"Nein, eine andere Person":"Maya, qof kale",
+"Familienname aus einer früheren Ehe, wenn es einen gibt":"Magaca qoyska ee guur hore, haddii uu jiro"}

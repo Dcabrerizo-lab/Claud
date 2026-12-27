@@ -735,8 +735,6 @@
 "Alle Vornamen, wie sie im Ausweis stehen.":"Wszystkie imiona, tak jak w dokumencie tożsamości.",
 "Zum Beispiel Deutschland.":"Na przykład Niemcy.",
 "Zum Beispiel deutsch. Bei mehreren alle nennen.":"Na przykład niemieckie. Jeśli jest kilka, podaj wszystkie.",
-"Früherer Nachname, zum Beispiel der Geburtsname":"Wcześniejsze nazwisko, na przykład nazwisko rodowe",
-"Nur, wenn er anders ist als heute.":"Tylko jeśli jest inne niż dzisiaj.",
 "In welchem Land ist diese Anschrift?":"W jakim kraju jest ten adres?",
 "Eine deutsche Postleitzahl hat fünf Ziffern. Stimmt sie nicht, ändere sie.":"Niemiecki kod pocztowy ma pięć cyfr. Jeśli się nie zgadza, zmień go.",
 "Seit wann lebst du getrennt?":"Od kiedy żyjesz w separacji?",
@@ -6834,7 +6832,6 @@
 "Übernehmen: {1} ({2})":"Przejmij: {1} ({2})",
 "Übernehmen: {1}":"Przejmij: {1}",
 "Größe der Wohnung in Quadratmetern (wenn du sie weißt)":"Wielkość mieszkania w metrach kwadratowych (jeśli wiesz)",
-"Früherer Nachname, falls es einen gibt":"Poprzednie nazwisko, jeśli było",
 "Baujahr, Zahl der Räume und welche Flächen ihr selbst nutzt":"Rok budowy, liczba pokoi i które powierzchnie używacie sami",
 "Art der Heizung, wer den Brennstoff kauft und womit gekocht wird":"Rodzaj ogrzewania, kto kupuje opał i na czym się gotuje",
 "IBAN des Vermieters (steht oft im Mietvertrag)":"IBAN wynajmującego (często jest w umowie najmu)",
@@ -6925,4 +6922,9 @@
 "mit Heizung, ausgerechnet":"z ogrzewaniem, obliczone",
 "ohne Heizung, ausgerechnet":"bez ogrzewania, obliczone",
 "Miete ohne Nebenkosten":"Czynsz bez kosztów dodatkowych",
-"Grundmiete":"Czynsz podstawowy"}
+"Grundmiete":"Czynsz podstawowy",
+"Weg zur Arbeit und Versicherungen von {1}":"Droga do pracy i ubezpieczenia: {1}",
+"Diese Angaben hast du eingetragen, als hier ein anderer Name oder ein anderes Geburtsdatum stand. Geht es um dieselbe Person?":"Te dane zostały wpisane, gdy było tu inne nazwisko lub inna data urodzenia. Czy chodzi o tę samą osobę?",
+"Ja, dieselbe Person":"Tak, ta sama osoba",
+"Nein, eine andere Person":"Nie, inna osoba",
+"Familienname aus einer früheren Ehe, wenn es einen gibt":"Nazwisko z poprzedniego małżeństwa, jeśli było"}

@@ -295,8 +295,6 @@
 "Zum Beispiel Deutschland.":"مثلاً ألمانيا.",
 "Staatsangehörigkeit":"الجنسية",
 "Zum Beispiel deutsch. Bei mehreren alle nennen.":"مثلاً ألمانية. إذا كانت أكثر من واحدة فاذكرها كلها.",
-"Früherer Nachname, zum Beispiel der Geburtsname":"اسم العائلة السابق، مثلاً الاسم عند الولادة",
-"Nur, wenn er anders ist als heute.":"فقط إذا كان مختلفاً عن اليوم.",
 "In welchem Land ist diese Anschrift?":"في أي بلد يقع هذا العنوان؟",
 "Eine deutsche Postleitzahl hat fünf Ziffern. Stimmt sie nicht, ändere sie.":"يتكوّن الرمز البريدي الألماني من خمسة أرقام. إذا لم يكن صحيحاً فغيّره.",
 "Telefonnummer":"رقم الهاتف",
@@ -6834,7 +6832,6 @@
 "Übernehmen: {1} ({2})":"استخدام: {1} ({2})",
 "Übernehmen: {1}":"استخدام: {1}",
 "Größe der Wohnung in Quadratmetern (wenn du sie weißt)":"مساحة السكن بالمتر المربع (إن كنت تعرفها)",
-"Früherer Nachname, falls es einen gibt":"اسم العائلة السابق، إن وُجد",
 "Baujahr, Zahl der Räume und welche Flächen ihr selbst nutzt":"سنة البناء وعدد الغرف والمساحات التي تستخدمونها أنتم",
 "Art der Heizung, wer den Brennstoff kauft und womit gekocht wird":"نوع التدفئة، ومن يشتري الوقود، وبماذا يُطبخ",
 "IBAN des Vermieters (steht oft im Mietvertrag)":"رقم IBAN للمؤجّر (يوجد غالباً في عقد الإيجار)",
@@ -6925,4 +6922,9 @@
 "mit Heizung, ausgerechnet":"مع التدفئة، محسوب",
 "ohne Heizung, ausgerechnet":"دون التدفئة، محسوب",
 "Miete ohne Nebenkosten":"الإيجار دون التكاليف الإضافية",
-"Grundmiete":"الإيجار الأساسي"}
+"Grundmiete":"الإيجار الأساسي",
+"Weg zur Arbeit und Versicherungen von {1}":"الطريق إلى العمل والتأمينات: {1}",
+"Diese Angaben hast du eingetragen, als hier ein anderer Name oder ein anderes Geburtsdatum stand. Geht es um dieselbe Person?":"أدخلت هذه البيانات عندما كان مكتوباً هنا اسم آخر أو تاريخ ميلاد آخر. هل هو الشخص نفسه؟",
+"Ja, dieselbe Person":"نعم، الشخص نفسه",
+"Nein, eine andere Person":"لا، شخص آخر",
+"Familienname aus einer früheren Ehe, wenn es einen gibt":"اسم العائلة من زواج سابق، إن وُجد"}

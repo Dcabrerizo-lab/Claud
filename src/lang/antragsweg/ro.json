@@ -735,8 +735,6 @@
 "Alle Vornamen, wie sie im Ausweis stehen.":"Toate prenumele, așa cum sunt în actul de identitate.",
 "Zum Beispiel Deutschland.":"De exemplu Germania.",
 "Zum Beispiel deutsch. Bei mehreren alle nennen.":"De exemplu germană. Dacă sunt mai multe, scrie-le pe toate.",
-"Früherer Nachname, zum Beispiel der Geburtsname":"Nume de familie anterior, de exemplu numele la naștere",
-"Nur, wenn er anders ist als heute.":"Doar dacă este altul decât cel de azi.",
 "In welchem Land ist diese Anschrift?":"În ce țară este această adresă?",
 "Eine deutsche Postleitzahl hat fünf Ziffern. Stimmt sie nicht, ändere sie.":"Un cod poștal german are cinci cifre. Dacă nu este corect, modifică-l.",
 "Seit wann lebst du getrennt?":"De când trăiești separat(ă)?",
@@ -6834,7 +6832,6 @@
 "Übernehmen: {1} ({2})":"Preia: {1} ({2})",
 "Übernehmen: {1}":"Preia: {1}",
 "Größe der Wohnung in Quadratmetern (wenn du sie weißt)":"Mărimea locuinței în metri pătrați (dacă o știi)",
-"Früherer Nachname, falls es einen gibt":"Numele de familie anterior, dacă există",
 "Baujahr, Zahl der Räume und welche Flächen ihr selbst nutzt":"Anul construcției, numărul camerelor și ce suprafețe folosiți voi",
 "Art der Heizung, wer den Brennstoff kauft und womit gekocht wird":"Tipul de încălzire, cine cumpără combustibilul și cu ce se gătește",
 "IBAN des Vermieters (steht oft im Mietvertrag)":"IBAN-ul proprietarului (apare des în contractul de închiriere)",
@@ -6925,4 +6922,9 @@
 "mit Heizung, ausgerechnet":"cu încălzire, calculat",
 "ohne Heizung, ausgerechnet":"fără încălzire, calculat",
 "Miete ohne Nebenkosten":"Chiria fără costuri suplimentare",
-"Grundmiete":"Chiria de bază"}
+"Grundmiete":"Chiria de bază",
+"Weg zur Arbeit und Versicherungen von {1}":"Drumul la serviciu și asigurările: {1}",
+"Diese Angaben hast du eingetragen, als hier ein anderer Name oder ein anderes Geburtsdatum stand. Geht es um dieselbe Person?":"Ai introdus aceste date când aici era alt nume sau altă dată a nașterii. Este vorba de aceeași persoană?",
+"Ja, dieselbe Person":"Da, aceeași persoană",
+"Nein, eine andere Person":"Nu, altă persoană",
+"Familienname aus einer früheren Ehe, wenn es einen gibt":"Numele de familie dintr-o căsătorie anterioară, dacă există"}

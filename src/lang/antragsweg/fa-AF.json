@@ -685,8 +685,6 @@
 "Alle Vornamen, wie sie im Ausweis stehen.":"همه نام‌ها، همان‌طور که در کارت هویت نوشته شده است.",
 "Zum Beispiel Deutschland.":"مثلاً آلمان.",
 "Zum Beispiel deutsch. Bei mehreren alle nennen.":"مثلاً آلمانی. اگر چند تابعیت است، همه را بنویسید.",
-"Früherer Nachname, zum Beispiel der Geburtsname":"نام خانوادگی قبلی، مثلاً نام خانوادگی هنگام تولد",
-"Nur, wenn er anders ist als heute.":"فقط اگر با نام امروز فرق دارد.",
 "In welchem Land ist diese Anschrift?":"این آدرس در کدام کشور است؟",
 "Eine deutsche Postleitzahl hat fünf Ziffern. Stimmt sie nicht, ändere sie.":"کد پستی آلمان پنج رقم دارد. اگر درست نیست، آن را تغییر دهید.",
 "Seit wann lebst du getrennt?":"از چه زمانی جدا زندگی می‌کنید؟",
@@ -6834,7 +6832,6 @@
 "Übernehmen: {1} ({2})":"استفاده کنید: {1} ({2})",
 "Übernehmen: {1}":"استفاده کنید: {1}",
 "Größe der Wohnung in Quadratmetern (wenn du sie weißt)":"اندازه خانه به متر مربع (اگر می‌دانید)",
-"Früherer Nachname, falls es einen gibt":"تخلص قبلی، اگر وجود دارد",
 "Baujahr, Zahl der Räume und welche Flächen ihr selbst nutzt":"سال ساخت، تعداد اتاق‌ها و بخش‌هایی که خودتان استفاده می‌کنید",
 "Art der Heizung, wer den Brennstoff kauft und womit gekocht wird":"نوع گرمایش، چه کسی سوخت را می‌خرد و با چه چیزی آشپزی می‌شود",
 "IBAN des Vermieters (steht oft im Mietvertrag)":"IBAN صاحب‌خانه (اغلب در قرارداد اجاره آمده است)",
@@ -6925,4 +6922,9 @@
 "mit Heizung, ausgerechnet":"با گرمایش، محاسبه‌شده",
 "ohne Heizung, ausgerechnet":"بدون گرمایش، محاسبه‌شده",
 "Miete ohne Nebenkosten":"کرایه بدون مصارف جانبی",
-"Grundmiete":"کرایه پایه"}
+"Grundmiete":"کرایه پایه",
+"Weg zur Arbeit und Versicherungen von {1}":"مسیر رفتن به کار و بیمه‌ها: {1}",
+"Diese Angaben hast du eingetragen, als hier ein anderer Name oder ein anderes Geburtsdatum stand. Geht es um dieselbe Person?":"این معلومات را زمانی وارد کرده‌اید که اینجا نام یا تاریخ تولد دیگری نوشته شده بود. آیا همان شخص است؟",
+"Ja, dieselbe Person":"بله، همان شخص",
+"Nein, eine andere Person":"نه، شخص دیگری",
+"Familienname aus einer früheren Ehe, wenn es einen gibt":"تخلص از ازدواج قبلی، اگر وجود دارد"}

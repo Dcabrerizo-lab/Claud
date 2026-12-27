@@ -295,8 +295,6 @@
 "Zum Beispiel Deutschland.":"Par exemple Allemagne.",
 "Staatsangehörigkeit":"Nationalité",
 "Zum Beispiel deutsch. Bei mehreren alle nennen.":"Par exemple allemande. S’il y en a plusieurs, indique-les toutes.",
-"Früherer Nachname, zum Beispiel der Geburtsname":"Ancien nom de famille, par exemple le nom de naissance",
-"Nur, wenn er anders ist als heute.":"Seulement s’il est différent d’aujourd’hui.",
 "In welchem Land ist diese Anschrift?":"Dans quel pays se trouve cette adresse ?",
 "Eine deutsche Postleitzahl hat fünf Ziffern. Stimmt sie nicht, ändere sie.":"Un code postal allemand a cinq chiffres. S’il n’est pas correct, modifie-le.",
 "Telefonnummer":"Numéro de téléphone",
@@ -6834,7 +6832,6 @@
 "Übernehmen: {1} ({2})":"Reprendre : {1} ({2})",
 "Übernehmen: {1}":"Reprendre : {1}",
 "Größe der Wohnung in Quadratmetern (wenn du sie weißt)":"Taille du logement en mètres carrés (si tu la connais)",
-"Früherer Nachname, falls es einen gibt":"Ancien nom de famille, s’il y en a un",
 "Baujahr, Zahl der Räume und welche Flächen ihr selbst nutzt":"Année de construction, nombre de pièces et surfaces que vous utilisez vous-mêmes",
 "Art der Heizung, wer den Brennstoff kauft und womit gekocht wird":"Type de chauffage, qui achète le combustible et avec quoi on cuisine",
 "IBAN des Vermieters (steht oft im Mietvertrag)":"IBAN du propriétaire (souvent dans le contrat de location)",
@@ -6925,4 +6922,9 @@
 "mit Heizung, ausgerechnet":"avec chauffage, calculé",
 "ohne Heizung, ausgerechnet":"sans chauffage, calculé",
 "Miete ohne Nebenkosten":"Loyer sans les charges",
-"Grundmiete":"Loyer de base"}
+"Grundmiete":"Loyer de base",
+"Weg zur Arbeit und Versicherungen von {1}":"Trajet au travail et assurances : {1}",
+"Diese Angaben hast du eingetragen, als hier ein anderer Name oder ein anderes Geburtsdatum stand. Geht es um dieselbe Person?":"Tu as saisi ces données quand un autre nom ou une autre date de naissance figurait ici. S’agit-il de la même personne ?",
+"Ja, dieselbe Person":"Oui, la même personne",
+"Nein, eine andere Person":"Non, une autre personne",
+"Familienname aus einer früheren Ehe, wenn es einen gibt":"Nom de famille d’un mariage précédent, s’il y en a un"}

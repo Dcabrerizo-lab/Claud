@@ -9267,6 +9267,63 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "wg-verneint",
+   "bereich": "Bedienung",
+   "pruefung": "„Nein“ heißt weg, auch in der Weitergabe: Jede Ja/Nein-Frage jeder Fragen-Tabelle und jeder Schalter im Hauptantrag wird mit Einzelheiten beantwortet und dann verneint; keine Einzelheit geht mit oder steht im Vordruck. Neue Fragen findet der Lauf von selbst",
+   "herkunft": "Nachprüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-verneint.js#wg-verneint"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "wg-verneint-bleibt",
+   "bereich": "Bedienung",
+   "pruefung": "Gegenprobe zur Weitergabe: Alles, was gilt, kommt unverändert an; eine offene Frage zählt nie als „nein“ und löscht nichts",
+   "herkunft": "Nachprüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-verneint.js#wg-verneint-bleibt"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ergaenzt-oder-wechsel",
+   "bereich": "Bedienung",
+   "pruefung": "Name oder Geburtsdatum ergänzen und berichtigen verliert keine Angabe; steht ein anderer Mensch auf der Karte, erbt er nichts; ist es unklar, fragt SoLo. Gilt für Arbeitsweg, Versicherungen, Besitz, Konto und Nummern, im Vordruck, auf dem Bildschirm und in der Weitergabe",
+   "herkunft": "Nachprüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-keine-doppelfrage.js#doppel-ergaenzt"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-vorschlag-ehrlich",
    "bereich": "Bedienung",
    "pruefung": "Vorschläge: Geleertes kommt nach „Weiter“ und nach dem Öffnen nicht wieder, Vorangetipptes nennt Person und Quelle, Unvollständiges nennt, wer fehlt; Kindergeldnummer und frühere Namen im Kindergeldantrag bei der richtigen Person",
