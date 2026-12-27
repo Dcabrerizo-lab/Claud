@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-27",
- "testdateien": 477,
+ "testdateien": 478,
  "ausgeliefert": [
   "start"
  ],
@@ -1322,7 +1322,7 @@
     "test/test-design-weich.js",
     "test/test-menue-browser.js",
     "test/test-seiten-aufbau.js",
-    "test/test-stelle-behalten-browser.js"
+    "test/test-spaeter.js"
    ]
   },
   {
@@ -1488,6 +1488,7 @@
    "tests": [
     "test/e2e-sicherheit.js",
     "test/test-frischer-start.js",
+    "test/test-pc-handy-funde.js",
     "test/test-sicherheit-dom.js",
     "test/test-spaeter.js"
    ]
@@ -4438,6 +4439,7 @@
    "getestet": true,
    "tests": [
     "test/app-test.js",
+    "test/test-pc-handy-funde.js",
     "test/test-umfang-start-dom.js"
    ]
   },
@@ -4891,8 +4893,8 @@
     "test/a11y.js",
     "test/e2e-pflege.js",
     "test/test-leer-einheitlich.js",
-    "test/test-pflege-start.js",
-    "test/test-spaeter.js"
+    "test/test-pc-handy-funde.js",
+    "test/test-pflege-start.js"
    ]
   },
   {
@@ -5890,6 +5892,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-pc-handy-funde.js",
     "test/test-spaeter.js"
    ]
   },
@@ -7845,7 +7848,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-arbeitsplatz.js"
+    "test/test-arbeitsplatz.js",
+    "test/test-pc-knoepfe-browser.js"
    ]
   },
   {
@@ -7860,7 +7864,8 @@
    "tests": [
     "test/test-berater-faelle.js",
     "test/test-design-weich.js",
-    "test/test-leer-einheitlich.js"
+    "test/test-leer-einheitlich.js",
+    "test/test-pc-knoepfe-browser.js"
    ]
   },
   {

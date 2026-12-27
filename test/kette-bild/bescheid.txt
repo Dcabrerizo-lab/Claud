@@ -2358,7 +2358,7 @@
 +             span
 +               "Im Brief gelesen:"
 +             q.pp-hk-q lang="de"
-+               "Zahlbetrag Rechtsbehelfsbelehrung 13,00"
++               "Zahlbetrag 13,00"
 +           details#ga-b-zahl-hilfe.feld-hilfe.mehr [zu]
 @@ 317 -2 +4
 -   div#bs-erk-unten.btns.pp-erk-unten [versteckt]
@@ -2544,7 +2544,7 @@
 -             span
 -               "Im Brief gelesen:"
 -             q.pp-hk-q lang="de"
--               "Zahlbetrag Rechtsbehelfsbelehrung 13,00"
+-               "Zahlbetrag 13,00"
 +           input#ga-b-zahl data-hilfe="1" data-aus-brief="1" ="13"
 @@ 257 -3 +1
 -   div#ga-erk-unten.btns.pp-erk-unten
@@ -9825,7 +9825,7 @@
 +             span
 +               "Im Brief gelesen:"
 +             q.pp-hk-q lang="de"
-+               "Zahlbetrag Rechtsbehelfsbelehrung 13,00"
++               "Zahlbetrag 13,00"
 +           details#ga-b-zahl-hilfe.feld-hilfe.mehr [zu]
 @@ 314 -2 +4
 -   div#bs-erk-unten.btns.pp-erk-unten [versteckt]
@@ -10118,7 +10118,7 @@
 -             span
 -               "Im Brief gelesen:"
 -             q.pp-hk-q lang="de"
--               "Zahlbetrag Rechtsbehelfsbelehrung 13,00"
+-               "Zahlbetrag 13,00"
 +           input#ga-b-zahl data-hilfe="1" data-aus-brief="1" ="13"
 @@ 257 -3 +1
 -   div#ga-erk-unten.btns.pp-erk-unten
