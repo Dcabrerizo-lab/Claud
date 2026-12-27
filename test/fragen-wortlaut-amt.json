@@ -1,5 +1,6 @@
 {
  "sozialhilfe": {
+  "personGewechselt": {"vordruck":"SoLo","zeile":"kein Feld","sinn":"gelten die Antworten noch für die Person auf dieser Karte","geprueft":"2026-12-27","summe":"096dacb9a7"},
   "geld:emrente": {"vordruck":"H = Region Hannover 09-2026, SR = Straubing-Bogen 03-2020","zeile":"H 804; SR 5 Renten","sinn":"Rente wegen Erwerbsminderung, Betrag im Monat","geprueft":"2026-12-25","summe":"94dc789571"},
   "geld:altersrente": {"vordruck":"H = Region Hannover 09-2026, SR = Straubing-Bogen 03-2020","zeile":"H 805; SR 5 Renten","sinn":"Altersrente oder Pension","geprueft":"2026-12-25","summe":"e3e9b0d4ed"},
   "geld:grundrente": {"vordruck":"H = Region Hannover 09-2026, SR = Straubing-Bogen 03-2020","zeile":"H 806","sinn":"Zuschlag zur Grundrente wird schon gezahlt","geprueft":"2026-12-25","summe":"188963dff0"},

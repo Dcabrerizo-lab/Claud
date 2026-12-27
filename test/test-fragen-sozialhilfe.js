@@ -18,7 +18,7 @@ const gesamt = {}, doppelt = {};
   r.gesehen.forEach((id) => { gesamt[id] = true; }); ck('Zufallslauf ' + wie + (b ? ' mit Sammelfragen' : ' einzeln') + ': immer fertig, jede Frage und jeder Hinweis mit Text', !r.fehler.length, '\n  ' + r.fehler.join('\n  '));
 }));
 ck('nichts Beantwortetes wird ohne Grund noch einmal verlangt', !Object.keys(doppelt).length, Object.keys(doppelt).join());
-ck('jede Frage kam in einem Lauf vor', Object.keys(F.fragen).every((id) => gesamt[id] || /^gleich:/.test(id)), Object.keys(F.fragen).filter((id) => !gesamt[id]).join());
+ck('jede Frage kam in einem Lauf vor', Object.keys(F.fragen).every((id) => gesamt[id] || /^(gleich:|personGewechselt$)/.test(id)), Object.keys(F.fragen).filter((id) => !gesamt[id]).join());
 
 // Antworten, bis nichts mehr fehlt; zählt die Fragen
 const fertig = (a, form, b, z) => { const T = Object.assign({}, G.fragen, F.fragen); let s = 0, l; while ((l = los(a, form, b)).length && s < 1500) { const x = l[0], q = T[x.id], k = kon(a, x); let v = q.zufall && x.id.startsWith('alle:') ? ['Keine'] : q.art === 'liste' ? [{ da: 'nein' }] : q.art === 'jn' ? 'nein' : q.art === 'stand' ? true : q.zufall ? q.zufall(k, z) : q.wahl ? (typeof q.wahl === 'function' ? q.wahl(k) : q.wahl)[0][0] : q.art === 'betrag' ? '10' : q.art === 'datum' ? '01.02.2020' : 'Muster'; q.setz(k, v); s++; } return s; };

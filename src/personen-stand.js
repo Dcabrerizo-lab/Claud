@@ -6,7 +6,7 @@
 // weg(a, { partner: true|false, karten: [Kennungen] }) nimmt die Antworten des Bereichs heraus. passend() ist dasselbe für den Rechenteil auf einer Kopie: Die Akte bleibt, wie sie ist.
 var PersonenStand = (function () {
   'use strict';
-  /* global Akte, AkteAnlagen, AlgAntrag, AsylblgAntrag, AusweisAntrag, ButAntrag, ElterngeldAntrag, Gleich, KindergeldAntrag, KinderzuschlagAntrag, KizKurzAntrag, PflegegradAntrag, UvgAntrag */
+  /* global Akte, AkteAnlagen, AlgAntrag, AsylblgAntrag, AusweisAntrag, ButAntrag, ElterngeldAntrag, Gleich, KindergeldAntrag, KinderzuschlagAntrag, KizKurzAntrag, PflegegradAntrag, SozialhilfeAntrag, UvgAntrag */
   var A = function () { return typeof Akte !== 'undefined' ? Akte : typeof require === 'function' ? require('./akte.js') : null; };
   var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : typeof require === 'function' ? require('./gleich.js') : null; };
   function kopie(o) { return JSON.parse(JSON.stringify(o)); }
@@ -49,7 +49,7 @@ var PersonenStand = (function () {
     var node = typeof require === 'function', m = { kg: function () { return typeof KindergeldAntrag !== 'undefined' ? KindergeldAntrag : node ? require('./kindergeld-antrag.js') : null; }, kiz: function () { return typeof KinderzuschlagAntrag !== 'undefined' ? KinderzuschlagAntrag : node ? require('./kinderzuschlag-antrag.js') : null; },
       kizk: function () { return typeof KizKurzAntrag !== 'undefined' ? KizKurzAntrag : node ? require('./kizkurz-antrag.js') : null; }, eg: function () { return typeof ElterngeldAntrag !== 'undefined' ? ElterngeldAntrag : node ? require('./elterngeld-antrag.js') : null; },
       asl: function () { return typeof AsylblgAntrag !== 'undefined' ? AsylblgAntrag : node ? require('./asylblg-antrag.js') : null; }, al: function () { return typeof AlgAntrag !== 'undefined' ? AlgAntrag : node ? require('./alg-antrag.js') : null; },
-      pg: function () { return typeof PflegegradAntrag !== 'undefined' ? PflegegradAntrag : node ? require('./pflegegrad-antrag.js') : null; }, sb: function () { return typeof AusweisAntrag !== 'undefined' ? AusweisAntrag : node ? require('./ausweis-antrag.js') : null; }, but: function () { return typeof ButAntrag !== 'undefined' ? ButAntrag : node ? require('./but-antrag.js') : null; }, uvg: function () { return typeof UvgAntrag !== 'undefined' ? UvgAntrag : node ? require('./uvg-antrag.js') : null; } };
+      pg: function () { return typeof PflegegradAntrag !== 'undefined' ? PflegegradAntrag : node ? require('./pflegegrad-antrag.js') : null; }, sb: function () { return typeof AusweisAntrag !== 'undefined' ? AusweisAntrag : node ? require('./ausweis-antrag.js') : null; }, but: function () { return typeof ButAntrag !== 'undefined' ? ButAntrag : node ? require('./but-antrag.js') : null; }, uvg: function () { return typeof UvgAntrag !== 'undefined' ? UvgAntrag : node ? require('./uvg-antrag.js') : null; }, gs: function () { return typeof SozialhilfeAntrag !== 'undefined' ? SozialhilfeAntrag : node ? require('./sozialhilfe-antrag.js') : null; } };
     Object.keys(m).forEach(function (b) { if (!(a.personenStand || {})[b]) return; var x = m[b](); if (x) x.aufraeumen(a); });
   }
   // Die Frage dazu, gleich in allen Fragen-Tabellen
