@@ -7259,4 +7259,14 @@
 "Ein neuer Antrag ist nicht nötig. Der alte Antrag gilt auch für die folgenden Jahre. Hat sich etwas geändert, zum Beispiel Konto, Anschrift oder Pflegegrad, sag es dem Landesamt für Pflege sofort.":"Une nouvelle demande n’est pas nécessaire. L’ancienne demande vaut aussi pour les années suivantes. Si quelque chose a changé, par exemple compte, adresse ou degré de dépendance, dis-le tout de suite au Landesamt für Pflege.",
 "Landespflegegeld gibt es nur für ein Jahr, in dem an mindestens einem Tag Pflegegrad 2 oder mehr festgestellt war. Kommt der Pflegegrad später, ist der Antrag dann möglich.":"Le Landespflegegeld n’existe que pour une année où le degré de dépendance 2 ou plus était établi au moins un jour. Si le degré arrive plus tard, la demande est possible à ce moment-là.",
 "Welches Haus, welche Wohnung oder welches Grundstück ist das?":"De quelle maison, de quel logement ou de quel terrain s’agit-il ?",
-"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"Frais de logement : tu as indiqué que tu n’as pas de frais de logement. Demande à l’Amtsgericht (tribunal cantonal) quoi y indiquer."}
+"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"Frais de logement : tu as indiqué que tu n’as pas de frais de logement. Demande à l’Amtsgericht (tribunal cantonal) quoi y indiquer.",
+"Dein Anteil ist höher als die Wohnkosten insgesamt. Bitte prüfe den Betrag.":"Ta part est plus élevée que l’ensemble des frais de logement. Vérifie le montant.",
+"Der Betrag ist höher als die Einnahmen vor den Abzügen. Bitte prüfe ihn.":"Le montant est plus élevé que les revenus avant les retenues. Vérifie-le.",
+"Gilt die Nummer deiner Bedarfsgemeinschaft ({1}) auch bei diesem Jobcenter?":"Le numéro de ta Bedarfsgemeinschaft ({1}) est-il aussi valable auprès de ce Jobcenter ?",
+"Sie steht oben auf dem Bescheid. Vergleiche sie mit dem neuesten Bescheid.":"Il figure en haut de la décision (Bescheid). Compare-le avec la décision la plus récente.",
+"Ja, sie gilt weiter":"Oui, il reste valable",
+"Nein oder ich weiß es nicht":"Non, ou je ne sais pas",
+"Dann bleibt das Feld leer.":"Le champ reste alors vide.",
+"Für das Jahr {1} geht es nicht: Am 31. Dezember war keine Hauptwohnung in Bayern gemeldet. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"Ce n’est pas possible pour l’année {1} : au 31 décembre, aucun logement principal n’était déclaré en Bavière. Pour cette année, c’est peut-être possible. Appuie sur « Modifier quelque chose » et choisis cette année.",
+"Für das Jahr {1} geht es nicht: Damals gab es keinen Pflegegrad ab 2. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"Ce n’est pas possible pour l’année {1} : il n’y avait alors pas de degré de dépendance à partir de 2. Pour cette année, c’est peut-être possible. Appuie sur « Modifier quelque chose » et choisis cette année.",
+"Das Datum liegt nach dem Jahr, für das der Antrag ist. Bitte prüfe es.":"La date est après l’année concernée par la demande. Vérifie-la."}

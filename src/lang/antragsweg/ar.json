@@ -7259,4 +7259,14 @@
 "Ein neuer Antrag ist nicht nötig. Der alte Antrag gilt auch für die folgenden Jahre. Hat sich etwas geändert, zum Beispiel Konto, Anschrift oder Pflegegrad, sag es dem Landesamt für Pflege sofort.":"لا حاجة إلى طلب جديد. الطلب القديم يسري أيضاً في السنوات التالية. إذا تغيّر شيء، مثلاً الحساب أو العنوان أو درجة الرعاية، فأخبر Landesamt für Pflege فوراً.",
 "Landespflegegeld gibt es nur für ein Jahr, in dem an mindestens einem Tag Pflegegrad 2 oder mehr festgestellt war. Kommt der Pflegegrad später, ist der Antrag dann möglich.":"Landespflegegeld يوجد فقط عن سنة ثبتت فيها درجة الرعاية 2 أو أعلى ليوم واحد على الأقل. إذا جاءت درجة الرعاية لاحقاً، يكون الطلب ممكناً عندها.",
 "Welches Haus, welche Wohnung oder welches Grundstück ist das?":"ما هذا البيت أو الشقة أو الأرض؟",
-"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"تكاليف السكن: ذكرت أنه ليس لديك تكاليف للسكن. اسأل في Amtsgericht (المحكمة الابتدائية) ماذا تكتب هناك."}
+"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"تكاليف السكن: ذكرت أنه ليس لديك تكاليف للسكن. اسأل في Amtsgericht (المحكمة الابتدائية) ماذا تكتب هناك.",
+"Dein Anteil ist höher als die Wohnkosten insgesamt. Bitte prüfe den Betrag.":"حصتك أعلى من مجموع تكاليف السكن. يُرجى التحقق من المبلغ.",
+"Der Betrag ist höher als die Einnahmen vor den Abzügen. Bitte prüfe ihn.":"المبلغ أعلى من الدخل قبل الخصومات. يُرجى التحقق منه.",
+"Gilt die Nummer deiner Bedarfsgemeinschaft ({1}) auch bei diesem Jobcenter?":"هل رقم Bedarfsgemeinschaft الخاص بك ({1}) سارٍ أيضاً لدى هذا Jobcenter؟",
+"Sie steht oben auf dem Bescheid. Vergleiche sie mit dem neuesten Bescheid.":"هو مكتوب في أعلى القرار (Bescheid). قارنه بأحدث قرار.",
+"Ja, sie gilt weiter":"نعم، ما زال سارياً",
+"Nein oder ich weiß es nicht":"لا، أو لا أعرف",
+"Dann bleibt das Feld leer.":"عندها يبقى الحقل فارغاً.",
+"Für das Jahr {1} geht es nicht: Am 31. Dezember war keine Hauptwohnung in Bayern gemeldet. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"لا يمكن ذلك عن سنة {1}: في 31 ديسمبر لم يكن هناك مسكن رئيسي مسجّل في بافاريا. قد يكون ممكناً عن هذه السنة. اضغط على „تغيير شيء“ واختر هذه السنة.",
+"Für das Jahr {1} geht es nicht: Damals gab es keinen Pflegegrad ab 2. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"لا يمكن ذلك عن سنة {1}: لم تكن هناك حينها درجة رعاية 2 أو أعلى. قد يكون ممكناً عن هذه السنة. اضغط على „تغيير شيء“ واختر هذه السنة.",
+"Das Datum liegt nach dem Jahr, für das der Antrag ist. Bitte prüfe es.":"التاريخ بعد السنة التي يخصها الطلب. يُرجى التحقق منه."}

@@ -19,7 +19,8 @@ var LpgAntrag = (function () {
   function zweiJahre(tag) { return /^\d{4}-0[1-3]-/.test(String(tag || '')); }
   function jahr(l, tag) { var j = +String(tag || '').slice(0, 4); return !j ? 0 : !zweiJahre(tag) ? j : (l || {}).jahr === 'vor' ? j - 1 : (l || {}).jahr === 'jetzt' ? j : 0; }
   // Pflegegrad 2 oder mehr an einem Tag des Jahres: 'ja' (jetziger Pflegegrad galt schon), sonst nach der Frage „frueher“: 'ja', 'offen' (Antrag oder Widerspruch läuft), 'nein', '' = noch nicht beantwortet
-  function spaeter(c) { var d = A().datum(c.l.seit), j = jahr(c.l, c.tag); return !!d && !!j && +d.slice(6) > j; }
+  function nachJahr(c, v) { var d = A().datum(v), j = jahr(c.l, c.tag); return !!d && !!j && +d.slice(6) > j; }
+  function spaeter(c) { return nachJahr(c, c.l.seit); }
   function jetzt(c) { return /^[2-5]$/.test(c.l.pflegegrad) && !spaeter(c); }
   function grad(c) { return jetzt(c) ? 'ja' : /^([2-5]|kein)$/.test(c.l.pflegegrad) ? c.l.frueher || '' : ''; }
   function ort(c) { return /^(ja|weissnicht)$/.test(c.l.bayern) && /^(nein|vorbei)$/.test(c.l.schon); }
@@ -70,7 +71,8 @@ var LpgAntrag = (function () {
     l.forEach(function (x) {
       var c = fall(a, x.i, tag), alter = K.alter(x.p.geb, tag); stamm(x.p, x.i); if (!K.datumLage(x.p.geb, 'vor', tag)) dazu('geb', 'person', x.i);
       B.sammeln(FRAGEN, c, tag).forEach(function (z) { if (z.lage === 'fehlt') dazu(z.f.k, z.f.gruppe, x.i); });
-      var nein = !zweiJahre(tag) || jahr(c.l, tag) ? c.l.bayern === 'nein' ? 'bayern' : ort(c) && grad(c) === 'nein' ? 'frueher' : c.l.schon === 'ja' && c.l.bayern ? 'schon' : '' : ''; if (nein) { dazu(nein, nein === 'frueher' ? 'lpgPflege' : 'lpgWer', x.i, 'sperre'); return; }
+      var nein = !zweiJahre(tag) || jahr(c.l, tag) ? c.l.bayern === 'nein' ? 'bayern' : ort(c) && grad(c) === 'nein' ? 'frueher' : c.l.schon === 'ja' && c.l.bayern ? 'schon' : '' : ''; if (nein && nein !== 'schon' && zweiJahre(tag) && c.l.jahr === 'vor') nein = 'jahr'; // für das letzte Jahr sicher nicht, für das laufende vielleicht: Weg zur Jahresfrage
+      if (nein) { dazu(nein, nein === 'frueher' ? 'lpgPflege' : 'lpgWer', x.i, 'sperre'); return; } if (damals(c) && nachJahr(c, c.l.seitJahr)) dazu('seitJahr', 'lpgPflege', x.i, 'widerspruch');
       if (!passt(c)) return; if (meldeSelbst(c)) { if (!melde(c)) dazu('melde', 'lpgWer', x.i); } else if (!ohneWohnung(ich)) anschrift(); if (c.l.schreibt && !darf(c.l, alter)) dazu('schreibt', 'lpgSteller', x.i, 'widerspruch');
       var v = vertreter(c); if (!v) return; if (v.ich) { stamm(ich, 0); if (!ohneWohnung(ich)) anschrift(); } else if ((!x.i || c.l.vertreterIch === 'nein') && !(txt(v.p.vor) && txt(v.p.nach) && v.str && v.nr && v.plz && v.ort)) dazu('vertreter', 'lpgSteller', x.i);
     });
@@ -86,7 +88,7 @@ var LpgAntrag = (function () {
   function eintraege(a, privat, tag, f) {
     a = bindung().passend(a, tag); var c = kontext(a, f.person, tag), K = A(), aus = [], t = function (k, w) { w = txt(w); if (w) aus.push({ k: k, wert: w }); }, x = function (k) { aus.push({ k: k }); }, l = c.l, datum = function (q, w) { var d = K.datumLage(w, 'vor', tag); if (d) d.split('.').forEach(function (y, i) { t(q + 'TMJ'[i], y); }); };
     aus.art = 'LPG'; aus.blatt = /^(nach|vor)$/; aus.gruppen = [/^(str|nr|plz|ort)$/, /^k(Nach|Vor|Iban)$/, /^v(Nach|Vor)$/, /^v(Str|Nr|Plz|Ort)$/]; if (l.antrag !== 'ja') return aus; // passt eine Angabe einer Gruppe nicht: ganze Gruppe von Hand
-    t('nach', c.p.nach); t('vor', c.p.vor); datum('geb', c.p.geb); if (jetzt(c)) { t('pg', l.pflegegrad); datum('seit', l.seit); } else if (damals(c)) { t('pg', l.pgJahr); datum('seit', l.seitJahr); }
+    t('nach', c.p.nach); t('vor', c.p.vor); datum('geb', c.p.geb); if (jetzt(c)) { t('pg', l.pflegegrad); datum('seit', l.seit); } else if (damals(c) && !nachJahr(c, l.seitJahr)) { t('pg', l.pgJahr); datum('seit', l.seitJahr); }
     var an = melde(c); if (an) { t('str', an.str); t('nr', an.nr); t('plz', an.plz); t('ort', an.ort); } t('tel', c.p.tel);
     if (!c.alt && passt(c)) { if (l.konto) x('konto_' + l.konto); var k = konto(c, privat); if (k) { t('kNach', k.p.nach); t('kVor', k.p.vor); t('kIban', k.iban); } }
     var v = vertreter(c); if (v && txt(v.p.vor) && txt(v.p.nach)) { t('vNach', v.p.nach); t('vVor', v.p.vor); if (v.str && v.nr && v.plz && v.ort) { t('vStr', v.str); t('vNr', v.nr); t('vPlz', v.plz); t('vOrt', v.ort); } t('vTel', v.p.tel); }

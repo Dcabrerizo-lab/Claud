@@ -34,13 +34,13 @@ var JcmeldungAntrag = (function () {
   function person(a, id) { return (a.personen || []).filter(function (p) { return p.id === id; })[0] || null; }
   function lage(a, tag) { var v = a.vaem || {}; return tag === undefined || B.frisch(v.stand, tag) ? v : B.nur(v, ['jc']); }
   // Schreiben: Eine Mitteilung aus einem früheren Monat ist erledigt, die neue fängt leer an
-  function neu(a, tag) { if (!B.frisch((a.vaem || {}).stand, tag)) { var z = ((a.vaem || {}).zu || {}).jc; a.vaem = B.nur(a.vaem, ['jc']); a.vaem.stand = tag; if (z) a.vaem.zu = { jc: z }; } return a.vaem; }
+  function neu(a, tag) { if (!B.frisch((a.vaem || {}).stand, tag)) { var z = ((a.vaem || {}).zu || {}).jc; a.vaem = B.nur(a.vaem, ['jc', 'bgFuer']); a.vaem.stand = tag; if (z) a.vaem.zu = { jc: z }; } return a.vaem; }
   function kontext(a, tag) { return { a: a, v: lage(a, tag), ich: (a.personen || [])[0] || {} }; }
   // Person einer Änderung: die gewählte. Steht sie nicht mehr in der Akte, wird neu gefragt, nie die einzige übrige genommen. Ohne Wahl nur, wenn es immer nur eine Person gab
   function wer(c, art) { var l = leute(c.a), id = c.v[art + '_wer']; return id ? l.filter(function (p) { return p.id === id; })[0] || null : l.length === 1 ? l[0] : null; }
   function fort(c, art) { var id = c.v[art + '_wer']; return !!id && !leute(c.a).some(function (p) { return p.id === id; }); }
   // Woran hängt welche Antwort? (src/frage-bau.js, bindung; Test test/test-antwort-bezug.js). Alles zu einer Änderung mit Person gehört zu dieser Person
-  var BINDUNG = { jc: ['Person', 'Anschrift'], was: ['Person', 'Monat'], bgNr: ['Akte'] }; FRAGEN.slice(2).forEach(function (q) { BINDUNG[q.k] = ['Person', 'Monat'].concat(q.feld === 'leute' ? ['Zeile'] : q.feld !== 'wer' && ARTEN[q.art0][2].indexOf('wer') >= 0 ? ['Person der Änderung'] : []); });
+  var BINDUNG = { jc: ['Person', 'Anschrift'], was: ['Person', 'Monat'], bgNr: ['Jobcenter'] }; FRAGEN.slice(2).forEach(function (q) { BINDUNG[q.k] = ['Person', 'Monat'].concat(q.feld === 'leute' ? ['Zeile'] : q.feld !== 'wer' && ARTEN[q.art0][2].indexOf('wer') >= 0 ? ['Person der Änderung'] : []); });
   var bau = null; function bindung() {
     return (bau = bau || FB().bindung({ bereich: 'vaem',
       weg: function (a, w) { var v = a.vaem, ich = (a.personen || [])[0] || {}, weg = function (id) { return w.karten.indexOf(id) >= 0; }; if (!v || !w.karten.length) return; if (weg(ich.id)) { delete a.vaem; return; }
@@ -55,10 +55,18 @@ var JcmeldungAntrag = (function () {
   function gilt(c, q) { return !q.wenn || q.wenn(c); }
   function ok(c, q, tag) { return q.art === 'z' ? zeilenOk(c, q.art0, tag) : q.feld === 'wer' ? !!wer(c, q.art0) : B.sammeln([Object.assign({}, q, { wenn: null })], c, tag)[0].lage === 'ok'; }
 
+  // Nummer der Bedarfsgemeinschaft nach einem Wechsel des Jobcenters (oder Umzug bei „anderes“): nie still weiterverwenden, sondern fragen. Ob sie weitergilt, weiß nur die Person: Eine Quelle, dass jedes Jobcenter eigene Nummern vergibt, liegt nicht vor.
+  // a.vaem.bgFuer = { nr, jc, ort, nein? }: für welches Jobcenter die Nummer zuletzt galt. a.bgNr selbst (auch für andere Anträge) bleibt unverändert
+  function bgOrt(a) { var ich = (a.personen || [])[0] || {}; return [txt(ich.plz), txt(ich.ort).toLowerCase()]; }
+  function bgLage(a) { var v = a.vaem || {}, m = v.bgFuer; if (!m || !txt(a.bgNr) || m.nr !== txt(a.bgNr) || !v.jc) return 'gut'; var neu = bgOrt(a), umgezogen = m.ort.some(function (x, i) { return x && neu[i] && x !== neu[i]; }); return m.jc !== v.jc || (v.jc === 'anderes' && umgezogen) ? 'fragen' : m.nein ? 'nein' : 'gut'; }
+  function bgMerken(a) { var v = a.vaem; if (v && ORT[v.jc] !== undefined && txt(a.bgNr) && bgLage(a) === 'gut') v.bgFuer = { nr: txt(a.bgNr), jc: v.jc, ort: bgOrt(a) }; }
+  function bgAntwort(a, gilt) { var v = a.vaem; if (v) v.bgFuer = Object.assign({ nr: txt(a.bgNr), jc: v.jc, ort: bgOrt(a) }, gilt ? null : { nein: true }); }
+  function ohneBg(a) { return bgLage(a) === 'gut' ? a : Object.assign({}, a, { bgNr: '' }); }
   function fehlende(a0, tag) {
     var a = bindung().passend(a0, tag, true), K = A(), c = kontext(a, tag), aus = bindung().offene(a0, tag), ich = c.ich, dazu = function (id, seite, i, grund) { var x = { id: id, seite: seite }; if (i != null) x.person = i; if (grund) x.grund = grund; if (!aus.some(function (y) { return y.id === id && y.person === x.person; })) aus.push(x); };
     ['vor', 'nach'].forEach(function (k) { if (!txt(ich[k])) dazu(k, 'person', 0); }); if (!K.datumLage(ich.geb, 'vor', tag)) dazu('geb', 'person', 0);
     if (c.v.jc === 'anderes' && !ohneWohnung(ich)) ['str', 'nr', 'plz', 'ort'].forEach(function (k) { if (k === 'plz' ? !K.plz(ich.plz) : !txt(ich[k])) dazu(k, 'person', 0); }); // Absender im Brief
+    if (c.v.jc && c.v.jc !== 'stuttgart' && bgLage(a) === 'fragen') dazu('bgNrGilt', 'vmStart');
     FRAGEN.forEach(function (q) { if (gilt(c, q) && !ok(c, q, tag) && !q.frei) dazu(q.k, q.gruppe, null, q.feld === 'wer' && fort(c, q.art0) ? 'personFort' : ''); });
     FRAGEN.forEach(function (q) { if (q.feld !== 'wer' || (c.v.was || []).indexOf(q.art0) < 0) return; var p = wer(c, q.art0); if (p) ['vor', 'nach'].forEach(function (k) { if (!txt(p[k])) dazu(k, 'person', a.personen.indexOf(p)); }); });
     var von = K.datum(c.v.stationaer_von), bis = K.datum(c.v.stationaer_bis), iso = function (d) { return d.split('.').reverse().join(''); }; if ((c.v.was || []).indexOf('stationaer') >= 0 && von && bis && iso(bis) < iso(von)) dazu('stationaer_bis', 'vmLeben', null, 'widerspruch'); return aus;
@@ -69,7 +77,7 @@ var JcmeldungAntrag = (function () {
 
   function konto(c, privat) { if (c.v.konto_neu !== 'ja') return null; var pr = A().privatPassend(c.a, privat ? JSON.parse(JSON.stringify(privat)) : null), k = B.konto(c.a, pr || {}); return k ? { iban: k.iban, inhaber: k.eigen ? txt(txt(c.ich.vor) + ' ' + txt(c.ich.nach)) : k.name } : null; }
   function eintraege(a, privat, tag) {
-    a = bindung().passend(a, tag); var c = kontext(a, tag), v = c.v, K = A(), aus = [], art = ORT[v.jc] || '', koeln = art === 'VAEM-K', t = function (k, w) { w = txt(w); if (w) aus.push({ k: k, wert: w }); }, x = function (k) { aus.push({ k: k }); }, d = function (k, w) { t(k, K.datum(w)); }, name = function (k, p) { if (p && txt(p.vor) && txt(p.nach)) { t(k + '_vor', p.vor); t(k + '_nach', p.nach); } };
+    a = ohneBg(bindung().passend(a, tag)); var c = kontext(a, tag), v = c.v, K = A(), aus = [], art = ORT[v.jc] || '', koeln = art === 'VAEM-K', t = function (k, w) { w = txt(w); if (w) aus.push({ k: k, wert: w }); }, x = function (k) { aus.push({ k: k }); }, d = function (k, w) { t(k, K.datum(w)); }, name = function (k, p) { if (p && txt(p.vor) && txt(p.nach)) { t(k + '_vor', p.vor); t(k + '_nach', p.nach); } };
     aus.art = art; aus.blatt = /^(vor|nach)$/; aus.gruppen = [/^konto_(inhaber|iban)$/, /^einzug\d_/, /^auszug\d_/].concat(Object.keys(ARTEN).map(function (k) { return new RegExp('^' + k + '_(vor|nach)$'); })); if (!art) return aus;
     t('vor', c.ich.vor); t('nach', c.ich.nach); t('geb', K.datumLage(c.ich.geb, 'vor', tag)); if (koeln) t('bgNr', a.bgNr); // Stuttgart fragt nach seinem eigenen Aktenzeichen: von Hand
     gewaehlt(c).forEach(function (k) {
@@ -83,7 +91,7 @@ var JcmeldungAntrag = (function () {
   // Anlagen und Nachweise, die beide Vordrucke je Änderung verlangen
   var ANLAGE = { umzug: ['KDU'], kosten: ['KDU'], einzug: ['WEP', 'melde'], ernaehrung: ['MEB'], besonderer: ['BB'], unfall: ['UF'], arbeitNeu: ['EK'], vermoegen: ['VM'], kasse: ['kasse'] };
   function vonHand(a, privat, tag, f, ergebnis) {
-    a = bindung().passend(a, tag); var c = kontext(a, tag), l = gewaehlt(c), aus = ['unterschrift', 'nachweise', 'sofort'], dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); }; if (c.v.jc === 'stuttgart') dazu('aktenzeichen'); else if (!txt(a.bgNr)) dazu('offen:bgNr'); if (c.v.jc === 'anderes') { dazu('jcAnschrift'); dazu('jcFormular'); if (ohneWohnung(c.ich)) dazu('keinWohnsitz'); } else dazu('betreuung');
+    a = ohneBg(bindung().passend(a, tag)); var c = kontext(a, tag), l = gewaehlt(c), aus = ['unterschrift', 'nachweise', 'sofort'], dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); }; if (c.v.jc === 'stuttgart') dazu('aktenzeichen'); else if (!txt(a.bgNr)) dazu('offen:bgNr'); if (c.v.jc === 'anderes') { dazu('jcAnschrift'); dazu('jcFormular'); if (ohneWohnung(c.ich)) dazu('keinWohnsitz'); } else dazu('betreuung');
     if (l.indexOf('konto') >= 0 && !konto(c, privat)) dazu('konto'); if (l.indexOf('umzug') >= 0) dazu('umzugVorher'); if (l.indexOf('kasse') >= 0 && c.v.jc !== 'stuttgart' && !txt(c.v.kasse_vnr)) dazu('offen:kasse_vnr'); if (c.v.jc === 'stuttgart' && l.indexOf('auszug') >= 0 && zeilen(c, 'auszug', tag).length > 2) dazu('mehrAuszug'); if (c.v.jc === 'stuttgart') l.filter(function (k) { return OHNE_KREUZ_S.test(k); }).forEach(function (k) { dazu('keinKreuz:' + k); });
     l.forEach(function (k) { (ANLAGE[k] || []).forEach(function (x) { dazu('beilage:' + x); }); }); B.nachFuellen(ergebnis).forEach(dazu); return aus;
   }
@@ -98,12 +106,12 @@ var JcmeldungAntrag = (function () {
     return kopf + am + (n && ARTEN[k][2].indexOf('wer') >= 0 ? ': ' + n + (txt(v[k + '_art']) ? ', ' + txt(v[k + '_art']) : '') : '') + '.';
   }
   function brief(a, privat, tag) {
-    a = bindung().passend(a, tag); var c = kontext(a, tag), ich = c.ich, l = gewaehlt(c); if (c.v.jc !== 'anderes' || !l.length || fehlende(a, tag).length) return null; var an = B.anschrift(ich), viele = l.length > 1;
+    a = ohneBg(bindung().passend(a, tag)); var c = kontext(a, tag), ich = c.ich, l = gewaehlt(c); if (c.v.jc !== 'anderes' || !l.length || fehlende(a, tag).length) return null; var an = B.anschrift(ich), viele = l.length > 1;
     return { absender: [txt(ich.vor) + ' ' + txt(ich.nach)].concat(ohneWohnung(ich) ? [] : [an.str, an.ort]), empfaenger: ['Jobcenter', '______________________________', '______________________________'], betreff: 'Mitteilung über ' + (viele ? 'Änderungen' : 'eine Änderung'), bezug: 'Geboren am ' + A().datumLage(ich.geb, 'vor', tag) + (txt(a.bgNr) ? ', Nummer der Bedarfsgemeinschaft ' + txt(a.bgNr) : ''),
       absaetze: ['Sehr geehrte Damen und Herren,', 'ich teile Ihnen folgende ' + (viele ? 'Änderungen' : 'Änderung') + ' mit:'].concat(l.map(function (k) { return satz(c, k, privat, tag); }), ['Brauchen Sie dazu Nachweise oder ein Formular, schreiben Sie mir bitte. Bitte bestätigen Sie mir den Eingang dieses Schreibens.']), gruss: 'Mit freundlichen Grüßen', anlagen: [] };
   }
   function datenblatt(a, privat, tag) {
-    a = bindung().passend(a, tag); var c = kontext(a, tag), K = A(), aus = [], z = function (g, n, w) { var y = { gruppe: g, name: n, wert: txt(w) }; if (!y.wert) y.fehlt = true; aus.push(y); }, ich = 'Antragstellende Person'; if (!gewaehlt(c).length) return aus;
+    a = ohneBg(bindung().passend(a, tag)); var c = kontext(a, tag), K = A(), aus = [], z = function (g, n, w) { var y = { gruppe: g, name: n, wert: txt(w) }; if (!y.wert) y.fehlt = true; aus.push(y); }, ich = 'Antragstellende Person'; if (!gewaehlt(c).length) return aus;
     z(ich, 'Vorname', c.ich.vor); z(ich, 'Nachname', c.ich.nach); z(ich, 'Geburtsdatum', K.datumLage(c.ich.geb, 'vor', tag)); if (txt(a.bgNr)) z(ich, 'Nummer der Bedarfsgemeinschaft', a.bgNr); if (c.v.jc) z(GRUPPEN.vmStart, 'Jobcenter', FRAGEN[0].wahl[c.v.jc]);
     gewaehlt(c).forEach(function (k) { var offen = FRAGEN.some(function (q) { return q.art0 === k && gilt(c, q) && !q.frei && !ok(c, q, tag); }); z(GRUPPEN[ARTEN[k][1]], ARTEN[k][0], offen ? '' : satz(c, k, privat, tag).slice(ARTEN[k][0].length).replace(/^[:.\s]+/, '') || 'ja'); }); return aus;
   }
@@ -130,6 +138,6 @@ var JcmeldungAntrag = (function () {
     for (var i = 0; i < 4; i++) { var n = i ? 4 * i - 1 : 0; f['einzug' + i + '_name'] = feld(n); f['einzug' + i + '_geb'] = feld(n + 1); f['einzug' + i + '_ab'] = feld(n + 2); f['einzug' + i + '_verh'] = i ? feld(n + 3) : 'Person'; } // die erste Zeile heißt anders
     return f;
   }
-  return { FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, ARTEN: ARTEN, GRUPPEN: GRUPPEN, ANDERE: ANDERE, BINDUNG: BINDUNG, bindung: bindung, leute: leute, lage: lage, neu: neu, kontext: kontext, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, brief: brief, datenblatt: datenblatt };
+  return { FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, ARTEN: ARTEN, GRUPPEN: GRUPPEN, ANDERE: ANDERE, bgLage: bgLage, bgMerken: bgMerken, bgAntwort: bgAntwort, BINDUNG: BINDUNG, bindung: bindung, leute: leute, lage: lage, neu: neu, kontext: kontext, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, brief: brief, datenblatt: datenblatt };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = JcmeldungAntrag;

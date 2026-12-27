@@ -7921,7 +7921,7 @@
   {
    "id": "af-antwort-bezug",
    "bereich": "Bedienung",
-   "pruefung": "Fehlerart „alte Antwort überlebt einen Wechsel“ (Landespflegegeld, Beratungshilfe, Prozesskostenhilfe, Änderung beim Jobcenter): Jede Frage nennt in BINDUNG, woran ihre Antwort hängt (Person, Rolle, Haushalt, Familienstand, Anschrift, Monat, Jahr, Rechtssache); jeder Wechsel wird ausgeführt, danach gilt die Antwort nicht und steht in keinem Vordruck; Ergänzen löscht nichts; eine neue Frage ohne Bindung macht den Test rot. Übersicht: node test/test-antwort-bezug.js --tabelle",
+   "pruefung": "Fehlerart „alte Antwort überlebt einen Wechsel“ (Landespflegegeld, Beratungshilfe, Prozesskostenhilfe, Änderung beim Jobcenter): Jede Frage nennt in BINDUNG, woran ihre Antwort hängt (Person, Rolle, Haushalt, Familienstand, Anschrift, Monat, Jahr, Rechtssache); jeder Wechsel wird ausgeführt, danach gilt die Antwort nicht und steht in keinem Vordruck; Ergänzen löscht nichts; eine neue Frage ohne Bindung macht den Test rot. Folgebeträge (Eigenanteil, Netto, Steuern, Sozialbeiträge): Jeder Betrag ist zugeordnet, jede Quelle wird einzeln geändert, der Folgebetrag wird neu gefragt; ein Teil über dem Ganzen ist ein Widerspruch. Übersicht: node test/test-antwort-bezug.js --tabelle",
    "herkunft": "Opus-Prüfung der neuen Vordrucke, 27.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
@@ -7940,7 +7940,7 @@
   {
    "id": "af-lpg-stichtag",
    "bereich": "Bedienung",
-   "pruefung": "Landespflegegeld: Wohnsitz zählt am 31. Dezember, Pflegegrad 2 an einem Tag des Jahres genügt (Art. 2 BayLPflGG); nie Absage nur wegen des heutigen Pflegegrads oder der heutigen Anschrift; laufender Widerspruch: Antrag mit Hinweis; Januar bis März wird nach dem Jahr gefragt; Meldeanschrift einer anderen Person nie still die eigene; Vertretung wandert nicht von Betreuung zu Vollmacht (Marken [lpg-jahr], [lpg-melde], [lpg-rolle])",
+   "pruefung": "Landespflegegeld: Wohnsitz zählt am 31. Dezember, Pflegegrad 2 an einem Tag des Jahres genügt (Art. 2 BayLPflGG); nie Absage nur wegen des heutigen Pflegegrads oder der heutigen Anschrift; laufender Widerspruch: Antrag mit Hinweis; Januar bis März wird nach dem Jahr gefragt; passt nur das letzte Jahr nicht, führt die Seite zur Jahresfrage; früherer Pflegegrad mit Datum nach dem Antragsjahr ist ein Widerspruch; Meldeanschrift einer anderen Person nie still die eigene; Vertretung wandert nicht von Betreuung zu Vollmacht (Marken [lpg-jahr], [lpg-melde], [lpg-rolle])",
    "herkunft": "Opus-Prüfung der neuen Vordrucke, 27.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
@@ -7961,7 +7961,7 @@
   {
    "id": "af-vaem-person",
    "bereich": "Bedienung",
-   "pruefung": "Änderung beim Jobcenter: Wird die gemeldete Person entfernt, fragt SoLo neu und nimmt nie die übrige; Kasse, Nummer, Arbeitgeber und Tage wandern bei anderer Person nicht mit; „Mutter“ beim Einzug nicht nach Personenwechsel; Jobcenter nach Umzug neu gefragt (Marken [vaem-fort], [vaem-person], [vaem-zeile], [vaem-jc])",
+   "pruefung": "Änderung beim Jobcenter: Wird die gemeldete Person entfernt, fragt SoLo neu und nimmt nie die übrige; Kasse, Nummer, Arbeitgeber und Tage wandern bei anderer Person nicht mit; „Mutter“ beim Einzug nicht nach Personenwechsel; Jobcenter nach Umzug neu gefragt; Nummer der Bedarfsgemeinschaft nach Jobcenterwechsel nie still weiterverwendet (Marken [vaem-fort], [vaem-person], [vaem-zeile], [vaem-jc], [vaem-bg])",
    "herkunft": "Opus-Prüfung der neuen Vordrucke, 27.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
@@ -7969,7 +7969,8 @@
     "test/test-jcmeldung-antrag.js#vaem-fort",
     "test/test-jcmeldung-antrag.js#vaem-person",
     "test/test-jcmeldung-antrag.js#vaem-zeile",
-    "test/test-jcmeldung-antrag.js#vaem-jc"
+    "test/test-jcmeldung-antrag.js#vaem-jc",
+    "test/test-jcmeldung-antrag.js#vaem-bg"
    ],
    "fassungen": [
     "start"

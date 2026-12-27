@@ -7259,4 +7259,14 @@
 "Ein neuer Antrag ist nicht nötig. Der alte Antrag gilt auch für die folgenden Jahre. Hat sich etwas geändert, zum Beispiel Konto, Anschrift oder Pflegegrad, sag es dem Landesamt für Pflege sofort.":"Новое заявление не нужно. Старое действует и на следующие годы. Если что-то изменилось, например счёт, адрес или степень ухода, сразу сообщи в Landesamt für Pflege.",
 "Landespflegegeld gibt es nur für ein Jahr, in dem an mindestens einem Tag Pflegegrad 2 oder mehr festgestellt war. Kommt der Pflegegrad später, ist der Antrag dann möglich.":"Landespflegegeld бывает только за год, в котором хотя бы один день была установлена степень ухода 2 или выше. Если степень ухода появится позже, заявление можно подать тогда.",
 "Welches Haus, welche Wohnung oder welches Grundstück ist das?":"Какой это дом, квартира или участок?",
-"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"Расходы на жильё: По твоему ответу, расходов на жильё нет. Спроси в Amtsgericht (участковый суд), что туда вписать."}
+"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"Расходы на жильё: По твоему ответу, расходов на жильё нет. Спроси в Amtsgericht (участковый суд), что туда вписать.",
+"Dein Anteil ist höher als die Wohnkosten insgesamt. Bitte prüfe den Betrag.":"Твоя часть больше, чем все расходы на жильё. Пожалуйста, проверь сумму.",
+"Der Betrag ist höher als die Einnahmen vor den Abzügen. Bitte prüfe ihn.":"Сумма больше, чем доходы до вычетов. Пожалуйста, проверь её.",
+"Gilt die Nummer deiner Bedarfsgemeinschaft ({1}) auch bei diesem Jobcenter?":"Номер твоей Bedarfsgemeinschaft ({1}) действует и в этом Jobcenter?",
+"Sie steht oben auf dem Bescheid. Vergleiche sie mit dem neuesten Bescheid.":"Он указан вверху решения (Bescheid). Сравни его с последним решением.",
+"Ja, sie gilt weiter":"Да, он действует дальше",
+"Nein oder ich weiß es nicht":"Нет, или я не знаю",
+"Dann bleibt das Feld leer.":"Тогда поле останется пустым.",
+"Für das Jahr {1} geht es nicht: Am 31. Dezember war keine Hauptwohnung in Bayern gemeldet. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"За {1} год не получится: 31 декабря не было зарегистрировано основное жильё в Баварии. За этот год может подойти. Нажми «Что-то изменить» и выбери этот год.",
+"Für das Jahr {1} geht es nicht: Damals gab es keinen Pflegegrad ab 2. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"За {1} год не получится: Тогда не было степени ухода от 2. За этот год может подойти. Нажми «Что-то изменить» и выбери этот год.",
+"Das Datum liegt nach dem Jahr, für das der Antrag ist. Bitte prüfe es.":"Дата позже года, за который подаётся заявление. Пожалуйста, проверь её."}

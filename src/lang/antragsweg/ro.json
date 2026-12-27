@@ -7259,4 +7259,14 @@
 "Ein neuer Antrag ist nicht nötig. Der alte Antrag gilt auch für die folgenden Jahre. Hat sich etwas geändert, zum Beispiel Konto, Anschrift oder Pflegegrad, sag es dem Landesamt für Pflege sofort.":"Nu este nevoie de o cerere nouă. Cererea veche este valabilă și pentru anii următori. Dacă s-a schimbat ceva, de exemplu contul, adresa sau gradul de îngrijire, spune imediat la Landesamt für Pflege.",
 "Landespflegegeld gibt es nur für ein Jahr, in dem an mindestens einem Tag Pflegegrad 2 oder mehr festgestellt war. Kommt der Pflegegrad später, ist der Antrag dann möglich.":"Landespflegegeld există doar pentru un an în care cel puțin o zi a fost stabilit gradul de îngrijire 2 sau mai mare. Dacă gradul vine mai târziu, cererea este posibilă atunci.",
 "Welches Haus, welche Wohnung oder welches Grundstück ist das?":"Ce casă, locuință sau teren este?",
-"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"Costurile locuinței: Ai spus că nu ai costuri pentru locuință. Întreabă la Amtsgericht (judecătorie) ce să scrii acolo."}
+"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"Costurile locuinței: Ai spus că nu ai costuri pentru locuință. Întreabă la Amtsgericht (judecătorie) ce să scrii acolo.",
+"Dein Anteil ist höher als die Wohnkosten insgesamt. Bitte prüfe den Betrag.":"Partea ta este mai mare decât toate costurile locuinței. Te rog verifică suma.",
+"Der Betrag ist höher als die Einnahmen vor den Abzügen. Bitte prüfe ihn.":"Suma este mai mare decât veniturile înainte de rețineri. Te rog verifică.",
+"Gilt die Nummer deiner Bedarfsgemeinschaft ({1}) auch bei diesem Jobcenter?":"Numărul pentru Bedarfsgemeinschaft ({1}) este valabil și la acest Jobcenter?",
+"Sie steht oben auf dem Bescheid. Vergleiche sie mit dem neuesten Bescheid.":"Este sus pe decizie (Bescheid). Compară-l cu cea mai nouă decizie.",
+"Ja, sie gilt weiter":"Da, este valabil în continuare",
+"Nein oder ich weiß es nicht":"Nu sau nu știu",
+"Dann bleibt das Feld leer.":"Atunci câmpul rămâne gol.",
+"Für das Jahr {1} geht es nicht: Am 31. Dezember war keine Hauptwohnung in Bayern gemeldet. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"Pentru anul {1} nu se poate: La 31 decembrie nu era înregistrată o locuință principală în Bavaria. Pentru anul acesta poate fi posibil. Apasă pe „Modifică ceva” și alege anul acesta.",
+"Für das Jahr {1} geht es nicht: Damals gab es keinen Pflegegrad ab 2. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"Pentru anul {1} nu se poate: Atunci nu exista un grad de îngrijire de la 2. Pentru anul acesta poate fi posibil. Apasă pe „Modifică ceva” și alege anul acesta.",
+"Das Datum liegt nach dem Jahr, für das der Antrag ist. Bitte prüfe es.":"Data este după anul pentru care este cererea. Te rog verific-o."}

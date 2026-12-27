@@ -7259,4 +7259,14 @@
 "Ein neuer Antrag ist nicht nötig. Der alte Antrag gilt auch für die folgenden Jahre. Hat sich etwas geändert, zum Beispiel Konto, Anschrift oder Pflegegrad, sag es dem Landesamt für Pflege sofort.":"Yeni bir başvuru gerekli değil. Eski başvuru sonraki yıllar için de geçerlidir. Örneğin hesap, adres veya bakım derecesi değiştiyse hemen Landesamt für Pflege’ye söyle.",
 "Landespflegegeld gibt es nur für ein Jahr, in dem an mindestens einem Tag Pflegegrad 2 oder mehr festgestellt war. Kommt der Pflegegrad später, ist der Antrag dann möglich.":"Landespflegegeld yalnızca en az bir gün bakım derecesi 2 veya daha yükseğinin tespit edilmiş olduğu yıl için vardır. Bakım derecesi sonra gelirse başvuru o zaman mümkündür.",
 "Welches Haus, welche Wohnung oder welches Grundstück ist das?":"Bu hangi ev, daire veya arsa?",
-"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"Ev masrafları: Ev masrafın olmadığını belirttin. Oraya ne yazacağını Amtsgericht’e (sulh mahkemesi) sor."}
+"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"Ev masrafları: Ev masrafın olmadığını belirttin. Oraya ne yazacağını Amtsgericht’e (sulh mahkemesi) sor.",
+"Dein Anteil ist höher als die Wohnkosten insgesamt. Bitte prüfe den Betrag.":"Senin payın toplam ev masrafından yüksek. Lütfen tutarı kontrol et.",
+"Der Betrag ist höher als die Einnahmen vor den Abzügen. Bitte prüfe ihn.":"Tutar, kesintilerden önceki gelirden yüksek. Lütfen kontrol et.",
+"Gilt die Nummer deiner Bedarfsgemeinschaft ({1}) auch bei diesem Jobcenter?":"Bedarfsgemeinschaft numaran ({1}) bu Jobcenter’da da geçerli mi?",
+"Sie steht oben auf dem Bescheid. Vergleiche sie mit dem neuesten Bescheid.":"Kararın (Bescheid) üst kısmında yazar. En yeni kararla karşılaştır.",
+"Ja, sie gilt weiter":"Evet, hâlâ geçerli",
+"Nein oder ich weiß es nicht":"Hayır veya bilmiyorum",
+"Dann bleibt das Feld leer.":"O zaman alan boş kalır.",
+"Für das Jahr {1} geht es nicht: Am 31. Dezember war keine Hauptwohnung in Bayern gemeldet. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"{1} yılı için mümkün değil: 31 Aralık’ta Bavyera’da kayıtlı bir ana konut yoktu. Bu yıl için olabilir. “Bir şeyi değiştir” düğmesine dokun ve bu yılı seç.",
+"Für das Jahr {1} geht es nicht: Damals gab es keinen Pflegegrad ab 2. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"{1} yılı için mümkün değil: O zaman 2 veya üstü bakım derecesi yoktu. Bu yıl için olabilir. “Bir şeyi değiştir” düğmesine dokun ve bu yılı seç.",
+"Das Datum liegt nach dem Jahr, für das der Antrag ist. Bitte prüfe es.":"Tarih, başvurunun yapıldığı yıldan sonra. Lütfen kontrol et."}

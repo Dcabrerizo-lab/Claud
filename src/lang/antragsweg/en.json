@@ -7259,4 +7259,14 @@
 "Ein neuer Antrag ist nicht nötig. Der alte Antrag gilt auch für die folgenden Jahre. Hat sich etwas geändert, zum Beispiel Konto, Anschrift oder Pflegegrad, sag es dem Landesamt für Pflege sofort.":"A new application is not necessary. The old application also applies to the following years. If something has changed, for example account, address or care level, tell the Landesamt für Pflege immediately.",
 "Landespflegegeld gibt es nur für ein Jahr, in dem an mindestens einem Tag Pflegegrad 2 oder mehr festgestellt war. Kommt der Pflegegrad später, ist der Antrag dann möglich.":"Landespflegegeld is only available for a year in which care level 2 or higher had been determined on at least one day. If the care level comes later, the application is possible then.",
 "Welches Haus, welche Wohnung oder welches Grundstück ist das?":"Which house, flat or land is it?",
-"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"Housing costs: You said that you have no housing costs. Ask the Amtsgericht (local court) what to enter there."}
+"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"Housing costs: You said that you have no housing costs. Ask the Amtsgericht (local court) what to enter there.",
+"Dein Anteil ist höher als die Wohnkosten insgesamt. Bitte prüfe den Betrag.":"Your share is higher than the total housing costs. Please check the amount.",
+"Der Betrag ist höher als die Einnahmen vor den Abzügen. Bitte prüfe ihn.":"The amount is higher than the income before deductions. Please check it.",
+"Gilt die Nummer deiner Bedarfsgemeinschaft ({1}) auch bei diesem Jobcenter?":"Is the number of your Bedarfsgemeinschaft ({1}) also valid at this Jobcenter?",
+"Sie steht oben auf dem Bescheid. Vergleiche sie mit dem neuesten Bescheid.":"It is at the top of the decision (Bescheid). Compare it with the latest decision.",
+"Ja, sie gilt weiter":"Yes, it is still valid",
+"Nein oder ich weiß es nicht":"No, or I don’t know",
+"Dann bleibt das Feld leer.":"Then the field stays empty.",
+"Für das Jahr {1} geht es nicht: Am 31. Dezember war keine Hauptwohnung in Bayern gemeldet. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"It is not possible for the year {1}: On 31 December no main home was registered in Bavaria. It may be possible for this year. Tap “Change something” and choose this year.",
+"Für das Jahr {1} geht es nicht: Damals gab es keinen Pflegegrad ab 2. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"It is not possible for the year {1}: There was no care level of 2 or higher at that time. It may be possible for this year. Tap “Change something” and choose this year.",
+"Das Datum liegt nach dem Jahr, für das der Antrag ist. Bitte prüfe es.":"The date is after the year the application is for. Please check it."}

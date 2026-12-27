@@ -7259,4 +7259,14 @@
 "Ein neuer Antrag ist nicht nötig. Der alte Antrag gilt auch für die folgenden Jahre. Hat sich etwas geändert, zum Beispiel Konto, Anschrift oder Pflegegrad, sag es dem Landesamt für Pflege sofort.":"Nowy wniosek nie jest potrzebny. Stary obowiązuje także na kolejne lata. Jeśli coś się zmieniło, na przykład konto, adres lub stopień opieki, od razu powiedz o tym w Landesamt für Pflege.",
 "Landespflegegeld gibt es nur für ein Jahr, in dem an mindestens einem Tag Pflegegrad 2 oder mehr festgestellt war. Kommt der Pflegegrad später, ist der Antrag dann möglich.":"Landespflegegeld jest tylko za rok, w którym przynajmniej przez jeden dzień był stwierdzony stopień opieki 2 lub wyższy. Jeśli stopień opieki przyjdzie później, wniosek będzie możliwy wtedy.",
 "Welches Haus, welche Wohnung oder welches Grundstück ist das?":"Jaki to dom, mieszkanie lub działka?",
-"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"Koszty mieszkania: Według twojej odpowiedzi nie masz kosztów mieszkania. Zapytaj w Amtsgericht (sąd rejonowy), co tam wpisać."}
+"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"Koszty mieszkania: Według twojej odpowiedzi nie masz kosztów mieszkania. Zapytaj w Amtsgericht (sąd rejonowy), co tam wpisać.",
+"Dein Anteil ist höher als die Wohnkosten insgesamt. Bitte prüfe den Betrag.":"Twoja część jest wyższa niż wszystkie koszty mieszkania. Sprawdź kwotę.",
+"Der Betrag ist höher als die Einnahmen vor den Abzügen. Bitte prüfe ihn.":"Kwota jest wyższa niż dochody przed potrąceniami. Sprawdź ją.",
+"Gilt die Nummer deiner Bedarfsgemeinschaft ({1}) auch bei diesem Jobcenter?":"Czy numer twojej Bedarfsgemeinschaft ({1}) obowiązuje też w tym Jobcenter?",
+"Sie steht oben auf dem Bescheid. Vergleiche sie mit dem neuesten Bescheid.":"Jest u góry decyzji (Bescheid). Porównaj go z najnowszą decyzją.",
+"Ja, sie gilt weiter":"Tak, nadal obowiązuje",
+"Nein oder ich weiß es nicht":"Nie albo nie wiem",
+"Dann bleibt das Feld leer.":"Wtedy pole zostaje puste.",
+"Für das Jahr {1} geht es nicht: Am 31. Dezember war keine Hauptwohnung in Bayern gemeldet. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"Za rok {1} się nie da: 31 grudnia nie było zameldowania w głównym mieszkaniu w Bawarii. Za ten rok może się udać. Dotknij „Zmień coś” i wybierz ten rok.",
+"Für das Jahr {1} geht es nicht: Damals gab es keinen Pflegegrad ab 2. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"Za rok {1} się nie da: Nie było wtedy stopnia opieki od 2. Za ten rok może się udać. Dotknij „Zmień coś” i wybierz ten rok.",
+"Das Datum liegt nach dem Jahr, für das der Antrag ist. Bitte prüfe es.":"Data jest późniejsza niż rok, za który jest wniosek. Sprawdź ją."}

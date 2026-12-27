@@ -7259,4 +7259,14 @@
 "Ein neuer Antrag ist nicht nötig. Der alte Antrag gilt auch für die folgenden Jahre. Hat sich etwas geändert, zum Beispiel Konto, Anschrift oder Pflegegrad, sag es dem Landesamt für Pflege sofort.":"درخواست جدید لازم نیست. درخواست قبلی برای سال‌های بعد هم معتبر است. اگر چیزی تغییر کرده، مثلاً حساب، نشانی یا درجه مراقبت، فوراً به Landesamt für Pflege بگویید.",
 "Landespflegegeld gibt es nur für ein Jahr, in dem an mindestens einem Tag Pflegegrad 2 oder mehr festgestellt war. Kommt der Pflegegrad später, ist der Antrag dann möglich.":"Landespflegegeld فقط برای سالی هست که در آن دست‌کم یک روز درجه مراقبت 2 یا بالاتر تعیین شده باشد. اگر درجه مراقبت بعداً تعیین شود، درخواست آن زمان ممکن است.",
 "Welches Haus, welche Wohnung oder welches Grundstück ist das?":"این کدام خانه، آپارتمان یا زمین است؟",
-"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"هزینه‌های مسکن: شما نوشته‌اید که هزینه مسکن ندارید. از Amtsgericht (دادگاه محلی) بپرسید آنجا چه بنویسید."}
+"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"هزینه‌های مسکن: شما نوشته‌اید که هزینه مسکن ندارید. از Amtsgericht (دادگاه محلی) بپرسید آنجا چه بنویسید.",
+"Dein Anteil ist höher als die Wohnkosten insgesamt. Bitte prüfe den Betrag.":"سهم شما بیشتر از مجموع هزینه‌های مسکن است. لطفاً مبلغ را بررسی کنید.",
+"Der Betrag ist höher als die Einnahmen vor den Abzügen. Bitte prüfe ihn.":"مبلغ بیشتر از درآمد پیش از کسورات است. لطفاً آن را بررسی کنید.",
+"Gilt die Nummer deiner Bedarfsgemeinschaft ({1}) auch bei diesem Jobcenter?":"آیا شماره Bedarfsgemeinschaft شما ({1}) در این Jobcenter هم معتبر است؟",
+"Sie steht oben auf dem Bescheid. Vergleiche sie mit dem neuesten Bescheid.":"بالای تصمیم رسمی (Bescheid) نوشته شده است. آن را با جدیدترین تصمیم مقایسه کنید.",
+"Ja, sie gilt weiter":"بله، همچنان معتبر است",
+"Nein oder ich weiß es nicht":"خیر، یا نمی‌دانم",
+"Dann bleibt das Feld leer.":"در این صورت خانه فرم خالی می‌ماند.",
+"Für das Jahr {1} geht es nicht: Am 31. Dezember war keine Hauptwohnung in Bayern gemeldet. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"برای سال {1} ممکن نیست: در 31 دسامبر مسکن اصلی در بایرن ثبت نشده بود. برای امسال شاید ممکن باشد. روی «تغییر چیزی» بزنید و امسال را انتخاب کنید.",
+"Für das Jahr {1} geht es nicht: Damals gab es keinen Pflegegrad ab 2. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"برای سال {1} ممکن نیست: آن زمان درجه مراقبت 2 یا بالاتر وجود نداشت. برای امسال شاید ممکن باشد. روی «تغییر چیزی» بزنید و امسال را انتخاب کنید.",
+"Das Datum liegt nach dem Jahr, für das der Antrag ist. Bitte prüfe es.":"تاریخ بعد از سالی است که درخواست برای آن است. لطفاً آن را بررسی کنید."}

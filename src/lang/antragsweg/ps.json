@@ -7259,4 +7259,14 @@
 "Ein neuer Antrag ist nicht nötig. Der alte Antrag gilt auch für die folgenden Jahre. Hat sich etwas geändert, zum Beispiel Konto, Anschrift oder Pflegegrad, sag es dem Landesamt für Pflege sofort.":"نوي غوښتنلیک ته اړتیا نشته. پخوانی غوښتنلیک د راتلونکو کلونو لپاره هم اعتبار لري. که څه بدل شوي وي، لکه حساب، پته یا د پاملرنې درجه، سمدستي Landesamt für Pflege ته ووایئ.",
 "Landespflegegeld gibt es nur für ein Jahr, in dem an mindestens einem Tag Pflegegrad 2 oder mehr festgestellt war. Kommt der Pflegegrad später, ist der Antrag dann möglich.":"Landespflegegeld یوازې د هغه کال لپاره شته چې لږ تر لږه یوه ورځ پکې د پاملرنې 2 درجه یا لوړه ټاکل شوې وي. که د پاملرنې درجه وروسته راشي، غوښتنلیک هغه وخت ممکن دی.",
 "Welches Haus, welche Wohnung oder welches Grundstück ist das?":"دا کوم کور، اپارتمان یا ځمکه ده؟",
-"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"د کور لګښتونه: تاسو لیکلي چې د کور لګښت نه لرئ. له Amtsgericht (ځایي محکمه) وپوښتئ چې هلته څه ولیکئ."}
+"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"د کور لګښتونه: تاسو لیکلي چې د کور لګښت نه لرئ. له Amtsgericht (ځایي محکمه) وپوښتئ چې هلته څه ولیکئ.",
+"Dein Anteil ist höher als die Wohnkosten insgesamt. Bitte prüfe den Betrag.":"ستاسو برخه د کور له ټولو لګښتونو زیاته ده. مهرباني وکړئ مبلغ وګورئ.",
+"Der Betrag ist höher als die Einnahmen vor den Abzügen. Bitte prüfe ihn.":"مبلغ له کسرونو مخکې عاید څخه زیات دی. مهرباني وکړئ ویې ګورئ.",
+"Gilt die Nummer deiner Bedarfsgemeinschaft ({1}) auch bei diesem Jobcenter?":"ایا ستاسو د Bedarfsgemeinschaft شمېره ({1}) په دې Jobcenter کې هم اعتبار لري؟",
+"Sie steht oben auf dem Bescheid. Vergleiche sie mit dem neuesten Bescheid.":"د رسمي پرېکړې (Bescheid) په سر کې لیکل شوې ده. له تر ټولو نوې پرېکړې سره یې پرتله کړئ.",
+"Ja, sie gilt weiter":"هو، لا اعتبار لري",
+"Nein oder ich weiß es nicht":"نه، یا نه پوهېږم",
+"Dann bleibt das Feld leer.":"بیا خانه تشه پاتې کېږي.",
+"Für das Jahr {1} geht es nicht: Am 31. Dezember war keine Hauptwohnung in Bayern gemeldet. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"د {1} کال لپاره نه کېږي: د ډسمبر په 31 په بایرن کې اصلي کور ثبت نه و. د دې کال لپاره ښايي ممکن وي. په «یو څه بدل کړئ» کېکاږئ او دا کال وټاکئ.",
+"Für das Jahr {1} geht es nicht: Damals gab es keinen Pflegegrad ab 2. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"د {1} کال لپاره نه کېږي: هغه وخت د پاملرنې 2 درجه یا لوړه نه وه. د دې کال لپاره ښايي ممکن وي. په «یو څه بدل کړئ» کېکاږئ او دا کال وټاکئ.",
+"Das Datum liegt nach dem Jahr, für das der Antrag ist. Bitte prüfe es.":"نېټه د هغه کال وروسته ده چې غوښتنلیک ورته دی. مهرباني وکړئ ویې ګورئ."}

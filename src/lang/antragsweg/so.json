@@ -7257,4 +7257,14 @@
 "Ein neuer Antrag ist nicht nötig. Der alte Antrag gilt auch für die folgenden Jahre. Hat sich etwas geändert, zum Beispiel Konto, Anschrift oder Pflegegrad, sag es dem Landesamt für Pflege sofort.":"Codsi cusub looma baahna. Codsigii hore wuxuu sidoo kale shaqaynayaa sannadaha soo socda. Haddii wax isbeddeleen, tusaale akoonka, cinwaanka ama heerka daryeelka, isla markiiba u sheeg Landesamt für Pflege.",
 "Landespflegegeld gibt es nur für ein Jahr, in dem an mindestens einem Tag Pflegegrad 2 oder mehr festgestellt war. Kommt der Pflegegrad später, ist der Antrag dann möglich.":"Landespflegegeld wuxuu jiraa oo keliya sannad uu ugu yaraan hal maalin la xaqiijiyay heerka daryeelka 2 ama ka sarreeya. Haddii heerku mar dambe yimaado, codsigu markaas ayuu suurtagal yahay.",
 "Welches Haus, welche Wohnung oder welches Grundstück ist das?":"Waa aqalkee, gurigee ama dhulkee?",
-"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"Kharashka guriga: Waxaad sheegtay inaadan lahayn kharash guri. Weydii Amtsgericht (maxkamadda degmada) waxa aad halkaas ku qorayso."}
+"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"Kharashka guriga: Waxaad sheegtay inaadan lahayn kharash guri. Weydii Amtsgericht (maxkamadda degmada) waxa aad halkaas ku qorayso.",
+"Dein Anteil ist höher als die Wohnkosten insgesamt. Bitte prüfe den Betrag.":"Qaybtaadu way ka badan tahay wadarta kharashka guriga. Fadlan hubi lacagta.",
+"Der Betrag ist höher als die Einnahmen vor den Abzügen. Bitte prüfe ihn.":"Lacagtu way ka badan tahay dakhliga ka hor wixii laga jaro. Fadlan hubi.",
+"Gilt die Nummer deiner Bedarfsgemeinschaft ({1}) auch bei diesem Jobcenter?":"Lambarka Bedarfsgemeinschaft-kaaga ({1}) ma ka shaqeeyaa sidoo kale Jobcenter-kan?",
+"Sie steht oben auf dem Bescheid. Vergleiche sie mit dem neuesten Bescheid.":"Wuxuu ku qoran yahay dusha go'aanka (Bescheid). Barbar dhig go'aanka ugu cusub.",
+"Ja, sie gilt weiter":"Haa, weli wuu shaqeeyaa",
+"Nein oder ich weiß es nicht":"Maya, ama ma garanayo",
+"Dann bleibt das Feld leer.":"Markaas meeshu way madhnaanaysaa.",
+"Für das Jahr {1} geht es nicht: Am 31. Dezember war keine Hauptwohnung in Bayern gemeldet. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"Sannadka {1} suurtagal ma aha: 31 Diseembar guri ugu muhiimsan kama diiwaangashanayn Bavaria. Sannadkan waa laga yaabaa. Taabo „Wax beddel“ oo dooro sannadkan.",
+"Für das Jahr {1} geht es nicht: Damals gab es keinen Pflegegrad ab 2. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"Sannadka {1} suurtagal ma aha: Waqtigaas ma jirin heer daryeel 2 ama ka sarreeya. Sannadkan waa laga yaabaa. Taabo „Wax beddel“ oo dooro sannadkan.",
+"Das Datum liegt nach dem Jahr, für das der Antrag ist. Bitte prüfe es.":"Taariikhdu waxay ka dambaysaa sannadka codsigu khuseeyo. Fadlan hubi."}

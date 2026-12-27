@@ -7259,4 +7259,14 @@
 "Ein neuer Antrag ist nicht nötig. Der alte Antrag gilt auch für die folgenden Jahre. Hat sich etwas geändert, zum Beispiel Konto, Anschrift oder Pflegegrad, sag es dem Landesamt für Pflege sofort.":"Нова заява не потрібна. Стара діє і на наступні роки. Якщо щось змінилося, наприклад рахунок, адреса або ступінь догляду, одразу повідом Landesamt für Pflege.",
 "Landespflegegeld gibt es nur für ein Jahr, in dem an mindestens einem Tag Pflegegrad 2 oder mehr festgestellt war. Kommt der Pflegegrad später, ist der Antrag dann möglich.":"Landespflegegeld буває лише за рік, у якому хоча б один день було встановлено ступінь догляду 2 або вищий. Якщо ступінь догляду з’явиться пізніше, заяву можна подати тоді.",
 "Welches Haus, welche Wohnung oder welches Grundstück ist das?":"Який це будинок, квартира або ділянка?",
-"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"Витрати на житло: За твоєю відповіддю, витрат на житло немає. Запитай в Amtsgericht (дільничний суд), що туди вписати."}
+"Wohnkosten: Du hast angegeben, dass du keine Kosten für das Wohnen hast. Frag beim Amtsgericht, was du dort einträgst.":"Витрати на житло: За твоєю відповіддю, витрат на житло немає. Запитай в Amtsgericht (дільничний суд), що туди вписати.",
+"Dein Anteil ist höher als die Wohnkosten insgesamt. Bitte prüfe den Betrag.":"Твоя частка більша, ніж усі витрати на житло. Будь ласка, перевір суму.",
+"Der Betrag ist höher als die Einnahmen vor den Abzügen. Bitte prüfe ihn.":"Сума більша, ніж доходи до відрахувань. Будь ласка, перевір її.",
+"Gilt die Nummer deiner Bedarfsgemeinschaft ({1}) auch bei diesem Jobcenter?":"Номер твоєї Bedarfsgemeinschaft ({1}) діє і в цьому Jobcenter?",
+"Sie steht oben auf dem Bescheid. Vergleiche sie mit dem neuesten Bescheid.":"Він вказаний угорі рішення (Bescheid). Порівняй його з останнім рішенням.",
+"Ja, sie gilt weiter":"Так, він діє далі",
+"Nein oder ich weiß es nicht":"Ні, або я не знаю",
+"Dann bleibt das Feld leer.":"Тоді поле залишиться порожнім.",
+"Für das Jahr {1} geht es nicht: Am 31. Dezember war keine Hauptwohnung in Bayern gemeldet. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"За {1} рік не вийде: 31 грудня не було зареєстровано основне житло в Баварії. За цей рік може підійти. Натисни «Щось змінити» і вибери цей рік.",
+"Für das Jahr {1} geht es nicht: Damals gab es keinen Pflegegrad ab 2. Für dieses Jahr kann es passen. Tippe auf „Etwas ändern“ und wähle dieses Jahr.":"За {1} рік не вийде: Тоді не було ступеня догляду від 2. За цей рік може підійти. Натисни «Щось змінити» і вибери цей рік.",
+"Das Datum liegt nach dem Jahr, für das der Antrag ist. Bitte prüfe es.":"Дата пізніша за рік, за який подається заява. Будь ласка, перевір її."}
