@@ -3,18 +3,26 @@
 // Kennt die Person keine Antwort, ist das ein Fund des Tests selbst („UNKLAR“): Der Lauf ist dann nicht bestanden, die Frage muss ergänzt werden.
 'use strict';
 const { glatt, gleichWert } = require('./mensch.js');
-const WEITER = /^(Weiter|Weiter →|Ja, stimmt noch|Ja, so stimmt alles|Alles richtig, weiter|Zum Ergebnis|Ergebnis ansehen|Ergebnis anzeigen|Fertig)$/;
+const WEITER = /^(Weiter|Weiter →|Weiter, das sind alle|Ja, stimmt noch|Ja, so stimmt alles|Ja, das stimmt so|Alles richtig, weiter|Zum Ergebnis|Ergebnis ansehen|Ergebnis anzeigen|Fertig)$/;
 const kern = (s) => JSON.stringify([s.titel, s.zeilen.length > 60 ? s.zeilen.slice(0, 60) : s.zeilen, s.felder.map((f) => [f.name, f.wert]), s.knoepfe.map((k) => [k.name, k.an])]);
 // Die Fragen, die gerade zu sehen sind: Zeilen mit Fragezeichen, Überschriften, Namen der Felder
 function fragen(s) { return [...new Set(s.zeilen.filter((z) => /\?$/.test(z)).concat(s.titel, s.felder.map((f) => (f.gruppe ? f.gruppe + ' ' : '') + f.name)))].map(glatt); }
-function finde(liste, s, benutzt) { for (const [muster, antwort] of liste) { if (benutzt.has(muster)) continue; const f = fragen(s).find((x) => muster.test(x)); if (f) return { f, muster, antwort }; } return null; }
+const muster0 = (k) => new RegExp('^' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$');
+// Fragen, auf die es hier eine Antwort gibt: Gruppen von Knöpfen und Feldnamen; sonst die Frage der Seite
+function offene(s) {
+  const gr = {}; s.knoepfe.filter((x) => x.gruppe && x.art === 'button').concat(s.felder.filter((x) => x.gruppe && /^(radio|checkbox)$/.test(x.art))).forEach((x) => { (gr[x.gruppe] = gr[x.gruppe] || []).push(x); });
+  const f = s.felder.filter((x) => !/^(radio|checkbox)$/.test(x.art)), l = Object.keys(gr).map((k) => ({ f: k, gruppe: k, wahl: gr[k], leer: !gr[k].some((x) => x.an === 'true' || x.wert === true) })).concat(f.map((x) => ({ f: x.name, feld: x, leer: !x.wert })));
+  return l.length ? l.concat(s.titel.filter((t) => /\?$/.test(t) && !gr[t] && !f.some((x) => x.name === t)).map((t) => ({ f: t, titel: true }))) : s.titel.filter((z) => /\?$/.test(z)).map((t) => ({ f: t, titel: true }));
+}
+function finde(liste, s, benutzt) { const da = offene(s); for (const [muster, antwort] of liste) for (const x of da) { if (benutzt.has(muster + '|' + x.f) || !muster.test(x.f)) continue; return Object.assign({ muster, antwort }, x); }
+  const jn = da.find((x) => x.gruppe && x.leer && x.wahl.length === 2 && x.wahl[0].name === 'Ja' && x.wahl[1].name === 'Nein' && !benutzt.has('jn|' + x.f)); return jn ? Object.assign({ muster: 'jn', antwort: 'Nein' }, jn) : null; } // Was die Person nicht ausdrücklich sagt, trifft auf sie nicht zu
 async function gib(m, t) {
   const a = typeof t.antwort === 'function' ? t.antwort(t.f, m.s) : t.antwort; if (a === null) return;
-  if (typeof a === 'string' || a instanceof RegExp) return m.klick(a);
-  if (a.tippe !== undefined) return m.tippe(a.feld || t.muster, a.tippe);
+  const o = t.gruppe ? { gruppe: muster0(t.gruppe) } : {}; const an = (w) => t.gruppe && t.wahl.some((x) => (w instanceof RegExp ? w.test(x.name) : x.name === w) && (x.an === 'true' || x.wert === true)); if (typeof a === 'string' || a instanceof RegExp) return an(a) ? null : m.klick(a, o);
+  if (a.tippe !== undefined && t.feld && gleichWert(t.feld.wert, a.tippe)) return; if (a.tippe !== undefined) return m.tippe(a.feld || (t.feld ? t.f : t.muster), a.tippe);
   if (a.zahl !== undefined) { for (let i = 0; i < a.zahl; i++) await m.klick(/^Eins mehr|^\+$/, a.o || {}); return; }
-  if (a.mehr) { for (const x of a.mehr) await m.klick(x, a.o || {}); if (!a.mehr.length && a.sonst) await m.klick(a.sonst); return; }
-  if (a.felder) { for (const [f, w, o] of a.felder) { if (w instanceof Object && w.klick) await m.klick(w.klick, o || {}); else await m.tippe(f, w, o); } return; }
+  if (a.mehr) { for (const x of a.mehr) if (!an(x)) await m.klick(x, o); if (!a.mehr.length && a.sonst) await m.klick(a.sonst, o); return; }
+  if (a.felder) { for (const [f, w, o] of a.felder) { const da = m.feldNr(await m.lies(), f, o || {}); if (da && gleichWert(da[0].wert, w)) continue; if (w instanceof Object && w.klick) await m.klick(w.klick, o || {}); else await m.tippe(f, w, o); } return; }
   if (a.tu) return a.tu(m, m.s, t.f);
 }
 // o: { bis: (s) => true, wenn fertig; zurueck: 0..1 = nach jeder n-ten Seite „← Zurück“ und prüfen, dass alles noch dasteht; hoechstens }
@@ -22,16 +30,25 @@ async function runde(m, antworten, o = {}) {
   let alt = '', gleich = 0, seiten = 0; const spur = [];
   for (let i = 0; i < (o.hoechstens || 160); i++) {
     let s = await m.lies(); m.s = s; if (o.bis && o.bis(s)) return spur; const k = kern(s); gleich = k === alt ? gleich + 1 : 0; alt = k;
+    const offen = offene(s), gr0 = {}; offen.filter((x) => x.gruppe).forEach((x) => { gr0[x.gruppe] = x.wahl; }); const leer = offen.filter((x) => x.leer).map((x) => (x.feld && x.feld.kopf ? x.feld.kopf + ' → ' : '') + x.f + (x.wahl ? ' → ' + x.wahl.map((y) => y.name).join(' · ') : ''));
+    if (gleich === 1 && leer.length) { m.fund('unklar', 'Der Test kennt die Antwort nicht: ' + leer.join(' || ')); if (!process.env.LIEFER_RATEN) throw new Error('Weg endet'); await raten(m, s, gr0); continue; }
     if (gleich >= 2) { m.fund('ernst', 'Sackgasse: ' + fragen(s).slice(0, 3).join(' / ') + ' – Meldung: ' + s.zeilen.filter((z) => /bitte|fehlt|noch/i.test(z)).slice(0, 2).join(' ')); throw new Error('Weg endet'); }
     const benutzt = new Set(), gegeben = []; let weg = false, t;
-    while ((t = finde(antworten, s, benutzt))) { benutzt.add(t.muster); gegeben.push(t.f); const vor = kern(s); await gib(m, t); s = await m.lies(); m.s = s; const gleicheSeite = fragen(s).some((x) => x === t.f); spur.push(t.f); if (!gleicheSeite && kern(s) !== vor) { weg = true; break; } }
+    while ((t = finde(antworten, s, benutzt))) { benutzt.add(t.muster + '|' + t.f); gegeben.push(t.f); const vor = kern(s); await gib(m, t); s = await m.lies(); m.s = s; const gleicheSeite = fragen(s).some((x) => x === t.f); spur.push(t.f); if (!gleicheSeite && kern(s) !== vor) { weg = true; break; } }
     if (weg) { if (o.zurueck && ++seiten % o.zurueck === 0) await zurueckProbe(m, gegeben); continue; }
     const w = s.knoepfe.find((x) => WEITER.test(x.name));
-    if (w && (gegeben.length || (o.ohneFrage && o.ohneFrage.test(s.titel.join(' / '))))) { const f0 = s.felder.filter((f) => f.wert && !/^(radio|checkbox)$/.test(f.art)); await m.klick(w.name); if (o.zurueck && ++seiten % o.zurueck === 0) await zurueckProbe(m, gegeben, f0); continue; }
-    m.fund('unklar', 'Der Test kennt die Antwort nicht: ' + fragen(s).slice(0, 5).join(' / ') + ' | Knöpfe: ' + s.knoepfe.map((x) => x.name).slice(3, 16).join(' | '));
-    const not = ['Weiß ich nicht', 'Nichts davon', 'Nein', 'Später', 'Überspringen'].find((x) => s.knoepfe.some((y) => y.name === x)) || (w || {}).name; if (!not) throw new Error('Weg endet'); await m.klick(not);
+    if (w && (gegeben.length || !offen.some((x) => x.gruppe || x.feld))) { const f0 = s.felder.filter((f) => f.wert && !/^(radio|checkbox)$/.test(f.art)); await m.klick(w.name); if (o.zurueck && ++seiten % o.zurueck === 0) await zurueckProbe(m, gegeben, f0); continue; }
+    m.fund('unklar', 'Der Test kennt die Antwort nicht: ' + (leer.join(' || ') || fragen(s).slice(0, 5).join(' / ') + ' | Knöpfe: ' + s.knoepfe.map((x) => x.name).slice(3, 16).join(' · ')));
+    if (!process.env.LIEFER_RATEN) throw new Error('Weg endet'); await raten(m, s, gr0);
   }
   m.fund('ernst', 'Kein Ende nach vielen Schritten: ' + fragen(m.s).slice(0, 3).join(' / ')); throw new Error('Weg endet');
+}
+// Nur zum Bauen neuer Reisen (LIEFER_RATEN=1): irgendetwas antworten, damit die nächsten Fragen sichtbar werden
+async function raten(m, s, gr) {
+  for (const f of s.felder.filter((x) => !x.wert && /^(text|tel|textarea)$/.test(x.art))) await m.tippe(f.name, /Datum|wann|geboren|Tag/i.test(f.name + f.gruppe) ? '01.02.2020' : /Euro|Betrag|viel|hoch|Zahl|Quadrat/i.test(f.name + f.gruppe) ? '10' : 'Muster', { wennDa: true });
+  for (const k of Object.keys(gr)) if (!gr[k].some((x) => x.an === 'true' || x.wert === true)) { const x = gr[k].find((y) => /^Nein/.test(y.name)) || gr[k][0]; await m.klick(x.name, { gruppe: new RegExp('^' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'), wennDa: true }); }
+  if (!Object.keys(gr).length) { const x = ['Nichts davon', 'Nein', 'Weiß ich nicht', 'Ja'].find((y) => s.knoepfe.some((q) => q.name === y)); if (x) await m.klick(x, { wennDa: true }); }
+  const w = (await m.lies()).knoepfe.find((x) => WEITER.test(x.name)); if (w) await m.klick(w.name);
 }
 // Zurück und wieder vor: dieselbe Seite, jede Eingabe steht noch da
 async function zurueckProbe(m, gegeben, felder) {
