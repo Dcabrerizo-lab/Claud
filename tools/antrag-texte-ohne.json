@@ -505,5 +505,16 @@
 "Weitere Person {1}",
 "UH2_bar",
 "UH2_ausstattung",
-"UH2_kleidung"
+"UH2_kleidung",
+"Datum: ______________________________",
+"Ort, Datum",
+"Jobcenter Köln",
+"Jobcenter Stuttgart",
+"beleg-tipp beleg-bleibt",
+"Encoding",
+"BaseEncoding",
+"MacRomanEncoding",
+"{1}Was_{2}",
+"merkt nur, dass „Nein“ ausdrücklich gewählt wurde",
+"nur Anzeige für die Fachkraft (Wohngeld genauer), wird nie gespeichert"
 ]

@@ -17,7 +17,7 @@ const FAELLE = [['kindergeld', KIND, { beantragen: 'ja' }], ['kiz', KIND], ['woh
 // Check wie in test-antraege-einbau-browser.js: Kind laut Check, damit der Haushalt weitergeht
 const CHECK = { adults: 1, kids: 1, ek1Art: 'lohn', ek1Brutto: 1900, ek1Netto: 1450, miete: 620, plz: '91054', bundesland: 'BY', mietstufe: '3', gebJahr: '1990', bezug: {} };
 // Kein Fall für die Übersetzung: selbst Eingetragenes (auch zusammengesetzt, z. B. Straße mit Nummer) und amtliche Namen der Vordrucke
-const AMTLICH = /^((Bayern: |Formblatt \d+ – )[^:]*|Anlage .*\(KiZ 1-An[AK]\))$/;
+const AMTLICH = /^((Bayern: |Formblatt \d+ – )[^:]*|Anlage .*\(KiZ [^)]+\)( für .+)?)$/;
 const eigenerText = (akte) => { const e = AS.eigene(akte), w = new Set((JSON.stringify(akte).match(/[\p{L}\d.-]+/gu) || [])); return { e, ist: (t) => !!e[t] || AMTLICH.test(t) || t.split(/[\s,]+/).every((x) => !x || w.has(x)) }; };
 const VOLL = ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps', 'so'].filter((l) => { const o = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/lang/antragsweg', l + '.json'), 'utf8')); AS.dazu(l, o); return [...alle().keys()].filter((d) => !o[d]).length <= 5; }); // einzelne Sätze dürfen bis zur Prüfung durch Muttersprachler deutsch bleiben
 

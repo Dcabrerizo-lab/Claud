@@ -6528,13 +6528,14 @@
   // Empfänger mit Anschrift nur, wenn sie zur Postleitzahl des Antrags gehört (dort noch leer: Postleitzahl aus dem Check) und die Stelle sicher ist; sonst nur die Art der Stelle.
   // Laufende Leistungen prüft src/antragsweg-app.js (VORAB_LAEUFT) mit vorabLaeuft() und den Angaben im Antrag.
   function vorabLaeuft() { return started && edited ? BEZUG.filter(function (k) { return !!(state.bezug || {})[k]; }) : []; }
-  function vorabBrief(id, plz) {
+  // ohneOrt: kein fester Wohnsitz. Die alte Postleitzahl sagt nichts über die zuständige Stelle, also nur die Art der Stelle und keine Suche am alten Ort
+  function vorabBrief(id, plz, ohneOrt) {
     var a = ANTRAG[id], da = started && edited, r = da && lastOut ? lastOut.results.filter(function (x) { return x.id === id; })[0] : null, g = da ? wegGruppeVon(letzteWege, id) : null;
     if (!a || (r && r.level !== 'ja' && r.level !== 'vielleicht') || (g && wegIdsVon(g, wegAktiv(g)).indexOf(id) < 0)) return null;
     if (window.Antraege && Antraege.liste().some(function (x) { return x.id === id && x.s !== 'vor'; })) return null;
     var hier = /^\d{5}$/.test(String(state.plz || '')) ? String(state.plz) : (String(person.ort || '').match(/\b\d{5}\b/) || [''])[0];
-    var b = Behoerden.available() ? Behoerden.fuer(id, aktAgs()) : null, eigen = Object.prototype.hasOwnProperty.call(empfEdit, id), passt = !!hier && (!plz || plz === hier), sicher = passt && (eigen || !!(b && b.anschrift && b.anschrift.length && !b.weiter));
-    return { betreff: a.betreff, satz: a.satz.split(/\.\s+(?=[A-ZÄÖÜ])/)[0].replace(/\.$/, '') + '.', empfaenger: sicher ? empfZeilen(id) : [Rules.zustLand(id, state.bundesland) && passt ? Rules.zustLand(id, state.bundesland) : a.stelle], sicher: sicher, suche: empfSuchUrl(id), absender: [person.name, person.strasse, person.ort].map(function (x) { return String(x || '').trim(); }) };
+    var b = Behoerden.available() ? Behoerden.fuer(id, aktAgs()) : null, eigen = Object.prototype.hasOwnProperty.call(empfEdit, id), passt = !ohneOrt && !!hier && (!plz || plz === hier), sicher = passt && (eigen || !!(b && b.anschrift && b.anschrift.length && !b.weiter));
+    return { betreff: a.betreff, satz: a.satz.split(/\.\s+(?=[A-ZÄÖÜ])/)[0].replace(/\.$/, '') + '.', empfaenger: sicher ? empfZeilen(id) : [Rules.zustLand(id, state.bundesland) && passt ? Rules.zustLand(id, state.bundesland) : a.stelle], sicher: sicher, suche: ohneOrt ? '' : empfSuchUrl(id), absender: [person.name, person.strasse, person.ort].map(function (x) { return String(x || '').trim(); }) };
   }
   // „Wohnort geheim?“ (src/ort-geheim.js): liest nur die Akte des geöffneten Vorgangs. Klientenblatt eines anderen Vorgangs: dessen Akte (kbMitVorgang)
   if (window.OrtGeheim) OrtGeheim.init({ akte: function () { if (ogFremd) return ogFremd['lotse.akte'] || null; var w = null; Store.get('lotse.akte', function (v) { w = v; }); return w; } });

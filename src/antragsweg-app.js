@@ -243,8 +243,8 @@ var AntragswegApp = (function () {
   // Empfänger für den Antrag ohne Formular (src/antrag-fertig.js): derselbe geprüfte Bestand wie „Heute schon Bescheid geben“. Sicher nur mit eigener Postleitzahl.
   // Bildung und Teilhabe geht je nach Leistung an Jobcenter oder Stadt: dort nur die Art der Stelle
   function stelleVon(akte, a) {
-    var plz = Akte.plz(((akte.personen || [])[0] || {}).plz) || '', id = Object.keys(ANTRAEGE).filter(function (x) { return ANTRAEGE[x].fragen && ANTRAEGE[x].tabelle().antrag === a; })[0], r = null; if (!id || !ctx.vorab) return null;
-    try { r = ctx.vorab(AUCH[startId] === id ? startId : id, plz); } catch (e) { r = null; } return r ? { empfaenger: r.empfaenger, sicher: !!r.sicher && !!plz && a !== 'bildung', suche: r.suche } : null;
+    var p0 = (akte.personen || [])[0] || {}, ohneFest = (p0.jn || {}).keinWohnsitz === 'ja', plz = ohneFest ? '' : Akte.plz(p0.plz) || '', id = Object.keys(ANTRAEGE).filter(function (x) { return ANTRAEGE[x].fragen && ANTRAEGE[x].tabelle().antrag === a; })[0], r = null; if (!id || !ctx.vorab) return null;
+    try { r = ctx.vorab(AUCH[startId] === id ? startId : id, plz, ohneFest); } catch (e) { r = null; } return r ? { empfaenger: r.empfaenger, sicher: !!r.sicher && !!plz && a !== 'bildung', suche: r.suche } : null;
   }
   function fragenKontext(k, akte, ids) {
     return Object.assign(k, {
@@ -361,7 +361,7 @@ var AntragswegApp = (function () {
     var l = laufend(); if (VORAB_LAEUFT[id].some(function (k) { return l.indexOf(k) >= 0; })) return null;
     // Unterhaltsvorschuss: nur für Kinder, für die er beantragt wird, mit Namen im Brief
     var kinder = id === 'uvg' ? offeneAkte.personen.filter(function (p, i) { return i && p.rolle === 'kind' && (p.uvg || {}).status === 'beantragen' && p.uvg.eigen !== 'nein'; }).map(function (p) { return !String(p.vor == null ? '' : p.vor).trim() ? '' : [p.vor, p.nach].map(function (v) { return String(v == null ? '' : v).trim(); }).filter(Boolean).join(' '); }) : null; if (kinder && (!kinder.length || !kinder.every(Boolean))) return null;
-    var p = offeneAkte.personen[0] || {}, ohneFest = (p.jn || {}).keinWohnsitz === 'ja', plz = ohneFest ? '' : Akte.plz(p.plz) || '', r = ctx.vorab(id, plz), s = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }; if (!r) return null;
+    var p = offeneAkte.personen[0] || {}, ohneFest = (p.jn || {}).keinWohnsitz === 'ja', plz = ohneFest ? '' : Akte.plz(p.plz) || '', r = ctx.vorab(id, plz, ohneFest), s = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }; if (!r) return null;
     var name = s(s(p.vor) + ' ' + s(p.nach)), str = s(s(p.str) + ' ' + s(p.nr)), ort = s(plz + ' ' + s(p.ort)), zeile = function (v, alt) { return v || alt || '______________________________'; }, ganz = s(p.str) && plz && s(p.ort);
     r.zeilen = [zeile(s(p.vor) && s(p.nach) ? name : '', r.absender[0]), zeile(ganz ? str : '', ganz ? '' : r.absender[1]), zeile(ganz ? ort : '', ganz || !/[a-zäöü]{2}/i.test(r.absender[2]) ? '' : r.absender[2])]; if (ohneFest) r.zeilen = [r.zeilen[0], 'zurzeit ohne feste Wohnung']; r.wann = VORAB[id]; if (id === 'uvg') { r.geheim = OrtGeheim.lage(offeneAkte); if (r.geheim) r.zeilen = r.geheim === 'ja' ? [r.zeilen[0]] : [r.zeilen[0], zeile(''), zeile('')]; } if (kinder) r.satz = 'hiermit beantrage ich Unterhaltsvorschuss für ' + (kinder.length > 1 ? kinder.slice(0, -1).join(', ') + ' und ' : '') + kinder[kinder.length - 1] + '.';
     r.warnung = id === 'ggeld' || id === 'gsa' || id === 'hlu' ? 'Bekommst du schon Wohngeld oder Kinderzuschlag? Lass dich vor diesem Antrag beraten. Er kann das Wohngeld beenden, auch wenn er später abgelehnt wird, und den nächsten Kinderzuschlag verhindern.' : ''; return r;
@@ -443,7 +443,7 @@ var AntragswegApp = (function () {
       og.appendChild(el('h3', '', 'Muss euer Wohnort vor dem anderen Elternteil geheim bleiben?')); og.appendChild(el('p', '', 'Zum Beispiel, weil er oder sie Gewalt oder eine Entführung angedroht hat, dir nachstellt oder schon gewalttätig war. Hast du Angst davor, wähle „Ja“ und sprich mit dem Jugendamt darüber.')); og.appendChild(el('p', '', 'Bis du antwortest, bleibt deine Anschrift im Brief leer.'));
       reihe.appendChild(knopf('aw-chip', 'Ja, geheim halten', antwort('ja'))); reihe.appendChild(knopf('aw-chip', 'Nein', antwort('nein'))); og.appendChild(reihe); box.appendChild(og);
     }
-    if (!r.sicher) { var an = el('p', 'aw-klein', 'Die Anschrift trägst du selbst ein.'), a = el('a', 'aw-chip', 'Anschrift im Internet suchen'); a.href = r.suche; a.target = '_blank'; a.rel = 'noopener'; box.appendChild(an); box.appendChild(a); }
+    if (!r.sicher) { var an = el('p', 'aw-klein', 'Die Anschrift trägst du selbst ein.'); box.appendChild(an); if (r.suche) { var a = el('a', 'aw-chip', 'Anschrift im Internet suchen'); a.href = r.suche; a.target = '_blank'; a.rel = 'noopener'; box.appendChild(a); } }
     var k = el('div', 'aw-karte'), ul = el('ul'); k.appendChild(el('h3', '', 'So geht es weiter')); (r.geheim === 'ja' ? ['Drucken, Datum eintragen, selbst unterschreiben.', 'Am besten selbst abgeben. Nimm eine Kopie mit und lass dir darauf den Eingang mit Datum stempeln.', 'Schreibt dir das Amt eine Frist, halte sie ein.']
       : ['Drucken, Datum eintragen, selbst unterschreiben.', 'Am besten selbst abgeben. Nimm eine Kopie mit und lass dir darauf den Eingang mit Datum stempeln.', 'Oder als Einwurf-Einschreiben schicken und den Beleg aufheben.', 'Schreibt dir das Amt eine Frist, halte sie ein.']).forEach(function (x) { ul.appendChild(el('li', '', x)); }); k.appendChild(ul); box.appendChild(k);
     var m = el('p', 'aw-meldung'); m.setAttribute('role', 'status'); box.appendChild(m);
