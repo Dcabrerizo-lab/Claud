@@ -1,40 +1,67 @@
 // „Nein“ heißt weg, auch in der Weitergabe, Marke [wg-verneint] (Prüfer-Fund 27.12.2026: abgewähltes Auto ging mit Name, Modell und Wert mit).
-//   1. Jede Ja/Nein-Frage jeder Fragen-Tabelle: „ja“, Einzelheiten ausfüllen, „nein“ → keine Einzelheit im Auszug (src/akte-auszug.js VERNEINT). Neue Fragen findet der Lauf von selbst.
-//   2. Gegenprobe [wg-verneint-bleibt]: Was gilt, geht unverändert mit; offene Fragen löschen nie etwas. 3. Hauptantrag Jobcenter: jeder Schalter, Auszug und Vordruck.
-// Aufruf: node test/test-weitergabe-verneint.js   NUR=wbs  N=2
+// Grundregel: Eine Antwort reist nur mit, wenn ihre Frage für diesen Haushalt in mindestens einem Land gerade gilt.
+//   1. Jede Auswahlfrage (ja/nein, eine, mehrere) jeder Fragen-Tabelle: jede Antwort setzen, alle Einzelheiten dazu ausfüllen, jede andere Antwort setzen → keine Einzelheit im Auszug, deren Frage nicht mehr gilt
+//      (src/akte-auszug.js VERNEINT). Neue Fragen findet der Lauf von selbst. Wohngeld und Wohnberechtigungsschein in allen 16 Ländern, mehrere feste Startwerte.
+//   2. Gegenprobe [wg-verneint-bleibt]: Was gilt, geht unverändert mit, auch wenn von mehreren Schaltern nur einer „ja“ sagt; offene Fragen löschen nie etwas. 3. Hauptantrag Jobcenter: jeder Schalter, Auszug und Vordruck.
+// Aufruf: node test/test-weitergabe-verneint.js   Teile: 1/3 2/3 3/3   NUR=wbs  LAND=BB  START=5,82
 'use strict';
 const fs = require('fs'), path = require('path'), SRC = path.join(__dirname, '../src'), src = (n) => require(path.join(SRC, n)), { zufall, antwort } = require('./fragen-lauf.js');
-const A = src('akte.js'), Z = src('akte-auszug.js'), G = src('fragen/gemeinsam.js'), V = src('fragen/verzeichnis.js'), TAG = '2026-12-25', kopie = (x) => JSON.parse(JSON.stringify(x));
+const A = src('akte.js'), Z = src('akte-auszug.js'), G = src('fragen/gemeinsam.js'), V = src('fragen/verzeichnis.js'), TAG = '2026-12-25', kopie = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
 global.Akte = A; // spart das ständige Nachladen
-let n = 0, rot = 0; const ck = (t, ok, info) => { n++; if (!ok) { rot++; console.log('FAIL [wg-verneint] ' + t + (info === undefined ? '' : ' -> ' + JSON.stringify(info).slice(0, 700))); } };
-const LAND = { wohngeld: ['HE', 'HE:eigentum'], wbs: ['BE', 'BB', 'HE'], ausweis: ['BY'], sozialhilfe: ['NI', 'BY'] }, FORM = { NI: 'H', BY: 'SR' };
-// Kein Leck: gilt weiter, obwohl der Antrag nach dem „nein“ nicht mehr danach fragt
-const BLEIBT = { 'elterngeld: gdb20 → leiblichA': 'hängt nicht am Grad der Behinderung, sondern an der Zahl der Geschwister', 'unterhaltsvorschuss: eigen → geheim': 'Schutz: „Wohnort geheim“ geht immer mit', 'unterhaltsvorschuss: eigen → anrede': 'Angabe zu mir, gilt für alle Kinder', 'unterhaltsvorschuss: eigen → post': 'Angabe zu mir', 'unterhaltsvorschuss: eigen → vertreter': 'Angabe zu mir', 'unterhaltsvorschuss: eigen → vor': 'Name des Kindes', 'unterhaltsvorschuss: eigen → nach': 'Name des Kindes', 'unterhaltsvorschuss: eigen → geb': 'Geburtsdatum des Kindes', 'unterhaltsvorschuss: eigen → staat': 'Staatsangehörigkeit des Kindes' };
-const start = (art) => { const p = (rolle, vor, geb, m) => Object.assign({ rolle, jn: {}, vor, nach: 'Beispiel', geb, staat: 'deutsch' }, m); return A.kennungen({ v: 1, autos: [], vermoegen: {}, wg: art ? { art } : undefined, personen: [p('ich', 'Mira', '04.05.1990', { str: 'Weg', nr: '4', plz: '10115', ort: 'Berlin', baf: { will: 'bafoeg' } }), p('partner', 'Jan', '01.02.1988'), p('kind', 'Leo', '14.03.2015', { sb: { antrag: 'ja' }, pg: { antrag: 'ja' }, uvg: { status: 'beantragen' }, but: { status: 'beantragen' }, kiz: { status: 'beantragen' }, kg: { status: 'beantragen' } })] }); };
-const leer = (v) => v == null || v === '' || (Array.isArray(v) && v.every((z) => z == null || (typeof z === 'object' && !Object.values(z).some((y) => y !== '' && y != null))));
-let faelle = 0, gleich = 0; const lecks = {}, verlust = {}, schalter = new Set(), benutzt = new Set(), nur = (f) => { try { return f(); } catch (_) { return undefined; } };
-for (const f of fs.readdirSync(path.join(SRC, 'fragen')).filter((x) => !/^(gemeinsam|verzeichnis|jobcenter)\.js$/.test(x))) {
-  const T0 = src('fragen/' + f); if (!T0.antrag || (process.env.NUR && !process.env.NUR.split(',').includes(T0.antrag))) continue; const T = V.tabelle(T0), N = V.fuer(T0);
-  for (const fall of LAND[T.antrag] || ['HE']) for (let s0 = 0; s0 < +(process.env.N || 1); s0++) {
-    const [land, art] = fall.split(':'), form = T.antrag === 'sozialhilfe' ? FORM[land] : '', z = zufall(s0 * 77 + 5), a = start(art), e = (b) => ({ a: b, privat: { personen: {} }, tag: TAG, land, form });
-    const k = (b, x) => ({ a: b, privat: { personen: {} }, tag: TAG, land, form, x, i: x.person == null ? null : x.person, p: x.person == null ? null : b.personen[x.person], name: 'Leo', namen: (j) => (b.personen[j] || {}).vor || '', eintrag: {} }), setz = (b, x, v) => { const c = kopie(b); T.fragen[x.id].setz(k(c, x), kopie(v)); return c; }, lies = (b, x) => T.fragen[x.id].lies(k(kopie(b), x));
-    const offen = (b) => { if (T.lauf) T.lauf(b, TAG, land); let l = N.fehlende(e(b)).filter((x) => !x.weiter); if (T.buendeln) l = T.buendeln(l, b); return l.filter((x) => !x.weiter); }, da = [];
-    for (let s = 0; s < 400; s++) { const l = nur(() => offen(a)); if (!l || !l.length) break; const x = l[0], q = T.fragen[x.id] || G.fragen[x.id], v = q && nur(() => antwort(q, k(a, x), z)); if (v === undefined) break; q.setz(k(a, x), v); if (T.fragen[x.id] && q.art !== 'stand' && Object.keys(x).every((y) => /^(id|person|seite)$/.test(y))) da.push(x); }
-    const alle = [].concat(...Object.keys(T.fragen).map((id) => [{ id }, ...a.personen.map((_, i) => ({ id, person: i }))])).filter((x) => { const q = T.fragen[x.id]; return q && q.lies && q.setz && q.art !== 'stand' && !/^(kind|gleich:.*|personGewechselt)$/.test(x.id); });
-    const gilt = (b, x) => { const q = T.fragen[x.id]; if (q.wenn) return !!nur(() => q.wenn(k(b, x))); return !!nur(() => N.fehlende(e(setz(b, x, /^(liste|mehr)$/.test(q.art) ? [] : ''))).some((u) => u.id === x.id && u.person === x.person && !u.weiter)); };
-    // Gegenprobe: Der vollständige Antrag kommt an. Freitext mit Nummern und Merker sind ein eigenes Thema (test-weitergabe-akte.js)
-    const voll = Z.auszug(a, true, true); da.forEach((x) => { const q = T.fragen[x.id]; if (!gilt(a, x)) return; const vor = nur(() => lies(a, x)); if (leer(vor)) return; gleich++; if (JSON.stringify(vor) !== JSON.stringify(nur(() => lies(voll, x)))) verlust[T.antrag + ': ' + x.id] = [vor, nur(() => lies(voll, x))]; });
-    for (const g of alle.filter((x) => T.fragen[x.id].art === 'jn')) {
-      const b = nur(() => setz(a, g, 'ja')), c = b && nur(() => setz(b, g, 'nein')); if (!c) continue;
-      for (const x of alle) { if (x.id === g.id || !gilt(b, x) || gilt(c, x)) continue; const v = nur(() => antwort(T.fragen[x.id], k(kopie(b), x), z)); if (v === undefined) continue; const y = nur(() => Z.auszug(setz(setz(b, x, v), g, 'nein'), true, true)); if (!y) continue; faelle++; schalter.add(T.antrag + ':' + g.id); const w = nur(() => lies(y, x)), key = T.antrag + ': ' + g.id + ' → ' + x.id; if (leer(w)) continue; if (BLEIBT[key]) benutzt.add(key); else lecks[key] = w; }
+let n = 0, rot = 0; const ck = (t, ok, info) => { n++; if (!ok) { rot++; console.log('FAIL [wg-verneint] ' + t + (info === undefined ? '' : ' -> ' + JSON.stringify(info).slice(0, 1500))); } };
+const teil = (process.argv[2] || '').split('/').map(Number), E = process.env, liste = (v) => v && v.split(','), ganz = !E.NUR && !E.LAND && !teil[1];
+const ALLE = ['BW', 'BY', 'BE', 'BB', 'HB', 'HH', 'HE', 'MV', 'NI', 'NW', 'RP', 'SL', 'SN', 'ST', 'SH', 'TH'], LAND = { wohngeld: ALLE.concat('HE:eigentum', 'BY:eigentum'), wbs: ALLE, ausweis: ALLE, sozialhilfe: ['NI', 'BY'] }, FORM = { NI: 'H', BY: 'SR' }, START = (liste(E.START) || [5, 82, 159]).map(Number);
+// Länder mit denselben Fragen: ein Startwert genügt je Land, die übrigen Startwerte laufen reihum
+// Kein Leck, je mit Grund. Schalter und Einzelheit als Muster
+const BLEIBT = [
+  // Tatsachen über die Person oder über mich: gelten auch ohne diesen Antrag
+  [/^unterhaltsvorschuss: (eigen|status)=\S+ → (vor|nach|geb|staat)$/, 'Name, Geburtsdatum, Staatsangehörigkeit des Kindes'], [/^unterhaltsvorschuss: (eigen|status)=\S+ → (anrede|vertreter|post|postStr|postOrt|postAb|bvStr|bvOrt|heirat|heiratAm|verwitwet|verwitwetSeit|lpGetrennt|lpGetrenntSeit|partnerHeim)$/, 'Angabe zu mir, gilt für alle Kinder'], [/^pflegegrad: (antrag|versicherung)=\S+ → kasse$/, 'die Krankenkasse gilt für alle Anträge'],
+  [/^unterhaltsvorschuss: (eigen|status)=\S+ → geheim$/, 'Schutz: „Wohnort geheim“ geht immer mit'], [/^kindergeld: status=\S+ → (zuMir|zuPartner|beiMir)$/, 'Verhältnis zum Kind und wo es wohnt: nutzt jeder Antrag'], [/^kinderzuschlag: status=\S+ → (zuMir|zuPartner)$/, 'dasselbe Verhältnis zum Kind'], [/^sozialhilfe: stationaer=\S+ → verhaeltnis$/, 'dasselbe Verhältnis zum Kind'],
+  [/^kinderzuschlag: zu(Mir|Partner)=\S+ → elternteil$/, 'Tatsache über den anderen Elternteil, hängt nicht an einem Nein'], [/^elterngeld: gdb20=\S+ → leiblichA$/, 'hängt nicht am Grad der Behinderung, sondern an der Zahl der Geschwister'], [/^elterngeld: kindIst=\S+ → (gdb20|adoptiert|leiblichA)$/, 'Tatsache über ein Geschwisterkind, hängt an seinem Alter am Stichtag'],
+  [/^elterngeld: allein=\S+ → leiblichB$/, 'Tatsache über ein Geschwisterkind'],
+  [/^unterhaltsvorschuss: (lage|tot)=\S+ → verstorben$/, 'Antwort zum Kind, bei „verstorben“ gefolgert'], [/^unterhaltsvorschuss: lage=bekannt → (vor|nach|staat) \(jetzt teilweise$/, 'bei „nur zum Teil“ freiwillig, wird eingetragen'],
+  [/^bafoeg: massnahme=\S+ → ausfuellen$/, 'Angabe über den Elternteil, gilt für jede Förderung'], [/^weiterbewilligung: arbeit=\S+ → zweiteStelle$/, '„Keine“ ist hier die leere Auswahl'],
+  // Wohnung
+  [/^wohngeld: schonDa=nein → (neu(Str|Nr|Plz|Ort)|einzug)$/, 'nach dem Einzug fragt SoLo: Ist das jetzt deine Anschrift?'], [/^wohngeld: (schonDa|wohnArt)=\S+ → ichBin$/, '„eigenes Haus mit mehreren Wohnungen“ ist die Antwort selbst'], [/^wbs: ohneWohnung=nein → personenWohnung$/, 'fragt auch das Jobcenter'],
+  [/^wohngeld: wohnArt=\S+ → (transferBY|ausgeschlossenAndere|leistungBY|gesetzlicheBetreuung|betreuungGeteilt|einmalig\w+|sonderzahlung|vermoegenBY|kindergeld|wohngeldVor12|mitgliedAndereWohnung|andereWohnung|werbungskosten|betreuungskosten|behinderungPflege)$/, 'Angaben zum Haushalt, hängen nicht an Miete oder Eigentum'],
+  // Anderer Antrag derselben Akte, andere Person
+  [/^arbeitslosengeld: wer=\S+ → /, 'Antworten der anderen Person zu ihrem eigenen Antrag'], [/^wbs: \S+=kindergeld → status$/, 'Kindergeld: gilt dort'], [/^bildung: (sgb2|sgb12|asylblg|wohngeld|kiz)=bewilligt → stelleWahl$/, 'nur die gewählte Stelle, zählt nur bei mehreren bewilligten Leistungen'],
+];
+const start = (art) => { const p = (rolle, vor, geb, m) => Object.assign({ rolle, jn: {}, vor, nach: 'Beispiel', geb, staat: 'deutsch' }, m); return A.kennungen({ v: 1, autos: [], vermoegen: {}, wg: art ? { art } : undefined, personen: [p('ich', 'Mira', '04.05.1990', { str: 'Weg', nr: '4', plz: '10115', ort: 'Berlin', baf: { will: 'bafoeg' } }), p('partner', 'Jan', '01.02.1988'), p('kind', 'Leo', '14.03.2015', { sb: { antrag: 'ja' }, pg: { antrag: 'ja' }, uvg: { status: 'beantragen', eigen: 'ja' }, but: { status: 'beantragen' }, kiz: { status: 'beantragen' }, kg: { status: 'beantragen' } })] }); };
+const leer = (v) => v == null || v === '' || (Array.isArray(v) && v.every((z) => z == null || z === '' || (typeof z === 'object' && !Object.values(z).some((y) => y !== '' && y != null))));
+let faelle = 0, gleich = 0, runde = 0; const lecks = {}, verlust = {}, schalter = new Set(), benutzt = new Set(), nur = (f) => { try { return f(); } catch (_) { return undefined; } }, ORT = /^(id|person|elternteil|bereich|wer|bei|teil|nr|seite)$/;
+fs.readdirSync(path.join(SRC, 'fragen')).filter((x) => !/^(gemeinsam|verzeichnis|jobcenter)\.js$/.test(x)).forEach((f) => {
+  const T0 = src('fragen/' + f); if (!T0.antrag || (E.NUR && !E.NUR.split(',').includes(T0.antrag))) return; const T = V.tabelle(T0), N = V.fuer(T0), viele = LAND[T.antrag], laender = (viele || ['HE']).map((l) => l.split(':')[0]).filter((l, i, m) => m.indexOf(l) === i);
+  (viele && liste(E.LAND) || viele || ['HE']).forEach((fall, nr) => (viele && viele.length > 2 ? [START[nr % START.length]] : START).forEach((s0) => {
+    if (teil[1] && (runde++ % teil[1]) !== teil[0] - 1) return;
+    const [land, art] = fall.split(':'), form = (l) => (T.antrag === 'sozialhilfe' ? FORM[l] : ''), z = zufall(s0), a = start(art), e = (b, l) => ({ a: b, privat: { personen: {} }, tag: TAG, land: l || land, form: form(l || land) });
+    const k = (b, x, l) => ({ a: b, privat: { personen: {} }, tag: TAG, land: l || land, form: form(l || land), x, i: x.person == null ? null : x.person, p: x.person == null ? null : b.personen[x.person], name: 'Leo', namen: (j) => (b.personen[j] || {}).vor || '', eintrag: {} }), setz = (b, x, v) => { const c = kopie(b); T.fragen[x.id].setz(k(c, x), kopie(v)); return c; }, lies = (b, x) => T.fragen[x.id].lies(k(kopie(b), x));
+    const kern = (x) => { const o = {}; Object.keys(x).filter((y) => ORT.test(y) && x[y] != null).sort().forEach((y) => { o[y] = x[y]; }); return o; }, name = (x) => JSON.stringify(Object.assign(kern(x), { seite: undefined })), alle = {}, da = {};
+    const offen = (b) => { if (T.lauf) T.lauf(b, TAG, land); let l = N.fehlende(e(b)).filter((x) => !x.weiter); if (T.buendeln) l = T.buendeln(l, b); return l.filter((x) => !x.weiter); }, taugt = (x) => { const q = T.fragen[x.id]; return q && q.lies && q.setz && q.art !== 'stand' && !/^(kind|gleich:.*|personGewechselt|umgezogen|neueAnschrift)$/.test(x.id); };
+    Object.keys(T.fragen).forEach((id) => [{ id }].concat(a.personen.map((_, i) => ({ id, person: i }))).filter(taugt).forEach((x) => { alle[name(x)] = x; }));
+    // Den Antrag zufällig, aber gültig ausfüllen
+    for (let s = 0; s < 400; s++) { const l = nur(() => offen(a)); if (!l || !l.length) break; l.filter(taugt).forEach((x) => { alle[name(x)] = kern(x); }); const x = l[0], q = T.fragen[x.id] || G.fragen[x.id], v = x.id === 'eigen' ? 'ja' : q && nur(() => antwort(q, k(a, x), z)); if (v === undefined) break; q.setz(k(a, x), v); if (taugt(x)) da[name(x)] = kern(x); }
+    const X = Object.values(alle), gilt = (b, x, l) => { const q = T.fragen[x.id]; if (T.antrag === 'anlagen' && !nur(() => N.formulare(e(b, l)).some((y) => y.f.vordruck === x.id.split('_')[0] && y.f.person === x.person))) return false; if (q.wenn) return !!nur(() => q.wenn(k(b, x, l))); return !!nur(() => N.fehlende(e(setz(b, x, /^(liste|mehr)$/.test(q.art) ? [] : ''), l)).some((u) => name(u) === name(x) && !u.weiter)); };
+    // Gegenprobe: Der ausgefüllte Antrag kommt an. Freitext mit Nummern und Merker sind ein eigenes Thema (test-weitergabe-akte.js)
+    const ankommt = (b, liste0, wo) => { const y = Z.auszug(b, true, true); liste0.forEach((x) => { if (!gilt(b, x)) return; const vor = nur(() => lies(b, x)); if (leer(vor)) return; gleich++; const nach = nur(() => lies(y, x)); if (JSON.stringify(vor) !== JSON.stringify(nach)) verlust[T.antrag + ' ' + fall + ': ' + x.id + wo] = [vor, nach]; }); };
+    ankommt(a, Object.values(da), '');
+    for (const g of X) {
+      const q = T.fragen[g.id]; if (!/^(jn|wahl|mehr)$/.test(q.art) || !gilt(a, g)) continue; const w = q.art === 'jn' ? ['ja', 'nein'] : (nur(() => (typeof q.wahl === 'function' ? q.wahl(k(a, g)) : q.wahl)) || []).map((y) => (q.art === 'mehr' ? [y[0]] : y[0])); if (w.length < 2 || w.length > 12) continue;
+      const st = w.map((v) => nur(() => setz(a, g, v))).map((b) => b && { b, g: new Set(X.filter((x) => x.id !== g.id && gilt(b, x))) });
+      st.forEach((o, i) => { if (!o) return; [...o.g].forEach((x) => {
+        const ohne = st.map((u, j) => (u && !u.g.has(x) ? j : -1)).filter((j) => j >= 0); if (!ohne.length) return; const v = nur(() => antwort(T.fragen[x.id], k(kopie(o.b), x), z)); if (v === undefined) return; const voll = nur(() => setz(o.b, x, v)); if (!voll) return; ankommt(voll, [x], ' (nur wegen ' + g.id + '=' + w[i] + ')');
+        ohne.forEach((j) => { const ende = nur(() => setz(voll, g, w[j])), y = ende && nur(() => Z.auszug(ende, true, true)); if (!y) return; faelle++; schalter.add(T.antrag + ':' + g.id); const r = nur(() => lies(y, x)); if (leer(r) || laender.some((l) => gilt(ende, x, l))) return;
+          const key = T.antrag + ': ' + g.id + '=' + w[i] + ' → ' + x.id, m = BLEIBT.filter((y0) => y0[0].test(key) || y0[0].test(key + ' (jetzt ' + w[j]))[0]; if (m) benutzt.add(m); else lecks[key + ' (jetzt ' + w[j] + ', ' + fall + ')'] = r; });
+      }); });
     }
-  }
-}
-ck('nach „nein“ geht keine Einzelheit mit', !Object.keys(lecks).length, lecks); ck('[wg-verneint-bleibt] was gilt, geht unverändert mit', !Object.keys(verlust).length, verlust);
-if (!process.env.NUR) { ck('Test prüft etwas', faelle > 400 && schalter.size > 40 && gleich > 300, [faelle, schalter.size, gleich]); ck('jede Ausnahme wird gebraucht', Object.keys(BLEIBT).every((x) => benutzt.has(x)), Object.keys(BLEIBT).filter((x) => !benutzt.has(x))); }
+  }));
+});
+if (E.ZEIGE) console.log(Object.entries(lecks).map((x) => x[0] + '  ' + JSON.stringify(x[1]).slice(0, 80)).join('\n') + '\n--- Verlust\n' + Object.entries(verlust).map((x) => x[0] + '  ' + JSON.stringify(x[1]).slice(0, 160)).join('\n'));
+ck('was nicht mehr gilt, geht nicht mit', !Object.keys(lecks).length, lecks); ck('[wg-verneint-bleibt] was gilt, geht unverändert mit', !Object.keys(verlust).length, verlust);
+if (ganz) { ck('Test prüft etwas', faelle > 5000 && schalter.size > 90 && gleich > 5000, [faelle, schalter.size, gleich]); ck('jede Ausnahme wird gebraucht', BLEIBT.every((x) => benutzt.has(x)), BLEIBT.filter((x) => !benutzt.has(x)).map((x) => String(x[0]))); }
 
 // ---------- 3. Hauptantrag Jobcenter (src/antragsweg.js) ----------
-if (!process.env.NUR) {
+if (!E.NUR && !E.LAND && (!teil[1] || teil[0] === 1)) {
   const voll = () => { const a = start(), p = a.personen[0]; Object.assign(a, { wohnen: 'miete', pauschal: 'nein', grundmiete: '500', nebenkosten: '100', heizkosten: '80', sonstigeKosten: 'ja', sonstigerBetrag: '7777', mieteDirekt: 'ja', vermieter: { name: 'SPUR Vermieter', str: 'SPUR', nr: '1', plz: '90402', ort: 'SPUR' }, beginn: 'spaeter', beginnAb: '01.03.2028', autos: [{ wem: 'Jan Beispiel', modell: 'SPUR Golf', wert: '7777', baujahr: '2014', km: '7777' }], besitz: {}, flaeche: '77,7', heizart: 'gas', warmwasser: 'zentral' });
     a.wohnungFuer = A.wohnort(a); Object.keys(A.BESITZLISTE).forEach((x) => { a.vermoegen[x] = 'ja'; a.besitz[x] = [{ wem: 'p2', fuer: A.wer(a.personen[1]), art: 'SPUR ' + x, wert: '7777' }]; }); a.vermoegen.auto = 'ja'; Object.assign(p, { arbeit: 'ja', ag: 'SPUR Betrieb', agStr: 'SPUR', agNr: '1', agPlz: '90402', agOrt: 'SPUR', lohnMonat: 'laufend', fahrt: { wo: 'anders', str: 'SPUR', nr: '1', plz: '90402', ort: 'SPUR', km: '77', tage: '5', wie: ['kfz'], zuschuss: 'ja' }, versicherungen: ['kfz'], ekFuer: A.wer(p), familienstand: 'getrennt', familienstandSeit: { stand: 'getrennt', am: '07.07.2017' }, getrenntSeit: '07.07.2017' }); p.jn.fahrtkosten = 'ja'; return a; };
   const VORDRUCK = ['HA', 'KDU', 'EK', 'VM'], druck = (a) => JSON.stringify(VORDRUCK.map((v) => A.eintraege(a, v, 0, TAG)));

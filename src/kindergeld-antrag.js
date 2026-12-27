@@ -42,7 +42,7 @@ var KindergeldAntrag = (function () {
     a = passend(a, true);
     var aus = PS().offene(a, BEREICHE()), K = A(), ich = (a.personen || [])[0] || {}, dazu = function (id, seite, i) { aus.push(i == null ? { id: id, seite: seite } : { id: id, seite: seite, person: i }); };
     var stamm = function (p, i, felder) { felder.forEach(function (f) { if (f === 'geb' ? !K.datumLage(p.geb, 'vor', tag) : f === 'plz' ? !!PS().plzFehlt(p) : !txt(p[f])) dazu(f === 'plz' ? PS().plzFehlt(p) : f, 'person', i); }); };
-    stamm(ich, 0, ['nach', 'vor', 'geb', 'geburtsort', 'staat', 'str', 'nr', 'plz', 'ort']); if (K.FAM.indexOf(ich.familienstand) < 0) dazu('familienstand', 'familie', 0); else if (PS().seitFehlt(ich, tag)) dazu('familienstandSeit', 'familie', 0);
+    stamm(ich, 0, ['nach', 'vor', 'geb', 'geburtsort', 'staat'].concat(PS().ohneFest(ich) ? [] : ['str', 'nr', 'plz', 'ort'])); if (K.FAM.indexOf(ich.familienstand) < 0) dazu('familienstand', 'familie', 0); else if (PS().seitFehlt(ich, tag)) dazu('familienstandSeit', 'familie', 0);
     var pa = partner(a); if (pa && K.FAM.indexOf(pa.familienstand) < 0) dazu('familienstand', 'familie', a.personen.indexOf(pa));
     if (!kinder(a).length) dazu('kind', 'haushalt');
     kinder(a).forEach(function (x) { if (STATUS.indexOf((x.p.kg || {}).status) < 0) dazu('status', 'kgKinder', x.i); });
@@ -106,9 +106,9 @@ var KindergeldAntrag = (function () {
     var ohne = function (p) { if (!K.steuer(((w.pr.personen || {})[p.id] || {}).steuer) || K.doppelt(w.pr, 'steuer', p.id)) dazu('steuer'); if (!w.g(p)) dazu('geschlecht'); };
     if (f.vordruck === 'KG1') {
       var p2 = punkt2(a); ohne(ich); if (p2) { ohne(p2); dazu('unterschriftPartner'); if (!andereAnschrift(p2, ich)) dazu('anschriftPartner'); } if (!txt(ich.geburtsname) || (p2 && !txt(p2.geburtsname))) dazu('geburtsname'); if ([ich, p2].some(function (y) { return y && y.familienstand !== 'ledig'; })) dazu('fruehereEhe'); dazu('bank'); dazu('bescheidAnAndere'); if (!K.iban(w.pr.iban)) dazu('konto'); if (/^(verheiratet|eingetragen)$/.test(ich.familienstand) && !p2) dazu('ehepartner');
-      if (ich.familienstand && ich.familienstand !== 'ledig' && !PS().seit(ich, tag)) dazu('familienstandSeit');
+      if (ich.familienstand && ich.familienstand !== 'ledig' && !PS().seit(ich, tag)) dazu('familienstandSeit'); if (PS().ohneFest(ich)) dazu('keinWohnsitz');
       if (mit(a, 'beziehe').length) dazu('kindergeldnummerKinder'); dazu('kinderAusserhalb'); if (eigene(a).length) dazu('werBezieht'); if (mit(a, 'andere').some(function (x) { return x.p.kg.zuMir === 'pflege'; })) dazu('pflegekindPruefen'); if (mit(a, 'beziehe').length > 5 || eigene(a).length > 5) dazu('mehrKinder');
-      [ich].concat(p2 || []).forEach(staat); if (PS().fremd(ich.wohnland)) dazu('anlageAusland');
+      [ich].concat(p2 || []).forEach(staat); if (!PS().ohneFest(ich) && PS().fremd(ich.wohnland)) dazu('anlageAusland');
       return aus;
     }
     var p = a.personen[f.person], k = p.kg || {}; dazu('antragVom'); if (!txt(p.geburtsname)) dazu('geburtsname'); ohne(p); staat(p); if (ab18(p, tag)) dazu('ab18'); if (K.alter(p.geb, tag) >= 25) dazu('ab25');

@@ -93,7 +93,7 @@ var FragenKindergeld = (function () {
       kgKinder: { titel: 'Zu diesem Kind', hilfe: '' }, kgFragen: { titel: 'Arbeit und Geld der Eltern', hilfe: 'Die Familienkasse fragt das bei jedem Kind.' }
     },
     fragen: fragen,
-    hand: {
+    hand: { keinWohnsitz: 'Du hast zurzeit keine feste Wohnung. Kläre mit der Stelle, wie sie dich erreicht.',
       titel: 'Akademischer Titel, zum Beispiel Dr. (nur wenn vorhanden)', kindergeldnummer: 'Deine Kindergeldnummer (nur wenn du schon eine hast)', unterschrift: 'Datum und Unterschrift', unterschriftPartner: 'Datum und Unterschrift der Partnerin oder des Partners', anschriftPartner: 'Punkt 2: Anschrift der Partnerin oder des Partners, nur wenn sie anders ist als deine',
       steuer: 'Steuer-Identifikationsnummer (11 Ziffern, steht zum Beispiel im Steuerbescheid)', geschlecht: 'Geschlecht', geburtsname: 'Geburtsname, wenn er anders ist als der Nachname', fruehereEhe: 'Familienname aus einer früheren Ehe, wenn es einen gibt', bank: 'Name der Bank', konto: 'IBAN des Kontos für das Kindergeld',
       bescheidAnAndere: 'Punkt 4: nur ausfüllen, wenn eine andere Person den Bescheid bekommen soll', ehepartner: 'Punkt 2: Angaben zu der Person, mit der du verheiratet oder verpartnert bist', familienstandSeit: 'Beim Familienstand das Datum bei „seit“',

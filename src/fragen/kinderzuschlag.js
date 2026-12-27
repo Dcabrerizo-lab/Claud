@@ -221,7 +221,7 @@ var FragenKinderzuschlag = (function () {
     },
     fragen: fragen,
     ende: { kgAn: '' }, // kein Ende: Bekommt die andere Person das Kindergeld, stellt sie den Antrag (Frage kgAn ohne Person)
-    hand: {
+    hand: { keinWohnsitz: 'Du hast zurzeit keine feste Wohnung. Kläre mit der Stelle, wie sie dich erreicht.',
       unterschrift: von('Datum und Unterschrift', 'Datum und Unterschrift von {n}'), unterschriftPartner: von('Unterschrift der Partnerin oder des Partners', 'Deine Unterschrift als zweite Person'), datum: 'Datum des Antrags', kindergeldnummer: von('Deine Kindergeldnummer (steht im Kindergeldbescheid und auf dem Kontoauszug)', 'Kindergeldnummer von {n} (steht im Kindergeldbescheid und auf dem Kontoauszug)'), kindergeldnummerPartner: von('Kindergeldnummer der Partnerin oder des Partners', 'Deine Kindergeldnummer'),
       titel: 'Akademischer Titel, zum Beispiel Dr. (nur wenn vorhanden)', geschlecht: von('Geschlecht', 'Geschlecht von {n}'), telefon: 'Telefonnummer für Rückfragen', telefonSteller: von('Telefonnummer für Rückfragen', 'Telefonnummer von {n} für Rückfragen'), bic: 'BIC der Bank', konto: von('Kontoverbindung: am besten das Konto, auf das auch das Kindergeld kommt', 'Kontoverbindung von {n}: am besten das Konto, auf das auch das Kindergeld kommt'), kontoPartner: 'Konto der zweiten Person. Nur nötig, wenn die Familienkasse nicht das Konto vom Kindergeld nehmen soll',
       familienstandSeit: 'Beim Familienstand das Datum bei „seit“', kurzantrag: 'Hat sich in den letzten 6 Monaten bei Familie und Einkommen nichts Wesentliches geändert? Dann reicht möglicherweise der kürzere „Kurzantrag“ der Familienkasse',

@@ -108,7 +108,7 @@ var KinderzuschlagAntrag = (function () {
   function tausche(o, x, y) { if (!o) return; var v = o[x], w = o[y]; delete o[x]; delete o[y]; if (w !== undefined) o[x] = w; if (v !== undefined) o[y] = v; }
   function sicht(a) {
     var i = steller(a); if (!i) return a; var b = JSON.parse(JSON.stringify(a)), l = b.personen, ich = l[0], sie = l[i]; delete b.kiz.steller; l[0] = sie; l[i] = ich; sie.rolle = 'ich'; ich.rolle = 'partner'; if (ich.kiz) ich.kiz.frueherAls = ich.kiz.frueherAls || 'steller'; if (sie.kiz) sie.kiz.frueherAls = sie.kiz.frueherAls || 'zweite';
-    ['str', 'nr', 'plz', 'ort', 'wohnland'].forEach(function (f) { delete sie[f]; if (ich[f] !== undefined) sie[f] = ich[f]; }); // alle in der Akte wohnen zusammen, die Anschrift steht nur bei Person 0
+    ['str', 'nr', 'plz', 'ort', 'wohnland'].forEach(function (f) { delete sie[f]; if (ich[f] !== undefined) sie[f] = ich[f]; }); sie.jn = sie.jn || {}; if (PS().ohneFest(ich)) sie.jn.keinWohnsitz = 'ja'; else delete sie.jn.keinWohnsitz; // alle in der Akte wohnen zusammen, die Anschrift steht nur bei Person 0
     l.forEach(function (p, n) {
       if (!n || n === i) return; tausche(p.kiz, 'verhMir', 'verhPartner'); if (p.kiz && p.kiz.kgAn) p.kiz.kgAn = { ich: 'partner', partner: 'ich' }[p.kiz.kgAn]; if (p.rolle !== 'kind') return;
       var mir = verh(p, 'zuMir'), sein = verh(p, 'zuPartner'); if (p.kg) { delete p.kg.zuMir; delete p.kg.zuPartner; } delete p.beziehung; delete p.geschwisterArt; p.kiz = p.kiz || {}; delete p.kiz.zuMir; delete p.kiz.zuPartner; if (sein) p.kiz.zuMir = sein; if (mir) p.kiz.zuPartner = mir;
@@ -144,7 +144,7 @@ var KinderzuschlagAntrag = (function () {
       if (wer === 'E' && hat(x.p, 'ein', EIN, wer, 'selbst', tag) && !jn(o.selbstNachweis)) dazu('selbstNachweis', 'kizEinnahmen', x.i, alt('selbstNachweis'));
       if (hat(x.p, 'aus', AUS, wer, 'kfz', tag)) { if (!km(o.km)) dazu('km', 'kizAusgaben', x.i, alt('km')); if (!tage(o.tage)) dazu('tage', 'kizAusgaben', x.i, alt('tage')); }
     };
-    stamm({ p: ich, i: 0 }, ['nach', 'vor', 'geb', 'staat', 'str', 'nr', 'plz', 'ort']); if (K.FAM.indexOf(ich.familienstand) < 0) dazu('familienstand', 'familie', 0); else if (PS().seitFehlt(ich, tag)) dazu('familienstandSeit', 'familie', 0);
+    stamm({ p: ich, i: 0 }, ['nach', 'vor', 'geb', 'staat'].concat(PS().ohneFest(ich) ? [] : ['str', 'nr', 'plz', 'ort'])); if (K.FAM.indexOf(ich.familienstand) < 0) dazu('familienstand', 'familie', 0); else if (PS().seitFehlt(ich, tag)) dazu('familienstandSeit', 'familie', 0);
     erwachsene(a).forEach(function (x) {
       if (x.i) stamm(x, ['nach', 'vor', 'geb', 'staat']); var o = kz(x.p);
       var fr = frueherGilt(o, x.i); if (!fr) dazu('frueher', 'kizPerson', x.i); else if (fr === 'ja' && !txt(o.frueherName)) dazu('frueherName', 'kizPerson', x.i);
@@ -259,6 +259,7 @@ var KinderzuschlagAntrag = (function () {
     if (f.vordruck === 'KIZ1') {
       var b = mit(a, 'beantragen'); dazu('titel'); if (!w.g(ich)) dazu('geschlecht'); if (!txt(ich.tel)) dazu('telefon'); dazu(K.iban(w.pr.iban) ? 'bic' : 'konto');
       if (ich.familienstand && ich.familienstand !== 'ledig' && !PS().seit(ich, tag)) dazu('familienstandSeit');
+      if (PS().ohneFest(ich)) dazu('keinWohnsitz');
       if (b.some(function (x) { return vomPartner(a, x.p); })) { dazu('unterschriftPartner'); dazu('kindergeldnummerPartner'); dazu('kontoPartner'); }
       if (h.laeuft === 'ja') dazu('kurzantrag');
       if (b.length > MAX.beantragen) dazu('mehrKinder'); if (abwesend(a).length > MAX.abwesend) dazu('mehrAbwesend'); if (mit(a, 'zeitweise').length > MAX.zeitweise) dazu('mehrZeitweise'); if (hier(a).length > MAX.wohnt) dazu('mehrPersonen');

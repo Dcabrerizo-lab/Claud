@@ -125,7 +125,7 @@ var SozialhilfeAntrag = (function () {
   var MIETE = ['personenWohnung', 'pauschal', 'grundmiete', 'nebenkosten', 'heizkosten', 'sonstigeKosten', 'sonstigerBetrag', 'pauschalmiete'];
   function zeileMiete(f) { return f.indexOf('enthalten:') === 0 ? f.slice(10) : ''; }
   function bezuege(a) {
-    var i = (a.personen || [])[0] || {}, o = a.gs, teile = [i.str, i.nr, i.plz, i.ort].map(txt), voll0 = teile.every(Boolean), leer = !teile.some(Boolean), wo = teile[0] + ' ' + teile[1] + ', ' + teile[2] + ' ' + teile[3], l = [], mietDa = function () { return MIETE.some(function (k) { return !!txt(a[k]); }); };
+    var i = (a.personen || [])[0] || {}, o = a.gs, teile = ((i.jn || {}).keinWohnsitz === 'ja' ? ['', '', '', ''] : [i.str, i.nr, i.plz, i.ort]).map(txt), voll0 = teile.every(Boolean), leer = !teile.some(Boolean), wo = teile[0] + ' ' + teile[1] + ', ' + teile[2] + ' ' + teile[3], l = [], mietDa = function () { return MIETE.some(function (k) { return !!txt(a[k]); }); };
     if (o && (voll0 || leer)) l.push({ id: 'gleich:wohnung', seite: 'gsWohnung', o: o, fest: [], text: [voll0 ? wo : ''], leeren: true, felder: ['flaeche', 'einzug', 'baujahr', 'heizart', 'heizungAn', 'heizmittel', 'abfall', 'miete'].concat(ENTHALTEN.map(function (q) { return 'enthalten:' + q[0]; })), // jede Zeile zur Miete für sich
       da: function (f) { return f === 'miete' ? mietDa() : zeileMiete(f) ? !!(o.enthalten || {})[zeileMiete(f)] : !(o[f] == null || o[f] === ''); }, weg: function (f) { if (zeileMiete(f)) delete (o.enthalten || {})[zeileMiete(f)]; else if (f !== 'miete') delete o[f]; }, danach: function () { delete o.stand; } });
     (a.personen || []).forEach(function (p, n) { if (p.gs) l.push({ id: 'gleich:kasse', seite: 'kasse', person: n, o: p.gs, fest: [p.gs.kvArt], text: [p.kasse], felder: ['kvBeitrag'] }); }); return l;
@@ -283,7 +283,7 @@ var SozialhilfeAntrag = (function () {
   }
   function geschlecht(pr, p) { return { w: 'w', m: 'm', d: 'd' }[((pr.personen || {})[p.id] || {}).geschlecht] || ''; }
   function ortLand(p) { var o = txt(p.geburtsort), l = txt(p.geburtsland); return o && l && !/^deutschland$/i.test(l) ? o + ', ' + l : o; }
-  function strasse(p) { return txt(p.str) && txt(p.nr) ? txt(p.str) + ' ' + txt(p.nr) : ''; }
+  function strasse(p) { return (p.jn || {}).keinWohnsitz !== 'ja' && txt(p.str) && txt(p.nr) ? txt(p.str) + ' ' + txt(p.nr) : ''; }
   function plzOrt(p) { return A().plz(p.plz) && txt(p.ort) ? A().plz(p.plz) + ' ' + txt(p.ort) : ''; }
   // Gleiche Anschrift nur, wenn die zweite Person ausdrücklich nicht (und die erste nicht) in einer Einrichtung lebt
   function gleicheAnschrift(p, a) { return gs(p).stationaer === 'nein' && !ichImHeim(a); }

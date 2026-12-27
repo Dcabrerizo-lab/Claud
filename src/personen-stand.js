@@ -65,7 +65,9 @@ var PersonenStand = (function () {
   function fremd(land) { var l = txt(land); return l && !/^(deutsch|brd\b|bundesrepublik)/i.test(l) ? l : ''; }
   function hausNr(v) { return /^(ohne|keine|-)$/i.test(txt(v)) ? '' : txt(v); }
   function plzFehlt(p) { return A().plz(p.plz) || (txt(p.plz) && fremd(p.wohnland)) ? '' : txt(p.plz) && !txt(p.wohnland) ? 'wohnland' : 'plz'; }
-  function anschrift(p) { return txt(p.str) && txt(p.nr) && !plzFehlt(p) && txt(p.ort) ? txt(p.str) + (hausNr(p.nr) ? ' ' + hausNr(p.nr) : '') + ', ' + txt(p.plz) + ' ' + txt(p.ort) + (fremd(p.wohnland) ? ', ' + fremd(p.wohnland) : '') : ''; }
-  return { frage: frage, offene: offene, antworte: antworte, partner: partner, wechsel: wechsel, aufraeumen: aufraeumen, passend: passend, kopie: kopie, FAMILIE: FAMILIE, seit: seit, seitFehlt: seitFehlt, fremd: fremd, hausNr: hausNr, plzFehlt: plzFehlt, anschrift: anschrift };
+  // „Kein fester Wohnsitz“: Die gespeicherte Anschrift gehört zu früher, sie steht in keinem Antrag und geht nicht mit. Auf dem Gerät bleibt sie, „feste Wohnung“ bringt sie zurück
+  function ohneFest(p) { return ((p || {}).jn || {}).keinWohnsitz === 'ja'; }
+  function anschrift(p) { return !ohneFest(p) && txt(p.str) && txt(p.nr) && !plzFehlt(p) && txt(p.ort) ? txt(p.str) + (hausNr(p.nr) ? ' ' + hausNr(p.nr) : '') + ', ' + txt(p.plz) + ' ' + txt(p.ort) + (fremd(p.wohnland) ? ', ' + fremd(p.wohnland) : '') : ''; }
+  return { frage: frage, offene: offene, antworte: antworte, partner: partner, wechsel: wechsel, aufraeumen: aufraeumen, passend: passend, kopie: kopie, FAMILIE: FAMILIE, seit: seit, seitFehlt: seitFehlt, fremd: fremd, hausNr: hausNr, plzFehlt: plzFehlt, ohneFest: ohneFest, anschrift: anschrift };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PersonenStand;

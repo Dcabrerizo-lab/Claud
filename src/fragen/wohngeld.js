@@ -80,7 +80,8 @@ var FragenWohngeld = (function () {
 
   var fragen = {
     brutto: brutto,
-    schonDa: jn('schonDa', 'Wohnst du schon in der Wohnung, für die du Wohngeld möchtest?', 'Bei einem Umzug gilt der Antrag für die neue Wohnung.'),
+    // Widerspruch nur, wenn anderswo „keine feste Wohnung“ angegeben ist: „Ja“ hier gilt dann für alle Anträge
+    schonDa: Object.assign(jn('schonDa', 'Wohnst du schon in der Wohnung, für die du Wohngeld möchtest?'), { hilfe: function (k) { return (k.x || {}).grund === 'widerspruch' ? 'Du hast angegeben, dass du keine feste Wohnung hast.' : 'Bei einem Umzug gilt der Antrag für die neue Wohnung.'; }, setz: function (k, v) { wg(k); merke(k, 'schonDa'); wg(k).schonDa = v; if (v === 'ja' && (k.x || {}).grund === 'widerspruch' && M().ohneFest(k.a)) k.a.personen[0].jn.keinWohnsitz = 'nein'; } }),
     neueAnschrift: { art: 'wahl', zurueckAnders: true, text: 'Bist du in die neue Wohnung eingezogen, und ist das jetzt deine Anschrift?', hilfe: function (k) { return kurz('Neue Wohnung: ' + M().neueWohnung(k.a) + '.'); }, wahl: [['ja', 'Ja, das ist jetzt meine Anschrift', 'Sie gilt dann für alle Anträge.'], ['nein', 'Nein, ich wohne woanders', 'Dann bleibt die bisherige Anschrift. Du kannst sie ändern.']],
       lies: function () { return undefined; }, setz: function (k, v) { if (v === 'ja' || v === 'nein') M().eingezogen(k.a, v === 'ja'); } },
     imAusland: { art: 'wahl', text: function (k) { return (k.x || {}).grund === 'widerspruch' ? 'Welche Anschrift gilt zurzeit?' : 'Liegt deine jetzige Wohnung in Deutschland?'; }, wahl: function (k) { return (k.x || {}).grund === 'widerspruch' ? [['nein', M().inland(k.a) || 'Eine Anschrift in Deutschland', 'In Deutschland'], ['ja', txt(k.a.personen[0].auslandAnschrift) || 'Eine Anschrift im Ausland', 'Im Ausland']] : [['nein', 'Ja, in Deutschland', 'Dann brauchen wir die vollständige Anschrift.'], ['ja', 'Nein, im Ausland']]; },
@@ -192,6 +193,7 @@ var FragenWohngeld = (function () {
     return (was || EF.feldName(key) || 'eine Angabe') + (wer ? ' von ' + wer : '');
   }
   var hand = {
+    keinWohnsitz: 'Du hast zurzeit keine feste Wohnung. Kläre mit der Stelle, wie sie dich erreicht.',
     antragAb: 'Oben im Antrag: ab welchem Monat du Wohngeld möchtest', umzugGeplant: 'Falls ihr in den nächsten 12 Monaten umzieht: der geplante Tag', geburtsname: 'Geburtsname, wenn er anders ist als der heutige Name', abgaben: 'Bei jeder Person mit Einnahmen: ob Steuern, Krankenversicherung und Rentenversicherung bezahlt werden',
     behoerde: 'Oben im Antrag: Name und Anschrift deiner Wohngeldstelle. Im Formular steht sonst die Stelle der Stadt Dresden. SoLo hat das Feld geleert.',
     bank: 'Name der Bank', einwilligung: 'Ob die Wohngeldstelle deine Kontoauszüge behalten darf. Das entscheidest du selbst.', unterschrift: 'Ort, Datum und Unterschrift', taetigkeit: 'Welche Arbeit du und die anderen gerade machen, wenn der Platz dafür da ist', freibetraege: 'Schwerbehinderung, Pflegegrad oder Verfolgung in der Zeit des Nationalsozialismus, wenn das auf jemanden zutrifft',

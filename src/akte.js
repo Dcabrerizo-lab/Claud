@@ -544,18 +544,20 @@ var Akte = (function () {
   // Karte überschrieben statt entfernt (Name UND Geburtsdatum anders als beim Eintippen): Nummern gehören einem anderen Menschen → verwerfen
   function wer(p) { return [(txt(p.vor) + ' ' + txt(p.nach)).toLowerCase(), datum(p.geb)]; }
   // Gehört eine Angabe noch zu dem Menschen auf der Karte? f = wer() beim Eintragen, p = Person jetzt → gleich | fremd | unklar (Prüfer-Fund 27.12.2026: Nachname und Geburtsdatum nachgetragen löschte Angaben)
-  // Ergänzen (Leeres wird gefüllt) und Berichtigen eines Teils ist kein Wechsel. fremd nur, wenn Name UND Geburtsdatum vorher und jetzt dastehen und sich beide widersprechen. Sonst unklar: fragen
+  // Ergänzen (Leeres wird gefüllt), Heirat und ein Tippfehler im Tag oder Monat sind kein Wechsel. fremd nur, wenn Name UND Geburtsdatum vorher und jetzt dastehen, sich beide widersprechen und der Name nichts gemeinsam hat.
+  // Sonst unklar: fragen. Dazu gehören Zwillinge (gleiches Datum, anderer Vorname), Vater und Sohn (gleicher Name, anderes Jahr) und zugleich berichtigter Name und Datum (Prüfer-Fund 27.12.2026, dritte Prüfung)
+  function anderesGeb(x, y) { x = x.split('.'); y = y.split('.'); return x[2] !== y[2] || (x[0] !== y[0] && x[1] !== y[1] && (x[0] !== y[1] || x[1] !== y[0])); } // wie src/akte-anlagen.js; Tag und Monat vertauscht ist ein Tippfehler
   function passung(f, p) {
     if (!Array.isArray(f)) return 'gleich'; var n = wer(p), alt = String(f[0] || ''), neu = n[0], a = alt.trim(), b = neu.trim(), d = !!f[1] && !!n[1] && f[1] !== n[1];
-    if (a === b) return a || !d ? 'gleich' : 'unklar';
+    if (a === b) return !d || (a && !anderesGeb(f[1], n[1])) ? 'gleich' : 'unklar';
     var teil = function (x, y) { return !x.trim() || (/ $/.test(x) && y.indexOf(x) === 0) || (/^ /.test(x) && y.slice(-x.length) === x); }; // „mira “ → „mira beispiel“
-    if (teil(alt, neu) || teil(neu, alt)) return d ? 'unklar' : 'gleich'; return d ? 'fremd' : f[1] && f[1] === n[1] ? 'gleich' : 'unklar';
+    if (teil(alt, neu) || teil(neu, alt)) return d ? 'unklar' : 'gleich'; var x = a.split(' '), y = b.split(' '); return d ? (x.some(function (w) { return y.indexOf(w) >= 0; }) ? 'unklar' : 'fremd') : f[1] && f[1] === n[1] && x[0] === y[0] ? 'gleich' : 'unklar';
   }
-  // Konto und Nummern im Zweifel nie bei einem anderen Menschen: gelöscht bei „fremd“, auch bei „unklar“, sobald sich das Geburtsdatum geändert hat
-  function privatFremd(f, p) { var x = passung(f, p); return x === 'fremd' || (x === 'unklar' && String(f[1] || '') !== wer(p)[1]); }
-  function privatPassend(a, privat) {
+  // Konto und Nummern im Zweifel nie bei einem anderen Menschen: Bei „unklar“ stehen sie nirgends, bleiben aber gespeichert, bis die Person antwortet (src/antragsweg.js, Konto und Nummern). nurFremd: für die Ablage selbst, löscht nur bei „fremd“
+  function privatFremd(f, p) { return passung(f, p) !== 'gleich'; }
+  function privatPassend(a, privat, nurFremd) {
     if (!privat) return privat; privat.personen = privat.personen || {};
-    var fremd = privatFremd, ich = (a.personen || [])[0];
+    var fremd = nurFremd ? function (f, p) { return passung(f, p) === 'fremd'; } : privatFremd, ich = (a.personen || [])[0];
     // Konto: gehört zur antragstellenden Person beim Eintippen, auch wenn ein anderer Inhaber dasteht
     if (ich && fremd(privat.fuer, ich)) { delete privat.iban; delete privat.inhaber; delete privat.fuer; }
     Object.keys(privat.personen).forEach(function (id) {

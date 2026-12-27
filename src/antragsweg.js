@@ -388,19 +388,21 @@ var Antragsweg = (function () {
     k.appendChild(el('p', 'aw-klein', 'SoLo merkt sie sich verschlüsselt in deinem Ordner auf diesem Gerät, damit du sie für den nächsten Antrag nicht neu eingibst. Was du nicht zur Hand hast, lässt du leer.'));
     privat = privat || { personen: {} }; privat.personen = privat.personen || {};
     var merken = function () { if (c.speichernPrivat) c.speichernPrivat(ablage()); };
-    var vorher = JSON.stringify(ablage()); A().privatPassend(c.akte, privat); if (JSON.stringify(ablage()) !== vorher) merken();
-    var geaendert = function (o, p) { if (o.fuer && JSON.stringify(o.fuer) !== JSON.stringify(A().wer(p))) k.appendChild(el('p', 'aw-klein aw-pruefen', 'Name oder Geburtsdatum wurde geändert. Prüfe, ob das hier noch zu ' + (String(p.vor || '').trim() || 'dieser Person') + ' gehört.')); else return;
-      k.open = true; k.appendChild(knopf('aw-chip', 'Ja, gehört noch dazu', function () { o.fuer = A().wer(p); merken(); zeichnen('h'); })); };
-    geaendert(privat, c.akte.personen[0]);
+    var vorher = JSON.stringify(ablage()); A().privatPassend(c.akte, privat, true); if (JSON.stringify(ablage()) !== vorher) merken();
+    // → true: Es ist offen, ob die Nummern noch zu diesem Menschen gehören. Dann erst fragen, nichts zeigen
+    var geaendert = function (o, p, weg1) { if (o.fuer && JSON.stringify(o.fuer) !== JSON.stringify(A().wer(p))) k.appendChild(el('p', 'aw-klein aw-pruefen', 'Name oder Geburtsdatum wurde geändert. Prüfe, ob das hier noch zu ' + (String(p.vor || '').trim() || 'dieser Person') + ' gehört.')); else return false;
+      k.open = true; k.appendChild(knopf('aw-chip', 'Ja, gehört noch dazu', function () { o.fuer = A().wer(p); merken(); zeichnen('h'); }));
+      if (A().passung(o.fuer, p) !== 'unklar') return false; k.appendChild(knopf('aw-chip', 'Nein, eine andere Person', function () { weg1(); merken(); zeichnen('h'); })); return true; };
+    var ktoOffen = geaendert(privat, c.akte.personen[0], function () { delete privat.iban; delete privat.inhaber; delete privat.fuer; });
     var f = function (o, id, text, pruef, falsch, p) {
       var w = el('div', 'aw-feld'), l = el('label', '', text), n = el('input'), m = el('p', 'aw-klein aw-falsch'); n.id = 'aw' + (++nr); l.htmlFor = n.id; m.id = n.id + 'm'; n.type = 'text'; n.setAttribute('autocomplete', 'off'); n.setAttribute('data-aw-privat', id); n.value = o[id] || '';
       var zeig = function () { var schlecht = !!n.value.trim() && !!pruef && !pruef(n.value); w.classList.toggle('fehlt', schlecht); m.textContent = schlecht ? falsch : ''; if (schlecht) { n.setAttribute('aria-invalid', 'true'); n.setAttribute('aria-describedby', m.id); } else { n.removeAttribute('aria-invalid'); n.removeAttribute('aria-describedby'); } };
       n.addEventListener('input', function () { o[id] = n.value; o.fuer = o.fuer || A().wer(p); merken(); }); n.addEventListener('change', zeig); w.appendChild(l); w.appendChild(n); w.appendChild(m); if (n.value) zeig(); return w;
     };
-    k.appendChild(f(privat, 'inhaber', 'Konto gehört (leer lassen, wenn es dein eigenes ist)', null, '', c.akte.personen[0])); k.appendChild(f(privat, 'iban', 'IBAN', A().iban, 'Diese IBAN stimmt nicht. Vergleiche sie mit deiner Bankkarte.', c.akte.personen[0]));
+    if (!ktoOffen) { k.appendChild(f(privat, 'inhaber', 'Konto gehört (leer lassen, wenn es dein eigenes ist)', null, '', c.akte.personen[0])); k.appendChild(f(privat, 'iban', 'IBAN', A().iban, 'Diese IBAN stimmt nicht. Vergleiche sie mit deiner Bankkarte.', c.akte.personen[0])); }
     c.akte.personen.forEach(function (p, i) {
       if (!bl[i]) return; var o = privat.personen[p.id] = privat.personen[p.id] || {}; k.appendChild(el('h3', '', rufname(i)));
-      geaendert(o, p); var frei = function (art, pruef) { return function (v) { return pruef(v) && !A().doppelt(privat, art, p.id); }; };
+      if (geaendert(o, p, function () { delete privat.personen[p.id]; })) return; var frei = function (art, pruef) { return function (v) { return pruef(v) && !A().doppelt(privat, art, p.id); }; };
       k.appendChild(f(o, 'steuer', 'Steuer-ID (11 Ziffern)', frei('steuer', A().steuer), 'Diese Steuer-ID stimmt nicht oder steht schon bei einer anderen Person. Du findest sie zum Beispiel auf der Lohnabrechnung.', p));
       k.appendChild(f(o, 'rv', 'Rentenversicherungsnummer', frei('rv', A().rente), 'Diese Nummer stimmt nicht oder steht schon bei einer anderen Person. Sie hat 12 Zeichen und einen Buchstaben in der Mitte.', p));
       var w = el('fieldset', 'aw-wahl'); w.setAttribute('data-aw-geschlecht', i); w.appendChild(el('legend', '', 'Geschlecht')); var r = el('div', 'aw-reihe');
