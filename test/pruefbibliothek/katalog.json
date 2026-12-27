@@ -8620,9 +8620,7 @@
     "test/test-spaeter.js#spaeter"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 1,
    "wer": [
@@ -8641,9 +8639,7 @@
     "test/test-frischer-start.js#frischer-start"
    ],
    "fassungen": [
-    "start",
-    "voll",
-    "pflege"
+    "start"
    ],
    "stufe": 1,
    "wer": [
