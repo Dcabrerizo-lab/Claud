@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-27",
- "testdateien": 478,
+ "testdateien": 480,
  "ausgeliefert": [
   "start"
  ],
@@ -1050,10 +1050,10 @@
    "getestet": true,
    "tests": [
     "test/dom-test.js",
+    "test/test-antrag-referenz.js",
     "test/test-antragsweg-bekannt.js",
     "test/test-keine-doppelfrage.js",
-    "test/test-ohne-geld.js",
-    "test/test-suche.js"
+    "test/test-ohne-geld.js"
    ]
   },
   {
@@ -4742,7 +4742,7 @@
     "test/test-akte-auszug.js",
     "test/test-akte-check-app.js",
     "test/test-akte-check.js",
-    "test/test-antrag-sprache.js"
+    "test/test-antrag-referenz.js"
    ]
   },
   {
@@ -4816,8 +4816,8 @@
     "test/dom-test.js",
     "test/test-akte-check.js",
     "test/test-akte.js",
-    "test/test-antragsweg-bekannt.js",
-    "test/test-asylblg-antrag.js"
+    "test/test-antrag-referenz.js",
+    "test/test-antragsweg-bekannt.js"
    ]
   },
   {
@@ -4860,8 +4860,8 @@
     "test/dom-test.js",
     "test/test-akte-auszug.js",
     "test/test-akte.js",
-    "test/test-antragsweg-bekannt.js",
-    "test/test-kette-bescheid-abgleich.js"
+    "test/test-antrag-referenz.js",
+    "test/test-antragsweg-bekannt.js"
    ]
   },
   {
@@ -5065,9 +5065,9 @@
    "tests": [
     "test/dom-test.js",
     "test/test-akte.js",
+    "test/test-antrag-referenz.js",
     "test/test-but-antrag.js",
-    "test/test-fallbibliothek-oberflaeche.js",
-    "test/test-fragen-bildung.js"
+    "test/test-fallbibliothek-oberflaeche.js"
    ]
   },
   {
@@ -9025,8 +9025,8 @@
     "test/test-abhaengigkeiten.js",
     "test/test-akte-auszug.js",
     "test/test-antrag-fertig.js",
-    "test/test-aufenthalt.js",
-    "test/test-bafoeg-antrag.js"
+    "test/test-antrag-referenz.js",
+    "test/test-aufenthalt.js"
    ]
   },
   {
