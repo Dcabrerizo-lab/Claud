@@ -20,7 +20,9 @@ var PersonenStand = (function () {
   }
   // zusatz: Personen außerhalb der Akte, { Kennung: Person }
   function alle(a, zusatz) { var l = {}; (a.personen || []).forEach(function (p) { if (p.id) l[p.id] = p; }); Object.keys(zusatz || {}).forEach(function (k) { if (zusatz[k]) l[k] = zusatz[k]; }); return l; }
-  function fraglich(a, bereich, zusatz) { var s = (a.personenStand || {})[bereich]; if (!s) return []; var l = alle(a, zusatz); return Object.keys(s.karten || {}).filter(function (id) { return l[id] && !(s.anders || {})[id] && anderer(s.karten[id], teile(l[id])); }); }
+  // Aus einer Weitergabe: Karte ['?', '', ''] = Beim Absender war offen, ob es noch dieselbe Person ist. Der alte Name geht nicht mit, die Frage bleibt (src/akte-auszug.js, ohneAlteNamen)
+  function ohneName(k) { return Array.isArray(k) && k[0] === '?'; }
+  function fraglich(a, bereich, zusatz) { var s = (a.personenStand || {})[bereich]; if (!s) return []; var l = alle(a, zusatz); return Object.keys(s.karten || {}).filter(function (id) { return l[id] && !(s.anders || {})[id] && (ohneName(s.karten[id]) ? !!glatt(l[id].vor) : anderer(s.karten[id], teile(l[id]))); }); }
   function wechsel(a, bereich, zusatz, auchFraglich) {
     var s = (a.personenStand || {})[bereich]; if (!s) return null; var l = alle(a, zusatz), neu = Object.keys(s.anders || {}).filter(function (id) { return l[id]; }), p = partner(a), id = p ? p.id || '' : ''; if (auchFraglich) neu = neu.concat(fraglich(a, bereich, zusatz));
     return s.partner !== id || (id && neu.indexOf(id) >= 0) ? { partner: true, karten: neu } : neu.length ? { partner: false, karten: neu } : null;
@@ -62,7 +64,7 @@ var PersonenStand = (function () {
     var karte = function (k) { var x = k.x || {}, aussen = x.wer === 'B' && x.person == null; return { id: aussen ? 'aussen' : (k.p || {}).id, p: (aussen ? (k.a.eg || {}).aussen : k.p) || {}, z: aussen ? { aussen: (k.a.eg || {}).aussen } : null }; };
     var alt = function (k) { var c = karte(k), t = null; Object.keys(k.a.personenStand || {}).forEach(function (b) { var s = k.a.personenStand[b]; if (!t && fraglich(k.a, b, c.z).indexOf(c.id) >= 0) t = s.karten[c.id]; }); return t; }, kind = function (k) { return karte(k).p.rolle === 'kind'; };
     return { art: 'wahl', zurueckAnders: true, text: function (k) { return kind(k) ? 'Ist das ein anderes Kind als vorher?' : 'Ist das eine andere Person als vorher?'; },
-      hilfe: function (k) { var v = alt(k), n = teile(karte(k).p), t = v ? 'Vorher: ' + v[0] + (v[2] ? ', geboren am ' + v[2] : '') + '. Jetzt: ' + n[0] + (n[2] ? ', geboren am ' + n[2] : '') + '.' : ''; return t.length > 140 ? 'Der Vorname ist anders als bei deinen letzten Antworten.' : t; },
+      hilfe: function (k) { var v = alt(k), n = teile(karte(k).p), t = v && !ohneName(v) ? 'Vorher: ' + v[0] + (v[2] ? ', geboren am ' + v[2] : '') + '. Jetzt: ' + n[0] + (n[2] ? ', geboren am ' + n[2] : '') + '.' : ''; return t.length > 140 ? 'Der Vorname ist anders als bei deinen letzten Antworten.' : t; },
       wahl: function (k) { return [['ja', kind(k) ? 'Ja, ein anderes Kind' : 'Ja, eine andere Person', 'Dann fragen wir die Angaben dazu neu'], ['nein', 'Nein, ich habe nur etwas berichtigt', 'Alle Antworten bleiben']]; },
       lies: function () { return undefined; }, setz: function (k, v) { var c = karte(k); entscheide(k.a, c.id, v !== 'ja', c.z); } };
   }

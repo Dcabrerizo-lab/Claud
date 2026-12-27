@@ -5504,7 +5504,7 @@
   {
    "id": "af-akte-auszug",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte für die Weitergabe ohne eigenen Haken: rekursiv keine Spur zu Aufenthalt, Asyl, Einreise, Kostenzusage, Spätaussiedler, geprüft mit ausgefüllten Anträgen aller Tabellen; Lücke verrät die Antwort nicht",
+   "pruefung": "Haushaltsakte für die Weitergabe ohne eigenen Haken: rekursiv keine Spur zu Aufenthalt, Asyl, Einreise, Kostenzusage, Spätaussiedler, geprüft mit ausgefüllten Anträgen aller Tabellen; Lücke verrät die Antwort nicht. Vorschau nennt Gesundheit auch bei Kreuzen und in jedem neuen Vordruck; bei offener Frage „andere Person?“ kein alter Name, aber die Frage beim Empfänger",
    "herkunft": "Prüferfund zu 274e2bb7 (25.12.2026)",
    "art": "automatisch",
    "risiko": "hoch",

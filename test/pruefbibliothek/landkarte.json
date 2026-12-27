@@ -1070,7 +1070,7 @@
     "test/fragen-bedienen.js",
     "test/fragen-familie-hilfe.js",
     "test/kette-antraege-hilfe.js",
-    "test/test-akte-check-app.js"
+    "test/test-akte-auszug.js"
    ]
   },
   {
@@ -4739,10 +4739,10 @@
    "getestet": true,
    "tests": [
     "test/dom-test.js",
+    "test/test-akte-auszug.js",
     "test/test-akte-check-app.js",
     "test/test-akte-check.js",
-    "test/test-antrag-sprache.js",
-    "test/test-antragsweg-bekannt.js"
+    "test/test-antrag-sprache.js"
    ]
   },
   {
@@ -4858,6 +4858,7 @@
    "getestet": true,
    "tests": [
     "test/dom-test.js",
+    "test/test-akte-auszug.js",
     "test/test-akte.js",
     "test/test-antragsweg-bekannt.js",
     "test/test-kette-bescheid-abgleich.js"
@@ -8971,10 +8972,10 @@
    "getestet": true,
    "tests": [
     "test/test-abhaengigkeiten.js",
+    "test/test-akte-auszug.js",
     "test/test-akte-check.js",
     "test/test-akte.js",
-    "test/test-alg-antrag.js",
-    "test/test-andere-person.js"
+    "test/test-alg-antrag.js"
    ]
   },
   {
@@ -9074,9 +9075,9 @@
    "tests": [
     "test/test-aenderung-app-browser.js",
     "test/test-aenderung.js",
+    "test/test-akte-auszug.js",
     "test/test-alg-antrag.js",
-    "test/test-faelle.js",
-    "test/test-grenzen.js"
+    "test/test-faelle.js"
    ]
   },
   {

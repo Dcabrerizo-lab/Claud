@@ -1650,3 +1650,5 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Von SoLo Ausgerechnetes ersetzt nie eine eigene Angabe | ✓ | `doppel-rechnen` |
 | Weitergabe: Was nach einer geänderten Antwort nicht mehr gilt, geht nicht mit; was gilt, kommt unverändert an | ✓ | `wg-verneint-bleibt` |
 | Weitergabe: Kindergeldnummer nur mit eigenem Haken, in jeder Sprache genannt | ✓ | `wg-kgnr` |
+| Weitergabe: Die Vorschau nennt „Gesundheit“ auch, wenn sie nur als Kreuz oder nur in der Mitteilung ans Jobcenter, beim Landespflegegeld oder in einer Anlage steht; nie wegen eines Namens | ✓ | `wg-gesundheit` |
+| Weitergabe: Ist „andere Person?“ noch offen, geht der alte Name nicht mit; der Empfänger wird trotzdem gefragt | ✓ | `wg-altname` |

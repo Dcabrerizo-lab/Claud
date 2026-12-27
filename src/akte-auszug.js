@@ -191,6 +191,15 @@ var AkteAuszug = (function () {
     leute.forEach(function (p) { var u2 = ((a.anlagen || {})[p.id] || {}).UH2; if (istObj(u2) && String(u2.hierFuer || '').split(',').some(function (id) { return id && !ids[id]; })) { delete u2.hierFuer; delete u2.vaterHier; } }); // jemand ist ausgezogen; bei HG, VE und Weiterbewilligung räumt der Empfänger selbst (Merker gehen mit)
   }
   // Abschnitt, zu dem ein Weg gehört: a.rf …, personen[2].but …
+  // Karten der Rückfrage „andere Person?“ (personenStand, anlagenWer): Der Empfänger bekommt nur die jetzigen Namen. Ist beim Absender offen, ob es noch dieselbe Person ist, steht „?“ da, und der Empfänger fragt
+  function ohneAlteNamen(a) {
+    var l = {}, klein = function (v) { v = String(v == null ? '' : v).trim().toLowerCase(); return (v.normalize ? v.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : v).split(/[\s-]+/); }; a.personen.forEach(function (p) { if (istObj(p) && p.id) l[p.id] = p; }); if (istObj((a.eg || {}).aussen)) l.aussen = a.eg.aussen;
+    var gleich = function (alt, neu) { var x = klein(alt[0]), y = klein(neu[0]), k = x.length < y.length ? x : y, m = k === x ? y : x; return !x.join('') || (!!y.join('') && (x.join() === y.join() || (m.slice(0, k.length).join() === k.join() && (!alt[2] || !neu[2] || alt[2] === neu[2])))); };
+    if (istObj(a.personenStand)) Object.keys(a.personenStand).forEach(function (b) { var s = a.personenStand[b], k = istObj(s) && istObj(s.karten) ? s.karten : {}; Object.keys(k).forEach(function (id) {
+      var p = l[id]; if (!p || !Array.isArray(k[id])) { delete k[id]; if (istObj(s.anders)) delete s.anders[id]; return; } var neu = [p.vor, p.nach, p.geb].map(function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }); k[id] = (s.anders || {})[id] || (k[id][0] !== '?' && gleich(k[id], neu)) ? neu : ['?', '', '']; }); });
+    if (istObj(a.anlagenWer)) Object.keys(a.anlagenWer).forEach(function (id) { var f = a.anlagenWer[id], p = l[id]; if (!p || !Array.isArray(f)) { delete a.anlagenWer[id]; return; } // wie fremd() in src/akte-anlagen.js
+      var n = wer(p), x = String(f[0] || ''), y = tag(f[1]).split('.'), z = tag(n[1]).split('.'), verwandt = !x || x.split(' ')[0] === n[0].split(' ')[0] || (' ' + n[0] + ' ').indexOf(' ' + x + ' ') >= 0; a.anlagenWer[id] = x === '?' || (!verwandt && (!f[1] || f[1] !== n[1])) || (y.length === 3 && z.length === 3 && (y[2] !== z[2] || (y[0] !== z[0] && y[1] !== z[1]))) ? ['?', ''] : n.slice(0, 2); });
+  }
   function abschnitt(w) { return w[0] === 'personen' ? w.slice(0, 3) : w.slice(0, 1); }
   function aufenthalt(a) {
     var n = 0, ab = {}, rest = function (w) { return !MERKER.test(w[0]); }; delete a.fragenEntwurf;
@@ -202,7 +211,7 @@ var AkteAuszug = (function () {
   // akte → Kopie für die Weitergabe. mitAufenthalt: eigener Haken gesetzt
   // mitNr: Haken „Auch Kontonummer, Steuer-ID und Versicherungsnummern“ (nur Ratsuchende → Beratung, Entscheidung David 25.12.2026). fehltNoch: eine Angabe außerhalb der Akte (Konto) wurde weggelassen
   function auszug(akte, mitAufenthalt, mitNr, fehltNoch) {
-    var a = kopie(akte), n; delete a.erzeugt; /* Prüfzahlen der erzeugten Formulare gehören zu diesem Gerät (src/formular-stand.js) */ kennungen(a); ohneAltes(a); n = nummern(a, mitNr) + (fehltNoch ? 1 : 0); if (!mitAufenthalt) n += aufenthalt(a); if (n) a.weggelassen = 1; return a;
+    var a = kopie(akte), n; delete a.erzeugt; /* Prüfzahlen der erzeugten Formulare gehören zu diesem Gerät (src/formular-stand.js) */ kennungen(a); ohneAltes(a); n = nummern(a, mitNr) + (fehltNoch ? 1 : 0); ohneAlteNamen(a); if (!mitAufenthalt) n += aufenthalt(a); if (n) a.weggelassen = 1; return a;
   }
   // Gibt es Konto oder Nummern, für die der Haken etwas bewirkt?
   function hatNummern(akte, privat) { var a = kopie(akte); ohneAltes(a); nummern(a, true); var p = privatAuszug(privat, akte); return !!(p.iban || p.inhaber) || Object.keys(p.personen).some(function (id) { return !!(p.personen[id].steuer || p.personen[id].rv || p.personen[id].kgnr); }) || nummern(a, false) > 0; } // nur das Geschlecht: kein Haken für Nummern
@@ -237,9 +246,11 @@ var AkteAuszug = (function () {
   function kennungen(a) { var m = 0; a.personen.forEach(function (p) { m = Math.max(m, +String((p || {}).id || '').slice(1) || 0); }); m = Math.max(m, ganz(a.zaehler) ? a.zaehler : 0); a.personen.forEach(function (p) { if (istObj(p) && !p.id) p.id = 'p' + (++m); }); a.zaehler = m; }
   function ganz(v) { return typeof v === 'number' && v >= 0 && v < 10000 && Math.floor(v) === v; }
   // Themen für die Vorschau: [{ id, n? }], id person | geld | wohnen | gesundheit
-  var GESUND = /^(sb|pg|ausweis|stationaer|teilstationaer|hilfePflege|haeuslichPflege|pflegebeduerftig|gesundheit|aerzte|kliniken|hausarzt|reha|diabetes|stoerungen|einrichtung|besondererBedarf|UH2|BB|BW_sucht)$|rollstuhl|schwanger|entbindung|behinder|krankheit|ernaehrung|merk(zeichen|G$)|palliativ|erwerbsfaehig|erwerbsgemindert|pflege(grad|zeit)|gdb/i, GELD = /^(arbeit|ag|lohn.*|einnahmen|ein|kindGeld|vermoegen|autos|besitz|versicherungen|geld|gelder|brutto|netto|neben.*|zuletzt|einkommen|ek)$/i, WOHNEN = /^(wohnen|mieteDirekt|vermieter|grundmiete|nebenkosten|heizkosten|wg|wbs|warmwasser|flaeche)$/;
+  // Auch Kreuze zählen: Krankenhaus, Krankengeld, „Pause wegen Krankheit“ stehen als Antwort da, nicht als Name des Feldes
+  var GESUNDWERT = /^(sb|stationaer|schwanger|ernaehrung|besonderer|krank|kranken|krankengeld|verletztengeld|tagegeld|rente:Unfallrente|unfall|mutter|wfbm|diesesKind|wohnform|krankenhaus|reha|gdb80|blind60|gehoerlos|taubblind|blindenhilfe|hilfePflege|landespflegegeld|sonderfuersorge)$/i, WERTFELD = /^(was|pause|ausklammern|ersatz|ersatzNach|leistungen|lage|massnahme|wohnart|wo|grund|einnahmen)$/;
+  var GESUND = /^(lpg|sb_.*|stationaer_.*|unfall|mehrbedarf|sb|pg|ausweis|stationaer|teilstationaer|hilfePflege|haeuslichPflege|pflegebeduerftig|gesundheit|aerzte|kliniken|hausarzt|reha|diabetes|stoerungen|einrichtung|besondererBedarf|UH2|BB|BW_sucht)$|rollstuhl|schwanger|entbindung|behinder|krankheit|ernaehrung|merk(zeichen|G$)|palliativ|erwerbsfaehig|erwerbsgemindert|pflege(grad|zeit)|gdb/i, GELD = /^(arbeit|ag|lohn.*|einnahmen|ein|kindGeld|vermoegen|autos|besitz|versicherungen|geld|gelder|brutto|netto|neben.*|zuletzt|einkommen|ek)$/i, WOHNEN = /^(wohnen|mieteDirekt|vermieter|grundmiete|nebenkosten|heizkosten|wg|wbs|warmwasser|flaeche)$/;
   function themen(a) {
-    var da = {}; gehe(kopie(a), [], function (o, k, v, w) { if (Array.isArray(o) || MERKER.test(w[0]) || v === '' || v == null || (istObj(v) && !Object.keys(v).length)) return false; if (GESUND.test(k)) da.gesundheit = true; if (GELD.test(k)) da.geld = true; if (WOHNEN.test(k)) da.wohnen = true; return false; });
+    var da = {}; gehe(kopie(a), [], function (o, k, v, w) { if (Array.isArray(o) || MERKER.test(w[0]) || v === '' || v == null || (istObj(v) && !Object.keys(v).length)) return false; if (GESUND.test(k) || (WERTFELD.test(k) && [].concat(v).some(function (x) { return typeof x === 'string' && GESUNDWERT.test(x); }))) da.gesundheit = true; if (GELD.test(k)) da.geld = true; if (WOHNEN.test(k)) da.wohnen = true; return false; });
     return [{ id: 'person', n: (a.personen || []).length }].concat(['geld', 'wohnen', 'gesundheit'].filter(function (t) { return da[t]; }).map(function (t) { return { id: t }; }));
   }
   // Steht mehr darin als eine leere Akte?
