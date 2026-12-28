@@ -32,21 +32,23 @@ jobs:
         lauf:
           # „Zurück“ nach jeder Seite in allen Reisen: je Reise auf einer Breite (sonst zu lang)
           - { name: handy, browser: chromium, breite: '390', reise: 'pause,zahlen,person,update,zurueck,fehltipp,pin,sprache', mehr: '--zurueck 1' }
-          - { name: handy-antraege, browser: chromium, breite: '390', reise: 'allein,paar,rente', mehr: '--zurueck 1' }
+          - { name: handy-antraege, browser: chromium, breite: '390', reise: 'allein,paar,familie,rente', mehr: '--zurueck 1' }
           - { name: pc, browser: chromium, breite: '1366', reise: 'pause,zahlen,person,update,pin,sprache' }
-          - { name: pc-antraege, browser: chromium, breite: '1366', reise: 'allein,paar,rente' }
+          - { name: pc-antraege, browser: chromium, breite: '1366', reise: 'allein,paar,familie,rente' }
+          - { name: pc-widerspruch, browser: chromium, breite: '1366', reise: 'fehltipp,widerspruch' }
           - { name: pc-gross, browser: chromium, breite: '1920,1366@125', reise: 'allein,zahlen,person' }
           - { name: briefe, browser: chromium, breite: '390', reise: 'bescheid,gutachten', mehr: '--zurueck 1' }
           - { name: briefe-pc, browser: chromium, breite: '1366', reise: 'bescheid,gutachten' }
           - { name: beratung, browser: chromium, breite: '1366', reise: 'beratung,rueckweg,zweifaelle,weitergabe,abschluss', lizenz: ja, mehr: '--zurueck 1' }
           - { name: webkit, browser: webkit, breite: '390,1366', reise: 'pause,zahlen,person,update,pin,sprache' }
-          - { name: webkit-antraege, browser: webkit, breite: '1366', reise: 'allein,paar,rente,bescheid' }
+          - { name: webkit-antraege, browser: webkit, breite: '1366', reise: 'allein,paar,familie,rente,bescheid' }
           - { name: firefox, browser: firefox, breite: '1366', reise: 'allein,pause,zahlen,person,update,pin,sprache' }
           - { name: selbstprobe, browser: chromium, breite: '390', selbst: ja }
-          - { name: selbstprobe-fehler-1, browser: chromium, selbst: '1/4' }
-          - { name: selbstprobe-fehler-2, browser: chromium, selbst: '2/4' }
-          - { name: selbstprobe-fehler-3, browser: chromium, selbst: '3/4' }
-          - { name: selbstprobe-fehler-4, browser: chromium, selbst: '4/4' }
+          - { name: selbstprobe-fehler-1, browser: chromium, selbst: '1/5' }
+          - { name: selbstprobe-fehler-2, browser: chromium, selbst: '2/5' }
+          - { name: selbstprobe-fehler-3, browser: chromium, selbst: '3/5' }
+          - { name: selbstprobe-fehler-4, browser: chromium, selbst: '4/5' }
+          - { name: selbstprobe-fehler-5, browser: chromium, selbst: '5/5' }
     name: Liefer-Test ${{ matrix.lauf.name }}
     steps:
       - uses: actions/checkout@v7

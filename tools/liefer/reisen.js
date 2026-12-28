@@ -19,7 +19,7 @@ async function konto(m, p) {
 async function antraege(m, p) {
   await start(m); await check(m, p); FO.eingabenSchreiben(m, p.id, 'check', 0); for (const [name, id] of p.antraege) {
     if (process.env.LIEFER_NUR && !process.env.LIEFER_NUR.split(',').includes(id)) continue; const ab = m.eingaben.length; await antrag(m, name); await runde(m, p.antrag, { bis: (s) => FERTIG(s) || /passt im Moment nicht/.test(s.titel.join()) }); if (!m.soll(FERTIG(m.s), id + ': Antrag passt angeblich nicht: ' + m.s.text.slice(60, 400))) continue;
-    await konto(m, p); const d = await FO.ausfuellen(m); if (!d.length) continue; FO.vergleiche(m, d, [], m.getippt.map((x) => x.wert).concat(m.geklickt), (p.darf || []).concat(p.darfAntrag && p.darfAntrag[id] || [])); FO.pruefeSoll(m, p.id, id, d); FO.eingabenSchreiben(m, p.id, id, ab);
+    await konto(m, p); const hand = await FO.handliste(m), d = await FO.ausfuellen(m); if (!d.length) continue; FO.vergleiche(m, d, [], m.getippt.map((x) => x.wert).concat(m.geklickt), (p.darf || []).concat(p.darfAntrag && p.darfAntrag[id] || [])); FO.pruefeSoll(m, p.id, id, d, hand); FO.eingabenSchreiben(m, p.id, id, ab);
   }
 }
 // Beratung am PC: Lizenz einlesen, Beratungsmodus an, Fall anlegen
@@ -34,6 +34,7 @@ const wert = (m, f) => (m.feldNr(m.s, f) || [{ wert: null }])[0].wert, POSTEN = 
 const REISEN = {
   allein: { name: 'Alleinerziehende: Check bis zur fertigen PDF', lauf: (m) => antraege(m, P.ALLEIN) },
   paar: { name: 'Paar mit zwei Kindern: Check bis zur fertigen PDF', lauf: (m) => antraege(m, P.PAAR) },
+  familie: { name: 'Dieselbe Familie, Kinderzuschlag und Wohngeld: Check bis zur fertigen PDF', lauf: (m) => antraege(m, P.FAMILIE) },
   rente: { name: 'Rentnerin mit Pflegegrad: Check bis zur fertigen PDF', lauf: (m) => antraege(m, P.RENTE) },
   // Zurück auf jeder Seite: dieselbe Seite wie eben, alles noch da; danach Weiter führt wieder dorthin. Am Ende eine Angabe berichtigen: überall und in der fertigen PDF steht die neue
   zurueck: { name: 'Zurück auf jeder Seite, Tippfehler berichtigen', async lauf(m) {
@@ -165,10 +166,36 @@ const REISEN = {
     }
   } },
   // Vertippt bei der Rückfrage „Ist das ein anderes Kind?“: Wer vor „Weiter“ zurückgeht und berichtigt, darf keine Antworten verlieren (gefunden 28.12.2026; das „Zurück“ selbst überspringt die Rückfrage mit Absicht, src/personen-stand.js zurueckAnders)
-  fehltipp: { name: 'Fehltipp bei „anderes Kind“ rückgängig machen', async lauf(m) {
-    const p = P.ALLEIN; await start(m); await check(m, p); await antrag(m, /^Kindergeld/); await runde(m, p.antrag, { bis: FERTIG }); await m.klick('Meine Angaben ansehen und ändern'); await m.klick('Ändern: Wer zu dir gehört'); await m.tippe('Vorname', 'Lea', { kopf: /^Kind/ }); await m.klick(/^Weiter/); await m.klick(/^Ja, ein anderes Kind/);
-    m.soll(m.s.felder.length || m.s.knoepfe.some((k) => k.gruppe) || m.s.zeilen.length > 12, 'Nach „Ja, ein anderes Kind“ kommt eine leere Seite, nur mit „' + (m.s.knoepfe.slice(-1)[0] || {}).name + '“', 'klein'); await m.klick('← Zurück'); if (!m.feldNr(m.s, 'Vorname', { kopf: /^Kind/ })) { await m.klick(/^Nein, /, { wennDa: true }); await m.klick('← Zurück', { wennDa: true }); }
-    if (m.feldNr(m.s, 'Vorname', { kopf: /^Kind/ })) { await m.tippe('Vorname', 'Leo', { kopf: /^Kind/ }); await m.klick(/^Weiter/); } const neu = await runde(m, [[/anderes Kind als vorher/, /^Nein, /]].concat(p.antrag), { bis: FERTIG }), doppelt = neu.filter((f) => !/als vorher/.test(f)); m.soll(!doppelt.length, 'Fehltipp „Ja, ein anderes Kind“, zurück, Name wieder wie vorher, „Nein, nur berichtigt: Alle Antworten bleiben“: SoLo hat trotzdem ' + doppelt.length + ' Antworten zum Kind gelöscht, zum Beispiel „' + doppelt[0] + '“');
+  fehltipp: { name: 'Fehltipp bei „anderes Kind“ oder „andere Person“ rückgängig machen', async lauf(m) {
+    const p = P.ALLEIN, IBAN = 'DE89 3704 0044 0532 0130 00', ST = ['86095742719', '57549285017'], SPUR = /3704\s?0044|86\s?095\s?742|57\s?549\s?285/, NEIN = [[/anderes Kind als vorher|andere Person als vorher/, /^Nein, /], [/dieselbe Person/, /^Ja/]];
+    const FAELLE = [['Kind', /^Kind/, 'Leo', { Vorname: 'Lea' }], ['du', /^Du$/, 'Mira', { Vorname: 'Vera' }], ['sicher jemand anderes', /^Du$/, 'Mira', { Vorname: 'Vera', Nachname: 'Kraus', Geburtsdatum: '03.03.1985' }]], ALT = { Vorname: '', Nachname: 'Beispiel', Geburtsdatum: '4.5.1990' };
+    const namen = async (karte, neu, hier) => { if (!hier) await antrag(m, /^Kindergeld/); await m.klick('Meine Angaben ansehen und ändern', { wennDa: true }); await m.klick('Ändern: Wer zu dir gehört', { wennDa: true }); for (let i = 0; i < 6 && !m.feldNr(m.s, 'Vorname', { kopf: karte }); i++) if (!await m.klick('← Zurück', { wennDa: true })) break; for (const f of Object.keys(neu)) await m.tippe(f, neu[f], { kopf: karte }); await m.klick(/^Weiter/); };
+    const nummern = async () => { await m.klick(/^Konto.*eintragen lassen/); const s = await m.lies(), l = s.felder.filter((f) => SPUR.test(f.wert)).length; await m.klick('Fertig'); return l; };
+    for (const [fall, karte, vor, neu] of FAELLE) {
+      if (fall !== 'Kind') await m.frisch(); await start(m); await check(m, p); await antrag(m, /^Kindergeld/); await runde(m, p.antrag, { bis: FERTIG }); await m.klick(/^Konto.*eintragen lassen/); await m.tippe('IBAN', IBAN); await m.tippe(/^Steuer-ID/, ST[0], { kopf: /^Mira/ }); await m.tippe(/^Steuer-ID/, ST[1], { kopf: /^Leo/ }); await m.klick('Fertig'); const alt = Object.assign({}, ALT, { Vorname: vor }), zurueck = {}; Object.keys(neu).forEach((f) => { zurueck[f] = alt[f]; });
+      await m.klick('Meine Angaben ansehen und ändern'); const vorher = m.s.zeilen;
+      const wieder = async (wie) => { const n = await runde(m, NEIN.concat(p.antrag), { bis: FERTIG }), doppelt = n.filter((f) => !/als vorher|dieselbe Person/.test(f)); m.soll(!doppelt.length, 'Fehltipp „andere Person“ (' + fall + '), ' + wie + ': SoLo hat trotzdem ' + doppelt.length + ' Antworten gelöscht, zum Beispiel „' + doppelt[0] + '“'); m.soll(await nummern() === 3, 'Fehltipp (' + fall + '), ' + wie + ': Konto oder Steuer-ID ist weg'); await m.klick('Meine Angaben ansehen und ändern'); const weg = vorher.filter((z) => z.length > 2 && !m.s.zeilen.includes(z)); m.soll(!weg.length, 'Fehltipp (' + fall + '), ' + wie + ': In „Meine Angaben“ fehlt oder steht anders: ' + weg.slice(0, 5).join(' / ')); };
+      // 1. sofort zurück und berichtigt
+      await namen(karte, neu); if (fall !== 'sicher jemand anderes') { await m.klick(/^Ja, ein/); m.soll(m.s.felder.length || m.s.knoepfe.some((k) => k.gruppe) || m.s.zeilen.length > 12, 'Nach „Ja, ein anderes Kind“ kommt eine leere Seite, nur mit „' + (m.s.knoepfe.slice(-1)[0] || {}).name + '“', 'klein'); }
+      await namen(karte, zurueck, true); await wieder('zurück, Name wie vorher');
+      // 2. „Ja“, SoLo geschlossen und neu geöffnet: Die Antwort steht noch da und lässt sich ändern. „Nein, nur berichtigt“, danach auch der alte Name
+      if (fall !== 'sicher jemand anderes') { await namen(karte, neu); await m.klick(/^Ja, ein/); await m.neuOeffnen(); await start(m); await m.klick(/eitermachen/); await antrag(m, /^Kindergeld/); m.soll(!FERTIG(m.s), 'Andere Person (' + fall + '): Der Antrag gilt weiter als fertig'); await m.klick(/^Nein, /); await runde(m, NEIN.concat(p.antrag), { bis: FERTIG }); await namen(karte, zurueck); await wieder('neu geöffnet, „Nein, nur berichtigt“'); }
+      // 3. Gegenprobe: Für die neue Person weitergemacht, dann der alte Name: Altes kommt nicht zurück
+      await namen(karte, neu); await runde(m, [[/anderes Kind als vorher|andere Person als vorher/, /^Ja, /], [/dieselbe Person/, /^Nein/]].concat(p.antrag.map(([r, a]) => [new RegExp(r.source.replace(/Leo/g, fall === 'Kind' ? 'Lea' : 'Leo'), r.flags), a])), { bis: FERTIG }); const da = await nummern(), soll = fall === 'Kind' ? 2 : 1; m.soll(da === soll, 'Andere Person (' + fall + '): ' + da + ' statt ' + soll + ' Nummern der Familie stehen da'); await namen(karte, zurueck); await runde(m, [[/anderes Kind als vorher|andere Person als vorher/, /^Ja, /], [/dieselbe Person/, /^Nein/]].concat(p.antrag), { bis: FERTIG }); m.soll(await nummern() === soll, 'Für die neue Person weitergemacht (' + fall + '), dann der alte Name: Die alten Nummern sind wieder da');
+    }
+  } },
+  // Widersprüche in den Eingaben (28.12.2026, K2): Menschen sagen in einem Antrag etwas anderes als im nächsten. SoLo soll es merken: nachfragen, berichtigen oder im Formular das Richtige eintragen, nie still das Falsche ankreuzen
+  widerspruch: { name: 'Widersprüchliche Angaben in zwei Anträgen', async lauf(m) {
+    const NACH = /widersprich|passt nicht zusammen|passen nicht zusammen|hast du (vorhin|schon|bereits|gerade|auch) |(Vorhin|Vorher|Im Antrag auf [^.]{3,60}) (hast du|steht)|Du hast [^.]{3,80} (beantragt|angegeben)/, texte = [];
+    const FAELLE = [
+      { p: P.ALLEIN, zuerst: [[/^Kindergeld/], [/^Kinderzuschlag/]], dann: /^Wohngeld/, falsch: [/^Bekommt jemand von euch eine andere Leistung/, 'Nein'], kreuz: /@S3 511,260 = x/, was: 'Kinderzuschlag und Unterhaltsvorschuss sind beantragt, im Wohngeldantrag „andere Leistung: nein“' },
+      { p: P.RENTE, zuerst: [], dann: /^Wohngeld/, falsch: [/^Bekommt jemand von euch eine andere Leistung/, 'Nein'], kreuz: /@S3 511,260 = x/, was: 'Rente als Einnahme angegeben, im Wohngeldantrag „Rente oder andere Leistung: nein“' },
+      { p: P.PAAR, zuerst: [[/^Grundsicherungsgeld/]], dann: /^Wohngeld/, falsch: [/^Geht es bei jemandem von euch um Geld vom Amt/, /^Nein/], kreuz: /@S5 85,384 = x/, was: 'Grundsicherungsgeld ist beantragt, im Wohngeldantrag „Geld vom Amt zum Leben: nein“' }];
+    for (const f of FAELLE) {
+      if (f !== FAELLE[0]) await m.frisch(); await start(m); await check(m, f.p); for (const [a] of f.zuerst) { await antrag(m, a); await runde(m, f.p.antrag, { bis: FERTIG }); await konto(m, f.p); }
+      m.o.immer = [(x, s) => texte.push(s.text)]; texte.length = 0; await antrag(m, f.dann); await runde(m, [f.falsch].concat(f.p.antrag), { bis: (s) => FERTIG(s) || /passt im Moment nicht/.test(s.titel.join()) }); const gemerkt = texte.some((t) => NACH.test(t)) || !FERTIG(m.s); m.o.immer = [];
+      if (!gemerkt) { const d = await FO.ausfuellen(m); if (d.some((x) => FO.zeilen(x).some((z) => f.kreuz.test(z)))) m.fund('ernst', 'Widerspruch nicht bemerkt: ' + f.was + '. SoLo kreuzt still „nein“ an'); }
+    }
   } },
   // Angaben aus der zuletzt gelieferten Datei: neue Datei öffnen, alles noch da, nichts Beantwortetes noch einmal gefragt (nur mit --vorher)
   update: { name: 'Neue Datei mit den Angaben aus der vorigen', vorher: true, async lauf(m) {

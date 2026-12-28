@@ -1,83 +1,104 @@
 {
- "hinweis": "Erfundene Person. Alles, was sie in SoLo eingegeben hat, in der Reihenfolge der Seiten, dazu die Adressen der leeren amtlichen Vordrucke mit Prüfsumme. Zweitprüfung ohne SoLo: Vordruck laden, aus diesen Eingaben von Hand ableiten, was in jedes Feld gehört, erst danach mit test/daten/liefer-pdf/<Person>.json vergleichen. Gleiches gilt für spätere Anträge: Angaben aus früheren Abschnitten sind bekannt und werden nicht noch einmal gefragt. nr: die wievielte Karte mit derselben Überschrift. Wo nichts eingegeben wurde, darf im Vordruck nichts stehen, außer es folgt zwingend.",
+ "hinweis": "Erfundene Person. Alles, was sie in SoLo eingegeben hat, in der Reihenfolge der Seiten, dazu die Adressen der leeren amtlichen Vordrucke mit einer Prüfzahl aus gedrucktem Text und Feldern (inhalt). Zweitprüfung ohne SoLo: Vordruck laden, aus diesen Eingaben von Hand ableiten, was in jedes Feld gehört, erst danach mit test/daten/liefer-pdf/<Person>.json vergleichen. Gleiches gilt für spätere Anträge: Angaben aus früheren Abschnitten sind bekannt und werden nicht noch einmal gefragt. nr: die wievielte Karte mit derselben Überschrift. Wo nichts eingegeben wurde, darf im Vordruck nichts stehen, außer es folgt zwingend.",
  "check": {
   "eingaben": [
    {
-    "seite": "SoLo Sozialleistungslotse / Lebst du allein oder mit Partner oder Partnerin?",
+    "seite": "Dein Check / Lebst du allein oder mit Partner oder Partnerin?",
     "wer": "",
     "frage": "Lebst du allein oder mit Partner oder Partnerin?",
     "antwort": "Allein (mit oder ohne Kinder)"
    },
    {
-    "seite": "SoLo Sozialleistungslotse / Wie viele Kinder unter 18 leben bei dir?",
+    "seite": "Dein Check / Wie viele Kinder unter 18 leben bei dir?",
     "wer": "",
     "frage": "Wie viele Kinder unter 18 leben bei dir?",
     "antwort": "Eins mehr"
    },
    {
-    "seite": "SoLo Sozialleistungslotse / In welchem Jahr ist die älteste erwachsene Person im Haushalt geboren?",
+    "seite": "Dein Check / Trifft etwas davon zu?",
+    "wer": "",
+    "frage": "Trifft etwas davon zu?",
+    "antwort": "nicht angetippt: Jemand ist schwanger, oder ein Baby ist da oder kommt bald · Der andere Elternteil zahlt keinen oder zu wenig Unterhalt oder ist gestorben · Ein Kind ist gerade krank, und ich kann deshalb nicht arbeiten gehen · Ein Kind bekommt Unterhalt oder Waisenrente oder hat eigenes Einkommen · Weitere Erwachsene wohnen bei dir (zum Beispiel Kinder ab 18, Verwandte, WG) · Jemand hat einen Pflegegrad oder hat ihn beantragt · Jemand hat eine Behinderung · Jemand kann wegen Krankheit oder Behinderung nur eingeschränkt arbeiten · Jemand braucht wegen einer Krankheit eine teure Ernährung · Jemand ist arbeitslos, bald arbeitslos oder krankgeschrieben · Jemand ist in Ausbildung oder Studium · Jemand hat ein zweites Einkommen (zum Beispiel einen Minijob neben Lohn oder Rente) · Du wohnst im eigenen Haus oder in der eigenen Wohnung · Das Warmwasser kommt aus einem Boiler oder Durchlauferhitzer in der Wohnung · Du zahlst Unterhalt an Menschen außerhalb des Haushalts · Im Haushalt gibt es ein Auto · Du kommst aus einem anderen EU-Land, bist im Asylverfahren oder geduldet · Nichts davon",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Dein Check / In welchem Jahr ist die älteste erwachsene Person im Haushalt geboren?",
     "frage": "In welchem Jahr ist die älteste erwachsene Person im Haushalt geboren?",
     "antwort": "1990"
    },
    {
-    "seite": "SoLo Sozialleistungslotse / Wie hoch ist deine Miete im Monat insgesamt (warm)?",
+    "seite": "Dein Check / Wie hoch ist deine Miete im Monat insgesamt (warm)?",
     "frage": "Wie hoch ist deine Miete im Monat insgesamt (warm)?",
     "antwort": "720"
    },
    {
-    "seite": "SoLo Sozialleistungslotse / Wie viel davon sind Heizkosten im Monat?",
+    "seite": "Dein Check / Wie viel davon sind Heizkosten im Monat?",
     "frage": "Wie viel davon sind Heizkosten im Monat?",
     "antwort": "80"
    },
    {
-    "seite": "SoLo Sozialleistungslotse / Wie ist die Postleitzahl deines Wohnorts?",
+    "seite": "Dein Check / Wie ist die Postleitzahl deines Wohnorts?",
     "frage": "Wie ist die Postleitzahl deines Wohnorts?",
     "antwort": "91054"
    },
    {
-    "seite": "SoLo Sozialleistungslotse / In welchem Ort wohnst du?",
+    "seite": "Dein Check / In welchem Ort wohnst du?",
     "wer": "",
     "frage": "In welchem Ort wohnst du?",
     "antwort": "Erlangen (Stadt Erlangen) – Stufe IV"
    },
    {
-    "seite": "SoLo Sozialleistungslotse / Was ist das Einkommen im Monat?",
+    "seite": "Dein Check / Was ist das Einkommen im Monat?",
     "wer": "",
     "frage": "Was ist das Einkommen im Monat?",
     "antwort": "Lohn oder Gehalt"
    },
    {
-    "seite": "SoLo Sozialleistungslotse / Wie hoch ist der Lohn im Monat vor Abzügen (brutto)?",
+    "seite": "Dein Check / Wie hoch ist der Lohn im Monat vor Abzügen (brutto)?",
     "frage": "Wie hoch ist der Lohn im Monat vor Abzügen (brutto)?",
     "antwort": "1900"
    },
    {
-    "seite": "SoLo Sozialleistungslotse / Wie viel kommt davon im Monat auf dem Konto an?",
+    "seite": "Dein Check / Wie viel kommt davon im Monat auf dem Konto an?",
     "frage": "Wie viel kommt davon im Monat auf dem Konto an?",
     "antwort": "1450"
    },
    {
-    "seite": "SoLo Sozialleistungslotse / Ist ein Kind oft beim anderen Elternteil, zu 40 % der Zeit oder mehr?",
+    "seite": "Dein Check / Ist ein Kind oft beim anderen Elternteil, zu 40 % der Zeit oder mehr?",
     "wer": "",
     "frage": "Ist ein Kind oft beim anderen Elternteil, zu 40 % der Zeit oder mehr?",
     "antwort": "Nein"
    },
    {
-    "seite": "SoLo Sozialleistungslotse / Wie viel Erspartes gibt es im Haushalt zusammen?",
+    "seite": "Dein Check / Wie viel Erspartes gibt es im Haushalt zusammen?",
     "frage": "Wie viel Erspartes gibt es im Haushalt zusammen?",
     "antwort": "1500"
    },
    {
-    "seite": "SoLo Sozialleistungslotse / Was bekommt ihr schon?",
+    "seite": "Dein Check / Was bekommt ihr schon?",
     "wer": "",
     "frage": "Was bekommt ihr schon?",
     "antwort": "Nichts davon"
    },
    {
-    "seite": "SoLo Sozialleistungslotse / Ist ein Kind 12 Jahre oder älter?",
+    "seite": "Dein Check / Ist ein Kind 12 Jahre oder älter?",
     "wer": "",
     "frage": "Ist ein Kind 12 Jahre oder älter?",
     "antwort": "Nein"
+   },
+   {
+    "seite": "Dein Check / Was ist das Einkommen im Monat?",
+    "wer": "",
+    "frage": "Was ist das Einkommen im Monat?",
+    "antwort": "nicht angetippt: Selbstständig (Gewinn) · Rente oder Pension · Arbeitslosengeld I · Krankengeld · Elterngeld · Lohn aus der Werkstatt · Unterhalt für sich selbst · Kein Einkommen",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Dein Check / Was bekommt ihr schon?",
+    "wer": "",
+    "frage": "Was bekommt ihr schon?",
+    "antwort": "nicht angetippt: Grundsicherungsgeld vom Jobcenter (bis Juni 2026: Bürgergeld) · Grundsicherung oder Sozialhilfe vom Sozialamt · Wohngeld · Kinderzuschlag · Kindergeld",
+    "bestaetigt": true
    }
   ]
  },
@@ -136,6 +157,13 @@
     "wer": "Angaben zu dir",
     "frage": "Staatsangehörigkeit",
     "antwort": "deutsch"
+   },
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "wer": "Dein Familienstand",
+    "frage": "Wie ist dein Familienstand?",
+    "antwort": "nicht angetippt: verheiratet · eingetragene Lebenspartnerschaft · getrennt lebend noch verheiratet, aber dauerhaft getrennt · geschieden · verwitwet · eingetragene Lebenspartnerschaft aufgehoben",
+    "bestaetigt": true
    },
    {
     "seite": "Wo wohnt ihr?",
@@ -197,6 +225,43 @@
     "seite": "Leo: Zu diesem Kind / Was gilt beim Kindergeld für Leo?",
     "frage": "Was weißt du über den anderen Elternteil von Leo?: Wann ist die Person geboren? (freiwillig)",
     "antwort": "01.02.1988"
+   },
+   {
+    "seite": "Leo: Zu diesem Kind / Was gilt beim Kindergeld für Leo?",
+    "wer": "Leo: Zu diesem Kind",
+    "frage": "Was gilt beim Kindergeld für Leo?",
+    "antwort": "nicht angetippt: Ich bekomme schon Kindergeld · Eine andere Person bekommt das Kindergeld · Nichts davon",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Leo: Zu diesem Kind / Was gilt beim Kindergeld für Leo?",
+    "frage": "Was ist Leo für dich?",
+    "antwort": "nicht angetippt: Adoptivkind · Stiefkind Kind aus einer anderen Beziehung · Pflegekind · Enkelkind",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Leo: Zu diesem Kind / Was gilt beim Kindergeld für Leo?",
+    "frage": "Was trifft zu?",
+    "antwort": "nicht angetippt: Die Person ist verstorben · Die Person ist unbekannt Auch, wenn die Vaterschaft nicht festgestellt ist",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Leo: Zu diesem Kind / Was gilt beim Kindergeld für Leo?",
+    "frage": "Was ist Leo für diese Person?",
+    "antwort": "nicht angetippt: Adoptivkind · Stiefkind · Pflegekind · Enkelkind",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Leo: Zu diesem Kind / Was gilt beim Kindergeld für Leo?",
+    "frage": "Was weißt du über den anderen Elternteil von Leo?: Welche Staatsangehörigkeit hat oder hatte die Person? (freiwillig)",
+    "antwort": "leer gelassen",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Leo: Zu diesem Kind / Was gilt beim Kindergeld für Leo?",
+    "frage": "Was weißt du über den anderen Elternteil von Leo?: Was ist die letzte Anschrift, die du kennst? (freiwillig)",
+    "antwort": "leer gelassen",
+    "bestaetigt": true
    },
    {
     "seite": "Leo: Name und Herkunft",
@@ -277,12 +342,12 @@
    {
     "name": "Antrag auf Kindergeld (KG 1)",
     "url": "https://www.arbeitsagentur.de/datei/kg1-antrag-kindergeld_ba036550.pdf",
-    "sha256": "53651bbe336039b6ca3852f1fa7288b4841349afd1978a4b91469fea15eaac43"
+    "inhalt": "82c3c11a246c80e46c1c800a64274f7d21075a71e645609ed360d05ea8438cde"
    },
    {
     "name": "Anlage Kind (KG 1 AnK)",
     "url": "https://www.arbeitsagentur.de/datei/kg1-anlagekind_ba033765.pdf",
-    "sha256": "baf78a8dbaa84490964772b5f37a6a9b2ff3e5c4683b9ef3d678b3d638926f6f"
+    "inhalt": "f7561916be04904c1b4be44f0d29973f829d0aeaeb311762aaf7d8b44407280c"
    }
   ]
  },
@@ -340,6 +405,13 @@
     "antwort": "Nein"
    },
    {
+    "seite": "Kinderzuschlag: Weitere Fragen / Zum Antrag",
+    "wer": "Nachweise zur Wohnung",
+    "frage": "Welche Nachweise zu deiner Mietwohnung legst du bei?",
+    "antwort": "nicht angetippt: Kontoauszug mit der Miete Nötig, wenn Vertrag oder Bescheinigung älter als ein Jahr ist · Belege über Heizkosten Bei Miete nur nötig, wenn sie nicht im Mietvertrag stehen · Belege über Nebenkosten Zum Beispiel Wasser und Müll. Bei Miete nur nötig, wenn sie nicht im Mietvertrag stehen · Wohngeldbescheid Alle Seiten, auch bei Ablehnung · Bescheid über einen Mietzuschuss der Stadt oder Gemeinde · Ich habe gerade nichts davon",
+    "bestaetigt": true
+   },
+   {
     "seite": "Leo: Zu diesem Kind / Was trifft auf Leo zu?",
     "wer": "Leo: Zu diesem Kind",
     "frage": "Was trifft auf Leo zu?",
@@ -349,6 +421,13 @@
     "seite": "Leo: Zu diesem Kind / Was trifft auf Leo zu?",
     "frage": "Lebt Leo immer bei dir?",
     "antwort": "Ja"
+   },
+   {
+    "seite": "Leo: Zu diesem Kind / Was trifft auf Leo zu?",
+    "wer": "Leo: Zu diesem Kind",
+    "frage": "Was trifft auf Leo zu?",
+    "antwort": "nicht angetippt: Wohnt ständig hier, aber ohne Kinderzuschlag Zum Beispiel Kinder ab 25 oder Kinder, für die ihr kein Kindergeld bekommt · Ist nur manchmal hier, ohne Kindergeld für uns Zum Beispiel, wenn der andere Elternteil das Kindergeld bekommt · Ist nur manchmal hier, mit Kindergeld für uns, aber ohne Kinderzuschlag Oder nichts davon passt · Lebt nicht bei mir",
+    "bestaetigt": true
    },
    {
     "seite": "Leo: Lage des Kindes / Was trifft auf Leo gerade zu?",
@@ -367,6 +446,19 @@
     "antwort": "Nein"
    },
    {
+    "seite": "Leo: Lage des Kindes / Was trifft auf Leo gerade zu?",
+    "wer": "Leo: Lage des Kindes",
+    "frage": "Was trifft auf Leo gerade zu?",
+    "antwort": "nicht angetippt: Ist verheiratet · Hat selbst ein Kind · Lebt mit Partnerin oder Partner zusammen · Besucht eine berufsbildende Schule oder studiert Berufsbildend ist zum Beispiel eine Berufsschule oder Berufsfachschule · Ist während der Ausbildung im Wohnheim oder Internat untergebracht Auch in einer Einrichtung für Menschen mit Behinderung, beim Ausbilder mit vollem Essen oder anderswo, wenn Unterkunft und Essen erstattet werden · Lebt in einer stationären Einrichtung Zum Beispiel Klinik oder Heim",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Leo: Lage des Kindes / Was trifft auf Leo gerade zu?",
+    "frage": "Wo lebt der andere leibliche Elternteil von Leo?",
+    "antwort": "nicht angetippt: Hier im selben Haushalt · Der Elternteil ist verstorben",
+    "bestaetigt": true
+   },
+   {
     "seite": "Einnahmen / Welche Einnahmen hattest du in den letzten 6 Monaten vor dem Antragsmonat?",
     "wer": "Einnahmen",
     "frage": "Welche Einnahmen hattest du in den letzten 6 Monaten vor dem Antragsmonat?",
@@ -376,6 +468,19 @@
     "seite": "Einnahmen / Welche Einnahmen hattest du in den letzten 6 Monaten vor dem Antragsmonat?",
     "frage": "Womit weist du deinen Lohn nach?",
     "antwort": "Lohn- oder Gehaltsabrechnungen"
+   },
+   {
+    "seite": "Einnahmen / Welche Einnahmen hattest du in den letzten 6 Monaten vor dem Antragsmonat?",
+    "wer": "Einnahmen",
+    "frage": "Welche Einnahmen hattest du in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "nicht angetippt: Einkommen aus selbständiger Arbeit · Arbeitslosengeld · Grundsicherungsgeld, Sozialhilfe oder Geld für Asylbewerber Grundsicherungsgeld hieß früher Bürgergeld · Elterngeld · Unterhalt für dich selbst Ohne den Unterhalt für die Kinder · Freiwilligendienst oder Ehrenamt Zum Beispiel Jugendfreiwilligendienst (FSJ), Bundesfreiwilligendienst oder eine andere gemeinnützige Tätigkeit · Krankengeld, Verletztengeld oder Übergangsgeld Auch Kinderkrankengeld · Rente Auch Halbwaisenrente · BAföG, Stipendium oder Berufsausbildungsbeihilfe · Andere Leistungen vom Staat Zum Beispiel Mutterschaftsgeld oder Insolvenzgeld · Miete oder Pacht aus eigenem Besitz · Andere Einnahmen Zum Beispiel Zinsen, Steuererstattung, Abfindung, Trinkgeld · Keine Einnahmen",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Einnahmen / Welche Einnahmen hattest du in den letzten 6 Monaten vor dem Antragsmonat?",
+    "frage": "Womit weist du deinen Lohn nach?",
+    "antwort": "nicht angetippt: Bescheinigung vom Arbeitgeber Vordruck „Verdienstbescheinigung“ der Familienkasse · Habe ich noch nicht Du kannst sie nachreichen",
+    "bestaetigt": true
    },
    {
     "seite": "Fragen zu Leo / Einnahmen",
@@ -427,32 +532,71 @@
     "antwort": "Über den Antrag ist noch nicht entschieden"
    },
    {
+    "seite": "Fragen zu Leo / Einnahmen",
+    "wer": "Einnahmen",
+    "frage": "Welche Einnahmen hatte Leo in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "nicht angetippt: Lohn oder Gehalt Auch Minijob, Nebenjob, Ausbildungsvergütung und der Zuschuss vom Arbeitgeber zum Mutterschaftsgeld · Einkommen aus selbständiger Arbeit · Arbeitslosengeld · Grundsicherungsgeld, Sozialhilfe oder Geld für Asylbewerber Grundsicherungsgeld hieß früher Bürgergeld · Unterhalt vom anderen Elternteil · Freiwilligendienst oder Ehrenamt Zum Beispiel Jugendfreiwilligendienst (FSJ), Bundesfreiwilligendienst oder eine andere gemeinnützige Tätigkeit · Krankengeld, Verletztengeld oder Übergangsgeld Auch Kinderkrankengeld · Rente Auch Halbwaisenrente · BAföG, Stipendium oder Berufsausbildungsbeihilfe · Andere Leistungen vom Staat Zum Beispiel Mutterschaftsgeld oder Insolvenzgeld · Unterhaltsvorschuss vom Jugendamt · Andere Einnahmen Zum Beispiel Zinsen, Steuererstattung, Abfindung, Trinkgeld",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Fragen zu Leo / Einnahmen",
+    "frage": "Warum fehlte in den letzten 6 Monaten der Unterhalt für Leo?",
+    "antwort": "nicht angetippt: Die aktuelle Adresse ist nicht bekannt · Die Vaterschaft ist noch nicht anerkannt oder festgestellt · Etwa halbe Zeit beim anderen Elternteil, und es ist vereinbart, dass kein Unterhalt gezahlt wird 13 bis 17 Tage im Monat. Die Vereinbarung legst du bei · Samenspende oder Adoption allein Solomutterschaft mit registrierter Samenspende, oder das Kind wurde von dir allein adoptiert · Etwas anderes Zum Beispiel, weil der andere Elternteil nicht zahlen will",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Fragen zu Leo / Einnahmen",
+    "frage": "Was hast du schon getan, um Unterhalt für Leo zu bekommen?",
+    "antwort": "nicht angetippt: Unterhalt über eine Anwältin oder einen Anwalt gefordert · Weiß ich nicht · Antrag beim Familiengericht gestellt Damit das Gericht den Unterhalt festsetzt · Zwangsvollstreckung Es gibt schon einen Titel, und das Geld wird eingetrieben · Etwas anderes · Bisher nichts davon",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Fragen zu Leo / Einnahmen",
+    "frage": "Warum fehlte in den letzten 6 Monaten der Unterhaltsvorschuss für Leo?",
+    "antwort": "nicht angetippt: Der Antrag wurde abgelehnt Den Bescheid legst du bei · Kein Antrag, weil die Voraussetzungen fehlen Zum Beispiel, weil das Kind schon 18 ist · Etwas anderes Zum Beispiel noch keinen Antrag gestellt",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Fragen zu Leo / Einnahmen",
+    "wer": "Ausgaben",
+    "frage": "Welche dieser Ausgaben hatte Leo in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "nicht angetippt: Fahrkarten für den Weg zur Arbeit Bus und Bahn · Fahrten zur Arbeit mit dem Auto Auch Motorrad · Haftpflicht für Auto oder Motorrad Ohne Vollkasko und Teilkasko · Private Altersvorsorge Zum Beispiel Riester-Rente · Unterhalt, der gezahlt wurde · Zweite Wohnung wegen der Arbeit · Essen unterwegs bei langen Arbeitstagen Mindestens 12 Stunden weg von Wohnung und Arbeitsort · Andere Ausgaben für die Arbeit Zum Beispiel Beitrag zur Gewerkschaft · Beiträge zu Kranken-, Pflege- oder Rentenversicherung Nur wer nicht gesetzlich pflichtversichert ist",
+    "bestaetigt": true
+   },
+   {
     "seite": "Ausgaben / Welche dieser Ausgaben hattest du in den letzten 6 Monaten vor dem Antragsmonat?",
     "wer": "Ausgaben",
     "frage": "Welche dieser Ausgaben hattest du in den letzten 6 Monaten vor dem Antragsmonat?",
     "antwort": "Fahrkarten für den Weg zur Arbeit Bus und Bahn"
+   },
+   {
+    "seite": "Ausgaben / Welche dieser Ausgaben hattest du in den letzten 6 Monaten vor dem Antragsmonat?",
+    "wer": "Ausgaben",
+    "frage": "Welche dieser Ausgaben hattest du in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "nicht angetippt: Fahrten zur Arbeit mit dem Auto Auch Motorrad · Haftpflicht für Auto oder Motorrad Ohne Vollkasko und Teilkasko · Private Altersvorsorge Zum Beispiel Riester-Rente · Kinderbetreuung Zum Beispiel Kita oder Tagesmutter, ohne Essensgeld · Unterhalt, der gezahlt wurde · Zweite Wohnung wegen der Arbeit · Essen unterwegs bei langen Arbeitstagen Mindestens 12 Stunden weg von Wohnung und Arbeitsort · Andere Ausgaben für die Arbeit Zum Beispiel Beitrag zur Gewerkschaft · Beiträge zu Kranken-, Pflege- oder Rentenversicherung Nur wer nicht gesetzlich pflichtversichert ist · Keine davon",
+    "bestaetigt": true
    }
   ],
   "vordrucke": [
    {
     "name": "Antrag auf Kinderzuschlag (KiZ 1)",
     "url": "https://www.arbeitsagentur.de/datei/kiz1-antrag_ba036540.pdf",
-    "sha256": "79b4523234c0f1d62f1d81a1ece268d234c26fdadcbee1f1105e242c03756582"
+    "inhalt": "089871e375b8016ba52590e62e9e1b47971e003646837a2fa9b7a317a9e578e6"
    },
    {
     "name": "Anlage Antragsteller (KiZ 1-AnA)",
     "url": "https://www.arbeitsagentur.de/datei/kiz1-ana_ba034980.pdf",
-    "sha256": "29663777adefc7217bd45d1a2687e18076ce0c74623782f3dfc67ac433d7bc22"
+    "inhalt": "98ae094423661fb6cf7fdd9db53f0db0c35603abfb70b48bb299b31201db45c0"
    },
    {
     "name": "Anlage Kind (KiZ 1-AnK)",
     "url": "https://www.arbeitsagentur.de/datei/kiz1-ank_ba035005.pdf",
-    "sha256": "67fd93798ce51b3297db0708927f20ae1888c33d6da88a007209abce8267b5c2"
+    "inhalt": "d387bf64ee17361d18cb912ae8d6459e6b1d59e7d039dcdc1b208a54a984ee1c"
    },
    {
     "name": "Anlage zu Unterhalt (KiZ 5c)",
     "url": "https://www.arbeitsagentur.de/datei/erklaerung-kiz5c_ba036530.pdf",
-    "sha256": "198dfaceb4affd06afe70492b379c84f02b0073d9ca3bbecd1dec246de576aa7"
+    "inhalt": "b6ad99028daa111a51528b3bcb9e2fb3b4f6c3727fc4d84c9e31383d454b611d"
    }
   ]
  },
@@ -471,6 +615,13 @@
     "antwort": "Angestellt auch Teilzeit oder Minijob"
    },
    {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "wer": "Arbeit und Ausbildung",
+    "frage": "Was trifft zurzeit auf dich zu?",
+    "antwort": "nicht angetippt: Verbeamtet · Selbständig · In Ausbildung oder im Studium · In Rente oder Pension · Arbeitslos · Nichts davon zum Beispiel Schulkind oder Hausfrau, Hausmann",
+    "bestaetigt": true
+   },
+   {
     "seite": "Fragen zu Leo / Name und Herkunft",
     "wer": "Name und Herkunft",
     "frage": "Geburtsland",
@@ -481,6 +632,13 @@
     "wer": "Familie",
     "frage": "Wie bist du mit Leo verwandt?",
     "antwort": "Mein leibliches oder adoptiertes Kind"
+   },
+   {
+    "seite": "Fragen zu Leo / Name und Herkunft",
+    "wer": "Familie",
+    "frage": "Wie bist du mit Leo verwandt?",
+    "antwort": "nicht angetippt: Kind meiner Partnerin oder meines Partners · Mein Bruder, meine Schwester oder deren Kind · Anders zum Beispiel Enkel oder Pflegekind",
+    "bestaetigt": true
    },
    {
     "seite": "Einkommen / Welche Einnahmen hast du?",
@@ -496,6 +654,12 @@
     "seite": "Einkommen / Welche Einnahmen hast du?",
     "frage": "Für welchen Zeitraum gilt der Betrag?",
     "antwort": "im Monat"
+   },
+   {
+    "seite": "Einkommen / Welche Einnahmen hast du?",
+    "frage": "Für welchen Zeitraum gilt der Betrag?",
+    "antwort": "nicht angetippt: in der Woche · am Tag · im Jahr",
+    "bestaetigt": true
    },
    {
     "seite": "Leo: Einkommen / Welche Einnahmen hat Leo?",
@@ -531,6 +695,18 @@
     "antwort": "Nein"
    },
    {
+    "seite": "Dein Haushalt / Was davon trifft zu?",
+    "wer": "Dein Haushalt",
+    "frage": "Was davon trifft zu?",
+    "antwort": "nicht angetippt: Ich habe in den letzten 12 Monaten schon Wohngeld beantragt oder bekommen · Ich habe noch eine zweite Wohnung · Jemand anderes aus dem Haushalt hat noch eine andere Wohnung · Jemand aus dem Haushalt ist in den letzten 12 Monaten gestorben · Das Jobcenter oder Sozialamt hat uns aufgefordert, Wohngeld zu beantragen",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Dein Haushalt / Lebt ein Elternteil getrennt und teilt ihr euch die Betreuung eines Kindes?",
+    "frage": "Bekommt jemand von euch eine andere Leistung, oder ist sie beantragt?",
+    "antwort": "Ja"
+   },
+   {
     "seite": "Dein Haushalt / Lebt ein Elternteil getrennt und teilt ihr euch die Betreuung eines Kindes?",
     "wer": "Dein Haushalt",
     "frage": "Lebt ein Elternteil getrennt und teilt ihr euch die Betreuung eines Kindes?",
@@ -544,11 +720,6 @@
    {
     "seite": "Dein Haushalt / Lebt ein Elternteil getrennt und teilt ihr euch die Betreuung eines Kindes?",
     "frage": "Kannst du selbst kein Wohngeld bekommen, beantragst es aber für andere im Haushalt?",
-    "antwort": "Nein"
-   },
-   {
-    "seite": "Dein Haushalt / Lebt ein Elternteil getrennt und teilt ihr euch die Betreuung eines Kindes?",
-    "frage": "Bekommt jemand von euch eine andere Leistung, oder ist sie beantragt?",
     "antwort": "Nein"
    },
    {
@@ -592,6 +763,12 @@
     "seite": "Weitere Fragen zum Geld / Müsste jemand an euch Unterhalt zahlen, zahlt aber nicht oder zu wenig?",
     "frage": "Zahlst du oder jemand anderes aus deinem Haushalt Unterhalt?",
     "antwort": "Nein"
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Müsste jemand an euch Unterhalt zahlen, zahlt aber nicht oder zu wenig?",
+    "frage": "Ändern sich eure Einnahmen in den nächsten 12 Monaten?",
+    "antwort": "nicht angetippt: Ja, es wird weniger · Ja, es wird mehr",
+    "bestaetigt": true
    },
    {
     "seite": "Deine Miete / Ist jemand aus deinem Haushalt mit dem Vermieter oder der Vermieterin verwandt?",
@@ -669,13 +846,54 @@
     "wer": "Garage oder Stellplatz",
     "frage": "Servicepauschale",
     "antwort": "Nicht enthalten"
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "wer": "Deine Miete",
+    "frage": "Wie wohnst du in dieser Wohnung?",
+    "antwort": "nicht angetippt: Zur Untermiete Du mietest von jemandem, der selbst Mieter ist. · In einem Heim oder einer besonderen Wohnform · Anders Zum Beispiel Genossenschaftswohnung oder Dauerwohnrecht",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "frage": "Heizung",
+    "antwort": "nicht angetippt: Nicht enthalten · Enthalten, aber ohne eigenen Betrag Im Mietvertrag steht dafür kein eigener Betrag.",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "wer": "Heizung",
+    "frage": "Warmes Wasser",
+    "antwort": "nicht angetippt: Enthalten, der Betrag ist bekannt · Enthalten, aber ohne eigenen Betrag Im Mietvertrag steht dafür kein eigener Betrag.",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "wer": "Warmes Wasser",
+    "frage": "Strom oder Gas im Haushalt",
+    "antwort": "nicht angetippt: Enthalten, der Betrag ist bekannt · Enthalten, aber ohne eigenen Betrag Im Mietvertrag steht dafür kein eigener Betrag.",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "wer": "Strom oder Gas im Haushalt",
+    "frage": "Garage oder Stellplatz",
+    "antwort": "nicht angetippt: Enthalten, der Betrag ist bekannt · Enthalten, aber ohne eigenen Betrag Im Mietvertrag steht dafür kein eigener Betrag.",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "wer": "Garage oder Stellplatz",
+    "frage": "Servicepauschale",
+    "antwort": "nicht angetippt: Enthalten, der Betrag ist bekannt · Enthalten, aber ohne eigenen Betrag Im Mietvertrag steht dafür kein eigener Betrag.",
+    "bestaetigt": true
    }
   ],
   "vordrucke": [
    {
     "name": "Antrag auf Wohngeld (Mietzuschuss)",
     "url": "https://www.stmb.bayern.de/assets/stmi/wohnen/wohngeld/35_mz_antrag_bildschirm.pdf",
-    "sha256": "35a760c0c3b4a6ab5b97e6e1a93310b01e0400c21c23af45f243e24c6970cfb2"
+    "inhalt": "21078a44fb9ae6ff05c2976135c0d4b15acfce93532228c24fcb44a75679291b"
    }
   ]
  }
