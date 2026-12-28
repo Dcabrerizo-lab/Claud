@@ -204,6 +204,8 @@
    "nein @S5 509,789 = x",
    "ja @S5 474,683 = x",
    "nein @S5 511,557 = x",
+   "Name, Vorname @S5 58,401 = Winter, Helga",
+   "welcher Pflegegrad @S5 376,401 = 2",
    "nein @S5 511,341 = x",
    "nein @S5 511,205 = x",
    "Hauptmieter(in) @S6 63,762 = x",

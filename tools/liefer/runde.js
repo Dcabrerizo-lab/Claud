@@ -3,6 +3,14 @@
 // Kennt die Person keine Antwort, ist das ein Fund des Tests selbst („UNKLAR“): Der Lauf ist dann nicht bestanden, die Frage muss ergänzt werden.
 'use strict';
 const { glatt, gleichWert } = require('./mensch.js');
+// Ja/Nein-Fragen, zu denen eine Person nichts sagt, beantwortet der Test mit „Nein“. Damit er dabei nie still etwas Falsches behauptet, steht jede solche Frage je Person in dieser geprüften Liste (Prüfung 28.12.2026, B2). Steht sie nicht darin: UNKLAR, Lauf nicht bestanden.
+// Neue Frage: Antwort bei der Person in personen.js eintragen, oder, wenn „Nein“ wirklich wahr ist, hier. LIEFER_NEIN=<Datei> schreibt mit, was fehlt
+const NEIN = require('../../test/daten/liefer-nein.json').personen, NAMEN = [[/\b(Lea)\b/g, 'Leo'], [/\bVera\b/g, 'Mira'], [/\b(Kraus)\b/g, 'Beispiel']];
+const neinFrage = (t) => NAMEN.reduce((x, [a, b]) => x.replace(a, b), glatt((t.kopf && t.kopf !== t.f && !/\?$/.test(t.kopf) ? t.kopf + ' → ' : '') + t.f));
+function neinPruefen(m, t) {
+  const f = neinFrage(t), wer = m.person ? m.person.id : ''; if (m.angenommen.has(f)) return; m.angenommen.add(f); if (((NEIN[wer] || {}).fragen || []).includes(f)) return;
+  if (process.env.LIEFER_NEIN) { require('fs').appendFileSync(process.env.LIEFER_NEIN, JSON.stringify([wer, f]) + '\n'); return; } m.fund('unklar', 'Neue Ja/Nein-Frage, zu der ' + (wer ? 'Person „' + wer + '“' : 'niemand') + ' nichts sagt: „' + f + '“. Der Test antwortet „Nein“, aber niemand hat geprüft, ob das stimmt (test/daten/liefer-nein.json)');
+}
 const WEITER = /^(Weiter|Weiter →|Weiter, das sind alle|Weiter, ich wohne allein|Verstanden, weiter|Weiter, sonst trifft nichts zu|Ja, stimmt noch|Ja, so stimmt alles|Ja, das stimmt so|Alles richtig, weiter|Zum Ergebnis|Ergebnis ansehen|Ergebnis anzeigen|Fertig)$/;
 const kern = (s) => JSON.stringify([s.titel, s.zeilen.length > 60 ? s.zeilen.slice(0, 60) : s.zeilen, s.felder.map((f) => [f.name, f.wert]), s.knoepfe.map((k) => [k.name, k.an])]);
 // Die Fragen, die gerade zu sehen sind: Zeilen mit Fragezeichen, Überschriften, Namen der Felder
@@ -38,7 +46,7 @@ async function runde(m, antworten, o = {}) {
     if (gleich === 1 && leer.length) { m.fund('unklar', 'Der Test kennt die Antwort nicht: ' + leer.join(' || ')); if (!process.env.LIEFER_RATEN) throw new Error('Weg endet'); await raten(m, s, gr0); continue; }
     if (gleich >= 2) { m.fund('ernst', 'Sackgasse: ' + fragen(s).slice(0, 3).join(' / ') + ' – Meldung: ' + s.zeilen.filter((z) => /bitte|fehlt|noch/i.test(z)).slice(0, 2).join(' ')); throw new Error('Weg endet'); }
     const anfang = s.titel[0] + '|' + fragen(s)[0]; const benutzt = new Set(), gegeben = []; const vorKlick = m.geklickt.length; let weg = false, t;
-    while ((t = finde(antworten, s, benutzt))) { benutzt.add(schl(t.muster, t)); gegeben.push(t.f); m.gefragt.add(t.f); if (t.gruppe) { const sl = s.titel.slice(0, 2).join('|') + '|' + (t.kopf || '') + '|' + t.f; if (o.zurueck && t.leer && schon.has(sl) && /^(true|false)$/.test(t.wahl[0].an)) m.fund('klein', 'Schon beantwortet, jetzt wieder leer: „' + t.f + '“'); schon.add(sl); } if (process.env.LIEFER_RATEN || process.env.LIEFER_FRAGEN) console.log('     ? ' + (t.kopf ? t.kopf + ' → ' : '') + t.f); const vor = kern(s); await gib(m, t); s = await m.lies(); m.s = s; const gleicheSeite = fragen(s).some((x) => x === t.f) || s.felder.some((x) => x.name === t.f); spur.push(t.f); if (!gleicheSeite && kern(s) !== vor) { weg = s.titel[0] + '|' + fragen(s)[0] !== anfang ? 'seite' : 'frage'; break; } }
+    while ((t = finde(antworten, s, benutzt))) { benutzt.add(schl(t.muster, t)); gegeben.push(t.f); m.gefragt.add(t.f); if (t.gruppe) { const sl = s.titel.slice(0, 2).join('|') + '|' + (t.kopf || '') + '|' + t.f; if (o.zurueck && t.leer && schon.has(sl) && /^(true|false)$/.test(t.wahl[0].an)) m.fund('klein', 'Schon beantwortet, jetzt wieder leer: „' + t.f + '“'); schon.add(sl); } if (process.env.LIEFER_RATEN || process.env.LIEFER_FRAGEN) console.log('     ? ' + (t.kopf ? t.kopf + ' → ' : '') + t.f); if (t.muster === 'jn') neinPruefen(m, t); const vor = kern(s); await gib(m, t); s = await m.lies(); m.s = s; const gleicheSeite = fragen(s).some((x) => x === t.f) || s.felder.some((x) => x.name === t.f); spur.push(t.f); if (!gleicheSeite && kern(s) !== vor) { weg = s.titel[0] + '|' + fragen(s)[0] !== anfang ? 'seite' : 'frage'; break; } }
     if (weg) { if (weg === 'seite' && o.zurueck && ++seiten % o.zurueck === 0) await zurueckProbe(m, gegeben, null, spur, m.geklickt.slice(vorKlick)); continue; }
     const w = s.knoepfe.find((x) => WEITER.test(x.name));
     if (w && (gegeben.length || /sonst trifft nichts zu/.test(w.name) && !offen.some((x) => x.feld && x.leer && !/freiwillig/.test(x.f)) || !offen.some((x) => x.gruppe || x.feld))) { const f0 = s.felder.filter((f) => f.wert && !/^(radio|checkbox)$/.test(f.art)); const wo = fragen(s)[0] + s.titel[0]; m.bestaetigt(s); await m.klick(w.name); const jetzt = await m.lies(); if (fragen(jetzt)[0] + jetzt.titel[0] === wo) continue; if (o.zurueck && ++seiten % o.zurueck === 0) await zurueckProbe(m, gegeben, f0, spur, m.geklickt.slice(vorKlick)); continue; }
@@ -67,4 +75,4 @@ async function zurueckProbe(m, gegeben, felder, spur, getan) {
   if (eben) getan.forEach((n) => { const x = s.knoepfe.filter((y) => y.name === n && y.gruppe && /^(true|false)$/.test(y.an)); if (x.length && !x.some((y) => y.an === 'true')) m.fund('ernst', 'Nach „Zurück“ ist „' + n + '“ nicht mehr gewählt (' + hier[0] + ')'); });
   const v = s.knoepfe.find((x) => WEITER.test(x.name)); if (v) { await m.klick(v.name); const n = await m.lies(); if (eben && fragen(n)[0] !== ziel) m.fund('klein', 'Zurück und Weiter endet woanders: vorher „' + ziel + '“, jetzt „' + fragen(n)[0] + '“'); }
 }
-module.exports = { runde, fragen, WEITER, kern };
+module.exports = { runde, fragen, WEITER, kern, neinFrage };

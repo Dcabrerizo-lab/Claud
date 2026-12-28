@@ -5,8 +5,10 @@
 const fs = require('fs'), path = require('path');
 const glatt = (t) => String(t == null ? '' : t).replace(/[\u00ad\u200b]/g, '').replace(/\s+/g, ' ').trim();
 const KAPUTT = /\bundefined\b|\bNaN\b|\[object |\bnull\b|\{\{?\w+\}?\}|\bInvalid Date\b|\u0000|\uFFFD|\bkw\.\w|\baw\.\w/;
-// Keine PIN der App (David 28.12.2026); erlaubt ist nur die PIN des Online-Ausweises. In der zuletzt gelieferten Datei (Reise update) gab es sie noch
-const PIN = /(?<![\p{L}\p{N}])(?:PIN|ПИН|ПІН|پین|پِن)(?![\p{L}\p{N}])/u, AUSWEIS = /Ausweis|Online-Funktion|arbeitsagentur/;
+// Keine PIN der App (David 28.12.2026), auch nicht als „Pin“, „PINs“ oder Sperrcode. Erlaubt ist nur die PIN des Online-Ausweises, und nur in genau diesen Wendungen: Sie werden aus der Zeile genommen, der Rest muss frei sein.
+// In der zuletzt gelieferten Datei (Reise update) gab es sie noch
+const PIN = /(?<![\p{L}\p{N}])(?:PINs?|Pins?|App-Pin|ПИН(?:-код)?|ПІН(?:-код)?|پین|پِن|Sperrcodes?|Geheimzahl(?:en)?|Zahlencodes?|Passcodes?)(?![\p{L}\p{N}])/u, AUSWEIS = [/Ausweis mit Online-Funktion und (die|der) PIN( dazu)?/g, /online mit Ausweis und PIN/g, /(PIN (des|deines|vom|zum) (Online-|Personal)?ausweis(es)?)/gi];
+const pinZeile = (z) => { const r = AUSWEIS.reduce((t, a) => t.replace(a, ''), z); return PIN.test(r); };
 
 // Was steht auf dem Bildschirm? Nur lesen
 function LIES() {
@@ -30,7 +32,7 @@ function LIES() {
 
 // b: Browser-Typ aus Playwright, o: { datei, profil, breite, hoehe, zoom, bilder, bericht, exe }
 class Mensch {
-  constructor(typ, o) { this.typ = typ; this.o = Object.assign({ breite: 390, hoehe: 844, zoom: 1 }, o); this.funde = []; this.schritte = []; this.dateien = []; this.getippt = []; this.geklickt = []; this.eingaben = []; this.gefragt = new Set(); /* alle Fragen dieser Reise */ this.nr = 0; this.reise = o.reise || ''; }
+  constructor(typ, o) { this.typ = typ; this.o = Object.assign({ breite: 390, hoehe: 844, zoom: 1 }, o); this.funde = []; this.schritte = []; this.dateien = []; this.getippt = []; this.geklickt = []; this.eingaben = []; this.gefragt = new Set(); this.person = null; this.angenommen = new Set(); /* Fragen, die der Test mit „Nein“ beantwortet, ohne dass die Person etwas dazu gesagt hat */ /* alle Fragen dieser Reise */ this.nr = 0; this.reise = o.reise || ''; }
   async oeffnen(datei) {
     if (datei) { this.o.datei = datei; this.o.alt = false; } const { breite, hoehe, zoom } = this.o, v = { width: Math.round(breite / zoom), height: Math.round(hoehe / zoom) }; // Vergrößerung im Browser: weniger Platz, größere Punkte
     this.ctx = await this.typ.launchPersistentContext(this.o.profil, { executablePath: this.o.exe || undefined, viewport: v, deviceScaleFactor: zoom, locale: 'de-DE', timezoneId: 'Europe/Berlin', acceptDownloads: true, hasTouch: breite < 600 && this.typ.name() !== 'firefox' });
@@ -55,7 +57,7 @@ class Mensch {
   // Nach jedem Schritt: kein kaputter Text, nichts abgeschnitten
   async pruefe(schritt) {
     this.schritte.push(schritt); if (this.o.laut) console.log('   · ' + schritt); await this.bild(schritt); const s = await this.lies(); this.s = s; const k = s.zeilen.find((z) => KAPUTT.test(z)); if (k) this.fund('ernst', 'kaputter Text: ' + k.slice(0, 160)); if (s.text.length < 20) this.fund('ernst', 'leerer Bildschirm');
-    const pin = !this.o.alt && s.zeilen.concat(s.knoepfe.map((b) => b.name), s.felder.map((f) => f.name)).find((z) => PIN.test(z) && !AUSWEIS.test(z)); if (pin) this.fund('ernst', 'Hier ist noch von einer PIN die Rede: ' + pin.slice(0, 160));
+    const pin = !this.o.alt && s.zeilen.concat(s.knoepfe.map((b) => b.name), s.felder.map((f) => f.name)).find(pinZeile); if (pin) this.fund('ernst', 'Hier ist noch von einer PIN die Rede: ' + pin.slice(0, 160));
     if (s.quer) this.fund('klein', 'Seite lässt sich seitlich schieben (' + s.titel.slice(0, 2).join(' / ') + ')'); s.eng.forEach((x) => this.fund('klein', x)); (this.o.immer || []).forEach((f) => f(this, s)); return s;
   }
   passt(k, was) { return was instanceof RegExp ? was.test(k.name) || was.test(k.text) : k.name === was || k.text === was; }
@@ -85,9 +87,9 @@ class Mensch {
     const s = await this.lies(), t = this.feldNr(s, was, o); if (!t) { if (o.wennDa) return false; this.fund('ernst', 'Feld „' + was + '“ gibt es hier nicht (' + s.titel.slice(0, 3).join(' / ') + ')'); throw new Error('Weg endet'); }
     const wurzel = s.fenster ? this.p.locator('dialog[open],[role=dialog][aria-modal=true]').filter({ visible: true }).last() : this.p.locator('body'), l = await this.sichtbar(wurzel.locator('input:not([type=hidden]):not([type=file]),select,textarea'), t[1]);
     if (t[0].art === 'select') { const w = t[0].wahl.find((x) => (wert instanceof RegExp ? wert.test(x) : x === wert)); if (!w) { this.fund('ernst', 'Auswahl „' + t[0].name + '“ kennt „' + wert + '“ nicht: ' + t[0].wahl.slice(0, 12).join(' | ')); return false; } await l.selectOption({ label: await l.evaluate((e, x) => [...e.options].find((q) => q.textContent.replace(/[\u00ad]/g, '').replace(/\s+/g, ' ').trim() === x).label, w) }); wert = w; }
-    else { await l.click(); await this.p.keyboard.press('ControlOrMeta+A'); await this.p.keyboard.press('Delete'); await this.p.keyboard.type(String(wert), { delay: 4 }); await this.p.keyboard.press('Tab'); }
+    else { await l.click(); if (t[0].art === 'date') await l.fill(String(wert).split('.').reverse().join('-')); /* Datumsfeld des Browsers: Reihenfolge von Tag und Monat hängt vom Gerät ab */ else { await this.p.keyboard.press('ControlOrMeta+A'); await this.p.keyboard.press('Delete'); await this.p.keyboard.type(String(wert), { delay: 4 }); } await this.p.keyboard.press('Tab'); }
     await this.p.waitForTimeout(60); this.eingaben.push({ seite: s.titel.slice(0, 2).join(' / '), wer: t[0].kopf, nr: s.felder.filter((f) => f.name === t[0].name && f.kopf === t[0].kopf).length > 1 ? this.nrVon(s, t) : undefined, frage: (t[0].gruppe && t[0].gruppe !== t[0].kopf ? t[0].gruppe + ': ' : '') + t[0].name, antwort: String(wert) }); this.getippt.push({ frage: t[0].gruppe || t[0].kopf, feld: t[0].name, wert: String(wert), seite: s.titel.slice(0, 2).join(' / ') }); await this.ruhe();
-    const nach = this.feldNr(await this.lies(), was, o); if (nach && !gleichWert(nach[0].wert, wert)) this.fund('ernst', 'Feld „' + t[0].name + '“: getippt „' + wert + '“, da steht „' + nach[0].wert + '“'); await this.pruefe('„' + t[0].name.slice(0, 40) + '“ = ' + wert); return true;
+    const nach = this.feldNr(await this.lies(), was, o); if (nach && !gleichWert(nach[0].art === 'date' ? nach[0].wert.split('-').reverse().join('.') : nach[0].wert, wert)) this.fund('ernst', 'Feld „' + t[0].name + '“: getippt „' + wert + '“, da steht „' + nach[0].wert + '“'); await this.pruefe('„' + t[0].name.slice(0, 40) + '“ = ' + wert); return true;
   }
   // Auf „Dateien auswählen“ klicken und im Fenster des Betriebssystems diese Dateien nehmen
   async dateienWaehlen(knopf, pfade) { const warte = this.p.waitForEvent('filechooser', { timeout: 8000 }); warte.catch(() => {}); await this.klick(knopf); let f; try { f = await warte; } catch (e) { this.fund('ernst', 'Knopf „' + knopf + '“ öffnet keine Dateiauswahl'); throw new Error('Weg endet'); } await f.setFiles(pfade); this.schritte.push(pfade.length + ' Dateien ausgewählt'); }
@@ -98,5 +100,5 @@ class Mensch {
 }
 // 1200 = 1.200 = 1.200,00; 4.5.1990 = 04.05.1990
 function gleichWert(a, b) { const n = (x) => glatt(x).replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(/,00?$/, '').replace(/\b0(?=\d)/g, '').toLowerCase(); return n(a) === n(b); }
-module.exports = { Mensch, glatt, gleichWert, LIES };
+module.exports = { Mensch, pinZeile, glatt, gleichWert, LIES };
 if (require.main === module) { console.log('Teil von tools/liefer-test.js'); process.exit(fs.existsSync(__filename) ? 0 : 1); }

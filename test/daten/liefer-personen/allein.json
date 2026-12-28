@@ -85,20 +85,6 @@
     "wer": "",
     "frage": "Ist ein Kind 12 Jahre oder älter?",
     "antwort": "Nein"
-   },
-   {
-    "seite": "Dein Check / Was ist das Einkommen im Monat?",
-    "wer": "",
-    "frage": "Was ist das Einkommen im Monat?",
-    "antwort": "nicht angetippt: Selbstständig (Gewinn) · Rente oder Pension · Arbeitslosengeld I · Krankengeld · Elterngeld · Lohn aus der Werkstatt · Unterhalt für sich selbst · Kein Einkommen",
-    "bestaetigt": true
-   },
-   {
-    "seite": "Dein Check / Was bekommt ihr schon?",
-    "wer": "",
-    "frage": "Was bekommt ihr schon?",
-    "antwort": "nicht angetippt: Grundsicherungsgeld vom Jobcenter (bis Juni 2026: Bürgergeld) · Grundsicherung oder Sozialhilfe vom Sozialamt · Wohngeld · Kinderzuschlag · Kindergeld",
-    "bestaetigt": true
    }
   ]
  },
@@ -177,13 +163,14 @@
    },
    {
     "seite": "Wo wohnt ihr?",
-    "frage": "Postleitzahl",
-    "antwort": "91054"
+    "frage": "Wohnort",
+    "antwort": "Erlangen"
    },
    {
     "seite": "Wo wohnt ihr?",
-    "frage": "Wohnort",
-    "antwort": "Erlangen"
+    "frage": "Postleitzahl",
+    "antwort": "stand schon da: 91054",
+    "bestaetigt": true
    },
    {
     "seite": "Leo: Zu diesem Kind / Was gilt beim Kindergeld für Leo?",
@@ -213,12 +200,12 @@
    },
    {
     "seite": "Leo: Zu diesem Kind / Was gilt beim Kindergeld für Leo?",
-    "frage": "Was weißt du über den anderen Elternteil von Leo?: Wie heißt die Person mit Vornamen? (freiwillig)",
+    "frage": "Was weißt du über den anderen Elternteil von Leo?: Wie heißt die Person mit Vornamen?",
     "antwort": "Tom"
    },
    {
     "seite": "Leo: Zu diesem Kind / Was gilt beim Kindergeld für Leo?",
-    "frage": "Was weißt du über den anderen Elternteil von Leo?: Wie heißt die Person mit Nachnamen? (freiwillig)",
+    "frage": "Was weißt du über den anderen Elternteil von Leo?: Wie heißt die Person mit Nachnamen?",
     "antwort": "Kraus"
    },
    {
@@ -703,7 +690,7 @@
    },
    {
     "seite": "Dein Haushalt / Lebt ein Elternteil getrennt und teilt ihr euch die Betreuung eines Kindes?",
-    "frage": "Bekommt jemand von euch eine andere Leistung, oder ist sie beantragt?",
+    "frage": "Bekommt jemand von euch Rente, Kinderzuschlag, Unterhaltsvorschuss oder BAföG, oder ist etwas davon schon beantragt?",
     "antwort": "Ja"
    },
    {
@@ -745,13 +732,13 @@
    },
    {
     "seite": "Weitere Fragen zum Geld / Müsste jemand an euch Unterhalt zahlen, zahlt aber nicht oder zu wenig?",
-    "frage": "Ändern sich eure Einnahmen in den nächsten 12 Monaten?",
-    "antwort": "Nein"
+    "wer": "Weitere Fragen zum Geld",
+    "frage": "Müsste jemand an euch Unterhalt zahlen, zahlt aber nicht oder zu wenig?",
+    "antwort": "Ja"
    },
    {
     "seite": "Weitere Fragen zum Geld / Müsste jemand an euch Unterhalt zahlen, zahlt aber nicht oder zu wenig?",
-    "wer": "Weitere Fragen zum Geld",
-    "frage": "Müsste jemand an euch Unterhalt zahlen, zahlt aber nicht oder zu wenig?",
+    "frage": "Ändern sich eure Einnahmen in den nächsten 12 Monaten?",
     "antwort": "Nein"
    },
    {

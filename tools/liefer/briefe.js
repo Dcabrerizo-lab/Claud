@@ -22,4 +22,6 @@ const FAELLE = [
 const GUT = () => fs.readFileSync(path.join(__dirname, '../../test/daten/liefer-briefe/pflegegutachten.txt'), 'utf8');
 // Selbstversorgung mit 0 statt 20 gewichteten Punkten → 25 Punkte, Pflegegrad 1
 const ZU_NIEDRIG = () => GUT().replace('Modul 4: 20,00', 'Modul 4: 0,00').replace('45,00 Punkte  ', '25,00 Punkte  ').replace(/ {2}45,00 Punkte/, '  25,00 Punkte').replace('☐ PG 1\n☒ Pflegegrad 2', '☒ PG 1\n☐ Pflegegrad 2');
-module.exports = { FAELLE, RICHTIG, zahl, jobcenter, eu, GUT, ZU_NIEDRIG };
+// Brief an Helga Winter für die Reise „zweifaelle“: Nichts davon darf im anderen Fall auftauchen
+const SOZIALAMT = 'Sozialamt der Stadt Nürnberg\nFrau Helga Winter\nRosengasse 12\n90402 Nürnberg\nAktenzeichen: 50-HW-7788\nDatum: 15.12.2026\nBescheid über Grundsicherung im Alter\nSehr geehrte Frau Winter,\nIhr Antrag wird abgelehnt.\nRechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.';
+module.exports = { SOZIALAMT, FAELLE, RICHTIG, zahl, jobcenter, eu, GUT, ZU_NIEDRIG };
