@@ -18,7 +18,7 @@ const weiter = (a) => { const x = kopie(a); delete x.vorWechsel; return [Z.auszu
 const vorschlag = (a, i) => ['kindergeld', 'kinderzuschlag', 'wohngeld', 'sozialhilfe', 'unterhaltsvorschuss', 'bildung', 'elterngeld', 'bafoeg'].map((id) => { try { return J(FB.vorschlaege({ a: kopie(a), privat: { personen: {} }, tag: TAG, land: 'BY', i, p: a.personen[i], x: {} }, id, 'aus')); } catch (_) { return ''; } });
 const gleichSicht = (t, x, y) => { const s = sicht(x), u = sicht(y); Object.keys(s).forEach((k) => s[k].forEach((l, i) => ck(t + ', ' + TAB[i].name + ' (' + k + ')', J(l) === J(u[k][i]), [unter(l.map((q) => JSON.parse(q)), u[k][i].map((q) => JSON.parse(q))), '---', unter(u[k][i].map((q) => JSON.parse(q)), l.map((q) => JSON.parse(q)))]))); };
 // Angaben der Akte ohne Namen und SoLos eigene Merker
-const kern = (a) => { const b = kopie(a); ['personenStand', 'menschNr', 'anlagenWer', 'gesehen', 'gefragt', 'vorWechsel'].forEach((k) => delete b[k]); b.personen.concat(aussen(b) || []).forEach((q) => ['mensch', 'hiess', 'ekFuer', 'vor', 'nach', 'geb'].forEach((k) => delete q[k])); return b; };
+const kern = (a) => { const b = kopie(a); ['personenStand', 'quelleFuer', 'menschNr', 'anlagenWer', 'gesehen', 'gefragt', 'vorWechsel'].forEach((k) => delete b[k]); b.personen.concat(aussen(b) || []).forEach((q) => ['mensch', 'hiess', 'ekFuer', 'vor', 'nach', 'geb'].forEach((k) => delete q[k])); return b; };
 // Der Reihe nach die Frage aus jeder Fragen-Tabelle, mit deren Blick auf die Akte (Kind, das woanders lebt: src/fragen/verzeichnis.js, mitDemBlick)
 const FRAGEN = TAB.map((T) => T.frage).filter(Boolean); let dran = 0;
 const WEGE = {
@@ -30,7 +30,7 @@ const WEGE = {
 const voll = (saat) => { const a = start(); a.personen.push(p('andere', 'Olga', '05.06.1950')); A.kennungen(a); TAB.forEach((T, t) => { T.fuelle(a, zufall(saat + t * 31)); }); a.eg = Object.assign(a.eg || {}, { anderer: 'aussen', aussen: Object.assign({ vor: 'Rolf', nach: 'Beispiel', geb: '09.10.1985', staat: 'deutsch' }, (a.eg || {}).aussen) }); if (!a.eg.aussen.vor) a.eg.aussen.vor = 'Rolf'; Object.assign(a.eg.aussen, { geschlecht: 'm' }); TAB.forEach((T, t) => { if (T.name === 'elterngeld') T.fuelle(a, zufall(saat + t)); }); if (saat === 815) (a.personen[2].kg = a.personen[2].kg || {}).beiMir = 'nein'; return alle(alle(a)); };
 let laeufe = 0, geloescht = 0, eintraege = 0; const SAAT = [4711, 815, 99], ROLLE = { ich: 'du', partner: 'Partner', kind: 'Kind', andere: 'andere Person' }, [TEIL, TEILE] = (process.argv[2] || '1/1').split('/').map(Number);
 SAAT.forEach((saat, r) => {
-  if (r % TEILE !== TEIL - 1) return; const v = voll(saat), ids = v.personen.map((q) => q.id).concat('aussen'); ck('Haushalt mit allen Arten von Personen', ['ich', 'partner', 'kind', 'andere'].every((x) => v.personen.some((q) => q.rolle === x)) && !!aussen(v) && !v.vorWechsel, ids);
+  if (r % TEILE !== TEIL - 1) return; const v = Object.assign(voll(saat), { quelleFuer: { probe: { fuer: 'alte Person' } } }), ids = v.personen.map((q) => q.id).concat('aussen'); ck('Haushalt mit allen Arten von Personen', ['ich', 'partner', 'kind', 'andere'].every((x) => v.personen.some((q) => q.rolle === x)) && !!aussen(v) && !v.vorWechsel, ids);
   ids.forEach((id) => Object.keys(WEGE).concat('sicher jemand anderes').forEach((weg) => {
     const sicher = weg === 'sicher jemand anderes', t = 'Haushalt ' + (r + 1) + ', ' + (ROLLE[(wer(v, id) || {}).rolle] || 'Elternteil außerhalb') + ' ' + id + ', ' + weg + ': ', a = kopie(v), alt = kopie(wer(a, id)), neuName = sicher ? { vor: 'Xaver', nach: 'Anders', geb: '17.11.2003' } : { vor: 'Xaver' }; if (sicher && id === 'aussen') return;
     Object.assign(wer(a, id), neuName); alle(a); if (!sicher && WEGE[weg](a, id, true) === false) return; alle(a); laeufe++;
@@ -39,6 +39,8 @@ SAAT.forEach((saat, r) => {
     const ohne = kopie(a); delete ohne.vorWechsel; gleichSicht(t + 'Aufgehobenes wird nicht benutzt', a, ohne); const [w1, w2] = weiter(a); ck(t + 'nicht in der Weitergabe', w1 === w2 && !/vorWechsel|"davor"/.test(w1)); if (i >= 0) ck(t + 'kein Vorschlag daraus', J(vorschlag(a, i)) === J(vorschlag(ohne, i)));
     // Neu geladen: derselbe Stand, es bleibt aufgehoben, auch wenn alle Anträge geöffnet werden
     const b = kopie(a); alle(b); ck(t + 'nach dem Neuladen noch aufgehoben, Angaben unverändert', !!b.vorWechsel && J(kern(b)) === J(nachher));
+    // SoLo merkt sich dazwischen, woher ein Wert stammt (a.quelleFuer): kein Eintrag, Aufgehobenes bleibt. Zurück gilt wieder der Merker von vorher, nicht der für die andere Person
+    { const x = kopie(b); x.quelleFuer = { probe: { fuer: 'neue Person' } }; alle(x); ck(t + 'Herkunft eines Werts gemerkt: noch aufgehoben', !!x.vorWechsel); Object.assign(wer(x, id), { vor: alt.vor, nach: alt.nach, geb: alt.geb }); alle(x); ck(t + 'Herkunft der Werte wie vor dem Wechsel', !x.vorWechsel && J(x.quelleFuer) === J(v.quelleFuer) && J(kern(x)) === J(kern(v))); }
     // 2. alter Name wieder da
     const c = kopie(b); Object.assign(wer(c, id), { vor: alt.vor, nach: alt.nach, geb: alt.geb }); alle(c); gleichSicht(t + 'alter Name wieder da, alles wie vorher', c, v); ck(t + 'nichts mehr aufgehoben', !c.vorWechsel && J(kern(c)) === J(kern(v)));
     //    „Nein, nur berichtigt“: alles bleibt, der neue Name auch

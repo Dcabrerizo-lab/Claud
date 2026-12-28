@@ -114,7 +114,7 @@ var PersonenStand = (function () {
   // Er gilt nur, solange seitdem nichts eingetragen wurde (Prüftext gleich). Die erste Angabe für die neue Person löscht ihn. So kann nichts Altes und Neues zusammenkommen: Zurück geht nur der ganze Stand oder nichts.
   // Zurück: Auf der Karte stehen wieder genau der alte Name und das alte Geburtsdatum, oder jemand wählt „Nein, ich habe nur etwas berichtigt“. Sind mehrere Karten gewechselt, bleiben die anderen gewechselt.
   // Konto und Nummern liegen getrennt: privatAufheben(), privatZurueck()
-  var innen = false, tief = 0, AUTO = /^(personenStand|anlagenWer|gefragt|gesehen|fragenEntwurf|vorWechsel|menschNr|erzeugt|familienstandPruefen)$/; // merkt sich SoLo selbst, keine Angabe der Person
+  var innen = false, tief = 0, AUTO = /^(personenStand|anlagenWer|gefragt|gesehen|fragenEntwurf|vorWechsel|menschNr|erzeugt|familienstandPruefen|quelleFuer)$/; // merkt sich SoLo selbst, keine Angabe der Person (quelleFuer: woher ein Wert aus Check oder Bescheid stammt)
   function fuerMensch(p) { return [glatt(txt(txt(p.vor) + ' ' + txt(p.nach))), A().datum(p.geb)]; }
   function draussen(a) { return a.eg && a.eg.aussen ? { aussen: a.eg.aussen } : {}; }
   function alleHier(a) { return alle(a, draussen(a)); }
