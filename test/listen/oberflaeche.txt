@@ -95,10 +95,12 @@ node test/test-kette-tresor.js
 node test/test-kette-leeren.js
 node test/test-kette-start.js
 node test/test-kette-antraege.js
+node test/test-kette-quelle-gilt.js
 node test/test-reise-eingaben.js
 node test/test-kette-absender.js
 node test/test-kette-bescheid-abgleich.js
 node test/test-formular-stand.js
+node test/test-kette-antragsweg-app.js
 node test/test-ort-geheim.js
 node test/test-kette-antraege-haushalt.js
 node test/test-kette-antraege-stoerung.js
@@ -144,6 +146,7 @@ node test/test-p4-kleine-listen.js
 node test/test-kleine-listen-2.js
 node test/test-kleine-listen-3.js
 node test/test-akte-check-app.js
+node test/test-fehltipp-speicher.js
 node test/test-rechenweg-dom.js
 node test/test-weitergabe-akte.js
 node test/test-pflege-schreiben-alt.js

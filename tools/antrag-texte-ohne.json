@@ -1,5 +1,4 @@
-[
-"fs-offen fs-voll",
+["fs-offen fs-voll",
 "Das machst du von Hand: {1}",
 "ek{1}Brutto",
 "Je nach deinen Antworten kommt noch dazu",
@@ -8,6 +7,12 @@
 "Die Formulare sind noch nicht vollständig. Nur dieses Blatt behältst du, die Formulare gehen an das Amt.",
 "Das trägst du noch ein",
 "{1}/{2}//stand",
+"abgleich:{1}:{2}:{3}",
+"\"vorWechsel\"",
+"abgleich:{1}:{2}:",
+"abgleich:{1}:{2}::{3}",
+"abgleich:{1}:{2}:{3}:{4}",
+", beantragt.",
 "{1}/{2}/{3}/stand",
 "person/{1}/wohnt",
 "Andere Person, lebt nicht bei dir",
@@ -524,5 +529,13 @@
 "MacRomanEncoding",
 "{1}Was_{2}",
 "merkt nur, dass „Nein“ ausdrücklich gewählt wurde",
-"nur Anzeige für die Fachkraft (Wohngeld genauer), wird nie gespeichert"
-]
+"nur Anzeige für die Fachkraft (Wohngeld genauer), wird nie gespeichert",
+"Beantworte das in SoLo, dann füllt SoLo den ganzen Antrag aus. Sonst trägst du alle leeren Felder selbst ein, auch das, was SoLo schon weiß.",
+"iese Person",
+"$1$2 dieser Person",
+"$1 diese Person",
+"A_iban",
+"A_steuer",
+"600px 0px",
+"fa-stelle fa-{1}",
+"fa-stelle fa-{1} fa-klein"]

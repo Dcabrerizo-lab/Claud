@@ -23,6 +23,7 @@
  "bw.keine": "brak",
  "bw.gesp": "najpierw odblokuj",
  "bw.st.neu": "Nowa",
+ "bw.st.arbeit": "W toku",
  "bw.st.gesp": "Zablokowana",
  "bw.plus": "+{n}",
  "bw.f.heute": "dziś",
@@ -63,5 +64,6 @@
  "bw.m.pflege": "Opieka",
  "bw.m.bescheid": "Decyzja",
  "bw.nurFristen": "Tylko sprawy z otwartym terminem",
+ "bw.ohneFrist": "Żadna sprawa nie ma otwartego terminu.",
  "bw.alle": "Pokaż wszystkie sprawy"
 }

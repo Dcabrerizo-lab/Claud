@@ -233,7 +233,7 @@ var AkteCheck = (function () {
       var andereArt = f === 'miete' && aus.some(function (y) { return y.feld === 'wohnart' && y.art === 'widerspruch'; }); // Miete und Kosten im Eigentum sind verschiedene Beträge: nur, wenn die Wohnart aus dem Antrag gilt
       var c = andereArt ? null : imCheck(s, f, o), da = c !== null, art = x.sicher ? (da ? 'widerspruch' : 'leer') : 'unklar', ek = /^einkommen/.test(f);
       // Arbeit: nur der Widerspruch zählt; steht das Einkommen schon in der Liste oder ist es im Jobcenter-Antrag schon entschieden („Stimmt nicht mehr“), nicht doppelt
-      if (/^arbeit/.test(f) && (!da || (!o.alle && aus.some(function (y) { return y.feld === 'einkommen' + f.slice(-1); })) || (c && (a.dochNicht || {})['arbeit|arbeit|' + f.slice(-1) + '|ja']))) return;
+      if (/^arbeit/.test(f) && (!da || (!o.alle && aus.some(function (y) { return y.feld === 'einkommen' + f.slice(-1); })) || (c && A().nichtMehr(a, 'arbeit|arbeit|' + f.slice(-1) + '|ja', s)))) return;
       // In der Akte steht niemand sonst bzw. kein eigenes Einkommen: nur melden, wenn der Check etwas anderes sagt
       if (x.niemand && (!da || (f === 'ausbildung' ? !c || !(c === 'ich' ? x.keinIch : x.keinKind) : f === 'andere' || f === 'schwanger' ? !c : c.art === 'ohne'))) return;
       if (f === 'andere' && x.grund === 'mitbewohner' && c) return; // der Check weiß schon, dass noch jemand da wohnt

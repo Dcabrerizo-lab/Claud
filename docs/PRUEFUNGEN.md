@@ -355,6 +355,20 @@ Stand 25.12.2026 (Frage David: „Wie können wir sicherstellen, dass die angege
 
 **Mitgelieferte Vordrucke** (Schalter, Standard aus; docs/VORDRUCKE-LAENDER.md „Mitliefern“): Job `mitliefern` in `vordruck-waechter.yml` holt die Dateien in einen temporären Ordner und lässt `test/test-vordrucke-mitliefern-browser.js` jeden Vordruck im echten Browser am PC ausfüllen, Schalter an und aus, Feld für Feld gleich wie der Ausfüll-Nachweis. Bei der Familienkasse vergleicht er auch die eingebetteten Daten (XFA). Rot: gleiche Datei zuerst mit `tools/ausfuell-nachweis.js --nur ID` prüfen; ist sie dort grün, liegt es am Weg in der App. Örtlich: `VORDRUCKE_ORDNER=<Ordner> NUR=WG-BY node test/test-vordrucke-mitliefern-browser.js`. Ohne Dateien prüft `test/test-vordrucke-mitliefern.js` den Bau.
 
+## Teilweise gefüllte Formulare
+
+Eine einfache Regel (`src/formulare-paket.js`, Entscheidung 28.12.2026):
+
+| Stand des Antrags | Was SoLo einträgt |
+|---|---|
+| Alle Fragen beantwortet | alles, genau über den normalen Weg |
+| Noch etwas offen | nur Name, Geburtsdatum, Anschrift und Telefon der antragstellenden Person, in den Feldern der Liste `FEST`, und nur, wenn der Wert wörtlich die eigene Angabe ist |
+| Vordruck steht noch nicht fest (`KLAEREN`, z. B. Miete oder Eigentum) | nichts; SoLo nennt die klärende Frage |
+
+„Formular ansehen“ (`src/formular-ansicht.js`) zeigt dieselbe Datei als Bild mit Nummern. Welche Frage zu welchem Feld gehört, sagt `src/formular-stellen.js`: nur Anzeige, nie zum Eintragen. Test `[formular-ansicht]`. Abschalten: `ANSICHT` in `src/antragsweg-app.js`.
+
+Neuer Vordruck: Felder erst in `FEST` eintragen, wenn sie am Vordruck geprüft sind. Test `[paket-teil]` (`test/test-formulare-paket.js`) vergleicht jeden Eintrag mit vollständigen Fortsetzungen zufälliger Haushalte; der Startwert wechselt täglich. Meldet er etwas: ernster Fehler, mit `S=… NUR=… SPUR=1` wiederholen. Die Tabelle der Abhängigkeiten (feinere Regel) liegt abgeschaltet auf dem Zweig `claude/formular-tabelle`.
+
 ## Gesetzes-Wächter
 
 Stand 03.12.2026. Erkennt jede Woche, ob sich der Wortlaut einer Vorschrift geändert hat, auf die SoLo sich stützt.
@@ -723,6 +737,8 @@ Qualitätstor Punkt 3 (13.12.2026, Bewertung geändert durch David am 14.12.2026
 
 **Breite und Herkunft (28.12.2026):** `test/test-antrag-breite.js` vergleicht feste Zufallshaushalte je Antrag mit Prüfzahlen (`test/daten/antrag-breite.json`). Er zeigt, DASS sich etwas ändert. Bei Rot: `node test/test-antrag-breite.js <Einheit> --gegen <Commit davor>` zeigt die geänderten Zeilen; erst ansehen, dann `--neu`. `test/test-antrag-herkunft.js` prüft, ob der Eintrag RICHTIG ist: Jede Eingabe ist einmalig, Mensch, Sorte, Frage und Ja/Nein müssen passen. Schnelle Messung aller Fehler dieser Dateien: Workflow `mutation-breite.yml` (startet durch Änderung an `tools/mutation-breite-auftrag.txt`, 16 Teile), Überlebende je Teil als Artefakt.
 
+**Angaben-Abgleich (28.12.2026):** `test/test-angaben-abgleich.js` prüft jedes Paar „bekannte Leistung × Frage“ über alle Anträge, mit Zufallshaushalten und Gegenprobe. Regeln und Matrix: `docs/ANGABEN-ABGLEICH.md`.
+
 **Vollerhebung je Datei (Freigabe 15.12.2026):** Workflow `mutation-voll.yml` (nur auf Knopfdruck; Eingaben Datei und Zahl der Teile) prüft ALLE eingebauten Fehler einer Datei mit demselben Werkzeug (`MUT_DATEI`, gleiche Fehlerarten, Ablauf-Tests und Ausnahmeliste). Ergebnis: Quote der Datei und `ueberlebende.txt` (Artefakt `mutation-voll-<datei>`, je Zeile `datei:zeile:spalte`, nutzbar für `tools/mutation-schnell.js` mit `MUT_STELLEN`). Grund: Die Stichprobe von 128 Fehlern zieht jeden Lauf neue Stellen; gezielt erledigte Überlebende kommen selten wieder vor, die Quote zeigt so nur die Gesamtabdeckung (Läufe 14./15.12.2026: 76,6–86,7 %). Abarbeiten blockweise nach Funktion (Tests der ganzen Funktion, App-Code nur bei echten Fehlern).
 
 **Nur bei Bedarf (seit 27.12.2026):** Der Monatslauf und die Vollerhebung vor jeder Version sind entfallen; sie dauerte Tage. Gestartet wird sie von Hand für eine Datei, in der die Stichprobe schwach ist. Überlebende werden Issue `pruefung-mutation-voll` und blockweise nach Funktion abgearbeitet.
@@ -733,6 +749,18 @@ Qualitätstor Punkt 3 (13.12.2026, Bewertung geändert durch David am 14.12.2026
 **Nachtests für vorschau.js (21.12.2026, Issue #409):** Die Tests der Prüfrunden 8 und 9, der Miet-Frage und der Bescheid-Fehlerarten bedienen genau dieses Modul, liefen im Mutationslauf aber nicht mit. Sie laufen jetzt als `NACHTESTS` (in `tools/mutation-ablaeufe.js`) erst dann, wenn kein Ablauf-Test den Fehler gemerkt hat (je bis zu 7 Minuten). Kommt ein neuer Test für ein Modul der Abläufe dazu: Name `test-kette-…` wählen oder dort eintragen.
 
 **Hängende Tests (19.12.2026):** `test/haenger.js` ist jedem Test vorgeschaltet (`tools/tests.js`, Mutationswerkzeuge). Endet ein Test, ohne ein Ergebnis zu melden, ist er rot; vorher galt er als grün, weil Node sich beim Warten auf ein nie kommendes Versprechen mit 0 beendet. Ein neuer Test muss deshalb am Ende ein Ergebnis ausgeben (z. B. „… bestanden“).
+
+## Klick-Ziele
+
+Auftrag David 27.12.2026: Jeder Klick führt dorthin, wo er soll. `test/test-klick-ziele.js` (Marke `[klick-ziele]`), Ablauf `klick-ziele.yml` (zwanzig Teile, bei Änderungen an der Oberfläche). Jeder verschiedene Knopf mindestens einmal, am Handy und am PC (David 28.12.2026); jede Antwort im Antrag und im Check: ausgewählt, weiter, „Zurück“ mit behaltener Antwort. Die Auswertung nennt „verschiedene Knöpfe / geklickt / nie geklickt“ und ist rot, wenn etwas ohne begründete Ausnahme (`ausnahmen` in der Tabelle) ungeklickt bleibt.
+
+| Datei | Inhalt |
+|---|---|
+| `test/daten/klick-ziele.json` | Zieltabelle: welches Ziel die Beschriftung verspricht (Seite, Überschrift, Adresse), Ziele der Suche, bekannte Funde mit Grund |
+| `test/klick-lagen.js` | Lagen: in welchem Zustand die App steht (leer, Antrag angefangen, drei Fälle …) |
+
+**Rot, was tun?** „ohne Eintrag“: neuer Knopf. Erst aus der Beschriftung aufschreiben, wohin er führen soll, dann in die Tabelle eintragen. „Ziel“, „Überschrift“, „Zurück“, „Suche“: Der Knopf führt woanders hin; App reparieren, nicht die Tabelle. „ohne Wirkung“: Knopf tut nichts.
+Lokal nur ein Stück: `node test/test-klick-ziele.js --lage check --breite 390 --zeit 200`, mit `KZ_LOG=1` jeder Klick einzeln; Suche allein: `--lage keine --suche 1`.
 
 ## Browser-Technik WebKit und Firefox
 

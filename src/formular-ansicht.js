@@ -1,5 +1,5 @@
 // Formular am Bildschirm ansehen (Auftrag David 28.12.2026, Stufe 2): das ausgefüllte Formular, daneben bzw. darunter die offenen Stellen mit Nummern. Nur ansehen; geändert wird mit den Fragen („Fehlendes ergänzen“).
-// Die Marken liegen über dem Bild, nie in der Datei. Welche Frage zu welchem Feld gehört, sagt src/formulare-paket.js (genau); wo das Feld steht, sagt das PDF selbst.
+// Die Marken liegen über dem Bild, nie in der Datei. Welche Frage zu welchem Feld gehört, sagt src/formular-stellen.js; wo das Feld steht, sagt das PDF selbst.
 // Abschalten: ANSICHT = false in src/antragsweg-app.js. Dann gibt es keinen Knopf, alles andere bleibt gleich. Test: test/test-formular-ansicht.js
 var FormularAnsicht = (function () {
   'use strict';
@@ -13,22 +13,25 @@ var FormularAnsicht = (function () {
     if (!felder) return [[k.replace(/=(ja|nein)$/, ''), null]]; var z = felder[k]; if (!z) return []; if (z.teile) return z.felder.map(function (n) { return [n, null]; }); return [Array.isArray(z) ? [z[0], z[1]] : [z, null]];
   }
   function orte(o, k) { var l = []; namen(o.felder, k).forEach(function (n) { o.widgets.forEach(function (w) { if (w.name === n[0] && (n[1] == null || w.aus === n[1])) l.push(w); }); }); return l; }
+  // Konto und Nummern trägt niemand geraten ein: Kürzel aus vonHand() → Felder. Nur eindeutige Felder der antragstellenden Person
+  var SELBST = { konto: ['iban', 'kIban', 'k1_iban', 'txtfKontoIBAN', 'inhaber', 'k1_inhaber', 'txtfKonto'], 'konto:A': ['A_iban'], steuer: ['steuer'], 'steuer:A': ['A_steuer'], nummern: ['numfStIDNr'], kindergeldnummer: ['kgnr'] };
   // o: { key (Formular), offen: [{ x, felder }], voll: [Kennung, schon eingetragen], felder, widgets: [{ name, aus, seite, x, y, b, h }] (Anteile der Seite, 0 bis 1), frage(x) → { key, text } | null, hand: [{ k, text }] }
-  // → [{ art: 'frage' | 'hand', key, text, felder: [Kennung], stellen: [Widget], nr }]. Mit Stelle zuerst, in Leserichtung nummeriert; ohne Stelle nr = 0
+  // → [{ art: 'frage' | 'selbst' | 'hand', key, text, felder: [Kennung], stellen: [Widget], nr, woanders: gehört zu einem anderen Formular }]. Mit Stelle zuerst, in Leserichtung nummeriert; ohne Stelle nr = 0
   function plan(o) {
-    var l = [], da = {}, wem = {}, fragen = o.offen.map(function (y) { return { x: y.x, k: (y.felder[o.key] || []).filter(function (k) { return o.voll.indexOf(k) < 0; }) }; });
+    var l = [], da = {}, wem = {}, fragen = o.offen.map(function (y) { return { x: y.x, x0: y, k: (y.felder[o.key] || []).filter(function (k) { return o.voll.indexOf(k) < 0; }) }; });
     // Ein Feld, das von mehreren Fragen abhängt, gehört zu der, die am wenigsten anderes ändert (Geburtsdatum des Kindes, nicht „Beantragst du für das Kind?“)
     fragen.forEach(function (y, i) { y.k.forEach(function (k) { if (wem[k] === undefined || fragen[wem[k]].k.length > y.k.length) wem[k] = i; }); });
     fragen.forEach(function (y, i) {
       var q = o.frage(y.x); if (!q) return; var e = da[q.key]; if (!e) { e = da[q.key] = { art: 'frage', key: q.key, x: y.x, text: q.text, felder: [], stellen: [] }; l.push(e); }
+      if (Object.keys(y.x0.felder).some(function (f) { return f !== o.key && y.x0.felder[f].length; })) e.auch = true; if ((y.x0.felder[o.key] || []).length) e.hier = true;
       y.k.forEach(function (k) { if (wem[k] !== i) return; e.felder.push(k); orte(o, k).forEach(function (w) { if (e.stellen.indexOf(w) < 0) e.stellen.push(w); }); });
     });
     // Zwei Fragen für dasselbe Feld (Vorname und Nachname des Kindes): dieselbe Stelle, dieselbe Nummer
     fragen.forEach(function (y) { var q = o.frage(y.x), e = q && da[q.key]; if (!e || e.felder.length || !y.k.length) return; var w = wem[y.k[0]]; if (!y.k.every(function (k) { return wem[k] === w; }) || fragen[w].k.length !== y.k.length) return; var p = o.frage(fragen[w].x); if (p && da[p.key] !== e) e.mit = da[p.key]; });
     var belegt = []; l.forEach(function (e) { belegt = belegt.concat(e.stellen); });
-    o.hand.forEach(function (h) { var m = /^(?:feld|zuLang):(.+)$/.exec(h.k), s = m ? orte(o, m[1]) : h.k === 'unterschrift' ? o.widgets.filter(function (w) { return w.unterschrift; }) : []; l.push({ art: 'hand', key: h.k, text: h.text, felder: m ? [m[1]] : [], stellen: s.filter(function (w) { return belegt.indexOf(w) < 0; }) }); });
+    o.hand.forEach(function (h) { var m = /^(?:feld|zuLang):(.+)$/.exec(h.k), ich = (SELBST[h.k] || []).filter(function (k) { return o.voll.indexOf(k) < 0; }), s = m ? orte(o, m[1]) : h.k === 'unterschrift' ? o.widgets.filter(function (w) { return w.unterschrift; }) : ich.reduce(function (z, k) { return z.concat(orte(o, k)); }, []); l.push({ art: SELBST[h.k] ? 'selbst' : 'hand', key: h.k, text: h.text, felder: m ? [m[1]] : ich, stellen: s.filter(function (w) { return belegt.indexOf(w) < 0; }) }); });
     l.forEach(function (e) { e.stellen.sort(lage); }); var mit = l.filter(function (e) { return e.stellen.length; }).sort(function (a, b) { return lage(a.stellen[0], b.stellen[0]); }), ohne = l.filter(function (e) { return !e.stellen.length; });
-    mit.forEach(function (e, i) { e.nr = i + 1; }); ohne.forEach(function (e) { e.nr = e.mit ? e.mit.nr || 0 : 0; }); return mit.concat(ohne);
+    mit.forEach(function (e, i) { e.nr = i + 1; }); ohne.forEach(function (e) { e.nr = e.mit ? e.mit.nr || 0 : 0; e.woanders = !e.nr && !!e.auch && !e.hier; }); return mit.concat(ohne);
   }
   function lage(a, b) { return a.seite - b.seite || (Math.abs(a.y - b.y) > 0.008 ? a.y - b.y : a.x - b.x); }
   // Alle Felder der Datei mit ihrer Lage auf der Seite
@@ -70,14 +73,15 @@ var FormularAnsicht = (function () {
       });
     });
   }
+  function zeichen(e) { return (e.art === 'frage' ? '' : '✎ ') + e.nr; } // Stift: machst du selbst. Nicht nur an der Farbe zu erkennen
   function marken(a, l) {
     a.blaetter.forEach(function (b) {
       [].slice.call(b.rahmen.querySelectorAll('.fa-stelle')).forEach(function (e) { e.remove(); }); b.liste.textContent = ''; var hier = l.filter(function (e) { return e.nr && (e.mit || e).stellen.some(function (w) { return w.seite === b.nr; }); }).sort(function (x, y) { return x.nr - y.nr; });
-      hier.forEach(function (e) { e.stellen.filter(function (w) { return w.seite === b.nr; }).forEach(function (w, i) { var s = el('span', 'fa-stelle fa-' + e.art + (w.b > 0.07 ? '' : ' fa-klein')); s.setAttribute('aria-hidden', 'true'); s.setAttribute('data-fa-nr', e.nr); s.style.left = w.x * 100 + '%'; s.style.top = w.y * 100 + '%'; s.style.width = w.b * 100 + '%'; s.style.height = w.h * 100 + '%'; if (!i) s.appendChild(el('b', '', String(e.nr))); b.rahmen.appendChild(s); }); });
-      [['frage', 'Fehlt noch'], ['hand', 'Das machst du von Hand']].forEach(function (g) { var t = hier.filter(function (e) { return e.art === g[0]; }); if (t.length) gruppe(b.liste, g[1], t); });
+      hier.forEach(function (e) { e.stellen.filter(function (w) { return w.seite === b.nr; }).forEach(function (w, i) { var s = el('span', 'fa-stelle fa-' + e.art + (w.b > 0.07 ? '' : ' fa-klein')); s.setAttribute('aria-hidden', 'true'); s.setAttribute('data-fa-nr', e.nr); s.style.left = w.x * 100 + '%'; s.style.top = w.y * 100 + '%'; s.style.width = w.b * 100 + '%'; s.style.height = w.h * 100 + '%'; if (!i) s.appendChild(el('b', '', zeichen(e))); b.rahmen.appendChild(s); }); });
+      [['frage', 'Fehlt noch'], ['selbst', 'Das trägst du selbst ein'], ['hand', 'Das machst du von Hand']].forEach(function (g) { var t = hier.filter(function (e) { return e.art === g[0]; }); if (t.length) gruppe(b.liste, g[1], t); });
     });
   }
-  function gruppe(ziel, titel, l) { ziel.appendChild(el('p', 'fs-titel', titel)); var u = el('ul', 'fa-punkte'); l.forEach(function (e) { var z = el('li', 'fa-' + e.art); if (e.nr) { z.setAttribute('data-fa-punkt', e.nr); z.appendChild(el('b', 'fa-nr', String(e.nr))); } z.appendChild(el('span', '', e.text)); u.appendChild(z); }); ziel.appendChild(u); }
+  function gruppe(ziel, titel, l) { ziel.appendChild(el('p', 'fs-titel', titel)); var u = el('ul', 'fa-punkte'); l.forEach(function (e) { var z = el('li', 'fa-' + e.art); if (e.art === 'frage') z.setAttribute('data-fa-frage', e.key || e.text); if (e.nr) { z.setAttribute('data-fa-punkt', e.nr); z.appendChild(el('b', 'fa-nr', zeichen(e))); } z.appendChild(el('span', '', e.text)); u.appendChild(z); }); ziel.appendChild(u); }
   return { plan: plan, felderVon: felderVon, zeigen: zeigen, gruppe: gruppe, schliessen: schliessen, feldVon: function (q) { return FP().feldVon(q); } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FormularAnsicht;

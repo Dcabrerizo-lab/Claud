@@ -129,7 +129,7 @@ var AntragswegApp = (function () {
   function jobcenter(id, tabelle, nur) {
     [['WBA', 'Weiterbewilligungsantrag', 'der Antrag selbst'], ['VM', 'Anlage VM', 'Vermögen'], ['UH3', 'Anlage UH3', 'Elternteil außerhalb des Haushalts'], ['UH1', 'Anlage UH1', 'Unterhalt nach der Trennung'], ['VE', 'Anlage VE', 'zusammen wohnen'], ['HG', 'Anlage HG', 'Verwandte im Haushalt'], ['SV', 'Anlage SV', 'Krankenversicherung'], ['UH2', 'Anlage UH2', 'Unterhalt in der Schwangerschaft'], ['BB', 'Anlage BB', 'besonderer Bedarf']].forEach(function (x) { if (!DATEIEN[x[0]] && AMT[x[0]]) DATEIEN[x[0]] = [[x[1], x[2]], { url: AMT[x[0]] }]; });
     return Object.assign(mitFragen(id, tabelle, 'des Jobcenters'), {
-      fassungen: null, werkzeug: function () { return ctx.lib(); },
+      werkzeug: function () { return ctx.lib(); },
       pruefen: function (L, b) { return PdfAusfuellen.lesen(L, b).then(function (r) { var fa = r.felder && PdfAusfuellen.erkennen(r.felder); if (!fa || fa.antrag !== 'ggeld' || nur.indexOf(fa.vordruck) < 0) return { grund: 'fremd' }; return r.felder.some(function (x) { return x.voll; }) ? { grund: 'voll' } : { vordruck: fa.vordruck }; }); }
     });
   }
@@ -147,9 +147,6 @@ var AntragswegApp = (function () {
   // Kurzantrag: nur, solange noch ein Kind im Haushalt steht
   function kizLaeuft(a) { var l = (a || {}).personen || []; if (l.length && !l.some(function (p) { return p.rolle === 'kind' && !p.lebtWoanders; })) return false; return (ctx.laeuft ? ctx.laeuft() : []).indexOf('kiz') >= 0 || ((a || {}).kiz || {}).laeuft === 'ja'; }
   // ---------- „Formulare jetzt ansehen“ (src/formulare-seite.js): alle gewählten Anträge auf einer Seite. Kein Antrag, deshalb nicht in ANTRAEGE ----------
-  var ANSICHT = true; // „Formular ansehen“ (src/formular-ansicht.js) an oder aus
-  // Welches Feld gehört zu welchem Eintrag? Tabelle der Fassung; null: Der Eintrag nennt das Feld selbst (Jobcenter)
-  function feldTabelle(id, roh, w) { var an = ANTRAEGE[id]; if (id === 'ggeld' || !an.fassungen) return Promise.resolve(null); return WohngeldAntrag.lesen(w.P, roh, an.fassungen()).then(function (r) { try { r.doc.destroy(); } catch (e) { /* schon zu */ } return Object.assign({}, (r.fassung || {}).kopf, (r.fassung || {}).felder); }); }
   var PAKET = { paket: true, stelle: 'des Amts', modul: function () { return FormulareSeite; } }, paketIds = null, kisten = {};
   function tabelleZu(id) { return id === 'ggeld' ? FragenHauptantrag : ANTRAEGE[id].tabelle(); }
   function paketStarten(akte, meins) {
@@ -222,7 +219,7 @@ var AntragswegApp = (function () {
   function lies(key, ok) {
     var v = null, o = null; ctx.laden(key, function (x) { v = x; });
     try { o = v ? JSON.parse(v) : null; } catch (e) { o = null; }
-    if (o && ok(o)) return o;
+    if (o && ok(o)) return key === AKTE ? PersonenStand.zumSpeichern(o) : o;
     if (v) ctx.defekt(key, v); // nicht lesbar: sichern statt überschreiben
     return null;
   }
@@ -236,7 +233,13 @@ var AntragswegApp = (function () {
   }
   // „Mit den letzten Angaben weitermachen“ führt in den Antrag, in dem zuletzt geantwortet wurde (src/spaeter.js, Test [spaeter-tippen]). Bloßes Öffnen zählt nicht
   function benutzt() { if (offen() && antragId && gilt() && window.Spaeter && window.Spaeter.antrag) window.Spaeter.antrag(antragId); }
-  function schreibe(key, o) { if (!gilt()) return; if (key === PRIVAT) { var sz = salzVon(); if (sz && (!o || o.salz !== sz)) o = Object.assign({}, o || { personen: {} }, { salz: sz }); } var ok = ctx.schreiben(key, o == null ? null : JSON.stringify(o)); stand(ok); }
+  // Nummern, die nach „Ja, eine andere Person“ aufgehoben sind (src/personen-stand.js, privatAufheben), bekommt kein Bildschirm zu sehen
+  function liesPrivat() { var p = lies(PRIVAT, privatOk); if (p) delete p.vorWechsel; return p; }
+  function nummernZurueck(a) {
+    var t = null; ctx.laden(PRIVAT, function (x) { t = x; }); if (!t || t.indexOf('"vorWechsel"') < 0) return; // erst ansehen: lies() sichert Unlesbares jedes Mal neu
+    var p = lies(PRIVAT, privatOk); if (!p || !p.vorWechsel || !PersonenStand.privatZurueck(a, p)) return; ctx.schreiben(PRIVAT, JSON.stringify(p)); delete p.vorWechsel; [Antragsfragen, Antragsweg].forEach(function (M) { M.privatNeu(kopie(p)); });
+  }
+  function schreibe(key, o) { if (!gilt()) return; if (key === PRIVAT) { if (o && offeneAkte) { var h = !!offeneAkte.vorWechsel; o = PersonenStand.privatAufheben(offeneAkte, lies(PRIVAT, privatOk), kopie(o)); if (h && !offeneAkte.vorWechsel) ctx.schreiben(AKTE, JSON.stringify(PersonenStand.zumSpeichern(offeneAkte))); /* neue Nummer für die neue Person: Aufgehobenes ist weg */ } var sz = salzVon(); if (sz && (!o || o.salz !== sz)) o = Object.assign({}, o || { personen: {} }, { salz: sz }); } if (key === AKTE && o) PersonenStand.zumSpeichern(o); var ok = ctx.schreiben(key, o == null ? null : JSON.stringify(o)); if (key === AKTE && o) nummernZurueck(o); stand(ok); }
   // Ehrlich sagen, ob wirklich gespeichert ist (Speicher voll oder gesperrt): erst nach dem Schreiben, nur der neueste Lauf
   var standNr = 0, wartend = false; // wartend: Werte vom Papier sind gelesen, aber noch nicht übernommen
   // Werte vom Papier sind noch nicht übernommen und jemand will weg: einmal stehen bleiben und es sagen, erst das zweite Mal geht. Für Zurück (Knopf, Taste, Browser), „Aufhören“, die Leiste (src/pc-ansicht.js) und den Kopf im Fall (src/arbeitsplatz.js)
@@ -335,16 +338,16 @@ var AntragswegApp = (function () {
   function nebenbei(tun) { try { tun(); } catch (e) { setTimeout(function () { throw e; }, 0); } }
   function platz(kasten, ids, fertig, nurLesen) {
     if (!ctx || !ctx.vorgang() || offen()) return null; lauf++; holSeite = false; neben = null; vgId = ctx.vorgang(); platzAn = true; box = kasten;
-    ids = ids.map(function (x) { return AUCH[x] || x; }).filter(function (x, i, l) { return tabelleKann(x) && l.indexOf(x) === i; }); var akte = lies(AKTE, akteOk) || Akte.leer(), privat = lies(PRIVAT, privatOk), meine = ++oeffnung, v0 = vgId, meins = function () { return meine === oeffnung && v0 === vgId && gilt(); }, ch = ctx.check(); offeneAkte = akte;
+    ids = ids.map(function (x) { return AUCH[x] || x; }).filter(function (x, i, l) { return tabelleKann(x) && l.indexOf(x) === i; }); var akte = lies(AKTE, akteOk) || Akte.leer(), privat = liesPrivat(), meine = ++oeffnung, v0 = vgId, meins = function () { return meine === oeffnung && v0 === vgId && gilt(); }, ch = ctx.check(); offeneAkte = akte;
     var k = { akte: akte, speichern: function (a) { if (!meins() || nurLesen) return; schreibe(AKTE, a); nebenbei(function () { AkteCheckApp.nachAntwort(); }); if (typeof StatBeratung !== 'undefined') nebenbei(function () { ids.forEach(function (x) { StatBeratung.benutzt('antrag', x); }); }); }, privat: privat, speichernPrivat: function (p) { if (!meins() || nurLesen) return; k.privat = kopie(p); schreibe(PRIVAT, p); }, tag: heute, vorgang: ctx.vorgang, kopf: true, eingebettet: function () { if (meins()) fertig(); },
       check: ausDemCheck(ch), pdf: {} };
     fragenKontext(k, akte, ids); Antragsfragen.oeffnen(kasten, k);
     return { akte: akte, ids: ids, meins: meins, speichern: function () { k.speichern(akte); }, tabelle: function (id) { return ANTRAEGE[AUCH[id] || id].tabelle(); },
-      konto: function () { var alle = akte.personen.map(function (p, i) { return i; }); konto({ konto: true, steuer: alle, geschlecht: alle }, function (p) { k.privat = p; if (meins()) fertig(); }); }, kontoDa: function () { var p = lies(PRIVAT, privatOk) || {}; return !!Akte.iban(p.iban); } };
+      konto: function () { var alle = akte.personen.map(function (p, i) { return i; }); konto({ konto: true, steuer: alle, geschlecht: alle }, function (p) { k.privat = p; if (meins()) fertig(); }); }, kontoDa: function () { var p = liesPrivat() || {}; return !!Akte.iban(p.iban); } };
   }
   function starten() {
     if (antragId && typeof StatBeratung !== 'undefined') StatBeratung.benutzt('antrag', antragId); // Vorschlag für die Themen (src/stat-beratung.js)
-    var akte = lies(AKTE, akteOk) || Akte.leer(), privat = lies(PRIVAT, privatOk), k = null, ch = ctx.check(); offeneAkte = akte; laufSeite = absSeite = neuSeite = null;
+    var akte = lies(AKTE, akteOk) || Akte.leer(), privat = liesPrivat(), k = null, ch = ctx.check(); offeneAkte = akte; laufSeite = absSeite = neuSeite = null;
     // Jedes Öffnen bekommt seine eigene Nummer: Ein Rückruf von vorher (Speichern, Vordruck, fertige Datei) darf nach Schließen oder Vorgangswechsel nichts mehr schreiben oder ausgeben
     var meine = ++oeffnung, v0 = vgId, meins = function () { return meine === oeffnung && v0 === vgId && gilt(); };
     if (antrag.paket) { startId = 'formulare'; paketStarten(akte, meins); return; }
@@ -389,8 +392,8 @@ var AntragswegApp = (function () {
   }
   // Seite „Konto und Nummern“ (src/antrag-konto.js) im selben Blatt; danach zeichnet der Fragen-Bildschirm seine Seite neu
   function konto(brauch, weiter) {
-    var p = lies(PRIVAT, privatOk); holSeite = false; lauf++;
-    neben = function (neu) { neben = null; lauf++; if (gilt()) weiter(neu === undefined ? lies(PRIVAT, privatOk) : neu); };
+    var p = liesPrivat(); holSeite = false; lauf++;
+    neben = function (neu) { neben = null; lauf++; if (gilt()) weiter(neu === undefined ? liesPrivat() : neu); };
     AntragKonto.zeigen(box, { akte: offeneAkte, privat: p, brauch: brauch, speichern: function (x) { schreibe(PRIVAT, x); benutzt(); }, antwort: function (p, gleich, frage) { PersonenStand.entscheide(offeneAkte, p.id, gleich, null, frage); schreibe(AKTE, offeneAkte); benutzt(); }, fertig: function (x) { if (neben) neben(x); } });
   }
   // Seite „Vom Papier übernehmen“ (src/belege-seite.js) im selben Blatt; weiter(tun, n): tun() schreibt die bestätigten Werte, null = nichts übernommen. Spätes Lesen nach Schließen oder Vorgangswechsel gilt nicht mehr
@@ -469,7 +472,7 @@ var AntragswegApp = (function () {
   function formTeile(id, a0, privat, tag) {
     var a = kopie(a0), pr = kopie(privat) || { personen: {} }, m = {}, k = function (x) { return x.vordruck + ':' + ((a.personen[x.person || 0] || {}).id || ''); }, t = ANTRAEGE[id]; pr.personen = pr.personen || {};
     if (!t.fragen) { Akte.formulare(a, tag).forEach(function (x) { if (/^(HA|WEP|KI|KDU|EK|VM)$/.test(x.vordruck)) m[k(x)] = JSON.stringify(Akte.eintraege(a, x.vordruck, x.person || 0, tag).concat(Akte.privatEintraege(a, pr, x.vordruck, x.person || 0, tag))); }); return m; }
-    var T = t.tabelle(), N = FragenVerzeichnis.fuer(T), e = { a: a, privat: pr, tag: tag, land: wo(a).land, form: formVon(a, T.antrag) }; if (T.lauf) T.lauf(a, tag, e.land);
+    var T = t.tabelle(), N = FragenVerzeichnis.fuer(T), e = { a: a, privat: pr, tag: tag, land: wo(a).land, form: formVon(a, T.antrag) }; FragenVerzeichnis.lauf(T, a, tag, e.land);
     var fo = N.formulare(e), bl = N.blatt(e); fo.forEach(function (x) { if (x.vordruck) m[k(x)] = JSON.stringify(N.eintraege(e, x)); }); m.blatt = JSON.stringify(bl || [m, fo.filter(function (x) { return !x.vordruck; }).map(function (x) { return N.eintraege(e, x); })]); /* Land ohne Datei: Das Blatt zeigt dieselben Einträge */ var b = N.schreiben(e); if (b.length) m.brief = JSON.stringify(b); return m;
   }
   // Eben erzeugt: Formulare (Liste aus formulare()) oder „blatt“/„brief“ (gedruckt); e: genau der Stand, der eingetragen wurde
@@ -480,12 +483,12 @@ var AntragswegApp = (function () {
   // Nach einem Umzug fehlt der Stand ganz (ohne grund): Dann passen die Formulare wirklich nicht mehr
   // „Stimmt das noch?“ ist noch offen: Die Angaben ruhen, erst nach der Bestätigung lässt sich vergleichen. Bis dahin bleibt das letzte Ergebnis
   function standOffen(id, a0, pr) {
-    var t = ANTRAEGE[id]; if (!t.fragen) return false; var a = kopie(a0), T = t.tabelle(), e = { a: a, privat: kopie(pr) || { personen: {} }, tag: heute(), land: wo(a).land, form: formVon(a, T.antrag) }; if (T.lauf) T.lauf(a, e.tag, e.land);
+    var t = ANTRAEGE[id]; if (!t.fragen) return false; var a = kopie(a0), T = t.tabelle(), e = { a: a, privat: kopie(pr) || { personen: {} }, tag: heute(), land: wo(a).land, form: formVon(a, T.antrag) }; FragenVerzeichnis.lauf(T, a, e.tag, e.land);
     var l = FragenVerzeichnis.fuer(T).fehlende(e); if (T.buendeln) l = T.buendeln(l, a); return l.some(function (x) { return ((T.fragen || {})[x.id] || {}).art === 'stand' && x.grund === 'veraltet'; });
   }
   // Nach jeder Seite und beim Schließen: Welche Formulare passen nicht mehr? Verglichen wird der gespeicherte Stand; „Meine Anträge“ liest nur das Ergebnis (src/antragsweg-lader.js veraltet)
   function formularPruefen() {
-    if (!offeneAkte || !gilt() || !offeneAkte.erzeugt) return; var a = lies(AKTE, akteOk), pr = lies(PRIVAT, privatOk), neu = false, sz = salzVon(); if (!a || !a.erzeugt) return;
+    if (!offeneAkte || !gilt() || !offeneAkte.erzeugt) return; var a = lies(AKTE, akteOk), pr = liesPrivat(), neu = false, sz = salzVon(); if (!a || !a.erzeugt) return;
     Object.keys(a.erzeugt).forEach(function (id) { var alt = false; if (!Object.prototype.hasOwnProperty.call(ANTRAEGE, id)) return; try { if (standOffen(id, a, pr)) return; alt = FormularStand.veraltet(a, id, heute(), function (tag) { return formTeile(id, a, pr, tag); }, sz); } catch (e) { return; } if (alt !== !!a.erzeugt[id].alt) { neu = true; if (alt) a.erzeugt[id].alt = true; else delete a.erzeugt[id].alt; } });
     if (neu) { offeneAkte.erzeugt = a.erzeugt; schreibe(AKTE, a); }
   }
@@ -674,6 +677,9 @@ var AntragswegApp = (function () {
   // DABEI: Kürzel wie abrufId → [Datei, Prüfwert sha256-…, Abrufdatum, gilt bis]; nach „gilt bis“ nimmt SoLo die Datei nicht mehr (sie kann veraltet sein); null = aus, dann ist alles wie ohne diesen Abschnitt. Datei liegt neben der App in vordrucke/ und wird erst jetzt geladen,
   // oder steckt als Datenblock solo-vordruck-<Datei> in der Seite. Fehlt sie, ist sie verändert oder unbekannt: der Weg ohne mitgelieferte Dateien.
   var DABEI = /*VORDRUCKE-DABEI*/ null;
+  var ANSICHT = /*ANSICHT*/ true; // „Formular ansehen“ (src/formular-ansicht.js) an oder aus
+  // Welches Feld gehört zu welchem Eintrag? Tabelle der Fassung; null: Der Eintrag nennt das Feld selbst (Jobcenter)
+  function feldTabelle(id, roh, w) { var an = ANTRAEGE[id]; if (id === 'ggeld' || !an.fassungen) return Promise.resolve(null); return WohngeldAntrag.lesen(w.P, roh, an.fassungen()).then(function (r) { try { r.doc.destroy(); } catch (e) { /* schon zu */ } return Object.assign({}, (r.fassung || {}).kopf, (r.fassung || {}).felder); }); }
   function dabeiGilt(id) { var d = DABEI[id]; return !!d && heute() <= d[3] && Date.parse(d[2]) - Date.parse(heute()) <= 864e5; } // Gerätedatum mehr als einen Tag vor dem Abruf: Uhr falsch, dann ist „gilt bis“ nichts wert
   function mitgeliefert(id) {
     var d = DABEI[id], el1 = d && document.getElementById('solo-vordruck-' + d[0]); if (!d) return Promise.resolve(null);

@@ -37,8 +37,10 @@ var FragenHauptantrag = (function () {
       lies: function (k) { var l = ids(k), j = (k.p || {}).jn || {}, ja = l.filter(function (id) { return gedreht(id, j[id]) === 'ja'; }); return ja.length ? ja : l.length && l.every(function (id) { return j[id]; }) ? ['Keine'] : []; },
       setz: function (k, v) { var j = k.p.jn = k.p.jn || {}; v = v || []; ids(k).forEach(function (id) { if (!v.length) delete j[id]; else j[id] = gedreht(id, v.indexOf(id) >= 0 ? 'ja' : 'nein'); }); } };
   }
-  function buendeln(l) {
+  function buendeln(l, a) {
     var aus = [], da = {}; l.forEach(function (x) {
+      // Widerspruch zu einem anderen Antrag (Akte.ausAnderen): Kindergeld als seine eigene Frage, sonst „Auf wen trifft das zu?“
+      if (x.bekannt) { var i = x.id === 'kindergeld' ? ((a || {}).personen || []).map(function (p) { return p.id; }).indexOf(x.bekannt.key.split(':')[3]) : -1; aus.push(i >= 0 ? { id: 'kindergeld', seite: 'haEinnahmen', person: i, grund: x.grund, bekannt: x.bekannt } : { id: 'anderswo', seite: 'haCheck', grund: x.grund, bereich: x.bekannt.key, bekannt: x.bekannt }); return; }
       if (x.fakt) { aus.push({ id: 'fakt', seite: 'haCheck', grund: x.grund, bereich: x.fakt }); return; }
       if (x.grund || x.person == null || !istJn(x.id)) { aus.push(/^ag/.test(x.id) ? Object.assign({}, x, { id: 'ag' }) : x.seite === 'vermoegen' && x.id !== 'autos' && !x.grund ? { id: 'besitz', seite: 'haBesitz' } : Object.assign({}, x, x.seite === 'vermoegen' ? { seite: 'haBesitz' } : x.seite === 'einnahmen' ? { seite: 'haEinnahmen' } : x.seite === 'beginn' ? { seite: 'haBeginn' } : { lage: 1, gesundheit: 1, frueher: 1 }[x.seite] ? { seite: 'haLage' } : null)); return; }
       var g = gruppeVon(x.id), key = g + '/' + x.person; if (!da[key]) aus.push(da[key] = { id: g, seite: g.slice(2), person: x.person, ids: [] }); da[key].ids.push(x.id);
@@ -58,11 +60,16 @@ var FragenHauptantrag = (function () {
       if (s.art === 'arbeit') p.arbeit = 'ja'; else if (s.art === 'jn') (p.jn = p.jn || {})[t[1]] = t[3]; else p.einnahmen = (p.einnahmen || []).filter(function (x) { return x !== 'Keine'; }).concat(t[1]);
     } };
 
+  // „In einem anderen Antrag steht …“ (src/leistungen-bekannt.js). Was dort steht, zeigt der Kasten über der Frage; „Meine Antwort hier stimmt“ ist ein eigener Knopf (src/antragsfragen.js)
+  function ausAnderem(k) { return A().ausAnderen(k.a, k.tag).filter(function (x) { return x.bekannt.key === (k.x.bereich || ''); })[0] || null; }
+  var anderswo = { art: 'wahl', zurueckAnders: true, text: 'Tippe unten an, auf wen das zutrifft.', wahl: function (k) { var s = ausAnderem(k); return s ? s.wer.map(function (i) { return [String(i), i ? k.namen(i) : 'Ich']; }) : []; }, lies: function () { return undefined; },
+    setz: function (k, v) { var s = v === undefined || v === '' || v === null ? null : ausAnderem(k), p = k.a.personen[+v]; if (!s || !p || s.wer.indexOf(+v) < 0) return; if (s.seite === 'einnahmen') p.einnahmen = (p.einnahmen || []).filter(function (x) { return x !== 'Keine' && x !== s.id; }).concat(s.id); else (p.jn = p.jn || {})[s.id] = 'ja'; } };
+
   function feld(id, art, t, mehr) { return Object.assign({ art: art, text: t, lies: function (k) { return k.p[id]; }, setz: function (k, v) { k.p[id] = v; } }, mehr); }
   var arbeitet = function (k) { return (k.p || {}).arbeit === 'ja'; }, AG = { ag: 'Wie heißt der Arbeitgeber?', agStr: 'Straße', agNr: 'Hausnummer', agPlz: 'Postleitzahl', agOrt: 'Ort' }, agFelder = {};
   Object.keys(AG).forEach(function (f) { agFelder[f] = { art: 'text', text: AG[f], kurz: /Nr|Plz/.test(f), ziffern: f === 'agPlz' }; }); agFelder.agPlz.zufall = function (k, z) { return String(z.zahl(10000, 99998)); };
   var fragen = Object.assign({
-    personGewechselt: PST.frage(), fakt: fakt,
+    personGewechselt: PST.frage(), fakt: fakt, anderswo: anderswo,
     'g:haLage': gruppe(), 'g:haGesundheit': gruppe(), 'g:haFrueher': gruppe(), 'g:haAufenthalt': gruppe(), 'g:haKasse': gruppe(), 'g:haArbeit': gruppe(),
     arbeit: feld('arbeit', 'jn', J.du('Arbeitest du gerade bei einem Arbeitgeber?', 'Arbeitet {n} gerade bei einem Arbeitgeber?'), { hilfe: 'Auch Minijob, Ausbildung oder Ferienjob.' }),
     ag: { art: 'liste', max: 1, text: J.du('Wo arbeitest du?', 'Wo arbeitet {n}?'), hilfe: 'Name und Anschrift stehen auf der Lohnabrechnung.', wenn: arbeitet, felder: agFelder, lies: function (k) { var o = {}; Object.keys(AG).forEach(function (f) { if (txt(k.p[f])) o[f] = k.p[f]; }); return Object.keys(o).length ? [o] : []; }, setz: function (k, l) { var o = (l || [])[0] || {}; Object.keys(AG).forEach(function (f) { k.p[f] = o[f] || ''; }); } },

@@ -15,7 +15,7 @@
 //   hinweise(e)          → Sätze, die vor dem Drucken zu lesen sind;  online: Adresse, wenn der Antrag im Netz gestellt wird
 var FragenVerzeichnis = (function () {
   'use strict';
-  /* global Akte, AkteAnlagen, AlgAntrag, AntragBogen, AsylblgAntrag, AusweisAntrag, BafoegAntrag, ButAntrag, ElterngeldAntrag, Gehoert, Gleich, KindergeldAntrag, KinderzuschlagAntrag, KizKurzAntrag, PdfAusfuellen, PersonenStand, PflegegradAntrag, RundfunkAntrag, SozialhilfeAntrag, UvgAntrag, WbsAntrag, WbsFelder, WohngeldAntrag */
+  /* global Akte, AkteAnlagen, AlgAntrag, AntragBogen, AsylblgAntrag, AusweisAntrag, BafoegAntrag, ButAntrag, ElterngeldAntrag, Gehoert, Gleich, KindergeldAntrag, KinderzuschlagAntrag, KizKurzAntrag, LeistungenBekannt, PdfAusfuellen, PersonenStand, PflegegradAntrag, RundfunkAntrag, SozialhilfeAntrag, UvgAntrag, WbsAntrag, WbsFelder, WohngeldAntrag */
   var node = typeof module !== 'undefined' && typeof require === 'function';
   var K = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('../akte.js') : null; }, W = function () { return typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('../wohngeld-antrag.js') : null; }, B = function () { return typeof AntragBogen !== 'undefined' ? AntragBogen : node ? require('../antrag-bogen.js') : null; };
   var WF = function () { return typeof WbsFelder !== 'undefined' ? WbsFelder : node ? require('../wbs-felder.js') : null; }, PA = function () { return typeof PdfAusfuellen !== 'undefined' ? PdfAusfuellen : node ? require('../pdf-ausfuellen.js') : null; };
@@ -109,7 +109,7 @@ var FragenVerzeichnis = (function () {
   }
   function sozial(a) { try { var M = SOZ(), H = typeof Gehoert !== 'undefined' ? Gehoert : node ? require('../gehoert.js') : null, r = a.gs && M && M.bezuege && H ? M.bezuege(a).filter(function (x) { return x.id === 'gleich:wohnung'; })[0] : null; return r ? { r: r, G: H } : null; } catch (_) { return null; } }
   function umzug(a, T, wert, tag, setz) {
-    var M = T.modul && T.modul(), l = wohnungen(a, tag), q = l.filter(function (x) { return ist(M, x.w); })[0], andere = wert === 'ja' || wert === 'andere', gleich = function (x, y) { var GL = typeof Gleich !== 'undefined' ? Gleich : node ? require('../gleich.js') : null; return !!x && !!y && GL.anschrift(x, y); }; setz();
+    var M = T.modul && T.modul(), l = wohnungen(a, tag), q = l.filter(function (x) { return ist(M, x.w); })[0], andere = wert === 'ja' || wert === 'andere', gleich = function (x, y) { var GL = typeof Gleich !== 'undefined' ? Gleich : node ? require('../gleich.js') : null; return !!x && !!y && GL.anschrift(x, y); }; setz(); if (andere || wert === 'nein') K().quelleUmzug(a, andere); // auch die Werte aus dem Check gehören zu einer Wohnung [quelle-gilt]
     if (q) l.forEach(function (x) { if (x !== q && gleich(x.alt, q.alt)) x.setz(andere); });
     // Sozialhilfe nutzt die Miete der Akte. Ist dort nicht vermerkt, für welche Wohnung Angaben gelten, bleibt die Miete sichtbar, aber der Stand fällt weg: erst bestätigen, dann eintragen. Quadratmeter, Heizung usw. fragt SoLo neu
     var s = andere && !(ist(M, W) && (a.wg || {}).schonDa === 'nein') ? sozial(a) : null; if (!s) return; var zu = s.r.o.zu || {}, unklar = s.r.felder.filter(function (f) { return s.r.da(f) && !zu[f]; }); unklar.forEach(function (f) { s.r.weg(f); }); if (unklar.length) delete a.gs.stand;
@@ -118,6 +118,17 @@ var FragenVerzeichnis = (function () {
   // Offen, ob noch derselbe Mensch auf einer Karte steht (src/personen-stand.js unklar): Bis zur Antwort füllt kein Antrag etwas, auch nicht zu den anderen Personen. roh: ohne diese Sperre (für die Tests)
   function unklar(a) { var P = typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('../personen-stand.js') : null; return !!P && P.unklar(a).length > 0; }
   function erstFragen(N) { var aus = Object.assign({}, N, { roh: N.roh || N }); ['eintraege', 'blatt', 'schreiben', 'beiblatt'].forEach(function (f) { if (typeof N[f] === 'function') aus[f] = function (e) { return unklar(e.a) ? [] : N[f].apply(N, arguments); }; }); return aus; }
-  return { fuer: function (T) { var N = T.weg || finden(T); return N ? erstFragen(mitBlick(N, T)) : null; }, woanders: woanders, tabelle: tabelle, umzugsfrage: umzugsfrage, umzug: umzug, weg: weg, akte: K };
+  // Aufräumen eines Antrags vor jedem Lesen (T.lauf). Immer hierüber: Was dabei wegfällt, ist kein Eintrag des Nutzers (src/personen-stand.js, vorWechsel)
+  function lauf(T, a, tag, land) { if (!T.lauf) return; (typeof PersonenStand !== 'undefined' ? PersonenStand : require('../personen-stand.js')).mitStand(a, function () { T.lauf(a, tag, land); }); }
+  // ---------- Antwort widerspricht einer Angabe, die SoLo schon kennt (src/leistungen-bekannt.js) ----------
+  // Die Frage kommt wieder; bis die Person sie klärt, bleibt die Antwort aus Vordruck, Blatt und Brief. Widerspruch, den der Rechenteil selbst meldet, geht vor
+  var LB = function () { return typeof LeistungenBekannt !== 'undefined' ? LeistungenBekannt : node ? require('../leistungen-bekannt.js') : null; };
+  function streit(N, T, e) { if (!LB() || !T.antrag || !e || !e.a) return []; var t = tabelle(T); try { return LB().streit(T.antrag, e, function (id) { return (t.fragen || {})[id]; }, function (b) { return N.fehlende(Object.assign({}, e, { a: b })); }); } catch (x) { if (LB().streng) throw x; return []; } }
+  function mitBekanntem(N, T) {
+    var aus = Object.assign({}, N); aus.fehlende = function (e) { var l = N.fehlende(e), s = l.some(function (x) { return x.id === 'keinKind'; }) ? [] : streit(N, T, e); return l.concat(s.filter(function (x) { return !l.some(function (y) { return y.id === x.id && y.person === x.person && y.grund; }); })); };
+    ['eintraege', 'blatt', 'schreiben', 'beiblatt', 'vonHand'].forEach(function (f) { if (typeof N[f] !== 'function') return; aus[f] = function (e) { var s = streit(N, T, e); if (!s.length) return N[f].apply(N, arguments); var b = JSON.parse(JSON.stringify(e.a)), t = tabelle(T), w = [].slice.call(arguments); s.forEach(function (x) { var i = x.person == null ? null : x.person, q = t.fragen[x.bekannt.frage]; var kk = { a: b, privat: e.privat || { personen: {} }, tag: e.tag, land: e.land, form: e.form, x: x, i: i, p: i == null ? null : b.personen[i], name: '', namen: function () { return ''; }, eintrag: {} }; if (x.bekannt.geld) LB().geldLeeren(b, i, q, kk); else q.setz(kk, x.bekannt.leer); }); w[0] = Object.assign({}, e, { a: b }); return N[f].apply(N, w); }; });
+    return aus;
+  }
+  return { lauf: lauf, fuer: function (T) { var N = T.weg || finden(T); return N ? erstFragen(mitBekanntem(mitBlick(N, T), T)) : null; }, woanders: woanders, tabelle: tabelle, umzugsfrage: umzugsfrage, umzug: umzug, weg: weg, akte: K };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenVerzeichnis;

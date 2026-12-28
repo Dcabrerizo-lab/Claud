@@ -1251,7 +1251,7 @@
   {
    "id": "nv-ruecksprung",
    "bereich": "Bedienung",
-   "pruefung": "Schnell weitertippen, während der Browser noch zurückgeht (popstate verzögert, auch über 1,5 s): kein Rücksprung auf Start; echtes Zurück, Vorwärts, Android-Taste und Direktlink unverändert",
+   "pruefung": "Schnell weitertippen, während der Browser noch zurückgeht (popstate verzögert, auch über 1,5 s): kein Rücksprung auf Start; echtes Zurück, Vorwärts, Android-Taste und Direktlink unverändert; nach „Zurück“ rückt die Seite an die alte Stelle, aber nie mehr, sobald jemand tippt, rollt oder eine Taste drückt",
    "herkunft": "Fund 25.12.2026 (alter Fehler)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -1350,7 +1350,7 @@
   {
    "id": "be-beratung",
    "bereich": "Bedienung",
-   "pruefung": "Beratungsmodus: Ergebnisblatt, Antragsmappe, Klient zusammenstellen, Gesprächsansicht, Profi-Ansicht",
+   "pruefung": "Beratungsmodus: Ergebnisblatt, Antragsmappe, Klient zusammenstellen, Gesprächsansicht, Profi-Ansicht; Lizenz-Rückmeldung folgt dem Sprachwechsel bei offener Seite ([pl-sprache], Fund Zufallsreise 27.12.2026, Fehlerart „fertiger Text statt Schlüssel gemerkt“)",
    "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -1712,6 +1712,44 @@
    "risiko": "niedrig",
    "test": [
     "test/test-menue-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-alle-fristen",
+   "bereich": "Bedienung",
+   "pruefung": "„Alle Fristen“ im Menü (Handy und PC): eigene Vorgänge bzw. in der Beratung die Fallliste nur mit Frist; ohne Frist ein klarer Satz; Zurück an die vorige Stelle, nie in einen anderen Vorgang; Ansicht für Ratsuchende: nie Name, Titel oder Datum eines anderen Falls",
+   "herkunft": "Entscheidung David 28.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-alle-fristen-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-fall-wege",
+   "bereich": "Bedienung",
+   "pruefung": "Beratung: „Zurück“ in Fristen, Pflege und Briefe eines Falls führt in den Reiter, aus dem man kam, nie auf die Fallliste; Ordner hat „Für Klient zusammenstellen“; „Neu“ in der Fallliste nur ohne Eintrag, danach „In Arbeit“; Landespflegegeld unter „Meine Anträge“ auch bei Anschrift außerhalb Bayerns",
+   "herkunft": "Liste David 28.12.2026",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fall-wege-browser.js"
    ],
    "fassungen": [
     "start"
@@ -4569,7 +4607,7 @@
   {
    "id": "be-erg-inhalt",
    "bereich": "Bedienung",
-   "pruefung": "Ergebnisseite mit Zeilen: 240 Zufallshaushalte in 13 Sprachen, jede Leistung genau einmal in der Liste ihrer Stufe, Betrag, Stelle, Hinweis, Entweder-oder, Knopf und Zahl vollständig, ernste Hinweise nie zugeklappt, Ergebnisblatt mit denselben Hinweisen [erg-inhalt]",
+   "pruefung": "Ergebnisseite mit Zeilen: 240 Zufallshaushalte in 13 Sprachen, jede Leistung genau einmal in der Liste ihrer Stufe, Betrag, Stelle, Hinweis, Entweder-oder, Knopf und Zahl vollständig, ernste Hinweise nie zugeklappt, Ergebnisblatt mit denselben Hinweisen; oben genannte Hilfen stehen offen, „Am meisten bringt dir“ nie kleiner als eine Zeile, offener Unterhalt auch oben [erg-inhalt]",
    "herkunft": "Auftrag David 28.12.2026 (Ergebnisseite: alles berücksichtigen, übersichtlich, keine Fehler)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4588,7 +4626,7 @@
   {
    "id": "be-erg-zeilen",
    "bereich": "Bedienung",
-   "pruefung": "Ergebnisseite im Browser: Zeile mit Tastatur und Vorlesen [erg-zeile], Rückweg zur selben Zeile an derselben Stelle [erg-rueckweg], „Genauer rechnen“ oben, wenn die Einstufung unsicher ist [genau-oben], Drucken aufgeklappt",
+   "pruefung": "Ergebnisseite im Browser: Zeile mit Tastatur und Vorlesen [erg-zeile], Betrag in 13 Sprachen und drei Breiten in Liste und Karte gleich [betrag-ueberall], Rückweg zur selben Zeile an derselben Stelle [erg-rueckweg], „Genauer rechnen“ oben, wenn die Einstufung unsicher ist [genau-oben], Drucken aufgeklappt",
    "herkunft": "Auftrag David 28.12.2026 (Ergebnisseite: alles berücksichtigen, übersichtlich, keine Fehler)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -4632,6 +4670,63 @@
    "risiko": "hoch",
    "test": [
     "test/test-einmal-eingeben.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-quelle-gilt",
+   "bereich": "Bedienung",
+   "pruefung": "Kein Nachweis = kein Angebot: jeder übernommene Wert (Miete, Heizkosten, Postleitzahl, Pflegegrad, Brutto je Person, Bescheid) mal jede Wechselart (andere Person, andere Wohnung, Karte neu, Frage offen) mal Herkunft der Akte (neu geladen, ohne Merker, altes Format, Weitergabe hin, zurück, ungeöffnet); Gegenprobe ohne Wechsel; Form des Nachweises in der Weitergabe; Einkommen ab dem Folgemonat gekennzeichnet; Gegenseite: fehlende Einnahme aus dem Check hält „Weiter“ immer an, auch nach jedem Wechsel; „Stimmt nicht mehr“ nur für denselben Stand; Notschalter schaltet nur das Anbieten ab [quelle-gilt]",
+   "herkunft": "Prüferfunde 28.12.2026 (zwei ernste: alter Wert für die neue Person bei offener Frage und nach der Weitergabe)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-quelle-gilt.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-quelle-kette",
+   "bereich": "Bedienung",
+   "pruefung": "In der gebauten App mit zwei Fällen: Nummer aus dem Bescheid und Miete aus dem Check nur im eigenen Fall, nicht nach Schließen, Umzug, Personenwechsel, Neuladen oder in einer Akte ohne Nachweis; im Check nachträglich ergänzte Rente wird im Antrag genannt und hält an [quelle-kette]",
+   "herkunft": "Prüferfunde 28.12.2026 (zwei ernste: alter Wert für die neue Person bei offener Frage und nach der Weitergabe)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-quelle-gilt.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-wg-themen",
+   "bereich": "Bedienung",
+   "pruefung": "Vorschau der Weitergabe: jede Gesundheitsangabe an jeder Stelle der Akte (Antwort, Merker aus dem Check, gestrichen, „Stimmt nicht mehr“) steht als Thema da oder geht nicht mit; ohne Check kein Merker daraus; Aufenthalt nur mit eigenem Haken; Empfänger ohne Check arbeitet weiter [wg-themen]",
+   "herkunft": "Prüferfund 28.12.2026 (Datenschutz: Schwangerschaft ging mit, Vorschau nannte „Gesundheit“ nicht)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-themen.js"
    ],
    "fassungen": [
     "start"
@@ -9383,6 +9478,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-angaben-abgleich",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fehlerart „Antrag widerspricht Angaben, die SoLo schon kennt“: jedes Paar aus bekannter Leistung und Frage in allen Anträgen und im Hauptantrag. Leer: Vorschlag. „Nein“ trotz bekannter Angabe: Rückfrage, bis dahin nicht im Formular. Nur vorbereitet ist nicht beantragt, anderer Mensch auf der Karte: nichts bekannt",
+   "herkunft": "Unabhängige Zweitprüfung 28.12.2026, Funde E1 und E2 (Wohngeld Bayern Nr. 12 und 18)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-angaben-abgleich.js#angaben-abgleich"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-antrag-herkunft",
    "bereich": "Rechnen/Recht",
    "pruefung": "Jeder Eintrag im Vordruck und auf dem Blatt entspricht der Eingabe: Jede Angabe ist einmalig, daran lässt sich prüfen, dass Name, Geburtstag, Betrag, Datum, Konto und Nummer vom richtigen Menschen und aus der richtigen Frage kommen und Ja/Nein-Kreuze zur Antwort passen",
@@ -9410,6 +9524,25 @@
    "risiko": "hoch",
    "test": [
     "test/test-antrag-breite.js#antrag-breite"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antragsweg-app-breit",
+   "bereich": "Bedienung",
+   "pruefung": "Antragsweg in der gebauten App: Absender im Brief „Heute schon Bescheid geben“ ganz oder leer, Brief nur wo er nicht schadet, richtige Datei je Land und Wohnart; Papier, Netz und Speichern nach einem Vorgangswechsel schreiben nichts in den anderen Vorgang; 36 feste Zufallsfolgen über Auswahl, Formulare holen, Zurück, Sprache, Wechsel",
+   "herkunft": "Mutationstest „Abläufe“, Lauf 52188906327 (28.12.2026): src/antragsweg-app.js 2 von 13",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-antragsweg-app.js#antragsweg-app-breit"
    ],
    "fassungen": [
     "start"
@@ -9573,6 +9706,26 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-fehltipp",
+   "bereich": "Bedienung",
+   "pruefung": "Ein Fehltipp löscht keine Antworten: Nach „andere Person“ oder sicherem Personenwechsel gilt sofort nichts Altes mehr, nirgends (Vordrucke, Blätter, Briefe, Fragen, Vorschläge, Weitergabe, Konto und Nummern). Steht der alte Name wieder da oder wird „Nein, nur berichtigt“ gewählt, ist alles wieder da, auch im Speicher und in der Weitergabe, nicht nur auf dem Bildschirm. Gegenprobe: Sobald für die neue Person etwas eingetragen ist, kommt nichts mehr zurück. Alle Anträge, alle Arten von Personen, alle Wege, auf denen gefragt wird, auch nach Neuladen und mit zwei gewechselten Personen",
+   "herkunft": "Liefer-Test 28.12.2026 (Reise fehltipp)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fehltipp.js#fehltipp",
+    "test/test-fehltipp-speicher.js#fehltipp-speicher"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-andere-person",
    "bereich": "Bedienung",
    "pruefung": "Die ausdrückliche Antwort „andere Person“ gilt immer, auch bei gleichem oder leerem Geburtsdatum und auf jedem Weg, auf dem SoLo fragt: Konto, Steuer-ID, Rentennummer, Kindergeldnummer, Arbeitsweg und Besitz der vorigen Person stehen nirgends mehr; bei „dieselbe Person“ bleibt alles. Auch über mehrere Wechsel: „dieselbe Person“ gibt nie Daten einer noch früheren Person frei",
@@ -9649,15 +9802,53 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "be-klick-ziele",
+   "bereich": "Bedienung",
+   "pruefung": "Jeder Klick führt dorthin, wo er soll [klick-ziele]: jeder Knopf, Link, Reiter und Menüpunkt in elf Lagen (leer, Check, Antrag angefangen, Brief mit Frist, mehrere Vorgänge, Beratung mit 0, 1 und 3 Fällen, im Fall, Klientenansicht) und auf der Schlussseite von 20 Anträgen, Handy und PC, gegen die Zieltabelle; danach zurück an dieselbe Stelle im selben Vorgang; jeder Treffer der Suche; neuer Knopf ohne Eintrag, Knopf ohne Wirkung und falsche Adresse sind rot",
+   "herkunft": "Auftrag David 27.12.2026 („Dass jeder Klick dich dahin bringt, wo er soll“)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-klick-ziele.js#klick-ziele"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "rr-formulare-teil",
    "bereich": "Rechnen/Recht",
-   "pruefung": "„Formulare jetzt ansehen“: Teilweise gefüllt ist je Vordruck eine Teilmenge des vollständig gefüllten, kein Feld mit anderem Wert (Zufallshaushalte, auch im neuen Monat); jede Lücke hat eine offene Frage in der Liste; ohne Antwort kein „Nein“; nur Gefolgertes zählt nicht; offene Personenfrage sperrt; Unterschrift und Datum leer. Gegenprobe: Der Rechenteil allein zählt nur ein Kind [paket-teil]",
-   "herkunft": "Auftrag David 28.12.2026; Fund: Zahl der Anlagen und Reihenfolge der Kinder standen vor der letzten Antwort falsch da",
+   "pruefung": "Teilweise gefüllte Formulare: Alles beantwortet = genau der normale Weg, jedes Formular einmal und mit seinen eigenen Einträgen (zwei Formblätter 3 beim BAföG). Sonst nur Name, Geburtsdatum, Anschrift, Telefon der antragstellenden Person; jedes Feld der Liste FEST gibt es im Vordruck und gehört ihr; kein Eintrag lautet in einer vollständigen Fortsetzung anders oder fällt weg (alle Anträge, Zufallshaushalte, auch im neuen Monat, Startwert wechselt täglich). Vordruck noch offen (Miete oder Eigentum): leer, mit klärender Frage. Offene Personenfrage sperrt; nie Unterschrift oder Datum. Gegenproben: fremder Name im Feld bleibt leer, doppelter Schlüssel ist ein Fehler [paket-teil]",
+   "herkunft": "Auftrag David 28.12.2026; Funde: Zahl der Anlagen und Reihenfolge der Kinder vorläufig; Prüfung zu ab3064b07 E1 bis E4 (BAföG Elternteile vertauscht, Lastenzuschuss Nr. 27, Mietzuschuss für Eigentümer, Sozialhilfe zu früh)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
     "test/test-formulare-paket.js",
     "workflow:vordruck-waechter.yml#mitliefern"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "rr-formular-ansicht",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "„Formular ansehen“: Jede Nummer steht nur an Feldern, die genau diese Frage füllt, nie an denen einer anderen; auch Auswahlfragen, alle Anträge mit Formular (Jobcenter, Wohngeld, Sozialhilfe, Ausweis, Unterhaltsvorschuss …). Unabhängig nachgerechnet mit gewürfelten Antworten. Im Browser: Nummern auf dem Blatt = Liste, Zahl oben stimmt, Steuer-ID und IBAN mit Stift „trägst du selbst ein“, nichts wird gespeichert, ausgeschaltet kein Knopf [formular-ansicht]",
+   "herkunft": "Auftrag David 28.12.2026: Formular ansehen und bei offenen Punkten begleitet werden",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-formular-ansicht.js"
    ],
    "fassungen": [
     "start"
@@ -9697,6 +9888,44 @@
    "risiko": "hoch",
    "test": [
     "test/test-fast-fertig.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "sp-diese-person",
+   "bereich": "Sprachen",
+   "pruefung": "Person ohne Vornamen: In allen Fragen, Hilfen und Antworten aller Anträge „von dieser Person“, nie „von diese Person“ oder groß mitten im Satz; jeder dieser Sätze ist in allen 12 Sprachen ganz übersetzt. Gegenprobe: ohne Beugung wären über 20 Sätze falsch [diese-person]",
+   "herkunft": "Fund 28.12.2026 beim Ansehen des Formulars: „Wie bist du mit diese Person verwandt?“",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-diese-person.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "rr-hauptantrag-abgleich",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Hauptantrag in „Fehlendes ergänzen“: Steht in einem anderen Antrag eine Leistung, die hier verneint ist, kommt genau eine Frage; Antippen und „Meine Antwort hier stimmt“ lösen sie, vorher gilt nichts als vollständig. Gegenprobe ohne andere Angabe: keine Frage [ha-abgleich]",
+   "herkunft": "Fund 28.12.2026 beim Zusammenführen: Widerspruch landete in der falschen Frage",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-hauptantrag-abgleich.js"
    ],
    "fassungen": [
     "start"
