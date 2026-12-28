@@ -1575,6 +1575,9 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Ergebniszeile: Knopf mit Zustand, Tastatur, Vorlesen; Drucken klappt alles auf (David 28.12.2026) | ✓ | `erg-zeile` |
 | Zurück aus Antrag, Erklärung oder Ergebnisblatt: dieselbe Zeile an derselben Stelle, Handy und PC (David 28.12.2026) | ✓ | `erg-rueckweg` |
 | Ändert eine offene Frage die Einstufung, steht „Genauer rechnen“ auch oben (David 28.12.2026) | ✓ | `genau-oben` |
+| Ansicht für Ratsuchende: Rückweg nach dem Schließen geht bei einem Fall ohne PIN, jeder weitere Vorgang mit irgendeinem Inhalt sperrt ihn (Liefer-Test 28.12.2026) | ✓ | `rs-leerer-vorgang` |
+| Check: gleiche Postleitzahl behält Ort und Mietenstufe, andere Postleitzahl verwirft beide (Liefer-Test 28.12.2026) | ✓ | `plz-ort-bleibt` |
+| Check: nachgeholte Frage, „Zurück“ führt dorthin, woher man kam (Liefer-Test 28.12.2026) | ✓ | `nachgefragt` |
 | Einmal eingeben: Angaben aus Check und bestätigtem Bescheid erscheinen im Antrag als Vorschlag mit Herkunft, nie bei anderer Person, nach Umzug oder aus einem fremden Brief (David 27.12.2026) | ✓ | `einmal-eingeben` |
 | „Formulare jetzt ansehen“: gespeichert nach höchstens zwei Klicks ab dem Ergebnis, „Fehlendes ergänzen“ fragt jede Sache einmal, kein gewählter Antrag fehlt still, nichts Doppeltes zwischen Jobcenter und Wohngeld (David 28.12.2026) | ✓ | `formulare-sofort` |
 | Einzelner Antrag mit Lücken: nur, was feststeht, in Formular, Blatt und Antrag ohne Formular (Fund 28.12.2026) | ✓ | `fast-fertig` |

@@ -111,6 +111,8 @@ node test/test-berater-faelle.js
 node test/test-arbeitsplatz.js
 node test/test-fachsprache.js
 node test/test-pc-ansicht.js
+node test/test-rs-leerer-vorgang.js
+node test/test-check-rueckwege.js
 node test/test-kinderzahl.js
 node test/test-ausfuellhilfe-dom.js
 node test/test-kontoauszug-dom.js
