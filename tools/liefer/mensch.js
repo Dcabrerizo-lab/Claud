@@ -28,7 +28,7 @@ function LIES() {
 
 // b: Browser-Typ aus Playwright, o: { datei, profil, breite, hoehe, zoom, bilder, bericht, exe }
 class Mensch {
-  constructor(typ, o) { this.typ = typ; this.o = Object.assign({ breite: 390, hoehe: 844, zoom: 1 }, o); this.funde = []; this.schritte = []; this.dateien = []; this.getippt = []; this.geklickt = []; this.eingaben = []; this.nr = 0; this.reise = o.reise || ''; }
+  constructor(typ, o) { this.typ = typ; this.o = Object.assign({ breite: 390, hoehe: 844, zoom: 1 }, o); this.funde = []; this.schritte = []; this.dateien = []; this.getippt = []; this.geklickt = []; this.eingaben = []; this.gefragt = new Set(); /* alle Fragen dieser Reise */ this.nr = 0; this.reise = o.reise || ''; }
   async oeffnen(datei) {
     if (datei) this.o.datei = datei; const { breite, hoehe, zoom } = this.o, v = { width: Math.round(breite / zoom), height: Math.round(hoehe / zoom) }; // Vergrößerung im Browser: weniger Platz, größere Punkte
     this.ctx = await this.typ.launchPersistentContext(this.o.profil, { executablePath: this.o.exe || undefined, viewport: v, deviceScaleFactor: zoom, locale: 'de-DE', timezoneId: 'Europe/Berlin', acceptDownloads: true, hasTouch: breite < 600 && this.typ.name() !== 'firefox' });

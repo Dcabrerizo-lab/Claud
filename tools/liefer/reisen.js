@@ -164,6 +164,12 @@ const REISEN = {
       const s = await konto(), rest = s.felder.filter((f) => SPUR.test(f.wert)).map((f) => f.kopf + ': ' + f.name); m.soll(!rest.some((r) => (kind ? /Lea/ : /Vera|Konto/).test(r)), fall + ': Nummern der vorigen Person stehen bei der neuen: ' + rest.join(', ')); if (kind) m.soll(/3704/.test(JSON.stringify(s.felder)), fall + ': Konto von Mira ist weg, obwohl nur das Kind ein anderes ist');
     }
   } },
+  // Vertippt bei der Rückfrage „Ist das ein anderes Kind?“: Wer vor „Weiter“ zurückgeht und berichtigt, darf keine Antworten verlieren (gefunden 28.12.2026; das „Zurück“ selbst überspringt die Rückfrage mit Absicht, src/personen-stand.js zurueckAnders)
+  fehltipp: { name: 'Fehltipp bei „anderes Kind“ rückgängig machen', async lauf(m) {
+    const p = P.ALLEIN; await start(m); await check(m, p); await antrag(m, /^Kindergeld/); await runde(m, p.antrag, { bis: FERTIG }); await m.klick('Meine Angaben ansehen und ändern'); await m.klick('Ändern: Wer zu dir gehört'); await m.tippe('Vorname', 'Lea', { kopf: /^Kind/ }); await m.klick(/^Weiter/); await m.klick(/^Ja, ein anderes Kind/);
+    m.soll(m.s.felder.length || m.s.knoepfe.some((k) => k.gruppe) || m.s.zeilen.length > 12, 'Nach „Ja, ein anderes Kind“ kommt eine leere Seite, nur mit „' + (m.s.knoepfe.slice(-1)[0] || {}).name + '“', 'klein'); await m.klick('← Zurück'); if (!m.feldNr(m.s, 'Vorname', { kopf: /^Kind/ })) { await m.klick(/^Nein, /, { wennDa: true }); await m.klick('← Zurück', { wennDa: true }); }
+    if (m.feldNr(m.s, 'Vorname', { kopf: /^Kind/ })) { await m.tippe('Vorname', 'Leo', { kopf: /^Kind/ }); await m.klick(/^Weiter/); } const neu = await runde(m, [[/anderes Kind als vorher/, /^Nein, /]].concat(p.antrag), { bis: FERTIG }), doppelt = neu.filter((f) => !/als vorher/.test(f)); m.soll(!doppelt.length, 'Fehltipp „Ja, ein anderes Kind“, zurück, Name wieder wie vorher, „Nein, nur berichtigt: Alle Antworten bleiben“: SoLo hat trotzdem ' + doppelt.length + ' Antworten zum Kind gelöscht, zum Beispiel „' + doppelt[0] + '“');
+  } },
   // Angaben aus der zuletzt gelieferten Datei: neue Datei öffnen, alles noch da, nichts Beantwortetes noch einmal gefragt (nur mit --vorher)
   update: { name: 'Neue Datei mit den Angaben aus der vorigen', vorher: true, async lauf(m) {
     const p = P.ALLEIN; await start(m); await check(m, p); const erg = m.s; await antrag(m, /^Kindergeld/); const spur = await runde(m, p.antrag, { bis: FERTIG }); await m.klick('Meine Angaben ansehen und ändern'); const alt = m.s.zeilen; await m.neuOeffnen(m.o.neu); await start(m);

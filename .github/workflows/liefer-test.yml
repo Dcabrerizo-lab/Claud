@@ -31,7 +31,7 @@ jobs:
       matrix:
         lauf:
           # „Zurück“ nach jeder Seite in allen Reisen: je Reise auf einer Breite (sonst zu lang)
-          - { name: handy, browser: chromium, breite: '390', reise: 'pause,zahlen,person,update,zurueck,pin,sprache', mehr: '--zurueck 1' }
+          - { name: handy, browser: chromium, breite: '390', reise: 'pause,zahlen,person,update,zurueck,fehltipp,pin,sprache', mehr: '--zurueck 1' }
           - { name: handy-antraege, browser: chromium, breite: '390', reise: 'allein,paar,rente', mehr: '--zurueck 1' }
           - { name: pc, browser: chromium, breite: '1366', reise: 'pause,zahlen,person,update,pin,sprache' }
           - { name: pc-antraege, browser: chromium, breite: '1366', reise: 'allein,paar,rente' }
