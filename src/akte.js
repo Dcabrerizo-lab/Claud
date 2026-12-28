@@ -202,9 +202,12 @@ var Akte = (function () {
   function versichert(p) { return ekLage(p) === 'gleich' && Array.isArray(p.versicherungen) ? p.versicherungen : []; }
   // ---------- Werte von außerhalb der Akte (Check, Bescheid): für wen, welche Wohnung und welchen Monat gelten sie? ----------
   // Fehlerart „Vorschlag überlebt den Wechsel“ (Prüfer-Fund 28.12.2026, ernst: Nach „andere Person“ stand der Lohn der früheren Person als „Übernehmen“ da, nach „andere Wohnung“ die alte Miete). Test [quelle-gilt]
-  // Grundregel (Nachprüfung 28.12.2026): Angeboten wird nur, was nachweislich zu diesem Menschen und dieser Wohnung gehört. Kein Nachweis = kein Angebot.
+  // Zwei Dinge, streng getrennt (Nachprüfung 28.12.2026):
+  //  A) ANBIETEN eines Werts, der etwas ausfüllt (quelleGilt): nur mit Nachweis. Abschaltbar: FragenBekannt.SCHALTER.ausCheck.
+  //  B) HINWEISEN, dass im Check etwas steht, das hier fehlt (faktenOffen, hält „Weiter“ an, füllt nichts aus): immer, außer der Wechsel ist nachgewiesen (faktFremd). Fehlt der Nachweis, wird gefragt
+  // A) Angeboten wird nur, was nachweislich zu diesem Menschen und dieser Wohnung gehört. Kein Nachweis = kein Angebot.
   // a.quelleFuer = { v: 2, w: { Name: { w: Prüfzahl des Werts, id, f: wer() der Person, o: wohnort(), m: Monat } oder { w, x: true } = gilt nicht } }. Ein Nachweis entsteht nur
-  // (1) wenn die Akte gerade aus diesem Check angelegt wurde (neu, ausCheck), (2) wenn im Check oder Bescheid ausdrücklich etwas anderes eingetragen wurde (andere Prüfzahl) und keine Frage zum Wechsel offen ist,
+  // (1) wenn die Akte gerade aus diesem Check angelegt wurde (neu, ausCheck), (2) wenn im Check oder Bescheid ausdrücklich etwas anderes eingetragen wurde (andere Prüfzahl oder ein Wert, den es beim letzten Mal noch nicht gab) und keine Frage zum Wechsel offen ist,
   // (3) aus dem Nachweis der Gegenseite nach einer Weitergabe (a.quelleNachweis, src/akte-auszug.js). Zeichnen, Laden oder die Antwort auf eine andere Frage machen aus „gilt nicht“ nie wieder „gilt“.
   // xo: gehört zu einer anderen Wohnung oder unklar zu welcher. Alte Akte oder altes Format: alles „gilt nicht“, bis neu eingetragen wird
   function quelleNorm(v) {
@@ -214,20 +217,32 @@ var Akte = (function () {
   function quelleWert(v) { var s = JSON.stringify(quelleNorm(v)), h = 5381; for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
   function quelleOrt(alt, neu) { if (!alt || alt.ohne || neu.ohne) return neu; var o = {}; ['str', 'nr', 'plz', 'ort'].forEach(function (k) { o[k] = neu[k] || alt[k] || ''; }); return o; } // gerade geleerter Teil: der alte bleibt gemerkt
   var QUELLE_ORT = /^(miete|heiz|plz|brief)$/;
-  // Name eines Werts → Name im Nachweis der Weitergabe (Angaben zu einer Person zusammen: Welche es sind, geht niemanden an)
-  function quelleGruppe(n) { return /^f[12]:/.test(n) ? 'fakten' + n.charAt(1) : n; }
   // werte: { Name: [Kartennummer, Wert] }, leerer Wert = ''. offen: Kennungen der Karten, bei denen die Frage nach der Person offen ist
-  function quelleMerken(a, werte, tag, offen) {
-    var q = a.quelleFuer, n0 = a.quelleNachweis, nach = null; if (!q || q.v !== 2) { q = a.quelleFuer = { v: 2, w: {} }; if (n0 && n0.v === 1) nach = n0; } delete a.quelleNachweis;
+  // fakt: { stand: alle Angaben des Checks als Text, l: [[Kartennummer, Angabe]] } für B, siehe faktFremd
+  function quelleMerken(a, werte, tag, offen, fakt) {
+    var q = a.quelleFuer, n0 = a.quelleNachweis, nach = null, erst = false; if (!q || q.v !== 2) { erst = true; q = a.quelleFuer = { v: 2, w: {} }; if (n0 && n0.v === 1) nach = n0; } delete a.quelleNachweis;
     var pp = a.personen || [], ort = wohnort(a), umzug = umzugOffen(a), neu = !!q.neu, jetzt = String(tag || '').slice(0, 7); delete q.neu;
     Object.keys(werte).forEach(function (n) {
-      var p = pp[werte[n][0]], leer = quelleNorm(werte[n][1]) === '', w = quelleWert(werte[n][1]), z = q.w[n], frage = !p || !p.id || (offen || []).indexOf(p.id) >= 0, amOrt = QUELLE_ORT.test(n), n1 = nach && nach[quelleGruppe(n)];
+      var p = pp[werte[n][0]], leer = quelleNorm(werte[n][1]) === '', w = quelleWert(werte[n][1]), z = q.w[n], frage = !p || !p.id || (offen || []).indexOf(p.id) >= 0, amOrt = QUELLE_ORT.test(n), n1 = nach && nach[n];
       var gilt = function (m) { q.w[n] = { w: w, id: p.id, f: wer(p), o: ort, m: m }; if (umzug) q.w[n].xo = true; }, nicht = function () { q.w[n] = { w: w, x: true }; };
-      if (!z) { if (frage || (umzug && amOrt) || !(neu || n1)) nicht(); else gilt(typeof n1 === 'string' ? n1 : jetzt); return; }
+      if (!z && !p && !erst && !neu) return; // im Check kam eine Person dazu, hier gibt es ihre Karte noch nicht: Der Wert gilt für sie, sobald sie da ist
+      if (!z) { if (frage || (umzug && amOrt) || (erst && !n1)) nicht(); else gilt(typeof n1 === 'string' ? n1 : jetzt); return; }
       if (z.w !== w) { if (leer) return; if (frage) nicht(); else gilt(jetzt); return; } // geleert: Das Wissen über den letzten Wert bleibt, sonst gälte er beim zweiten Mal als neu
       if (z.x) return; if (z.id === (p || {}).id && passung(z.f, p) === 'gleich' && wer(p)[0].trim()) z.f = wer(p); if (!umzug && !z.xo && !andererOrt(z.o, ort)) z.o = quelleOrt(z.o, ort);
     });
+    if (fakt) faktMerken(a, q, pp, fakt, offen || []);
   }
+  // B) Wer stand auf der Karte, als die Angabe zuletzt im Check gesehen wurde? q.f[Karte + Angabe] = { id, f, s }. s: Prüfzahl des ganzen Checks. Hat jemand danach irgendetwas im Check geändert, kann die Angabe
+  // für die neue Person gemeint sein: Dann gehört sie zur jetzigen Karte und wird wieder gefragt. Im Check gestrichen: Merker weg
+  function faktMerken(a, q, pp, fakt, offen) {
+    var s = quelleWert(fakt.stand), da = {}, alt = q.f || {}; q.f = {}; q.s = s;
+    fakt.l.forEach(function (x) {
+      var n = (x[0] === 0 ? '1:' : '2:') + x[1], p = pp[x[0]], z = alt[n]; if (da[n]) return; da[n] = true; if (z && !p) { q.f[n] = z; return; } if (!p || !p.id || offen.indexOf(p.id) >= 0) { if (z) q.f[n] = z; return; }
+      if (z && z.s !== s && faktWechsel(z, p) && a.dochNicht) delete a.dochNicht[x[1]]; // „Stimmt nicht mehr“ galt für die frühere Person
+      q.f[n] = !z || z.s !== s || !faktWechsel(z, p) ? { id: p.id, f: z && z.id === p.id && passung(z.f, p) === 'gleich' && !wer(p)[0].trim() ? z.f : wer(p), s: s } : z;
+    });
+  }
+  function faktWechsel(z, p) { return !!p && (z.id !== p.id || passung(z.f, p) === 'fremd'); } // nachgewiesen: andere Karte oder bestätigt jemand anderes. „Unklar“ zählt nicht
   function quelleGilt(a, n, i, wert) {
     var p = (a.personen || [])[i], q = a.quelleFuer, z = q && q.v === 2 ? q.w[n] : null; if (!p || !z || z.x || !z.id || z.id !== p.id || z.w !== quelleWert(wert)) return false;
     if (passung(z.f, p) !== 'gleich' || (String(z.f[0] || '').trim() && !wer(p)[0].trim())) return false; return !QUELLE_ORT.test(n) || (!z.xo && !umzugOffen(a) && !andererOrt(z.o, wohnort(a)));
@@ -391,9 +406,10 @@ var Akte = (function () {
     var o = b === 'WEP' ? a.personen[i] : b === 'KI' && er.length === 1 ? er[0] : null; if (!o) return false;
     o.einnahmen = einnahmen(o).filter(function (x) { return x !== 'Keine' && x !== id; }).concat(id); return true;
   }
-  // „Im Check steht …“ zu einer bestimmten Person: nicht mehr zeigen, wenn auf der Karte jemand anderes steht (je Angabe ein Merker f1:…, f2:…; siehe quelleMerken)
+  // „Im Check steht …“ zu einer bestimmten Person: nur dann nicht zeigen, wenn dort nachweislich jemand anderes steht und im Check seither nichts geändert wurde. Im Zweifel wird gefragt, sonst speicherte „Weiter“
+  // still „Keine“ Einnahmen (Prüfer-Fund 28.12.2026). Test [quelle-gilt]
   function faktenVon(a, zwei) { var allein = (a.personen || []).length === 1; return ((a.checkStand || {}).fakten || []).filter(function (f) { var w = f.split('|')[2]; return zwei ? w === '2' : w === '1' || (/^[0E]$/.test(w) && allein); }); }
-  function faktFremd(a, f) { var q = a.quelleFuer; return [false, true].some(function (zwei) { var n = (zwei ? 'f2:' : 'f1:') + f, i = zwei ? (a.personen || []).map(function (p) { return p.rolle; }).indexOf('partner') : 0; return !!((q || {}).w || {})[n] && faktenVon(a, zwei).indexOf(f) >= 0 && !quelleGilt(a, n, i, f); }); }
+  function faktFremd(a, f) { var q = a.quelleFuer || {}; return [false, true].some(function (zwei) { var z = (q.f || {})[(zwei ? '2:' : '1:') + f], p = (a.personen || [])[zwei ? (a.personen || []).map(function (x) { return x.rolle; }).indexOf('partner') : 0]; return !!z && z.s === q.s && faktenVon(a, zwei).indexOf(f) >= 0 && faktWechsel(z, p); }); }
   function faktenOffen(a, tag) { return ((a.checkStand || {}).fakten || []).filter(function (f) { return !(a.dochNicht || {})[f] && !faktFremd(a, f); }).map(function (f) { return faktStand(a, f, tag); }).filter(function (x) { return !x.ok; }); }
   function stimmtNicht(a, fakt) { (a.dochNicht = a.dochNicht || {})[fakt] = true; }
   // Nur beim ersten Öffnen und nur, wenn klar ist, wer gemeint ist; sonst fragt die Seite nach (faktenOffen)

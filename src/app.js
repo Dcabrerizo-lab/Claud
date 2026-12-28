@@ -1627,10 +1627,11 @@
   // vorn: oben genannte Hilfen. Nur ihre Zeilen stehen offen unter „Möglich (n)“, der Rest bleibt zugeklappt unter „Weitere Hilfen (n)“ (David: weniger auf einer Seite)
   function gruppeHtml(l, liste, auf, vorn) {
     if (!liste.length) return '';
+    var geld = function (x) { return x.some(function (r) { return !!zeile2Teile(r).betrag; }); };
     if (vorn && vorn.length) {
       var rest = liste.filter(function (r) { return vorn.indexOf(r) < 0; });
-      return '<h3 class="erg-h" id="h-gr-' + l + '"><span>' + esc(t('lvl.' + l)) + ' (' + liste.length + ')</span></h3><div class="erg-liste" id="gr-genannt" role="group" aria-labelledby="h-gr-' + l + '">' + vorn.map(card).join('') + '</div>' +
-        (rest.length ? '<details class="erg-gruppe" id="gr-' + l + '"><summary>' + esc(t('f.pickWeitere', { n: rest.length })) + '</summary><div class="erg-liste">' + rest.map(card).join('') + '</div></details>' : '');
+      return '<h3 class="erg-h" id="h-gr-' + l + '"><span>' + esc(t('lvl.' + l)) + ' (' + liste.length + ')</span>' + (geld(vorn) ? '<span class="erg-mon" aria-hidden="true">' + esc(imMonat()) + '</span>' : '') + '</h3><div class="erg-liste" id="gr-genannt" role="group" aria-labelledby="h-gr-' + l + '">' + vorn.map(card).join('') + '</div>' +
+        (rest.length ? '<details class="erg-gruppe" id="gr-' + l + '"><summary>' + esc(t('f.pickWeitere', { n: rest.length })) + '</summary><div class="erg-liste">' + (geld(rest) ? '<p class="erg-mon-z" aria-hidden="true">' + esc(imMonat()) + '</p>' : '') + rest.map(card).join('') + '</div></details>' : '');
     }
     var titel = esc(t('lvl.' + l)) + ' (' + liste.length + ')', mitBetrag = liste.some(function (r) { return !!zeile2Teile(r).betrag; });
     var mon = mitBetrag ? '<span class="erg-mon" aria-hidden="true">' + esc(imMonat()) + '</span>' : '', zeilen = liste.map(card).join('');

@@ -330,11 +330,14 @@ var FragenBekannt = (function () {
   // Je Angabe ein eigener Eintrag: Ändert sich eine, gelten die anderen nicht mit als neu. '' = im Check oder als Bescheid nicht da
   function werte(a) {
     var s = QUELLE.check, b = QUELLE.brief, o = {}, z = zweite(a), ek = function (n) { return leer(s['ek' + n + 'Brutto']) ? '' : [s['ek' + n + 'Art'], s['ek' + n + 'Brutto']]; }; if (!QUELLE.da) return o; o.brief = [0, b ? [b.name, b.bg, b.ende] : '']; if (!s) return o;
-    o.miete = [0, s.miete]; o.heiz = [0, s.heizkosten]; o.plz = [0, A().plz(s.plz)]; o.pflegegrad = [0, s.pflegegrad]; o.ek1 = [0, ek(1)]; if (s.adults === 2) o.ek2 = [z, ek(2)];
-    A().faktenVon(a, false).forEach(function (f) { o['f1:' + f] = [0, f]; }); A().faktenVon(a, true).forEach(function (f) { o['f2:' + f] = [z, f]; }); return o;
+    o.miete = [0, s.miete]; o.heiz = [0, s.heizkosten]; o.plz = [0, A().plz(s.plz)]; o.pflegegrad = [0, s.pflegegrad]; o.ek1 = [0, ek(1)]; if (s.adults === 2) o.ek2 = [z, ek(2)]; return o;
   }
-  function merken(a, tag) { if (!QUELLE.da || !pp(a).length) return; A().quelleMerken(a, werte(a), tag, PS().unklar(a)); }
-  function gilt(k, n, i) { var w = werte(k.a)[n]; return !!w && w[0] === i && !personUnklar(k.a, i) && A().quelleGilt(k.a, n, i, w[1]); }
+  // Einzelne Angaben („Im Check steht: Rente“): nur für den Hinweis, dass hier etwas fehlt
+  function angaben(a) { var s = QUELLE.check, z = zweite(a); return s ? { stand: JSON.stringify(s), l: A().faktenVon(a, false).map(function (f) { return [0, f]; }).concat(A().faktenVon(a, true).map(function (f) { return [z, f]; })) } : null; }
+  function merken(a, tag) { if (!QUELLE.da || !pp(a).length) return; A().quelleMerken(a, werte(a), tag, PS().unklar(a), angaben(a)); }
+  // Notschalter für A): false = SoLo bietet keine Beträge und Werte aus Check und Bescheid mehr an. Die Hinweise „Im Check steht …“ (src/akte.js faktenOffen) hängen nicht daran und bleiben immer
+  var SCHALTER = { ausCheck: true };
+  function gilt(k, n, i) { if (!SCHALTER.ausCheck) return false; var w = werte(k.a)[n]; return !!w && w[0] === i && !personUnklar(k.a, i) && A().quelleGilt(k.a, n, i, w[1]); }
   function checkCent(v) { return typeof v === 'number' ? (v > 0 ? Math.round(v * 100) : null) : cent(v) || null; }
   function checkWohnung(k) {
     var s = QUELLE.check, ich = pp(k.a)[0] || {}; if (!s || !gilt(k, 'miete', 0) || (ich.jn || {}).keinWohnsitz === 'ja' || s.wohnart || (s.hhAndere && s.hhAndere !== 'nein') || !A().plz(s.plz) || A().plz(ich.plz) !== A().plz(s.plz) || (k.a.wohnen && k.a.wohnen !== 'miete')) return null;
@@ -396,6 +399,6 @@ var FragenBekannt = (function () {
   }
   // Für den Test „keine Tatsache zweimal gefragt“: alle Fragen, die hier einen Ort haben
   function bekannteFragen() { var o = {}; FAKTEN.forEach(function (f) { f.orte.forEach(function (q) { o[q[0] + ':' + q[1]] = f.id; }); }); Object.keys(RECHNEN).forEach(function (x) { if (!o[x]) o[x] = 'rechnen'; }); return o; }
-  return { quellen: quellen, merken: merken, briefJobcenter: briefJobcenter, name: name, merkeWeg: merkeWeg, istWeg: istWeg, anders: anders, mieteAnders: mieteAnders, vorschlaege: vorschlaege, fuerFrage: fuerFrage, FAKTEN: FAKTEN, RECHNEN: RECHNEN, bekannteFragen: bekannteFragen, TAB: TAB };
+  return { SCHALTER: SCHALTER, quellen: quellen, merken: merken, briefJobcenter: briefJobcenter, name: name, merkeWeg: merkeWeg, istWeg: istWeg, anders: anders, mieteAnders: mieteAnders, vorschlaege: vorschlaege, fuerFrage: fuerFrage, FAKTEN: FAKTEN, RECHNEN: RECHNEN, bekannteFragen: bekannteFragen, TAB: TAB };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenBekannt;

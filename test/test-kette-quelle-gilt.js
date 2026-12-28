@@ -25,5 +25,9 @@ const nummer = (s, a) => biete(s, a, 'FragenWeiterbewilligung', 'bgNr'), miete =
   Object.assign(a.personen[0], { vor: 'Jan', nach: 'Neumann', geb: '09.09.1990', str: 'Musterweg', nr: '4' }); s.w.PersonenStand.entscheide(a, a.personen[0].id, false); s.w.FragenBekannt.merken(a, s.w.Antraege.heute()); ck('andere Person bestätigt: weder Nummer noch Miete', nummer(s, a) === '[]' && miete(s, a) === '[]', [nummer(s, a), miete(s, a)]); s.w.close();
   // Ältere Akte ohne Nachweis
   { const m2 = speicher(); s = await start(m2); await wechsle(s, 'a1'); a = await oeffne(s, 'wba'); delete a.quelleFuer; s.w.__awCtx.speichern(a); H.zu(s); await s.w.__solo.fertig(); s.w.close(); s = await start(m2); await wechsle(s, 'a1'); a = await oeffne(s, 'wba'); ck('ältere Akte ohne Nachweis: kein Angebot', nummer(s, a) === '[]' && miete(s, a) === '[]', [nummer(s, a), miete(s, a)]); s.w.close(); }
+  // Nach dem ersten Öffnen im Check eine Rente ergänzt: Der Antrag zeigt „Im Check steht: Rente“ und „Weiter“ speichert nicht still „Keine“ (Prüfer-Fund 28.12.2026)
+  { const m3 = speicher(); s = await start(m3); await wechsle(s, 'a1'); a = await oeffne(s, 'ggeld'); s.w.__awCtx.speichern(a); H.zu(s); const st = JSON.parse(m3['lotse.state']); s.w.__solo.set(Object.assign({}, st.s, { ek1bArt: 'rente', ek1bBetrag: 300 })); s.w.__solo.speichern(); await s.w.__solo.fertig();
+    a = await oeffne(s, 'ggeld'); const offen = s.w.Akte.faktenOffen(a, s.w.Antraege.heute()).map((x) => x.id); ck('Rente im Check ergänzt: wird im Antrag genannt', offen.includes('Renten'), offen);
+    const b = JSON.parse(J(a)); b.personen[0].einnahmen = ['Keine']; ck('… und hält an, wenn „Keine“ dasteht', s.w.Akte.fehlende(b, s.w.Antraege.heute()).some((x) => /Renten/.test(x.fakt || ''))); s.w.close(); }
   ende();
 })().catch((e) => { ck('Abbruch', false, e.stack); ende(); });
