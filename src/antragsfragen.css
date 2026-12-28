@@ -128,3 +128,22 @@
 .aw-lese-wahl { box-sizing: border-box; width: 100%; max-width: 22em; min-height: 52px; border: 2px solid var(--field); border-radius: var(--r-ctl); padding: 0 14px; background: var(--surface); color: var(--ink); font: inherit; }
 @media (min-width: 700px) { .aw-lese-paar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 @media print { .aw-lese-paar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); break-inside: avoid; } }
+/* „Formulare jetzt ansehen“ (src/formulare-seite.js) */
+.fs .fs-liste { display: grid; gap: 10px; }
+.fs .fs-zeile { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--surface); display: grid; gap: 4px; min-width: 0; }
+.fs details .fs-zeile { margin-top: 10px; }
+.fs .fs-wahl { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; margin: 0; }
+.fs .fs-wahl input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--accent); }
+.fs .fs-stand { display: grid; gap: 4px; }
+.fs .fs-stand p, .fs .fs-zeile p { margin: 0; }
+.fs .fs-voll { color: var(--accent); }
+.fs .fs-gegen { color: var(--ink); }
+.fs .fs-mehr > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--accent); }
+.fs .fs-form { padding: 8px 0; border-top: 1px solid var(--line); }
+.fs .fs-luecken { margin: 4px 0 0; padding-inline-start: 20px; }
+.fs .fs-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.fs .fs-rest { font-weight: 600; }
+.fs .fs-netz { margin-top: 12px; }
+.fs-ergebnis { margin: 0 0 14px; }
+.fs .aw-unten .aw-zwei { flex: 0 1 auto; }
+@media (max-width: 599px) { .fs .aw-unten .aw-zwei { flex: 1 1 100%; } }

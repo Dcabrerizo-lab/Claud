@@ -17,6 +17,8 @@ var FormularePaket = (function () {
   // Kennung und Inhalt eines Eintrags (zwei Formen: { k } bzw. Jobcenter { feld, ja })
   function feldVon(q) { return q.k || q.feld + (typeof q.ja === 'boolean' ? (q.ja ? '=ja' : '=nein') : ''); }
   function inhalt(q) { return q.wert === undefined ? 'X' : String(q.wert); }
+  // Die Liste trägt manchmal Zusätze (liste.art = Fassung des Vordrucks): bleiben erhalten
+  function ohneUnsichere(l, zu) { var n = l.filter(function (q) { return !zu[feldVon(q)]; }); Object.keys(l).forEach(function (k) { if (!/^\d+$/.test(k)) n[k] = l[k]; }); return n; }
   function formKey(x) { return (x.vordruck || '') + '/' + (x.person || 0); }
 
   // Immer dieselben „zufälligen“ Antworten: gleicher Haushalt, gleiches Ergebnis
@@ -84,9 +86,9 @@ var FormularePaket = (function () {
   }
   var NICHT = /^(widerspruch|sperre|haushaltNeu|personenwechsel)$/;
   // Schritte einzeln aufrufbar, damit das Handy dazwischen reagieren kann: beginnen → schritt() bis fertig → ergebnis
-  // → { gesperrt: true, wenn erst etwas zu klären ist, formulare: [{ x, liste: sichere Einträge, weg: [Kennung], fehlt: [Nummer der offenen Frage], hand: [Kürzel], vielleicht }], offen: [{ x, felder: { Formular: [Kennung] } }] }
+  // → { gesperrt: true, wenn erst etwas zu klären ist, formulare: [{ x, liste: sichere Einträge, weg: [Kennung], fehlt: [Nummer der offenen Frage], hand: [Kürzel], vielleicht }], offen: [{ x, felder: { Formular: [Kennung] } }], spaeter: Formulare, die je nach Antwort noch dazukommen }
   function beginnen(o) {
-    var r = { T: o.T, N: o.N || V().fuer(o.T), tabellen: o.tabellen || [] }, e = mit(o.e), l, basis, zu = {}, auf = {}, aufgaben = [], i, erg = { gesperrt: false, formulare: [], offen: [] };
+    var r = { T: o.T, N: o.N || V().fuer(o.T), tabellen: o.tabellen || [] }, e = mit(o.e), l, basis, zu = {}, auf = {}, aufgaben = [], i, spaet = {}, erg = { gesperrt: false, formulare: [], offen: [], spaeter: [] };
     l = offen(r, e); erg.gesperrt = l.some(function (x) { return NICHT.test(x.grund || ''); }); erg.keinKind = l.some(function (x) { return x.id === 'keinKind'; });
     if (erg.gesperrt || erg.keinKind) { erg.offen = l.map(function (x) { return { x: x, felder: {} }; }); return { fertig: true, ergebnis: erg, schritt: function () { return true; } }; }
     basis = eintraegeVon(r, e); Object.keys(basis).forEach(function (f) { zu[f] = {}; auf[f] = 0; }); erg.offen = l.map(function (x) { return { x: x, felder: {} }; });
@@ -94,7 +96,7 @@ var FormularePaket = (function () {
     var es = mit(e), nurStand = function (x) { return (frage(r.T, x, r.tabellen) || {}).art === 'stand'; }; for (i = 0; i < 6; i++) { var st = offen(r, es).filter(nurStand); if (!st.length) break; st.forEach(function (x) { try { antworten(r, es, x, true); } catch (_) { /* bleibt offen */ } }); } if (!geht(es, offen(r, es))) es = mit(e);
     var basisS = eintraegeVon(r, es), lS = offen(r, es);
     var vergleiche = function (neu, y, folge) { // y = Eintrag der offenen Frage oder null beim ganzen Durchlauf; folge: auch Folgefragen beantwortet, deren neue Felder gehören nicht zu y
-      if (!neu) return; Object.keys(basis).forEach(function (f) {
+      if (!neu) return; Object.keys(neu).forEach(function (f) { if (!basis[f]) spaet[neu[f].x.vordruck] = neu[f].x; }); Object.keys(basis).forEach(function (f) {
         var b = basis[f].feld, n = neu[f]; if (!n) { auf[f]++; return; } Object.keys(b).forEach(function (k) { if (n.feld[k] !== b[k]) { zu[f][k] = true; if (y) dazu(y, f, k); } }); if (y && !folge) Object.keys(n.feld).forEach(function (k) { if (((basisS[f] || {}).feld || b)[k] === undefined) dazu(y, f, k); });
       });
     };
@@ -108,8 +110,8 @@ var FormularePaket = (function () {
       if (!lauf.fertig) {
         erg.formulare = Object.keys(basis).map(function (f) {
           var b = basis[f], nurHier = erg.offen.map(function (y, n) { return y.felder[f] ? n : -1; }).filter(function (n) { return n >= 0; }), nirgends = erg.offen.map(function (y, n) { return Object.keys(y.felder).length ? -1 : n; }).filter(function (n) { return n >= 0; }), hand = []; try { hand = r.N.vonHand(e, b.x); } catch (_) { hand = ['unterschrift']; }
-          return { key: f, x: b.x, liste: b.liste.filter(function (q) { return !zu[f][feldVon(q)]; }), weg: Object.keys(zu[f]), fehlt: nurHier.concat(nirgends).sort(function (p, q) { return p - q; }), hand: hand, unsicher: auf[f] > 0 };
-        }); erg.e = e; lauf.ergebnis = erg; lauf.fertig = true;
+          return { key: f, x: b.x, liste: ohneUnsichere(b.liste, zu[f]), weg: Object.keys(zu[f]), fehlt: nurHier.concat(nirgends).sort(function (p, q) { return p - q; }), hand: hand, unsicher: auf[f] > 0 };
+        }); erg.e = e; erg.spaeter = Object.keys(spaet).filter(function (v) { return !erg.formulare.some(function (f) { return f.x.vordruck === v; }); }).map(function (v) { return spaet[v]; }); lauf.ergebnis = erg; lauf.fertig = true;
       } return true;
     } }; return lauf;
   }

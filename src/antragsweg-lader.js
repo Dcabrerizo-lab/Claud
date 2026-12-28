@@ -3,7 +3,19 @@
 // src/antragsweg-app.js ab: Web als gepackter Datenblock id="solo-daten-antragsweg" (CSP über Prüfsumme), App als module/antragsweg.js.
 // Das geladene Modul ersetzt die globale Variable AntragswegApp. Nur in SoLo Start (UMFAENGE.start.antragsweg).
 /* global SprachLaden */
-/* exported AntragswegApp */
+/* exported AntragswegApp, FormulareEinstieg */
+// „Formulare jetzt ansehen“ (src/formulare-seite.js): ein großer Knopf über den Hilfen im Ergebnis, ein kleiner in jeder Hilfe mit einem Antrag, den SoLo füllt. Gezeichnet, wenn das Ergebnis neu gezeichnet ist (karte())
+var FormulareEinstieg = (function () {
+  'use strict';
+  function knopf(cls, id, t, ids) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('data-fs-auf', id); b.setAttribute('data-t', 'ant.formulare'); b.textContent = t; b.addEventListener('click', function () { window.AntragswegApp.formulare(ids); }); return b; }
+  function zeichnen(ctx, kann) {
+    var r = document.getElementById('ergebnis'), t = ctx.t('ant.formulare'), l = (ctx.passend() || []).filter(function (x) { return kann(x.id); }), alt; if (!r) return;
+    alt = r.querySelector('.fs-ergebnis'); if (alt) alt.remove(); [].slice.call(r.querySelectorAll('[data-fs-auf]')).forEach(function (b) { b.remove(); }); var karten = r.querySelectorAll('article[id^="c-"]'); if (!l.length || !karten.length) return;
+    var w = document.createElement('div'); w.className = 'fs-ergebnis no-print'; w.appendChild(knopf('btn', 'alle', t, null)); karten[0].parentNode.insertBefore(w, karten[0]);
+    l.forEach(function (x) { var c = document.getElementById('c-' + x.id), b = c && c.querySelector('.btn'); if (b) b.parentNode.insertBefore(knopf('linkbtn no-print', x.id, t, [x.id]), b.nextSibling); });
+  }
+  return { zeichnen: zeichnen };
+})();
 var AntragswegApp = (function () {
   'use strict';
   var KANN = ['ggeld', 'kindergeld', 'kiz', 'elterngeld', 'wohngeld', 'wbs', 'rundfunk', 'gsa', 'uvg', 'but', 'bafoeg', 'ausweis', 'pflege', 'alg1', 'asylblg', 'lpg']; // Anträge aus ANTRAEGE in src/antragsweg-app.js (test/test-pdf-ausfuellen.js vergleicht)
@@ -47,6 +59,7 @@ var AntragswegApp = (function () {
     kann: function (id) { return KANN.indexOf(id) >= 0 || AUCH.indexOf(id) >= 0; },
     alle: function () { var c = ctx && ctx.check ? ctx.check() : null, l = ((c && c.state) || {}).bundesland; return KANN.filter(function (id) { return id !== 'lpg' || !l || l === 'BY'; }); }, // Landespflegegeld nicht zeigen, wenn die Person sicher in einem anderen Land wohnt // „Meine Anträge“: jeden Antrag auch ohne Check öffnen
     oeffnen: function (id) { var n = ++nr, v = ctx ? ctx.vorgang() : ''; laden(function (a) { if (a && ctx && n === nr && v === ctx.vorgang()) a.oeffnen(id); }); },
+    formulare: function (ids) { var n = ++nr, v = ctx ? ctx.vorgang() : ''; laden(function (a) { if (a && ctx && n === nr && v === ctx.vorgang()) a.formulare(ids); }); }, // „Formulare jetzt ansehen“ (src/formulare-seite.js)
     text: function () { return ctx ? ctx.t('ant.ausfuellen') : ''; }, // Beschriftung des Einstiegsknopfs
     // Passen erzeugte Formulare nicht mehr zu den Angaben? Geprüft wird im Modul, hier nur das gespeicherte Ergebnis gelesen
     veraltet: function (id) { var v = null, a = null; if (ctx && ctx.vorgang()) ctx.laden('lotse.akte', function (x) { v = x; }); try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } return !!(((a || {}).erzeugt || {})[{ hlu: 'gsa', bab: 'bafoeg' }[id] || id] || {}).alt; },
@@ -57,7 +70,7 @@ var AntragswegApp = (function () {
       return geladenOhne ? false : echt ? echt.checkFaellig() : true; },
     // Über dem Ergebnis: Angaben aus dem Antrag auch für den Check nutzen (src/akte-check-app.js). Nur laden, wenn es im Vorgang einen Antrag gibt; nach einem Vorgangswechsel zeigt das neue Ergebnis selbst
     karte: function (ziel, mal) {
-      var v = null; clearTimeout(karteUhr); if (document.readyState === 'loading' || !ctx || !ctx.vorgang()) { if ((mal || 0) < 40) karteUhr = setTimeout(function () { lader.karte(ziel, (mal || 0) + 1); }, 250); return; } // beim Start ist das Ergebnis schon gezeichnet, bevor der Vorgang bereit ist und der Datenblock am Ende der Seite da ist
+      var v = null; if (!mal && ctx) FormulareEinstieg.zeichnen(ctx, lader.kann); clearTimeout(karteUhr); if (document.readyState === 'loading' || !ctx || !ctx.vorgang()) { if ((mal || 0) < 40) karteUhr = setTimeout(function () { lader.karte(ziel, (mal || 0) + 1); }, 250); return; } // beim Start ist das Ergebnis schon gezeichnet, bevor der Vorgang bereit ist und der Datenblock am Ende der Seite da ist
       ctx.laden('lotse.akte', function (x) { v = x; }); if (!v || !ziel) return; var id = ctx.vorgang(); laden(function (a) { if (a && ctx.vorgang() === id && ziel.isConnected && ziel.firstChild) a.karte(ziel); });
     },
     offen: function () { return false; }, liest: function () { return false; }, schliessen: function () {}, sprache: function () {},
