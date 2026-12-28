@@ -266,7 +266,7 @@ var WbsAntrag = (function () {
     if (!fassung) return P; var vor = {}, weg = [], feld = {}; (fassung.vor || []).forEach(function (x) { vor[x[0]] = x[1]; });
     return { soloXfa: P.soloXfa, getDocument: function (o) { return { promise: P.getDocument(o).promise.then(function (doc) { return { numPages: doc.numPages, annotationStorage: { setValue: function (id, v) { var w = feld[id]; doc.annotationStorage.setValue(id, w && !v.soloPfad && w.multiLine && !(w.defaultAppearanceData || {}).fontSize && v.value ? { value: v.value, formattedValue: bild(w, v.value) } : v); } },
       getPage: function (n) { return doc.getPage(n).then(function (pg) { return { getAnnotations: function () { return pg.getAnnotations().then(function (l) { return l.map(function (w) { if (w.subtype !== 'Widget') return w; feld[w.id] = w; if ((fassung.leeren || []).indexOf(w.fieldName) >= 0 && weg.indexOf(w.id) < 0) weg.push(w.id); if (vor[w.fieldName] === undefined || txt(w.fieldValue) !== vor[w.fieldName]) return w; var k = {}; Object.keys(w).forEach(function (y) { k[y] = w[y]; }); k.fieldValue = ''; return k; }); }); } }; }); },
-      saveDocument: function () { weg.forEach(function (id) { doc.annotationStorage.setValue(id, { value: '' }); }); return doc.saveDocument(); } }; }) }; } };
+      saveDocument: function () { weg.forEach(function (id) { doc.annotationStorage.setValue(id, { value: '' }); }); return doc.saveDocument(); }, destroy: function () { return doc.destroy(); } }; }) }; } };
   }
   // Zusammengehöriges nie halb: Zeile einer Person, ihre Einnahmen, Begründung über mehrere Zeilen, Zeile zur Schwerbehinderung.
   // Passt in der Einkommenserklärung (504, III b) der Name nicht, bleibt das ganze Blatt leer: Ein Blatt ohne Namen gehört zu niemandem
@@ -284,7 +284,7 @@ var WbsAntrag = (function () {
         return lauf(raus(l, Object.keys(sicht)));
       });
     }, fassung = null;
-    return W().lesen(P, bytes, F().FASSUNGEN).then(function (r) { fassung = r.fassung; return lauf(liste.slice()); }).then(function (y) { y.behoerde = fassung.behoerde || ''; return y; }, // behoerde: Datei gehört zu dieser Stelle, bei anderen nicht verwenden
+    return W().lesen(P, bytes, F().FASSUNGEN).then(function (r) { try { r.doc.destroy(); } catch (e) { /* schon zu */ } fassung = r.fassung; return lauf(liste.slice()); }).then(function (y) { y.behoerde = fassung.behoerde || ''; return y; }, // behoerde: Datei gehört zu dieser Stelle, bei anderen nicht verwenden
       function (x) { if (x && x.code === 'fassung') x.datenblatt = true; throw x; }); // unbekannte Datei: Datenblatt anbieten
   }
   return { LAENDER: LAENDER, HAUS: HAUS, KREISE: KREISE, PERSON: PERSON, ARTEN: ARTEN, WECHSELND: WECHSELND, WOHNUNG: WOHNUNG, wohnungAb: wohnungAb, merkeWohnung: merkeWohnung, wohnungNeu: wohnungNeu, bestaetige: bestaetige, aufraeumen: aufraeumen, gueltige: aktuell, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt, fuellen: fuellen };

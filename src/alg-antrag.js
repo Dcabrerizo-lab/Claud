@@ -58,17 +58,18 @@ var AlgAntrag = (function () {
   // Schritte: [{ art, bis?, vorbei?, ab? }], art arbeitsuchend | arbeitslos | antrag. Tage ohne Verschiebung bei Wochenende oder Feiertag (sichere Seite)
   // Eine offene Antwort lässt nie eine Frist verschwinden (Prüfer-Fund K2, 28.12.2026): Fehlt „arbeitsuchend gemeldet?“, die letzte Tätigkeit oder der letzte Tag, steht der Schritt ohne Datum da (offen)
   function schritte(a, tag) {
-    var i = wer(a, tag), g = i < 0 ? {} : aktuell(a, tag).personen[i].al || {}, e = iso(g.ende), aus = [];
-    if (endet(g) && e && pflichtFrueh(g) && g.gemeldet !== 'ja' && e >= tag) { var f = minusMonate(e, 3), k = iso(kenntnis(g, tag)), bis = f < tag && k ? (k > f ? plusTage(k, 3) : f) : f; aus.push(f >= tag || k || g.gemeldet ? { art: 'arbeitsuchend', bis: bis, vorbei: bis < tag, heute: bis === tag } : { art: 'arbeitsuchend', bis: '', offen: true }); }
+    var i = wer(a, tag), g = i < 0 ? {} : aktuell(a, tag).personen[i].al || {}, e = iso(g.ende), aus = [], ohne = function (v) { return !/^(ja|nein)$/.test(v || ''); }; // ohne: Antwort offen oder nach dem Monatswechsel nicht mehr gültig → „falls du es noch nicht getan hast“ (N2, 28.12.2026)
+    if (endet(g) && e && pflichtFrueh(g) && g.gemeldet !== 'ja' && e >= tag) { var f = minusMonate(e, 3), k = iso(kenntnis(g, tag)), bis = f < tag && k ? (k > f ? plusTage(k, 3) : f) : f; aus.push(f >= tag || k || g.gemeldet ? { art: 'arbeitsuchend', bis: bis, vorbei: bis < tag, heute: bis === tag, falls: ohne(g.gemeldet) } : { art: 'arbeitsuchend', bis: '', offen: true }); }
     else if (g.gemeldet !== 'ja' && (hat(ZULETZT, g.zuletzt) ? pflichtFrueh(g) && !e : !e || e >= tag)) aus.push({ art: 'arbeitsuchend', bis: '', offen: true });
-    if (g.alo !== 'ja') { var erster = endet(g) && e && !lange(g, tag) ? plusTage(e, 1) : ''; aus.push({ art: 'arbeitslos', bis: erster, ab: erster ? minusMonate(erster, 3) : '', vorbei: !!erster && erster < tag, heute: erster === tag, lange: lange(g, tag) }); } // § 141 Abs. 1 Satz 3: frühestens drei Monate vorher
+    if (g.alo !== 'ja') { var erster = endet(g) && e && !lange(g, tag) ? plusTage(e, 1) : ''; aus.push({ art: 'arbeitslos', bis: erster, ab: erster ? minusMonate(erster, 3) : '', vorbei: !!erster && erster < tag, heute: erster === tag, lange: lange(g, tag), falls: ohne(g.alo) }); } // § 141 Abs. 1 Satz 3: frühestens drei Monate vorher
     aus.push({ art: 'antrag' }); return aus;
   }
   function schrittText(s, tag) {
     if (s.art === 'antrag') return 'Antrag auf Arbeitslosengeld stellen: online (www.arbeitsagentur.de, mit eigenem Online-Konto) oder bei der Agentur für Arbeit.';
-    if (s.art === 'arbeitsuchend') return s.offen ? 'Arbeitsuchend melden: Melde dich noch heute arbeitsuchend, falls du es noch nicht getan hast.' : s.heute ? 'Arbeitsuchend melden: Die Frist endet heute. Melde dich noch heute.' : s.vorbei ? 'Arbeitsuchend melden: Die Frist war wahrscheinlich am ' + schoen(s.bis) + '. Melde dich noch heute.' : 'Arbeitsuchend melden: spätestens am ' + schoen(s.bis) + '.';
+    var falls = s.falls ? ' Das gilt, falls du es noch nicht getan hast.' : '';
+    if (s.art === 'arbeitsuchend') return s.offen ? 'Arbeitsuchend melden: Melde dich noch heute arbeitsuchend, falls du es noch nicht getan hast.' : (s.heute ? 'Arbeitsuchend melden: Die Frist endet heute. Melde dich noch heute.' : s.vorbei ? 'Arbeitsuchend melden: Die Frist war wahrscheinlich am ' + schoen(s.bis) + '. Melde dich noch heute.' : 'Arbeitsuchend melden: spätestens am ' + schoen(s.bis) + '.') + falls;
     var wie = ' Das geht persönlich bei der Agentur für Arbeit oder online auf www.arbeitsagentur.de. Online brauchst du einen Ausweis mit Online-Funktion und die PIN dazu. Klappt es online nicht, geh am selben Tag hin.';
-    return (s.lange ? 'Arbeitslos melden: Melde dich noch heute, wenn du arbeitslos bist.' : s.heute ? 'Arbeitslos melden: Heute ist dein erster Tag ohne Arbeit. Melde dich noch heute.' : !s.bis ? 'Arbeitslos melden: spätestens am ersten Tag ohne Arbeit.' : s.vorbei ? 'Arbeitslos melden: Dein erster Tag ohne Arbeit war der ' + schoen(s.bis) + '. Melde dich noch heute.' : 'Arbeitslos melden: spätestens am ' + schoen(s.bis) + '.' + (s.ab > tag ? ' Möglich ab ' + schoen(s.ab) + '.' : '')) + wie;
+    return (s.lange ? 'Arbeitslos melden: Melde dich noch heute, wenn du arbeitslos bist.' : s.heute ? 'Arbeitslos melden: Heute ist dein erster Tag ohne Arbeit. Melde dich noch heute.' : !s.bis ? 'Arbeitslos melden: spätestens am ersten Tag ohne Arbeit.' : s.vorbei ? 'Arbeitslos melden: Dein erster Tag ohne Arbeit war der ' + schoen(s.bis) + '. Melde dich noch heute.' : 'Arbeitslos melden: spätestens am ' + schoen(s.bis) + '.' + (s.ab > tag ? ' Möglich ab ' + schoen(s.ab) + '.' : '')) + falls + wie;
   }
 
   // ---------- Was noch fehlt ----------
@@ -101,9 +102,10 @@ var AlgAntrag = (function () {
   // ---------- Blatt ----------
   // alles: auch Veraltetes (für „Stimmt das noch?“). q: zu welcher Frage die Zeile gehört
   function zeilen(a, privat, tag, alles) {
-    a = PS().passend(a, BEREICHE()); var i = wer(a, tag), z = [], K = A(); if (i < 0) return z; if (!alles) a = aktuell(a, tag);
-    var p = a.personen[i], g = p.al || {}, ich = a.personen[0], gruppe = '', t = function (name, v, id, seite, person) { v = txt(v); if (!v) return; var x = { gruppe: gruppe, name: name, wert: v }; if (id) x.q = { id: id, seite: seite, person: person == null ? i : person }; z.push(x); }, von = function (L, v) { return hat(L, v) ? L[v] : ''; };
+    a = PS().passend(a, BEREICHE()); var i = wer(a, tag), z = [], K = A(); if (!alles) a = aktuell(a, tag);
+    var p = a.personen[i] || {}, g = p.al || {}, ich = a.personen[0], gruppe = '', t = function (name, v, id, seite, person) { v = txt(v); if (!v) return; var x = { gruppe: gruppe, name: name, wert: v }; if (id) x.q = { id: id, seite: seite, person: person == null ? i : person }; z.push(x); }, von = function (L, v) { return hat(L, v) ? L[v] : ''; };
     if (!alles) { gruppe = 'Zu diesem Blatt'; t('Dieses Blatt', 'ist kein amtliches Formular. Es hilft dir beim Online-Antrag.'); gruppe = 'Was du zuerst tust'; schritte(a, tag).forEach(function (s, n) { t('Schritt ' + (n + 1), schrittText(s, tag)); }); }
+    if (i < 0) return z; // „Für wen?“ noch offen: Hinweise und Meldefristen stehen trotzdem da (N1, 28.12.2026)
     gruppe = 'Zur Person'; t('Vorname', p.vor, 'vor', 'person'); t('Nachname', p.nach, 'nach', 'person'); t('Geburtsdatum', K.datumLage(p.geb, 'vor', tag), 'geb', 'person'); if ((ich.jn || {}).keinWohnsitz !== 'ja') t('Anschrift', PS().anschrift(ich), 'str', 'person', 0); t('Telefon', p.tel, 'tel', 'person');
     gruppe = 'Ende der Arbeit'; t('Zuletzt', von(ZULETZT, g.zuletzt), 'zuletzt', 'alEnde');
     if (endet(g)) { t('Letzter Tag', schoen(iso(g.ende)), 'ende', 'alEnde'); t('Wie die Arbeit endet', von(ENDE, g.kuendigung), 'kuendigung', 'alEnde'); if (pflichtFrueh(g)) t('Arbeitsuchend gemeldet', jn(g.gemeldet), 'gemeldet', 'alEnde'); if (kenntnisNoetig(g, tag)) t('Vom Ende erfahren am', kenntnis(g, tag), 'kenntnis', 'alEnde'); }

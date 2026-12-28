@@ -533,4 +533,9 @@
 "Beantworte das in SoLo, dann füllt SoLo den ganzen Antrag aus. Sonst trägst du alle leeren Felder selbst ein, auch das, was SoLo schon weiß.",
 "iese Person",
 "$1$2 dieser Person",
-"$1 diese Person"]
+"$1 diese Person",
+"A_iban",
+"A_steuer",
+"600px 0px",
+"fa-stelle fa-{1}",
+"fa-stelle fa-{1} fa-klein"]

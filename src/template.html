@@ -1653,7 +1653,7 @@
   /* Startseite: Datenschutz als kleine Zeile ohne Kasten */
   /* „Später weitermachen“ (David 27.12.2026: im Gesamtbild, keine eigene Leiste): oben rechts gegenüber „← Zurück“, gleiche ruhige Schrift; der Fortschritt steht darunter */
   .linkbtn.spaeter-k { margin-inline-start: auto; min-height: 44px; padding: 8px 0; font-size: 0.95em; font-weight: 400; color: var(--muted); text-decoration: none; text-align: end; } .linkbtn.spaeter-k[hidden] { display: none; } .linkbtn.spaeter-k:hover { text-decoration: underline; }
-  #schritte .sf-bereich, #pflegeAssist .pa-zeile > .es-prog { order: 3; flex: 1 0 100%; } #spaeterOk:empty { display: none; }
+  #schritte .sf-bereich, #pflegeAssist .pa-zeile > .es-prog { order: 3; flex: 1 0 100%; } #spaeterOk:empty, #spaeterFall:empty { display: none; }
   .start-weiter { width: 100%; margin: 14px 0 0; } .start-weiter[hidden] { display: none; }
   .start-sicher { display: flex; gap: 8px; align-items: center; margin: 14px 0 0; color: var(--muted); font-size: var(--fs-xs); background: none; border: 0; padding: 10px 0; min-height: 44px; font-family: inherit; text-align: start; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; } /* antippbar: Einstellungen › Sicherheit und Daten */
   .start-sicher > svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -1996,8 +1996,6 @@
   .bw-leeren { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 1.4em; line-height: 1; cursor: pointer; border-radius: 8px; }
   .bw-form { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 0 0 8px; display: grid; gap: 6px; max-width: 520px; }
   .bw-form input { max-width: 100%; }
-  .bw-msg:empty { display: none; }
-  .bw-msg { margin: 0 0 8px; }
   .bw-tab { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; margin-top: 8px; }
   .bw-tab th { text-align: start; font-size: var(--fs-xs); color: var(--muted); font-weight: 530; padding: 8px 12px; border-bottom: 1px solid var(--line); }
   .bw-tab td { padding: 4px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: var(--fs-s); }
@@ -3077,7 +3075,7 @@
         <li><strong>Foto des Formulars (nur App):</strong> Die Texterkennung läuft auf deinem Gerät. Das Foto wird nicht gesendet und nach dem Lesen gelöscht.</li>
         <li><strong>Löschen:</strong> „Angaben löschen“ (oben im Leistungs-Check, ebenso in den Einstellungen unter „Sicherheit und Daten“) löscht den geöffneten Vorgang; „Alles auf diesem Gerät löschen“ (Einstellungen → Sicherheit und Daten) löscht alle Vorgänge. Beim Deinstallieren der App werden alle Daten gelöscht.</li>
         <li><strong>Antragsmappe:</strong> Wenn du die Mappe teilst oder kopierst, entscheidest du, wohin sie geht. Die App sendet sie nirgendwohin.</li>
-        <li><strong>Leere Formulare vom Amt (nur App):</strong> Erst wenn du auf „Antrag erstellen“ tippst, holt die App das leere Formular von der Internetseite der Behörde. Von deinen Angaben wird dabei nichts gesendet; die Behörde sieht die Internetadresse (IP-Adresse) deines Geräts. Das leere Formular bleibt auf deinem Gerät, bis du „Alles auf diesem Gerät löschen“ wählst.</li>
+        <li><strong>Leere Formulare vom Amt (nur App):</strong> Erst wenn du einen Antrag erstellen, ansehen oder speichern lässt, holt die App das leere Formular von der Internetseite der Behörde. Vorher steht da, von welcher Seite. Von deinen Angaben wird dabei nichts gesendet; die Behörde sieht die Internetadresse (IP-Adresse) deines Geräts. Das leere Formular bleibt auf deinem Gerät, bis du „Alles auf diesem Gerät löschen“ wählst.</li>
         <li><strong>Rückmeldung per E-Mail:</strong> Der Knopf unter den Ergebnissen öffnet nur einen Entwurf in deinem E-Mail-Programm, mit App-Version und Einstufungen, ohne deine Angaben aus dem Formular. Gesendet wird erst, wenn du selbst auf Senden tippst. Ich nutze die Nachricht nur zur Prüfung der Berechnung und lösche sie spätestens nach 12 Monaten.</li>
       </ul>
       <p id="legalWeb">Nur Web-Version: Sie lädt beim Öffnen nichts aus dem Internet nach, auch keine Schriften. Die optionale Texterkennung lädt Programmteile von cdnjs und jsDelivr nach, das Lesen von PDF-Dateien das Programm pdf.js von jsDelivr, „Antrag ausfüllen lassen“ das Programm pdf-lib und bei besonderen Buchstaben fontkit und eine Schrift von jsDelivr; Foto und PDF selbst bleiben auf deinem Gerät.<span id="legalClaudeSatz"> Der optionale Scan mit Claude sendet das Bild nur nach deiner ausdrücklichen Zustimmung an Anthropic.</span></p>

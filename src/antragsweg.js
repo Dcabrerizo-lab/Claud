@@ -405,6 +405,23 @@ var Antragsweg = (function () {
   }
   function name(x) { var n = FORMULAR[x.vordruck], p = x.person ? ' ' + rufname(x.person) : ''; return x.vordruck === 'WEP' ? n + p : n + (x.vordruck === 'KI' ? ':' + p : x.vordruck === 'EK' ? ' von ' + rufname(x.person || 0) : ''); }
   var PRTEXT = { m: 'männlich', w: 'weiblich', d: 'divers', k: 'keine Angabe' };
+  // ---------- Für Lese-Blatt und Blatt zum Abschreiben (src/antrag-leseblatt.js) ----------
+  // „Nein“ steht dort nur, wenn es wirklich gesagt ist: gespeicherte Antwort auf einer bestätigten Seite. Alles andere heißt „Noch offen“
+  // awId: data-aw-id des Knopfs („Frage:Person“, Person -1 = der ganze Haushalt) → true, wenn die Frage für diese Person beantwortet ist
+  function gesagt(awId) {
+    var t = awId.split(':'), id = t[0], i = +t[1], p = i < 0 ? null : c.akte.personen[i], jn = function (o) { return /^(ja|nein)$/.test((o || {})[id] || ''); }; if (!p) return jn(c.akte.vermoegen);
+    if (id === 'arbeit') return /^(ja|nein)$/.test(p.arbeit || ''); if (id === 'versicherungen') return (p.versicherungen || []).length > 0; if (id === 'elternteilTot') return /^(ja|nein)$/.test((p.jn || {}).elternteilAussen || '');
+    if (Object.prototype.hasOwnProperty.call(EIN, id)) return (p.einnahmen || []).length > 0 && !(id === 'Kindergeld' && A().kindergeldOffen(c.akte, tag())) && !geldFehlt(i).some(function (y) { return y.wert.indexOf(id) >= 0; }); return jn(p.jn);
+  }
+  function istVorschlag(id, w) { return Object.keys(vorbelegt).some(function (x) { var y = vorbelegt[x]; return y.id === id && y.wert === w && !String(y.o[y.id] || '').trim(); }); }
+  function leseDaten() {
+    var a = c.akte, bl = blaetter(), un = ungesehen(), nr1 = privat ? A().privatPassend(a, JSON.parse(JSON.stringify(privat))) : null, offenWort = function (v) { return String(v || '').trim() || 'Noch offen'; }, da = {}; streit().forEach(function (x) { var s = seiteVon(x); if (un.indexOf(s) < 0) un.push(s); });
+    var geschlecht = a.personen.map(function (p, i) { return bl[i] ? ['Geschlecht (' + rufname(i) + ')', PRTEXT[(((nr1 || {}).personen || {})[p.id] || {}).geschlecht] || '', i] : null; }).filter(function (z) { if (z && z[1]) da[z[2]] = true; return z && z[1]; });
+    var haushalt = []; a.personen.forEach(function (p, i) { var n = rufname(i); haushalt.push([n, i ? ROLLE[p.rolle] : 'Du stellst den Antrag']); ['vor', 'nach', 'geb'].forEach(function (f) { haushalt.push([FELD[f] + ' (' + n + ')', offenWort(p[f])]); }); });
+    // Beim Abschreiben trägt SoLo nichts ein: Konto und Nummern immer nennen, auch wenn sie gespeichert sind
+    var hand = A().formulare(a, tag()).filter(function (x) { return FORMULAR[x.vordruck]; }).map(function (x) { var i = x.person || 0; return { titel: name(x), punkte: A().vonHand(a, x.vordruck, x.person, tag(), null).filter(function (y) { return y !== 'geschlecht' || !da[i]; }).map(function (y) { return (/^(KDU|VM)$/.test(x.vordruck) ? '' : rufname(i) + ': ') + (HAND[y] || 'Einzelheiten zu: ' + (FRAGE[y.slice(3)] || [y])[0]); }) }; });
+    return { unbestaetigt: un, haushalt: haushalt, geschlecht: geschlecht, hand: hand };
+  }
   // Freiwillig am Ende: spart das Eintragen von Hand. Falsch getippte Nummern erkennt SoLo an der Prüfziffer
   function ablage() { return { inhaber: privat.inhaber, iban: privat.iban, fuer: privat.fuer, personen: privat.personen }; }
   function privatKarte() {
@@ -494,6 +511,6 @@ var Antragsweg = (function () {
   }
   function privatNeu(p) { if (!c) return; var offen0 = privat && privat.offen; privat = p ? JSON.parse(JSON.stringify(p)) : null; if (privat && offen0) privat.offen = true; }
   function zuruecksetzen() { lauf++; privat = null; weg = null; if (box) box.textContent = ''; c = null; box = null; }
-  return { privatNeu: privatNeu, oeffnen: oeffnen, zuruecksetzen: zuruecksetzen, zurueck: zurueck, gehe: function (s) { if (c && (s === 'paket' || S[s])) { seite = s; zeichnen('h'); } }, FRAGE: FRAGE, SEITEN: SEITEN, EIN: EIN, HAND: HAND, ZUSATZ: ZUSATZ, seite: function () { return seite; }, sichtbar: function () { return c ? sichtbar().map(function (s) { return s[0]; }) : []; } };
+  return { privatNeu: privatNeu, oeffnen: oeffnen, zuruecksetzen: zuruecksetzen, zurueck: zurueck, gehe: function (s) { if (c && (s === 'paket' || S[s])) { seite = s; zeichnen('h'); } }, FRAGE: FRAGE, SEITEN: SEITEN, EIN: EIN, HAND: HAND, ZUSATZ: ZUSATZ, seite: function () { return seite; }, gesagt: gesagt, istVorschlag: istVorschlag, leseDaten: leseDaten, sichtbar: function () { return c ? sichtbar().map(function (s) { return s[0]; }) : []; } };
 })();
 if (typeof module !== 'undefined') module.exports = Antragsweg;

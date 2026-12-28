@@ -265,12 +265,12 @@ var AusweisAntrag = (function () {
   function zusatz(P, r, ziele, leeren) {
     if (!ziele.length && !leeren.length) return Promise.resolve(r);
     return P.getDocument({ data: new Uint8Array(r.bytes).slice(), isEvalSupported: false, verbosity: 0 }).promise.then(function (doc) {
-      var n = [], l = [], i; for (i = 1; i <= doc.numPages; i++) n.push(i);
+      var n = [], l = [], i, zu = function () { try { doc.destroy(); } catch (e) { /* schon zu */ } }; for (i = 1; i <= doc.numPages; i++) n.push(i);
       return n.reduce(function (p, x) { return p.then(function () { return doc.getPage(x); }).then(function (g) { return g.getAnnotations(); }).then(function (z) { l = l.concat(z.filter(function (w) { return w.subtype === 'Widget'; })); }); }, Promise.resolve()).then(function () {
         ziele.forEach(function (z) { var t = l.filter(function (w) { return w.fieldName === z[0]; }); if (!t.length || t.some(function (w) { return w.fieldType === 'Ch' && !w.options.some(function (o) { return o.exportValue === z[1]; }); })) throw new Error('feld: ' + z[0]); t.forEach(function (w) { doc.annotationStorage.setValue(w.id, { value: z[1] }); }); });
         l.forEach(function (w) { if (leeren.indexOf(w.fieldName) >= 0) doc.annotationStorage.setValue(w.id, { value: '' }); });
         return doc.saveDocument();
-      }).then(function (b) { r.bytes = b; return r; });
+      }).then(function (b) { zu(); r.bytes = b; return r; }, function (e) { zu(); throw e; });
     });
   }
   // Nie halbe Zeilen: Passt ein Teil einer Gruppe nicht ins Feld, bleibt die ganze Gruppe leer und steht in zuLang. Passt der Name der Person nicht, bleibt das ganze Blatt leer (nameZuLang)

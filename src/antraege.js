@@ -145,13 +145,15 @@ var Antraege = (function () {
   }
   function name(id) { try { return ctx.name ? ctx.name(id) : id; } catch (x) { return id; } }
 
+  // Wirklich vorbereitet (David 28.12.2026): Stand selbst gesetzt, oder SoLo hat ein Formular, ein Blatt oder einen Brief dazu erzeugt (ctx.erstellt). Test [vorbereitet-echt]
+  function fertig(x) { if (x.eigen || x.e.s !== 'vor') return true; try { return !!(ctx.erstellt && ctx.erstellt(x.id)); } catch (e) { return false; } }
   // Kurzstand für die Zeile „Meine Anträge“ in „Mein Ordner“: { n, text, warn } oder null (keine Anträge)
   function stand() {
     var l = liste(); if (!l.length) return null;
-    var z = {}; l.forEach(function (x) { z[x.e.s] = (z[x.e.s] || 0) + 1; });
+    var z = {}; l.forEach(function (x) { if (fertig(x)) z[x.e.s] = (z[x.e.s] || 0) + 1; }); // nur Ausgewähltes zählt nicht als „Vorbereitet“; text ist dann leer
     var h = heute(), warn = l.some(function (x) { var u = untaetigAb(x.id, x.e); return !!(u && h >= u.tag); });
     var teile = STATUS.filter(function (s) { return z[s]; }).map(function (s) { return t('ant.zaehl', { s: t('ant.s.' + s), n: z[s] }); });
-    return { n: l.length, text: teile.join(' · '), warn: warn };
+    return { n: l.length, text: teile.join(' · ') || t('ant.gewaehlt', { n: l.length }), warn: warn }; // noch nichts vorbereitet: „1 ausgewählt“ statt einer leeren Zeile
   }
   // Für die Karte „Als Nächstes“ (nur, wenn es keine offene Frist gibt): lange keine Antwort vor „noch abschicken“
   function naechstes() {
@@ -386,7 +388,7 @@ var Antraege = (function () {
     rechtsweg: rechtsweg, untaetigAb: untaetigAb, normiere: normiere, ausFormular: ausFormular, brief: brief, STATUS: STATUS, RECHTSWEG: RECHTSWEG,
     // Oberfläche
     speicherOrt: speicherOrt, init: init, neuLaden: neuLaden, render: render, stand: stand, naechstes: naechstes,
-    liste: function () { return liste().map(function (x) { return { id: x.id, s: x.e.s, ab: x.e.ab || '' }; }); },
+    liste: function () { return liste().map(function (x) { return { id: x.id, s: x.e.s, ab: x.e.ab || '', fertig: fertig(x) }; }); },
     sprache: function () { if (bereit()) { render(); if (A()) A().render(); } },
     daten: function () { return bereit() ? daten : null; }, aendern: aendern, heute: heute, melde: function (text, rueck) { meldung($('antMsg'), text, rueck); },
     fuelltAus: function (id) { return !!(ctx.ausfuellen && ctx.ausfuellen(id)); },

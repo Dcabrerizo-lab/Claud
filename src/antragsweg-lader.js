@@ -8,14 +8,23 @@
 var FormulareEinstieg = (function () {
   'use strict';
   function knopf(cls, id, t, ids) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('data-fs-auf', id); b.setAttribute('data-t', 'ant.formulare'); b.textContent = t; b.addEventListener('click', function () { window.AntragswegApp.formulare(ids); }); return b; }
+  // „Als Erstes: Wohngeld beantragen.“ direkt unter „Am meisten bringt dir: Wohngeld …“ sagt nichts Neues: weg, solange der Hauptknopf dazwischensteht (weniger Text, Test [dichte]).
+  // Nennt der Satz irgendeine andere Leistung als die Überschrift (z. B. zuerst Unterhaltsvorschuss), bleibt er. Vergleich ohne Wortlaut, gilt darum in jeder Sprache
+  function wiederholt(titel, kasten, karten) {
+    var p = [].slice.call(kasten.children).filter(function (e) { return e.tagName === 'P' && !e.className; }), mappe = kasten.querySelector('[data-antrag]'); if (p.length !== 1 || !mappe) return;
+    var h = titel.textContent, t = p[0].textContent, namen = [].slice.call(karten).map(function (k) { var x = k.querySelector('h3, h4'); return x ? x.textContent.trim() : ''; }).filter(Boolean), da = namen.filter(function (n) { return t.indexOf(n) >= 0; });
+    var eigen = document.getElementById('c-' + mappe.getAttribute('data-antrag')), n0 = eigen && eigen.querySelector('h3, h4'); if (!n0 || da.indexOf(n0.textContent.trim()) < 0 || !da.every(function (n) { return h.indexOf(n) >= 0; }) || t.length > h.length || /[.!?。۔؟]\s+\S/.test(t)) return; // folgt nach „beantragen.“ noch etwas, bleibt alles stehen
+    p[0].hidden = true; p[0].setAttribute('data-fs-doppelt', '');
+  }
   function zeichnen(ctx, kann) {
     var r = document.getElementById('ergebnis'), t = ctx.t('ant.formulare'), l = (ctx.passend() || []).filter(function (x) { return kann(x.id); }); if (!r) return;
-    [].slice.call(r.querySelectorAll('.fs-ergebnis, [data-fs-auf]')).forEach(function (b) { b.remove(); }); [].slice.call(r.querySelectorAll('[data-fs-war]')).forEach(function (b) { b.className = b.getAttribute('data-fs-war'); b.removeAttribute('data-fs-war'); }); var karten = r.querySelectorAll('article[id^="c-"]'); if (!l.length || !karten.length) return;
+    [].slice.call(r.querySelectorAll('.fs-ergebnis, [data-fs-auf]')).forEach(function (b) { b.remove(); }); [].slice.call(r.querySelectorAll('[data-fs-war]')).forEach(function (b) { b.className = b.getAttribute('data-fs-war'); b.removeAttribute('data-fs-war'); }); [].slice.call(r.querySelectorAll('[data-fs-doppelt]')).forEach(function (b) { b.hidden = false; b.removeAttribute('data-fs-doppelt'); }); var karten = r.querySelectorAll('article[id^="c-"]'); if (!l.length || !karten.length) return;
     // Hauptknopf im Ergebnis (Ablauf von David, 28.12.2026): im Kasten oben gleich unter der Überschrift, ohne Kasten über der Überschrift der ersten Liste, nie in der Liste.
     // Nur ein gefüllter Knopf: „Antrag vorbereiten“ (Mappe mit Briefen, Unterlagen, Abschicken) und „Jetzt angeben“ bleiben, aber kleiner
     var kasten = document.getElementById('naechst'), titel = kasten && r.contains(kasten) ? kasten.querySelector('h3') : null, mappe = document.getElementById('mappeMake'), w = document.createElement('div'), klein = function (b, cls) { b.setAttribute('data-fs-war', b.className); b.className = cls; };
     w.className = 'fs-ergebnis no-print'; w.appendChild(knopf('btn', 'alle', t, null)); if (titel) titel.parentNode.insertBefore(w, titel.nextSibling); else { var li = karten[0].closest('.erg-liste'), vor = li ? li.previousElementSibling && li.previousElementSibling.classList.contains('erg-h') ? li.previousElementSibling : li : karten[0]; vor.parentNode.insertBefore(w, vor); }
     if (titel) [].slice.call(kasten.querySelectorAll('.btn')).forEach(function (b) { if (!w.contains(b)) klein(b, 'linkbtn'); }); if (mappe && r.contains(mappe) && !mappe.hasAttribute('data-fs-war')) klein(mappe, 'btn ghost');
+    if (titel) wiederholt(titel, kasten, karten);
     l.forEach(function (x) { var c = document.getElementById('c-' + x.id), b = c && c.querySelector('.btn'); if (b) b.parentNode.insertBefore(knopf('linkbtn no-print', x.id, t, [x.id]), b.nextSibling); });
   }
   return { zeichnen: zeichnen };

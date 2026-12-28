@@ -147,7 +147,7 @@ var WohngeldAntrag = (function () {
   // Der Haushalt ist ein anderer als beim Bestätigen (nicht nur ein neuer Monat)
   function haushaltNeu(o, a, wg) { return !!o && o.standFuer !== undefined && o.standFuer !== haushaltKennung(a, wg); }
   // Anderer Mensch auf derselben Karte (src/personen-stand.js): Verwandtschaft neu fragen, alles andere bleibt gespeichert und gilt erst wieder nach „Stimmen diese Angaben noch?“
-  var BEREICHE = [{ bereich: 'wg', alt: function (a) { return [a.wg]; }, weg: function (a, w) { var ich = w.karten.indexOf(((a.personen || [])[0] || {}).id) >= 0; (a.personen || []).forEach(function (p) { if (ich || w.karten.indexOf(p.id) >= 0) delete p.wgVerwandt; }); if (w.karten.length && (a.wg || {}).stand) a.wg.standFuer = 'anders'; } }];
+  var BEREICHE = [{ bereich: 'wg', alt: function (a) { return [a.wg]; }, weg: function (a, w) { var ich = w.karten.indexOf(((a.personen || [])[0] || {}).id) >= 0; (a.personen || []).forEach(function (p) { if (ich || w.karten.indexOf(p.id) >= 0) delete p.wgVerwandt; }); if (w.karten.length && a.wg) { delete a.wg.dritterZahlt; /* „Hat sich jemand verpflichtet …“ hängt an der Staatsangehörigkeit der Person, die nicht mehr da ist: neu fragen */ if (a.wg.stand) a.wg.standFuer = 'anders'; } } }];
   function aufraeumen(a) { if ((a.personen || []).length) { A().kennungen(a); PS().aufraeumen(a, BEREICHE); } merkeWohnung(a); return a; }
   // Erste Antwort zur Verwandtschaft: Der Haushalt wird gerade erst erfasst, die Bestätigung gilt weiter. Spätere Änderung: alles zum Haushalt neu bestätigen
   function verwandtSetzen(a, p, v) { var w = a.wg = a.wg || {}, gut = standGut(w, a, w.stand, true) && w.standFuer !== undefined, neu = p.wgVerwandt === undefined; p.wgVerwandt = v; if (gut && neu) w.standFuer = haushaltKennung(a, true); }
@@ -360,7 +360,9 @@ var WohngeldAntrag = (function () {
   // Vorgedruckte Anschrift einer Behörde: gehört zu der Stadt, von der die Datei kommt
   var BEHOERDE = /^Anschrift der Wohngeldbehörde$|MTF_AllgAnschWoGB$|^5$|^TEXTAREA\.p1\.x24\.y52$/;
   function fuellen(P, bytes, liste, fassungen, zeichner) {
+    var offen = null, zu = function () { if (offen) try { offen.destroy(); } catch (e) { /* schon zu */ } }; // jedes geöffnete PDF wieder schließen, sonst wächst der Speicher beim Ansehen (28.12.2026)
     return lesen(P, bytes, fassungen).then(function (r) {
+      offen = r.doc;
       if (!r.fassung) throw fehler('fassung');
       if ((r.fassung.art || 'BUND') !== liste.art) throw fehler('land'); // Antworten für einen anderen Vordruck: Fragen meinen nicht dasselbe
       if (r.fassung.xfa && !P.soloXfa) throw fehler('nurApp'); // zweite Datenfassung im PDF (XFA), die Adobe anzeigt: nur mit repariertem pdf.js (scripts/pdfjs-xfa.js) richtig
@@ -388,7 +390,7 @@ var WohngeldAntrag = (function () {
       fremd.forEach(function (w) { r.doc.annotationStorage.setValue(w.id, { value: '' }); });
       setz.forEach(function (x) { r.doc.annotationStorage.setValue(x[0], x[1]); });
       return r.doc.saveDocument().then(function (b) { return { bytes: b, fassung: r.fassung.id, zuLang: zuLang, ohneFeld: ohne, behoerdeLeer: fremd.length > 0 }; });
-    });
+    }).then(function (e) { zu(); return e; }, function (e) { zu(); throw e; });
   }
   // IBAN auf mehrere Felder: laengen = [1,1,…] oder [4,8,10]
   function teilen(v, laengen, ziele) { var ab = 0; return laengen.map(function (n, i) { var s = v.slice(ab, ab + n); ab += n; return [ziele[i], s]; }).filter(function (x) { return x[1]; }); }
