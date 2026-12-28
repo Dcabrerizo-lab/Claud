@@ -3,7 +3,7 @@
 // Kennt die Person keine Antwort, ist das ein Fund des Tests selbst („UNKLAR“): Der Lauf ist dann nicht bestanden, die Frage muss ergänzt werden.
 'use strict';
 const { glatt, gleichWert } = require('./mensch.js');
-const WEITER = /^(Weiter|Weiter →|Weiter, das sind alle|Verstanden, weiter|Weiter, sonst trifft nichts zu|Ja, stimmt noch|Ja, so stimmt alles|Ja, das stimmt so|Alles richtig, weiter|Zum Ergebnis|Ergebnis ansehen|Ergebnis anzeigen|Fertig)$/;
+const WEITER = /^(Weiter|Weiter →|Weiter, das sind alle|Weiter, ich wohne allein|Verstanden, weiter|Weiter, sonst trifft nichts zu|Ja, stimmt noch|Ja, so stimmt alles|Ja, das stimmt so|Alles richtig, weiter|Zum Ergebnis|Ergebnis ansehen|Ergebnis anzeigen|Fertig)$/;
 const kern = (s) => JSON.stringify([s.titel, s.zeilen.length > 60 ? s.zeilen.slice(0, 60) : s.zeilen, s.felder.map((f) => [f.name, f.wert]), s.knoepfe.map((k) => [k.name, k.an])]);
 // Die Fragen, die gerade zu sehen sind: Zeilen mit Fragezeichen, Überschriften, Namen der Felder
 function fragen(s) { return [...new Set(s.zeilen.filter((z) => /\?$/.test(z)).concat(s.titel, s.felder.map((f) => (f.gruppe ? f.gruppe + ' ' : '') + f.name)))].map(glatt); }
@@ -37,7 +37,7 @@ async function runde(m, antworten, o = {}) {
     if (gleich === 1 && leer.length) { m.fund('unklar', 'Der Test kennt die Antwort nicht: ' + leer.join(' || ')); if (!process.env.LIEFER_RATEN) throw new Error('Weg endet'); await raten(m, s, gr0); continue; }
     if (gleich >= 2) { m.fund('ernst', 'Sackgasse: ' + fragen(s).slice(0, 3).join(' / ') + ' – Meldung: ' + s.zeilen.filter((z) => /bitte|fehlt|noch/i.test(z)).slice(0, 2).join(' ')); throw new Error('Weg endet'); }
     const benutzt = new Set(), gegeben = []; let weg = false, t;
-    while ((t = finde(antworten, s, benutzt))) { benutzt.add(schl(t.muster, t)); gegeben.push(t.f); const vor = kern(s); await gib(m, t); s = await m.lies(); m.s = s; const gleicheSeite = fragen(s).some((x) => x === t.f); spur.push(t.f); if (!gleicheSeite && kern(s) !== vor) { weg = true; break; } }
+    while ((t = finde(antworten, s, benutzt))) { benutzt.add(schl(t.muster, t)); gegeben.push(t.f); if (process.env.LIEFER_RATEN || process.env.LIEFER_FRAGEN) console.log('     ? ' + (t.kopf ? t.kopf + ' → ' : '') + t.f); const vor = kern(s); await gib(m, t); s = await m.lies(); m.s = s; const gleicheSeite = fragen(s).some((x) => x === t.f); spur.push(t.f); if (!gleicheSeite && kern(s) !== vor) { weg = true; break; } }
     if (weg) { if (o.zurueck && ++seiten % o.zurueck === 0) await zurueckProbe(m, gegeben); continue; }
     const w = s.knoepfe.find((x) => WEITER.test(x.name));
     if (w && (gegeben.length || /sonst trifft nichts zu/.test(w.name) && !offen.some((x) => x.feld && x.leer && !/freiwillig/.test(x.f)) || !offen.some((x) => x.gruppe || x.feld))) { const f0 = s.felder.filter((f) => f.wert && !/^(radio|checkbox)$/.test(f.art)); await m.klick(w.name); if (o.zurueck && ++seiten % o.zurueck === 0) await zurueckProbe(m, gegeben, f0); continue; }

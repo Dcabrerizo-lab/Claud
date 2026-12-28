@@ -2,6 +2,7 @@
 // Aufruf: node tools/liefer-test.js <fertige Datei> [--vorher <zuletzt gelieferte Datei>] [--breite 390,1366,1920,1366@125] [--browser chromium,webkit,firefox] [--reise pause,person] [--ordner Ausgabe] [--laut]
 //   --erwarte Datei.json   Selbstprobe: An einer alten Datei MUSS der Test diese Funde sehen ([{ reise, muster, was }]); Ausgang 0 nur, wenn er sie alle sieht
 // Ausgang 1 bei jedem ernsten Fund und bei jeder Frage, die der Test nicht kennt (dann ist er nicht fertig). Bericht: <Ordner>/bericht.md und ergebnis.json, Bilder je Schritt für den Laien-Prüfer (L6).
+//   <Ordner>/gelesen: was in den fertigen PDF steht (nur Beschriftung und Eintrag der erfundenen Personen), Form wie test/daten/liefer-pdf
 // CHROME_PFAD: anderer Chromium. Amtliche PDFs kommen nie in den Ausgabe-Ordner.
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
@@ -14,7 +15,7 @@ const ORDNER = path.resolve(arg('ordner', path.join(os.tmpdir(), 'liefer-' + pro
   console.log('Fertige Datei ' + kopf.datei + ', SHA-256 ' + kopf.sha256);
   for (const br of arg('browser', 'chromium').split(',')) for (const b of arg('breite', '390,1366').split(',')) for (const r of Object.keys(REISEN)) {
     const R = REISEN[r]; if (NUR.length ? !NUR.includes(r) : R.vorher && !VORHER) continue; const [breite, zoom] = b.split('@').map(Number), wo = br + ' ' + b + ' ' + r, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'liefer-p-')), bilder = path.join(ORDNER, 'bilder', wo.replace(/\W+/g, '-')); fs.mkdirSync(bilder, { recursive: true }); const t0 = Date.now(); console.log('\n===== ' + R.name + ' (' + br + ', ' + b + ') =====');
-    const m = new Mensch(spieler[br], { datei: R.vorher ? VORHER : datei, neu: datei, profil: path.join(tmp, 'profil'), ablage: path.join(tmp, 'dateien'), breite, hoehe: breite < 600 ? 844 : breite > 1500 ? 1080 : 768, zoom: (zoom || 100) / 100, bilder, exe: br === 'chromium' ? process.env.CHROME_PFAD : '', reise: r, netz, laut: process.argv.includes('--laut') }); fs.mkdirSync(m.o.ablage);
+    const m = new Mensch(spieler[br], { datei: R.vorher ? VORHER : datei, neu: datei, profil: path.join(tmp, 'profil'), ablage: path.join(tmp, 'dateien'), breite, hoehe: breite < 600 ? 844 : breite > 1500 ? 1080 : 768, zoom: (zoom || 100) / 100, bilder, exe: br === 'chromium' ? process.env.CHROME_PFAD : '', reise: r, netz, gelesen: path.join(ORDNER, 'gelesen', wo.replace(/\W+/g, '-')), laut: process.argv.includes('--laut') }); fs.mkdirSync(m.o.ablage);
     let ende = 'zu Ende'; try { await m.oeffnen(); await R.lauf(m); } catch (e) { ende = 'abgebrochen'; if (e.message !== 'Weg endet') m.fund('unklar', 'Der Test selbst ist gescheitert: ' + e.stack.split('\n').slice(0, 3).join(' ')); } try { await m.ctx.close(); } catch (e) { /* schon zu */ } fs.rmSync(tmp, { recursive: true, force: true });
     if (ende !== 'zu Ende' && !m.funde.length) m.fund('unklar', 'Reise abgebrochen ohne Grund'); erg.push({ reise: r, name: R.name, browser: br, breite: b, ende, schritte: m.schritte.length, sekunden: Math.round((Date.now() - t0) / 1000), funde: m.funde }); console.log('   ' + m.schritte.length + ' Schritte, ' + ende);
   }

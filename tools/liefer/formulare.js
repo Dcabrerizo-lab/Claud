@@ -10,10 +10,16 @@ async function hole(url, ende) {
 // Ohne direkten Internetzugang des Browsers (lokal hinter einem Proxy): dieselben Dateien vom selben Server holen und unverändert weitergeben; die Prüfsummen in SoLo gelten weiter
 async function netz(ctx) { if (!process.env.LIEFER_NETZ) return; await ctx.route(/^https:\/\/cdn\.jsdelivr\.net\//, async (r) => { const f = await hole(r.request().url(), '.cdn'); if (!f) return r.abort(); const u = r.request().url(); return r.fulfill({ body: fs.readFileSync(f), headers: { 'access-control-allow-origin': '*', 'content-type': /\.m?js$/.test(u) ? 'text/javascript' : /\.wasm$/.test(u) ? 'application/wasm' : 'application/octet-stream' } }); }); }
 let P = null; async function pdfjs() { if (!P) P = await import(require.resolve('pdfjs-dist/legacy/build/pdf.mjs', { paths: [path.join(__dirname, '../..'), path.join(__dirname, '../../app')] })); return P; }
+// Vordruck ohne Beschriftung für Vorleser: Was steht gedruckt daneben? Kreuz: rechts davon in derselben Zeile, Textfeld: die Zeile direkt darüber
+function daneben(texte, w) {
+  const [x1, y1, x2, y2] = w.rect, mitte = (y1 + y2) / 2, kreuz = w.checkBox || w.radioButton, t = texte.map((t) => ({ s: t.str, x: t.transform[4], y: t.transform[5], b: t.width }));
+  const l = kreuz ? t.filter((q) => q.x >= x2 - 2 && Math.abs(q.y + 3 - mitte) < 6).sort((a, b) => a.x - b.x) : t.filter((q) => q.y >= y2 - 4 && q.y < y2 + 14 && q.x + q.b > x1 && q.x < x2).sort((a, b) => a.y - b.y || a.x - b.x);
+  return glatt(l.map((q) => q.s).join(' ')).slice(0, 80);
+}
 // Alle Felder einer PDF: { name, hilfe (Beschriftung für Vorleser), wert }. Kreuze: wert 'x', Auswahl 'x:<Wert>'
 async function lies(datei) {
   const p = await pdfjs(), doc = await p.getDocument({ data: new Uint8Array(fs.readFileSync(datei)), isEvalSupported: false, verbosity: 0 }).promise, aus = [];
-  for (let i = 1; i <= doc.numPages; i++) for (const w of await (await doc.getPage(i)).getAnnotations()) { if (w.subtype !== 'Widget' || w.pushButton) continue; const an = w.checkBox ? w.fieldValue && w.fieldValue !== 'Off' && (!w.exportValue || w.fieldValue === w.exportValue) : w.radioButton ? w.fieldValue && w.fieldValue === w.buttonValue : null; aus.push({ seite: i, name: w.fieldName, hilfe: glatt(w.alternativeText), wert: an === null ? glatt(Array.isArray(w.fieldValue) ? w.fieldValue.join(' ') : w.fieldValue) : an ? 'x:' + glatt(w.radioButton ? w.buttonValue : w.exportValue || w.fieldValue) : '' }); }
+  for (let i = 1; i <= doc.numPages; i++) { const seite = await doc.getPage(i); let tx = null; for (const w of await seite.getAnnotations()) { if (w.subtype !== 'Widget' || w.pushButton) continue; const an = w.checkBox ? w.fieldValue && w.fieldValue !== 'Off' && (!w.exportValue || w.fieldValue === w.exportValue) : w.radioButton ? w.fieldValue && w.fieldValue === w.buttonValue : null; aus.push({ seite: i, name: w.fieldName, hilfe: glatt(w.alternativeText) || 'S. ' + i + ' ' + daneben(tx = tx || (await seite.getTextContent()).items.filter((t) => t.str.trim()), w), wert: an === null ? glatt(Array.isArray(w.fieldValue) ? w.fieldValue.join(' ') : w.fieldValue) : an ? 'x:' + glatt(w.radioButton ? w.buttonValue : w.exportValue || w.fieldValue) : '' }); } }
   return aus;
 }
 // Am fertigen Antrag: Formulare ausfüllen lassen. → [{ name, felder (nur, was SoLo eingetragen hat) }]
@@ -47,6 +53,7 @@ function zeilen(d) { const wie = {}; d.felder.forEach((f) => { wie[f.hilfe] = (w
 const SOLL = path.join(__dirname, '../../test/daten/liefer-pdf'), heute = () => new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' });
 function pruefeSoll(m, person, id, dateien) {
   const z = path.join(SOLL, person + '.json'), alle = fs.existsSync(z) ? JSON.parse(fs.readFileSync(z, 'utf8')) : {}, ist = {}; dateien.forEach((d) => { ist[d.name] = zeilen(d).map((x) => x.split(heute()).join('<heute>')); });
+  if (m.o.gelesen) { const g = path.join(m.o.gelesen, person + '.json'), da = fs.existsSync(g) ? JSON.parse(fs.readFileSync(g, 'utf8')) : {}; da[id] = ist; fs.mkdirSync(m.o.gelesen, { recursive: true }); fs.writeFileSync(g, JSON.stringify(da, null, 1) + '\n'); }
   if (process.env.LIEFER_PDF_NEU) { alle[id] = ist; fs.mkdirSync(SOLL, { recursive: true }); fs.writeFileSync(z, JSON.stringify(alle, null, 1) + '\n'); console.log('   Erwartete PDF neu geschrieben: ' + person + ' ' + id + ' (jede Zeile gegen die Person prüfen)'); return; }
   const soll = alle[id]; if (!soll) { m.fund('unklar', 'Für ' + person + ', ' + id + ' gibt es noch keine geprüfte Erwartung'); return; }
   for (const n of new Set(Object.keys(soll).concat(Object.keys(ist)))) { if (!ist[n]) m.fund('ernst', 'Formular fehlt: ' + n); else if (!soll[n]) m.fund('ernst', 'Formular nicht erwartet: ' + n); else { const weg = soll[n].filter((x) => !ist[n].includes(x)), neu = ist[n].filter((x) => !soll[n].includes(x)); if (weg.length || neu.length) m.fund('ernst', n + ': erwartet, aber nicht da: ' + (weg.slice(0, 5).join(' | ') || '–') + '; da, aber nicht erwartet: ' + (neu.slice(0, 5).join(' | ') || '–')); } }

@@ -25,6 +25,7 @@ async function antraege(m, p) {
 const REISEN = {
   allein: { name: 'Alleinerziehende: Check bis zur fertigen PDF', lauf: (m) => antraege(m, P.ALLEIN) },
   paar: { name: 'Paar mit zwei Kindern: Check bis zur fertigen PDF', lauf: (m) => antraege(m, P.PAAR) },
+  rente: { name: 'Rentnerin mit Pflegegrad: Check bis zur fertigen PDF', lauf: (m) => antraege(m, P.RENTE) },
   // Pause: Fenster zu, neu öffnen, „Weitermachen“ führt genau dorthin zurück, mit allem Eingegebenen (David 27.12.2026: Weitermachen führte in einen leeren Ordner)
   pause: { name: 'Pause und Weitermachen', async lauf(m) {
     const p = P.ALLEIN, weiter = async (wo) => {

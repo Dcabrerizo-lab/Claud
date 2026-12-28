@@ -30,11 +30,13 @@ jobs:
       fail-fast: false
       matrix:
         lauf:
-          - { name: handy, browser: chromium, breite: '390' }
-          - { name: pc, browser: chromium, breite: '1366' }
-          - { name: pc-gross, browser: chromium, breite: '1920,1366@125' }
-          - { name: webkit, browser: webkit, breite: '390,1366' }
-          - { name: firefox, browser: firefox, breite: '1366' }
+          - { name: handy, browser: chromium, breite: '390', reise: 'pause,zahlen,person,update' }
+          - { name: handy-antraege, browser: chromium, breite: '390', reise: 'allein,paar,rente' }
+          - { name: pc, browser: chromium, breite: '1366', reise: 'pause,zahlen,person,update' }
+          - { name: pc-antraege, browser: chromium, breite: '1366', reise: 'allein,paar,rente' }
+          - { name: pc-gross, browser: chromium, breite: '1920,1366@125', reise: 'allein,zahlen,person' }
+          - { name: webkit, browser: webkit, breite: '390,1366', reise: 'allein,pause,zahlen,person,update' }
+          - { name: firefox, browser: firefox, breite: '1366', reise: 'allein,pause,zahlen,person,update' }
           - { name: selbstprobe, browser: chromium, breite: '390', selbst: ja }
     name: Liefer-Test ${{ matrix.lauf.name }}
     steps:
@@ -56,10 +58,10 @@ jobs:
         run: node scripts/build.js && cp dist/solo-start.html "$RUNNER_TEMP/SoLo.html"
       - name: Selbstprobe
         if: matrix.lauf.selbst == 'ja'
-        run: node tools/liefer-test.js "$RUNNER_TEMP/vorher.html" --erwarte test/daten/liefer-selbstprobe.json --breite 390 --ordner liefer
+        run: node tools/liefer-test.js "$RUNNER_TEMP/vorher.html" --erwarte test/daten/liefer-selbstprobe.json --reise pause,zahlen,person --breite 390 --ordner liefer
       - name: Reisen
         if: matrix.lauf.selbst != 'ja'
-        run: node tools/liefer-test.js "$RUNNER_TEMP/SoLo.html" --vorher "$RUNNER_TEMP/vorher.html" --browser ${{ matrix.lauf.browser }} --breite ${{ matrix.lauf.breite }} --ordner liefer
+        run: node tools/liefer-test.js "$RUNNER_TEMP/SoLo.html" --vorher "$RUNNER_TEMP/vorher.html" --browser ${{ matrix.lauf.browser }} --breite ${{ matrix.lauf.breite }} --reise ${{ matrix.lauf.reise }} --ordner liefer
       - name: Bericht
         if: always()
         run: '[ -f liefer/bericht.md ] && cat liefer/bericht.md >> "$GITHUB_STEP_SUMMARY" || true'
