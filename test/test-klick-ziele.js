@@ -44,7 +44,7 @@ const name = (d) => kurz(d) + (d.text && !kurz(d).startsWith('„') ? ' „' + d
 TABELLE.ziele.forEach((e, i) => { e.nr = i; e.r = new RegExp('^(?:' + e.k + ')$', 'u'); e.ra = e.auf ? new RegExp(e.auf, 'u') : null; e.rt = e.text ? new RegExp('^(?:' + e.text + ')$', 'u') : null; e.rl = e.lage ? new RegExp('^(?:' + e.lage + ')$') : null; });
 const eintrag = (d, seite, lage) => TABELLE.ziele.find((e) => (!e.ra || e.ra.test(seite)) && (!e.rl || e.rl.test(lage)) && (e.r.test(kurz(d)) || (d.kn && e.r.test('[' + d.kn + ']')) || (d.id && e.r.test('#' + d.id)) || (d.tk && e.r.test('t:' + d.tk)) || e.r.test('„' + d.text + '“') || (d.kl && d.kl.split(/\s+/).some((c) => e.r.test('.' + c)))) && (!e.rt || e.rt.test(d.text)));
 // Auswahlfelder und Aufklapper versprechen kein Ziel: Sie müssen etwas bewirken und auf der Seite bleiben. Alles andere braucht einen eigenen Eintrag
-const VON_SELBST = [{ nr: -1, art: 'klappt', p: (d) => d.tag === 'summary' }, { nr: -2, art: 'waehlt', p: (d) => /^(checkbox|radio|switch)$/.test(d.art) }, { nr: -3, art: 'waehlt', gruppe: true, wirkungslos: true /* schon gewählt */, p: (d) => /^af(-id)?=/.test(d.kn) || / af-id=/.test(d.kn) }];
+const VON_SELBST = [{ nr: -1, art: 'klappt', p: (d) => d.tag === 'summary' }, { nr: -2, art: 'waehlt', p: (d) => /^(checkbox|radio|switch)$/.test(d.art) }, { nr: -3, art: 'waehlt', gruppe: true, p: (d) => /^af(-id)?=/.test(d.kn) || / af-id=/.test(d.kn) }];
 const regel = (d, seite, lage) => eintrag(d, seite, lage) || VON_SELBST.find((e) => e.p(d));
 // „← Zurück“: dorthin, woher ich kam, oder eine Ebene hoch (docs/SEITEN-AUFBAU.md, Regel 9)
 const hochVon = (k) => k.replace(/ [:@].*$/, '').replace(/\/[^/]*$/, '');
@@ -78,7 +78,7 @@ async function lauf(browser, lage, breite) {
   };
   const klick = async (d) => {
     if (!(await page.evaluate(KLICK.finde, d))) return '';
-    const l = page.locator('[data-fv="1"]').first(); await l.scrollIntoViewIfNeeded({ timeout: 800 }).catch(() => {}); d.y0 = await page.evaluate(() => Math.round(window.scrollY)).catch(() => 0);
+    const l = page.locator('[data-fv="1"]').first(); await l.scrollIntoViewIfNeeded({ timeout: 800 }).catch(() => {}); d.schon = await l.evaluate((x) => x.getAttribute('aria-pressed') === 'true' || !!x.checked).catch(() => false); d.y0 = await page.evaluate(() => Math.round(window.scrollY)).catch(() => 0);
     try { await l.click({ timeout: 1200 }); return 'ja'; } catch (e) { if (!(await l.count())) return 'ja'; try { await l.evaluate((x) => x.click()); return 'verdeckt'; } catch (x) { return ''; } }
   };
   const seiten = new Map(), reihe = [], gesehen = new Map(), bekannt = new Map(), weg0 = L.nur ? new RegExp(L.nur) : null;
@@ -116,11 +116,11 @@ async function lauf(browser, lage, breite) {
         const ziel = zielVon(e, d, x.key);
         if (e.art === 'geht' && !passtSeite(ziel, o.seite)) fund('Ziel', x.key, d, ziel, o.seite + ' | ' + o.h.slice(0, 3).join(' / '));
         else if (!['geht', 'zurueck'].includes(e.art) && o.seite !== x.key && !(ziel && passtSeite(ziel, o.seite))) fund('Ziel', x.key, d, 'bleibt auf der Seite', o.seite + ' | ' + o.h.slice(0, 3).join(' / '));
-        if (e.art === 'zurueck' && x.von && o.seite !== x.von && !passtSeite(ziel || '-', o.seite) && o.seite.replace(/ [:@].*$/, '') !== hochVon(x.key)) fund('Zurück (Knopf)', x.key, d, x.von, o.seite);
+        if (e.art === 'zurueck' && x.von && o.seite !== x.von && !(passtSeite(ziel || '-', o.seite) && !(e.streng && /\/sf-(?!uebersicht)/.test(x.key) && new RegExp(e.streng).test(x.von.replace(/ @\w+/, '')))) && o.seite.replace(/ [:@].*$/, '') !== hochVon(x.key)) fund('Zurück (Knopf)', x.key, d, x.von, o.seite);
         if (e.oben && !new RegExp(e.oben, 'u').test(o.vorn)) fund('Stelle', x.key, d, e.oben, o.vorn);
         if (e.h === '$') { const soll = d.text.replace(/\u00ad/g, '').replace(/^(ändern|ansehen|Erklärung:) /, '').replace(/ ›$/, '').replace(/\s*\(\d+\)$/, ''), teil = soll.split(': '); if (!o.h.some((t) => t.includes(soll.slice(0, 40)) || (teil[1] && t.includes(teil[1])))) fund('Überschrift', x.key, d, soll, o.h.slice(0, 6).join(' / ')); }
         else if (e.h && !o.h.some((t) => new RegExp(e.h, 'iu').test(t))) fund('Überschrift', x.key, d, e.h, o.h.slice(0, 6).join(' / '));
-        if (gleich && o.seite === x.key && !e.wirkungslos) fund('ohne Wirkung', x.key, d, 'etwas passiert', 'nichts');
+        if (gleich && o.seite === x.key && !e.wirkungslos && !d.schon /* schon gewählt */) fund('ohne Wirkung', x.key, d, 'etwas passiert', 'nichts');
         if (e.aus && nach.aus === basis.aus) fund('ohne Wirkung', x.key, d, e.aus, 'nichts gespeichert, gedruckt, geteilt oder kopiert');
         if (!e.vorgang && o.vorgang !== vor.vorgang) fund('Vorgang', x.key, d, 'Vorgang „' + vor.vorgang + '“ bleibt offen', '„' + o.vorgang + '“');
         const alt = texte.get(d.text); if (d.text && alt && alt.ziel !== o.seite && !e.gruppe && !alt.gruppe) fund('gleiche Beschriftung', x.key, d, alt.ziel, o.seite); if (d.text && !alt) texte.set(d.text, { ziel: o.seite, gruppe: e.gruppe });

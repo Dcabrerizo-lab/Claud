@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-28",
- "testdateien": 488,
+ "testdateien": 489,
  "ausgeliefert": [
   "start"
  ],
@@ -10,11 +10,11 @@
   "start": {
    "name": "Start-Version",
    "ausgeliefert": true,
-   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-start.html)",
+   "quelle": "dist/solo-start.html",
    "funktionen": {
-    "gesamt": 542,
-    "getestet": 542,
-    "prozent": 100,
+    "gesamt": 545,
+    "getestet": 543,
+    "prozent": 99.6,
     "ausgeblendet": 14,
     "ausnahmen": 1
    },
@@ -65,9 +65,9 @@
      "prozent": 100
     },
     "Allgemein (src/app.js)": {
-     "gesamt": 34,
-     "getestet": 34,
-     "prozent": 100
+     "gesamt": 36,
+     "getestet": 35,
+     "prozent": 97.2
     },
     "Allgemein (src/arbeitsplatz.js)": {
      "gesamt": 4,
@@ -80,9 +80,9 @@
      "prozent": 100
     },
     "Allgemein (src/pc-ansicht.js)": {
-     "gesamt": 1,
+     "gesamt": 2,
      "getestet": 1,
-     "prozent": 100
+     "prozent": 50
     },
     "Allgemein (src/stat-beratung.js)": {
      "gesamt": 6,
@@ -115,8 +115,8 @@
    "getestet": 377
   },
   "Bedienelement (dynamisch)": {
-   "gesamt": 94,
-   "getestet": 90
+   "gesamt": 97,
+   "getestet": 91
   },
   "Briefart": {
    "gesamt": 9,
@@ -137,7 +137,22 @@
    "grund": "Gehört zu „Formular erklären lassen“, in der Auslieferfassung seit 02.12.2026 ausgeblendet; e2e-briefe prüft, dass der Bereich nie sichtbar wird"
   }
  ],
- "luecken": [],
+ "luecken": [
+  {
+   "bereich": "Allgemein (src/app.js)",
+   "anzahl": 1,
+   "beispiele": [
+    "pi-tages"
+   ]
+  },
+  {
+   "bereich": "Allgemein (src/pc-ansicht.js)",
+   "anzahl": 1,
+   "beispiele": [
+    "pcG-*"
+   ]
+  }
+ ],
  "ablaeufe": [
   {
    "id": "A01",
@@ -7551,6 +7566,17 @@
    ]
   },
   {
+   "schluessel": "id:pi-tages",
+   "art": "Bedienelement (dynamisch)",
+   "bereich": "Allgemein (src/app.js)",
+   "fassungen": [
+    "start"
+   ],
+   "ausgeblendet": [],
+   "getestet": false,
+   "tests": []
+  },
+  {
    "schluessel": "id:pu-*",
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
@@ -7621,11 +7647,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-anzeige.js",
     "test/test-beratung.js",
     "test/test-ergebnis-dom.js",
-    "test/test-fachsprache.js",
-    "test/test-klient-dom.js",
-    "test/test-vorgang-wechsel-dom.js"
+    "test/test-ergebnis-zeilen.js",
+    "test/test-fachsprache.js"
    ]
   },
   {
@@ -7784,6 +7810,20 @@
    ],
    "getestet": false,
    "tests": []
+  },
+  {
+   "schluessel": "id:gr-*",
+   "art": "Bedienelement (dynamisch)",
+   "bereich": "Allgemein (src/app.js)",
+   "fassungen": [
+    "start"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-anzeige.js",
+    "test/test-ergebnis-zeilen.js"
+   ]
   },
   {
    "schluessel": "id:empf-*",
@@ -8282,6 +8322,17 @@
     "test/test-kette-klient-modul.js",
     "test/test-kette-start.js"
    ]
+  },
+  {
+   "schluessel": "id:pcG-*",
+   "art": "Bedienelement (dynamisch)",
+   "bereich": "Allgemein (src/pc-ansicht.js)",
+   "fassungen": [
+    "start"
+   ],
+   "ausgeblendet": [],
+   "getestet": false,
+   "tests": []
   },
   {
    "schluessel": "id:pcWg*",
@@ -8786,11 +8837,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/dom-test.js",
     "test/e2e-einfach.js",
     "test/erweiterungen/test-gsa.js",
     "test/erweiterungen/test-nebenkosten.js",
-    "test/klick-lagen.js",
-    "test/referenz.js"
+    "test/klick-lagen.js"
    ]
   },
   {
@@ -8926,7 +8977,7 @@
     "test/referenz.js",
     "test/test-aenderung.js",
     "test/test-antraege.js",
-    "test/test-aufenthalt.js"
+    "test/test-anzeige.js"
    ]
   },
   {
@@ -9212,7 +9263,7 @@
     "test/test-aenderung.js",
     "test/test-antrag-vorab-browser.js",
     "test/test-behoerden-pvog.js",
-    "test/test-faelle.js"
+    "test/test-ergebnis-zeilen.js"
    ]
   },
   {
