@@ -14,7 +14,7 @@ Stand: 17.11.2026. Geprüft am Gesetzestext (gesetze-im-internet.de, abgerufen a
 |---|---|---|---|
 | Regelbedarfe Stufe 1–6 | 563 / 506 / 451 / 471 / 390 / 357 € | RBSFV 2026, Anlage zu § 28 SGB XII | wie 2025 (Nullrunde) |
 | Kindergeld | 259 € | § 6 Abs. 1 BKGG | ✓ Gesetzestext |
-| Kinderzuschlag höchstens | 297 € je Kind | § 6a Abs. 2 BKGG | ✓ |
+| Kinderzuschlag höchstens | 297 € je Kind, ab 1.1.2027 304 € | § 6a Abs. 2 BKGG | ✓ |
 | Anrechnung Kinderzuschlag | 45 % Arbeit, 100 % anderes Einkommen | § 6a Abs. 3, 6 BKGG | ✓ Gesetzestext, **korrigiert** |
 | Freibetrag Arbeit SGB II | 100 € + 20 / 30 / 10 % bis 1.200 (1.500) € | § 11b Abs. 2, 3 SGB II | ✓ Gesetzestext |
 | Schonvermögen SGB II | 5.000 / 10.000 / 12.500 / 20.000 € | § 12 Abs. 2 SGB II | ✓ Gesetzestext |

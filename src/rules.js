@@ -17,7 +17,12 @@ const Rules = (function () {
     kindergeld: 259,
     // Wohnkostenanteil der Eltern (§ 6a Abs. 5 BKGG): Tabelle der Familienkasse nach dem Existenzminimumbericht
     // (DA-KiZ C.3.1.2, Stand 20.02.2026), Index = Zahl der Kinder 1-10; ab 10 Kindern gilt der Wert für 10
-    kiz: { restSicher: 100, vermZwei: 55000, vermDrei: 70000, vermJeWeiteres: 15000, max: 297, minAlleinerziehend: 600, minPaar: 900, anrechnung: 0.45, ampelGruenAb: 60,
+    // Höchstbetrag je Kind (max): 297 € bis 31.12.2026. Ab 2027 kizMax(heute) mit ab2027: § 6a Abs. 2 BKGG, ein Zwölftel des sächlichen Existenzminimums eines Kindes für das
+    // Kalenderjahr ohne Bildung und Teilhabe, minus Kindergeld, mindestens der Betrag des Vorjahres, plus 25 € Sofortzuschlag. 16. Existenzminimumbericht vom 07.12.2026, BT-Drs. 21/9545,
+    // Übersicht 4 (S. 10), Spalte Kinder 2027: 6.852 €, davon Bildung und Teilhabe 396 € (https://dserver.bundestag.de/btd/21/095/2109545.pdf). (6.852 − 396) / 12 − 259 + 25 = 304 €.
+    // Bestätigt: Familienportal des Bundes „ab 1. Januar 2027 … bis zu 304 Euro“ (https://familienportal.de/familienportal/familienleistungen/kinderzuschlag), Vordrucke KG 1 und KiZ 1-K „Stand Januar 2027“;
+    // alle abgerufen 28.12.2026. Steigt das Kindergeld (estr2027), sinkt der Rest: bei 267 € 296 €, also mindestens 297 €. Unterkunftsanteil unten: § 6a Abs. 5 nennt fest den 12. Bericht, bleibt.
+    kiz: { restSicher: 100, ab2027: { existenz: 6852, but: 396, sofort: 25 }, vermZwei: 55000, vermDrei: 70000, vermJeWeiteres: 15000, max: 297, minAlleinerziehend: 600, minPaar: 900, anrechnung: 0.45, ampelGruenAb: 60,
       // Erweiterter Zugang § 6a Abs. 1a BKGG: Kinderzuschlag auch, wenn der Bedarfsgemeinschaft mit Kinderzuschlag (und Wohngeld)
       // höchstens 100 € fehlen (u. a. Absetzbeträge aus Arbeit mindestens 100 €, kein Antrag auf SGB II/XII).
       // https://www.gesetze-im-internet.de/bkgg_1996/__6a.html, Abruf 21.11.2026
@@ -94,8 +99,8 @@ const Rules = (function () {
     // und nicht verkündet (BGBl. 2026 I bis Nr. 389 vom 18.12.2026 auf recht.bund.de durchgesehen, 19.12.2026) -> verkuendet = false:
     // auch 2027 gelten 259 € (§ 66 Abs. 1 EStG) und 12.348 € (§ 32a Abs. 1 EStG „ab dem Veranlagungszeitraum 2026“).
     // Nach der Verkündung: Beträge mit dem BGBl. vergleichen, Fundstelle eintragen, verkuendet auf true. Zusammen umstellen: Unterhaltsvorschuss
-    // (uvg = Mindestunterhalt minus Kindergeld, § 2 Abs. 2 UVG; Mindestunterhalt 2027 seit 19.12.2026 eingebaut: mindestunterhalt2027) und Kinderzuschlag-Höchstbetrag
-    // (§ 6a Abs. 2 BKGG: Existenzminimum minus Kindergeld, mindestens Vorjahr 297 €). Lohnsteuer (pap2026) erst mit dem endgültigen Programmablaufplan 2027.
+    // (uvg = Mindestunterhalt minus Kindergeld, § 2 Abs. 2 UVG; Mindestunterhalt 2027 seit 19.12.2026 eingebaut: mindestunterhalt2027). Der Kinderzuschlag-Höchstbetrag
+    // rechnet von selbst mit (kizMax); ob eine rückwirkende Erhöhung auch ihn rückwirkend senkt, regelt erst das Gesetz: dann prüfen. Lohnsteuer (pap2026) erst mit dem endgültigen Programmablaufplan 2027.
     // Im selben Entwurf (Art. 1 Nr. 2 und 5): Arbeitnehmer-Pauschbetrag 1.430 € (§ 9a), Handwerkerleistungen 15 %, höchstens 900 € (§ 35a Abs. 3).
     // Bei Verkündung mit umstellen: wgWerbung.lohn, uvg.wk (1/12), bafoeg.wkJahr, steuer.anPausch/handwerk; Elterngeld (eg.pausch) erst für
     // Geburten ab 2028 (§ 2c Abs. 1 Satz 4 BEEG: Fassung am 1. Januar des Jahres vor der Geburt). Liste: docs/WERTE-2027.md.
@@ -648,6 +653,11 @@ const Rules = (function () {
   const est27 = (heute) => Number(heute) >= 2027 && gilt(R.estr2027);
   // Kindergeld je Kind im Monat (§ 66 Abs. 1 EStG) für das Jahr heute (Standard: jetzt); Grundfreibetrag (§ 32a Abs. 1 EStG) für Hinweistexte
   function kindergeldFuer(heute) { return est27(heute == null ? new Date().getFullYear() + new Date().getMonth() / 12 : heute) ? R.estr2027.kindergeld : R.kindergeld; }
+  // Kinderzuschlag, Höchstbetrag je Kind im Monat (§ 6a Abs. 2 BKGG; Zahlen und Quelle bei R.kiz). Ändert er sich, gilt das auch im laufenden Bewilligungszeitraum (§ 6a Abs. 7 BKGG)
+  function kizMax(heute) {
+    const h = heute == null ? jetztJahr() : Number(heute), N = R.kiz.ab2027; if (!(h >= 2027)) return R.kiz.max;
+    return Math.max(R.kiz.max, Math.round(((N.existenz - N.but) / 12 - kindergeldFuer(h) + N.sofort) * 100) / 100);
+  }
   function gfbFuer(heute) { return est27(heute == null ? new Date().getFullYear() + new Date().getMonth() / 12 : heute) ? R.estr2027.gfb : R.beh.grundfreibetrag; }
   // Einkommensgrenze der Familienversicherung (1/7 der Bezugsgröße, § 10 Abs. 1 Nr. 5 SGB V) für das Jahr heute (Standard: jetzt); 2027 nur nach Verkündung (sv27).
   // Die Karte „Kostenlose Familienversicherung“ ist entfernt (Entscheidung David, 20.11.2026); die Grenze nutzt noch „Ich ziehe aus“ (src/ausziehen.js).
@@ -1739,7 +1749,7 @@ const Rules = (function () {
     return hoechstensMoeglich(r, 'kiz.vermKnapp');
   }
   function kizRechnung0(h, id) {
-    const gmax = R.kiz.max * h.children;
+    const max = kizMax(h.heute), gmax = max * h.children;
     // Alleinerziehend mit Altersrente (Regelaltersgrenze erreicht, nur Rente): Die Rente zählt nur, soweit sie den eigenen Bedarf
     // (Regelbedarf, Mehrbedarf, KOPFTEIL der Miete) übersteigt; der Überschuss mindert voll (DA-KiZ Stand 20.02.2026, D.2 Abs. 1 Satz 9-11,
     // Beispiel 2: Rente 900 €, Kind 16, Miete 360 € -> 238 €; https://www.arbeitsagentur.de/datei/fw-bkgg_ba023130.pdf, Abruf 21.11.2026).
@@ -1788,7 +1798,7 @@ const Rules = (function () {
       // Kind vielleicht erst 6 Jahre (Mehrbedarf 36 % statt 12 %): dann ist Kinderzuschlag möglich
       if (estMit(bemHoch, kindAnr) > 0) return mk(id, 'vielleicht', 'vielleicht', [['kiz.ae7']]);
       // nur mit dem höheren Elterngeld-Freibetrag (Basiselterngeld statt ElterngeldPlus) bliebe etwas übrig
-      if (estHoch > 0) return mk(id, 'vielleicht', 'vielleicht', [['kiz.rand', { max: eur(R.kiz.max) }]]);
+      if (estHoch > 0) return mk(id, 'vielleicht', 'vielleicht', [['kiz.rand', { max: eur(max) }]]);
       // Knapp wegen Unterhalt, Unterhaltsvorschuss oder Waisenrente der Kinder: Hat ein minderjähriges Kind eine eigene Versicherung, zieht
       // die Familienkasse vorher 30 € im Monat ab (DA-KiZ C.2.2.1 Abs. 3 Satz 3; § 6 Abs. 1 Nr. 2 Grundsicherungsgeld-Verordnung, früher
       // Bürgergeld-V, https://www.gesetze-im-internet.de/algiiv_2008/__6.html, Abruf 21.11.2026; bei volljährigen Kindern nach Nr. 1 auch
@@ -1804,7 +1814,7 @@ const Rules = (function () {
       if (ke > h.minijob) {
         const nErw = Math.max(1, (h.kids14 || 0) + (h.young || 0));
         const frei = sgb2Freibetrag(1200, false) - sgb2Freibetrag(520, false);
-        if (estMit(bemHoch, kzKnapp + Math.max(0, ke - nErw * (h.minijob + frei))) > 0) return mk(id, 'vielleicht', 'vielleicht', [['kiz.rand', { max: eur(R.kiz.max) }]]);
+        if (estMit(bemHoch, kzKnapp + Math.max(0, ke - nErw * (h.minijob + frei))) > 0) return mk(id, 'vielleicht', 'vielleicht', [['kiz.rand', { max: eur(max) }]]);
       }
       // Ohne Unterhalt der Kinder gäbe es Kinderzuschlag: bleibt „eher nicht“, mit Erklärung (Online-Rechner ohne dieses Einkommen zeigen mehr)
       if (kz > 0 && estMit(bemHoch, keAnr) > 0) return mk(id, 'nein', 'einkoHoch', [zuHoch, ['kiz.kindEinkNein']]);
@@ -1823,15 +1833,15 @@ const Rules = (function () {
     const lo = Math.max(10, r10(est)), hi = Math.max(10, r10(estHoch));
     const sch = hi > lo ? ['schaetz.spanne', { a: eur(lo), b: eur(hi) }] : ['schaetz.eins', { a: eur(lo) }];
     mitWeg(sch[1].a, kizWeg(false)); if (sch[1].b) mitWeg(sch[1].b, kizWeg(true));
-    if (mitKiz < gesamtBedarf) return mkE('vielleicht', 'vielleicht', [['kiz.mitWg', { max: eur(R.kiz.max) }], sch]);
+    if (mitKiz < gesamtBedarf) return mkE('vielleicht', 'vielleicht', [['kiz.mitWg', { max: eur(max) }], sch]);
     // Unterhaltsvorschuss möglich, aber nicht sicher (h.uvgOffen, siehe derive): 45 % davon mindern den Kinderzuschlag (§ 6a Abs. 3 Satz 1
     // und 3 BKGG, https://www.gesetze-im-internet.de/bkgg_1996/__6a.html, Abruf 21.11.2026); wer UVG nicht beantragt, riskiert nach Satz 4
     // den Kinderzuschlag. „Wahrscheinlich“ deshalb nur, wenn es auch mit diesem UVG reicht; sonst „möglich“ (Befund K1).
     const estU = h.uvgOffen > 0 ? estMit(bemessung, kindAnr + h.uvgOffen) : est;
     // Zählt ein Kind ab 18 mit, für das vielleicht kein Kindergeld gezahlt wird (h.jungOffen): nie „wahrscheinlich“ (§ 6a Abs. 1 Nr. 1 BKGG: Kindergeld nötig)
-    if (h.jungOffen && est >= R.kiz.ampelGruenAb && estU >= R.kiz.ampelGruenAb) return mkE('vielleicht', 'vielleicht', [['kiz.jungOffen'], ['kiz.ja', { max: eur(R.kiz.max) }], sch]);
-    if (est >= R.kiz.ampelGruenAb && estU >= R.kiz.ampelGruenAb) return mkE('ja', 'ja', [['kiz.ja', { max: eur(R.kiz.max) }], sch]);
-    return mkE('vielleicht', 'vielleicht', [['kiz.rand', { max: eur(R.kiz.max) }], sch]);
+    if (h.jungOffen && est >= R.kiz.ampelGruenAb && estU >= R.kiz.ampelGruenAb) return mkE('vielleicht', 'vielleicht', [['kiz.jungOffen'], ['kiz.ja', { max: eur(max) }], sch]);
+    if (est >= R.kiz.ampelGruenAb && estU >= R.kiz.ampelGruenAb) return mkE('ja', 'ja', [['kiz.ja', { max: eur(max) }], sch]);
+    return mkE('vielleicht', 'vielleicht', [['kiz.rand', { max: eur(max) }], sch]);
   }
 
   // ---------------------------------------------------------------
@@ -3972,7 +3982,7 @@ const Rules = (function () {
     const betragVon = (r, re) => { const x = r && (r.level === 'ja' || r.level === 'vielleicht') && r.tx.find((t) => re.test(t[0])); return x ? x[1].a.eur : 0; };
     const betrag = betragVon(basis || gg, /^schaetz\.(eins|spanne|mind)$/);
     const wgLo = h.bezug.wohngeld ? 0 : betragVon(wgKarte, /^schaetz\.(eins|spanne|mind)$/);
-    const rest = betrag - R.kiz.max * Math.max(1, h.children || 0) - wgLo;
+    const rest = betrag - kizMax(h.heute) * Math.max(1, h.children || 0) - wgLo;
     const vorrang = !!hK && grundsicherungsgeld(Object.assign({}, hK, { bezug: Object.assign({}, hK.bezug, { kiz: false }) })).hl === 'vorrang';
     if (gg.level === 'ja' && (!(rest > R.kiz.restSicher) || vorrang)) { gg.level = 'vielleicht'; if (gg.hl === 'ja') gg.hl = 'vielleicht'; }
     gg.tx = [['weg.kizBezug']].concat(gg.tx);
@@ -4103,7 +4113,7 @@ const Rules = (function () {
     const h = derive(inp || {});
     return { erw: h.adults, kids: h.kids, kidsU6: h.kidsU6, kids14: h.kids14, young: h.young, personen: h.persons, babyDa: h.babyDa || 0 };
   }
-  return { haushaltZahlen, rechenwerte, wgFormel, evaluate, hoechstens, egNettoAmtlich, famversGrenze, gilt, pf27, pflegeWerte, kindergeldFuer, uvgSatz, gfbFuer, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgEnde, wg27, wgMin, wgVermGrenze, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, sgb2Freibetrag2b, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
+  return { haushaltZahlen, rechenwerte, wgFormel, evaluate, hoechstens, egNettoAmtlich, famversGrenze, gilt, pf27, pflegeWerte, kindergeldFuer, kizMax, uvgSatz, gfbFuer, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgEnde, wg27, wgMin, wgVermGrenze, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, sgb2Freibetrag2b, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
 })();
 
 if (typeof module !== 'undefined') module.exports = Rules;

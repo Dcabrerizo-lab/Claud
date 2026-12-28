@@ -300,6 +300,10 @@ Workflow: `.github/workflows/schwer.yml`, Job „Android-Emulator API 35“ (son
 
 **Erste Läufe (03.12.2026, Läufe 47159635851 und 47173461669): Befund**, Issue #256. Die App (WebView im App-Prozess) hat Abfragen an `content-autofill.googleapis.com` geschickt (Autofill-Vorhersagen von Chromium zu Formularfeldern), ca. 8–10 s nach dem Start; Autofill-Dienst im Emulator: „Autofill mit Google“. ML Kit/Datatransport hat nichts gesendet (6 Ereignisse verworfen). Abhilfe (PR #258): Netzsperre für die WebView der App (androidx.webkit `ProxyController`); die Autofill-Ausnahme allein reichte nicht (Lauf 47176659015). Danach **kein Befund** (Lauf 47182100355, Testlauf auf dem Branch). Siehe `docs/PLAY-DATENSICHERHEIT.md`, Abschnitt 7.
 
+## Werte-Wächter
+
+`tools/werte-waechter.js` läuft mit dem Gesetzes-Wächter (montags, von Hand) und meldet ins selbe Issue `pruefung-gesetze`. Er vergleicht Beträge auf dem Familienportal des Bundes mit `src/rules.js`: Kinderzuschlag und Unterhaltsvorschuss. Grund: Der Höchstbetrag beim Kinderzuschlag steht nicht im Gesetz, er folgt aus Existenzminimum und Kindergeld. Der Gesetzes-Wächter kann ihn deshalb nicht sehen (28.12.2026: SoLo rechnete für 2027 noch mit 297 € statt 304 €). „nicht prüfbar“ heißt: Seite nicht erreichbar oder umgebaut, von Hand ansehen. Test: `test/test-werte-waechter.js`.
+
 ## Vordruck-Wächter
 
 Stand 25.12.2026 (Wunsch David: „man muss überprüfen, ob es neue Anträge gibt“). Merkt jede Woche, ob ein Amt einen Vordruck geändert, verschoben oder ersetzt hat, den SoLo ausfüllt.
@@ -310,7 +314,7 @@ Stand 25.12.2026 (Wunsch David: „man muss überprüfen, ob es neue Anträge gi
 | Adressen und Fassungen | dort, wo die App sie liest: `src/antragsweg-app.js` (DATEIEN), `src/pdf-ausfuellen.js`, `src/ausfuellhilfe-daten.js`, Listen `FASSUNGEN` der Rechenteile |
 | Amtliche Seite je Vordruck | `tools/vordruck-seiten.json` (nur Seite und Suchwort, keine Datei-Adressen) |
 | Vergleichsstand (Felder, Text je Seite, Dateien auf der Amtsseite) | `docs/vordruck-stand.json`, vom Werkzeug erzeugt |
-| Workflow | `.github/workflows/vordruck-waechter.yml`: mittwochs 04:47 UTC und von Hand |
+| Workflow | `.github/workflows/vordruck-waechter.yml`: täglich 04:47 UTC und von Hand; Ausfüll-Nachweis und Mitliefern mittwochs. Ein Befund wird immer als Issue gemeldet, auch nach einem Push |
 | Meldung | ein offenes Issue mit Label `pruefung-vordrucke` (wird aktualisiert, nie doppelt; schließt sich nicht von selbst) |
 | Offline-Test | `test/test-vordruck-waechter.js`: Jede Fassung braucht Adresse, amtliche Seite (oder Grund) und Feldliste |
 

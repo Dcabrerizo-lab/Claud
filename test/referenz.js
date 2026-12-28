@@ -9,6 +9,8 @@ const RB = { 1: 563, 2: 506, 3: 451, 4: 471, 5: 390, 6: 357 }; // Regelbedarfsst
 const KG = 259; // Kindergeld je Kind (§ 66 EStG)
 // Minijob-Grenze (§ 8 Abs. 1a SGB IV): 603 € im Jahr 2026, 633 € ab 1.1.2027 (Mindestlohn 14,60 €)
 const minijobAm = (heute) => ((heute || new Date().getFullYear() + new Date().getMonth() / 12) >= 2027 ? 633 : 603);
+// Kinderzuschlag je Kind höchstens: 2026 297 €; 2027 304 € (Familienportal des Bundes, abgerufen 28.12.2026; Vordrucke KG 1 und KiZ 1-K Stand Januar 2027). Hier fest, nicht aus der App
+const kizHoechst = (heute) => (minijobAm(heute) === 633 ? 304 : 297);
 // Beitragsbemessungsgrenzen im Monat: 2026 SVBezGrV 2026; ab 1.1.2027 Sozialversicherungsrechengrößen-Verordnung 2027 (BGBl. 2026 I Nr. 387, §§ 3 und 5)
 const bbgAm = (heute) => (minijobAm(heute) === 633 ? { rv: 8850, kv: 6375 } : { rv: 8450, kv: 5812.5 });
 const UVG26 = { u6: 227, u12: 299, u18: 394 }, UVG27 = { u6: 238, u12: 312, u18: 410 }; // § 2 UVG i. V. m. Mindestunterhalt, abzgl. Kindergeld
@@ -277,9 +279,9 @@ function kappe(e, id, level, luecke, wgLo) {
   // des Kindes (§ 6a Abs. 1 Nr. 3, Abs. 7 BKGG; § 11 Abs. 1 Satz 4 SGB II; gesetze-im-internet.de, Abruf 05.12.2026). Der Bedarf ist ohne den
   // Kinderzuschlag gerechnet -> höchstens „möglich“ (offener Einzelpunkt der Verkaufsreife-Prüfung Pflege 05.12.2026; App und Referenz gemeinsam).
   // Unabhängige Prüfung PR #300 und Nachprüfung: KiZ setzt voraus, dass KiZ UND Wohngeld zusammen Hilfebedürftigkeit vermeiden (§ 6a Abs. 1 Nr. 3 BKGG).
-  // wgLo = untere Wohngeld-Schätzung (wie die Karte). Bleibt nach Abzug des höchstmöglichen Kinderzuschlags (297 € je Kind, § 6a Abs. 2 BKGG) und wgLo mehr als 100 €,
+  // wgLo = untere Wohngeld-Schätzung (wie die Karte). Bleibt nach Abzug des höchstmöglichen Kinderzuschlags (je Kind, § 6a Abs. 2 BKGG) und wgLo mehr als 100 €,
   // bleibt „wahrscheinlich“. luecke = Lücke der Grundrechnung (wie gg0 in test/test-raster.js); ohne Angabe vorsichtig „möglich“.
-  if (e.bezug && e.bezug.kiz && id === 'ggeld' && !(luecke != null && Math.round(Math.round(luecke * 100) / 1000) * 10 - 297 * Math.max(1, haushalt(e).kids) - (e.bezug.wohngeld ? 0 : wgLo || 0) > 100)) return 'vielleicht';
+  if (e.bezug && e.bezug.kiz && id === 'ggeld' && !(luecke != null && Math.round(Math.round(luecke * 100) / 1000) * 10 - kizHoechst(e.heute ? Number(e.heute) : null) * Math.max(1, haushalt(e).kids) - (e.bezug.wohngeld ? 0 : wgLo || 0) > 100)) return 'vielleicht';
   const eig = e.wohnart === 'eigentum', verw = e.hhAndere === 'verwandte', auto = (Number(e.autoWert) || 0) > 15000 && !e.autoBraucht;
   if (eig && (id === 'ggeld' || id === 'gsa' || id === 'hlu' || id === 'wohngeld')) return 'vielleicht';
   if (verw && (id === 'ggeld' || id === 'wohngeld')) return 'vielleicht';
@@ -544,7 +546,7 @@ function kizBetrag(h) {
   return r.level === 'ja' ? { ...r, level: 'vielleicht' } : r;
 }
 function kizBetrag0(h) {
-  const max = 297 * h.kids;
+  const max = kizHoechst(h.e.heute ? Number(h.e.heute) : null) * h.kids;
   // Wohnanteil der Eltern: Tabelle DA-KiZ C.3.1.2 (Stand 20.02.2026); alleinerziehend nur mit Altersrente: Kopfteil (DA-KiZ D.2 Abs. 1 Satz 9-11)
   const mitEink = h.p.filter((x) => x.brutto > 0);
   const rentnerAllein = h.erwachsene === 1 && h.rente && mitEink.length > 0 && mitEink.every((x) => x.art === 'rente');

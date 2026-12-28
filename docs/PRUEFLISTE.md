@@ -94,6 +94,8 @@ Status: ✓ eingebaut und gerechnet · ◐ als Hinweis oder als „möglich“ (
 | Grundrentenfreibetrag aus der Bruttorente (§ 82a Abs. 1: „aus der gesetzlichen Rente“; Antwort der Bundesregierung BT-Drs. 19/27495 S. 16 f.: „Der auf die Bruttorente anzuwendende Grundrentenfreibetrag“; DRV „Die Grundsicherung“ 5/2026 S. 18), höchstens die Netto-Rente; Bescheid-Check mit Feld „Rente brutto“, ohne Brutto Hinweis; amtliche Beispiele Gerda M., Max B./Inge M., Harald F., Befund 14 (Abgleich 2, Abruf 21.11.2026) | ✓ | `mb2-gsa` |
 | Freibetrag für Betriebs-, Riester- und private Rente (§ 82 Abs. 4), Grundrentenfreibetrag nur auf die gesetzliche Rente | ✓ | `gsa-zusatzrente` |
 | Kinderzuschlag: anderes Elterneinkommen über dem Bedarf voll, Arbeitseinkommen zu 45 % (§ 6a Abs. 6 BKGG) | ✓ | `kiz-anderes` |
+| Kinderzuschlag Höchstbetrag 297 € bis Dezember 2026, 304 € ab Januar 2027 (§ 6a Abs. 2 BKGG, BT-Drs. 21/9545); Bescheid über den Jahreswechsel: beide Beträge gelten, mit Hinweis | ✓ | `kiz-2027` |
+| Beträge, die nicht im Gesetz stehen (Kinderzuschlag, Unterhaltsvorschuss): wöchentlicher Vergleich mit dem Familienportal des Bundes | ✓ | `werte-waechter` |
 | Versicherungspauschale 30 € einmal je Person, nicht neben Arbeitseinkommen (§ 6 Bürgergeld-V, § 11b Abs. 2 SGB II) | ✓ | `vpausch-person` |
 | Rundfunkbeitrag: Befreiung auch bei Blindenhilfe, Hilfe zur Pflege, BAföG oder Berufsausbildungsbeihilfe nicht bei den Eltern (§ 4 Abs. 1 Nr. 5 RBeitrStV; BAB seit 24.11.2026) | ✓ | `rf-weitere`, `rechtsmatrix-grusi` |
 | Rundfunkbeitrag: Befreiung ab dem Monat, in dem der Bescheid gilt, rückwirkend höchstens 3 Jahre vor dem Antragsmonat, keine Zwei-Monats-Frist (§ 4 Abs. 4 RBeitrStV, abgerufen 21.11.2026; Text s.rundfunk.tip) | ✓ | `rf-frist` |

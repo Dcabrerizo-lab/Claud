@@ -57,7 +57,7 @@ Verbindlich: `docs/ABGABE-PRUEFUNG.md` (fünf Tore, David 27.12.2026). Stufe 1 =
 | montags | Sicherheit der Abhängigkeiten (02:41), Link-Prüfung (03:41), Gesetzes-Wächter (04:23) | je eigener Workflow |
 | mittwochs 03:17 | Bildvergleich 13 Sprachen | `bildvergleich.yml` |
 | monatlich (3.) | amtliche Rechner unverändert? Zuständige Stellen neu abrufen | `amtliche-rechner.yml`, `behoerden-pvog.yml` |
-| mittwochs 04:47 (sobald auf main) | Vordruck-Wächter und Ausfüll-Nachweis | `vordruck-waechter.yml` |
+| täglich 04:47 (sobald auf main) | Vordruck-Wächter; mittwochs dazu Ausfüll-Nachweis | `vordruck-waechter.yml` |
 | vor jeder Abgabe (ein Knopfdruck) | Tor 1: alle Prüfläufe auf genau einem Stand | `abgabe.yml` |
 
 Der Wochenlauf **wiederholt keine Tests**: Hat der letzte vollständige CI-Lauf auf main denselben Code geprüft, ist grün und höchstens 7 Tage alt, zählt

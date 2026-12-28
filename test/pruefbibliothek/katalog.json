@@ -424,6 +424,27 @@
    ]
   },
   {
+   "id": "rr-werte-waechter",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Stimmen Beträge, die nicht im Gesetzestext stehen (Kinderzuschlag, Unterhaltsvorschuss), noch mit der Angabe des Bundes im Familienportal? Der Gesetzes-Wächter sieht sie nicht (Issue „pruefung-gesetze“)",
+   "herkunft": "Fund 28.12.2026: Kinderzuschlag ab Januar 2027 304 €, SoLo rechnete mit 297 €",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-werte-waechter.js#werte-waechter",
+    "workflow:gesetze-waechter.yml#pruefen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "montags",
+   "label": "pruefung-gesetze",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "rr-gesetze-waechter",
    "bereich": "Rechnen/Recht",
    "pruefung": "Hat sich der Wortlaut einer zitierten Vorschrift geändert? Auch wenn ein Gesetz die amtliche Quelle wechselt oder im Portal fehlt, wird der reine Wortlaut verglichen und nicht still als „neu zitiert“ gezählt (Fund 21.12.2026, SGB XII). (Issue „pruefung-gesetze“)",

@@ -22,7 +22,7 @@ on:
   # einen Probelauf ohne Issue (Bericht und neuer Stand als Artefakte)
   push:
     branches-ignore: ['main']
-    paths: ['tools/gesetze-waechter.js', '.github/workflows/gesetze-waechter.yml']
+    paths: ['tools/gesetze-waechter.js', 'tools/werte-waechter.js', '.github/workflows/gesetze-waechter.yml']
 
 permissions:
   contents: read
@@ -59,6 +59,10 @@ jobs:
       - name: Normtexte mit gespeichertem Stand vergleichen
         if: github.event_name != 'workflow_dispatch' || inputs.modus != 'stand'
         run: node tools/gesetze-waechter.js --pruefen --bericht /tmp/bericht.md
+      # Beträge, die im Gesetz nicht stehen (Kinderzuschlag): Vergleich mit dem Familienportal des Bundes; hängt sich an denselben Bericht
+      - name: Beträge mit dem Familienportal vergleichen
+        if: always() && inputs.modus != 'stand'
+        run: node tools/werte-waechter.js --bericht /tmp/bericht.md
       - name: Artefakt Bericht
         if: always()
         uses: actions/upload-artifact@v7
