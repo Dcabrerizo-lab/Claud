@@ -8435,25 +8435,6 @@
    "turnus": "jede Änderung"
   },
   {
-   "id": "af-check-frage-da",
-   "bereich": "Bedienung",
-   "pruefung": "Antrag verlassen, egal wie (Später weitermachen, Zurück, Menü, Adresse, Browser zurück): Unterscheiden sich Antrag und Check, steht die Frage „Diese Angaben auch für den Check nutzen?“ sichtbar und genau einmal über dem Ergebnis. Gegenprobe: gleiche Angaben, keine Frage",
-   "herkunft": "Prüferfund 28.12.2026: Nach „Später weitermachen“ blieb das Ergebnis still auf dem alten Stand",
-   "art": "automatisch",
-   "risiko": "hoch",
-   "test": [
-    "test/test-check-frage-browser.js#check-frage-da"
-   ],
-   "fassungen": [
-    "start"
-   ],
-   "stufe": 1,
-   "wer": [
-    "github"
-   ],
-   "turnus": "jede Änderung"
-  },
-  {
    "id": "af-vordruck-plugin",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Android-Plugin Vordruck wirklich ausgeführt gegen einen eigenen https-Rechner: Ein Amt, das Cookies setzt, bekommt nie eins zurück (Gegenprobe ohne Weiche), Anfrage ohne Gerätedaten, keine Weiterleitung, neutrale Dateinamen, 403/429/503 mit behaltener Datei, 404 ohne, „Alles löschen“ leert den Ordner",
@@ -8519,6 +8500,82 @@
    "risiko": "mittel",
    "test": [
     "test/test-antrag-sprache.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-leseblatt",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Lese-Blatt und Blatt zum Abschreiben: jede gestellte Frage je Person mit Ja, Nein (nur bestätigt) oder „Noch offen“; Konto, Rentennummer und Steuer-ID je Person als „trägst du selbst ein“, Werte nie auf dem Blatt; Abgabestelle je Antrag, nie die Herkunft des Vordrucks",
+   "herkunft": "Prüfer-Funde 28.12.2026 (Verneintes fehlte, falsche Abgabestelle)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-leseblatt.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-check-frage-da",
+   "bereich": "Bedienung",
+   "pruefung": "Antrag verlassen, egal wie (Später weitermachen, Zurück, Menü, Adresse, Browser zurück): Unterscheiden sich Antrag und Check, steht die Frage „Diese Angaben auch für den Check nutzen?“ sichtbar und genau einmal über dem Ergebnis. Gegenprobe: gleiche Angaben, keine Frage",
+   "herkunft": "Prüferfund 28.12.2026: Nach „Später weitermachen“ blieb das Ergebnis still auf dem alten Stand",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-check-frage-browser.js#check-frage-da"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "sp-nackte-textnamen",
+   "bereich": "Sprachen",
+   "pruefung": "Kein nackter Textname (wie „hilfe.fach.6“) und kein leerer Text auf dem Bildschirm: alle Seiten, Briefe, Hilfe, Antragsmappe, Klientenblatt, auch zugeklappte Teile, Beschriftungen und Platzhalter; Ratsuchende, Beratung und Klientenansicht in 13 Sprachen und Einfacher Sprache; kein Textname doppelt in einer Sprachdatei (test/test-sprachen-je-app.js)",
+   "herkunft": "Fund 28.12.2026 (Zeile ohne Text in der Hilfe für Fachkräfte)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-nackte-textnamen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "sp-fachkraft-sie",
+   "bereich": "Sprachen",
+   "pruefung": "Fachkräfte werden mit „Sie“ angesprochen, wo nur sie den Text sehen (Sprachdateien Deutsch, Einfache Sprache und Fachsprache, eingebaute Texte der Beratungsseiten, Fallliste, Für Fachkräfte, Hilfe, Klientenblatt, Hinweis vor der Klientenansicht; Handy und PC); Gegenprobe: Blatt für den Klienten und Startseite für Ratsuchende duzen weiter",
+   "herkunft": "Entscheidung David 28.12.2026",
+   "art": "automatisch",
+   "risiko": "niedrig",
+   "test": [
+    "test/test-fachkraft-sie.js"
    ],
    "fassungen": [
     "start"
@@ -9875,14 +9932,15 @@
    "turnus": "jede Änderung"
   },
   {
-   "id": "sp-nackte-textnamen",
-   "bereich": "Sprachen",
-   "pruefung": "Kein nackter Textname (wie „hilfe.fach.6“) und kein leerer Text auf dem Bildschirm: alle Seiten, Briefe, Hilfe, Antragsmappe, Klientenblatt, auch zugeklappte Teile, Beschriftungen und Platzhalter; Ratsuchende, Beratung und Klientenansicht in 13 Sprachen und Einfacher Sprache; kein Textname doppelt in einer Sprachdatei (test/test-sprachen-je-app.js)",
-   "herkunft": "Fund 28.12.2026 (Zeile ohne Text in der Hilfe für Fachkräfte)",
+   "id": "rr-formulare-teil",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Teilweise gefüllte Formulare: Alles beantwortet = genau der normale Weg, jedes Formular einmal und mit seinen eigenen Einträgen (zwei Formblätter 3 beim BAföG). Sonst nur Name, Geburtsdatum, Anschrift, Telefon der antragstellenden Person; jedes Feld der Liste FEST gibt es im Vordruck und gehört ihr; kein Eintrag lautet in einer vollständigen Fortsetzung anders oder fällt weg (alle Anträge, Zufallshaushalte, auch im neuen Monat, Startwert wechselt täglich). Vordruck noch offen (Miete oder Eigentum): leer, mit klärender Frage. Offene Personenfrage sperrt; nie Unterschrift oder Datum. Gegenproben: fremder Name im Feld bleibt leer, doppelter Schlüssel ist ein Fehler [paket-teil]",
+   "herkunft": "Auftrag David 28.12.2026; Funde: Zahl der Anlagen und Reihenfolge der Kinder vorläufig; Prüfung zu ab3064b07 E1 bis E4 (BAföG Elternteile vertauscht, Lastenzuschuss Nr. 27, Mietzuschuss für Eigentümer, Sozialhilfe zu früh)",
    "art": "automatisch",
-   "risiko": "mittel",
+   "risiko": "hoch",
    "test": [
-    "test/test-nackte-textnamen.js"
+    "test/test-formulare-paket.js",
+    "workflow:vordruck-waechter.yml#mitliefern"
    ],
    "fassungen": [
     "start"
@@ -9894,14 +9952,91 @@
    "turnus": "jede Änderung"
   },
   {
-   "id": "sp-fachkraft-sie",
-   "bereich": "Sprachen",
-   "pruefung": "Fachkräfte werden mit „Sie“ angesprochen, wo nur sie den Text sehen (Sprachdateien Deutsch, Einfache Sprache und Fachsprache, eingebaute Texte der Beratungsseiten, Fallliste, Für Fachkräfte, Hilfe, Klientenblatt, Hinweis vor der Klientenansicht; Handy und PC); Gegenprobe: Blatt für den Klienten und Startseite für Ratsuchende duzen weiter",
-   "herkunft": "Entscheidung David 28.12.2026",
+   "id": "af-formulare-sofort",
+   "bereich": "Bedienung",
+   "pruefung": "Ab dem Ergebnis höchstens zwei Klicks bis zur gespeicherten Datei, wo die leeren Formulare da sind (mitgeliefert oder von SoLo geholt); sonst höchstens drei bis zum Antrag ohne Formular. Drei Haushalte: Übersicht nennt den Stand je Antrag, „Fehlendes ergänzen“ stellt jede offene Frage einmal und die Zahl sinkt, unvollständig heißt unvollständig, kein gewählter Antrag fehlt still, Jobcenter oder Sozialamt nie mit Wohngeld oder Kinderzuschlag vorgewählt [formulare-sofort]",
+   "herkunft": "Auftrag David 28.12.2026 (ein oder zwei Klicks bis zum Formular)",
    "art": "automatisch",
-   "risiko": "niedrig",
+   "risiko": "hoch",
    "test": [
-    "test/test-fachkraft-sie.js"
+    "test/test-formulare-sofort-browser.js",
+    "workflow:vordruck-waechter.yml#mitliefern"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung; mit den amtlichen Dateien mittwochs"
+  },
+  {
+   "id": "rr-fast-fertig",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Einzelner Antrag mit Lücken („Fast fertig“): Dem Füllen wird bei jedem Antrag genau die geprüfte Liste übergeben; was von einer offenen Frage abhängt, bleibt leer, auch im Antrag ohne Formular und im Blatt; ebenso der Hauptantrag beim Jobcenter. Gegenprobe: Der Rechenteil allein trägt Vorläufiges ein [fast-fertig]",
+   "herkunft": "Fund 28.12.2026 beim Bau von „Formulare jetzt ansehen“: Zahl der Anlagen und Reihenfolge der Kinder nach halbem Stand",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fast-fertig.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "sp-diese-person",
+   "bereich": "Sprachen",
+   "pruefung": "Person ohne Vornamen: In allen Fragen, Hilfen und Antworten aller Anträge „von dieser Person“, nie „von diese Person“ oder groß mitten im Satz; jeder dieser Sätze ist in allen 12 Sprachen ganz übersetzt. Gegenprobe: ohne Beugung wären über 20 Sätze falsch [diese-person]",
+   "herkunft": "Fund 28.12.2026 beim Ansehen des Formulars: „Wie bist du mit diese Person verwandt?“",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-diese-person.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "rr-hauptantrag-abgleich",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Hauptantrag in „Fehlendes ergänzen“: Steht in einem anderen Antrag eine Leistung, die hier verneint ist, kommt genau eine Frage; Antippen und „Meine Antwort hier stimmt“ lösen sie, vorher gilt nichts als vollständig. Gegenprobe ohne andere Angabe: keine Frage [ha-abgleich]",
+   "herkunft": "Fund 28.12.2026 beim Zusammenführen: Widerspruch landete in der falschen Frage",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-hauptantrag-abgleich.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "rr-formulare-vorwahl",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "„Deine Formulare“: Grundsicherungsgeld nie neben Kinderzuschlag oder Wohngeld vorgewählt, in jeder Reihenfolge; Kinderzuschlag fällt wegen Grundsicherung oder Hilfe zum Lebensunterhalt nie still heraus, dafür Hinweis; nichts ist gesperrt [formulare-vorwahl]",
+   "herkunft": "Rechtsprüfung 28.12.2026 (§ 6a BKGG, § 7 WoGG)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-formulare-vorwahl.js"
    ],
    "fassungen": [
     "start"

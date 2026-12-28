@@ -186,7 +186,8 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   check('Fokus wieder auf dem Knopf in „Meine Anträge“', await p.evaluate(() => document.activeElement.classList.contains('ant-ausfuellen')));
   // Check geändert: Hinweis, nichts ersetzt
   await check1(Object.assign({}, CHECK, { kids: 2 })); await weg(); await p.waitForSelector('#aw .aw-check');
-  check('Check geändert: Haushalt wieder offen, Hinweis, nichts ersetzt', /Haushalt/.test(await h()) && /Im Check steht jetzt: 2 Kinder/.test(await p.textContent('#aw .aw-check')) && (await p.locator('#aw [data-aw="vor"]').count()) === 2); await masse('Check geändert');
+  check('Check geändert: Haushalt wieder offen, Hinweis, nichts ersetzt', /Haushalt/.test(await h()) && /Im Check sind es 2 Kinder, hier steht nur eins/.test(await p.textContent('#aw .aw-check')) && (await p.locator('#aw [data-aw="vor"]').count()) === 2); await masse('Check geändert');
+  await w(); check('„Weiter“ wartet auf die Antwort zum Check', /Haushalt/.test(await h()) && /Beantworte zuerst die Frage zum Check/.test(await p.textContent('#aw .aw-meldung'))); await p.click('#aw [data-aw-weniger] button:has-text("Ja, stimmt so")');
   await w(); check('Hinweis nach „Weiter“ erledigt', /Dein Antrag/.test(await h()), await h());
   // Speicher voll: nie „Alles ist gespeichert“
   await p.waitForFunction(() => /Alles ist gespeichert/.test(document.querySelector('#aw .aw-stand').textContent));
