@@ -83,7 +83,10 @@ const DAUER = { 'test-runde9.js': 420, 'test-runde9-bescheid.js': 300, 'test-p1-
   // lokal gemessen 05.12.2026 (Block B): neue Oberflächentests
   'test-sie-dom.js': 28, 'test-rechtsbehelf-matrix.js': 20, 'test-gutachten-vollstaendig.js': 12, 'test-brief-rot.js': 22, 'test-brief-sg.js': 25,
   // lokal gemessen 13.12.2026 (Qualitätstor): Zufallsreisen 3 Fassungen × 3 Startwerte × 200 Schritte
-  'test-zufallsreisen.js': 300 };
+  'test-zufallsreisen.js': 300,
+  // Regeltests, CI-Lauf 52238559255 (28.12.2026); bei Tests in Teilen der Durchschnitt je Teil
+  'test-weitergabe-verneint.js': 389, 'test-antwort-bindung.js': 189, 'test-antragsfragen.js': 145, 'test-antrag-breite.js': 94, 'test-antrag-referenz.js': 122, 'test-antrag-fertig.js': 111, 'test-fragen-jobcenter.js': 95, 'test-personenfrage-paare.js': 64, 'test-fragen-rueckzug.js': 78, 'test-fragen-wbs.js': 70,
+  'test-fragen-wohngeld.js': 57, 'test-antragsweg-bekannt.js': 54, 'test-angaben-abgleich.js': 60, 'test-antrag-herkunft.js': 45, 'test-alt-webview.js': 47, 'test-fragen-sozialhilfe.js': 43 };
 let auswahl = tests;
 if (teil) {
   const last = Array(teil[1]).fill(0), zu = new Map();
