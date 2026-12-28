@@ -12,8 +12,8 @@
    "ausgeliefert": true,
    "quelle": "dist/solo-start.html",
    "funktionen": {
-    "gesamt": 546,
-    "getestet": 546,
+    "gesamt": 547,
+    "getestet": 547,
     "prozent": 100,
     "ausgeblendet": 14,
     "ausnahmen": 1
@@ -62,6 +62,11 @@
     "Allgemein (src/aenderung-app.js)": {
      "gesamt": 2,
      "getestet": 2,
+     "prozent": 100
+    },
+    "Allgemein (src/antragsweg.js)": {
+     "gesamt": 1,
+     "getestet": 1,
      "prozent": 100
     },
     "Allgemein (src/app.js)": {
@@ -115,8 +120,8 @@
    "getestet": 378
   },
   "Bedienelement (dynamisch)": {
-   "gesamt": 97,
-   "getestet": 93
+   "gesamt": 98,
+   "getestet": 94
   },
   "Briefart": {
    "gesamt": 9,
@@ -7258,6 +7263,23 @@
    "getestet": true,
    "tests": [
     "test/test-antraege-einbau-browser.js"
+   ]
+  },
+  {
+   "schluessel": "id:aw*",
+   "art": "Bedienelement (dynamisch)",
+   "bereich": "Allgemein (src/antragsweg.js)",
+   "fassungen": [
+    "start"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/antraege-fahrer.js",
+    "test/app-test-vordruck.js",
+    "test/fragen-bedienen.js",
+    "test/kette-antraege-hilfe.js",
+    "test/klick-lagen.js"
    ]
   },
   {

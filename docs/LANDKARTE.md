@@ -10,7 +10,7 @@ Pflicht (Qualitätstor, Schwelle 100 %) nur für die ausgelieferte Fassung: **St
 
 | Fassung | ausgeliefert | Funktionen | davon mit Test | Abdeckung Funktionen | Abläufe | davon mit Test am Stück | Abdeckung Abläufe |
 |---|---|---|---|---|---|---|---|
-| Start-Version | ja (Pflicht) | 546 | 546 | **100 %** | 31 | 31 | **100 %** |
+| Start-Version | ja (Pflicht) | 547 | 547 | **100 %** | 31 | 31 | **100 %** |
 
 Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pflege & Rente: dieselben und die ausgeblendeten Startkacheln) zählen dort nicht.
 
@@ -22,7 +22,7 @@ Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pfle
 | Unterseite | 8 | 8 | 100 % |
 | Startkachel | 7 | 7 | 100 % |
 | Bedienelement | 382 | 378 | 99 % |
-| Bedienelement (dynamisch) | 97 | 93 | 95.9 % |
+| Bedienelement (dynamisch) | 98 | 94 | 95.9 % |
 | Briefart | 9 | 9 | 100 % |
 | Leistung (Karte) | 32 | 32 | 100 % |
 | Brief-Erweiterung | 13 | 13 | 100 % |
@@ -32,6 +32,7 @@ Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pfle
 | Bereich | Start-Version |
 |---|---|
 | Allgemein (src/aenderung-app.js) | 100 % (2/2) |
+| Allgemein (src/antragsweg.js) | 100 % (1/1) |
 | Allgemein (src/app.js) | 100 % (36/36) |
 | Allgemein (src/arbeitsplatz.js) | 100 % (4/4) |
 | Allgemein (src/pc-ansicht.js) | 100 % (2/2) |

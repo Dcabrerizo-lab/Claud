@@ -45,8 +45,8 @@ module.exports = {
   // „Mit Klient ansehen“ aus einem Fall heraus (ein Fall: ohne PIN)
   klient: { bauen: (s, S) => auf(s, S, { lizenz: true, speicher: vorgaenge([['Fall Mira', mitAntrag()]]) }), breiten: [1366], danach: async (s) => { await fall('Fall Mira')(s); await los(s, '#apKlient'); await s.page.waitForTimeout(400); } } // testguete: ok Lage herstellen, danach wird der Zustand geprüft
 };
-// Schlussseite jedes Antrags und alles, was von dort abgeht (die drei häufigsten auch am PC)
+// Schlussseite jedes Antrags und alles, was von dort abgeht (Handy und PC)
 // Die einzelnen Fragen des Checks sehen in jeder Lage gleich aus: durchgeklickt in „leer“, „check“ und „berater0“, sonst nur hin und zurück.
 // Hilfe und die reinen Einstellungsseiten sind überall gleich: ganz durchgeklickt ohne Angaben, ohne Fall und im Fall; sonst nur hin und zurück
 ['check', 'antrag', 'brief', 'vorgaenge', 'berater1', 'berater3', 'klient', 'fall'].forEach((l) => { module.exports[l].nur = '^(?!' + (l === 'fall' ? '-' : '\\[hilfeFenster|einst/(anzeige|erinnern|about)') + (l === 'check' ? '' : '|leistungen/sf-(?!uebersicht|ergebnis)') + ')'; });
-ANTRAEGE.forEach((id, i) => { module.exports['ende-' + id] = { bauen: module.exports.antrag.bauen, danach: bisSchluss(id), tiefe: 1, nur: ':', breiten: i < 3 ? [390, 1366] : [390] }; });
+ANTRAEGE.forEach((id) => { module.exports['ende-' + id] = { bauen: module.exports.antrag.bauen, danach: bisSchluss(id), tiefe: 1, nur: ':', breiten: [390, 1366] }; });

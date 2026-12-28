@@ -68,7 +68,16 @@ var Navigation = (function () {
     return e && e.getClientRects().length ? e : null;
   }
   // Jeder neue Klick beendet das Nachstellen der Stelle: Sonst rollte SoLo die nächste Seite, wenn jemand gleich weitertippt (Fund 28.12.2026)
-  function merkeKlick(ev) { stelle.nr++; try { klick = { pfad: ebene().pfad, y: rollen(), anker: ankerVon(ev.target), vg: vorgang(), frei: !(ev.target && ev.target.closest && ev.target.closest(KEINZURUECK)) }; } catch (x) { klick = null; } }
+  function merkeKlick(ev) { stelle.nr++; try { klick = { pfad: ebene().pfad, y: rollen(), anker: ankerVon(ev.target), vg: vorgang(), frei: !(ev.target && ev.target.closest && ev.target.closest(KEINZURUECK)) }; merkeBlatt(ev.target); } catch (x) { klick = null; } }
+  // Seiten in einem offenen Antrag sind keine eigene Ebene: Stelle je Seite merken. Nach „Weiter“ beginnt die Seite beim Zurückgehen wie bisher oben (Fund 28.12.2026, Test [erg-rueckweg])
+  var blatt = {}, blattVor = '';
+  function blattSeite() { var b = document.getElementById('aw'), h = b && !b.hidden && b.querySelector('h2'), A = window.AntragswegApp; return h && A && A.offenId ? A.offenId() + '|' + h.textContent : ''; }
+  function merkeBlatt(z) { var s = blattSeite(), k = s && z && z.closest && z.closest(KNOPF); if (!k || !k.closest('#aw') || k.closest('[data-nav-zurueck]')) return; var F = window.Antragsfragen, schluss = F && F.seite && /^schluss/.test(String(F.seite() || '')); if (k.classList.contains('aw-weiter') && !schluss) delete blatt[s]; else blatt[s] = klick; }
+  function blattZurueck(von) { if (von !== ebene().pfad) { blatt = {}; return; } var alt = blattVor, bis = Date.now() + 800;
+    (function warte() { // manche Seiten zeichnen sich erst nach dem Laden der Vordrucke
+      var s = blattSeite(), k = blatt[s]; if (s === alt && Date.now() < bis) { setTimeout(warte, 30); return; } if (k && s !== alt) { delete blatt[s]; stelle(k); }
+    })();
+  }
   // s = { y, anker, vg }. Mehrmals, weil sich Listen am PC erst danach zeichnen; aber nur, solange niemand sonst gerollt hat (Person, Rollbalken, Sprung der App). Nach der ersten Runde
   // (fest = false) zählt zweierlei noch nicht als fremdes Rollen: ein Sprung ganz nach oben (die App rollt oft selbst an den Anfang) und eine Seite, die sich gerade erst aufbaut: Dann hat sich
   // auch der Platz des Knopfs auf der Seite verschoben (ort). Steht er noch, wo er war, hat jemand gerollt
@@ -91,7 +100,7 @@ var Navigation = (function () {
   // einmal einsetzen, beim Weg über Menü oder Logo vergessen (Fund 28.12.2026, Test [erg-rueckweg])
   var quer = {};
   function merkeQuer(cur, e) { if (!klick || zurueckLauf || e.pfad === cur.pfad) return; if (!klick.frei) quer = {}; else if (klick.pfad === cur.pfad) quer[cur.pfad] = klick; }
-  function querZurueck(von) { var p = ebene().pfad, s = quer[p]; if (p === von || !s) return; delete quer[p]; stelle(s); }
+  function querZurueck(von) { blattZurueck(von); var p = ebene().pfad, s = quer[p]; if (p === von || !s) return; delete quer[p]; stelle(s); }
   function gleich(a, b) { return a && b && a.pfad === b.pfad && a.tiefe === b.tiefe; }
 
   // Stand der App mit dem Verlauf abgleichen. nachVor: nach Vorwärts nicht zurückspringen, nur ersetzen.
@@ -158,7 +167,7 @@ var Navigation = (function () {
     }
   }
   // Erst das offene Menü (src/menue.js), dann offene Blätter und Dialoge schließen, dann eine Ebene hoch (ohne Zwischenabgleich; der folgt danach)
-  function eineEbeneHoch() { if (typeof window !== 'undefined' && window.Menue && window.Menue.zu()) return true; stumm = true; try { return !!((app.schliessen && app.schliessen()) || (typeof window !== 'undefined' && window.Design && window.Design.hoch && window.Design.hoch()) || (stufen() && window.Stufen.hoch()) || (typeof window !== 'undefined' && window.Arbeitsplatz && window.Arbeitsplatz.hoch && window.Arbeitsplatz.hoch()) || app.hoch()); } finally { stumm = false; } }
+  function eineEbeneHoch() { blattVor = blattSeite(); if (typeof window !== 'undefined' && window.Menue && window.Menue.zu()) return true; stumm = true; try { return !!((app.schliessen && app.schliessen()) || (typeof window !== 'undefined' && window.Design && window.Design.hoch && window.Design.hoch()) || (stufen() && window.Stufen.hoch()) || (typeof window !== 'undefined' && window.Arbeitsplatz && window.Arbeitsplatz.hoch && window.Arbeitsplatz.hoch()) || app.hoch()); } finally { stumm = false; } }
   // Die App meldet einen Wechsel der Ansicht: sofort abgleichen (Adresse stimmt gleich), außer mitten in „eine Ebene hoch“
   function melde() { abgleich(false); }
   // Zurück-Knopf, Android-Taste, Rand-Wischen: eine Ebene hoch. false: schon ganz oben (Start)

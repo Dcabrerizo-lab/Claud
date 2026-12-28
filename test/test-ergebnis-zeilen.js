@@ -107,5 +107,10 @@ const hier = (p) => p.waitForFunction(() => { const a = document.getElementById(
     ck('[erg-rueckweg] Fall am PC: Zurück aus dem Pflege-Check in den offenen Fragebogen, gleiche Stelle', da, { vor, nach: await lage(p, '#paStart') });
     await p.click('#apR-antraege'); await p.click('#apR-ergebnis'); ck('[erg-rueckweg] Gegenprobe: über den Reiter kommt das Ergebnis, nicht der Fragebogen', await offen(false) && await p.locator('#pcErg').isVisible()); await s.ctx.close();
   }
+  for (const wie of ['Browser', 'Knopf']) { // Schlussseite eines Antrags → Blatt → Zurück: gleiche Stelle; nach „Weiter“ beginnt die Seite davor oben (Fund 28.12.2026)
+    const s = await S.sitzung(b, 'start', { breite: 390, hoehe: 700 }), p = s.page; await LAGEN['ende-uvg'].bauen(s, S); await LAGEN['ende-uvg'].danach(s); const k = p.locator('#aw button:has-text("Lese-Blatt in deiner Sprache")').first(), h2 = () => p.evaluate(() => document.querySelector('#aw h2').textContent);
+    await k.scrollIntoViewIfNeeded(); await k.evaluate((e) => e.scrollIntoView({ block: 'center' })); const vor = await p.evaluate(() => scrollY), h = await h2(); await k.click(); await p.waitForFunction((x) => document.querySelector('#aw h2').textContent !== x, h); if (wie === 'Browser') await p.goBack(); else await p.evaluate(() => window.__fvZurueck());
+    ck('[erg-rueckweg] im Antrag, Blatt → Zurück (' + wie + '): gleiche Stelle', vor > 100 && await p.waitForFunction(([x, y]) => document.querySelector('#aw h2').textContent === x && Math.abs(scrollY - y) < 40, [h, vor], { timeout: 4000 }).then(() => true, () => false), { vor, nach: await p.evaluate(() => scrollY), h: await h2() }); await s.ctx.close();
+  }
   await b.close(); console.log(fehler ? fehler + ' FEHLER' : 'OK: ' + n + ' Prüfungen der Ergebniszeilen'); process.exit(fehler ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

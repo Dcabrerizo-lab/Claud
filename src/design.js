@@ -169,7 +169,7 @@ var Design = (function () {
     var st = document.querySelector('#appnav [data-ansicht="start"]');
     if (st) st.addEventListener('click', function () { if (typeof Faelle !== 'undefined' && Faelle.nurFristen && Faelle.nurFristen()) Faelle.nurFristen(false); setTimeout(leiste, 0); });
     var nfr = $('navFristen');
-    if (nfr) nfr.addEventListener('click', function () { if (!document.documentElement.classList.contains('ber-an')) { alleFristen(); return; } startNav(); if (typeof Faelle !== 'undefined' && Faelle.nurFristen) Faelle.nurFristen(true); setTimeout(leiste, 0); }); // erst „Fälle“ (setzt den Filter zurück), dann den Filter
+    if (nfr) nfr.addEventListener('click', function () { if (!(window.SoloBeratung && window.SoloBeratung.an())) { alleFristen(); return; } /* nicht html.ber-an: Die Klasse fehlt am Handy außerhalb der Fallliste */ startNav(); if (typeof Faelle !== 'undefined' && Faelle.nurFristen) Faelle.nurFristen(true); setTimeout(leiste, 0); }); // erst „Fälle“ (setzt den Filter zurück), dann den Filter
     var nst = $('navStat');
     if (nst) nst.addEventListener('click', function () { startNav(); setTimeout(function () { var k = $('bwSt-stat'); if (k) k.click(); setTimeout(leiste, 50); }, 0); });
     // Startseite gezeigt, Sprache gewechselt: Frist neu (die Texte mit data-t setzt die App selbst)

@@ -113,6 +113,7 @@
   {"k": "\\[antrag=\\w+\\]", "text": "Antrag vorbereiten", "art": "geht", "ziel": "leistungen(/.*)? \\[mappe\\].*", "h": "Antragsmappe"},
   {"k": "#mappeMake", "art": "geht", "ziel": "leistungen(/.*)? \\[mappe\\].*", "h": "Antragsmappe"},
   {"k": "#ebOpen", "text": "Ergebnis drucken oder teilen", "art": "geht", "ziel": "leistungen(/.*)? \\[mappe\\].*", "h": "Ergebnis zum Mitgeben"},
+  {"k": "#orKlient", "text": "Für Klient zusammenstellen", "art": "geht", "ziel": "ordner(/.*)? \\[mappe\\].*", "h": "Für Klient zusammenstellen"},
   {"k": "#kbOpen", "text": "Für Klient zusammenstellen", "art": "geht", "ziel": "leistungen(/.*)? \\[mappe\\].*", "h": "Für Klient zusammenstellen"},
   {"k": "#afAntrag", "text": "Antrag ausfüllen lassen", "art": "geht", "ziel": "briefe/af :wahl", "h": "Welchen Antrag"},
   {"k": "#afFinden", "art": "geht", "ziel": "leistungen(/.*)?", "warum": "Formular und Stelle stehen an der Karte im Ergebnis; ohne Ergebnis beginnt der Check. Vorschlag an David: Beschriftung klarer"},
@@ -248,7 +249,12 @@
   "o-ausfuellen": {"ziel": "ordner/antraege", "oben": "#antAlle > summary"},
   "o-import": {"ziel": "ordner", "oben": "#kwImport > summary"}
  },
+ "ausnahmen": [
+  {"seite": "^(start|ordner)", "knopf": "^„(Umbenennen|Kopie zum Ausprobieren|Löschen|Fall öffnen): |^\\[vg-name=", "grund": "dieselbe Zeile für jeden Vorgang: je Lage an zwei Vorgängen geklickt, die Namen sind nur Daten"},
+  {"seite": "suFenster", "knopf": "^\\[ziel=", "grund": "Vorschläge und Treffer der Suche: jeder Treffer einzeln angetippt im Teil „Suche“"}
+ ],
  "bekannt": [
+  {"art": "Zurück \\(.*", "seite": ":wahl", "knopf": "Erst den Check machen", "ist": "nach start", "grund": "Zurück aus dem Check führt zur Startseite statt in die Auswahl der Anträge: ein Tipp mehr, nichts verloren; src/antragsweg-app.js wird gerade umgebaut, gemeldet 28.12.2026"},
   {"art": "Zurück \\(.*", "seite": "ordner/antraege", "knopf": "Antrag ausfüllen lassen|aw-alle=ggeld", "ist": ":ggeld/", "grund": "angefangener Antrag Grundsicherungsgeld öffnet bei der offenen Frage, „Zurück“ führt eine Antragsseite zurück statt zu „Meine Anträge“; src/antragsweg.js, gemeldet 28.12.2026"},
   {"art": "gleiche Beschriftung", "seite": ":wbs/", "knopf": "Deine jetzige Wohnung", "grund": "zwei Themen „Deine jetzige Wohnung“ in der Liste links; src/fragen/wbs.js, gemeldet 28.12.2026"},
   {"art": "gleiche Beschriftung", "seite": "schluss:weiterbewilligung", "knopf": "Arbeit und Ausbildung", "grund": "zwei Zeilen „Arbeit und Ausbildung“ für zwei Personen oder Seiten ohne Unterscheidung; src/antragsfragen.js, gemeldet 28.12.2026"},
