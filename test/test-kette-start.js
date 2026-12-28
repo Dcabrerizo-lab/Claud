@@ -210,7 +210,7 @@ async function antraegeUndLoeschen() {
     s.$('antDatum-wohngeld').value = datum;
     art().querySelector('form button[type="submit"]').click(); await K.warte(30);
   };
-  ck('[ks-antraege] Meine Anträge: Wohngeld vorbereitet', !!art() && /Vorbereitet/.test(art().textContent));
+  ck('[ks-antraege] Meine Anträge: Wohngeld ausgewählt (vorbereitet erst, wenn ein Formular erzeugt ist)', !!art() && /Ausgewählt/.test(art().textContent));
   // Gegenprobe: vor 2 Monaten abgeschickt → noch keine Warnung (Wohngeld: 3 Monate, § 75 VwGO)
   const d2 = tagIn(-60);
   await stand('ab', d2);

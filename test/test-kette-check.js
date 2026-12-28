@@ -124,7 +124,7 @@ async function beantworte(A, protokoll) {
       await A.nav('ordner');
       const ka = [...d.querySelectorAll('#ordnerHaupt button, #ordnerHaupt a')].filter(A.sicht).find((b) => /Meine Anträge/.test(b.textContent));
       klick(ka); await warte(30);
-      ok(T('Meine Anträge: Grundsicherungsgeld vorbereitet'), /Grundsicherungsgeld/.test(A.txt('antListe')) && /Vorbereitet/.test(A.txt('antListe')), A.txt('antListe').slice(0, 200));
+      ok(T('Meine Anträge: Grundsicherungsgeld ausgewählt (vorbereitet erst, wenn ein Formular erzeugt ist)'), /Grundsicherungsgeld/.test(A.txt('antListe')) && /Ausgewählt/.test(A.txt('antListe')), A.txt('antListe').slice(0, 200));
       const stand = async (wert, datum) => {
         if (!$('antS-ggeld-' + wert)) klick([...d.querySelectorAll('#ant-ggeld button')].find((b) => /Stand ändern/.test(b.textContent)));
         await warte(10);

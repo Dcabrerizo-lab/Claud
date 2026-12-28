@@ -599,6 +599,8 @@ var Antragsfragen = (function () {
   // Eine Seite Fragen. Folgefragen derselben Seite erscheinen gleich darunter, solange nicht mehr als fünf dastehen
   function sichtbare(s) {
     var l = offen(), auf = s.auf = {}; l.forEach(function (e) { auf[e.key] = e; });
+    // „Ist das eine andere Person?“ ist entschieden und verschwindet mit „Weiter“. Was danach auf derselben Seite gefragt wurde, steht nach „Zurück“ für sich, sonst fehlte es oder die Seite war leer (Liefer-Test 28.12.2026)
+    s.liste.forEach(function (e) { var o = e.unter && s.liste.filter(function (y) { return y.key === e.unter.key; })[0]; if (o && o.x.id === 'personGewechselt' && !auf[o.key] && !(s.neu && s.neu[entwurfKey(o)])) delete e.unter; });
     s.liste = s.liste.map(function (e) { return auf[e.key] ? Object.assign(e, { x: auf[e.key].x, fuer: auf[e.key].fuer }) : e; }); s.liste.forEach(function (e) { if (!auf[e.key] && e.x.grund) { e.x = Object.assign({}, e.x); delete e.x.grund; } });
     // Widerspruch: zeigen, welche anderen Antworten falsch sein können (aendern), falls schon beantwortet
     s.liste.slice().forEach(function (e) { if (e.x.id === 'keinKind') s.haushalt = true; if (!auf[e.key] || !e.x.grund || !e.q || e.q.art === 'stand') return; var m = mitschuld(e, c.akte); if (m.haushalt) s.haushalt = true; m.l.forEach(function (y) { var schon = s.liste.filter(function (z) { return z.key === y.key; })[0]; if (schon) schon.streit = y.streit; else if (s.liste.length < MAX) s.liste.push(y); }); });
