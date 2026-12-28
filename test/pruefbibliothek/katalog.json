@@ -4681,6 +4681,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-wg-themen",
+   "bereich": "Bedienung",
+   "pruefung": "Vorschau der Weitergabe: jede Gesundheitsangabe an jeder Stelle der Akte (Antwort, Merker aus dem Check, gestrichen, „Stimmt nicht mehr“) steht als Thema da oder geht nicht mit; ohne Check kein Merker daraus; Aufenthalt nur mit eigenem Haken; Empfänger ohne Check arbeitet weiter [wg-themen]",
+   "herkunft": "Prüferfund 28.12.2026 (Datenschutz: Schwangerschaft ging mit, Vorschau nannte „Gesundheit“ nicht)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-themen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-liste-fehlt",
    "bereich": "Bedienung",
    "pruefung": "Fehlt in einer Gruppe von Feldern etwas, wird nur rot, was wirklich fehlt: nie „(freiwillig)“, nie eine schon beantwortete Auswahl; was „(freiwillig)“ heißt, hält nie auf (alle Anträge; Kindergeld: anderer Elternteil) [liste-fehlt]",
