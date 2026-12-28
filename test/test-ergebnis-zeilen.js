@@ -44,6 +44,9 @@ const hier = (p) => p.waitForFunction(() => { const a = document.getElementById(
       const gut = await p.waitForFunction(([x, t]) => { const k = document.querySelector(x); return k && k.getClientRects().length && Math.abs(k.getBoundingClientRect().top - t) < 40; }, [sel, vor.top], { timeout: 4000 }).then(() => true, () => false), nach = await lage(p, sel);
       ck('[erg-rueckweg] ' + T + name + ': dieselbe Zeile offen, Knopf an derselben Stelle', gut && nach.sicht && nach.auf, { vor, nach });
     }
+    // Rollt jemand gleich nach dem Zurück selbst (Rollbalken, Finger), zieht SoLo die Seite nicht wieder weg (Fund 28.12.2026: zwei Lösungen für „gleiche Stelle“ arbeiteten gegeneinander)
+    await p.locator('#ebOpen').scrollIntoViewIfNeeded(); await p.click('#ebOpen'); await p.waitForFunction(() => document.getElementById('app').classList.contains('pm')); await p.goBack(); await hier(p);
+    const eigen = await p.evaluate(() => new Promise((ok) => setTimeout(() => { window.scrollTo(0, 40); setTimeout(() => ok(scrollY), 600); }, 90))); ck('[erg-rueckweg] ' + T + 'eigenes Rollen direkt danach bleibt', eigen === 40, eigen);
     // Gegenprobe: über die Startseite zurück beginnt das Ergebnis oben
     await p.evaluate(() => document.querySelector('#appnav [data-ansicht="start"]').click()); await p.waitForFunction(() => document.getElementById('app').getAttribute('data-ansicht') === 'start'); await p.evaluate(() => document.getElementById('goLeistungen').click()); await hier(p);
     ck('[erg-rueckweg] ' + T + 'Gegenprobe: vom Start kommend beginnt die Seite oben', await p.evaluate(() => scrollY < innerHeight / 2));

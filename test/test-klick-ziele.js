@@ -78,11 +78,11 @@ async function lauf(browser, lage, breite) {
   };
   const klick = async (d) => {
     if (!(await page.evaluate(KLICK.finde, d))) return '';
-    const l = page.locator('[data-fv="1"]').first(); await l.scrollIntoViewIfNeeded({ timeout: 800 }).catch(() => {}); d.schon = await l.evaluate((x) => x.getAttribute('aria-pressed') === 'true' || !!x.checked).catch(() => false); d.y0 = await page.evaluate(() => Math.round(window.scrollY)).catch(() => 0);
+    const l = page.locator('[data-fv="1"]').first(); await l.scrollIntoViewIfNeeded({ timeout: 800 }).catch(() => {}); d.schon = await l.evaluate((x) => x.getAttribute('aria-pressed') === 'true' || !!x.checked).catch(() => false); d.y0 = await page.evaluate(() => Math.round(window.scrollY)).catch(() => 0); d.top0 = await l.evaluate((x) => x.getBoundingClientRect().top).catch(() => 0);
     try { await l.click({ timeout: 1200 }); return 'ja'; } catch (e) { if (!(await l.count())) return 'ja'; try { await l.evaluate((x) => x.click()); return 'verdeckt'; } catch (x) { return ''; } }
   };
   const seiten = new Map(), reihe = [], gesehen = new Map(), bekannt = new Map(), weg0 = L.nur ? new RegExp(L.nur) : null;
-  const merke = async (weg, o, von) => { const els = await page.evaluate(KLICK.elemente); const x = { key: o.seite, weg, els, o, von }; seiten.set(o.seite, x); if (!weg.length || !weg0 || weg0.test(o.seite)) reihe.push(x); bekannt.set(o.seite, new Set(els.map(kurz))); return x; };
+  const merke = async (weg, o, von, zurueck) => { const els = await page.evaluate(KLICK.elemente); const x = { key: o.seite, weg, els, o, von, zurueck }; /* zurueck: selbst schon über „Zurück“ erreicht */ seiten.set(o.seite, x); if (!weg.length || !weg0 || weg0.test(o.seite)) reihe.push(x); bekannt.set(o.seite, new Set(els.map(kurz))); return x; };
   // Dieselbe Seite zeigt nach dem Klick neue Knöpfe (aufgeklappt, gewählt, nächster Schritt): auch die kommen dran, jeder einmal
   const mehr = async (x, d) => { const da = bekannt.get(x.key), els = (await page.evaluate(KLICK.elemente)).filter((e) => !e.global && !da.has(kurz(e))); els.forEach((e) => da.add(kurz(e))); if (els.length && x.weg.length < (L.tiefe ? L.tiefe + 1 : TIEFE)) reihe.push({ key: x.key, weg: [...x.weg, d], els, o: x.o, von: x.von }); };
   const hin = async (x) => { await neu(); for (const d of x.weg) { if (!(await klick(d))) return false; await ruhe(); } return (await O()).seite === x.key; };
@@ -119,7 +119,7 @@ async function lauf(browser, lage, breite) {
         const ziel = zielVon(e, d, x.key);
         if (e.art === 'geht' && !passtSeite(ziel, o.seite)) fund('Ziel', x.key, d, ziel, o.seite + ' | ' + o.h.slice(0, 3).join(' / '));
         else if (!['geht', 'zurueck'].includes(e.art) && o.seite !== x.key && !(ziel && passtSeite(ziel, o.seite))) fund('Ziel', x.key, d, 'bleibt auf der Seite', o.seite + ' | ' + o.h.slice(0, 3).join(' / '));
-        if (e.art === 'zurueck' && x.von && o.seite !== x.von && !(passtSeite(ziel || '-', o.seite) && !(e.streng && /\/sf-(?!uebersicht)/.test(x.key) && new RegExp(e.streng).test(x.von.replace(/ @\w+/, '')))) && o.seite.replace(/ [:@].*$/, '') !== hochVon(x.key)) fund('Zurück (Knopf)', x.key, d, x.von, o.seite);
+        if (e.art === 'zurueck' && x.von && o.seite !== x.von && !(passtSeite(ziel || '-', o.seite) && !(e.streng && !x.zurueck && /\/sf-(?!uebersicht)/.test(x.key) && new RegExp(e.streng).test(x.von.replace(/ @\w+/, '')))) && o.seite.replace(/ [:@].*$/, '') !== hochVon(x.key)) fund('Zurück (Knopf)', x.key, d, x.von, o.seite);
         if (e.oben && !new RegExp(e.oben, 'u').test(o.vorn)) fund('Stelle', x.key, d, e.oben, o.vorn);
         if (e.h === '$') { const soll = d.text.replace(/\u00ad/g, '').replace(/^(ändern|ansehen|Erklärung:) /, '').replace(/ ›$/, '').replace(/\s*\(\d+\)$/, ''), teil = soll.split(': '); if (!o.h.some((t) => t.includes(soll.slice(0, 40)) || (teil[1] && t.includes(teil[1])))) fund('Überschrift', x.key, d, soll, o.h.slice(0, 6).join(' / ')); }
         else if (e.h && !o.h.some((t) => new RegExp(e.h, 'iu').test(t))) fund('Überschrift', x.key, d, e.h, o.h.slice(0, 6).join(' / '));
@@ -130,7 +130,7 @@ async function lauf(browser, lage, breite) {
       }
       if (o.seite === x.key) await mehr(x, d);
       else {
-        if (!seiten.has(o.seite) && x.weg.length < (L.tiefe || TIEFE)) await merke([...x.weg, d], o, x.key);
+        if (!seiten.has(o.seite) && x.weg.length < (L.tiefe || TIEFE)) await merke([...x.weg, d], o, x.key, !!e && e.art === 'zurueck');
         // Zurück: woher ich kam, gleiche Stelle, gleicher Vorgang. Hauptbereiche des Menüs (Start, Mein Ordner …) sind keine Ebene tiefer
         if (e && e.zurueck !== false && e.art === 'geht' && !d.global) {
           const wie = ['Knopf', 'Taste', 'Browser'][zahl.zurueck++ % 3], kn = page.locator('[data-nav-zurueck]').locator('visible=true').first();
@@ -138,7 +138,7 @@ async function lauf(browser, lage, breite) {
           await ruhe(); const r = await O(), soll = e.zurueck || null;
           if (r.seite !== x.key && !(soll && passtSeite(soll, r.seite))) fund('Zurück (' + wie + ')', x.key, d, soll || x.key, 'von ' + o.seite + ' nach ' + r.seite);
           else if (r.vorgang !== (e.vorgang ? o : vor).vorgang) /* „Fall öffnen“ wechselt den Vorgang gewollt: Er bleibt danach offen */ fund('Zurück (' + wie + ')', x.key, d, 'Vorgang „' + vor.vorgang + '“', '„' + r.vorgang + '“');
-          else { const y0 = d.y0 || 0; if (r.seite === x.key && y0 > 0 && Math.abs(r.y - y0) > 250) fund('Zurück (' + wie + ')', x.key, d, 'gleiche Stelle ' + y0, 'Stelle ' + r.y); }
+          else { const y0 = d.y0 || 0; if (r.seite === x.key && y0 > 0 && Math.abs(r.y - y0) > 60 && !(await page.evaluate(KLICK.finde, d) && Math.abs(await page.locator('[data-fv="1"]').first().evaluate((k) => k.getBoundingClientRect().top) - d.top0) <= 60)) /* gleiche Rollhöhe oder derselbe Knopf an derselben Stelle des Bildschirms */ fund('Zurück (' + wie + ')', x.key, d, 'gleiche Stelle ' + y0, 'Stelle ' + r.y); }
         }
       }
       const jetzt = await page.evaluate(spur).catch(() => null);

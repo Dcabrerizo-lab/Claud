@@ -458,6 +458,8 @@
       say(esc(t('plz.stimmt')));
       src(); altBlock(); plzFelder(r.bl && r.bl === state.bundesland && String(r.stufe) === String(state.mietstufe) && state.plzOrt !== 'nein'); aend.hidden = !$('stufeField').hidden; return;
     }
+    // Andere Postleitzahl mit mehreren Orten: Die Mietenstufe des alten Orts gilt nicht mehr (sonst rechnete das Wohngeld mit der falschen Stufe). Test [plz-ort-bleibt]
+    if (apply && !r.candidates.concat(r.alternatives || []).some(function (c) { return c.label + '|' + c.kreis + '|' + c.stufe === state.plzPick; })) { state.mietstufe = ''; $('mietstufe').value = ''; }
     if (r.candidates.every(function (c) { return !c.stufe; })) { say(esc(t('plz.unknown'))); return; }
     say(esc(t('plz.ask')));
     var sel = document.createElement('select'); sel.id = 'plzPick'; sel.setAttribute('aria-label', t('plz.ask'));
@@ -1171,7 +1173,7 @@
       $(k).addEventListener('change', function () { clearTimeout(soonTimer); state[k] = parseAmount($(k).value); touched(); });
       $(k).addEventListener('blur', function () { $(k).value = state[k] === '' ? '' : String(state[k]).replace('.', ','); });
     });
-    $('plz').addEventListener('input', function () { state.plz = $('plz').value.replace(/\D/g, '').slice(0, 5); state.plzPick = ''; state.plzOrt = ''; plzUpdate(true); touched(); });
+    $('plz').addEventListener('input', function () { var pz = $('plz').value.replace(/\D/g, '').slice(0, 5); if (pz === String(state.plz || '')) return; /* gleiche Postleitzahl: Ort bleibt */ state.plz = pz; state.plzPick = ''; state.plzOrt = ''; plzUpdate(true); touched(); });
     SELECTS.forEach(function (k) { $(k).addEventListener('change', function () { state[k] = $(k).value; touched(); }); });
     CHECKS.forEach(function (k) { $(k).addEventListener('change', function () { state[k] = $(k).checked; touched(); }); });
     BEZUG.forEach(function (k) { $('b-' + k).addEventListener('change', function () { state.bezug[k] = $('b-' + k).checked; touched(); }); });
@@ -1238,7 +1240,7 @@
       }
       else if (z.closest('[data-antrag]')) { // „Antrag vorbereiten“ in einer Karte: Mappe mit dieser Leistung öffnen
         var aid = z.closest('[data-antrag]').getAttribute('data-antrag');
-        if (window.SoloMappe && window.SoloMappe.oeffnenMit) window.SoloMappe.oeffnenMit(aid); else antragFuer(aid);
+        if (window.SoloMappe && window.SoloMappe.oeffnenMit) window.SoloMappe.oeffnenMit(aid, !!z.closest('#mappeMake')); else antragFuer(aid); // Hauptknopf oben: nur der erste offene Schritt aufgeklappt
       }
     });
     // Android: eigene Knöpfe zum Drucken und Speichern (dort bietet der Teilen-Dialog das nicht auf jedem Gerät an; iPhone: im Teilen-Dialog enthalten)
@@ -1706,27 +1708,11 @@
   }
 
   // Ergebniskarte aufklappen (Sprung aus der Übersicht, Rückkehr von der Pflege-Einschätzung oder der Erklärseite)
-  // Zurück aus Antrag, Mappe, Erklärung oder Ergebnisblatt: dieselbe Zeile an derselben Stelle (David 28.12.2026, Test [erg-rueckweg]). Gemerkt wird der Knopf, der wegführte,
-  // und wo er stand. Wer über Start, Mein Ordner, Briefe oder Einstellungen kommt oder den Vorgang wechselt, sieht das Ergebnis wieder von oben.
+  // Zurück aus Antrag, Mappe, Erklärung oder Ergebnisblatt: dieselbe Zeile an derselben Stelle (David 28.12.2026, Test [erg-rueckweg]) macht src/navigation.js für alle Seiten
   function ergebnisStelle() {
     // Drucken über den Browser: alles aufgeklappt, danach wieder wie vorher (das Ergebnisblatt „Ergebnis drucken oder teilen“ ist immer vollständig)
     var zu = []; window.addEventListener('beforeprint', function () { if (zu.length) return; document.querySelectorAll('#cards details:not([open])').forEach(function (d) { if (d.id !== 'mehrarbeit' && !d.closest('.neinbox')) { d.open = true; zu.push(d); } }); });
     window.addEventListener('afterprint', function () { zu.forEach(function (d) { d.open = false; }); zu = []; });
-    var m = null, app = $('app'), weg = false; if (!window.MutationObserver) return;
-    var hier = function () { return app.getAttribute('data-ansicht') === 'leistungen' && !app.classList.contains('pm'); }, vg = function () { return tresor && tresor.bereit() ? (tresor.aktiv() || {}).id : ''; };
-    $('cards').addEventListener('click', function (e) {
-      var k = e.target.closest && e.target.closest('button'), a = k && k.closest('article, section, #ergTipps, .erg-knopf'); if (!k || !a) return;
-      m = { a: a.id, k: [].indexOf.call(a.querySelectorAll('button'), k), top: k.getBoundingClientRect().top, vg: vg() }; weg = false;
-    }, true);
-    new MutationObserver(function () {
-      if (!m) return; if (/^(start|ordner|briefe|einst)$/.test(app.getAttribute('data-ansicht'))) { m = null; return; }
-      if (!hier()) { weg = true; return; } if (!weg) return;
-      var x = m; m = null; setTimeout(function () {
-        var a = x.a && $(x.a), k = a && a.querySelectorAll('button')[x.k]; if (!k || !hier() || x.vg !== vg() || !k.getClientRects().length || (window.Menue && window.Menue.offen())) return; // Menü schon offen: nicht dazwischenfunken
-        var f = document.activeElement, frei = !f || f === document.body || !f.getClientRects().length; // nur Fokus geben, wenn ihn sonst nichts hat
-        try { window.scrollBy(0, k.getBoundingClientRect().top - x.top); if (frei) k.focus({ preventScroll: true }); } catch (err) {}
-      }, 60);
-    }).observe(app, { attributes: true, attributeFilter: ['class', 'data-ansicht'] });
   }
   // Liegt die Zeile in einer zugeklappten Gruppe („Möglich“, „Wahrscheinlich nicht passend“), geht diese mit auf: Kein Sprung endet im Verborgenen
   function gruppenAuf(a) { for (var p = a && a.parentElement; p && p.id !== 'cards'; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true; }
@@ -2456,7 +2442,7 @@
   }
   // Mappe öffnen. mit: Leistung, die angehakt sein soll (Knopf „Antrag vorbereiten“ einer Ergebniskarte: data-antrag="<id>").
   // Gehört sie zu einem Entweder-oder, wird ihr Weg gewählt. Die übrigen Haken bleiben, wie sie sind.
-  function openMappe(mit) {
+  function openMappe(mit, kurz) {
     if (mit && lastOut) {
       var gr = (letzteWege || []).filter(function (g) { return g.alle.indexOf(mit) >= 0; })[0];
       if (gr) { var w = gr.optionen.filter(function (o) { return o.ids.indexOf(mit) >= 0; })[0]; if (w) { wegWahl[gr.id] = w.id; gr.alle.forEach(function (id) { var an = w.ids.indexOf(id) >= 0; pickedUser[id] = an; }); } }
@@ -2473,13 +2459,13 @@
     var erster = !absenderDa() ? 'aufAngaben' : !pickedIds().length ? '' : !antraegeErledigt() ? 'aufAntraegeD' : !haken['mappe|unterlagen'] ? 'aufUnterlagenD' : 'aufAbschickenD';
     ['aufAngaben', 'aufAntraegeD', 'aufUnterlagenD', 'aufAbschickenD'].forEach(function (id) { $(id).open = id === erster; });
     // Formular-Zeilen (data-ant="f-kg1", "f-wg" …) und Anschreiben tragen die Leistung in data-leistung
-    if (mit) { var z = $('mappe').querySelector('#aufAntraege [data-leistung="' + mit + '"]'); if (z) $('aufAntraegeD').open = true; }
+    if (mit && !kurz) { var z = $('mappe').querySelector('#aufAntraege [data-leistung="' + mit + '"]'); if (z) $('aufAntraegeD').open = true; }
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   // Schnittstelle für die Ergebnisliste („Antrag vorbereiten“, data-antrag an der Karte → antragFuer): window.SoloMappe.oeffnenMit(id)
-  function mappeOeffnenMit(id) {
+  function mappeOeffnenMit(id, kurz) {
     if (!lastOut) return;
-    openMappe(id);
+    openMappe(id, kurz);
     var hm = $('h-mappe'); if (hm) { hm.setAttribute('tabindex', '-1'); hm.focus({ preventScroll: true }); }
   }
   window.SoloMappe = { oeffnenMit: mappeOeffnenMit };
@@ -3743,10 +3729,18 @@
   // danach ist die Ansicht sofort an (rsNachPin). Der Rückweg geht bei mehreren Vorgängen nie ohne PIN (auch wenn ein Vorgang während der Ansicht
   // dazukäme). Bei genau einem Vorgang gibt es keine fremden Daten: ohne PIN möglich (Text rs.an.t sagt das ehrlich). Test [ansicht-rs-pin].
   var rsNachPin = false;
-  function vgAnzahlGeraet() { return tresor && tresor.bereit && tresor.bereit() && tresorRoh ? tresorRoh.liste.call(tresor).length : 0; }
+  // Zählt Vorgänge mit Inhalt. Nachweislich ganz leere zählen nicht: Beim Öffnen beginnt SoLo mit einem leeren Vorgang (27.12.2026), dadurch verlangte der Rückweg bei nur
+  // einem Fall eine PIN, die es nicht gab (Sackgasse, Liefer-Test 28.12.2026, Test [rs-leerer-vorgang]). Im Zweifel zählt ein Vorgang mit. ohneAktiven: nur die anderen
+  function vgAnzahlGeraet(ohneAktiven) {
+    if (!(tresor && tresor.bereit && tresor.bereit() && tresorRoh)) return 0;
+    if (saveTimer) flush(); var a = tresor.aktiv(), l = tresor.nichtLeer();
+    if (a && l.indexOf(a.id) < 0 && vgPruefEingabe()) l.push(a.id); // noch nicht gespeicherte Eingaben (Brief, Prüfung, Einlesen)
+    return ohneAktiven ? l.filter(function (id) { return !a || id !== a.id; }).length : l.length;
+  }
   function rsEinschalten() {
     if (!lizenzFrei()) return;
-    if (vgAnzahlGeraet() > 1 && !tresor.pinAn()) {
+    // Einschalten: PIN, sobald außer dem geöffneten noch ein Vorgang mit Inhalt da ist (auch wenn der geöffnete leer ist: dann sind die Daten des anderen fremd)
+    if (vgAnzahlGeraet(true) > 0 && !tresor.pinAn()) {
       rsNachPin = Date.now();
       zeigeAnsicht('einst', false); usZeigen('einst', 'sicher', true);
       var sw = $('vgPinSchalter'), of = $('vgPinForm');
@@ -7265,7 +7259,7 @@
   // Einheitliche Navigation (src/navigation.js): Zurück-Knopf, Android-Taste, Browser-Zurück/-Vorwärts und Wischen auf dem iPhone.
   // Rand-Wischen in JavaScript nur als Rückfall in der iPhone-App, wenn das native Wischen (MainViewController.swift) fehlt.
   if (window.Navigation) {
-    Navigation.init({ ebene: navEbene, hoch: ebeneHoch, vor: navVor, schliessen: blattSchliessen,
+    Navigation.init({ vorgang: function () { return tresor && tresor.bereit() ? (tresor.aktiv() || {}).id : ''; }, ebene: navEbene, hoch: ebeneHoch, vor: navVor, schliessen: blattSchliessen,
       folgtAdresse: function () { var a = adresseAnsicht(); return ANSICHTEN.indexOf(a) >= 0 && a !== aktAnsicht; }, // Link #ansicht noch nicht verarbeitet (hashchange folgt)
       randWischen: NATIVE && !!window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios' && !window.SoLoNativWischen });
     navBereit = true;

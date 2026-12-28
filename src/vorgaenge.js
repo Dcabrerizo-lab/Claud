@@ -288,6 +288,20 @@ const Vorgaenge = (function () {
       if (Object.keys(d).some(function (k) { if (typeof d[k] !== 'string' || !/^\s*[[{]/.test(d[k])) return false; try { JSON.parse(d[k]); return false; } catch (e) { return true; } })) return false;
       try { return w && w.vorgangLeer ? w.vorgangLeer(d) : !Object.keys(d).length; } catch (e) { return !Object.keys(d).length; }
     }
+    // Nachweislich ganz leer: kein Name, keine Sperre, keine gemessene Zeit und in KEINEM Datenschlüssel ein Inhalt. Strenger als ohneAngaben, denn davon hängt ab, ob die Ansicht für
+    // Ratsuchende ohne PIN endet (Schutz der Daten anderer). Im Zweifel (nicht lesbar, unbekannter Schlüssel mit Inhalt) zählt der Vorgang mit. Test [rs-leerer-vorgang]
+    function voll(x, k) { return x == null || k === 'v' ? false : typeof x === 'string' ? !!x.trim() : typeof x === 'number' ? x !== 0 : typeof x === 'object' ? Object.keys(x).some(function (y) { return voll(x[y], y); }) : !!x; }
+    function ganzLeer(v) {
+      if (gesp(v) || !v.daten || v.name || v.kurz || !ohneAngaben(v) || (c.zeit && c.zeit.f && c.zeit.f[v.id])) return false;
+      return !Object.keys(v.daten).some(function (k) {
+        var roh = v.daten[k], j; if (roh == null || !String(roh).trim()) return false;
+        try { j = JSON.parse(roh); } catch (e) { return true; }
+        if (k !== 'lotse.state') return voll(j);
+        if (!j || typeof j !== 'object') return true;
+        var st = Object.assign({}, j.s); if (Number(st.adults) === 1) delete st.adults; // Voreinstellung „Allein“
+        return !!j.e || voll(st) || voll(j.p) || !!(j.sf && (voll(j.sf.ja) || voll(j.sf.k)));
+      });
+    }
     function sitzungBeginnen() {
       begonnen = true; var s = sitzung(); if (!s) return;
       var alt = aktiv(c), id = neuGeladen() ? s.getItem('lotse.offen') : null, ziel = id ? finde(c, id) : null;
@@ -554,6 +568,8 @@ const Vorgaenge = (function () {
       // Wert eines Datenschlüssels in allen Vorgängen (nur lesen), z. B. für den Fristen-Hinweis beim Öffnen
       ueberall: function (k) { if (!bereit) return []; return c.liste.map(function (v) { return { id: v.id, name: gName(v), aktiv: v.id === c.aktiv, wert: v.daten && v.daten[k] != null ? v.daten[k] : null }; }); }, // gesperrt und nicht geöffnet: keine Angaben
       aktiv: function () { if (!bereit) return null; var v = aktiv(c); return { id: v.id, name: gName(v), geaendert: v.geaendert, ablauf: ablauf(v, meta.tage || 0), gesperrt: gesp(v) }; },
+      // Kennungen aller Vorgänge, die nicht nachweislich ganz leer sind (gesperrte zählen immer): für die PIN-Pflicht der Ansicht für Ratsuchende
+      nichtLeer: function () { return bereit ? c.liste.filter(function (v) { return !ganzLeer(v); }).map(function (v) { return v.id; }) : []; },
       // Knopf „Mit den letzten Angaben weitermachen“: solange der geöffnete Vorgang leer ist, die Kennung des zuletzt geänderten mit Angaben (nie eines gesperrten)
       // Hat der geöffnete Vorgang keine Angaben?
       leer: function () { return !bereit || ohneAngaben(aktiv(c)); },

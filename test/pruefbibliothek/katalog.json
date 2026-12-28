@@ -4510,6 +4510,44 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "be-rs-leerer-vorgang",
+   "bereich": "Bedienung",
+   "pruefung": "Rückweg aus der Ansicht für Ratsuchende nach dem Schließen: ein Fall + nachweislich leerer Vorgang geht ohne PIN; jeder andere Inhalt (Name, Frist, Notiz, jeder Datenschlüssel, gesperrt, nicht lesbar) zählt mit; mit PIN wird sie verlangt; leer geöffnet neben einem Fall: erst PIN [rs-leerer-vorgang]",
+   "herkunft": "Liefer-Test 28.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rs-leerer-vorgang.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-check-rueckwege",
+   "bereich": "Bedienung",
+   "pruefung": "Check: gleiche Postleitzahl behält Ort und Mietenstufe, andere verwirft sie [plz-ort-bleibt]; nachgeholte Frage: Zurück zur vorigen, danach keine beantwortete noch einmal [nachgefragt]",
+   "herkunft": "Liefer-Test 28.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-check-rueckwege.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "be-erg-inhalt",
    "bereich": "Bedienung",
    "pruefung": "Ergebnisseite mit Zeilen: 240 Zufallshaushalte in 13 Sprachen, jede Leistung genau einmal in der Liste ihrer Stufe, Betrag, Stelle, Hinweis, Entweder-oder, Knopf und Zahl vollständig, ernste Hinweise nie zugeklappt, Ergebnisblatt mit denselben Hinweisen [erg-inhalt]",

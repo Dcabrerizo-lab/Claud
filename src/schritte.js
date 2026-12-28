@@ -16,10 +16,12 @@ var Schritte = (function () {
   var pos = '';          // aktuelle Frage (id), 'uebersicht' oder 'ergebnis'
   var ja = {};           // beantwortete Fragen
   var zurUeb = false;    // nach „ändern“ zurück zur Übersicht
-  var uebY = 0;          // so weit war die Übersicht gerollt, als „ändern“ angetippt wurde
+  var ergA = null;       // „Jetzt angeben“ im Ergebnis: dieser Knopf, „← Zurück“ führt an dieselbe Stelle
+  var uebA = null, uebY = 0;          // so weit war die Übersicht gerollt, als „ändern“ angetippt wurde
   var vonUeb = '';       // diese Frage wurde mit „ändern“ aus der Übersicht geöffnet: „← Zurück“ führt wieder dorthin, nicht zur Frage davor (Fund 28.12.2026, Test [klick-ziele])
   var nurB = '', vonPos = '', eingabe = null; // „ändern“ an einem Abschnitt: sein Kürzel und die Seite davor; Prüfung der getippten Zahl
   var warnOk = '';       // ungewöhnliche Zahl einmal bestätigt
+  var nachgefragt = {};  // frühere Frage, die erst durch eine spätere Antwort wichtig wurde: von welcher Frage sie kam. „Zurück“ führt dorthin (Test [nachgefragt])
   var zurErg = null;     // „Jetzt angeben“ im Ergebnis: { ids: mögliche Fragen, offen(id, s) } – danach zurück zum Ergebnis
   var VERZ = 250;        // ms: gewählte Antwort kurz zeigen, dann weiter
   // Kurzer Kern (Benchmark 1.12.2026, GOV.UK „nur fragen, was nötig ist“; nur SoLo, nicht die Pflege-Variante: ctx.kurz):
@@ -284,7 +286,7 @@ var Schritte = (function () {
 
   // ---------- Werte setzen (wie die Bedienelemente des Formulars in app.js bind()) ----------
   function setze(f, v) {
-    var s = S(), jungAlt = s.young;
+    var s = S(), jungAlt = s.young, gleich = false;
     if (f.id === 'adults') {
       s.adults = Number(v);
       while (s.adults + s.kids + s.young > 12) { if (s.young > 0) s.young--; else s.kids--; }
@@ -297,7 +299,12 @@ var Schritte = (function () {
       if (f.id === 'kids' || f.id === 'kidsU6') { s.kidsU6 = Math.min(s.kidsU6 || 0, s.kids); s.kids14 = Math.min(s.kids14 || 0, s.kids - s.kidsU6); }
       if (f.id === 'kids' && s.kids !== kidsAlt) alterNeu(s);
       if (f.id === 'kids14') s.kidsAlter = true; // wie im Formular: Frage „14 bis 17“ beantwortet
-    } else if (f.id === 'plz') { s.plz = v; s.plzPick = typeof Plz !== 'undefined' && Plz.marke27 ? Plz.marke27(v, '') : ''; s.plzOrt = ''; } /* global Plz */
+    } else if (f.id === 'plz') {
+      gleich = String(s.plz || '') === String(v); // unverändert bestätigt: Ort, „Stimmt der Ort?“ und Mietenstufe bleiben (Liefer-Test 28.12.2026, Test [plz-ort-bleibt])
+      if (!gleich) { // andere Postleitzahl: Ort und Mietenstufe der alten gelten nicht mehr und werden neu gefragt
+        s.plz = v; s.plzPick = typeof Plz !== 'undefined' && Plz.marke27 ? Plz.marke27(v, '') : ''; s.plzOrt = ''; s.mietstufe = ''; ['plzPick', 'plzOrt', 'mietstufe', 'bundesland'].forEach(function (k) { delete ja[k]; });
+      }
+    } /* global Plz */
     else if (f.id === 'plzOrt') {
       s.plzOrt = v;
       var rp = plzInfo(s); if (v === 'ja' && rp && rp.sure && rp.stufe) s.mietstufe = String(rp.stufe); // bestätigt: Stufe aus der Liste
@@ -310,7 +317,7 @@ var Schritte = (function () {
     // „Nein“ ausdrücklich gewählt (leer heißt sonst auch „nicht gefragt“); danach neue Zahl der Kinder ab 18: gilt nicht mehr
     if (f.id === 'ausbildung') s.ausbildungNein = v === ''; else if (f.id === 'young' && s.young !== jungAlt) s.ausbildungNein = false;
     ja[f.id] = true;
-    ctx.geaendert(f.id);
+    ctx.geaendert(gleich ? '' : f.id);
   }
 
   // ---------- Navigation ----------
@@ -319,13 +326,14 @@ var Schritte = (function () {
     // Kurzer Kern: nach „Genauer rechnen“ nur die offenen Fragen (beantwortete nicht noch einmal); am Ende offene frühere Fragen
     // (z. B. erst durch eine spätere Antwort wirksam), dann gleich das Ergebnis (die Übersicht bleibt über „Zurück“ erreichbar)
     if (kurz && tief) l = l.filter(function (f) { return !ja[f.id] || f.id === id; });
+    if (nachgefragt[id]) return ersteOffene() || 'ergebnis'; // nachgeholte frühere Frage beantwortet: nicht noch einmal durch alle folgenden
     for (var k = 0; k < l.length; k++) if (l[k].id === id) i = k;
     var ende = kurz ? ersteOffene() || 'ergebnis' : 'uebersicht';
     if (i < 0) { var all = FRAGEN.map(function (f) { return f.id; }), p = all.indexOf(id); l = l.filter(function (f) { return all.indexOf(f.id) > p; }); return l[0] ? l[0].id : ende; }
     return l[i + 1] ? l[i + 1].id : ende;
   }
   function vorige(id) {
-    var l = liste();
+    var l = liste(), von = nachgefragt[id]; if (von && l.some(function (f) { return f.id === von; })) return von;
     if (id === 'uebersicht' || id === 'ergebnis') return l.length ? l[l.length - 1].id : '';
     var all = FRAGEN.map(function (f) { return f.id; }), p = all.indexOf(id);
     var v = l.filter(function (f) { return all.indexOf(f.id) < p; });
@@ -343,7 +351,7 @@ var Schritte = (function () {
     if (zurErg) { var nx = angebenNaechste(id); pos = nx || 'ergebnis'; var fertig = !nx, z = zurErg; if (fertig) zurErg = null; ctx.speichern(); render(true); if (fertig && z.zurueck) z.zurueck(); return; }
     if (nurB) pos = (liste().filter(function (f) { return f.b === nurB && !ja[f.id]; })[0] || { id: 'uebersicht' }).id;
     else if (zurUeb) { var o = ersteOffene(); pos = o || 'uebersicht'; if (!o) zurUeb = false; }
-    else pos = naechste(id);
+    else { pos = naechste(id); if (fr(pos) && (nachgefragt[id] || FRAGEN.indexOf(fr(pos)) < FRAGEN.indexOf(fr(id)))) nachgefragt[pos] = id; else delete nachgefragt[pos]; }
     ctx.speichern(); render(true);
   }
   // Eine getippte, noch nicht mit „Weiter“ bestätigte Zahl geht beim Wechsel nicht verloren (Prüfer-Fund R1): gültig → übernehmen, ungültig → Hinweis am Feld und bleiben;
@@ -354,12 +362,9 @@ var Schritte = (function () {
   function abschnittWeiter() { var von = vonPos, o = ersteOffene(); abschnittZu(); vonUeb = o; uebY = 0; geheZu(von === 'ergebnis' && !o ? 'ergebnis' : o || 'uebersicht'); }
   // Aus einer mit „ändern“ geöffneten Frage zurück: dieselbe Zeile der Übersicht, nicht oben (Fund 28.12.2026, Test [klick-ziele])
   function zeileZeigen(id) {
-    var y = uebY, los = function () {
-      var b = pos === 'uebersicht' && box && box.querySelector('[data-aendern="' + id + '"]'); if (!b) return;
-      for (var d = b.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
-      try { b.focus({ preventScroll: true }); window.scrollTo(0, y); } catch (e) { b.focus(); }
-    };
-    los(); setTimeout(los, 60); // die Schritte links (PC) zeichnen sich erst danach
+    var b = box && box.querySelector('[data-aendern="' + id + '"]'); if (!b) return;
+    for (var d = b.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+    b.focus({ preventScroll: true }); if (window.Navigation && uebA) window.Navigation.stelle({ y: uebY, anker: { el: b, top: uebA.top } });
   }
   function geheZu(p, fokus) {
     if (nurB && p !== 'uebersicht' && !(fr(p) && fr(p).b === nurB)) abschnittZu();
@@ -513,7 +518,7 @@ var Schritte = (function () {
 
   function binden(f) {
     var s = S(), q = function (sel) { return box.querySelector(sel); }; eingabe = null; if (f.id === 'kids') kidsMerken();
-    var zb = q('#sfZurueck'); if (zb) zb.addEventListener('click', function () { if (!darfWeg()) return; var ab = vonUeb; geheZu(zb.getAttribute('data-zu')); if (ab && pos === 'uebersicht') zeileZeigen(ab); });
+    var zb = q('#sfZurueck'); if (zb) zb.addEventListener('click', function () { if (!darfWeg()) return; var ab = vonUeb; geheZu(zb.getAttribute('data-zu')); if (ab && pos === 'uebersicht') zeileZeigen(ab); else if (pos === 'ergebnis' && ergA && window.Navigation) window.Navigation.stelle(ergA); });
     if (f.art === 'wahl') {
       var o = opts(f, s), weg2 = false;
       box.querySelectorAll('[data-i]').forEach(function (b) {
@@ -625,7 +630,7 @@ var Schritte = (function () {
     } else h += karten + weiter;
     box.innerHTML = h;
     var zb = box.querySelector('#sfZurueck'); if (zb) zb.addEventListener('click', function () { geheZu(zb.getAttribute('data-zu')); });
-    box.querySelectorAll('[data-aendern]').forEach(function (b) { b.addEventListener('click', function () { zurUeb = true; vonUeb = b.getAttribute('data-aendern'); uebY = window.scrollY || 0; geheZu(vonUeb); }); });
+    box.querySelectorAll('[data-aendern]').forEach(function (b) { b.addEventListener('click', function () { zurUeb = true; vonUeb = b.getAttribute('data-aendern'); uebY = window.scrollY || 0; uebA = window.Navigation ? window.Navigation.anker(b) : null; geheZu(vonUeb); }); });
     box.querySelector('#sfErgebnis').addEventListener('click', function () { if (nurB) abschnittWeiter(); else geheZu('ergebnis'); });
   }
 
@@ -728,7 +733,7 @@ var Schritte = (function () {
     stand: function () { var o = { pos: pos, ja: Object.keys(ja).filter(function (k) { return ja[k]; }) }; if (kurz) { var kk = Object.keys(km).filter(function (k) { return km[k]; }); if (kk.length) o.k = kk; if (tief) o.t = 1; } return o; },
     beantworten: function (ids) { ids.forEach(function (k) { if (fr(k)) ja[k] = true; }); }, // Angaben aus einem Antrag übernommen (src/akte-check-app.js): nur diese Fragen gelten als beantwortet
     laden: function (d) {
-      ja = {}; geladenJa = false; pos = ''; zurUeb = false; vonUeb = ''; nurB = ''; eingabe = null; warnOk = ''; km = {}; tief = false; zurErg = null;
+      ja = {}; nachgefragt = {}; geladenJa = false; pos = ''; zurUeb = false; vonUeb = ''; nurB = ''; eingabe = null; warnOk = ''; km = {}; tief = false; zurErg = null;
       if (d && typeof d === 'object') {
         if (Array.isArray(d.k)) d.k.forEach(function (k) { if (typeof k === 'string' && MERK[k]) km[k] = true; });
         tief = d.t === 1;
@@ -764,7 +769,7 @@ var Schritte = (function () {
       zurErg = { ids: ids, offen: offen || function () { return true; }, zurueck: zurueck };
       var ziel = angebenNaechste('') || (liste().filter(function (f) { return ids.indexOf(f.id) >= 0; })[0] || {}).id;
       if (!ziel) { zurErg = null; return false; }
-      zurUeb = false; geheZu(ziel); return true;
+      ergA = window.Navigation ? window.Navigation.letzter() : null; zurUeb = false; geheZu(ziel); return true;
     },
     kannAngeben: function (ids) { return weg === 'schritt' && !(ctx.kurzAn && ctx.kurzAn()) && liste().some(function (f) { return ids.indexOf(f.id) >= 0; }); },
     kurz: function () { return kurz; }, genauZeigen: function () { if (ctx) genauZeigen(); },
