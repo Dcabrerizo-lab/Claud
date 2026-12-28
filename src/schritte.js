@@ -22,6 +22,7 @@ var Schritte = (function () {
   var nurB = '', eingabe = null; // „ändern“ an einem Abschnitt: sein Kürzel; Prüfung der getippten Zahl
   var warnOk = '';       // ungewöhnliche Zahl einmal bestätigt
   var zurErg = null;     // „Jetzt angeben“ im Ergebnis: { ids: mögliche Fragen, offen(id, s) } – danach zurück zum Ergebnis
+  var ruht = null;       // zurErg, solange ein Abschnitt aus der Seitenliste offen ist: mit „Zurück“ gilt es wieder (Prüfer-Hinweis 28.12.2026)
   var VERZ = 250;        // ms: gewählte Antwort kurz zeigen, dann weiter
   // Kurzer Kern (Benchmark 1.12.2026, GOV.UK „nur fragen, was nötig ist“; nur SoLo, nicht die Pflege-Variante: ctx.kurz):
   // seltene Lebenslagen als EINE Sammelfrage (Merker km), Detailfragen nur bei Haken; Fragen mit tief: erst nach „Genauer rechnen“
@@ -394,7 +395,8 @@ var Schritte = (function () {
   function geheZu(p, fokus) {
     if (nurB && p !== 'uebersicht' && !(fr(p) && fr(p).b === nurB)) nurB = '';
     var z = null; // „Jetzt angeben“: endet beim Ergebnis (dann zurueck()) oder bei einer anderen Frage („ändern“, Zurück)
-    if (zurErg && (p === 'ergebnis' || zurErg.ids.indexOf(p) < 0)) { if (p === 'ergebnis') z = zurErg; zurErg = null; }
+    var abschnitt = !!nurB; if (zurErg && (p === 'ergebnis' || zurErg.ids.indexOf(p) < 0)) { if (p === 'ergebnis') z = zurErg; else if (abschnitt) ruht = zurErg; zurErg = null; }
+    if (ruht && !abschnitt) { if (!zurErg && ruht.ids.indexOf(p) >= 0) zurErg = ruht; ruht = null; }
     pos = p; if (spur) { var h = hier(); spur = spur.filter(function (x) { return x !== h; }); } // jede Seite steht höchstens einmal im Stapel
     warnOk = ''; ctx.speichern(); render(fokus !== false); if (z && z.zurueck) z.zurueck(); }
 
@@ -726,7 +728,7 @@ var Schritte = (function () {
 
   function setzeWeg(w, fokus) {
     wegFrei = false; nurB = ''; spur = null;
-    weg = w === 'schritt' || w === 'alles' ? w : ''; zurErg = null;
+    weg = w === 'schritt' || w === 'alles' ? w : ''; zurErg = ruht = null;
     if (ctx.wegSpeichern) ctx.wegSpeichern(weg);
     render(false);
     if (fokus) {
@@ -759,7 +761,7 @@ var Schritte = (function () {
     plzNeu: function () { ['plzPick', 'plzOrt', 'mietstufe', 'bundesland'].forEach(function (k) { delete ja[k]; }); }, // andere Postleitzahl (Formular, Übernahme aus einem Antrag): Ort und Stufe neu fragen
     beantworten: function (ids) { ids.forEach(function (k) { if (fr(k)) ja[k] = true; }); }, // Angaben aus einem Antrag übernommen (src/akte-check-app.js): nur diese Fragen gelten als beantwortet
     laden: function (d) {
-      ja = {}; spur = null; nachgeholt = {}; geladenJa = false; pos = ''; nurB = ''; eingabe = null; warnOk = ''; km = {}; tief = false; zurErg = null;
+      ja = {}; spur = null; nachgeholt = {}; geladenJa = false; pos = ''; nurB = ''; eingabe = null; warnOk = ''; km = {}; tief = false; zurErg = ruht = null;
       if (d && typeof d === 'object') {
         if (Array.isArray(d.k)) d.k.forEach(function (k) { if (typeof k === 'string' && MERK[k]) km[k] = true; });
         tief = d.t === 1;
