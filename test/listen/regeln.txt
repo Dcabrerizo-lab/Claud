@@ -136,6 +136,7 @@ node test/test-quelle-gilt.js
 node test/test-haushalt-weniger.js
 node test/test-weitergabe-themen.js
 node test/test-antrag-sprache.js
+node test/test-leseblatt.js
 node test/test-mappe-sprache.js
 node test/test-antrag-fertig.js
 node test/test-fragen-jobcenter.js

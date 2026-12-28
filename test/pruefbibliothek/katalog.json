@@ -8511,6 +8511,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-leseblatt",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Lese-Blatt und Blatt zum Abschreiben: jede gestellte Frage je Person mit Ja, Nein (nur bestätigt) oder „Noch offen“; Konto, Rentennummer und Steuer-ID je Person als „trägst du selbst ein“, Werte nie auf dem Blatt; Abgabestelle je Antrag, nie die Herkunft des Vordrucks",
+   "herkunft": "Prüfer-Funde 28.12.2026 (Verneintes fehlte, falsche Abgabestelle)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-leseblatt.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "be-zweite-arbeit",
    "bereich": "Bedienung",
    "pruefung": "Fehlerart „Papier ersetzt still eine andere Angabe derselben Art“: Lohnabrechnung einer zweiten Firma → drei gleich starke Knöpfe (statt des alten, beides, so lassen), bei mehreren Löhnen Frage welcher, abweichender Arbeitgeber genannt; Übersicht = Akte; andere Löhne, Einnahmen und die Anschrift der ersten Arbeit bleiben; Gegenproben gleicher Lohn, gleiche Firma, kein Lohn",

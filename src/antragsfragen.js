@@ -268,6 +268,11 @@ var Antragsfragen = (function () {
     var a = c.akte, leute = (a.personen || []).slice(1).map(function (p, i) { return [umschreibung(a, i + 1), ({ partner: 'Partnerin oder Partner', kind: 'Kind' }[p.rolle] || 'Andere Person') + (V().woanders(p) ? ', lebt nicht bei dir' : '')]; });
     return (leute.length ? [{ key: 'leute', titel: 'Wer zu dir gehört', liste: [], zeilen: leute }] : []).concat(gruppen(angaben(T)).map(function (g) { g.zeilen = g.liste.map(function (e) { var k = kontext(a, e.x); return [txt(wert(e.q.text, k)), klartext(e.q, k, e.q.lies(k))]; }); return g; }));
   }
+  // Ankreuzfrage: was nicht angekreuzt ist (vor „Weiter“ standen alle Punkte da), für das Lese-Blatt. Bei „Weiß ich nicht“ oder „Nichts davon“ sagt die Antwort schon alles
+  function nichtAngekreuzt(e) {
+    var q = e.q, k = kontext(c.akte, e.x), v = q.art === 'mehr' ? q.lies(k) : null; if (!Array.isArray(v) || v.some(function (y) { return y === WEISS || istAllein(q, y); })) return ''; v = v.map(String);
+    var l = (wert(q.wahl, k) || []).filter(function (y) { return y[0] !== WEISS && !istAllein(q, y[0]) && v.indexOf(String(y[0])) < 0; }).map(function (y) { return beschriftung(q, k, y[0]); }); return l.length ? 'Nicht angekreuzt: ' + l.join(', ') : '';
+  }
   // Gruppen gleicher Seite: [{ key, titel, liste }]
   function gruppen(l) { var aus = [], da = {}; l.forEach(function (e) { var g = da[e.seite]; if (!g) { g = da[e.seite] = { key: e.seite, titel: titel(e), liste: [] }; aus.push(g); } g.liste.push(e); }); return aus; }
   function stand(g) { return g.key + JSON.stringify(g.zeilen || '') + JSON.stringify(g.liste.map(function (e) { var k = kontext(c.akte, e.x); return [e.x.id, e.q.lies(k), !!(keineVon(e.q) && keineVon(e.q).ist(k))]; })); }
@@ -880,6 +885,6 @@ var e = umgebung(T), N = V().fuer(T), l = gruppen(angaben(T)).reduce(function (l
   }
   // Dieselbe Seite noch einmal zeichnen (die App hatte im Kasten etwas anderes gezeigt: Vordrucke holen, Konto)
   function nochmal() { if (!c || !S) return false; lauf++; zeichnen('h'); return true; }
-  return { privatNeu: privatNeu, brief: briefBauen, zeilen: function () { return c ? zeilen() : []; }, bearbeiten: function (k) { return c ? bearbeiten(k) : false; }, antragStand: function (T) { return antragStand(V().tabelle(T)); }, haushaltOffen: function () { return c ? haushaltOffen() : true; }, oeffnen: oeffnen, zurueck: zurueck, nochmal: nochmal, merken: seitenStand, wieder: wieder, zuruecksetzen: zuruecksetzen, seite: seite, gehe: function (s) { return c ? geheZu(s) : false; }, offen: function (T) { return c ? offen(T && V().tabelle(T)) : []; }, angaben: function (T) { return c ? angaben(V().tabelle(T)) : []; }, uebersicht: function (T) { return c ? uebersicht(V().tabelle(T)).map(function (g) { return { titel: g.titel, zeilen: g.zeilen }; }) : []; } };
+  return { privatNeu: privatNeu, brief: briefBauen, zeilen: function () { return c ? zeilen() : []; }, bearbeiten: function (k) { return c ? bearbeiten(k) : false; }, antragStand: function (T) { return antragStand(V().tabelle(T)); }, haushaltOffen: function () { return c ? haushaltOffen() : true; }, oeffnen: oeffnen, zurueck: zurueck, nochmal: nochmal, merken: seitenStand, wieder: wieder, zuruecksetzen: zuruecksetzen, seite: seite, gehe: function (s) { return c ? geheZu(s) : false; }, offen: function (T) { return c ? offen(T && V().tabelle(T)) : []; }, angaben: function (T) { return c ? angaben(V().tabelle(T)) : []; }, uebersicht: function (T) { return c ? uebersicht(V().tabelle(T)).map(function (g) { return { titel: g.titel, zeilen: g.zeilen.map(function (z, i) { var n = g.liste[i] ? nichtAngekreuzt(g.liste[i]) : ''; return n ? z.concat(n) : z; }) }; }) : []; } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Antragsfragen;
