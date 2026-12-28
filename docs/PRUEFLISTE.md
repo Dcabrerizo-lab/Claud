@@ -1699,3 +1699,4 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Schutz vor Bildschirmfotos: eigener Schalter, Vorgabe erlaubt, bleibt nach Neustart | ✓ | `fotos-schutz` |
 | Kein nackter Textname („hilfe.fach.6“) und kein leerer Text auf allen Seiten, in allen Rollen und 13 Sprachen (Fund 28.12.2026) | ✓ | `nackte-textnamen` |
 | „Später weitermachen“ im Antrag: sofort zu, keine Seite dazwischen, „Gespeichert.“ auf der Startseite bzw. über der Fallliste; die Frage zum Check steht weiter über dem Ergebnis (David 28.12.2026) | ✓ | `spaeter-sofort` |
+| „Meine Anträge“: „Vorbereitet: n“ zählt nur Anträge, zu denen SoLo ein Formular, Blatt oder Schreiben erzeugt hat oder deren Stand selbst gesetzt ist; nur Ausgewähltes zählt nicht, ohne etwas steht dort nichts (David 28.12.2026) | ✓ | `vorbereitet-echt` |

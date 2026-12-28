@@ -192,8 +192,9 @@ const orZ = () => [...d.querySelectorAll('#ordnerKarten .zeile')].map((b) => b.i
 check('Mein Ordner: Leiste markiert Mein Ordner, kein Kopftext', navAkt() === 'ordner' && !$('v-ordner').hidden && w.getComputedStyle(d.querySelector('header.top')).position === 'absolute');
 // Neuer Aufbau (30.11.2026): ein Vorgang -> nichts zu wählen, „+ Weiteren Vorgang anlegen“ unten; Inhalte unter „Gespeichert“
 check('[navigation] Mein Ordner: ein Vorgang – ohne Kopfzeile „Geöffnet“ und ohne „Wechseln“, Vorgänge-Liste ausgeblendet', !$('ordnerKopf') && $('setHaushalte').hidden && !$('vgZuSicher') && !$('ordnerIntro'));
-// „Meine Anträge“ (src/antraege.js, 01.12.2026) statt der Zeile „Antragsmappe“: gewählte Leistungen gelten als „Vorbereitet“
-check('Mein Ordner: letztes Ergebnis mit Zähler und „Meine Anträge“ mit Stand', orZ().join() === 'or-fristliste,or-antraege,or-ergebnis' && /wahrscheinlich|möglich/.test($('or-ergebnis').textContent) && new RegExp('Vorbereitet: ' + nGew).test(($('or-antraege') || {}).textContent || '') && !$('or-mappe'), orZ().join());
+// „Meine Anträge“ (src/antraege.js, 01.12.2026) statt der Zeile „Antragsmappe“: nur gewählte Leistungen zählen noch nicht als „Vorbereitet“ (David 28.12.2026), erst nach dem Kopieren, Drucken oder Teilen der Schreiben
+const nVorb = +(/Vorbereitet: (\d+)/.exec(($('or-antraege') || {}).textContent || '') || [0, 0])[1]; // die Mappe wurde oben gedruckt: Anträge mit Schreiben zählen
+check('Mein Ordner: letztes Ergebnis mit Zähler und „Meine Anträge“ mit Stand', orZ().join() === 'or-fristliste,or-antraege,or-ergebnis' && /wahrscheinlich|möglich/.test($('or-ergebnis').textContent) && nVorb > 0 && nVorb <= nGew && !$('or-mappe'), [orZ().join(), ($('or-antraege') || {}).textContent, nGew]);
 check('Mein Ordner: Zeile „Fristen“ sagt „Keine offene Frist“, kein leerer Bereich (Pflege, Pfändung ohne Angaben)', !$('or-fristen') && /Keine offene Frist/.test($('or-fristliste').textContent) && !$('or-pflege') && !$('or-pfaendung'));
 check('Mein Ordner: „Frist eintragen“ immer erreichbar (ohne Platzhalter-Karte), öffnet die eigene Frist', !!$('orFristNeu') && $('orFristNeu').textContent === I18N.de['or.fristNeu'] && (($('orFristNeu').click(), !$('ordnerFristen').hidden && !!d.querySelector('#friListe .fri-eigen[open]'))));
 d.querySelector('#appnav [data-ansicht="ordner"]').click();

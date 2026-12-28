@@ -6283,6 +6283,13 @@
       textAusgeben: function (text, titel, msg) { if (!NATIVE) { schreibenDrucken(text); return; } schreibenAusgeben({ value: text }, titel, plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen', msg); },
       mappe: function (id) { herkunft = {}; mappeVonHier(id); },
       veraltet: function (id) { return !!window.AntragswegApp && AntragswegApp.veraltet(id); }, // Angaben nach dem Erzeugen der Formulare geändert (src/formular-stand.js)
+      // Hat SoLo dazu schon etwas erzeugt? Formular oder Blatt (akte.erzeugt), kurzer Brief (akte.vorab), Schreiben der Antragsmappe gedruckt, geteilt oder kopiert (mappeBriefe). Test [vorbereitet-echt]
+      erstellt: function (id) {
+        if (haken['brief|' + id]) return true;
+        var a = null; Store.get('lotse.akte', function (v) { try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } }); if (!a) return false;
+        var k = { hlu: 'gsa', bab: 'bafoeg' }[id] || id, vorab = (a.vorab || {})[{ kiz: 'kinderzuschlag', pflege: 'pflegegrad', gsa: 'sozialhilfe', uvg: 'unterhaltsvorschuss', but: 'bildung', lpg: 'landespflegegeld' }[k] || k] || {};
+        return !!(a.erzeugt || {})[k] || Object.keys(vorab).some(function (p) { return !!vorab[p] && !!(vorab[p].gedruckt || vorab[p].ab === 'ja'); });
+      },
       ausfuellen: antragswegFuer, alleAusfuellen: function () { return window.AntragswegApp ? AntragswegApp.alle() : []; },
       // „Bescheid prüfen“ (Stand „Bescheid da“): Prüfung der Stelle öffnen, Datum aus „Meine Anträge“ nur in ein leeres Feld
       bescheid: function (art, datum, nachWid) { oeffneVon('briefe', false); briefOeffnen(art); if ((datum || nachWid) && window.PruefpaketLesen && window.PruefpaketLesen.datum) window.PruefpaketLesen.datum(art, datum, nachWid); }
@@ -6691,7 +6698,9 @@
   // die Stelle den Schalter unter „Für Fachkräfte“ eingeschaltet hat. SoLo Pflege & Rente: nie. Tests [statistik], [statistik-dom].
   function statDarf() { return !VAR_PFLEGE && !!beratung && fachFrei() && !!(tresor && tresor.bereit && tresor.bereit()); }
   function statZaehle(kat, code, opt) { if (window.Statistik) Statistik.zaehle(kat, code, opt); }
-  function statAntraege() { pickedIds().forEach(function (r) { statZaehle('antrag', r.id, { einmal: true }); }); } // Antragsmappe ausgegeben: je Leistung einmal
+  function statAntraege() { pickedIds().forEach(function (r) { statZaehle('antrag', r.id, { einmal: true }); }); mappeBriefe(); } // Antragsmappe ausgegeben: je Leistung einmal
+  // Schreiben der Mappe gedruckt, geteilt, gespeichert oder kopiert: erst damit gilt der Antrag als „Vorbereitet“ (Antraege.init erstellt)
+  function mappeBriefe() { var neu = false; briefIds().forEach(function (r) { if (!haken['brief|' + r.id]) { haken['brief|' + r.id] = true; neu = true; } }); if (neu) Store.set('lotse.haken', JSON.stringify(haken)); }
   function statGeaendert() { vgKopf(); if (window.Faelle) Faelle.zeichnen(); if (window.Design && window.Design.leiste) window.Design.leiste(); } // Statistik an/aus, Beratung gezählt: Knopf „Beratung abschließen“ und Kennzahl neu
   // Zeit im Fall: im Tresor wie die Statistik (tresor.zeit/zeitSetzen), Uhr ohne Sprünge (performance.now); Eingaben höchstens alle 5 Sekunden gemeldet
   if (window.Fallzeit) {
@@ -6848,7 +6857,7 @@
       unterlagenUe: function () { var i = started && edited && lastOut ? kbInhalt(null) : null; return i ? i.unterlagen.filter(function (x) { return x.items.length; }) : []; }, schritteUe: function () { var i = started && edited && lastOut ? kbInhalt(null) : null; return i ? i.hilfen.filter(function (x) { return x.schritt; }).map(function (x) { return { id: x.id, text: x.name + ': ' + x.schritt }; }) : []; },
       unterlagen: function () { var i = apInhalt(); return i ? i.unterlagen.filter(function (x) { return x.items.length; }) : []; },
       schritte: function () { var i = apInhalt(); return i ? i.hilfen.filter(function (x) { return x.schritt; }).map(function (x) { return { id: x.id, text: x.name + ': ' + x.schritt }; }) : []; },
-      antraege: function () { return window.Antraege ? Antraege.liste().map(function (x) { return { id: x.id, text: I18N.de['ant.s.' + x.s] || '' }; }) : []; },
+      antraege: function () { return window.Antraege ? Antraege.liste().map(function (x) { return { id: x.id, text: (x.s !== 'vor' || x.fertig) && I18N.de['ant.s.' + x.s] || '' }; }) : []; },
       name: function (id) { return Rules.NAMES[id] || id; },
       lesen: function (k) { var r = null; if (faelleAn()) Store.get(k, function (v) { r = v; }); return r; },
       schreiben: function (k, v) { if (!faelleAn()) return false; if (v == null) { Store.remove(k); return true; } return Store.set(k, v) !== false; },
