@@ -37,6 +37,8 @@ var FormularePaket = (function () {
     if (wert(q.weiss, k)) w.push('weiss'); if (a === 'liste' && (q.keine || q.leer)) w.push(KEINE);
     if (w.length > WAHL) w = w.slice(0, 8).concat(w.slice(-(WAHL - 8))); return w;
   }
+  // Höchstens n Antworten, gleichmäßig verteilt, erste und letzte immer dabei
+  function wenige(w, n) { if (w.length <= n) return w; var a = []; for (var i = 0; i < n; i++) a.push(w[Math.round(i * (w.length - 1) / (n - 1))]); return a; }
   var KEINE = { keine: true };
   // Was in der Liste schon steht, bleibt: nur Lücken füllen oder eine Zeile anfügen
   function liste(q, k, z) {
@@ -86,8 +88,11 @@ var FormularePaket = (function () {
   function passtNicht(e) { var a = e.a, p = (a.personen || [])[0] || {}; return !!txt(p.str) && !!txt(p.ort) && ((p.jn || {}).keinWohnsitz === 'ja' || (a.gs || {}).wohnart === 'ohne' || (a.wbs || {}).ohneWohnung === 'ja' || (a.wbs || {}).statusBE === 'ohne'); }
   function schluessel(x) { return JSON.stringify([x.id, x.person, x.wer, x.bereich, x.elternteil, x.nr, x.bei, x.teil]); }
   function folgen(r, e, l0) {
-    var da = {}, z = wuerfel(4711), n = 0, l, x, q, w; l0.forEach(function (y) { da[schluessel(y)] = true; });
-    for (; n < 14; n++) { l = offen(r, e); if (l.some(function (y) { return NICHT.test(y.grund || ''); })) return null; x = l.filter(function (y) { return !da[schluessel(y)]; })[0]; if (!x) break; da[schluessel(x)] = true; q = frage(r.T, x, r.tabellen); if (!q || !q.setz) continue; w = moeglich(q, kontext(e, x), z); if (w.length) antworten(r, e, x, w[0]); }
+    var da = {}, z = wuerfel(4711), n = 0, l, neu, q, w, vor = null; l0.forEach(function (y) { da[schluessel(y)] = true; });
+    for (; n < 5; n++) { // je Runde alles Neue auf einmal: Nach jeder einzelnen Antwort neu zu rechnen dauerte bei der Sozialhilfe Sekunden
+      l = offen(r, e); if (!geht(e, l)) return n ? eintraegeVon(r, vor) : null; neu = l.filter(function (y) { return !da[schluessel(y)]; }); if (!neu.length) break; vor = mit(e);
+      neu.forEach(function (x) { da[schluessel(x)] = true; q = frage(r.T, x, r.tabellen); if (!q || !q.setz) return; try { w = moeglich(q, kontext(e, x), z); if (w.length) antworten(r, e, x, w[0]); } catch (_) { /* gilt nach einer anderen Antwort nicht mehr */ } });
+    }
     return n ? eintraegeVon(r, e) : null;
   }
   var NICHT = /^(widerspruch|sperre|haushaltNeu|personenwechsel)$/;
@@ -108,8 +113,9 @@ var FormularePaket = (function () {
     };
     var dazu = function (y, f, k) { var t = y.felder[f] = y.felder[f] || []; if (t.indexOf(k) < 0) t.push(k); };
     aufgaben.push(function () { vergleiche(basisS, null); });
+    var proben = Math.max(4, Math.min(WAHL, Math.floor(400 / (l.length || 1)))); // sehr viele offene Fragen (Sozialhilfe: über 100): weniger Antworten je Frage, die ganzen Durchläufe decken den Rest ab
     erg.offen.forEach(function (y) { if (nurStand(y.x)) return; var q = frage(r.T, y.x, r.tabellen), w = []; try { w = q && q.setz ? moeglich(q, kontext(mit(es), y.x)) : []; } catch (_) { w = []; }
-      w.forEach(function (v) { aufgaben.push(function () { var e1 = mit(es), neu = null; try { if (!antworten(r, e1, y.x, v)) return; if (!geht(e1, offen(r, e1))) return; neu = eintraegeVon(r, e1); } catch (_) { return; } vergleiche(neu, y); try { vergleiche(folgen(r, e1, l.concat(lS)), y, true); } catch (_) { /* Folgefrage ohne Antwort */ } }); }); });
+      wenige(w, proben).forEach(function (v) { aufgaben.push(function () { var e1 = mit(es), neu = null; try { if (!antworten(r, e1, y.x, v)) return; if (!geht(e1, offen(r, e1))) return; neu = eintraegeVon(r, e1); } catch (_) { return; } vergleiche(neu, y); try { vergleiche(folgen(r, e1, l.concat(lS)), y, true); } catch (_) { /* Folgefrage ohne Antwort */ } }); }); });
     if (l.length) for (i = 0; i < (o.laeufe || LAEUFE); i++) (function (n) { aufgaben.push(function () { var d = null; try { d = durchlauf(r, e, n); } catch (_) { d = null; } vergleiche(d, null); }); })(i);
     var nr = 0, alles = aufgaben.length, lauf = { fertig: false, ergebnis: null, anteil: function () { return alles ? nr / alles : 1; }, schritt: function () {
       if (nr < alles) { aufgaben[nr++](); return false; }
