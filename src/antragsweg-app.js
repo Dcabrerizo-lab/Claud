@@ -554,6 +554,7 @@ var AntragswegApp = (function () {
     if (!offen()) startId = id || 'ggeld'; id = Object.prototype.hasOwnProperty.call(AUCH, id) ? AUCH[id] : id; var neu = id === 'wahl' || id === 'formulare' || Object.prototype.hasOwnProperty.call(ANTRAEGE, id || 'ggeld') ? id || 'ggeld' : '';
     if (!neu || !ctx || !ctx.vorgang() || offen()) return;
     drinnen();
+    checkVorher = checkKennung();
     ausWahl = neu === 'wahl'; antragId = ausWahl || neu === 'formulare' ? '' : neu; antrag = ausWahl ? null : neu === 'formulare' ? PAKET : ANTRAEGE[neu];
     lauf++; holSeite = false; neben = null; wartend = false; vgId = ctx.vorgang(); if (daVon !== vgId) { da = {}; daVon = vgId; }
     var m = $('mappe'), app = $('app'); von = document.activeElement;
@@ -608,11 +609,12 @@ var AntragswegApp = (function () {
   function drinnen() { var r = draussen; draussen = null; if (!r) return; document.removeEventListener('click', r.klick, true); if (r.sieht) r.sieht.disconnect(); if (r.ort) window.removeEventListener('hashchange', r.ort); }
   function offen() { return !!(sek && !sek.hidden); }
   function zu() { checkSeite = false; absenderHolen(); formularPruefen(); FragenBekannt.quellen(null); /* erst danach: „Meine Anträge“ und Check gehören zum Vergleich */ anzeige.forEach(function (f) { f(); }); anzeige = []; if (wache) wache.disconnect(); lauf++; BelegeSeite.abbrechen(); holSeite = false; neben = null; liestGerade = false; wartend = false; ausWahl = false; danach = ''; vgId = null; offeneAkte = null; oeffnung++; if (antrag) antrag.modul().zuruecksetzen(); if (platzAn) { platzAn = false; Antragsfragen.zuruecksetzen(); } if (sek) { sek.hidden = true; sek.textContent = ''; } box = null; }
+  var checkVorher = ''; function checkKennung() { return JSON.stringify(AkteCheckApp.stand().liste.map(function (e) { return e.kennung; })); } // Stand beim Öffnen des Blatts
   var checkSeite = false; // Ende des Antrags: „Diese Angaben auch für den Check nutzen?“ (src/akte-check-app.js), nur wenn sich etwas geändert hat
   // Von der Person beendet (Zurück auf der ersten Seite): vorher einmal die Seite für den Check
   function beenden() {
     if (!offen() || bleibt()) return;
-    if (!checkSeite && antrag && gilt() && AkteCheckApp.stand().faellig) {
+    if (!checkSeite && antrag && gilt() && AkteCheckApp.stand().faellig && (checkKennung() !== checkVorher || AkteCheckApp.stand().liste.some(function (e) { return e.art !== 'leer'; }))) { // nur geöffnet und gleich zurück: nur bei einem Widerspruch fragen. Reine Ergänzungen stehen schon über dem Ergebnis (Fund 28.12.2026)
       lauf++; oeffnung++; BelegeSeite.abbrechen(); liestGerade = false; wartend = false; antrag.modul().zuruecksetzen(); holSeite = false; neben = null; geruest(); sek.querySelector('.aw-ende').hidden = sek.querySelector('.spaeter-k').hidden = true;
       if (AkteCheckApp.seite(box, function () { schliessen(); }, true, true)) { checkSeite = true; try { window.scrollTo(0, 0); } catch (e) { /* ohne Fenster */ } return; }
     }
