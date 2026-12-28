@@ -1613,7 +1613,7 @@
     return naechster + beachtenHtml(wege) + listen + '<div id="ergGenau" class="erg-genau" hidden></div>' + (fest ? '' : knopf) + reste + (fest ? knopf : '');
   }
   // Hilfen, die oben beim Namen genannt sind: Knopf und Überschrift im Kasten „Nächster Schritt“, die zwei Wege und die ernsten Hinweise. Sie stehen darunter immer sichtbar (Test [erg-inhalt])
-  var HINWEIS_NENNT = { 'z.uvgZuerst': ['uvg', 'kiz'], 'z.hluWg': ['hlu', 'wohngeld'], 'z.zuk.alg': ['alg1', 'ggeld', 'wohngeld', 'kiz'], 'z.zuk.kg': ['krankengeld', 'ggeld', 'wohngeld', 'kiz'], 'z.zuk.eg': ['elterngeld', 'ggeld', 'wohngeld', 'kiz'] };
+  var HINWEIS_NENNT = { 'z.ggVsWg': ['ggeld', 'wohngeld', 'kiz'], 'z.gsaWg': ['gsa', 'wohngeld'], 'z.uvgZuerst': ['uvg', 'kiz'], 'z.hluWg': ['hlu', 'wohngeld'], 'z.zuk.alg': ['alg1', 'ggeld', 'wohngeld', 'kiz'], 'z.zuk.kg': ['krankengeld', 'ggeld', 'wohngeld', 'kiz'], 'z.zuk.eg': ['elterngeld', 'ggeld', 'wohngeld', 'kiz'] };
   function obenGenannt(results, wege, naechster) {
     var ids = [(/data-antrag="([^"]*)"/.exec(naechster) || [])[1]], top = meistSatz({ results: results, wege: wege }) ? meistTop({ results: results, wege: wege }) : null;
     if (top && top.id) ids.push(top.id);
@@ -1625,10 +1625,11 @@
   // vorn: oben genannte Hilfen. Nur ihre Zeilen stehen offen unter „Möglich (n)“, der Rest bleibt zugeklappt unter „Weitere Hilfen (n)“ (David: weniger auf einer Seite)
   function gruppeHtml(l, liste, auf, vorn) {
     if (!liste.length) return '';
+    var geld = function (x) { return x.some(function (r) { return !!zeile2Teile(r).betrag; }); };
     if (vorn && vorn.length) {
       var rest = liste.filter(function (r) { return vorn.indexOf(r) < 0; });
-      return '<h3 class="erg-h" id="h-gr-' + l + '"><span>' + esc(t('lvl.' + l)) + ' (' + liste.length + ')</span></h3><div class="erg-liste" id="gr-genannt" role="group" aria-labelledby="h-gr-' + l + '">' + vorn.map(card).join('') + '</div>' +
-        (rest.length ? '<details class="erg-gruppe" id="gr-' + l + '"><summary>' + esc(t('f.pickWeitere', { n: rest.length })) + '</summary><div class="erg-liste">' + rest.map(card).join('') + '</div></details>' : '');
+      return '<h3 class="erg-h" id="h-gr-' + l + '"><span>' + esc(t('lvl.' + l)) + ' (' + liste.length + ')</span>' + (geld(vorn) ? '<span class="erg-mon" aria-hidden="true">' + esc(imMonat()) + '</span>' : '') + '</h3><div class="erg-liste" id="gr-genannt" role="group" aria-labelledby="h-gr-' + l + '">' + vorn.map(card).join('') + '</div>' +
+        (rest.length ? '<details class="erg-gruppe" id="gr-' + l + '"><summary>' + esc(t('f.pickWeitere', { n: rest.length })) + '</summary><div class="erg-liste">' + (geld(rest) ? '<p class="erg-mon-z" aria-hidden="true">' + esc(imMonat()) + '</p>' : '') + rest.map(card).join('') + '</div></details>' : '');
     }
     var titel = esc(t('lvl.' + l)) + ' (' + liste.length + ')', mitBetrag = liste.some(function (r) { return !!zeile2Teile(r).betrag; });
     var mon = mitBetrag ? '<span class="erg-mon" aria-hidden="true">' + esc(imMonat()) + '</span>' : '', zeilen = liste.map(card).join('');
