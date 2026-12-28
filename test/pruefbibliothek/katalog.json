@@ -9478,6 +9478,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-angaben-abgleich",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fehlerart „Antrag widerspricht Angaben, die SoLo schon kennt“: jedes Paar aus bekannter Leistung und Frage in allen Anträgen und im Hauptantrag. Leer: Vorschlag. „Nein“ trotz bekannter Angabe: Rückfrage, bis dahin nicht im Formular. Nur vorbereitet ist nicht beantragt, anderer Mensch auf der Karte: nichts bekannt",
+   "herkunft": "Unabhängige Zweitprüfung 28.12.2026, Funde E1 und E2 (Wohngeld Bayern Nr. 12 und 18)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-angaben-abgleich.js#angaben-abgleich"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-antrag-herkunft",
    "bereich": "Rechnen/Recht",
    "pruefung": "Jeder Eintrag im Vordruck und auf dem Blatt entspricht der Eingabe: Jede Angabe ist einmalig, daran lässt sich prüfen, dass Name, Geburtstag, Betrag, Datum, Konto und Nummer vom richtigen Menschen und aus der richtigen Frage kommen und Ja/Nein-Kreuze zur Antwort passen",
