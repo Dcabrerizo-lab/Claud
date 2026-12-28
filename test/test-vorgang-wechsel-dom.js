@@ -140,13 +140,13 @@ const wechsel = (s, name) => { ordner(s); s.d.querySelector('#setHaushalte butto
     ck('[wechsel3] Wechsel: Vorschau, Name und Meldung des Imports weg', g('kwImpBox').hidden && g('kwImpBox').textContent === '' && !g('kwImpName') && g('kwImpMsg').textContent === '');
     ck('[wechsel3] Wechsel: entschlüsselter Inhalt vergessen (Speichern legt nichts an)', W.importSpeichern() == null && u.d.querySelectorAll('#setHaushalte button.vg-zeile').length === vorher);
     // (b) PIN-Abfrage mit getippter PIN, dann Wechsel
-    W.importStart(mitPin); await bis(() => g('kwImpPin'));
-    g('kwImpPin').value = '482915';
+    W.importStart(mitPin); await bis(() => g('kwImpCode'));
+    g('kwImpCode').value = '482915';
     wechsel(u, 'Klient D'); await warte(20);
-    ck('[wechsel3] Wechsel: PIN-Abfrage des Imports weg', !g('kwImpPin') && g('kwImpBox').hidden);
+    ck('[wechsel3] Wechsel: PIN-Abfrage des Imports weg', !g('kwImpCode') && g('kwImpBox').hidden);
     // (c) Entschlüsseln läuft noch, Wechsel währenddessen: die Vorschau darf danach nicht mehr erscheinen
-    W.importStart(mitPin); await bis(() => g('kwImpPin'));
-    g('kwImpPin').value = '482915'; g('kwImpPinOk').click();
+    W.importStart(mitPin); await bis(() => g('kwImpCode'));
+    g('kwImpCode').value = '482915'; g('kwImpCodeOk').click();
     wechsel(u, 'Klient C');
     await warte(1500);
     ck('[wechsel3] Wechsel während des Entschlüsselns: keine Vorschau danach', !g('kwImpTeile') && g('kwImpBox').hidden && g('kwImpBox').textContent === '' && g('kwImpMsg').textContent === '' && !/Fremd Zwei|Geheimzeile/.test(u.d.body.textContent), g('kwImpBox').textContent.slice(0, 80));

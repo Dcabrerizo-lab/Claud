@@ -52,7 +52,7 @@ const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files',
   $('p1').click();
   $('beratungBtn').click();
   $('kbOpen').click();
-  check('Weitergabe-Bereich im Blatt sichtbar, immer mit Weitergabe-Code (12 Zeichen, kein Schalter „ohne“)', !$('kwBox').hidden && !$('kwPinAn') && /^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/.test($('kwPin').textContent) && $('kwBox').textContent.includes(DE['kw.code.hinweis']));
+  check('Weitergabe-Bereich im Blatt sichtbar, immer mit Weitergabe-Code (12 Zeichen, kein Schalter „ohne“)', !$('kwBox').hidden && !$('kwPinAn') && /^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/.test($('kwCode').textContent) && $('kwBox').textContent.includes(DE['kw.code.hinweis']));
   const passt0 = await w.Klient.qrPruefen();
   check('[rot-d] QR-Vorprüfung: Hinweis „zu viel“ schon vor dem Tippen genau dann, wenn es nicht passt', await bis(() => $('kwQrHinweis').hidden === !!passt0 && $('kwQrBtn').hasAttribute('aria-disabled') === !passt0, 2000));
   const auf = d.querySelector('#kbHilfenAuf');
@@ -63,7 +63,7 @@ const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files',
   // (b) nur gewählte Teile → QR
   [...d.querySelectorAll('#kbHilfen input[data-kb]')].slice(1).forEach((c) => { c.checked = false; fire(w, c, 'change'); });
   [...d.querySelectorAll('#kbUnterlagen input[data-kb]')].slice(1).forEach((c) => { c.checked = false; fire(w, c, 'change'); });
-  const pinB = $('kwPin').textContent;
+  const pinB = $('kwCode').textContent;
   $('kwQrBtn').click();
   check('QR-Code zeigen: SVG sichtbar (Version ≤ 25), Hilfe und Hinweis „PIN mündlich sagen“', await bis(() => !$('kwQr').hidden && $('kwQr').querySelector('svg')) && +$('kwQr').querySelector('svg').getAttribute('data-version') <= 25 && $('kwQr').textContent.includes(DE['kw.qr.hilfe']) && $('kwQr').textContent.includes(DE['kw.code.hinweis']), $('kwMsg').textContent);
   check('Code steht nicht beim QR-Code (ein Foto des QR-Codes enthält den Schlüssel nicht)', !$('kwQr').textContent.includes(pinB) && !$('kwQr').textContent.includes(pinB.replace(/-/g, '')));
@@ -77,10 +77,10 @@ const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files',
   check('SoLo-Datei (b): verschlüsselt mit Weitergabe-Code, ohne Klartext', W.geheimArt(W.ausDatei(dateiB)) === 'code' && !/Wohngeld|Kindergeld/.test(dateiB));
   check('SoLo-Datei (b): mit dem angezeigten Code lesbar', (await W.auspacken(W.ausDatei(dateiB), pinB)).typ === 'auswahl');
   // Anderer Code
-  $('kwPinNeu').click();
-  check('„Anderer Code“: neuer Code, Fokus bleibt auf dem Knopf', $('kwPin').textContent !== pinB && W.codeOk($('kwPin').textContent) && d.activeElement === $('kwPinNeu'));
+  $('kwCodeNeu').click();
+  check('„Anderer Code“: neuer Code, Fokus bleibt auf dem Knopf', $('kwCode').textContent !== pinB && W.codeOk($('kwCode').textContent) && d.activeElement === $('kwCodeNeu'));
   // Prüfrunde 7 F4 [wg-code-neu]: „Anderer Code“ oder geänderte Auswahl, während QR-Code/Datei entsteht → der alte Stand erscheint nicht mehr
-  for (const [was, stoeren] of [['Anderer Code', () => $('kwPinNeu').click()], ['Auswahl geändert', () => { const c = d.querySelector('#kbHilfen input[data-kb]'); c.checked = !c.checked; fire(w, c, 'change'); c.checked = !c.checked; fire(w, c, 'change'); }]]) {
+  for (const [was, stoeren] of [['Anderer Code', () => $('kwCodeNeu').click()], ['Auswahl geändert', () => { const c = d.querySelector('#kbHilfen input[data-kb]'); c.checked = !c.checked; fire(w, c, 'change'); c.checked = !c.checked; fire(w, c, 'change'); }]]) {
     const lauf = w.Klient.qrZeigen(); stoeren();
     check('[wg-code-neu] ' + was + ' während der QR-Code entsteht: alter QR-Code verworfen', (await lauf) === false && $('kwQr').hidden && !$('kwQr').querySelector('svg'));
     A.aus.geteilt = null; const lauf2 = w.Klient.dateiTeilen(); stoeren();
@@ -91,11 +91,11 @@ const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files',
   }
   // Alte Datei ohne PIN (bis SoLo 1.10): für den Test beim Klienten unten (Blatt + Fristen)
   const dateiOhne = W.datei(await W._packenAlt(ib, null));
-  check('Alte SoLo-Datei ohne PIN: keine Abfrage nötig', !W.brauchtPin(W.ausDatei(dateiOhne)));
+  check('Alte SoLo-Datei ohne PIN: keine Abfrage nötig', !W.brauchtCode(W.ausDatei(dateiOhne)));
   // (a) ganzer Vorgang
   $('kwModus-vorgang').checked = true; fire(w, $('kwModus-vorgang'), 'change');
   check('Auswahl (a): keine Haken, Übersicht „Das bekommt dein Klient“, Drucken/Teilen ausgeblendet', !$('kbHilfen') && $('kbSeite').textContent.includes(DE['kw.vorgang.h']) && $('kbSeite').textContent.includes(DE['kw.teil.state']) && $('kbDruck').hidden);
-  const pinA = $('kwPin').textContent;
+  const pinA = $('kwCode').textContent;
   A.aus.geteilt = null; $('kwDateiBtn').click(); await bis(() => A.aus.geteilt);
   const dateiA = await A.aus.geteilt.files[0].text();
   const ia = await W.auspacken(W.ausDatei(dateiA), pinA);
@@ -123,11 +123,11 @@ const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files',
   check('Ungültige Datei: Fehlermeldung, keine Vorschau', await bis(() => $2('kwImpMsg').textContent === DE['kw.imp.f.format']) && $2('kwImpBox').hidden);
   // Datei (a) mit PIN
   dateiWaehlen(w2, $2('kwDateiEin'), dateiA);
-  check('Datei mit Weitergabe-Code: Abfrage „Weitergabe-Code“ (Textfeld, lesbar)', await bis(() => $2('kwImpPin')) && $2('kwImpPin').type === 'text' && $2('kwImpBox').textContent.includes(DE['kw.imp.codeT']) && !$2('kwImpPinZeigen'));
-  $2('kwImpPin').value = W.codeVorschlag(); $2('kwImpPinOk').click();
-  check('Falsche PIN: Meldung, Abfrage bleibt', await bis(() => $2('kwImpPinFehler') && !$2('kwImpPinFehler').hidden) && !!$2('kwImpPin') && $2('kwImpMsg').textContent === '');
-  check('[rot-d] Falscher Code: Meldung rot am Feld, Feld nicht geleert', !$2('kwImpPinFehler').hidden && $2('kwImpPinFehler').textContent === DE['kw.imp.codeFalsch'] && $2('kwImpPin').getAttribute('aria-invalid') === 'true' && $2('kwImpPin').value !== '');
-  $2('kwImpPin').value = pinA.toLowerCase().replace(/-/g, ' '); $2('kwImpPinOk').click();
+  check('Datei mit Weitergabe-Code: Abfrage „Weitergabe-Code“ (Textfeld, lesbar)', await bis(() => $2('kwImpCode')) && $2('kwImpCode').type === 'text' && $2('kwImpBox').textContent.includes(DE['kw.imp.codeT']) && !$2('kwImpCodeZeigen'));
+  $2('kwImpCode').value = W.codeVorschlag(); $2('kwImpCodeOk').click();
+  check('Falsche PIN: Meldung, Abfrage bleibt', await bis(() => $2('kwImpCodeFehler') && !$2('kwImpCodeFehler').hidden) && !!$2('kwImpCode') && $2('kwImpMsg').textContent === '');
+  check('[rot-d] Falscher Code: Meldung rot am Feld, Feld nicht geleert', !$2('kwImpCodeFehler').hidden && $2('kwImpCodeFehler').textContent === DE['kw.imp.codeFalsch'] && $2('kwImpCode').getAttribute('aria-invalid') === 'true' && $2('kwImpCode').value !== '');
+  $2('kwImpCode').value = pinA.toLowerCase().replace(/-/g, ' '); $2('kwImpCodeOk').click();
   check('Richtige PIN: Vorschau „Das bekommst du“ mit Haken', await bis(() => $2('kwImpTeile')) && $2('kwImpBox').textContent.includes(DE['kw.imp.vorschau']) && [...d2.querySelectorAll('#kwImpTeile input')].every((c) => c.checked));
   const vorher = JSON.parse(store['lotse.vorgaenge'] || '{"klar":{"liste":[1]}}').klar.liste.length;
   $2('kwImpName').value = 'Familie <b>X</b>';
@@ -138,14 +138,14 @@ const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files',
   check('Neuer Vorgang angelegt, eigener Vorgang bleibt geöffnet und unverändert', nachher.liste.length === vorher + 1 && store['lotse.state'] === eigenerStand && nachher.liste[nachher.liste.length - 1].daten['lotse.state'] === ia.daten['lotse.state']);
   // Alte Datei mit PIN (bis SoLo 1.10): Abfrage wie früher (Ziffern, verdeckt, „PIN zeigen“), richtige PIN öffnet die Vorschau
   dateiWaehlen(w2, $2('kwDateiEin'), require('fs').readFileSync(require('path').join(__dirname, 'daten', 'weitergabe-alt-pin-482915.solo'), 'utf8'));
-  check('Alte Datei mit PIN: PIN-Abfrage wie früher', await bis(() => $2('kwImpPin')) && $2('kwImpPin').type === 'password' && !!$2('kwImpPinZeigen') && $2('kwImpBox').textContent.includes(DE['kw.imp.pinT']));
-  $2('kwImpPin').value = '482915'; $2('kwImpPinOk').click();
+  check('Alte Datei mit PIN: PIN-Abfrage wie früher', await bis(() => $2('kwImpCode')) && $2('kwImpCode').type === 'password' && !!$2('kwImpCodeZeigen') && $2('kwImpBox').textContent.includes(DE['kw.imp.altT']));
+  $2('kwImpCode').value = '482915'; $2('kwImpCodeOk').click();
   check('Alte Datei mit PIN: richtige PIN öffnet die Vorschau', await bis(() => $2('kwImpTeile')) && $2('kwImpName').value !== undefined);
   $2('kwImpAbbr') ? $2('kwImpAbbr').click() : w2.Weitergabe.importLeeren();
   // Datei (b) ohne PIN: Blatt + Fristen-Rückfrage
   const vorher2 = JSON.parse(store['lotse.vorgaenge'] || '{"klar":{"liste":[]}}').klar.liste.length;
   dateiWaehlen(w2, $2('kwDateiEin'), dateiOhne);
-  check('Datei ohne PIN: gleich die Vorschau', await bis(() => $2('kwImpTeile')) && !$2('kwImpPin'));
+  check('Datei ohne PIN: gleich die Vorschau', await bis(() => $2('kwImpTeile')) && !$2('kwImpCode'));
   $2('kwImpSpeichern').click();
   await bis(() => $2('kwImpOk'));
   await bis(() => JSON.parse(store['lotse.vorgaenge'] || '{"klar":{"liste":[]}}').klar.liste.length > vorher2);
@@ -192,7 +192,7 @@ const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files',
     const appFake = { addListener: (n, fn) => { hoerer[n] = fn; return Promise.resolve({ remove() {} }); }, getLaunchUrl: async () => ({ url: 'content://p/a' }) };
     d2.querySelector('#appnav [data-ansicht="start"]').click();
     await NW.nativInit({ app: appFake, fs: fsFake, ios: false, merker: merk2, zeigen: () => d2.querySelector('#appnav [data-ansicht="ordner"]').click() });
-    check('Android: Start mit .solo-Datei → „Mein Ordner“, PIN-Abfrage der Datei', await bis(() => $2('kwImpPin')) && $2('app').getAttribute('data-ansicht') === 'ordner' && $2('kwImport').open && log.gelesen[0] === 'content://p/a|utf8');
+    check('Android: Start mit .solo-Datei → „Mein Ordner“, PIN-Abfrage der Datei', await bis(() => $2('kwImpCode')) && $2('app').getAttribute('data-ansicht') === 'ordner' && $2('kwImport').open && log.gelesen[0] === 'content://p/a|utf8');
     // Unabhängige Prüfung 21.11.2026: Die Größe meldet die fremde App (kann fehlen oder falsch sein) → beim Lesen selbst begrenzen
     check('Android: Lesen auf MAX_DATEI + 1 Byte begrenzt', log.laenge === W.MAX_DATEI + 1);
     check('iOS: gelöscht wird nur die Kopie im Eingangsordner, nie eine Datei an anderem Ort',
@@ -201,9 +201,9 @@ const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files',
       !NW.nativKopie('file:///var/X/Documents/Inbox/../a.solo') && !NW.nativKopie('file:///var/X/Documents/Inbox/%2e%2e/a.solo') && !NW.nativKopie('file:///var/X/Documents/Inbox/u/a.solo') && !NW.nativKopie('file:///var/X/Documents/Inbox/a.pdf') && !NW.nativKopie('file:///%E0%A4%A/Documents/Inbox/a.solo'));
     hoerer.appUrlOpen({ url: 'content://p/a' });
     await new Promise((r) => setTimeout(r, 100));
-    check('Android: dieselbe Datei beim Start doppelt gemeldet → nur einmal gelesen', log.gelesen.length === 1 && !!$2('kwImpPin'));
+    check('Android: dieselbe Datei beim Start doppelt gemeldet → nur einmal gelesen', log.gelesen.length === 1 && !!$2('kwImpCode'));
     check('Android: nach dem Neuladen meldet getLaunchUrl die alte Datei → nicht noch einmal', (await NW.nativOeffnen('content://p/a', true)) === false && log.gelesen.length === 1);
-    $2('kwImpPin').value = pinA; $2('kwImpPinOk').click();
+    $2('kwImpCode').value = pinA; $2('kwImpCodeOk').click();
     check('Android: richtige PIN → Vorschau (vorhandener Weg)', await bis(() => $2('kwImpTeile')));
     $2('kwImpAbbr').click();
     hoerer.appUrlOpen({ url: 'content://p/kaputt' });

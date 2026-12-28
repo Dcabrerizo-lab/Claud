@@ -20,7 +20,7 @@ const vorgang = { s: 1, typ: 'vorgang', name: 'Haushalt B', datum: '2026-11-21',
   // Rundreise ohne PIN
   const c1 = await W._packenAlt(auswahl, null);
   ck('Kode beginnt mit SOLO: und ist base64url', c1.startsWith('SOLO:') && /^[A-Za-z0-9_-]+$/.test(c1.slice(5)));
-  ck('Ohne PIN: keine PIN nötig', !W.brauchtPin(c1) && W.istCode(c1));
+  ck('Ohne PIN: keine PIN nötig', !W.brauchtCode(c1) && W.istCode(c1));
   const r1 = await W.auspacken(c1);
   ck('Rundreise Auswahl (Blatt + Fristen) unverändert', JSON.stringify(r1.blatt) === JSON.stringify(blatt) && r1.fristen.e.length === 1 && r1.name === 'Familie A');
   // Kompression wirkt
@@ -32,7 +32,7 @@ const vorgang = { s: 1, typ: 'vorgang', name: 'Haushalt B', datum: '2026-11-21',
   const pin = W.pinVorschlag();
   ck('PIN-Vorschlag: 6 Ziffern', /^\d{6}$/.test(pin) && W.pinOk(pin));
   const c2 = await W._packenAlt(vorgang, pin);
-  ck('Mit PIN: Kode verlangt PIN, Klartext nicht lesbar', W.brauchtPin(c2) && !Buffer.from(c2.slice(5), 'base64').toString('latin1').includes('Muster'));
+  ck('Mit PIN: Kode verlangt PIN, Klartext nicht lesbar', W.brauchtCode(c2) && !Buffer.from(c2.slice(5), 'base64').toString('latin1').includes('Muster'));
   ck('Ohne PIN-Eingabe: Fehler „pin“', await art(W.auspacken(c2)) === 'pin');
   ck('Falsche PIN: Fehler „pinFalsch“', await art(W.auspacken(c2, pin === '000000' ? '111111' : '000000')) === 'pinFalsch');
   const r2 = await W.auspacken(c2, pin);
@@ -114,7 +114,7 @@ const vorgang = { s: 1, typ: 'vorgang', name: 'Haushalt B', datum: '2026-11-21',
   ck('Packen ohne Code (oder mit alter Ziffern-PIN) abgelehnt: Verschlüsselung ist Pflicht', await art(W.packen(vorgang, null)) === 'pin' && await art(W.packen(vorgang, '123456')) === 'pin' && await art(W.packen(vorgang)) === 'pin');
   const cc = await W.packen(vorgang, code);
   const kopfB = W.unb64url(cc.slice(5));
-  ck('Neuer Kode: verschlüsselt mit Code-Merker (2 und 4), Art „code“', (kopfB[1] & 6) === 6 && W.geheimArt(cc) === 'code' && W.brauchtPin(cc));
+  ck('Neuer Kode: verschlüsselt mit Code-Merker (2 und 4), Art „code“', (kopfB[1] & 6) === 6 && W.geheimArt(cc) === 'code' && W.brauchtCode(cc));
   ck('Neuer Kode: kein Klartext', !Buffer.from(cc.slice(5), 'base64').toString('latin1').includes('Muster'));
   ck('Neuer Kode: ohne Code „pin“, falscher Code „pinFalsch“, ungültige Eingabe „pinFalsch“', await art(W.auspacken(cc)) === 'pin' && await art(W.auspacken(cc, W.codeVorschlag())) === 'pinFalsch' && await art(W.auspacken(cc, '123456')) === 'pinFalsch');
   const rc = await W.auspacken(cc, code.toLowerCase().replace(/-/g, ' '));

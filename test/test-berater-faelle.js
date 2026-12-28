@@ -184,8 +184,8 @@ async function kette() {
   const ein = s.$('kwDateiEin');
   Object.defineProperty(ein, 'files', { value: [{ name: 'x.solo', type: 'text/plain', size: datei.length, text: () => Promise.resolve(datei) }], configurable: true });
   K.fire(s, ein, 'change');
-  await K.bis(() => s.$('kwImpPin'));
-  s.$('kwImpPin').value = code; K.fire(s, s.$('kwImpPin').form, 'submit');
+  await K.bis(() => s.$('kwImpCode'));
+  s.$('kwImpCode').value = code; K.fire(s, s.$('kwImpCode').form, 'submit');
   await K.bis(() => s.$('kwImpSpeichern'));
   s.$('kwImpSpeichern').click(); await K.bis(() => s.$('kwImpOk'));
   K.nav(s, 'start'); await K.warte(30);

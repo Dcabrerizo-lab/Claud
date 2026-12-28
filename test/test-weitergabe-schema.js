@@ -248,18 +248,18 @@ fall('Auswahl mit kaputten Fristen', AU(BL(), { fristen: { v: 1, e: 'x' } }), fa
   check('PIN-Vorschlag: 6 Ziffern', /^\d{6}$/.test(W.pinVorschlag()));
   const inh = mitFeld('lotse.state', STATE);
   const code = await W.packen(inh, cv);
-  check('verschlüsselt: SOLO-Kode, braucht Code, Art „code“, kein Klartext', code.startsWith('SOLO:') && W.brauchtPin(code) && W.geheimArt(code) === 'code' && W.istCode(code) && !code.includes('Anna'));
+  check('verschlüsselt: SOLO-Kode, braucht Code, Art „code“, kein Klartext', code.startsWith('SOLO:') && W.brauchtCode(code) && W.geheimArt(code) === 'code' && W.istCode(code) && !code.includes('Anna'));
   const zur = await W.auspacken(code, cv.toLowerCase().replace(/-/g, ' '));
   check('entschlüsselt mit dem Code (Schreibweise egal): gleicher Inhalt', J(zur) === J(W.pruefen(inh)), zur);
   const art = (p) => p.then(() => 'ok', (e) => (e && e.art) || 'ausnahme');
   check('falscher Code → pinFalsch, ungültiger Code → pinFalsch, ohne Code → pin', (await art(W.auspacken(code, 'ABCD-EFGH-JKLM'))) === 'pinFalsch' && (await art(W.auspacken(code, 'xyz'))) === 'pinFalsch' && (await art(W.auspacken(code, ''))) === 'pin' && (await art(W.auspacken(code, null))) === 'pin');
   check('packen ohne gültigen Code → pin, mit ungültigem Inhalt → schema', (await art(W.packen(inh, '123'))) === 'pin' && (await art(W.packen({ s: 2 }, cv))) === 'schema');
   const probe = await W.packenProbe(inh);
-  check('Probe (nur Größe): unverschlüsselt, ohne Code lesbar', W.geheimArt(probe) === null && !W.brauchtPin(probe) && J(await W.auspacken(probe)) === J(W.pruefen(inh)));
+  check('Probe (nur Größe): unverschlüsselt, ohne Code lesbar', W.geheimArt(probe) === null && !W.brauchtCode(probe) && J(await W.auspacken(probe)) === J(W.pruefen(inh)));
   // Kopf-Bytes
   const b64 = (arr) => 'SOLO:' + Buffer.from(Uint8Array.from(arr)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   check('Kopf: falsche Version, unbekannte Merker, Code ohne Verschlüsselung, zu kurz → kein Kode', !W.istCode(b64([2, 0, 1])) && !W.istCode(b64([1, 8, 1])) && !W.istCode(b64([1, 4, 1])) && !W.istCode(b64([1, 0])) && !W.istCode(b64([1, 2].concat(new Array(16 + 12 + 16).fill(0)))) && W.istCode(b64([1, 2].concat(new Array(16 + 12 + 17).fill(0)))) && W.istCode(b64([1, 0, 123])) && !W.istCode('XSOLO:AQA') && !W.istCode(5));
-  check('Kopf: Art je Merker (offen / alte PIN / Code)', W.geheimArt(b64([1, 0, 1])) === null && W.geheimArt(b64([1, 2].concat(new Array(45).fill(0)))) === 'pin' && W.geheimArt(b64([1, 6].concat(new Array(45).fill(0)))) === 'code' && W.brauchtPin(b64([1, 6].concat(new Array(45).fill(0)))) && !W.brauchtPin('kaputt'));
+  check('Kopf: Art je Merker (offen / alte PIN / Code)', W.geheimArt(b64([1, 0, 1])) === null && W.geheimArt(b64([1, 2].concat(new Array(45).fill(0)))) === 'pin' && W.geheimArt(b64([1, 6].concat(new Array(45).fill(0)))) === 'code' && W.brauchtCode(b64([1, 6].concat(new Array(45).fill(0)))) && !W.brauchtCode('kaputt'));
   // Datei
   const d = W.datei(code);
   const fe = (fn) => { try { fn(); return 'ok'; } catch (e) { return e.art; } };
@@ -290,8 +290,8 @@ fall('Auswahl mit kaputten Fristen', AU(BL(), { fristen: { v: 1, e: 'x' } }), fa
     const inhalt = Object.assign({ s: 1, typ: 'vorgang', name: 'Fam', datum: '2026-12-14', daten: { 'lotse.state': J({ s: { adults: 1, miete: 480 } }) } }, l ? { l } : {}, von ? { von } : {});
     const text = W.datei(await W.packen(inhalt, cv2));
     await R.w.Weitergabe.ausDateiEin({ size: text.length, text: () => Promise.resolve(text) });
-    await K.bis(() => R.$('kwImpPin'), 4000);
-    if (R.$('kwImpPin')) { R.$('kwImpPin').value = cv2; R.$('kwImpPinOk').click(); }
+    await K.bis(() => R.$('kwImpCode'), 4000);
+    if (R.$('kwImpCode')) { R.$('kwImpCode').value = cv2; R.$('kwImpCodeOk').click(); }
     await K.bis(() => R.$('kwImpSpeichern'), 8000);
     if (R.$('kwImpSpeichern')) R.$('kwImpSpeichern').click();
     await K.bis(() => R.$('kwImpOk'), 4000);
@@ -326,8 +326,8 @@ fall('Auswahl mit kaputten Fristen', AU(BL(), { fristen: { v: 1, e: 'x' } }), fa
     const inhalt = { s: 1, typ: 'auswahl', name: 'Blatt', datum: '2026-12-14', blatt: BL(), fristen: { v: 1, e: [{ id: 'f1', art: 'eigen', titel: 'Unterlagen abgeben', basis: { fest: '2027-02-01' }, quelle: 'hand' }] } };
     const text = W.datei(await W.packen(inhalt, cv3));
     await R.w.Weitergabe.ausDateiEin({ size: text.length, text: () => Promise.resolve(text) });
-    await K.bis(() => R.$('kwImpPin'), 4000);
-    if (R.$('kwImpPin')) { R.$('kwImpPin').value = cv3; R.$('kwImpPinOk').click(); }
+    await K.bis(() => R.$('kwImpCode'), 4000);
+    if (R.$('kwImpCode')) { R.$('kwImpCode').value = cv3; R.$('kwImpCodeOk').click(); }
     await K.bis(() => R.$('kwImpSpeichern'), 8000);
     const fh = R.d.querySelector('#kwImpTeile input[data-kwimp="fristen"]');
     check('[wg-fristen-haken] Vorschau: Haken „Fristen“ vorhanden', !!fh);

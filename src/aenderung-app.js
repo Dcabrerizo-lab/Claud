@@ -9,7 +9,7 @@
 //  - „Erledigt“ merkt zusätzlich den gezeigten Stand (merkGez): Geht eine Änderung wieder zurück, meldet sich SoLo noch einmal (E3). Der Stand des Antrags bleibt unberührt.
 //  - Rückdatiert abgeschickt: SoLo fragt, ob die Angaben damals dieselben waren; sonst gibt es keinen früheren Stand (E4).
 //  - „Ansicht für Ratsuchende“ im Beratungsmodus (nurLesen): Karte, Seite und Brief sind zu sehen, Fragen, „ändern“ und „Erledigt“ nicht. Den Stand eines Antrags kann man dort wie bisher setzen; gemerkt wird dann auch.
-//  - Speicher: keine eigene Ablage. Antworten, Weggeklicktes und „schon gefragt“ stehen als Feld x in lotse.antraege (src/antraege.js), je Vorgang, mit PIN verschlüsselt, mit dem Vorgang
+//  - Speicher: keine eigene Ablage. Antworten, Weggeklicktes und „schon gefragt“ stehen als Feld x in lotse.antraege (src/antraege.js), je Vorgang, verschlüsselt, mit dem Vorgang
 //    kopiert und gelöscht. Geht bei der Weitergabe nie mit (src/weitergabe.js ohneMerk).
 // Texte deutsch gezeichnet, Anzeige in der App-Sprache über src/antrag-sprache.js (inSprache; Texte: tools/antrag-texte.js, zusammengesetzte in tools/antrag-texte-zusatz.json). Der Brief ist immer Deutsch.
 /* global Aenderung, Antraege, AntragsStand, Rahmen, Rules */
@@ -349,7 +349,7 @@ var AenderungApp = (function () {
   }
   // Der Antragsweg ist erst jetzt geladen: Karten und Seite neu; ein gerade offenes Formular in „Meine Anträge“ bleibt stehen
   function nachgeladen() { render(); if (!document.querySelector('#antListe form')) Antraege.render(); }
-  // Vorgangswechsel, Löschen, Sperre: offener Brief zu
+  // Vorgangswechsel, Löschen: offener Brief zu
   function zuruecksetzen() { frage = {}; gewaehlt = ''; klaer = null; offenBrief = ''; eigen = {}; letzte = { k: '', r: null }; render(); }
   return { init: init, render: render, oben: oben, unten: unten, zusatz: zusatz, beimSpeichern: beimSpeichern, nachgeladen: nachgeladen, zuruecksetzen: zuruecksetzen, brief: brief, plan: plan, anschriftDrin: anschriftDrin, ohneTag: ohneTag, TEXTE: T };
 })();

@@ -113,8 +113,8 @@ const ohneSchreiben = (inh) => !!inh && !('lotse.schreiben' in inh.daten) && !/A
     await warte(300); zuOrdner(S); await warte(200);
     S.$('kwImport').open = true;
     const inp = S.$('kwDateiEin'); Object.defineProperty(inp, 'files', { value: [new FakeFile([datei], 'x.solo', { type: 'text/plain' })], configurable: true }); fire(S.w, inp, 'change');
-    await bis(() => S.$('kwImpPin'));
-    S.$('kwImpPin').value = code; fire(S.w, S.$('kwImpPin').form, 'submit'); await bis(() => S.$('kwImpSpeichern'));
+    await bis(() => S.$('kwImpCode'));
+    S.$('kwImpCode').value = code; fire(S.w, S.$('kwImpCode').form, 'submit'); await bis(() => S.$('kwImpSpeichern'));
     const teile = S.$('kwImpTeile');
     const haken = teile ? [...teile.querySelectorAll('input[data-kwimp]')].map((c) => (c.getAttribute('data-ids') || c.getAttribute('data-kwimp'))).join(' ') : '';
     const aus = teile ? [...teile.querySelectorAll('[data-kwimp-aus]')] : [];

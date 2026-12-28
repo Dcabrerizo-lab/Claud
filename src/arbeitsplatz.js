@@ -155,7 +155,7 @@ var Arbeitsplatz = (function () {
   function nachSeite() { kopfNeu(); if (tab !== 'angaben' || !platz) return; var k = offenKey; offenKey = ''; if (k && Antragsfragen.zeilen().some(function (z) { return z.key === k && z.offen; })) spaeter[k] = true; angaben(true); }
   // Offene Frage zuerst, darunter die Tabelle; ist nichts offen, steht die Tabelle oben
   function angaben(fokus) {
-    if (!an() || !platz || !platz.meins()) { leeren(); planen(); return; } // Lizenz abgelaufen, Fall gewechselt oder gesperrt: nichts mehr zeichnen
+    if (!an() || !platz || !platz.meins()) { leeren(); planen(); return; } // Lizenz abgelaufen, Fall gewechselt: nichts mehr zeichnen
     var b = $('apFlaeche'), l = Antragsfragen.zeilen(), hh = Antragsfragen.haushaltOffen(), zahl = {}, da = { personen: true, konto: !hh }; b.textContent = ''; b.className = 'pc-spalten pc-drei';
     l.forEach(function (z) { var t = themaVon(z); da[t] = true; if (z.offen && !z.hinweis) zahl[t] = (zahl[t] || 0) + 1; }); if (hh) zahl.personen = 1; if (!da[thema]) thema = 'personen';
     b.appendChild(themen(da, zahl)); var m = el('div', 'pc-mitte'), h = el('h2', 'pc-h2', THEMEN.filter(function (t) { return t[0] === thema; })[0][1]), kz = el('div', 'pc-zeile'); h.tabIndex = -1; h.id = 'apH'; kz.appendChild(h); m.appendChild(kz);
@@ -274,7 +274,7 @@ var Arbeitsplatz = (function () {
     new M(planen).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'lang'] }); new M(planen).observe(app, { attributes: true, attributeFilter: ['data-ansicht', 'class'] }); if (o) new M(planen).observe(o, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
     weit(); if (breit && breit.addEventListener) breit.addEventListener('change', planen); planen();
   }
-  // Fall gewechselt, gelöscht oder gesperrt, Ansicht für Ratsuchende, Beratungsmodus aus: sofort leer, danach neu
+  // Fall gewechselt oder gelöscht, Ansicht für Ratsuchende, Beratungsmodus aus: sofort leer, danach neu
   function neu() { if (!ctx) return; tab = 'angaben'; thema = ''; spaeter = {}; entfernt = null; eigenerOrdner = false; leeren(); planen(); }
   // Reiter „Ordner und Weitergabe“ für das, was gleich in „Mein Ordner“ erscheint (Kasten „Von Ratsuchenden bekommen“, src/weitergabe.js). Gilt nur, solange man dort ist; ein: false nach dem Öffnen des eingelesenen Falls
   function ordner(ein) { if (!ctx) return; eigenerOrdner = einlesen = ein !== false; planen(); }
