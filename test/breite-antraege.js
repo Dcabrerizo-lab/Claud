@@ -3,7 +3,8 @@
 // einheiten(laden) → [{ name, dateien, lauf(nr, zeile) }]; lauf ruft zeile(Text) für jedes Ergebnis. laden(pfad) holt ein Modul aus src/ (tools/mutation-breite.js gibt hier veränderte Fassungen hinein)
 'use strict';
 const { zufall, antwort } = require('./fragen-lauf.js');
-const J = JSON.stringify, kopie = (o) => JSON.parse(J(o)), nur = (f) => { try { return f(); } catch (x) { return 'FEHLER ' + String(x && x.message).slice(0, 80); } };
+// Ohne den aufgehobenen Stand vor einem Personenwechsel (a.vorWechsel, src/personen-stand.js): Niemand liest ihn, das prüft test/test-fehltipp.js
+const J = (o, form) => JSON.stringify(o, (k, v) => (k === 'vorWechsel' ? undefined : typeof form === 'function' ? form(k, v) : v)), kopie = (o) => JSON.parse(JSON.stringify(o)), nur = (f) => { try { return f(); } catch (x) { return 'FEHLER ' + String(x && x.message).slice(0, 80); } };
 const LAENDER = ['BW', 'BY', 'BE', 'BB', 'HB', 'HH', 'HE', 'MV', 'NI', 'NW', 'RP', 'SL', 'SN', 'ST', 'SH', 'TH'], ORTE = [['Weg', '4', '10115', 'Berlin'], ['Ring', '12a', '80331', 'München'], ['Marktplatz 3', '', '90402', 'Nürnberg'], ['Neue Gasse', 'ohne', '30159', 'Hannover'], ['', '', '', '']];
 const TAGE = ['2026-12-25', '2027-01-01', '2027-02-28', '2027-06-30'], B = 'beantragen';
 const DATEI = { arbeitslosengeld: 'alg', asylbewerberleistungen: 'asylblg', bildung: 'but', unterhaltsvorschuss: 'uvg', landespflegegeld: 'lpg', beratungshilfe: 'recht', prozesskostenhilfe: 'recht' };
@@ -38,7 +39,7 @@ function einheiten(laden) {
 }
 function rechnen(A, G, V, T, nr, zeile, PS, halt, vorher) {
   let N = V.fuer(T); const M = T.modul() || {}, z = zufall(nr * 7919 + 101); let tag = z.aus(TAGE); const land = T.antrag === 'landespflegegeld' ? 'BY' : LAENDER[nr % 16], form = T.antrag === 'sozialhilfe' ? ['H', 'SR', ''][nr % 3] : '';
-  if (nr === 0) { zeile('Felder ' + J(M.FASSUNGEN || [], (k, v) => (typeof v === 'function' ? 'f' + v.length : v))); Object.keys(M).sort().forEach((k) => { if (typeof M[k] !== 'function' && k !== 'FASSUNGEN') zeile(k + ' ' + J(M[k], (_, v) => (typeof v === 'function' ? 'f' + v.length : v))); }); }
+  if (nr === 0) { zeile('Felder ' + JSON.stringify(M.FASSUNGEN || [], (k, v) => (typeof v === 'function' ? 'f' + v.length : v))); Object.keys(M).sort().forEach((k) => { if (typeof M[k] !== 'function' && k !== 'FASSUNGEN') zeile(k + ' ' + JSON.stringify(M[k], (_, v) => (typeof v === 'function' ? 'f' + v.length : v))); }); }
   let a = haushalt(A, T.antrag, z, tag); const privat = () => { const x = z(), pr = kopie(PRIVAT); if (x < 0.15) return null; pr.fuer = x < 0.25 ? ['jemand anders', '01.01.1950'] : A.wer(a.personen[0]); a.personen.forEach((q) => { if (pr.personen[q.id]) pr.personen[q.id].fuer = A.wer(q); }); if (x > 0.9) delete pr.inhaber; return pr; };
   const e = (b, pr) => ({ a: b, privat: pr === undefined ? { personen: {} } : pr, tag, land, form }), auf = (b) => { if (T.lauf) T.lauf(b, tag, land); return b; };
   const offen = (b) => { auf(b); let f = N.fehlende(e(b)); if (T.buendeln) f = T.buendeln(f, b); return f; }, kern = (f) => J(f.map((x) => Object.assign({}, x)));
@@ -62,7 +63,7 @@ function rechnen(A, G, V, T, nr, zeile, PS, halt, vorher) {
   ausfuellen(a, 260, halt); if (halt) return { a: auf(a), privat: privat(), tag, land, form, N, z };
   alles(a, 'voll'); zeile('Akte ' + J(a)); const voll = kopie(a);
   // Danach ändert sich etwas: Lücke, anderer Wert, Umzug, Auszug, anderer Mensch, neuer Monat
-  const blaetter = (o, weg, aus) => { Object.keys(o).forEach((k) => { if (/^(id|v|zaehler|personenStand|anlagenWer|hiess|gefragt|bgFuer|wohnungFuer)$/.test(k)) return; const v = o[k]; if (v && typeof v === 'object' && !(Array.isArray(v) && typeof v[0] !== 'object')) blaetter(v, weg.concat(k), aus); else aus.push(weg.concat(k)); }); return aus; }, stellen = blaetter(voll, [], []);
+  const blaetter = (o, weg, aus) => { Object.keys(o).forEach((k) => { if (/^(id|v|zaehler|personenStand|anlagenWer|hiess|gefragt|bgFuer|wohnungFuer|vorWechsel)$/.test(k)) return; const v = o[k]; if (v && typeof v === 'object' && !(Array.isArray(v) && typeof v[0] !== 'object')) blaetter(v, weg.concat(k), aus); else aus.push(weg.concat(k)); }); return aus; }, stellen = blaetter(voll, [], []);
   for (let i = 0; i < 14 && stellen.length; i++) {
     const b = kopie(voll), w = z.aus(stellen); let o = b; w.slice(0, -1).forEach((y) => { o = o[y]; }); const v = o[w[w.length - 1]], n = w[w.length - 1];
     if (z() < 0.4) delete o[n]; else o[n] = v === 'ja' ? 'nein' : v === 'nein' ? 'ja' : Array.isArray(v) ? v.slice(1) : typeof v === 'string' && /^\d\d?\.\d\d?\.\d{4}$/.test(v) ? z.aus([verschoben(tag, 0), verschoben(tag, 1), verschoben(tag, -1), '31.02.2020', '01.01.2019']) : typeof v === 'string' && /^[\d.,]+$/.test(v) ? z.aus(['0', '1', '7.777,77']) : typeof v === 'string' ? z.aus(['', 'Anders']) : v; alles(b, 'anders ' + w.join('.'));
@@ -81,4 +82,4 @@ function rechnen(A, G, V, T, nr, zeile, PS, halt, vorher) {
 }
 // Ein ausgefüllter Haushalt für test/breite-pdf.js
 function gefuellt(laden, datei, nr) { const V = laden('fragen/verzeichnis.js'), T = V.tabelle(laden('fragen/' + datei + '.js')); return Object.assign(rechnen(laden('akte.js'), laden('fragen/gemeinsam.js'), V, T, nr, () => {}, laden('personen-stand.js'), true), { antrag: T.antrag }); }
-module.exports = { einheiten, gefuellt, haushalt, rand, zufall, kopie, nur, verschoben, PRIVAT, LAENDER, TAGE, ORTE };
+module.exports = { J, einheiten, gefuellt, haushalt, rand, zufall, kopie, nur, verschoben, PRIVAT, LAENDER, TAGE, ORTE };

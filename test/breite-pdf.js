@@ -1,7 +1,7 @@
 // Vordruck füllen und Brief zeichnen, Teil 3 zu test/breite-antraege.js (Marke [antrag-breite]). Statt pdf-lib steht hier eine Attrappe, die jeden Zugriff festhält: welches Feld welchen Wert bekommt,
 // welches Kreuz gesetzt wird, was wo auf der Seite steht. Ob echte PDFs stimmen, prüfen test/test-pdf-ausfuellen.js und test/test-antrag-fertig.js mit pdf-lib.
 'use strict';
-const { gefuellt, zufall, kopie, nur, haushalt } = require('./breite-antraege.js'), { fenster, bild, ruhe } = require('./breite-schirme.js'), FIX = require('./daten/pdf-feldnamen-ba.json').vordrucke, J = JSON.stringify;
+const { J, gefuellt, zufall, kopie, nur, haushalt } = require('./breite-antraege.js'), { fenster, bild, ruhe } = require('./breite-schirme.js'), FIX = require('./daten/pdf-feldnamen-ba.json').vordrucke;
 const breite = (t) => [...t].reduce((s, c) => s + (/[il.,:;'| ]/.test(c) ? 280 : /[A-ZÄÖÜMWmw_]/.test(c) ? 720 : 540), 0);
 const LATEIN = /^[\u0000-\u007e\u00a0-\u00ff€„“”‚‘’–—…•]*$/;
 function attrappe() {

@@ -29,7 +29,7 @@ var FormularePaket = (function () {
   // ---------- Ein Antrag als Rechnung: { T (Tabelle), N (Verzeichnis), e: { a, privat, tag, land, form } } ----------
   function frage(T, x, tabellen) { var q = (T.fragen || {})[x.id] || G().fragen[x.id]; if (q) return q; var t = (tabellen || []).filter(function (y) { return (y.seiten || {})[x.seite] && (y.fragen || {})[x.id]; })[0]; return t ? t.fragen[x.id] : null; }
   function kontext(e, x) { var i = x.person == null ? null : x.person, n = function (j) { return txt(((e.a.personen || [])[j] || {}).vor) || (j ? 'Diese Person' : 'Du'); }; return { a: e.a, privat: e.privat, tag: e.tag, land: e.land, form: x.form !== undefined ? x.form : e.form, i: i, p: i == null ? null : e.a.personen[i], x: x, name: i == null ? '' : n(i), namen: n }; }
-  function offen(r, e) { if (r.T.lauf) r.T.lauf(e.a, e.tag, e.land); var l = r.N.fehlende(e).filter(function (x) { return !x.weiter; }); if (r.T.buendeln) l = r.T.buendeln(l, e.a).filter(function (x) { return !x.weiter; }); return l; }
+  function offen(r, e) { V().lauf(r.T, e.a, e.tag, e.land); var l = r.N.fehlende(e).filter(function (x) { return !x.weiter; }); if (r.T.buendeln) l = r.T.buendeln(l, e.a).filter(function (x) { return !x.weiter; }); return l; }
   function mit(e) { return Object.assign({}, e, { a: kopie(e.a), privat: kopie(e.privat) }); }
   var KEINE = { keine: true };
   function antworten(r, e, x, v) {
@@ -46,7 +46,7 @@ var FormularePaket = (function () {
   function blattSicher(l, fest) { var k = zeilenKeys(l); return (l || []).map(function (z, i) { return HINWEIS.test(z.gruppe || '') || !txt(z.wert) || fest[k[i]] === txt(z.wert) ? z : Object.assign({}, z, { wert: '', fehlt: true }); }); }
   // Alle Formulare mit ihren Einträgen: { 'KG1/0': { x, liste, feld: { Kennung: Inhalt } } }
   function eintraegeVon(r, e) {
-    var o = {}; if (r.T.lauf) r.T.lauf(e.a, e.tag, e.land); if (r.blatt) o[BLATT] = { x: { vordruck: '' }, liste: [], feld: blattFelder(r.N.blatt(e)) }; r.N.formulare(e).forEach(function (x) { if (!x.vordruck) return; var key = formKey(x), l = r.N.eintraege(e, x), f = {}; if (o[key]) throw new Error('Formular doppelt: ' + key); l.forEach(function (q) { f[feldVon(q)] = inhalt(q); }); o[key] = { x: x, liste: l, feld: f }; }); return o;
+    var o = {}; V().lauf(r.T, e.a, e.tag, e.land); if (r.blatt) o[BLATT] = { x: { vordruck: '' }, liste: [], feld: blattFelder(r.N.blatt(e)) }; r.N.formulare(e).forEach(function (x) { if (!x.vordruck) return; var key = formKey(x), l = r.N.eintraege(e, x), f = {}; if (o[key]) throw new Error('Formular doppelt: ' + key); l.forEach(function (q) { f[feldVon(q)] = inhalt(q); }); o[key] = { x: x, liste: l, feld: f }; }); return o;
   }
   // Kein Widerspruch zu dem, was die Person selbst eingegeben hat: Steht eine Anschrift da, ist „ohne feste Wohnung“ keine Lücke, sondern eine Änderung (die Frage dazu bleibt offen und steht in der Liste)
   function passtNicht(e) { var a = e.a, p = (a.personen || [])[0] || {}; return !!txt(p.str) && !!txt(p.ort) && ((p.jn || {}).keinWohnsitz === 'ja' || (a.gs || {}).wohnart === 'ohne' || (a.wbs || {}).ohneWohnung === 'ja' || (a.wbs || {}).statusBE === 'ohne'); }
