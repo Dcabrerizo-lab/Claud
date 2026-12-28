@@ -575,7 +575,7 @@ var AntragswegApp = (function () {
   function leerLink(li, n) { var u = antrag.amt ? antrag.amt(n) : AMT[n], a; if (!u) return; a = el('a', 'aw-chip', 'Leeres Formular'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', vordruckName(n)[0] + ': Leeres Formular'); li.appendChild(a); }
   function geaendertWeg(platz, nummer) {
     var alt = platz.querySelector('.aw-ohne-form'); if (alt) alt.remove(); if (!antrag.fragen) return 'Fülle das leere Formular selbst aus. Deine Angaben sind gespeichert.';
-    var b = knopf('aw-chip aw-ohne-form', 'Antrag ohne Formular', function () { if (nummer !== oeffnung) return; holSeite = false; liestGerade = false; lauf++; antrag.modul().gehe('antrag:' + antrag.tabelle().antrag); try { window.scrollTo(0, 0); } catch (e) { /* alte WebView */ } }); platz.insertBefore(b, platz.children[1] || null);
+    var b = knopf('aw-chip aw-ohne-form', 'Antrag ohne Formular', function () { if (nummer !== oeffnung) return; holSeite = false; liestGerade = false; lauf++; var m = antrag.modul(); if (!m.gehe('antrag:' + antrag.tabelle().antrag)) m.gehe('haushalt'); try { window.scrollTo(0, 0); } catch (e) { /* alte WebView */ } }); platz.insertBefore(b, platz.children[1] || null);
     return 'Nimm den Antrag ohne Formular oder fülle das leere Formular selbst aus. Deine Angaben sind gespeichert.';
   }
   function abrufSeite(alle, weiter) {
