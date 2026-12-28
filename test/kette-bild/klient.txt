@@ -4722,7 +4722,7 @@
 +         span.erg-mon
 +           "im Monat"
 +   div.fs-ergebnis.no-print
-+     button.btn data-fs-auf="alle" data-t="ant.formulare"
++     button.btn.ghost data-fs-auf="alle" data-t="ant.formulare"
 +       "See the forms now"
 +   div.erg-liste.zs-behaelter role="group"
 +     div.zs-zeile
