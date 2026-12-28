@@ -5,9 +5,7 @@ name: Formulare – Abhängigkeiten
 
 on:
   workflow_dispatch:
-  push:
-    branches-ignore: ['main']
-    paths: ['tools/formular-abhaengig.js', 'tools/formular-leser.js', 'src/*-antrag.js', 'src/fragen/**', 'src/akte.js', 'src/akte-anlagen.js', 'src/hauptantrag-fragen.js', 'src/personen-stand.js', 'src/gehoert.js', 'src/gleich.js', '.github/workflows/formular-abhaengig.yml']
+  # Abgeschaltet (Entscheidung 28.12.2026): Die nächste Fassung füllt nach einer einfachen Regel. Nur noch von Hand
 
 permissions:
   contents: read
