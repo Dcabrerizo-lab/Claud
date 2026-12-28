@@ -56,7 +56,7 @@ const LAGE_NAMEN = /^(Ich|Mama|Oma|Fall (Mira|Okan|Lena))$/; // Vorgänge der La
 let bau = Promise.resolve(); // Lagen nacheinander herstellen (eine Test-Lizenz für alle), dann zugleich prüfen
 async function lauf(browser, lage, breite) {
   const t0 = Date.now(), wo = lage + ' ' + breite, funde = [], liste = [], zahl = { klicks: 0, seiten: 0, zurueck: 0, starts: 0, offen: 0, aussen: 0, feld: 0, gleich: 0, nicht: 0, weg: 0, ohneStelle: 0 }, benutzt = new Set(); // testguete: ok nur Laufzeit
-  const s = await S.sitzung(browser, 'start', { breite, hoehe: breite < 1024 ? 800 : 768 }), { page } = s;
+  const s = await S.sitzung(browser, 'start', { breite, hoehe: breite < 1024 ? 800 : 768 }), { page } = s; let fragen = 0; page.on('dialog', () => { fragen++; }); // Rückfrage des Browsers („wirklich zurücksetzen?“) ist eine Wirkung; abgelehnt wird sie in seiten.js
   await s.ctx.addInitScript(() => {
     // Stelle im Moment des Klicks: Verdeckt eine feste Leiste den Knopf, rollt Playwright vor dem Klick noch einmal nach
     window.addEventListener('click', (ev) => { const z = document.querySelector('[data-fv="1"]'); if (z && (ev.target === z || z.contains(ev.target))) window.__kzStelle = { y0: Math.round(window.scrollY), top0: z.getBoundingClientRect().top, hoch0: document.documentElement.scrollHeight }; }, true);
@@ -81,6 +81,7 @@ async function lauf(browser, lage, breite) {
   };
   const stelleMerken = async (d) => Object.assign(d, { y0: null, top0: null, hoch0: null }, await page.evaluate(() => window.__kzStelle).catch(() => null)); // null = nicht gemessen
   const klick = async (d) => {
+    fragen = 0;
     if (!(await page.evaluate(KLICK.finde, d))) return '';
     const l = page.locator('[data-fv="1"]').first(); await l.scrollIntoViewIfNeeded({ timeout: 800 }).catch(() => {}); d.schon = await l.evaluate((x) => x.getAttribute('aria-pressed') === 'true' || !!x.checked).catch(() => false); await page.evaluate((id) => { window.__kzStelle = null; if (id === 'loeschJa') window.__SOLO_FRISCH__ = true; }, d.id); // Löschen wie in der echten App: danach ist ein leerer Vorgang offen (src/vorgaenge.js sitzung)
     try { await l.click({ timeout: 1200 }); await stelleMerken(d); return 'ja'; } catch (e) { if (!(await l.count())) { await stelleMerken(d); return 'ja'; } try { await l.evaluate((x) => x.click()); await stelleMerken(d); return 'verdeckt'; } catch (x) { return ''; } }
@@ -117,7 +118,7 @@ async function lauf(browser, lage, breite) {
       zahl.klicks++; zeile.status = 'geklickt'; gesehen.set(zeile.kenn, (gesehen.get(zeile.kenn) || 0) + 1); const tk = Date.now(); await ruhe(); const o = await O(), nach = await page.evaluate(spur); // testguete: ok nur Laufzeit
       if (s.fehler.length) { fund('Skriptfehler', x.key, d, 'kein Fehler', s.fehler.splice(0).join(' ')); }
       if (ging === 'verdeckt') fund('verdeckt', x.key, d, 'frei anklickbar', 'etwas liegt darüber');
-      const gleich = nach.text === basis.text && nach.z === basis.z && nach.kl === basis.kl && nach.aus === basis.aus && nach.feld === basis.feld && Math.abs(nach.y - vor.y) < 40;
+      const gleich = nach.text === basis.text && nach.z === basis.z && nach.kl === basis.kl && nach.aus === basis.aus && nach.feld === basis.feld && Math.abs(nach.y - vor.y) < 40 && !fragen;
       zeile.nach = o.seite + (o.seite === x.key ? gleich ? ' (nichts)' : ' (ändert sich)' : '') + ' | ' + o.h.slice(0, 4).join(' / ') + (nach.aus !== basis.aus ? ' | ' + nach.aus : '') + (nach.feld !== basis.feld ? ' | Feld ' + nach.feld : ''); zeile.vorgang = o.vorgang; if (process.env.KZ_LOG) console.log(Math.round((Date.now() - t0) / 1000) + ' s (' + (Date.now() - tk) + ' ms) ' + x.key + ' › ' + name(d) + ' → ' + zeile.nach.slice(0, 160)); // testguete: ok nur Laufzeit
       if (e) {
         const ziel = zielVon(e, d, x.key);

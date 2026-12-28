@@ -1583,7 +1583,8 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Ansicht für Ratsuchende: offene Meldungen und „Rückgängig“ zu anderen Fällen verschwinden beim Einschalten (Prüfer-Fund 28.12.2026) | ✓ | `rs-meldungen` |
 | Check: nachgeholte Frage, „Zurück“ führt dorthin, woher man kam (Liefer-Test 28.12.2026) | ✓ | `nachgefragt` |
 | Einmal eingeben: Angaben aus Check und bestätigtem Bescheid erscheinen im Antrag als Vorschlag mit Herkunft, nie bei anderer Person, nach Umzug oder aus einem fremden Brief (David 27.12.2026) | ✓ | `einmal-eingeben` |
-| Jeder Wert aus Check oder Bescheid gilt nur für die Person, die Wohnung und den Monat, für die er eingegeben wurde: Nach bestätigtem Wechsel oder offener Frage wird nichts angeboten, bis der Check neu bestätigt ist (alle Werte mal alle Wechselarten, Gegenprobe ohne Wechsel; Prüfer 28.12.2026) | ✓ | `quelle-gilt` |
+| Werte aus Check und Bescheid werden nur angeboten, wenn nachweislich dieselbe Person und Wohnung gemeint ist (kein Nachweis = kein Angebot): alle Werte mal alle Wechselarten mal Herkunft der Akte (neu geladen, ältere Akte, Weitergabe hin, zurück, ungeöffnet), Gegenprobe ohne Wechsel; Nachweis in der Weitergabe ohne Namen und Beträge; Einkommen ab dem Folgemonat „aus einem früheren Monat“ (Prüfer 28.12.2026) | ✓ | `quelle-gilt` |
+| Dasselbe in der gebauten App mit zwei Fällen: Bescheid und Miete erscheinen nie im anderen Fall, nicht nach dem Schließen, nach Umzug, Personenwechsel oder in einer älteren Akte (Prüfer 28.12.2026) | ✓ | `quelle-kette` |
 | Fragen im Antrag: rot wird nur, was fehlt, nie „(freiwillig)“ oder schon Beantwortetes; „(freiwillig)“ hält nie auf (Fund 27.12.2026) | ✓ | `liste-fehlt` |
 | „Im Brief gelesen“ zeigt die Zeile, wie sie im Brief steht (Fund 27.12.2026) | ✓ | `gelesen-zeile` |
 | Ende der Bewilligung freiwillig; ohne Datum immer der Hinweis, im Bescheid nachzusehen | ✓ | `aend-bis` |

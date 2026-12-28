@@ -4645,12 +4645,31 @@
   {
    "id": "af-quelle-gilt",
    "bereich": "Bedienung",
-   "pruefung": "Jeder übernommene Wert (Miete, Postleitzahl, Pflegegrad, Brutto je Person, Fakten, Bescheid) mal jede Wechselart (andere Person, andere Wohnung, neuer Monat, Frage offen): nach dem Wechsel kein Vorschlag, bis der Check neu bestätigt ist; Gegenprobe ohne Wechsel; alte Akten ohne Merker nur, wenn sicher kein Wechsel war [quelle-gilt]",
-   "herkunft": "Prüferfund 28.12.2026 (Werte aus dem Check überlebten den Wechsel von Person oder Wohnung)",
+   "pruefung": "Kein Nachweis = kein Angebot: jeder übernommene Wert (Miete, Heizkosten, Postleitzahl, Pflegegrad, Brutto je Person, Bescheid) mal jede Wechselart (andere Person, andere Wohnung, Karte neu, Frage offen) mal Herkunft der Akte (neu geladen, ohne Merker, altes Format, Weitergabe hin, zurück, ungeöffnet); Gegenprobe ohne Wechsel; Form des Nachweises in der Weitergabe; Einkommen ab dem Folgemonat gekennzeichnet [quelle-gilt]",
+   "herkunft": "Prüferfunde 28.12.2026 (zwei ernste: alter Wert für die neue Person bei offener Frage und nach der Weitergabe)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
     "test/test-quelle-gilt.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-quelle-kette",
+   "bereich": "Bedienung",
+   "pruefung": "In der gebauten App mit zwei Fällen: Nummer aus dem Bescheid und Miete aus dem Check nur im eigenen Fall, nicht nach Schließen, Umzug, Personenwechsel, Neuladen oder in einer Akte ohne Nachweis [quelle-kette]",
+   "herkunft": "Prüferfunde 28.12.2026 (zwei ernste: alter Wert für die neue Person bei offener Frage und nach der Weitergabe)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-quelle-gilt.js"
    ],
    "fassungen": [
     "start"
