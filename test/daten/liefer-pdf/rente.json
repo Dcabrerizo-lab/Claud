@@ -74,8 +74,10 @@
    "Antrag auf Rente wegen Erwerbsminderung aus der gesetzlichen Rentenversicherung wurde nicht gestellt @S4 62,746 = x",
    "Es wurde ein Pflegegrad zuerkannt @S4 226,620 = x",
    "Pflegegrad @S4 296,619 = 2",
+   "Unterschrift: Antragsteller @S4 146,32 = x",
    "Vor- und Nachname des Antragstellers @S5 220,686 = Helga Winter",
-   "Anschrift @S5 220,642 = Rosengasse 12, 90402 Nürnberg"
+   "Anschrift @S5 220,642 = Rosengasse 12, 90402 Nürnberg",
+   "Unterschrift: Antragsteller @S5 195,190 = x"
   ],
   "von Hand ergänzen": [
    {
@@ -255,7 +257,7 @@
     "weil": "Feld im Vordruck, nur wenn vorhanden; nicht gefragt"
    },
    {
-    "zeile": "Schwerbehinderung, Pflegegrad oder Verfolgung in der Zeit des Nationalsozialismus, wenn das auf jemanden zutrifft",
+    "zeile": "Nummer 19: Schwerbehinderung, Pflegegrad und wo gepflegt wird, oder Verfolgung in der Zeit des Nationalsozialismus, wenn das auf jemanden zutrifft",
     "weil": "Abschnitt im Vordruck, nur wenn zutreffend"
    },
    {

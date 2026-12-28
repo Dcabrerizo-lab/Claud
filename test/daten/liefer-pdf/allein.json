@@ -100,7 +100,7 @@
    "Geschlecht der antragstellenden Person. @S2 51,452 = weiblich",
    "Staatsangehörigkeit der antragstellenden Person. @S2 150,452 = deutsch",
    "Ankreuzen, wenn Sie ledig sind. @S2 150,436 = x",
-   "IBAN Nummer zur Kontoverbindung @S2 51,282 = DE89 3704 0044 0532 0130 00",
+   "IBAN Nummer zur Kontoverbindung @S2 51,282 = DE89370400440532013000",
    "Name des Kontoinhabers, der Kontoinhaberin. @S2 207,254 = Mira Beispiel",
    "Name und Vorname des Kinder, für das Kinderzuschlag beantragt wird. @S2 51,163 = Beispiel, Leo",
    "Geburtsdatum des Kinder, für das Kinderzuschlag beantragt wird. @S2 476,163 = 14.03.2018"
@@ -209,7 +209,7 @@
    "nein @S4 511,116 = x",
    "nein @S5 509,789 = x",
    "ja @S5 474,683 = x",
-   "nein @S5 511,557 = x",
+   "ja @S5 475,557 = x",
    "nein @S5 511,341 = x",
    "nein @S5 511,205 = x",
    "Hauptmieter(in) @S6 63,762 = x",
@@ -255,6 +255,10 @@
     "weil": "Frage 12 „ja“: wer und welche Leistung ist Pflicht und wurde nicht eingegeben"
    },
    {
+    "zeile": "Wer Unterhalt bekommen müsste und wie viel",
+    "weil": "Frage 18 „ja“: welcher Anspruch, für wen und Monatsbetrag stehen im Vordruck, nicht eingegeben"
+   },
+   {
     "zeile": "Welches Vermögen da ist und wie viel es ungefähr wert ist",
     "weil": "Liste mit Wertangaben im Vordruck; eingegeben ist nur, dass es Vermögen gibt"
    },
@@ -267,7 +271,7 @@
     "weil": "Feld im Vordruck, nur wenn vorhanden; nicht gefragt"
    },
    {
-    "zeile": "Schwerbehinderung, Pflegegrad oder Verfolgung in der Zeit des Nationalsozialismus, wenn das auf jemanden zutrifft",
+    "zeile": "Nummer 19: Schwerbehinderung, Pflegegrad und wo gepflegt wird, oder Verfolgung in der Zeit des Nationalsozialismus, wenn das auf jemanden zutrifft",
     "weil": "Abschnitt im Vordruck, nur wenn zutreffend"
    },
    {
