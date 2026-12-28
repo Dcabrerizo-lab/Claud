@@ -691,7 +691,7 @@ var Weitergabe = (function () {
     i.id = 'kwImpCode'; i.setAttribute('autocomplete', 'off'); l.setAttribute('for', 'kwImpCode');
     if (mitCode) { i.type = 'text'; i.setAttribute('autocapitalize', 'characters'); i.setAttribute('spellcheck', 'false'); i.setAttribute('autocorrect', 'off'); i.setAttribute('dir', 'ltr'); i.maxLength = 24; i.className = 'kw-codefeld'; i.setAttribute('data-art', 'code'); }
     else { i.type = 'password'; i.setAttribute('inputmode', 'numeric'); i.maxLength = 12; }
-    var ok = el('button', 'btn', tt('kw.imp.ok')); ok.type = 'submit'; ok.id = 'kwImpCodeOk';
+    var ok = el('button', 'btn', tt('kw.imp.codeOk')); ok.type = 'submit'; ok.id = 'kwImpCodeOk';
     // Fehler rot direkt über dem Feld (GOV.UK-Muster, UX-Audit D #9); Feld bleibt gefüllt; „Code zeigen“ für alle, die Punkte schlecht lesen
     var fe = el('p', 'kw-feldfehler'); fe.id = 'kwImpCodeFehler'; fe.hidden = true; fe.setAttribute('role', 'alert');
     i.setAttribute('aria-describedby', 'kwImpCodeFehler');
@@ -703,7 +703,9 @@ var Weitergabe = (function () {
     var reihe = el('div', 'btns'); reihe.appendChild(ok);
     reihe.appendChild(knopf('linkbtn', tt('kw.imp.abbrechen'), 'kwImpAbbr', function () { boxWeg(); meldung(''); }));
     f.appendChild(reihe);
-    f.addEventListener('submit', function (e) { e.preventDefault(); var p = String(i.value || ''); fe.hidden = true; i.removeAttribute('aria-invalid'); ok.disabled = true; entpacken(p).then(function () { ok.disabled = false; }); });
+    f.addEventListener('submit', function (e) { e.preventDefault(); var p = String(i.value || ''); fe.hidden = true; i.removeAttribute('aria-invalid');
+      if (!p.trim()) { fe.textContent = tt('kw.imp.codeLeer'); fe.hidden = false; i.setAttribute('aria-invalid', 'true'); i.focus(); return; } // Feld bleibt stehen (Prüfung 28.12.2026, vorher war die Abfrage weg)
+      ok.disabled = true; entpacken(p).then(function () { ok.disabled = false; }); });
     b.appendChild(f);
     try { i.focus(); } catch (e) {}
     return Promise.resolve(true);

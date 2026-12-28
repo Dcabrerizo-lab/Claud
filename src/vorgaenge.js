@@ -71,7 +71,6 @@ const Vorgaenge = (function () {
     weg.forEach(function (id) { loeschen(c, id, jetzt); });
     return weg.length;
   }
-  function spaetestens(c, tage) { return tage > 0 ? Math.max.apply(null, c.liste.map(function (v) { return ablauf(v, tage); })) : 0; }
   // ----- Tresor: verbindet die Vorgänge mit dem Gerätespeicher -----
   // roh: { get(key, cb), set(key, val, fehler, ok), remove(key) }
   // opt: { jetzt(), fehler(), bereit(), alteFassung() }
@@ -168,8 +167,10 @@ const Vorgaenge = (function () {
     // Nachweislich ganz leer: kein Name, keine gemessene Zeit und in KEINEM Datenschlüssel ein Inhalt. Strenger als ohneAngaben, denn davon hängt der Hinweis
     // auf andere Fälle vor der Ansicht für Ratsuchende ab. Im Zweifel (nicht lesbar, unbekannter Schlüssel mit Inhalt) zählt der Vorgang mit. Test [rs-leerer-vorgang]
     function voll(x, oben) { return x == null ? false : typeof x === 'string' ? !!x.trim() : typeof x === 'number' ? x !== 0 : typeof x === 'object' ? Object.keys(x).some(function (y) { return !(oben && y === 'v') && voll(x[y]); }) : !!x; } // oben: v ist nur dort die Fassung des Speicherstands
-    function ganzLeer(v) {
-      if (!v.daten || v.name || v.kurz || !ohneAngaben(v) || (c.zeit && c.zeit.f && c.zeit.f[v.id])) return false;
+    function ganzLeer(v) { return !(!v.daten || v.name || v.kurz || (c.zeit && c.zeit.f && c.zeit.f[v.id])) && ohneInhalt(v); }
+    // In keinem Datenschlüssel ein Inhalt; der Name des Vorgangs zählt hier nicht (auch für „Neu“ in der Fallliste, src/faelle.js, Test [bw-status])
+    function ohneInhalt(v) {
+      if (!ohneAngaben(v)) return false;
       return !Object.keys(v.daten).some(function (k) {
         var roh = v.daten[k], j; if (roh == null || !String(roh).trim()) return false;
         try { j = JSON.parse(roh); } catch (e) { return true; }
@@ -284,7 +285,7 @@ const Vorgaenge = (function () {
       alteFassung: function () { return zu; },
       alteVorgaenge: function () { return bereit && c.alt ? c.alt.length : 0; },
       alteLoeschen: function () { if (!bereit || !c.alt) return false; delete c.alt; speichern(); return true; },
-      liste: function () { return bereit ? c.liste.map(function (v) { return { id: v.id, name: v.name, erstellt: v.erstellt, geaendert: v.geaendert, ablauf: ablauf(v, meta.tage || 0) }; }) : []; },
+      liste: function () { return bereit ? c.liste.map(function (v) { return { id: v.id, name: v.name, erstellt: v.erstellt, geaendert: v.geaendert, ablauf: ablauf(v, meta.tage || 0), leer: function () { return ohneInhalt(v); } }; }) : []; },
       // Wert eines Datenschlüssels in allen Vorgängen (nur lesen), z. B. für den Fristen-Hinweis beim Öffnen
       ueberall: function (k) { if (!bereit) return []; return c.liste.map(function (v) { return { id: v.id, name: v.name, aktiv: v.id === c.aktiv, wert: v.daten && v.daten[k] != null ? v.daten[k] : null }; }); },
       aktiv: function () { if (!bereit) return null; var v = aktiv(c); return { id: v.id, name: v.name, geaendert: v.geaendert, ablauf: ablauf(v, meta.tage || 0) }; },

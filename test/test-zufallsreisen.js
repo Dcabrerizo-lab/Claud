@@ -69,7 +69,6 @@ function seite(html, mem) {
 }
 
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
-const bis = async (fn, ms) => { const ende = Date.now() + (ms || 8000); while (Date.now() < ende) { try { if (fn()) return true; } catch (e) { /* weiter */ } await warte(30); } return false; };
 const versteckt = (el) => !!el.closest('[hidden], [inert]');
 
 async function reise(f, seed, L) {

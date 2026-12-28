@@ -73,8 +73,10 @@ const berater = (extra) => grund(Object.assign({ 'lotse.beratung': '1', 'lotse.p
     for (const a of ['start', 'leistungen', 'briefe', 'ordner', 'einst']) { s.w.__solo.unterseite(a, ''); await K.warte(20); const z = s.$('rsZurueckZeile'), m = s.$('inhalt');
       ck(breite + ' ' + a + ': Rückweg sichtbar, ganz am Ende der Seite, genau einmal', !z.hidden && !z.closest('[hidden]') && m.lastElementChild === z && s.d.querySelectorAll('#rsZurueck').length === 1);
       ck(breite + ' ' + a + ': kein anderer Fall zu sehen', !/Zyxwq/.test(m.textContent)); }
+    ck(breite + ' Suche: kein Treffer „Von der Beratung bekommen“, der Bereich ist hier ausgeblendet', s.$('kwImport').hidden && !s.w.Suche.erlaubt('o-import') && s.w.Suche.erlaubt('o-fristen'));
     s.$('rsZurueck').click(); await K.warte(60);
     ck(breite + ' Rückweg: ein Tipp, im gezeigten Fall, nicht in der Fallliste', mem['lotse.rsAnsicht'] === '0' && ansicht(s) === 'leistungen' && s.w.__solo.aktiv() === 'Fall Mira', [mem['lotse.rsAnsicht'], ansicht(s), s.w.__solo.aktiv()]);
+    ck(breite + ' danach findet die Suche den Bereich wieder', s.w.Suche.erlaubt('o-import') && !s.$('kwImport').hidden);
     ck(breite + ' … dort kein Name eines anderen Falls', !/Zyxwq/.test(K.sichtbar(s.$('v-leistungen'))) && s.$('rsZurueckZeile').hidden && s.w.SoloBeratung.an());
     s.$('rsAnBand').click(); s.$('rsHinweisJa').click(); await K.warte(60); await s.w.__solo.fertig(); s.w.close();
     s = await start(mem, { breite, frisch: true }); ck(breite + ' Neustart: Ansicht bleibt an, kein anderer Fall zu sehen, Rückweg da', mem['lotse.rsAnsicht'] === '1' && !s.$('rsZurueckZeile').hidden && !/Zyxwq|Fall Mira/.test(s.$('inhalt').textContent));

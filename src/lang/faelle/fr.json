@@ -22,6 +22,7 @@
  "bw.heuteUm": "aujourd’hui, {zeit}",
  "bw.keine": "aucun",
  "bw.st.neu": "Nouveau",
+ "bw.st.arbeit": "En cours",
  "bw.plus": "+{n}",
  "bw.f.heute": "aujourd’hui",
  "bw.f.in1": "dans 1 jour",
@@ -60,5 +61,6 @@
  "bw.m.pflege": "Soins",
  "bw.m.bescheid": "Décision",
  "bw.nurFristen": "Uniquement les cas avec un délai en cours",
+ "bw.ohneFrist": "Aucun cas n’a de délai en cours.",
  "bw.alle": "Afficher tous les cas"
 }

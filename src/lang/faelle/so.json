@@ -22,6 +22,7 @@
  "bw.heuteUm": "maanta, {zeit}",
  "bw.keine": "ma jiro",
  "bw.st.neu": "Cusub",
+ "bw.st.arbeit": "Waa lagu jiraa",
  "bw.plus": "+{n}",
  "bw.f.heute": "maanta",
  "bw.f.in1": "1 maalin kadib",
@@ -60,5 +61,6 @@
  "bw.m.pflege": "Daryeel",
  "bw.m.bescheid": "Go'aan",
  "bw.nurFristen": "Kaliya kiisaska leh muddo furan",
+ "bw.ohneFrist": "Kiis kuma jiro muddo furan.",
  "bw.alle": "Muuji dhammaan kiisaska"
 }

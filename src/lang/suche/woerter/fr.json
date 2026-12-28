@@ -80,7 +80,7 @@
   "Widerspruch"
  ],
  "b-af": [
-  "formulaire",
+  "Trouver le formulaire et l’organisme", "formulaire",
   "remplir formulaire"
  ],
  "g-konto": [
@@ -166,5 +166,6 @@
   "fichier SoLo",
   "fichier de la consultation"
  ],
- "l-hlu": ["aide sociale", "retraite anticipée", "pension temporaire", "subsistance"]
+ "l-hlu": ["aide sociale", "retraite anticipée", "pension temporaire", "subsistance"],
+ "o-fristen": ["Tous les délais"]
 }

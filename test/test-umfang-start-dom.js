@@ -217,7 +217,7 @@ const PFLEGE = { 'lotse.pflegecheck': JSON.stringify({ antworten: {}, schaetzung
   }
 
   // Formular-Hilfe (Entscheidung David 02.12.2026): „Formular erklären lassen“ ist in der Start-Version ausgeblendet. Ein Antragsformular
-  // (erkannt oder gewählt) führt zu einer kurzen Karte „Antrag ausfüllen lassen“ / „Amtliches Formular und zuständige Stelle finden“; #scan → Brief-Startseite.
+  // (erkannt oder gewählt) führt zu einer kurzen Karte „Antrag ausfüllen lassen“ / „Formular und Amt finden“; #scan → Brief-Startseite.
   {
     const f = app(start.html, {});
     await warte(30); f.w.__solo.lang('de'); await warte(5);
@@ -227,7 +227,7 @@ const PFLEGE = { 'lotse.pflegecheck': JSON.stringify({ antworten: {}, schaetzung
     check('Formular aus: keine Feld-Erklärungen, kein „Formular scannen“', !f.d.querySelector('#sc-out .sc-row') && !sichtbar(f.$('sc-take')) && !sichtbar(f.$('sc-file')));
     check('Formular aus: Unterkarte heißt „Antragsformular“', f.$('brief-af').textContent.includes(I18N.de['briefe.formular']) && I18N.de['briefe.formular'] === 'Antragsformular');
     f.$('afFinden').click(); await warte(10);
-    check('Formular aus: „Amtliches Formular und zuständige Stelle finden“ öffnet den Check', f.ansicht() === 'leistungen', f.ansicht());
+    check('Formular aus: „Formular und Amt finden“ öffnet den Check', f.ansicht() === 'leistungen', f.ansicht());
     f.d.querySelector('#appnav button[data-ansicht="start"]').click(); await warte(5); f.$('goBriefe').click(); await warte(5);
     if (sichtbar(f.$('briefZurueck'))) { f.$('briefZurueck').click(); await warte(3); }
     if (sichtbar(f.$('briefZurueck'))) { f.$('briefZurueck').click(); await warte(3); }

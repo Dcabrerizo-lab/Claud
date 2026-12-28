@@ -230,7 +230,7 @@ async function kette() {
   }
   K.nav(s, 'start'); await K.warte(30);
   ck('[bw-faelle-kette] Meine Anträge „Widerspruch“ → Status in der Zeile „Herr Petrov“', !!art && text(zeileVon(s, 'Herr Petrov').querySelector('.bw-st')) === tx('ant.s.wid'), art ? text(zeileVon(s, 'Herr Petrov').querySelector('.bw-c4')) : 'kein Antrag');
-  ck('[bw-faelle-kette] Gegenprobe: „Erika“ bleibt „Neu“ (kein Status erfunden)', text(zeileVon(s, 'Erika').querySelector('.bw-st')) === tx('bw.st.neu'));
+  ck('[bw-faelle-kette] „Erika“ hat jetzt eine gemerkte Frist: nicht mehr „Neu“, sondern „In Arbeit“; kein Antragsstand erfunden (28.12.2026)', text(zeileVon(s, 'Erika').querySelector('.bw-st')) === tx('bw.st.arbeit'));
   ck('[bw-faelle-kette] keine Skriptfehler', s.errors.length === 0, s.errors);
 }
 

@@ -1349,7 +1349,7 @@
   {
    "id": "be-beratung",
    "bereich": "Bedienung",
-   "pruefung": "Beratungsmodus: Ergebnisblatt, Antragsmappe, Klient zusammenstellen, Gesprächsansicht, Profi-Ansicht",
+   "pruefung": "Beratungsmodus: Ergebnisblatt, Antragsmappe, Klient zusammenstellen, Gesprächsansicht, Profi-Ansicht; Lizenz-Rückmeldung folgt dem Sprachwechsel bei offener Seite ([pl-sprache], Fund Zufallsreise 27.12.2026, Fehlerart „fertiger Text statt Schlüssel gemerkt“)",
    "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -1711,6 +1711,44 @@
    "risiko": "niedrig",
    "test": [
     "test/test-menue-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-alle-fristen",
+   "bereich": "Bedienung",
+   "pruefung": "„Alle Fristen“ im Menü (Handy und PC): eigene Vorgänge bzw. in der Beratung die Fallliste nur mit Frist; ohne Frist ein klarer Satz; Zurück an die vorige Stelle, nie in einen anderen Vorgang; Ansicht für Ratsuchende: nie Name, Titel oder Datum eines anderen Falls",
+   "herkunft": "Entscheidung David 28.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-alle-fristen-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-fall-wege",
+   "bereich": "Bedienung",
+   "pruefung": "Beratung: „Zurück“ in Fristen, Pflege und Briefe eines Falls führt in den Reiter, aus dem man kam, nie auf die Fallliste; Ordner hat „Für Klient zusammenstellen“; „Neu“ in der Fallliste nur ohne Eintrag, danach „In Arbeit“; Landespflegegeld unter „Meine Anträge“ auch bei Anschrift außerhalb Bayerns",
+   "herkunft": "Liste David 28.12.2026",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fall-wege-browser.js"
    ],
    "fassungen": [
     "start"
@@ -9445,6 +9483,82 @@
    "risiko": "hoch",
    "test": [
     "test/test-antrag-genau.js#antrag-genau"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-angaben-abgleich",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fehlerart „Antrag widerspricht Angaben, die SoLo schon kennt“: jedes Paar aus bekannter Leistung und Frage in allen Anträgen und im Hauptantrag. Leer: Vorschlag. „Nein“ trotz bekannter Angabe: Rückfrage, bis dahin nicht im Formular. Nur vorbereitet ist nicht beantragt, anderer Mensch auf der Karte: nichts bekannt",
+   "herkunft": "Unabhängige Zweitprüfung 28.12.2026, Funde E1 und E2 (Wohngeld Bayern Nr. 12 und 18)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-angaben-abgleich.js#angaben-abgleich"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antrag-herkunft",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Jeder Eintrag im Vordruck und auf dem Blatt entspricht der Eingabe: Jede Angabe ist einmalig, daran lässt sich prüfen, dass Name, Geburtstag, Betrag, Datum, Konto und Nummer vom richtigen Menschen und aus der richtigen Frage kommen und Ja/Nein-Kreuze zur Antwort passen",
+   "herkunft": "Mutationstest „Anträge“, Lauf 52167483099 (27.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antrag-herkunft.js#antrag-herkunft"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antrag-breite",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Breite Haushalte: feste Zufallshaushalte je Antrag, dazu Bildschirme mit Klicks, geben Zeile für Zeile dasselbe aus wie zuletzt angesehen; jede Änderung an Person, Betrag, Tag, Kreuz oder Bildschirm fällt auf (zeigt nur, DASS sich etwas ändert)",
+   "herkunft": "Mutationstest „Anträge“, Lauf 52167483099 (27.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antrag-breite.js#antrag-breite"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antragsweg-app-breit",
+   "bereich": "Bedienung",
+   "pruefung": "Antragsweg in der gebauten App: Absender im Brief „Heute schon Bescheid geben“ ganz oder leer, Brief nur wo er nicht schadet, richtige Datei je Land und Wohnart; Papier, Netz und Speichern nach einem Vorgangswechsel schreiben nichts in den anderen Vorgang; 36 feste Zufallsfolgen über Auswahl, Formulare holen, Zurück, Sprache, Wechsel",
+   "herkunft": "Mutationstest „Abläufe“, Lauf 52188906327 (28.12.2026): src/antragsweg-app.js 2 von 13",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-antragsweg-app.js#antragsweg-app-breit"
    ],
    "fassungen": [
     "start"

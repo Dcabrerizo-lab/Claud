@@ -25,7 +25,7 @@
               mit Leserecht nur für diese Datei; SoLo braucht dafür keine Speicher-Berechtigung. Für .solo gibt es keinen amtlichen
               MIME-Typ: Apps melden sie meist als application/octet-stream oder application/json. Darum erscheint SoLo auch bei anderen
               Dateien dieser Art in der Auswahl; passt der Inhalt nicht, zeigt SoLo nur einen Hinweis (src/weitergabe.js ausDatei).
-              Gelesen wird über den vorhandenen Weg „Von der Beratung bekommen“ mit PIN-Abfrage (src/weitergabe.js nativInit).
+              Gelesen wird über den vorhandenen Weg „Von der Beratung bekommen“ mit Code-Abfrage (src/weitergabe.js nativInit).
               Teilen an SoLo (SEND) wandelt MainActivity.java in Öffnen (VIEW) um.
             -->
             <intent-filter>

@@ -87,7 +87,7 @@
   "wrong decision"
  ],
  "b-af": [
-  "form",
+  "Find the form and the office", "form",
   "fill in form",
   "application form"
  ],
@@ -183,5 +183,6 @@
   "SoLo file",
   "file from counselling"
  ],
- "l-hlu": ["social assistance", "subsistence", "early retirement", "early pension", "temporary disability pension"]
+ "l-hlu": ["social assistance", "subsistence", "early retirement", "early pension", "temporary disability pension"],
+ "o-fristen": ["All deadlines"]
 }
