@@ -327,7 +327,7 @@ var KinderzuschlagAntrag = (function () {
   }
   var FASSUNGEN = [
     { id: 'KIZ1-2024-09', xfa: true, art: 'KIZ1', name: 'Antrag auf Kinderzuschlag (KiZ 1)', stand: 'September 2024', pruef: [[71, 'b6817489a2726']], felder: kiz1() },
-    { id: 'KIZ1ANA-2026-07', xfa: true, art: 'KIZ1ANA', name: 'Anlage Antragsteller(in) und Partner(in) (KiZ 1-AnA)', stand: 'Juli 2026', pruef: [[82, '163f1da78d0d2d']], felder: ana() },
+    { id: 'KIZ1ANA-2027-01', xfa: true, art: 'KIZ1ANA', name: 'Anlage Antragsteller(in) und Partner(in) (KiZ 1-AnA)', stand: 'Januar 2027', pruef: [[82, '163f1da78d0d2d']], felder: ana() },
     { id: 'KIZ1ANK-2026-07', xfa: true, art: 'KIZ1ANK', name: 'Anlage Kind (KiZ 1-AnK)', stand: 'Juli 2026', pruef: [[45, '796c52384ca37']], felder: ank() }
   ].concat(WV().FASSUNGEN);
   return { gueltige: function (a, tag) { return aktuell(passend(a), tag); }, wohnungNeu: wohnungNeu, anschrift: function (p) { return PS().anschrift(p); }, aufraeumen: aufraeumen, frisch: frisch, eingezogen: eingezogen, wenig: wenig, frueherGilt: frueherGilt, verh: verh, steller: steller, sicht: sicht, FASSUNGEN: FASSUNGEN, VERH: VERH, STATUS: STATUS, EIN: EIN, AUS: AUS, LAGE: LAGE, BELEGE: BELEGE, unterhaltGrenze: unterhaltGrenze, formulare: formulare, bestaetige: bestaetige, vorbilder: function (a, i, tag) { return WV().vorbilder(H, sicht(aktuell(a, tag)), i, tag); }, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand };
