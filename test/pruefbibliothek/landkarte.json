@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-28",
- "testdateien": 506,
+ "testdateien": 510,
  "ausgeliefert": [
   "start"
  ],
@@ -5228,11 +5228,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/alle-antraege.js",
     "test/app-test.js",
     "test/breite-akte.js",
     "test/breite-antraege.js",
-    "test/breite-schirme.js",
-    "test/dom-test.js"
+    "test/breite-schirme.js"
    ]
   },
   {
@@ -8852,11 +8852,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/alle-antraege.js",
     "test/breite-antraege.js",
     "test/breite-pdf.js",
     "test/breite-schirme.js",
-    "test/fragen-ersatz.js",
-    "test/klick-lagen.js"
+    "test/fragen-ersatz.js"
    ]
   },
   {

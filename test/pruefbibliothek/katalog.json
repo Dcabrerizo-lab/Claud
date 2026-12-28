@@ -9761,6 +9761,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-person-felder",
+   "bereich": "Bedienung",
+   "pruefung": "Nach „Ja, eine andere Person“ bleiben auf der Karte nur Rolle, neuer Name, neues Geburtsdatum und die Anschrift des Haushalts (nicht die einer Person, die woanders lebt). Jedes Feld aus dem Code bekommt eine Spur, danach steht nichts davon in Vordruck, Blatt, Brief, Vorschlag oder Weitergabe, und das Ergebnis ist gleich, egal was die alte Person geantwortet hatte. Geburtsort und Staatsangehörigkeit werden neu gefragt; auch Aufenthalt, Einreise, EU und Verpflichtungserklärung bleiben nicht stehen",
+   "herkunft": "Prüferfund 28.12.2026: Geburtsname, Geburtsort, Geburtsland und Staatsangehörigkeit der alten Person blieben stehen",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-person-felder.js#person-felder"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-andere-person",
    "bereich": "Bedienung",
    "pruefung": "Die ausdrückliche Antwort „andere Person“ gilt immer, auch bei gleichem oder leerem Geburtsdatum und auf jedem Weg, auf dem SoLo fragt: Konto, Steuer-ID, Rentennummer, Kindergeldnummer, Arbeitsweg und Besitz der vorigen Person stehen nirgends mehr; bei „dieselbe Person“ bleibt alles. Auch über mehrere Wechsel: „dieselbe Person“ gibt nie Daten einer noch früheren Person frei",
