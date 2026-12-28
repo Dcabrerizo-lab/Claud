@@ -7,7 +7,7 @@
 // unbekannte Datei → nichts eintragen. Eigenes Haus oder eigene Wohnung: a.wg.art = 'eigentum' → Vordruck „Lastenzuschuss“ (Form LAST, alle Länder): Fragen 1 bis 20 dieselben, ab 21 src/wohngeld-eigentum.js. Bei „ja“ mit Einzelheiten setzt SoLo das Kreuz und nennt die Stelle in vonHand().
 var WohngeldAntrag = (function () {
   'use strict';
-  /* global Akte, Gleich, PersonenStand, WohngeldEigentum, WohngeldFelder */
+  /* global Akte, Gleich, LeistungenBekannt, PersonenStand, WohngeldEigentum, WohngeldFelder */
   var node = typeof require === 'function';
   var A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
   var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : node ? require('./gleich.js') : null; };
@@ -85,7 +85,7 @@ var WohngeldAntrag = (function () {
   function verhaeltnis(p, ich) {
     if (p.rolle === 'partner') return ich.familienstand === 'verheiratet' && p.familienstand === 'verheiratet' ? 'Ehepartner/in' : ich.familienstand === 'eingetragen' && p.familienstand === 'eingetragen' ? 'Lebenspartner/in' : 'Partner/in';
     if (p.rolle === 'andere') return VERWANDT[p.wgVerwandt] || ''; if (p.beziehung === 'geschwister') return { geschwister: 'Bruder/Schwester', neffe: 'Nichte/Neffe' }[p.geschwisterArt] || ''; // die Akte trennt Geschwister und deren Kinder nicht: gefragt (geschwisterArt)
-    return { leiblich: 'Kind', partnerkind: 'Kind der Partnerin/des Partners' }[p.beziehung] || '';
+    return { freiWert: freiWert, freiAntwort: freiAntwort, freiSetzen: freiSetzen, leiblich: 'Kind', partnerkind: 'Kind der Partnerin/des Partners' }[p.beziehung] || '';
   }
   // Einnahmen für das Wohngeld (Frage 12): brutto mit Turnus. p.brutto = [{ art, betrag, turnus }], leer und p.bruttoKeine = ausdrücklich keine
   function einnahmen(p) { return Array.isArray(p.brutto) ? p.brutto.filter(function (x) { return txt(x.art) || txt(x.betrag); }) : []; }
@@ -170,6 +170,12 @@ var WohngeldAntrag = (function () {
   function veraenderlich(a, tag, land) { var form = art(land, a); return ART[form].haus.concat(ART[form].aendert).filter(function (q) { return FEST.indexOf(q[0]) < 0 && gilt(q, a, form); }).map(function (q) { return { id: q[0], wert: ART[form].aendert.indexOf(q) >= 0 ? txt((a.wg || {})[q[0]]) : hausWert(a, q[0], tag) }; }); }
   function heim(a) { return (a.wg || {}).ichBin === 'heim' && wohnArt(a) === 'miete'; } // Fragen 23 bis 29 gelten im Heim nicht
 
+  // Bayern Nr. 19: Pflegegrad und Grad der Behinderung aus einem anderen Antrag (src/leistungen-bekannt.js) nur nach „Stimmt das noch?“. a.wg.frei[Kennung] = { da: ja|nein, wert }; ändert sich die Angabe, wird neu gefragt
+  function freiWert(p) { var L = typeof LeistungenBekannt !== 'undefined' ? LeistungenBekannt : typeof require === 'function' ? require('./leistungen-bekannt.js') : null; return L ? L.freibetrag(p) : null; }
+  function freiKennung(f) { return f.pg + '|' + f.gdb; }
+  function freiAntwort(a, p) { var f = freiWert(p), o = ((a.wg || {}).frei || {})[p.id] || {}; return f && o.wert === freiKennung(f) ? jn(o.da) : ''; }
+  function freiSetzen(a, p, v) { var w = a.wg = a.wg || {}, f = freiWert(p); w.frei = w.frei || {}; if (jn(v) && f) w.frei[p.id] = { da: v, wert: freiKennung(f) }; else delete w.frei[p.id]; }
+
   // ---------- Was noch fehlt: [{ id, seite, person? }] ----------
   function fehlende(a, tag, land) {
     var aus = PS().offene(a, BEREICHE); a = PS().passend(a, BEREICHE, true); var form = art(land, a), last = form === 'LAST', miete = wohnArt(a) === 'miete', K = A(), wg = a.wg || {}, dazu = function (id, seite, i, grund) { var x = { id: id, seite: seite }; if (i != null) x.person = i; if (grund) x.grund = grund; aus.push(x); }, ich = (a.personen || [])[0] || {};
@@ -196,6 +202,7 @@ var WohngeldAntrag = (function () {
     var g1 = form === 'BY' ? 14 : 12, g2 = form === 'BY' ? 22 : 21;
     ART[form].haus.forEach(function (q) { if (q[0] === 'vermoegenHoch' && aus.some(function (x) { return x.id === 'mitVerwandt'; })) return; if (last && q[0] === 'gefoerdertEigen') return; if (gilt(q, a, form) && !hausWert(a, q[0], tag)) dazu(q[0], q[1] < g1 || q[0] === 'dritterZahlt' ? 'wgHaushalt' : q[1] < g2 ? 'wgGeld' : 'wgMiete'); });
     ART[form].aendert.forEach(function (q) { if (last && q[0] === 'eAendert') return; if (gilt(q, a, form) && ['nein', 'weniger', 'mehr'].indexOf(wg[q[0]]) < 0) dazu(q[0], q[1] < 21 ? 'wgGeld' : 'wgMiete'); });
+    if (form === 'BY') alle(a).forEach(function (x) { if (freiWert(x.p) && !freiAntwort(a, x.p)) dazu('freibetrag', 'wgGeld', x.i); });
     if (!last && !miete && (jn(wg.schonDa) || a.wohnen !== 'miete')) dazu('wohnArt', 'wgWohnung', null, wohnStreit(a) ? 'widerspruch' : '');
     if (last) { if (!flaeche(wg.flaeche)) dazu('flaeche', 'wgEigen'); E().fehlende(a, tag, function (id, seite, grund) { dazu(id, seite, null, grund); }); }
     if (miete && ['haupt', 'unter', 'heim', 'eigenesMfh', 'sonst'].indexOf(wg.ichBin) < 0) dazu('ichBin', 'wgMiete');
@@ -275,6 +282,8 @@ var WohngeldAntrag = (function () {
     // Frage 13: je Person zwei Zeilen, keine Spalte für den Turnus → steht bei der Art
     alle(a).slice(0, 6).forEach(function (m, n) { var v = 'e' + n, e = einnahmen(m.p); if (!e.length && m.p.bruttoKeine !== true) return; t(v + 'name', name(m.p)); if (!e.length) { t(v + 'a1', 'keine Einnahmen'); return; }
       if (e.length > 2 || !alleOk(e, true)) return; e.forEach(function (y, z) { t(v + 'a' + (z + 1), txt(y.art) + ' (' + TURNUS[turnusVon(y, true)] + ')'); t(v + 'b' + (z + 1), K.betrag(betragVon(y, true))); }); });
+    // Frage 19: zwei Zeilen. Art der Pflege (häuslich, Kurzzeit …) kennt SoLo nicht → von Hand
+    alle(a).filter(function (m) { return freiAntwort(a, m.p) === 'ja'; }).slice(0, 2).forEach(function (m, n) { var f = freiWert(m.p), v = 'fb' + (n + 1); t(v + 'name', name(m.p)); t(v + 'gdb', f.gdb); t(v + 'pg', f.pg); });
     if (['haupt', 'unter', 'heim', 'eigenesMfh', 'sonst'].indexOf(wg.ichBin) >= 0) x('ib_' + wg.ichBin);
     t('flaeche', flaeche(wg.flaeche)); t('miete', K.betrag(wg.gesamtmiete));
     var en = wg.enthalten || {}, h = en.heizung || {}, w = en.warmwasser || {}, cent = function (b) { return Math.round(+b.replace(/\./g, '').replace(',', '.') * 100); };

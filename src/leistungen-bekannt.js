@@ -50,6 +50,12 @@ var LeistungenBekannt = (function () {
     if (/^[2-5]$/.test((p.lpg || {}).pflegegrad || '')) l.push([p.lpg.pflegegrad, 'landespflegegeld', 'pflegegrad']); if (/^[1-5]$/.test((p.pg || {}).grad || '')) l.push([p.pg.grad, 'pflegegrad', 'grad']); return l.length && l.every(function (x) { return x[0] === l[0][0]; }) ? l[0] : null;
   }
 
+  // Für die Freibeträge beim Wohngeld (Bayern Nr. 19): { pg, gdb, aus: [Antrag] } | null. Zwei verschiedene Angaben zum Grad der Behinderung → keine
+  function freibetrag(p) {
+    var g = grad(p), gs = p.gs || {}, w = p.wbs || {}, l = []; if (gs.ausweis === 'ja' && /^([2-9]0|100)$/.test(gs.gdb || '')) l.push([gs.gdb, 'sozialhilfe']); if (w.schwerbehindert === 'ja' && /^([2-9]0|100)$/.test(w.gdb || '')) l.push([w.gdb, 'wbs']); if (l.length === 2 && l[0][0] !== l[1][0]) l = [];
+    return g || l.length ? { pg: g ? g[0] : '', gdb: l.length ? l[0][0] : '', aus: (g ? [g[1]] : []).concat(l.length ? [l[0][1]] : []).filter(function (x, i, y) { return y.indexOf(x) === i; }) } : null;
+  }
+
   // ---------- Wo wird danach gefragt? ----------
   // [Antrag, Frage, wer: 'haus' | 'person' | 'kind', Arten (null = jede), Stand: 'beide' | 'bekommt' | 'beantragt', Antworten, die widersprechen, richtige Antwort je Fakt | null = nur fragen]
   var JA = function () { return 'ja'; }, NEIN = { nein: 1 }, BUT = function (f) { return f.stand === 'beantragt' ? 'beantragt' : 'bewilligt'; }, SOZ = ['ggeld', 'sozialhilfe', 'asylblg'];
@@ -118,7 +124,25 @@ var LeistungenBekannt = (function () {
     var z = ZIELE.filter(function (y) { return y[0] === antrag && y[1] === id && y[6] && y[5] !== 'fehlt'; })[0]; if (!z) return []; var i = z[2] === 'haus' ? null : k.i; if (z[2] !== 'haus' && i == null) return [];
     var f = wissen(k.a, k.tag).filter(function (y) { return passt(z, y, i, k.a); })[0], s = f && soll(z, f); return leer(s) ? [] : [{ wert: SAMMEL[antrag + ':' + id] ? [s = id] : s, dazu: !!SAMMEL[antrag + ':' + id], aus: f.aus, teile: f.art === 'pflege' || !NAME[f.art] || f.art === 'offen' ? '' : NAME[f.art] }];
   }
+  // Hauptantrag beim Jobcenter (src/akte.js widersprueche, Karte in src/antragsweg.js): Steht in einem anderen Antrag eine Leistung, die hier bei niemandem angetippt ist?
+  // H = { blatt, jnFragen, einnahmen, kindergeldFragen } aus src/akte.js → [{ id, seite, was, wer: [Stelle], beantwortet, bekannt }]. Geld für ein Kind unter 15 steht bei einem Elternteil
+  var HA = { rente: 'Renten', kiz: 'Kinderzuschlag', uvg: 'Unterhaltsvorschuss', bafoeg: 'BAfoeG', bab: 'BAB', abg: 'Ausbildungsgeld', uebergang: 'Übergangsgeld', wohngeld: 'Wohngeld', sozialhilfe: 'Sozialhilfe', alg: 'Arbeitslosengeld', krankengeld: 'Krankengeld', elterngeld: 'Elterngeld', unterhalt: 'Unterhalt' };
+  function hauptantrag(a, tag, H) {
+    var pp = a.personen || [], bl = pp.map(function (p, i) { return H.blatt(p, i, tag); }), er = pp.map(function (_, i) { return i; }).filter(function (i) { return /^(HA|WEP)$/.test(bl[i] || ''); }), w = wissen(a, tag).filter(function (f) { return f.aus !== '*' && (f.i === null || bl[f.i]); }), aus = [];
+    var jn = function (id, seite, l, ersatz) { // l: Fakten; ersatz: Wird die Person hier nicht gefragt, zählt die Antwort der Erwachsenen
+      var gefragt = function (i) { return H.jnFragen(pp[i], bl[i], tag).some(function (q) { return q[0] === id; }); }; l.forEach(function (f) { var wer = f.i !== null && gefragt(f.i) ? [f.i] : f.i === null || ersatz ? er.filter(gefragt) : []; melden(id, seite, f, wer, function (i) { return (pp[i].jn || {})[id]; }); }); };
+    var melden = function (id, seite, f, wer, wert) {
+      if (!wer.length || wer.some(function (i) { return wert(i) === 'ja'; }) || aus.some(function (x) { return x.id === id && x.wer.join() === wer.join(); })) return; var key = ['abgleich:hauptantrag', id, wer.map(function (i) { return pp[i].id || ''; }).join('+')].join(':'), m = marke([f]); if (FB().istWeg(a, key, m)) return;
+      aus.push({ id: id, seite: seite, wer: wer, beantwortet: wer.every(function (i) { return wert(i) === 'nein'; }), bekannt: { text: text(['hauptantrag'], f), kurz: kurz(f), key: key, marke: m } });
+    };
+    w.forEach(function (f) { var x = HA[f.art]; if (!x || f.stand !== 'bekommt') return; melden(x, 'einnahmen', f, f.i !== null && er.indexOf(f.i) >= 0 ? [f.i] : er, function (i) { var l = H.einnahmen(pp[i]); return l.indexOf(x) >= 0 ? 'ja' : l.length ? 'nein' : ''; }); });
+    jn('asylblg', 'aufenthalt', w.filter(function (f) { return f.art === 'asylblg' && f.stand === 'bekommt'; })); jn('bezug3Jahre', 'frueher', w.filter(function (f) { return /^(ggeld|sozialhilfe)$/.test(f.art) && f.stand === 'bekommt'; }), true);
+    jn('andereLeistung', 'lage', w.filter(function (f) { return f.stand === 'beantragt' && !/^(ggeld|kindergeld)$/.test(f.art); }), true); // Grundsicherungsgeld ist dieser Antrag selbst
+    var kg = H.kindergeldFragen(a, tag); w.forEach(function (f) { if (f.art === 'kindergeld' && f.stand === 'bekommt' && kg.indexOf(f.i) >= 0 && pp[f.i].kindergeld === 'nein') melden('kindergeld', 'einnahmen', f, [f.i], function () { return 'nein'; }); });
+    return aus;
+  }
+  function kurz(f) { return 'Bei „' + FB().name(f.aus) + '“ steht: ' + (f.art === 'offen' ? 'eine andere Leistung' : NAME[f.art]) + (f.stand === 'beantragt' ? ', beantragt.' : '.'); }
   function bestaetigt(a, b) { FB().merkeWeg(a, b.key, b.marke); }
-  return { wissen: wissen, grad: grad, streit: streit, vorschlag: vorschlag, bestaetigt: bestaetigt, ZIELE: ZIELE, NAME: NAME, RENTEN: RENTEN };
+  return { wissen: wissen, grad: grad, freibetrag: freibetrag, streit: streit, vorschlag: vorschlag, bestaetigt: bestaetigt, hauptantrag: hauptantrag, HA: HA, ZIELE: ZIELE, NAME: NAME, RENTEN: RENTEN };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = LeistungenBekannt;

@@ -21,9 +21,9 @@ var FragenBekannt = (function () {
   var S = function () { return typeof SozialhilfeAntrag !== 'undefined' ? SozialhilfeAntrag : node ? require('./sozialhilfe-antrag.js') : null; }, GE = function () { return typeof Gehoert !== 'undefined' ? Gehoert : node ? require('./gehoert.js') : null; }, PS = function () { return typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('./personen-stand.js') : null; };
   var LB = function () { return typeof LeistungenBekannt !== 'undefined' ? LeistungenBekannt : node ? require('./leistungen-bekannt.js') : null; };
   var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : node ? require('./gleich.js') : null; };
-  var NAME = { '*': 'Grundsicherungsgeld', anlagen: 'Grundsicherungsgeld' };
+  var NAME = { '*': 'Grundsicherungsgeld', anlagen: 'Grundsicherungsgeld', weiterbewilligung: 'Grundsicherungsgeld: Weiterbewilligung', rundfunk: 'Befreiung vom Rundfunkbeitrag', landespflegegeld: 'Bayerisches Landespflegegeld' };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, leer = function (v) { return v == null || v === '' || (Array.isArray(v) && !v.length); };
-  function name(antrag) { return NAME[antrag] || (TAB[antrag]() || {}).name || antrag; }
+  function name(antrag) { return NAME[antrag] || ((TAB[antrag] ? TAB[antrag]() : null) || {}).name || antrag; }
   function pp(a) { return a.personen || []; }
 
   // ---------- Gilt die Angabe dort noch? ----------
@@ -316,8 +316,14 @@ var FragenBekannt = (function () {
   RECHNEN['kinderzuschlag:aus'] = function (k) { var f = weg(k), v = k.p ? A().versichert(k.p) : [], l = []; if (f.wie.indexOf('kfz') >= 0) l.push('kfz'); if (f.wie.indexOf('oeffis') >= 0) l.push('bahn'); if (v.indexOf('kfz') >= 0) l.push('kfzVersicherung'); if (v.indexOf('altersvorsorge') >= 0) l.push('altersvorsorge'); return l.length ? [{ wert: l, aus: '*', dazu: true }] : []; };
   RECHNEN['*:versicherungen'] = function (k) { var l = kizAus(k), o = [], aus = [], ab = ((k.p || {}).gs || {}).abzug || {}; if (l.indexOf('kfzVersicherung') >= 0) o.push('kfz'); if (l.indexOf('altersvorsorge') >= 0) o.push('altersvorsorge'); if (o.length) aus.push({ wert: o, aus: 'kinderzuschlag', dazu: true }); if ((ab.kfz || {}).da === 'ja' && o.indexOf('kfz') < 0) aus.push({ wert: ['kfz'], aus: 'sozialhilfe', dazu: true }); return aus; };
   RECHNEN['sozialhilfe:alle:versicherung'] = function (k) { var v = k.p ? A().versichert(k.p) : [], l = ['kfz', 'altersvorsorge'].filter(function (x) { return v.indexOf(x) >= 0; }); return l.length ? [{ wert: l, aus: '*', dazu: true }] : []; };
+  // Pflegegrad mit „seit“ aus dem Bayerischen Landespflegegeld, wenn es derselbe Grad ist. Kennt nur ein anderer Antrag den Grad (Landespflegegeld, Höherstufung), kommt er auch von dort
+  function pflegeSeit(k, l) {
+    var p = k.p || {}, g = LB() && !personUnklar(k.a, k.i) ? LB().grad(p) : null, b = p.lpg || {}, m = /^\d\d?\.(\d\d?)\.(\d{4})$/.exec(A().datum(b.seit) || ''); if (!l.length && g) l = [{ wert: [{ stand: 'bewilligt', grad: g[0] }], aus: g[1] }];
+    return l.map(function (v) { var o = (v.wert || [])[0] || {}; return m && o.stand === 'bewilligt' && !o.ab && o.grad === b.pflegegrad ? Object.assign({}, v, { wert: [Object.assign({}, o, { ab: ('0' + m[1]).slice(-2) + '.' + m[2] })] }) : v; });
+  }
   function vorschlaege(k, antrag, id) {
     var l = [], da = {}, ohne = function (v) { return JSON.stringify(v); }; try { l = ausFakten(k, antrag, id).concat(RECHNEN[antrag + ':' + id] ? RECHNEN[antrag + ':' + id](k) : []); } catch (_) { return []; } if (!l.length && LB()) try { l = LB().vorschlag(k, antrag, id); } catch (_) { return []; }
+    if (antrag === 'ausweis' && id === 'pflege') l = pflegeSeit(k, l);
     return l.filter(function (v) { if (leer(v.wert)) return false; var s = ohne(v.wert); if (da[s]) return false; return (da[s] = true); }).map(function (v) { return { wert: JSON.parse(JSON.stringify(v.wert)), aus: name(v.aus), teile: v.teile || '', dazu: v.dazu === true, fehlt: v.fehlt || '' }; });
   }
   // Frage auf dem Bildschirm → Ort hier. T = Fragen-Tabelle, x = Eintrag aus fehlende(), frei = Schlüssel der freiwilligen Frage. Gemeinsame Fragen und alles in der Akte selbst (Jobcenter) heißen '*'
