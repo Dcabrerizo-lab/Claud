@@ -11,7 +11,7 @@ const LAEUFE = [
   { wf: 'ci.yml', name: 'Alle Tests bei jeder Änderung', eingaben: {}, pflicht: ['^Tests \\(Regeln', '^Tests a ', '^Android$', '^iOS'] },
   { wf: 'freigabe.yml', name: 'Freigabe-Prüfung (jeder Knopf, Update, Daten)', eingaben: {}, pflicht: ['^10 Klick.*solo', '^11–15 \\(solo', '^Ampel$'] },
   { wf: 'layout-waechter.yml', name: 'Layout auf Handy, Tablet, PC', eingaben: {}, pflicht: ['Teil 1/2', 'Teil 2/2'] },
-  { wf: 'klick-ziele.yml', name: 'Jeder Klick ans richtige Ziel', eingaben: {}, pflicht: ['Klick-Ziele 1/12', 'Klick-Ziele 2/12', 'Klick-Ziele 3/12', 'Klick-Ziele 4/12', 'Klick-Ziele 5/12', 'Klick-Ziele 6/12', 'Klick-Ziele 7/12', 'Klick-Ziele 8/12', 'Klick-Ziele 9/12', 'Klick-Ziele 10/12', 'Klick-Ziele 11/12', 'Klick-Ziele 12/12'] },
+  { wf: 'klick-ziele.yml', name: 'Jeder Klick ans richtige Ziel', eingaben: {}, pflicht: ['Klick-Ziele 1/12', 'Klick-Ziele 2/12', 'Klick-Ziele 3/12', 'Klick-Ziele 4/12', 'Klick-Ziele 5/12', 'Klick-Ziele 6/12', 'Klick-Ziele 7/12', 'Klick-Ziele 8/12', 'Klick-Ziele 9/12', 'Klick-Ziele 10/12', 'Klick-Ziele 11/12', 'Klick-Ziele 12/12', 'Klick-Ziele gesamt'] },
   { wf: 'browser-engines.yml', name: 'WebKit (iPhone-Technik) und Firefox', eingaben: {}, pflicht: ['webkit', 'firefox'] },
   { wf: 'schwer.yml', name: 'Schwere Tests, Emulator, Netzmitschnitt, iOS', eingaben: {}, pflicht: ['^Rastertest', '^Logik-Test', '^Mutationstest', '^Browsertests', '^Prüfbibliothek Oberfläche', '^Android-Emulator API 26$', '^Android-Emulator API 30$', '^Android-Emulator API 35$', '^Fototest', '^iOS'] },
   { wf: 'android-alt.yml', name: 'Ältere Android-Handys', eingaben: {}, pflicht: ['API 24 start', 'API 28 start'] },

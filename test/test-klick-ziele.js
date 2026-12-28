@@ -4,7 +4,7 @@
 // Danach zurück (abwechselnd „← Zurück“, Zurück-Taste von Android, Browser): dieselbe Seite, dieselbe Stelle, derselbe Vorgang, nichts verloren.
 // Rot auch bei: Knopf ohne Eintrag in der Tabelle, Knopf ohne Wirkung, Knopf verdeckt, gleiche Beschriftung mit verschiedenem Ziel auf einer Seite, Link nach außen passt nicht zur Beschriftung.
 // Benutzt die vorhandene Mechanik: Knöpfe finden aus tools/freigabe/klick-abdeckung.js, Sitzung und Lizenz aus test/pruefbibliothek/seiten.js.
-// Aufruf: node test/test-klick-ziele.js [--lage leer,check] [--breite 390,1366] [--teil 1/8] [--seite Muster] [--zeit Sekunden je Lage] [--zugleich 3] [--sammeln Datei] [--suche 1 (nur mit --lage nötig)]   (vorher node scripts/build.js)
+// Aufruf: node test/test-klick-ziele.js [--lage leer,check] [--breite 390,1366] [--teil 1/8] [--seite Muster] [--zeit Sekunden je Lage] [--zugleich 3] [--sammeln Datei] [--auswerten Ordner mit den gesammelten Dateien] [--suche 1 (nur mit --lage nötig)]   (vorher node scripts/build.js)
 /* global window, document, getComputedStyle, Antragsfragen, HTMLAnchorElement, HTMLInputElement, Suche, Rules, innerWidth, innerHeight */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -54,7 +54,7 @@ const zielVon = (e, d, seite) => { if (e.ziel && e.ziel.includes('$antrag')) ret
 
 let bau = Promise.resolve(); // Lagen nacheinander herstellen (eine Test-Lizenz für alle), dann zugleich prüfen
 async function lauf(browser, lage, breite) {
-  const t0 = Date.now(), wo = lage + ' ' + breite, funde = [], liste = [], zahl = { klicks: 0, seiten: 0, zurueck: 0, starts: 0, offen: 0, aussen: 0 }, benutzt = new Set(); // testguete: ok nur Laufzeit
+  const t0 = Date.now(), wo = lage + ' ' + breite, funde = [], liste = [], zahl = { klicks: 0, seiten: 0, zurueck: 0, starts: 0, offen: 0, aussen: 0, feld: 0, gleich: 0, nicht: 0, weg: 0 }, benutzt = new Set(); // testguete: ok nur Laufzeit
   const s = await S.sitzung(browser, 'start', { breite, hoehe: breite < 1024 ? 800 : 768 }), { page } = s;
   await s.ctx.addInitScript(() => {
     const a = window.__aus = {}, mehr = (k) => { a[k] = (a[k] || 0) + 1; };
@@ -89,25 +89,28 @@ async function lauf(browser, lage, breite) {
   await neu(); await merke([], await O());
   for (let i = 0; i < reihe.length; i++) {
     const x = reihe[i]; zahl.seiten++;
-    if (Date.now() - t0 > ZEIT) { zahl.offen += x.els.length; continue; } // testguete: ok nur Laufzeit
+    // Kennung eines Knopfs: Seite (ohne Antragsseite) und Knopf, bei Listen der Eintrag der Tabelle. Zähler „gesehen“ zählt nur echte Klicks
+    const kenn = (d, e) => (d.global ? 'global|' : x.key.replace(/ :.*$/, (m) => m.replace(/\/.*/, '')) + '|') + (e && e.gruppe ? '=' + e.nr : kurz(d));
+    const istFeld = (d, e) => !L.voll && e && /^(macht|waehlt)$/.test(e.art) && !d.global && (e.nr < 0 || /^(leistungen|briefe\/|pflege)/.test(x.key)) && !/mappe| :/.test(x.key);
+    // warum nicht geklickt: '' = klicken. „gleich“ = derselbe Knopf wurde in dieser Lage schon oft genug wirklich geklickt; „feld“ = nur in den Lagen „voll“
+    const lass = (d, e) => (d.extern ? 'extern' : istFeld(d, e) ? 'feld' : e && e.art === 'nicht' ? 'nicht' : (gesehen.get(kenn(d, e)) || 0) >= (d.global ? 3 : 2) ? 'gleich' : '');
+    const zeig = (d, e, status) => { const z = { seite: x.key, knopf: name(d), kenn: kenn(d, e), status, kl: d.kl, art: d.art, href: d.href, global: d.global }; if (SAMMELN) liste.push(z); return z; };
+    if (x.weg.length && x.els.every((d) => { const e = regel(d, x.key, lage); return e && /^(feld|gleich|nicht)$/.test(lass(d, e)); })) { x.els.forEach((d) => { const e = regel(d, x.key, lage), w = lass(d, e); zahl[w]++; zeig(d, e, w); }); continue; } // nichts Neues: Seite nicht noch einmal aufbauen
+    if (Date.now() - t0 > ZEIT) { zahl.offen += x.els.length; x.els.forEach((d) => zeig(d, regel(d, x.key, lage), 'offen')); continue; } // testguete: ok nur Laufzeit
     if (!(await hin(x))) { fund('weg', x.key, x.weg[x.weg.length - 1], 'zweimal derselbe Weg führt zur selben Seite', (await O()).seite); continue; }
     let basis = await page.evaluate(spur);
     const texte = new Map();
     for (const d of x.els) {
-      if (Date.now() - t0 > ZEIT) { zahl.offen++; continue; } // testguete: ok nur Laufzeit
+      if (Date.now() - t0 > ZEIT) { zahl.offen++; zeig(d, regel(d, x.key, lage), 'offen'); continue; } // testguete: ok nur Laufzeit
       const e = regel(d, x.key, lage); if (e) benutzt.add(e.nr);
-      const zeile = { seite: x.key, knopf: name(d), kl: d.kl, art: d.art, href: d.href, global: d.global }; if (SAMMELN) liste.push(zeile);
+      const warum = lass(d, e), zeile = zeig(d, e, warum || 'offen');
       if (!e) fund('ohne Eintrag', x.key, d, 'Eintrag in test/daten/klick-ziele.json', d.href || '');
       if (d.extern) { zahl.aussen++; if (e && !(e.art === 'datei' ? !d.href : e.art === 'aussen' && new RegExp(e.ziel, 'i').test(d.href))) fund('außen', x.key, d, e.art + ' ' + (e.ziel || ''), d.href); zeile.nach = 'außen ' + d.href; continue; }
-      // Gleiche Knöpfe (Menü, Kopfzeile) je Lage auf höchstens drei Seiten, gleichartige Zeilen einer Liste zweimal
-      const kopie = (d.global ? 'global|' : x.key.replace(/ :.*$/, (m) => m.replace(/\/.*/, '')) + '|') + (e && e.gruppe ? e.nr : kurz(d)), mal = gesehen.get(kopie) || 0; gesehen.set(kopie, mal + 1);
-      // Auswahlfelder und Rechenknöpfe in den Formularen führen nirgendwohin: ganz durchgeklickt in den Lagen „voll“, sonst nur die Wege
-      const feld = !L.voll && e && /^(macht|waehlt)$/.test(e.art) && !d.global && (e.nr < 0 || /^(leistungen|briefe\/|pflege)/.test(x.key)) && !/mappe| :/.test(x.key);
-      if (feld || mal >= (d.global ? 3 : 2) || (e && e.art === 'nicht')) { zeile.nach = 'schon geprüft'; continue; }
+      if (warum) { zahl[warum]++; continue; }
       if (NUR && !NUR.test(x.key) && i > 0) continue;
       const vor = await O(); let ging = await klick(d);
-      if (!ging) { if (await hin(x)) { basis = await page.evaluate(spur); ging = await klick(d); } if (!ging) { zeile.nach = 'nicht mehr da'; continue; } }
-      zahl.klicks++; const tk = Date.now(); await ruhe(); const o = await O(), nach = await page.evaluate(spur); // testguete: ok nur Laufzeit
+      if (!ging) { if (await hin(x)) { basis = await page.evaluate(spur); ging = await klick(d); } if (!ging) { zeile.status = 'weg'; zahl.weg++; continue; } }
+      zahl.klicks++; zeile.status = 'geklickt'; gesehen.set(zeile.kenn, (gesehen.get(zeile.kenn) || 0) + 1); const tk = Date.now(); await ruhe(); const o = await O(), nach = await page.evaluate(spur); // testguete: ok nur Laufzeit
       if (s.fehler.length) { fund('Skriptfehler', x.key, d, 'kein Fehler', s.fehler.splice(0).join(' ')); }
       if (ging === 'verdeckt') fund('verdeckt', x.key, d, 'frei anklickbar', 'etwas liegt darüber');
       const gleich = nach.text === basis.text && nach.z === basis.z && nach.kl === basis.kl && nach.aus === basis.aus && nach.feld === basis.feld && Math.abs(nach.y - vor.y) < 40;
@@ -168,7 +171,21 @@ async function suche(browser) {
   return funde;
 }
 
+// ---------- Gesamtauswertung aller Teile: Kein Knopf darf nirgends geklickt worden sein ----------
+function auswerten(ordner) {
+  const m = new Map(), lagen = new Set(), zahl = {};
+  fs.readdirSync(ordner, { recursive: true }).filter((f) => /\.json$/.test(f)).forEach((f) => JSON.parse(fs.readFileSync(path.join(ordner, f), 'utf8')).liste.forEach((z) => {
+    lagen.add(z.lage + ' ' + z.breite); zahl[z.status] = (zahl[z.status] || 0) + 1; const pc = z.breite < 1024 ? 'Handy' : 'PC', k = pc + '|' + z.kenn, x = m.get(k) || { pc, z, st: new Set(), wo: new Set() }; x.st.add(z.status); x.wo.add(z.lage); m.set(k, x);
+  }));
+  const soll = []; Object.keys(LAGEN).forEach((l) => (LAGEN[l].breiten || [390, 1366]).forEach((b) => { if (!lagen.has(l + ' ' + b)) soll.push(l + ' ' + b); }));
+  const nie = [...m.values()].filter((x) => !x.st.has('geklickt') && !x.st.has('extern') && !x.st.has('nicht'));
+  console.log('[klick-ziele] gesamt: ' + lagen.size + ' Lagen, ' + m.size + ' verschiedene Knöpfe (Handy und PC getrennt), ' + (zahl.geklickt || 0) + ' Klicks, nirgends geklickt: ' + nie.length);
+  soll.forEach((l) => console.log('FAIL [klick-ziele] Lage fehlt: ' + l)); nie.forEach((x) => console.log('FAIL [klick-ziele] nirgends geklickt · ' + x.pc + ' · ' + x.z.seite + ' · ' + x.z.knopf + ' · ' + [...x.st].join('/') + '  (' + [...x.wo].slice(0, 4).join(', ') + ')'));
+  return soll.length || nie.length ? 1 : 0;
+}
+
 (async () => {
+  if (arg('auswerten')) process.exit(auswerten(arg('auswerten')));
   if (!fs.existsSync(S.appDatei('start'))) { console.error('Fehlt: dist/solo-start.html (node scripts/build.js)'); process.exit(2); }
   let l = []; Object.keys(LAGEN).forEach((x) => (LAGEN[x].breiten || [390, 1366]).forEach((b) => l.push([x, b])));
   if (arg('lage')) l = l.filter((x) => arg('lage').split(',').includes(x[0])); if (arg('breite')) l = l.filter((x) => arg('breite').split(',').includes(String(x[1])));
@@ -176,7 +193,7 @@ async function suche(browser) {
   const browser = await S.starte(), alle = [], aus = [];
   const eine = async ([x, b]) => {
     const r = await lauf(browser, x, b); alle.push(...r.funde); aus.push(...r.liste.map((y) => Object.assign({ lage: x, breite: b }, y)));
-    console.log('[klick-ziele] ' + x + ' ' + b + ' px: ' + r.zahl.klicks + ' Klicks auf ' + r.zahl.seiten + ' Seiten, ' + r.zahl.zurueck + '-mal zurück, ' + r.zahl.aussen + ' Links nach außen verglichen, ' + r.zahl.starts + ' Neustarts, ' + r.dauer + ' s' + (r.zahl.offen ? ' · OFFEN (Zeit): ' + r.zahl.offen : ''));
+    console.log('[klick-ziele] ' + x + ' ' + b + ' px: ' + r.zahl.klicks + ' Klicks auf ' + r.zahl.seiten + ' Seiten, ' + r.zahl.zurueck + '-mal zurück, ' + r.zahl.aussen + ' Links nach außen verglichen, ' + r.zahl.starts + ' Neustarts, ' + r.dauer + ' s · nicht geklickt: ' + r.zahl.gleich + ' gleiche, ' + r.zahl.feld + ' Formularfelder, ' + r.zahl.weg + ' verschwunden' + (r.zahl.offen ? ' · OFFEN (Zeit): ' + r.zahl.offen : ''));
     if (r.zahl.offen) alle.push({ art: 'Zeit', seite: '', knopf: '', soll: 'alle Knöpfe geklickt', ist: r.zahl.offen + ' offen', wo: x + ' ' + b });
     if (SAMMELN) fs.writeFileSync(SAMMELN, JSON.stringify({ liste: aus, funde: alle }, null, 1));
   };
