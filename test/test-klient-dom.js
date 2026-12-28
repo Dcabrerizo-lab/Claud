@@ -1,5 +1,5 @@
 // „Für Klient zusammenstellen“ (src/klient.js): Auswahl, Blatt nur mit Gewähltem, Sprache zweispaltig, Privatmodus ohne Knopf,
-// Teilen (navigator.share mit Datei bzw. Download), Drucken, gesperrter Vorgang über die PIN-Schnittstelle (Attrappe), XSS.
+// Teilen (navigator.share mit Datei bzw. Download), Drucken, anderer Vorgang (Attrappe), XSS.
 // Teil 1 mit der fertigen Web-Version (dist) in JSDOM, Teil 2 mit dem Modul und einer Attrappe für die App. Aufruf: node test/test-klient-dom.js
 'use strict';
 const FASSUNG_DATEI = 'solo-start.html';
@@ -125,9 +125,8 @@ function teil2() {
     t: (k, p) => { let s = DE[k] || k; if (p) s = s.replace(/\{(\w+)\}/g, (m, x) => (x in p ? p[x] : m)); return s; },
     lang: () => 'de', beratung: () => beratung, sprachen: () => [{ code: 'de', name: 'Deutsch' }, { code: 'en', name: 'English' }],
     inSprache: (l, e, fn) => fn(), inhalt,
-    vorgaenge: () => [{ id: 'a', name: 'M.B.', aktiv: true }, { id: 'b', name: 'Geheimer Name', gesperrt: true }],
-    daten: () => ({}),
-    oeffneGesperrt: (id, pin) => (pin === '1234' ? Promise.resolve({ geheim: true }) : Promise.reject(Object.assign(new Error(pin === '9999' ? 'warten' : 'falsche PIN'), pin === '9999' ? { warten: 30000, falsch: false } : { falsch: true, warten: 0 }))),
+    vorgaenge: () => [{ id: 'a', name: 'M.B.', aktiv: true }, { id: 'b', name: 'Zweiter Fall' }],
+    daten: (id) => (id === 'b' ? { geheim: true } : {}),
     schreiben: () => { geschrieben++; },
     datum: () => '01.01.2027', rtl: () => false, native: () => nativ, druckArt: () => 'drucken',
     pdf: (seiten, titel, name, msg, art) => { pdfAufruf = { seiten, name, art }; }, blatt: () => {}
@@ -140,26 +139,18 @@ function teil2() {
   const bcb = d.querySelector('#kbBriefe input'); bcb.checked = true; fire(bcb, 'change');
   check('Modul: Musterschreiben angehakt: steht im Blatt (deutsch)', /Sehr geehrte/.test($('kbSeite').textContent));
   const sel = $('kbVorgang'), opt = [...sel.options];
-  check('Modul: Gesperrter Vorgang neutral mit Schloss, ohne Namen', opt.length === 2 && opt[1].textContent === '🔒 ' + DE['kb.gesperrt'] && !/Geheimer/.test(sel.textContent));
+  check('Modul: Auswahl zeigt beide Vorgänge mit Namen', opt.length === 2 && /Zweiter Fall/.test(opt[1].textContent) && !d.querySelector('.kb-pin'));
   sel.value = 'b'; fire(sel, 'change');
-  check('Modul: Auswahl fragt die PIN ab', !d.querySelector('.kb-pin').hidden && d.activeElement === $('kbPin'));
-  $('kbPin').value = '0000'; $('kbPinOk').click();
-  setTimeout(async () => {
-    check('Modul: Falsche PIN: nicht verwendbar, zurück zum geöffneten Vorgang, Meldung', $('kbVorgang').value === 'a' && /Kindergeld/.test($('kbSeite').textContent) && !/Wohngeld/.test($('kbSeite').textContent) && $('kbVgMsg').textContent === DE['kb.pinFalsch']);
-    { const s3 = $('kbVorgang'); s3.value = 'b'; fire(s3, 'change'); $('kbPin').value = '9999'; $('kbPinOk').click(); }
-    await new Promise((r) => setTimeout(r, 0));
-    check('Modul: Wartezeit nach Fehlversuchen: eigene Meldung mit Sekunden, nicht „PIN falsch“', $('kbVgMsg').textContent === DE['vg.sperre.warten'].replace('{s}', '30') && $('kbVorgang').value === 'a');
-    const s2 = $('kbVorgang'); s2.value = 'b'; fire(s2, 'change');
-    $('kbPin').value = '1234'; $('kbPinOk').click();
+  setTimeout(() => {
     setTimeout(() => {
-      check('Modul: Richtige PIN: Inhalt des gesperrten Vorgangs (nur im Speicher), PIN-Feld geleert', /Wohngeld/.test($('kbSeite').textContent) && /Widerspruch: 01\.12\.2026/.test($('kbSeite').textContent) && $('kbPin').value === '');
+      check('Modul: Anderer Vorgang gewählt: sein Inhalt steht im Blatt', /Wohngeld/.test($('kbSeite').textContent) && /Widerspruch: 01\.12\.2026/.test($('kbSeite').textContent));
       check('Modul: Nichts zurückgeschrieben', geschrieben === 0);
       K.drucken();
       check('Modul: App: Drucken über die vorhandene PDF-Erzeugung', pdfAufruf && pdfAufruf.art === 'drucken' && pdfAufruf.name === 'SoLo-Klient.pdf' && pdfAufruf.seiten[0].blocks.some((b) => /Wohngeld/.test(b.text)));
       nativ = true; pdfAufruf = null; K.teilen();
       check('Modul: App: Teilen über das Share-Plugin (PDF-Datei)', pdfAufruf && pdfAufruf.art === 'teilen');
       K.schliessen();
-      check('Modul: Schließen vergisst den entsperrten Vorgang', $('kbSeite').textContent === '' && $('kbWahl').textContent === '');
+      check('Modul: Schließen leert das Blatt', $('kbSeite').textContent === '' && $('kbWahl').textContent === '');
       K.oeffnen();
       check('Modul: Neu öffnen: wieder der geöffnete Vorgang', /Kindergeld/.test($('kbSeite').textContent) && !/Wohngeld/.test($('kbSeite').textContent));
       beratung = false; K.sichtbar();

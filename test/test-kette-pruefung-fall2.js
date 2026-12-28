@@ -160,7 +160,7 @@ const abbild = (A) => { try { return JSON.parse(A.mem['lotse.pruefung']); } catc
 
   const R = await app(false, { 'lotse.ack': '1' });
   K.nav(R.s, 'ordner'); await K.warte(30);
-  await R.s.w.Weitergabe.importStart(kode); R.s.$('kwImpPin').value = CODE; K.submit(R.s, R.s.$('kwImpPin').closest('form')); await K.bis(() => R.s.$('kwImpSpeichern'), 40000);
+  await R.s.w.Weitergabe.importStart(kode); R.s.$('kwImpCode').value = CODE; K.submit(R.s, R.s.$('kwImpCode').closest('form')); await K.bis(() => R.s.$('kwImpSpeichern'), 40000);
   const cb = (id) => R.s.d.querySelector(`[data-kwimp="${id}"]`);
   cb('lotse.state').checked = false; K.fire(R.s, cb('lotse.state'), 'change');
   ck('[wg-pruefung] Empfang: ohne „Angaben“ auch „Brief prüfen“ ab', !cb('lotse.pruefung').checked);
@@ -171,7 +171,7 @@ const abbild = (A) => { try { return JSON.parse(A.mem['lotse.pruefung']); } catc
 
   { // Empfänger wählt die Pflege-Einschätzung ab: ihre Karten kommen nicht als Gründe an
     const p2 = W.vorgangBauen(Object.assign({}, daten, { 'lotse.pruefung': pfAbbild }), { pruefung: true }, { name: 'C' }), c2 = W.codeVorschlag(), k2 = await W.packen(p2, c2), X = await app(false, { 'lotse.ack': '1' });
-    K.nav(X.s, 'ordner'); await K.warte(30); await X.s.w.Weitergabe.importStart(k2); X.s.$('kwImpPin').value = c2; K.submit(X.s, X.s.$('kwImpPin').closest('form')); await K.bis(() => X.s.$('kwImpSpeichern'), 40000);
+    K.nav(X.s, 'ordner'); await K.warte(30); await X.s.w.Weitergabe.importStart(k2); X.s.$('kwImpCode').value = c2; K.submit(X.s, X.s.$('kwImpCode').closest('form')); await K.bis(() => X.s.$('kwImpSpeichern'), 40000);
     const e = X.s.d.querySelector('[data-kwimp="lotse.pflegecheck"]'); e.checked = false; K.fire(X.s, e, 'change'); X.k('kwImpSpeichern'); await K.warte(60); X.k('kwImpOeffnen'); await K.warte(100); await X.kachel('pk');
     ck('[wg-pruefung] Empfang ohne Pflege-Einschätzung: nur die selbst ergänzte Karte', X.s.$('pf-wid-liste').children.length === 1 && /Selbst ergänzt/.test(X.karten()), X.karten()); X.s.w.close(); }
 

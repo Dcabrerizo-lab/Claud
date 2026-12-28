@@ -170,9 +170,9 @@ async function ablaeufe(engine) {
       await nav(p, 'ordner');
       await p.evaluate(() => { const d = document.getElementById('kwImport'); if (d) { d.open = true; d.dispatchEvent(new Event('toggle')); } });
       await p.setInputFiles('#kwDateiEin', { name: 'vorgang.solo', mimeType: 'text/plain', buffer: Buffer.from(dateien[von].text) });
-      await p.waitForSelector('#kwImpPin', { state: 'attached', timeout: 5000 }).catch(() => {});
-      await p.fill('#kwImpPin', dateien[von].code);
-      await p.locator('#kwImpPin').press('Enter');
+      await p.waitForSelector('#kwImpCode', { state: 'attached', timeout: 5000 }).catch(() => {});
+      await p.fill('#kwImpCode', dateien[von].code);
+      await p.locator('#kwImpCode').press('Enter');
       await p.waitForSelector('#kwImpSpeichern', { state: 'attached', timeout: 8000 }).catch(() => {});
       check(T + 'Datei mit Code geöffnet: Vorschau', await p.locator('#kwImpSpeichern').count() > 0, await p.locator('#kwImpMsg').textContent().catch(() => ''));
       if (await p.locator('#kwImpSpeichern').count()) {

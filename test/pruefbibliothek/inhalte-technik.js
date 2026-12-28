@@ -21,7 +21,7 @@ const { pruefe, ende } = G.sammler('pb-technik');
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Einstellungen, die „Alles löschen“ mit Absicht stehen lässt (Grund aus src/app.js angabenLoeschen). Neue Einträge nur mit Entscheidung.
-// Die App sagt dazu (l.alleWas): „Weg sind: alle Vorgänge mit allen Angaben und die PIN. Sprache, Anzeige und ‚Automatisch löschen‘ bleiben.“
+// Die App sagt dazu (l.alleWas): „Weg sind: alle Vorgänge mit allen Angaben. Sprache, Anzeige und ‚Automatisch löschen‘ bleiben.“
 // Start/Voll mit gültiger Profi-Lizenz zusätzlich (l.alleWasProfi): „Auch die Lizenz für Fachkräfte ist weg (Lizenzdatei neu einlesen).“
 const BLEIBT = {
   'lotse-lang': 'Sprache der Oberfläche (keine Angabe zur Person)',
@@ -109,48 +109,6 @@ const quellen = () => fs.readdirSync(path.join(G.WURZEL, 'src')).filter((f) => f
     };
     pruefe('loeschen-' + app.id, `[pb-loeschen] ${app.name}: „Alles löschen“ entfernt jeden der ${KEYS.size} lotse-Schlüssel aus dem Code (außer: ${Object.keys(BLEIBT).join(', ')})`, restVon(mem).map((k) => k + ': bleibt nach „Alles löschen“'));
     dom.window.close();
-    // PIN vergessen (Sperrbildschirm › „Alles löschen und neu beginnen“, .vg-vergessen) löscht genauso viel wie „Alles löschen“
-    // (Opus-Prüfung PR #337: vorher nur die Vorgänge, Fristen, Merker und Profi-Lizenz blieben)
-    {
-      const m2 = { 'lotse.state': JSON.stringify(alt), 'lotse.ack': '1', 'lotse-lang': 'de' }, f = [];
-      const d1 = oeffne(m2); await warte(150);
-      const sw = d1.window.document.getElementById('vgPinSchalter');
-      if (sw) {
-        sw.click();
-        const doc = d1.window.document, p1 = doc.getElementById('vgPin1'), p2 = doc.getElementById('vgPin2');
-        if (p1 && p2) { p1.value = '258013'; p2.value = '258013'; doc.getElementById('vgPinForm').dispatchEvent(new d1.window.Event('submit', { bubbles: true, cancelable: true })); }
-        for (let i = 0; i < 100 && !/"pin"/.test(m2['lotse.vorgaenge'] || ''); i++) await warte(50);
-      }
-      d1.window.close();
-      if (!/"pin"/.test(m2['lotse.vorgaenge'] || '')) f.push('PIN ließ sich im Test nicht festlegen (#vgPinSchalter, #vgPin1/2)');
-      else {
-        for (const k of KEYS) if (!(k in m2) && !/\.$/.test(k)) m2[k] = k === 'lotse-lang' ? 'de' : '1';
-        // Ansicht für Ratsuchende (lotse.rsAnsicht = '1') bewusst ohne „PIN vergessen → alles löschen“ (Entscheidung 13.12.2026, src/app.js
-        // angabenLoeschen/vgSperre, test/test-ansicht-ratsuchende.js [ansicht-rs-sicher]): Gegenprobe unten. Der normale Fall läuft mit '0' –
-        // vorher belegte dieser Test auch lotse.rsAnsicht mit '1' und hielt das gewollte Nicht-Löschen für einen Fehler (13.12.2026).
-        const m3 = Object.assign({}, m2, { 'lotse.rsAnsicht': '1' });
-        m2['lotse.rsAnsicht'] = '0';
-        const d2 = oeffne(m2); await warte(150);
-        const wb = d2.window.document.querySelector('#vgSperre .vg-vergessen button');
-        if (!wb) f.push('Sperrbildschirm ohne Knopf in .vg-vergessen');
-        else { wb.click(); await warte(150); restVon(m2).forEach((k) => f.push(k + ': bleibt nach „PIN vergessen – alles löschen“')); }
-        d2.window.close();
-        const d3 = oeffne(m3); await warte(150);
-        const doc3 = d3.window.document, vg3 = doc3.getElementById('vgVergessen'), wb3 = doc3.querySelector('#vgSperre .vg-vergessen button');
-        if (app.variante === 'pflege') {
-          // SoLo Pflege & Rente hat keine Ansicht für Ratsuchende (keine Lizenz): ein gemerktes lotse.rsAnsicht = '1' (gemeinsamer Web-Speicher)
-          // wirkt nicht, „PIN vergessen“ löscht wie sonst (src/app.js Store.get('lotse.rsAnsicht'), tools/sie-schluessel.js)
-          if (!vg3 || vg3.hidden || !wb3) f.push('Pflege mit gemerktem lotse.rsAnsicht: „PIN vergessen“ fehlt (Ansicht für Ratsuchende darf dort nicht wirken)');
-          else { wb3.click(); await warte(150); if (/"pin"/.test(m3['lotse.vorgaenge'] || '')) f.push('Pflege mit gemerktem lotse.rsAnsicht: „PIN vergessen“ hat nicht gelöscht'); }
-        } else {
-          if (vg3 && !vg3.hidden) f.push('Ansicht für Ratsuchende: „PIN vergessen“ auf dem Sperrbildschirm sichtbar');
-          if (wb3) { wb3.click(); await warte(150); }
-          if (!/"pin"/.test(m3['lotse.vorgaenge'] || '') || m3['lotse.profi'] !== '1') f.push('Ansicht für Ratsuchende: „PIN vergessen“ hat Vorgänge oder Lizenz gelöscht');
-        }
-        d3.window.close();
-      }
-      pruefe('pin-vergessen-' + app.id, `[pb-loeschen] ${app.name}: „PIN vergessen – alles löschen“ entfernt dieselben Schlüssel wie „Alles löschen“`, f);
-    }
   }
 
   // 3. CSV-Formelschutz

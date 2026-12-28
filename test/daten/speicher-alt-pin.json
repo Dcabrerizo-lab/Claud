@@ -1,0 +1,13 @@
+{
+ "hinweis": "Speicherstände der Testfassung mit PIN (Code vom 28.12.2026, 34ef573bd); erfundene Namen. ganz: App-PIN; einzeln: ein Vorgang mit eigener PIN; einzelnOffen: dieser war zuletzt geöffnet",
+ "ganz": {
+  "lotse.vorgaenge": "{\"v\":1,\"tage\":0,\"zuletzt\":1798000000000,\"pin\":{\"salt\":\"6zu1Nf4jtJEgY+e3TQl7TQ==\",\"iter\":1000,\"iv\":\"VC6hJP9pLMxWD2hZ\",\"ct\":\"buEY+o2sppvadcV36Hw1IJNfQdjVB+M9FbCXGVf10osB6iig45Ra36WmdJHex1G3O23tetYcxaAFKOgCtFUx2eERmgEsQfi3jCX+i7RDVXXVFjSxBhhoCEIrOSdMyNBetrTlRGpyGlNhja1FUpImvtEIP2w7ojSPj0QjHF/0bBcyLEydWZeMXuvW3WwhXJEWw/Q0/S2GkEBr45p42vgz2lvOG18zsVCQ9KvPNYxf+i+aKWJCSOqvmYxOGm6dIEp9CJQIXU9vpz9Qt3b9daWVpwfYLdG9BzMTMlvS72RGFavdyMrvANC0W2fRrQEhEGTbqANp8kNW8efB5AT7dnhVqcWUlGkKCJVhYb+49Zd3mI5G2u67AxTK0XXQQgq0DLZEcWR1Q+9vFXc4zsR6jXqYDeSL6PpH0Z/myKpERqQEoGN9rNRfQir5u6yGx1ntBxczb9J+5YOdfSknXBMvBXvT2L+vc0MDe9U5c/EYUc05unLliyXMc4aW\"},\"bis\":0}"
+ },
+ "einzeln": {
+  "lotse.state": "{\"s\":{\"adults\":1,\"kids\":1,\"bezug\":{},\"plz\":\"91054\"},\"p\":{\"name\":\"Offen Muster\"},\"e\":true}",
+  "lotse.vorgaenge": "{\"v\":1,\"tage\":0,\"zuletzt\":1798000000000,\"klar\":{\"aktiv\":\"962ac07ffe3f\",\"liste\":[{\"id\":\"962ac07ffe3f\",\"name\":\"Offener Fall\",\"erstellt\":1798000000000,\"geaendert\":1798000000000,\"daten\":null},{\"id\":\"782e2383a428\",\"name\":\"Kurz\",\"erstellt\":1798000000000,\"geaendert\":1798000000000,\"daten\":null,\"sperre\":{\"salt\":\"0fRAvX+CeDnLPXIh6slCNA==\",\"iter\":1000,\"iv\":\"8KqOBdwR93eA+ooC\",\"ct\":\"HWBudn6J+V4vlOCqWU2FwZHVZ0oKRLz5S+hX5gRqH1oCv7fwak6VVcQw01kmMV737fw9ESRWFSrN05EsVb0DEsHH91LvEBDFY9LY7Ru1DFTYztfF85ZKAN85WKhQR9C2G0YgowNMxnbQK90ZWIsyDGxyQjKn5UUg4HmqOYUSKu6Px1CGGmrAxYgRfj+VK6EjCuyABxFKiyaXqPDyggyCvPK1O+qnRRg+ef3/8WM=\"}}]}}"
+ },
+ "einzelnOffen": {
+  "lotse.vorgaenge": "{\"v\":1,\"tage\":0,\"zuletzt\":1798000000000,\"klar\":{\"aktiv\":\"782e2383a428\",\"liste\":[{\"id\":\"962ac07ffe3f\",\"name\":\"Offener Fall\",\"erstellt\":1798000000000,\"geaendert\":1798000000000,\"daten\":{\"lotse.state\":\"{\\\"s\\\":{\\\"adults\\\":1,\\\"kids\\\":1,\\\"bezug\\\":{},\\\"plz\\\":\\\"91054\\\"},\\\"p\\\":{\\\"name\\\":\\\"Offen Muster\\\"},\\\"e\\\":true}\"}},{\"id\":\"782e2383a428\",\"name\":\"Kurz\",\"erstellt\":1798000000000,\"geaendert\":1798000000000,\"daten\":null,\"sperre\":{\"salt\":\"0fRAvX+CeDnLPXIh6slCNA==\",\"iter\":1000,\"iv\":\"IcctodaRLu1IUL7H\",\"ct\":\"y7up2HEeEvpZQzSjOzAcLQQdWm7K/SRMuPLBtcTgEriDVQHidqFpDj6nXMIVWEAplMY88cECuKQ3pZPtxgHty9yEm2qW2Hod12uuaAEuYeOvInEd4nUYl2sGu/fzbglxhlLnc0OgMx86B24KeRXKIqdUH2LtsiOAprqCeGsC4PmopcQX58adgE2Idqr6NfQs9o/W7L3AbpiMmDCvafOuwvccL3mVcGI0LWQ7xC8=\",\"fehl\":0,\"bis\":0}}]}}"
+ }
+}

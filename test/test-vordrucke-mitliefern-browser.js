@@ -17,11 +17,12 @@ const ort = (id) => ORT[id] || LANDORT[(/^(?:WGL?|WBS|SB|BH)-([A-Z]{2})/.exec(id
 
 // Hauptantrag beim Jobcenter: Die Haushalte des Ausfüll-Nachweises enthalten absichtlich Widersprüche, bei denen die App (richtig) nichts ausfüllt. Hier ohne Widerspruch
 function jobcenter(v) {
-  const A = global.Akte, P = require('../src/pdf-ausfuellen.js'), W = require('../src/antragsweg.js'), aus = [];
+  const A = global.Akte, P = require('../src/pdf-ausfuellen.js'), W = require('../src/antragsweg.js'), LB = require('../src/leistungen-bekannt.js'), aus = [];
   for (const [name, a, tag] of require('./haushalt-jobcenter.js').faelle()) {
     if (!/^(einfach|voll)$/.test(name)) continue; const [plz, o] = LANDORT.NI; a.personen.forEach((q) => { if (q.plz && q.rolle === 'ich') Object.assign(q, { plz, ort: o }); if (q.arbeit === 'ja' && q.jn) q.jn.angestellt5Jahre = 'ja'; });
     A.kennungen(a); A.wohnungOhneMerker(a); const privat = H.privat(a); if (name === 'einfach') delete privat.iban;
     for (let i = 0; i < 2; i++) W.SEITEN.forEach((s) => { if (s[0] === 'wohnen') A.wohnungBestaetigt(a); A.bestaetige(a, s[0], tag); }); A.folgern(a, tag, privat);
+    for (let i = 0; i < 4; i++) A.fehlende(a, tag, privat).filter((x) => /^abgleich:/.test(x.fakt || '') && x.bekannt).forEach((x) => LB.bestaetigt(a, x.bekannt)); // Rückfrage „In einem anderen Antrag steht …“ (src/leistungen-bekannt.js): „Meine Antwort hier stimmt“
     ck('JC-' + v + ' (' + name + '): Haushalt ohne Widerspruch', !A.fehlende(a, tag, privat).some((x) => x.grund), A.fehlende(a, tag, privat));
     A.formulare(a, tag).filter((x) => x.vordruck === v).slice(0, 1).forEach((x) => { const i = x.person || 0, l = A.eintraege(a, v, i, tag).concat(A.privatEintraege(a, privat, v, i, tag)); aus.push({ name, a, privat, tag, liste: l, fuellen: (w, b) => P.fuellen(w.L, b, P.FASSUNGEN.find((f) => f.vordruck === v).id, l, w.schrift || {}).then((bytes) => ({ bytes })) }); });
   }

@@ -52,6 +52,9 @@ Vorgabe David, 25.12.2026. Gilt für jede Seite von SoLo, neue und alte. Der Tes
 | einer Frage über „Jetzt angeben“ oder „Genauer rechnen“ | zum Ergebnis |
 | der ersten Frage | kein Zurück-Knopf; hinaus auf dem Weg, auf dem man hereinkam |
 | einer Frage nach dem Neuladen | zur Frage davor in der festen Reihenfolge |
+| einem Abschnitt, geöffnet während „Jetzt angeben“ | zur Frage; „Weiter“ führt danach wieder zum Ergebnis |
+
+Eine schon gezeigte Frage kommt weiter unten nicht noch einmal, weder mit „Zurück“ noch mit „Weiter“.
 
 **Gleiche Wörter:** Weiter · Zurück · ändern · Später · Antrag ausfüllen · Mein Ordner · Fristen · Meine Anträge · wahrscheinlich / möglich.
 

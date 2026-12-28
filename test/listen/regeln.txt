@@ -43,7 +43,7 @@ node test/test-abhaengigkeiten.js
 node test/test-pflege-einfach.js
 node test/test-aufenthalt.js
 node test/test-einfach-vollstaendig.js
-node test/test-vorgang-pin.js
+node test/test-ohne-pin.js
 node test/test-musterbescheide-2.js
 node test/test-musterbescheide.js
 node test/test-amtlich-wohngeld.js
@@ -134,6 +134,7 @@ node test/test-antragsfragen-schleife.js
 node test/test-schirm-funde.js
 node test/test-einmal-eingeben.js
 node test/test-quelle-gilt.js
+node test/test-haushalt-weniger.js
 node test/test-weitergabe-themen.js
 node test/test-antrag-sprache.js
 node test/test-mappe-sprache.js
