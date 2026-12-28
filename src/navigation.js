@@ -68,18 +68,23 @@ var Navigation = (function () {
     return e && e.getClientRects().length ? e : null;
   }
   function merkeKlick(ev) { try { klick = { pfad: ebene().pfad, y: rollen(), anker: ankerVon(ev.target), vg: vorgang(), frei: !(ev.target && ev.target.closest && ev.target.closest(KEINZURUECK)) }; } catch (x) { klick = null; } }
-  // s = { y, anker, vg }. Mehrmals, weil sich Listen am PC erst danach zeichnen; aber nur, solange niemand sonst gerollt hat (Person, Rollbalken, Sprung der App). Die erste Runde gilt noch nicht:
-  // Gleich danach rollt die App oft selbst an den Anfang der Seite
+  // s = { y, anker, vg }. Mehrmals, weil sich Listen am PC erst danach zeichnen; aber nur, solange niemand sonst gerollt hat (Person, Rollbalken, Sprung der App). Nach der ersten Runde
+  // (fest = false) zählt zweierlei noch nicht als fremdes Rollen: ein Sprung ganz nach oben (die App rollt oft selbst an den Anfang) und eine Seite, die sich gerade erst aufbaut: Dann hat sich
+  // auch der Platz des Knopfs auf der Seite verschoben (ort). Steht er noch, wo er war, hat jemand gerollt
   function stelle(s) {
-    if (!s || (s.vg !== undefined && s.vg !== vorgang())) return; var zeiten = [0, 60, 100, 150], ist = -1, lauf = ++stelle.nr, pfad = ebene().pfad;
+    if (!s || (s.vg !== undefined && s.vg !== vorgang())) return; var zeiten = [0, 60, 100, 150], ist = -1, ort = null, fest = false, lauf = ++stelle.nr, pfad = ebene().pfad;
     (function los() {
-      if (lauf !== stelle.nr || (ist >= 0 && Math.abs(rollen() - ist) > 2) || ebene().pfad !== pfad || (window.Menue && window.Menue.offen())) return; // Menü schon offen: nicht dazwischenfunken
-      var e = ankerDa(s.anker), z = e ? rollen() + e.getBoundingClientRect().top - s.anker.top : s.y, f = document.activeElement;
+      if (lauf !== stelle.nr || ebene().pfad !== pfad || (window.Menue && window.Menue.offen())) return; // Menü schon offen: nicht dazwischenfunken
+      var e = ankerDa(s.anker), da = e ? rollen() + e.getBoundingClientRect().top : null, z = e ? da - s.anker.top : s.y, f = document.activeElement;
+      if (ist >= 0 && Math.abs(rollen() - ist) > 2 && (fest || (rollen() > 2 && da !== null && ort !== null && Math.abs(da - ort) <= 2))) return;
       try { if (Math.abs(rollen() - z) > 2) window.scrollTo(0, z); if (e && (!f || f === document.body || !f.getClientRects().length)) e.focus({ preventScroll: true }); } catch (x) { return; }
-      ist = !s.anker || (e && zeiten.length < 4) ? rollen() : -1; if (zeiten.length > 1) { zeiten.shift(); setTimeout(los, zeiten[0]); }
+      ist = rollen(); ort = da; fest = !s.anker || !!(e && zeiten.length < 4); if (zeiten.length > 1) { zeiten.shift(); setTimeout(los, zeiten[0]); }
     })();
   }
   stelle.nr = 0;
+  // Wer schon weitertippt, rollt oder eine Taste drückt, bestimmt selbst: Danach springt die Seite nicht mehr unter dem Finger weg (Fund 28.12.2026: Nach „Zurück“ ging ein schneller Tipp auf
+  // die nächste Kachel ins Leere, weil die Seite 60 ms später noch einmal rollte)
+  function halt() { stelle.nr++; }
   function gleich(a, b) { return a && b && a.pfad === b.pfad && a.tiefe === b.tiefe; }
 
   // Stand der App mit dem Verlauf abgleichen. nachVor: nach Vorwärts nicht zurückspringen, nur ersetzen.
@@ -184,6 +189,7 @@ var Navigation = (function () {
     // Der Browser rollt nach „Zurück“ sonst selbst, etwas später und an die falsche Stelle (die Seiten teilen sich ein Dokument). Beim Neuladen darf er es weiter
     try { history.scrollRestoration = 'manual'; window.addEventListener('pagehide', function () { history.scrollRestoration = 'auto'; }); window.addEventListener('pageshow', function () { history.scrollRestoration = 'manual'; }); } catch (x) { /* alte WebView */ }
     document.addEventListener('click', merkeKlick, true);
+    ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (t) { document.addEventListener(t, halt, { capture: true, passive: true }); });
     // ein Knopf für alle Zurück-Knöpfe; andere Klicks können die Ebene ändern: danach abgleichen
     document.addEventListener('click', function (ev) {
       var b = ev.target && ev.target.closest ? ev.target.closest('[data-nav-zurueck]') : null;
