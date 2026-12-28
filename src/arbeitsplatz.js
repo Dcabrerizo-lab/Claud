@@ -100,7 +100,7 @@ var Arbeitsplatz = (function () {
   function zeichnen() {
     var app = $('app'); if (!ctx || !app || !$('apKopf')) return;
     if (an() && ctx.fall().id !== tabFall) { if (tabFall && tab !== 'angaben') { tab = 'angaben'; warSicht = ''; } tabFall = ctx.fall().id; } // Der nächste Fall beginnt bei „Angaben“, nicht beim Reiter des vorigen (Fund 27.12.2026, Test [ap-reiter-fall])
-    var s = an() ? sicht() : ''; if (einlesen && ctx.ansicht() !== 'ordner') einlesen = eigenerOrdner = false; if (!s) { leeren(); return; }
+    var s = an() ? sicht() : ''; if (einlesen && ctx.ansicht() === 'start') einlesen = eigenerOrdner = false; /* erst auf der Fallliste: Sonst führte „Zurück“ aus Ergebnis oder Briefen in den Reiter „Angaben“ statt in den Ordner (Fund 28.12.2026, Test [klick-ziele]) */ if (!s) { leeren(); return; }
     var f = ctx.fall(), flaeche = s === 'angaben' || s === 'antraege', b = $('apFlaeche'); if (platzFall && platzFall !== f.id) { zu(); thema = ''; spaeter = {}; }
     if (sprachFall && sprachFall !== f.id && spricht() && ctx.gespraech.lang() !== 'de') { sprachFall = f.id; ctx.gespraech.setze('de'); planen(); return; } sprachFall = f.id; // Gesprächssprache gehört zum Fall: Der nächste beginnt deutsch
     var gl = spricht() + ctx.gespraech.lang(); if (warLang !== gl) { warLang = gl; if (warSicht) { zu(); warSicht = ''; } } // Gesprächssprache gewechselt: Fläche neu, Angefangenes bleibt als Entwurf

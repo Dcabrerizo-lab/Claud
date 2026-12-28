@@ -166,6 +166,9 @@ async function rundgang(s) {
   check('Schalter an: Erklärseite neu gebaut (nicht der alte Standardtext)', s.d.querySelector('#pflegeInfo .lead').textContent === EIN['pfl.pi.lead'], s.d.querySelector('#pflegeInfo .lead').textContent);
   check('Schalter: Erklärseite offen', s.d.getElementById('app').getAttribute('data-ansicht') === 'pflegeinfo');
   s.d.getElementById('einfacheSpracheBtn').click(); await warte(30);
+  // Jeder Link der Tabelle öffnet seinen eigenen Abschnitt; „Tages- und Nachtpflege“ führte zum Pflegedienst (Fund 28.12.2026, Test [klick-ziele])
+  { const tab = [...s.d.querySelectorAll('#pflegeInfo .pi-link-tab')], ziel = tab.map((b) => { s.d.querySelectorAll('#pflegeInfo details').forEach((d) => { d.open = false; }); b.click(); return [...s.d.querySelectorAll('#pflegeInfo details')].filter((d) => d.open).map((d) => d.id).join(); });
+    check('Erklärseite: jeder Link öffnet den passenden Abschnitt', ziel.join(' ') === 'pi-geld pi-dienst pi-entl pi-verh pi-tages pi-hilfs pi-hilfs pi-heim' && s.d.querySelectorAll('#pi-tages p').length === 4, ziel); }
   check('Schalter aus, Erklärseite offen: wieder Standardtext', s.d.querySelector('#pflegeInfo .lead').textContent === DE['pfl.pi.lead'], s.d.querySelector('#pflegeInfo .lead').textContent);
   check('Keine Skriptfehler (Schalter)', s.errors.length === 0, s.errors);
 

@@ -106,6 +106,7 @@
     if (pa && TEXT_TAGS[pa.tagName] && !hatBlockKind(pa) && eigenText(pa) === txt) return weg();
     var imBereich = !!(BEREICH && el.closest(BEREICH));
     if (!e.w && (!imBereich || /^(SUMMARY|H2|H3|H4)$/.test(el.tagName))) return weg(); // Überschriften wie „Frist“ brauchen keine Zeile
+    if (el.closest('.erg-mon, .erg-mon-z') || (el.tagName === 'SPAN' && el.closest('.head2'))) return weg(); // Ergebniszeile: Betrag und Stelle sind Teile einer Zeile
     if ((AUSNAHME && el.closest(AUSNAHME)) || istDeutsch(el)) return weg();
     var de = ctx.de(e.k, e.p, e.o);
     de = String(de || '').replace(/\s+/g, ' ').trim();
