@@ -21,6 +21,8 @@
 
 **Wer steht auf der Karte?** Das merkt sich die Karte, nicht der Antrag: ein Merker für alle (`a.personenStand.karte`, `PersonenStand.unklar(a)`). Steht ein anderer Vorname da, fragt jeder Antrag zuerst (`personGewechselt`), der Bildschirm zeigt nichts anderes und `FragenVerzeichnis.fuer(T)` füllt nichts; eine Antwort gilt überall. Ein neuer Rechenteil braucht dafür nur `PersonenStand.offene/passend/aufraeumen` und die Frage `personGewechselt` in der Tabelle; `test/test-personenfrage-paare.js` nimmt ihn von selbst auf. Ohne Wechsel darf eine Bindung keine Frage auslösen (`test/test-fragen-ohne-wechsel.js`).
 
+**Fehltipp „andere Person“:** Der Stand vor dem Wechsel liegt als Text in `a.vorWechsel` (Nummern: `vorWechsel` in `lotse.akte-privat`), bis für die neue Person etwas eingetragen ist. Nichts darf ihn lesen außer `src/personen-stand.js`; er geht nie in die Weitergabe. `T.lauf` nur über `FragenVerzeichnis.lauf` aufrufen, eigenes Aufräumen in `PersonenStand.mitStand` einpacken, sonst gilt es als Eintrag des Nutzers. Test: `test/test-fehltipp.js`.
+
 Ladereihenfolge (Liste `ANTRAGSWEG` in `scripts/build.js`, geprüft von `test/test-antraege-einbau.js`): `gleich.js`, `gehoert.js`, `personen-stand.js`, Akte und Rechenteile, dann `gemeinsam.js`, `verzeichnis.js`, die Tabellen (`unterhaltsvorschuss.js` vor `bildung.js`), zuletzt `antragsfragen.js`.
 
 ## Regeln, die leicht übersehen werden

@@ -64,7 +64,7 @@ var PersonenStand = (function () {
   function ohneStand(a, b) { if (!b.alt || (a.personenStand || {})[b.bereich]) return; b.alt(a).forEach(function (o) { if (o && o.stand) o.stand = ALT; }); }
   var ALT = '2000-01-01';
   function mit(b, a) { return b.zusatz ? b.zusatz(a) : null; }
-  function aufraeumen(a, l) { if (!innen && !tief && a.vorWechsel) pruefeZurueck(a); return mitStand(a, function () { A().menschMerken(a); kartenMerken(a); l.forEach(function (b) { ohneStand(a, b); var w = wechsel(a, b.bereich, mit(b, a)); if (w) b.weg(a, w); merke(a, b.bereich, mit(b, a)); }); }); }
+  function aufraeumen(a, l) { return mitStand(a, function () { A().menschMerken(a); kartenMerken(a); l.forEach(function (b) { ohneStand(a, b); var w = wechsel(a, b.bereich, mit(b, a)); if (w) b.weg(a, w); merke(a, b.bereich, mit(b, a)); }); }); }
   // nurSicher: für fehlende(): Fraglich zählt weiter als beantwortet, gefragt wird nur 'personGewechselt'. Sonst (für alles, was gefüllt oder gezeigt wird): fragliche Karten sind in der Kopie leer, auch was mehrere Anträge gemeinsam nutzen (Familienstand, Arbeit, Geld …)
   function passend(a, l, nurSicher) {
     var w = l.map(function (b) { return wechsel(a, b.bereich, mit(b, a), !nurSicher); }), f = nurSicher ? [] : unklar(a), c; if (!w.some(Boolean) && !f.length) return a;
@@ -98,7 +98,11 @@ var PersonenStand = (function () {
   // Der eine Weg für jede ausdrückliche Antwort „dieselbe“ oder „andere Person“, egal wo gefragt (Fragen-Tabellen, Jobcenter, Konto und Nummern): merken, Karte leeren (AkteAnlagen.dieselbePerson), alle Anträge aufräumen
   // frage: Stand (fuer), nach dem die Stelle gefragt hat
   function vorAntwort(a, id, gleich) { if (innen || tief || !id) return; if (gleich) { if (entschieden(a, id)) zurueckholen(a, id); else vergiss(a, id); } else { aufheben(a, [id]); if (gueltig(a) && a.vorWechsel.personen[id]) a.vorWechsel.personen[id].ja = true; } }
+  // Ohne Blick: Fragt ein Antrag, der ein woanders lebendes Kind ausblendet ('kindAussen'), räumten sonst auch die anderen Anträge dieses Kind nicht auf (Fund 28.12.2026: Kindergeld behielt Antworten zur alten Partnerin)
   function entscheide(a, id, gleich, zusatz, frage) {
+    var l = (a.personen || []).filter(function (p) { return p.rolle === 'kindAussen'; }); l.forEach(ohneBlick); try { entscheideGanz(a, id, gleich, zusatz, frage); } finally { (a.personen || []).forEach(function (p) { if (l.some(function (q) { return q.id === p.id; }) && p.rolle === 'kind') p.rolle = 'kindAussen'; }); }
+  }
+  function entscheideGanz(a, id, gleich, zusatz, frage) {
     vorAntwort(a, id, gleich);
     mitStand(a, function () {
       A().menschMerken(a); antworte(a, id, !gleich, zusatz, frage); if (!gleich && zusatz && a.vorWechsel) sofort(a); if (zusatz || !id) return; var X = AN(); if (X) X.vonAussen(a, id, gleich); /* Jobcenter fragt dann nicht noch einmal */ if (!gleich) { sofort(a); kartenMerken(a); }
@@ -114,19 +118,22 @@ var PersonenStand = (function () {
   function fuerMensch(p) { return [glatt(txt(txt(p.vor) + ' ' + txt(p.nach))), A().datum(p.geb)]; }
   function draussen(a) { return a.eg && a.eg.aussen ? { aussen: a.eg.aussen } : {}; }
   function alleHier(a) { return alle(a, draussen(a)); }
+  // Manche Anträge zeigen ein Kind, das woanders lebt, vorübergehend als 'kindAussen' (src/fragen/verzeichnis.js, mitDemBlick); gemerkt wird immer 'kind'
+  function ohneBlick(p) { if (p.rolle === 'kindAussen') p.rolle = 'kind'; }
+  function text(a) { var c = kopie(a); (c.personen || []).forEach(ohneBlick); return JSON.stringify(c); }
   function abdruck(a) {
-    var c = {}; Object.keys(a).forEach(function (k) { if (!AUTO.test(k)) c[k] = a[k]; }); c = kopie(c); var l = alleHier(c); Object.keys(l).forEach(function (id) { ['vor', 'nach', 'geb', 'hiess', 'ekFuer', 'mensch'].forEach(function (k) { delete l[id][k]; }); });
+    var c = {}; Object.keys(a).forEach(function (k) { if (!AUTO.test(k)) c[k] = a[k]; }); c = kopie(c); var l = alleHier(c); Object.keys(l).forEach(function (id) { ohneBlick(l[id]); ['vor', 'nach', 'geb', 'hiess', 'ekFuer', 'mensch'].forEach(function (k) { delete l[id][k]; }); });
     var leer = function (o) { if (!o || typeof o !== 'object') return o; if (Array.isArray(o)) { o.forEach(leer); return o; } Object.keys(o).sort().forEach(function (k) { var v = o[k]; delete o[k]; if (v && typeof v === 'object') { leer(v); if (!Object.keys(v).length) return; } if (v !== '' && v != null) o[k] = v; }); return o; }; return JSON.stringify(leer(c)); // Leeres zählt nicht, Reihenfolge auch nicht
   }
   function gueltig(a) { var h = a.vorWechsel; return !!h && typeof h.davor === 'string' && !!h.personen && h.nach === abdruck(a); }
   // Was tun() ändert, ist SoLos eigenes Aufräumen und zählt nicht als Eintrag
   function mitStand(a, tun) {
-    if (innen || tief) { tun(); return a; } if (a.vorWechsel && !gueltig(a)) delete a.vorWechsel; tief++; try { tun(); } finally { tief--; } if (a.vorWechsel) a.vorWechsel.nach = abdruck(a); return a;
+    if (innen || tief) { tun(); return a; } if (a.vorWechsel) pruefeZurueck(a); tief++; try { tun(); } finally { tief--; } if (a.vorWechsel) a.vorWechsel.nach = abdruck(a); return a;
   }
   // Vor dem Leeren: Stand merken. Ist schon einer gemerkt und seitdem nichts eingetragen, bleibt der ältere
   function aufheben(a, ids) {
     if (innen || !ids.length) return; if (a.vorWechsel && !tief && !gueltig(a)) delete a.vorWechsel; var l = alleHier(a), h = a.vorWechsel, k = karten(a), eg = ((a.personenStand || {}).eg || {}).karten || {};
-    if (!h) h = a.vorWechsel = { davor: JSON.stringify(a), personen: {}, nach: '' };
+    if (!h) h = a.vorWechsel = { davor: text(a), personen: {}, nach: '' };
     ids.forEach(function (id) {
       var p = l[id]; if (!p || h.personen[id]) return; var m = Array.isArray(p.hiess) && p.hiess.length ? p.hiess[p.hiess.length - 1] : null, v = id === 'aussen' ? eg.aussen : k[id], alt = m ? [glatt(m[0]), m[1]] : Array.isArray(v) && !ohneName(v) ? fuerMensch({ vor: v[0], nach: v[1], geb: v[2] }) : null;
       h.personen[id] = { alt: alt && alt[0] && JSON.stringify(alt) !== JSON.stringify(fuerMensch(p)) ? alt : null }; // Vater und Sohn mit denselben Angaben: kein Zurück über den Namen
@@ -140,7 +147,10 @@ var PersonenStand = (function () {
   }
   function zurueckholen(a, id) {
     var h = a.vorWechsel, jetzt = alleHier(a), name = {}, nr = +a.menschNr || 0, b; try { b = JSON.parse(h.davor); } catch (e) { delete a.vorWechsel; return; }
-    Object.keys(jetzt).forEach(function (x) { name[x] = { vor: jetzt[x].vor, nach: jetzt[x].nach, geb: jetzt[x].geb }; }); Object.keys(a).forEach(function (k) { delete a[k]; }); Object.assign(a, b); delete a.vorWechsel; if (nr > (+a.menschNr || 0)) a.menschNr = nr; // Kennungen nie zweimal vergeben: Inzwischen Eingetragenes bliebe sonst gültig
+    Object.keys(jetzt).forEach(function (x) { name[x] = { vor: jetzt[x].vor, nach: jetzt[x].nach, geb: jetzt[x].geb }; }); var leute = {}; (a.personen || []).forEach(function (p) { if (p.id) leute[p.id] = p; }); if (a.eg && a.eg.aussen) leute.aussen = a.eg.aussen;
+    // dieselben Objekte weiterbenutzen: Das Namensfeld auf dem Bildschirm schreibt noch hinein
+    var behalten = function (id, q) { var p = leute[id]; if (!p || !q) return q; Object.keys(p).forEach(function (k) { delete p[k]; }); return Object.assign(p, q); }; b.personen = (b.personen || []).map(function (q) { return behalten(q.id, q); }); if (b.eg && b.eg.aussen) b.eg.aussen = behalten('aussen', b.eg.aussen);
+    Object.keys(a).forEach(function (k) { delete a[k]; }); Object.assign(a, b); delete a.vorWechsel; if (nr > (+a.menschNr || 0)) a.menschNr = nr; // Kennungen nie zweimal vergeben: Inzwischen Eingetragenes bliebe sonst gültig
     var l = alleHier(a); Object.keys(name).forEach(function (x) { if (l[x]) ['vor', 'nach', 'geb'].forEach(function (k) { if (name[x][k] === undefined) delete l[x][k]; else l[x][k] = name[x][k]; }); });
     var rest = {}; Object.keys(h.personen).forEach(function (x) { if (x !== id && l[x]) rest[x] = h.personen[x]; }); if (!Object.keys(rest).length) return;
     innen = true; try { A().menschMerken(a); Object.keys(rest).forEach(function (x) { if (rest[x].ja) entscheide(a, x, false, x === 'aussen' ? draussen(a) : null); }); if (rest.aussen) sofort(a); } finally { innen = false; } a.vorWechsel = { davor: h.davor, personen: rest, nach: '' }; a.vorWechsel.nach = abdruck(a);

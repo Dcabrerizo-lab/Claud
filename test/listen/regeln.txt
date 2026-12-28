@@ -143,6 +143,9 @@ node test/test-keine-doppelfrage.js
 node test/test-weitergabe-verneint.js
 node test/test-ohne-wohnung.js
 node test/test-andere-person.js
+node test/test-fehltipp.js 1/3
+node test/test-fehltipp.js 2/3
+node test/test-fehltipp.js 3/3
 node test/test-antrag-referenz.js
 node test/test-antrag-genau.js
 node test/test-antrag-herkunft.js

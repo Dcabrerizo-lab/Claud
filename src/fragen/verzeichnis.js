@@ -15,7 +15,7 @@
 //   hinweise(e)          → Sätze, die vor dem Drucken zu lesen sind;  online: Adresse, wenn der Antrag im Netz gestellt wird
 var FragenVerzeichnis = (function () {
   'use strict';
-  /* global Akte, AkteAnlagen, AlgAntrag, AntragBogen, AsylblgAntrag, AusweisAntrag, BafoegAntrag, ButAntrag, ElterngeldAntrag, Gehoert, Gleich, KindergeldAntrag, KinderzuschlagAntrag, KizKurzAntrag, PdfAusfuellen, PersonenStand, PflegegradAntrag, RundfunkAntrag, SozialhilfeAntrag, UvgAntrag, WbsAntrag, WbsFelder, WohngeldAntrag */
+  /* global Akte, AkteAnlagen, AlgAntrag, AntragBogen, AsylblgAntrag, AusweisAntrag, BafoegAntrag, ButAntrag, ElterngeldAntrag, Gehoert, Gleich, KindergeldAntrag, KinderzuschlagAntrag, KizKurzAntrag, PdfAusfuellen, PersonenStand, PersonenStand, PflegegradAntrag, RundfunkAntrag, SozialhilfeAntrag, UvgAntrag, WbsAntrag, WbsFelder, WohngeldAntrag */
   var node = typeof module !== 'undefined' && typeof require === 'function';
   var K = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('../akte.js') : null; }, W = function () { return typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('../wohngeld-antrag.js') : null; }, B = function () { return typeof AntragBogen !== 'undefined' ? AntragBogen : node ? require('../antrag-bogen.js') : null; };
   var WF = function () { return typeof WbsFelder !== 'undefined' ? WbsFelder : node ? require('../wbs-felder.js') : null; }, PA = function () { return typeof PdfAusfuellen !== 'undefined' ? PdfAusfuellen : node ? require('../pdf-ausfuellen.js') : null; };
@@ -118,6 +118,8 @@ var FragenVerzeichnis = (function () {
   // Offen, ob noch derselbe Mensch auf einer Karte steht (src/personen-stand.js unklar): Bis zur Antwort füllt kein Antrag etwas, auch nicht zu den anderen Personen. roh: ohne diese Sperre (für die Tests)
   function unklar(a) { var P = typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('../personen-stand.js') : null; return !!P && P.unklar(a).length > 0; }
   function erstFragen(N) { var aus = Object.assign({}, N, { roh: N.roh || N }); ['eintraege', 'blatt', 'schreiben', 'beiblatt'].forEach(function (f) { if (typeof N[f] === 'function') aus[f] = function (e) { return unklar(e.a) ? [] : N[f].apply(N, arguments); }; }); return aus; }
-  return { fuer: function (T) { var N = T.weg || finden(T); return N ? erstFragen(mitBlick(N, T)) : null; }, woanders: woanders, tabelle: tabelle, umzugsfrage: umzugsfrage, umzug: umzug, weg: weg, akte: K };
+  // Aufräumen eines Antrags vor jedem Lesen (T.lauf). Immer hierüber: Was dabei wegfällt, ist kein Eintrag des Nutzers (src/personen-stand.js, vorWechsel)
+  function lauf(T, a, tag, land) { if (!T.lauf) return; (typeof PersonenStand !== 'undefined' ? PersonenStand : require('../personen-stand.js')).mitStand(a, function () { T.lauf(a, tag, land); }); }
+  return { lauf: lauf, fuer: function (T) { var N = T.weg || finden(T); return N ? erstFragen(mitBlick(N, T)) : null; }, woanders: woanders, tabelle: tabelle, umzugsfrage: umzugsfrage, umzug: umzug, weg: weg, akte: K };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenVerzeichnis;

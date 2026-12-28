@@ -1657,6 +1657,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Person entfernt: ihr Name bleibt auch in den Merkern nicht liegen; „Rückgängig“ bringt eine offene Frage zurück | ✓ | `antwort-bindung` |
 | Karte mit anderem Vornamen überschrieben: jeder Antrag (auch zum ersten Mal geöffnet), Konto und Nummern, PC-Arbeitsplatz und kurzer Brief fragen zuerst „Ist das eine andere Person?“, vorher wird nichts gefüllt; eine Antwort gilt überall | ✓ | `personenfrage-paare` |
 | Weitergabe mit offener Personenfrage: der Empfänger wird gefragt, der alte Name geht nicht mit | ✓ | `personenfrage-paare` |
+| Fehltipp „Ja, eine andere Person“: nichts Altes gilt mehr; alter Name wieder da oder „Nein, nur berichtigt“ → alle Antworten, Konto und Nummern wieder da; sobald für die neue Person etwas eingetragen ist, endgültig weg | ✓ | `fehltipp` |
 | Kein Wechsel: alle Anträge nacheinander, keine Frage mehr als vor den Bindungen, beim zweiten Öffnen keine neue | ✓ | `ohne-wechsel` |
 
 ## Angaben nur einmal eingeben, richtige Person, Weitergabe (Auftrag David 27.12.2026)
