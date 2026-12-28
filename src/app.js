@@ -1615,7 +1615,7 @@
     return naechster + beachtenHtml(wege) + listen + '<div id="ergGenau" class="erg-genau" hidden></div>' + (fest ? '' : knopf) + reste + (fest ? knopf : '');
   }
   // Hilfen, die oben beim Namen genannt sind: Knopf und Überschrift im Kasten „Nächster Schritt“, die zwei Wege und die ernsten Hinweise. Sie stehen darunter immer sichtbar (Test [erg-inhalt])
-  var HINWEIS_NENNT = { 'z.uvgZuerst': ['uvg', 'kiz'], 'z.hluWg': ['hlu', 'wohngeld'], 'z.zuk.alg': ['alg1', 'ggeld', 'wohngeld', 'kiz'], 'z.zuk.kg': ['krankengeld', 'ggeld', 'wohngeld', 'kiz'], 'z.zuk.eg': ['elterngeld', 'ggeld', 'wohngeld', 'kiz'] };
+  var HINWEIS_NENNT = { 'z.ggVsWg': ['ggeld', 'wohngeld', 'kiz'], 'z.gsaWg': ['gsa', 'wohngeld'], 'z.uvgZuerst': ['uvg', 'kiz'], 'z.hluWg': ['hlu', 'wohngeld'], 'z.zuk.alg': ['alg1', 'ggeld', 'wohngeld', 'kiz'], 'z.zuk.kg': ['krankengeld', 'ggeld', 'wohngeld', 'kiz'], 'z.zuk.eg': ['elterngeld', 'ggeld', 'wohngeld', 'kiz'] };
   function obenGenannt(results, wege, naechster) {
     var ids = [(/data-antrag="([^"]*)"/.exec(naechster) || [])[1]], top = meistSatz({ results: results, wege: wege }) ? meistTop({ results: results, wege: wege }) : null;
     if (top && top.id) ids.push(top.id);
