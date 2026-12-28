@@ -42,7 +42,7 @@ function spur() {
 const kurz = (d) => (d.id ? '#' + d.id : d.kn ? '[' + d.kn + ']' : d.tk ? 't:' + d.tk : '„' + d.text + '“');
 const name = (d) => kurz(d) + (d.text && !kurz(d).startsWith('„') ? ' „' + d.text + '“' : '') + (d.nr ? ' (' + (d.nr + 1) + '.)' : '');
 TABELLE.ziele.forEach((e, i) => { e.nr = i; e.r = new RegExp('^(?:' + e.k + ')$', 'u'); e.ra = e.auf ? new RegExp(e.auf, 'u') : null; e.rt = e.text ? new RegExp('^(?:' + e.text + ')$', 'u') : null; e.rl = e.lage ? new RegExp('^(?:' + e.lage + ')$') : null; });
-const eintrag = (d, seite, lage) => TABELLE.ziele.find((e) => (!e.ra || e.ra.test(seite)) && (!e.rl || e.rl.test(lage)) && (e.r.test(kurz(d)) || (d.kn && e.r.test('[' + d.kn + ']')) || (d.id && e.r.test('#' + d.id)) || (d.tk && e.r.test('t:' + d.tk)) || e.r.test('„' + d.text + '“') || (d.kl && d.kl.split(/\s+/).some((c) => e.r.test('.' + c)))) && (!e.rt || e.rt.test(d.text)));
+const eintrag = (d, seite, lage) => TABELLE.ziele.find((e) => (!e.tag || e.tag === d.tag) && (!e.ra || e.ra.test(seite)) && (!e.rl || e.rl.test(lage)) && (e.r.test(kurz(d)) || (d.kn && e.r.test('[' + d.kn + ']')) || (d.id && e.r.test('#' + d.id)) || (d.tk && e.r.test('t:' + d.tk)) || e.r.test('„' + d.text + '“') || (d.kl && d.kl.split(/\s+/).some((c) => e.r.test('.' + c)))) && (!e.rt || e.rt.test(d.text)));
 // Auswahlfelder und Aufklapper versprechen kein Ziel: Sie müssen etwas bewirken und auf der Seite bleiben. Alles andere braucht einen eigenen Eintrag
 const VON_SELBST = [{ nr: -1, art: 'klappt', p: (d) => d.tag === 'summary' }, { nr: -2, art: 'waehlt', p: (d) => /^(checkbox|radio|switch)$/.test(d.art) }, { nr: -3, art: 'waehlt', gruppe: true, p: (d) => /^af(-id)?=/.test(d.kn) || / af-id=/.test(d.kn) }];
 const regel = (d, seite, lage) => eintrag(d, seite, lage) || VON_SELBST.find((e) => e.p(d));
@@ -134,7 +134,7 @@ async function lauf(browser, lage, breite) {
           if (wie === 'Knopf' && await kn.isVisible().catch(() => false)) await kn.click({ timeout: 1000 }).catch(() => {}); else if (wie === 'Browser') await page.goBack({ timeout: 1500 }).catch(() => {}); else await page.evaluate(() => { if (window.__fvZurueck) window.__fvZurueck(); });
           await ruhe(); const r = await O(), soll = e.zurueck || null;
           if (r.seite !== x.key && !(soll && passtSeite(soll, r.seite))) fund('Zurück (' + wie + ')', x.key, d, soll || x.key, 'von ' + o.seite + ' nach ' + r.seite);
-          else if (r.vorgang !== vor.vorgang) fund('Zurück (' + wie + ')', x.key, d, 'Vorgang „' + vor.vorgang + '“', '„' + r.vorgang + '“');
+          else if (r.vorgang !== (e.vorgang ? o : vor).vorgang) /* „Fall öffnen“ wechselt den Vorgang gewollt: Er bleibt danach offen */ fund('Zurück (' + wie + ')', x.key, d, 'Vorgang „' + vor.vorgang + '“', '„' + r.vorgang + '“');
           else { const y0 = d.y0 || 0; if (r.seite === x.key && y0 > 0 && Math.abs(r.y - y0) > 250) fund('Zurück (' + wie + ')', x.key, d, 'gleiche Stelle ' + y0, 'Stelle ' + r.y); }
         }
       }
@@ -186,7 +186,7 @@ async function suche(browser) {
   await browser.close();
   const g = new Map(); alle.forEach((f) => { const k = [f.art, f.seite, f.knopf, f.soll, f.ist].join('|'); const y = g.get(k) || Object.assign({ orte: [] }, f); y.orte.push(f.wo); g.set(k, y); });
   // Bekannte Funde an fremden Stellen (mit Grund in der Tabelle): nennen, nicht rot
-  g.forEach((f, k) => { const b = (TABELLE.bekannt || []).find((x) => x.art === f.art && new RegExp(x.seite).test(f.seite) && new RegExp(x.knopf).test(f.knopf)); if (b) { g.delete(k); console.log('bekannt [klick-ziele] ' + f.seite + ' · ' + f.knopf + ': ' + b.grund); } });
+  g.forEach((f, k) => { const b = (TABELLE.bekannt || []).find((x) => new RegExp('^' + x.art + '$').test(f.art) && (!x.ist || new RegExp(x.ist).test(f.ist)) && new RegExp(x.seite).test(f.seite) && new RegExp(x.knopf).test(f.knopf)); if (b) { g.delete(k); console.log('bekannt [klick-ziele] ' + f.seite + ' · ' + f.knopf + ': ' + b.grund); } });
   g.forEach((f) => console.log('FAIL [klick-ziele] ' + f.art + ' · ' + f.seite + ' · ' + f.knopf + ' · sollte: ' + f.soll + ' · war: ' + f.ist + '  (' + f.orte.join(', ') + ')'));
   console.log(g.size ? '[klick-ziele] ' + g.size + ' Funde' : '[klick-ziele] jeder Klick führt ans richtige Ziel'); process.exit(g.size ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

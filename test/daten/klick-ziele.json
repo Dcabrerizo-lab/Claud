@@ -127,7 +127,7 @@
   {"k": "#ac\\d-.*", "art": "macht", "wirkungslos": true},
   {"k": ".aw-zur-mappe|„Zur Antragsmappe“", "art": "geht", "ziel": "leistungen(/.*)? \\[mappe\\]", "h": "Antragsmappe"},
   {"k": "\\[aw-start=(\\w+)\\]", "text": "Antrag ausfüllen lassen", "art": "geht", "ziel": "leistungen(/.*)? :$1(/.*)?", "gruppe": true},
-  {"k": "„Antrag ausfüllen lassen“", "auf": "^ordner/antraege", "art": "geht", "ziel": "ordner/antraege :\\w+(/.*)?", "gruppe": true},
+  {"k": "„Antrag ausfüllen lassen“", "auf": "^ordner/antraege", "tag": "button", "art": "geht", "ziel": "ordner/antraege :\\w+(/.*)?", "gruppe": true, "warum": "nur der Knopf am Antrag; die gleich benannte Zeile darunter klappt die Liste aller Anträge auf"},
   {"k": "\\[afh(-wahl)?=(\\w+)\\]|\\[afh=.*", "art": "geht", "ziel": "[^ ]+ \\[mappe\\]", "h": "Ausfüllhilfe|ausfüllen|Antrag", "zurueck": false},
   {"k": "t:f.share", "art": "macht", "aus": "teilen"},
   {"k": "„(Worum geht es|Bis wann)\\?“", "auf": "^ordner/fristen", "art": "macht", "warum": "Fehlerliste: springt zum Feld"},
@@ -239,6 +239,7 @@
   "o-import": {"ziel": "ordner", "oben": "#kwImport > summary"}
  },
  "bekannt": [
+  {"art": "Zurück \\(.*", "seite": "ordner/antraege", "knopf": "Antrag ausfüllen lassen", "ist": ":ggeld/", "grund": "angefangener Antrag Grundsicherungsgeld öffnet bei der offenen Frage, „Zurück“ führt eine Antragsseite zurück statt zu „Meine Anträge“; src/antragsweg.js, gemeldet 28.12.2026"},
   {"art": "gleiche Beschriftung", "seite": ":wbs/", "knopf": "Deine jetzige Wohnung", "grund": "zwei Themen „Deine jetzige Wohnung“ in der Liste links; src/fragen/wbs.js, gemeldet 28.12.2026"},
   {"art": "gleiche Beschriftung", "seite": "", "knopf": "(navFristen|apR-fristen)", "grund": "Menü „Fristen“ = alle Fälle mit Frist, Reiter „Fristen“ = dieser Fall. Vorschlag „Alle Fristen“ liegt bei David, 28.12.2026"},
   {"art": "gleiche Beschriftung", "seite": "schluss:weiterbewilligung", "knopf": "Arbeit und Ausbildung", "grund": "zwei Zeilen „Arbeit und Ausbildung“ für zwei Personen oder Seiten ohne Unterscheidung; src/antragsfragen.js, gemeldet 28.12.2026"},

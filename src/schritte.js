@@ -16,6 +16,7 @@ var Schritte = (function () {
   var pos = '';          // aktuelle Frage (id), 'uebersicht' oder 'ergebnis'
   var ja = {};           // beantwortete Fragen
   var zurUeb = false;    // nach „ändern“ zurück zur Übersicht
+  var uebY = 0;          // so weit war die Übersicht gerollt, als „ändern“ angetippt wurde
   var vonUeb = '';       // diese Frage wurde mit „ändern“ aus der Übersicht geöffnet: „← Zurück“ führt wieder dorthin, nicht zur Frage davor (Fund 28.12.2026, Test [klick-ziele])
   var nurB = '', vonPos = '', eingabe = null; // „ändern“ an einem Abschnitt: sein Kürzel und die Seite davor; Prüfung der getippten Zahl
   var warnOk = '';       // ungewöhnliche Zahl einmal bestätigt
@@ -350,7 +351,16 @@ var Schritte = (function () {
   function darfWeg() { return !eingabe || !box || !box.querySelector('#sfIn') || eingabe(); }
   // „ändern“ an einem Abschnitt (PC): alle seine Fragen mit Antwort; danach zurück dahin, wo man war
   function abschnittZu() { nurB = ''; zurUeb = false; }
-  function abschnittWeiter() { var von = vonPos, o = ersteOffene(); abschnittZu(); geheZu(von === 'ergebnis' && !o ? 'ergebnis' : o || 'uebersicht'); }
+  function abschnittWeiter() { var von = vonPos, o = ersteOffene(); abschnittZu(); vonUeb = o; uebY = 0; geheZu(von === 'ergebnis' && !o ? 'ergebnis' : o || 'uebersicht'); }
+  // Aus einer mit „ändern“ geöffneten Frage zurück: dieselbe Zeile der Übersicht, nicht oben (Fund 28.12.2026, Test [klick-ziele])
+  function zeileZeigen(id) {
+    var y = uebY, los = function () {
+      var b = pos === 'uebersicht' && box && box.querySelector('[data-aendern="' + id + '"]'); if (!b) return;
+      for (var d = b.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+      try { b.focus({ preventScroll: true }); window.scrollTo(0, y); } catch (e) { b.focus(); }
+    };
+    los(); setTimeout(los, 60); // die Schritte links (PC) zeichnen sich erst danach
+  }
   function geheZu(p, fokus) {
     if (nurB && p !== 'uebersicht' && !(fr(p) && fr(p).b === nurB)) abschnittZu();
     if (p !== vonUeb) vonUeb = '';
@@ -503,7 +513,7 @@ var Schritte = (function () {
 
   function binden(f) {
     var s = S(), q = function (sel) { return box.querySelector(sel); }; eingabe = null; if (f.id === 'kids') kidsMerken();
-    var zb = q('#sfZurueck'); if (zb) zb.addEventListener('click', function () { if (darfWeg()) geheZu(zb.getAttribute('data-zu')); });
+    var zb = q('#sfZurueck'); if (zb) zb.addEventListener('click', function () { if (!darfWeg()) return; var ab = vonUeb; geheZu(zb.getAttribute('data-zu')); if (ab && pos === 'uebersicht') zeileZeigen(ab); });
     if (f.art === 'wahl') {
       var o = opts(f, s), weg2 = false;
       box.querySelectorAll('[data-i]').forEach(function (b) {
@@ -615,7 +625,7 @@ var Schritte = (function () {
     } else h += karten + weiter;
     box.innerHTML = h;
     var zb = box.querySelector('#sfZurueck'); if (zb) zb.addEventListener('click', function () { geheZu(zb.getAttribute('data-zu')); });
-    box.querySelectorAll('[data-aendern]').forEach(function (b) { b.addEventListener('click', function () { zurUeb = true; vonUeb = b.getAttribute('data-aendern'); geheZu(vonUeb); }); });
+    box.querySelectorAll('[data-aendern]').forEach(function (b) { b.addEventListener('click', function () { zurUeb = true; vonUeb = b.getAttribute('data-aendern'); uebY = window.scrollY || 0; geheZu(vonUeb); }); });
     box.querySelector('#sfErgebnis').addEventListener('click', function () { if (nurB) abschnittWeiter(); else geheZu('ergebnis'); });
   }
 
