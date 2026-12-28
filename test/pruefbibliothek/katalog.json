@@ -1742,6 +1742,25 @@
    "stufe": 1
   },
   {
+   "id": "be-fall-wege",
+   "bereich": "Bedienung",
+   "pruefung": "Beratung: „Zurück“ in Fristen, Pflege und Briefe eines Falls führt in den Reiter, aus dem man kam, nie auf die Fallliste; Ordner hat „Für Klient zusammenstellen“; „Neu“ in der Fallliste nur ohne Eintrag, danach „In Arbeit“; Landespflegegeld unter „Meine Anträge“ auch bei Anschrift außerhalb Bayerns",
+   "herkunft": "Liste David 28.12.2026",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fall-wege-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "be-stelle",
    "bereich": "Bedienung",
    "pruefung": "Nichts verlieren: Rückweg aus den Einstellungen auf dieselbe Seite im Antrag; Rückfrage, bevor gefundene Beträge vom Kontoauszug verworfen werden; Bescheid prüfen: Einlese-Knöpfe als eine Zeile, sobald das Formular offen ist",

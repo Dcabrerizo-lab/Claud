@@ -162,6 +162,7 @@ var Design = (function () {
       }).observe(appEl, { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true, subtree: true, childList: true });
     }
     var s = $('navSuche'); if (s) s.addEventListener('click', function () { if (typeof Suche !== 'undefined' && Suche.oeffnen) Suche.oeffnen(); });
+    var ok = $('orKlient'); if (ok) ok.addEventListener('click', function () { var k = $('kbOpen'); if (k) k.click(); }); // Mein Ordner in der Beratung: „Für Klient zusammenstellen“
     var f = $('dwFrist'); if (f) f.addEventListener('click', function () { if (typeof Suche !== 'undefined' && Suche.gehe) Suche.gehe('o-fristen'); });
     Object.keys(ZIEL).forEach(function (id) { var k = $(id); if (k) k.addEventListener('click', function () { gehe(id); }); });
     // Seitenleiste (Beratungsmodus am PC): „Fälle“ zeigt alle Fälle, „Fristen“ nur Fälle mit offener Frist, „Statistik“ wie der Kurzzugriff

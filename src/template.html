@@ -2164,6 +2164,7 @@
   html.design-weich #appnav > .mn-trenn { display: block; flex: none; width: auto; margin: auto 14px 8px; border: 0; border-top: 1px solid var(--line); }
   html.design-weich #appnav > .nav-sprache > .mn-wert { margin-inline-start: auto; color: var(--muted); }
   html.schrift-gross.design-weich #appnav > .nav-sprache { flex-wrap: wrap; } html.schrift-gross.design-weich #appnav > .nav-sprache > .mn-wert { flex: 1 0 calc(100% - 38px); margin-inline-start: 38px; } /* große Schrift: gewählte Sprache in eigener Zeile, kein Umbruch mitten im Wort */
+  html:not(.ber-an) .or-klient { display: none; }
   html.design-weich #appnav > .nav-stat, html.design-weich #appnav > .dw-marke { display: none; }
   /* Beratungsmodus am PC: Fälle, Fristen, Statistik statt Start und Mein Ordner (die stehen im Fall als Reiter) */
   @media (min-width: 64em) {
@@ -2848,6 +2849,8 @@
         <h3 class="or-h" id="orInhaltH" hidden></h3>
         <ul id="ordnerKarten" class="zeilen"></ul>
         <div id="ordnerUnten"></div>
+        <!-- Beratung: dem Klienten etwas mitgeben (dasselbe Blatt wie im Ergebnis, src/klient.js #kbOpen; Klick in src/design.js). Nur mit html.ber-an -->
+        <div class="btns or-klient"><button type="button" class="btn ghost" id="orKlient" data-t="kb.btn"></button></div>
         <!-- An meine Beratungsstelle geben (src/klient.js rsZeichnen, 2-W1 13.12.2026): ganzer Vorgang verschlüsselt per QR-Code oder SoLo-Datei; nur außerhalb des Beratungsmodus -->
         <details class="kw-import kw-aus" id="kwAus" hidden>
           <summary data-t="kw.aus.h"></summary>
