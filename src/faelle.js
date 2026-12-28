@@ -84,7 +84,9 @@ var Faelle = (function () {
       if (!zu && !v.name && ctx.leer(v)) return; // leerer Standard-Vorgang: kein Fall
       var f = zu ? null : naechsteFrist(fr[v.id], heute), s = zu ? null : status(an[v.id]);
       var m = zu ? {} : { check: checkAngaben(st[v.id]), pflege: mitAngaben(pf[v.id]), bescheid: !!(s && (s.s === 'bescheid' || s.s === 'wid')) || widerspruchDa(sw[v.id]) };
-      out.push({ v: v, zu: zu, offen: v.id === aktiv, f: f, tage: f && f.bis ? tageBis(heute, f.bis) : null, s: s, m: m });
+      // „Neu“: angelegt oder eingelesen und seitdem nichts eingetragen; ab der ersten Angabe „In Arbeit“, mit einem Antrag dessen Stand (28.12.2026, Test [bw-status])
+      var arbeit = !zu && !s && (m.check || m.pflege || m.bescheid || !!f) && (v.geaendert || 0) > (v.erstellt || 0);
+      out.push({ v: v, arbeit: arbeit, zu: zu, offen: v.id === aktiv, f: f, tage: f && f.bis ? tageBis(heute, f.bis) : null, s: s, m: m });
     });
     out.sort(function (a, b) {
       var ra = a.f ? (a.f.bis ? 0 : 1) : 2, rb = b.f ? (b.f.bis ? 0 : 1) : 2;
@@ -266,7 +268,7 @@ var Faelle = (function () {
       tr.appendChild(c3);
       var c4 = el('td', 'bw-c4');
       var sk = z.zu ? 'gesp' : z.s ? z.s.s : 'neu';
-      var st = el('span', 'bw-st ' + sk, z.zu ? t('bw.st.gesp') : z.s ? t('ant.s.' + z.s.s) : t('bw.st.neu'));
+      var st = el('span', 'bw-st ' + sk, z.zu ? t('bw.st.gesp') : z.s ? t('ant.s.' + z.s.s) : t(z.arbeit ? 'bw.st.arbeit' : 'bw.st.neu'));
       c4.appendChild(st);
       if (z.s && z.s.n > 1) c4.appendChild(el('span', 'bw-plus', t('bw.plus', { n: String(z.s.n - 1) })));
       tr.appendChild(c4);
