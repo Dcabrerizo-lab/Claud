@@ -364,7 +364,7 @@ var Antragsweg = (function () {
     A().menschMerken(c.akte); // steht auf einer Karte jetzt sicher jemand anderes?
     if (seite !== 'haushalt' && AN()) AN().hauptAufraeumen(c.akte); // nicht, solange die Namen gerade getippt werden
     if (seite !== 'haushalt' && AN() && AN().hauptOffene(c.akte).length) seite = 'haushalt'; // erst die Frage, wer auf der Karte steht; vorher nichts auf die Karte schreiben
-    A().folgern(c.akte, tag(), privat); A().wohnungMerken(c.akte); if (seite !== 'haushalt') weg = null; vorbelegt = {};
+    A().folgern(c.akte, tag(), privat); A().wohnungMerken(c.akte); if (FB()) FB().merken(c.akte, tag()); if (seite !== 'haushalt') weg = null; vorbelegt = {};
     box.textContent = ''; box.className = 'aw';
     if (seite === 'paket') { paket(); return; }
     var l = sichtbar(), i = Math.max(0, l.map(function (s) { return s[0]; }).indexOf(seite)), s = S[seite], neu = ungesehen(), fertigN = l.filter(function (x) { return !offenAuf(x[0]).length && neu.indexOf(x[0]) < 0; }).length;

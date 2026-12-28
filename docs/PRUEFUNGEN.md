@@ -736,6 +736,18 @@ Qualitätstor Punkt 3 (13.12.2026, Bewertung geändert durch David am 14.12.2026
 
 **Hängende Tests (19.12.2026):** `test/haenger.js` ist jedem Test vorgeschaltet (`tools/tests.js`, Mutationswerkzeuge). Endet ein Test, ohne ein Ergebnis zu melden, ist er rot; vorher galt er als grün, weil Node sich beim Warten auf ein nie kommendes Versprechen mit 0 beendet. Ein neuer Test muss deshalb am Ende ein Ergebnis ausgeben (z. B. „… bestanden“).
 
+## Klick-Ziele
+
+Auftrag David 27.12.2026: Jeder Klick führt dorthin, wo er soll. `test/test-klick-ziele.js` (Marke `[klick-ziele]`), Ablauf `klick-ziele.yml` (zwölf Teile, bei Änderungen an der Oberfläche).
+
+| Datei | Inhalt |
+|---|---|
+| `test/daten/klick-ziele.json` | Zieltabelle: welches Ziel die Beschriftung verspricht (Seite, Überschrift, Adresse), Ziele der Suche, bekannte Funde mit Grund |
+| `test/klick-lagen.js` | Lagen: in welchem Zustand die App steht (leer, Antrag angefangen, drei Fälle …) |
+
+**Rot, was tun?** „ohne Eintrag“: neuer Knopf. Erst aus der Beschriftung aufschreiben, wohin er führen soll, dann in die Tabelle eintragen. „Ziel“, „Überschrift“, „Zurück“, „Suche“: Der Knopf führt woanders hin; App reparieren, nicht die Tabelle. „ohne Wirkung“: Knopf tut nichts.
+Lokal nur ein Stück: `node test/test-klick-ziele.js --lage check --breite 390 --zeit 200`, mit `KZ_LOG=1` jeder Klick einzeln; Suche allein: `--lage keine --suche 1`.
+
 ## Browser-Technik WebKit und Firefox
 
 Qualitätstor Punkt 7 (13.12.2026). `test/test-browser-engines.js` (Marke `[engines]`), Liste `test/listen/browser-engines.txt`, Workflow `browser-engines.yml` (Matrix webkit, firefox; bei Code-PRs als eigener Check, nicht Pflicht; sonntags; Issue `pruefung-engines` bei Rot auf main). Drei Teile: `seiten` (jede Seite der Seitenkarte, alle drei Fassungen: erreichbar, keine Fehler, nichts Kaputtes, kein seitliches Scrollen, kein Netz), `ablaeufe` (Check → Ergebnis → Antragsmappe → Brief „Text einfügen“ → Frist → Mein Ordner → „An meine Beratungsstelle geben“ → Beratungsmodus → Datei mit Code empfangen; Pflege-Datei nimmt die Vollversion an), `e2e` (e2e-rundgang, -briefe, -pflege, -variante-kinder mit `BROWSER=…`). Befund abarbeiten: lokal `npx playwright install webkit firefox`, dann `BROWSER=webkit node test/test-browser-engines.js --teil ablaeufe`; Werkzeug-Effekt (Zeitablauf) oder echter Engine-Unterschied? Echte Funde in `src/` beheben, Test bleibt.

@@ -1196,7 +1196,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-anzeige.js"
+    "test/test-anzeige.js#anzeige-rechnung"
    ],
    "fassungen": [
     "start"
@@ -1251,7 +1251,7 @@
   {
    "id": "nv-ruecksprung",
    "bereich": "Bedienung",
-   "pruefung": "Schnell weitertippen, während der Browser noch zurückgeht (popstate verzögert, auch über 1,5 s): kein Rücksprung auf Start; echtes Zurück, Vorwärts, Android-Taste und Direktlink unverändert",
+   "pruefung": "Schnell weitertippen, während der Browser noch zurückgeht (popstate verzögert, auch über 1,5 s): kein Rücksprung auf Start; echtes Zurück, Vorwärts, Android-Taste und Direktlink unverändert; nach „Zurück“ rückt die Seite an die alte Stelle, aber nie mehr, sobald jemand tippt, rollt oder eine Taste drückt",
    "herkunft": "Fund 25.12.2026 (alter Fehler)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -4474,7 +4474,7 @@
   {
    "id": "rs-seiten-aufbau",
    "bereich": "Bedienung",
-   "pruefung": "Alle Seiten nach derselben Logik (docs/SEITEN-AUFBAU.md): Leiste oder Menü da, gleicher linker Rand und gleiche rechte Spalte, höchstens ein Hauptknopf, Weg zurück, am PC weißer Grund, Listen der PC-Ansicht nie auf dem Papier; jede Seite der Seitenkarte und die Seiten des Antrags, PC und Handy; Ausnahmen nur mit Grund",
+   "pruefung": "Alle Seiten nach derselben Logik (docs/SEITEN-AUFBAU.md): Leiste oder Menü da, gleicher linker Rand und gleiche rechte Spalte, höchstens ein Hauptknopf, Weg zurück, am PC weißer Grund, Listen der PC-Ansicht nie auf dem Papier; jede Seite der Seitenkarte und die Seiten des Antrags, PC und Handy; Ausnahmen nur mit Grund; nicht zu viel auf einmal: Obergrenzen für Wörter und Bildschirme je Seitenart, auch am Handy auf Russisch und Arabisch [dichte]; kein Knopf bis an den Kartenrand [kartenrand]",
    "herkunft": "Vorgabe David (25.12.2026)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -4499,6 +4499,215 @@
    "risiko": "hoch",
    "test": [
     "test/test-kinderzahl.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-rs-leerer-vorgang",
+   "bereich": "Bedienung",
+   "pruefung": "Rückweg aus der Ansicht für Ratsuchende nach dem Schließen: ein Fall + nachweislich leerer Vorgang geht ohne PIN; jeder andere Inhalt (Name, Frist, Notiz, jeder Datenschlüssel, gesperrt, nicht lesbar) zählt mit; mit PIN wird sie verlangt; leer geöffnet neben einem Fall: erst PIN [rs-leerer-vorgang]",
+   "herkunft": "Liefer-Test 28.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rs-leerer-vorgang.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-rs-meldungen",
+   "bereich": "Bedienung",
+   "pruefung": "Ansicht für Ratsuchende einschalten: jede offene Meldung, Rückfrage oder Eingabe zu einem anderen Fall verschwindet, „Rückgängig“ holt keinen gelöschten Fall zurück [rs-meldungen]",
+   "herkunft": "Prüfer-Fund 28.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rs-meldungen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-check-rueckwege",
+   "bereich": "Bedienung",
+   "pruefung": "Check: gleiche Postleitzahl behält Ort und Mietenstufe, andere verwirft sie [plz-ort-bleibt]; auch unbekannt, unvollständig oder leer; nachgeholte Frage: danach keine beantwortete noch einmal [nachgefragt]; „Zurück“ aus jeder Lage bis zur ersten Frage ohne Kreis [zurueck-verlauf]",
+   "herkunft": "Liefer-Test 28.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-check-rueckwege.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-erg-inhalt",
+   "bereich": "Bedienung",
+   "pruefung": "Ergebnisseite mit Zeilen: 240 Zufallshaushalte in 13 Sprachen, jede Leistung genau einmal in der Liste ihrer Stufe, Betrag, Stelle, Hinweis, Entweder-oder, Knopf und Zahl vollständig, ernste Hinweise nie zugeklappt, Ergebnisblatt mit denselben Hinweisen; oben genannte Hilfen stehen offen, „Am meisten bringt dir“ nie kleiner als eine Zeile, offener Unterhalt auch oben [erg-inhalt]",
+   "herkunft": "Auftrag David 28.12.2026 (Ergebnisseite: alles berücksichtigen, übersichtlich, keine Fehler)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-anzeige.js#erg-inhalt"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-erg-zeilen",
+   "bereich": "Bedienung",
+   "pruefung": "Ergebnisseite im Browser: Zeile mit Tastatur und Vorlesen [erg-zeile], Betrag in 13 Sprachen und drei Breiten in Liste und Karte gleich [betrag-ueberall], Rückweg zur selben Zeile an derselben Stelle [erg-rueckweg], „Genauer rechnen“ oben, wenn die Einstufung unsicher ist [genau-oben], Drucken aufgeklappt",
+   "herkunft": "Auftrag David 28.12.2026 (Ergebnisseite: alles berücksichtigen, übersichtlich, keine Fehler)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-ergebnis-zeilen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-reise-eingaben",
+   "bereich": "Bedienung",
+   "pruefung": "Drei Haushalte (allein mit Kind, Paar mit zwei Kindern, Rentnerin mit Pflegegrad) vom Check durch bis zu sechs Anträge: Wer etwas noch einmal tippen muss, macht den Test rot; Ausnahmen nur mit Grund; anderer Vorgang sieht nichts; am PC-Arbeitsplatz dieselben Vorschläge [reise-eingaben]",
+   "herkunft": "Auftrag David 27.12.2026 (einmal eingeben, überall übernehmen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-reise-eingaben.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-einmal-eingeben",
+   "bereich": "Bedienung",
+   "pruefung": "Übernahmen aus Check und Bescheid und „wie bei dir“ in beide Richtungen: kommt an, was passt (Postleitzahl, Miete, Heizkosten, Brutto, Pflegegrad, Nummer der Bedarfsgemeinschaft, Ende); nichts bei anderer Person, Umzug, Eigentum, Mitbewohnern, Netto, fremdem oder unbestätigtem Bescheid; geleert bleibt leer; ehrliche Herkunft [einmal-eingeben]",
+   "herkunft": "Auftrag David 27.12.2026 (einmal eingeben, überall übernehmen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-einmal-eingeben.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-quelle-gilt",
+   "bereich": "Bedienung",
+   "pruefung": "Kein Nachweis = kein Angebot: jeder übernommene Wert (Miete, Heizkosten, Postleitzahl, Pflegegrad, Brutto je Person, Bescheid) mal jede Wechselart (andere Person, andere Wohnung, Karte neu, Frage offen) mal Herkunft der Akte (neu geladen, ohne Merker, altes Format, Weitergabe hin, zurück, ungeöffnet); Gegenprobe ohne Wechsel; Form des Nachweises in der Weitergabe; Einkommen ab dem Folgemonat gekennzeichnet; Gegenseite: fehlende Einnahme aus dem Check hält „Weiter“ immer an, auch nach jedem Wechsel; „Stimmt nicht mehr“ nur für denselben Stand; Notschalter schaltet nur das Anbieten ab [quelle-gilt]",
+   "herkunft": "Prüferfunde 28.12.2026 (zwei ernste: alter Wert für die neue Person bei offener Frage und nach der Weitergabe)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-quelle-gilt.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-quelle-kette",
+   "bereich": "Bedienung",
+   "pruefung": "In der gebauten App mit zwei Fällen: Nummer aus dem Bescheid und Miete aus dem Check nur im eigenen Fall, nicht nach Schließen, Umzug, Personenwechsel, Neuladen oder in einer Akte ohne Nachweis; im Check nachträglich ergänzte Rente wird im Antrag genannt und hält an [quelle-kette]",
+   "herkunft": "Prüferfunde 28.12.2026 (zwei ernste: alter Wert für die neue Person bei offener Frage und nach der Weitergabe)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-quelle-gilt.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-wg-themen",
+   "bereich": "Bedienung",
+   "pruefung": "Vorschau der Weitergabe: jede Gesundheitsangabe an jeder Stelle der Akte (Antwort, Merker aus dem Check, gestrichen, „Stimmt nicht mehr“) steht als Thema da oder geht nicht mit; ohne Check kein Merker daraus; Aufenthalt nur mit eigenem Haken; Empfänger ohne Check arbeitet weiter [wg-themen]",
+   "herkunft": "Prüferfund 28.12.2026 (Datenschutz: Schwangerschaft ging mit, Vorschau nannte „Gesundheit“ nicht)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-themen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-liste-fehlt",
+   "bereich": "Bedienung",
+   "pruefung": "Fehlt in einer Gruppe von Feldern etwas, wird nur rot, was wirklich fehlt: nie „(freiwillig)“, nie eine schon beantwortete Auswahl; was „(freiwillig)“ heißt, hält nie auf (alle Anträge; Kindergeld: anderer Elternteil) [liste-fehlt]",
+   "herkunft": "Durchgang am Bildschirm bis zur PDF 27.12.2026",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-schirm-funde.js"
    ],
    "fassungen": [
     "start"
@@ -9524,6 +9733,25 @@
    "risiko": "hoch",
    "test": [
     "test/test-weitergabe-werte.js#wg-kgnr"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-klick-ziele",
+   "bereich": "Bedienung",
+   "pruefung": "Jeder Klick führt dorthin, wo er soll [klick-ziele]: jeder Knopf, Link, Reiter und Menüpunkt in elf Lagen (leer, Check, Antrag angefangen, Brief mit Frist, mehrere Vorgänge, Beratung mit 0, 1 und 3 Fällen, im Fall, Klientenansicht) und auf der Schlussseite von 20 Anträgen, Handy und PC, gegen die Zieltabelle; danach zurück an dieselbe Stelle im selben Vorgang; jeder Treffer der Suche; neuer Knopf ohne Eintrag, Knopf ohne Wirkung und falsche Adresse sind rot",
+   "herkunft": "Auftrag David 27.12.2026 („Dass jeder Klick dich dahin bringt, wo er soll“)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-klick-ziele.js#klick-ziele"
    ],
    "fassungen": [
     "start"
