@@ -1571,6 +1571,10 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Weitermachen nach reinem Antippen: jeder Antrag, zweiter Antrag, alter Vorgang daneben, Sprachwechsel, PIN, gesperrter Vorgang, automatisch gelöscht, anderer Brief (Prüfer-Fund 27.12.2026) | ✓ | `spaeter-tippen` |
 | „Später weitermachen“, „Weitermachen“ und „Gespeichert.“ nach jedem Sprachwechsel in der gewählten Sprache (Zufallsreise, 27.12.2026) | ✓ | `spaeter-sprache` |
 | Drei Haushalte vom Check durch bis zu sechs Anträge: nichts wird zweimal getippt, Ausnahmen nur mit Grund (David 27.12.2026) | ✓ | `reise-eingaben` |
+| Ergebnisseite: Jede Leistung, jeder Betrag, Hinweis und Knopf steht in der neuen Seite, offen oder zugeklappt, gleiche Zahlen überall, auch auf dem Ergebnisblatt, in 13 Sprachen (David 28.12.2026) | ✓ | `erg-inhalt` |
+| Ergebniszeile: Knopf mit Zustand, Tastatur, Vorlesen; Drucken klappt alles auf (David 28.12.2026) | ✓ | `erg-zeile` |
+| Zurück aus Antrag, Erklärung oder Ergebnisblatt: dieselbe Zeile an derselben Stelle, Handy und PC (David 28.12.2026) | ✓ | `erg-rueckweg` |
+| Ändert eine offene Frage die Einstufung, steht „Genauer rechnen“ auch oben (David 28.12.2026) | ✓ | `genau-oben` |
 | Einmal eingeben: Angaben aus Check und bestätigtem Bescheid erscheinen im Antrag als Vorschlag mit Herkunft, nie bei anderer Person, nach Umzug oder aus einem fremden Brief (David 27.12.2026) | ✓ | `einmal-eingeben` |
 | Fragen im Antrag: rot wird nur, was fehlt, nie „(freiwillig)“ oder schon Beantwortetes; „(freiwillig)“ hält nie auf (Fund 27.12.2026) | ✓ | `liste-fehlt` |
 | „Im Brief gelesen“ zeigt die Zeile, wie sie im Brief steht (Fund 27.12.2026) | ✓ | `gelesen-zeile` |

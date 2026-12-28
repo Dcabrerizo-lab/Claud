@@ -32,6 +32,12 @@ Vorgabe David, 25.12.2026. Gilt für jede Seite von SoLo, neue und alte. Der Tes
 - Zu lang? Zuerst Doppeltes streichen, dann Erklärungen zuklappen. **Nie zuklappen:** Fristen, Beträge, Warnungen, „gibt es nicht gleichzeitig“, „nicht zusammenzählen“ und dass das Amt entscheidet.
 - Ausnahmen stehen mit Grund und eigener Obergrenze in `GRENZEN`. Auch sie dürfen nicht wachsen.
 
+**Ergebnisseite (Entwurf von David gesehen 28.12.2026):** Überschrift mit Zahl → Kasten „Am meisten bringt dir“ mit dem einzigen Hauptknopf → ein Kasten mit Balken links für alle ernsten Hinweise (auch Entweder-oder) → „Wahrscheinlich (n)“ als offene Liste → „Möglich (n)“ und „Schon vorhanden (n)“ zugeklappt → „Genauer rechnen“ → Tipps → „Wahrscheinlich nicht passend“ → Drucken.
+- Zeile = Name und Betrag, antippen zeigt die ganze Karte. Zuklappen und kürzen, nie weglassen (Test `[erg-inhalt]`, 13 Sprachen).
+- „Möglich“ steht offen, wenn nichts wahrscheinlich ist oder oben eine mögliche Hilfe empfohlen wird.
+- Kann eine offene Frage die Einstufung ändern, steht der Satz mit „Genauer rechnen“ auch oben (Test `[genau-oben]`).
+- Zurück aus Antrag oder Erklärung: dieselbe Zeile, dieselbe Stelle (Test `[erg-rueckweg]`). Am PC steht die Liste links, rechts die gewählte Hilfe.
+
 **Gleiche Wörter:** Weiter · Zurück · ändern · Später · Antrag ausfüllen · Mein Ordner · Fristen · Meine Anträge · wahrscheinlich / möglich.
 
 ## Bausteine

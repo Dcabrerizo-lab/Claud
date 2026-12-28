@@ -1699,9 +1699,9 @@
     // SGB II beantragt hat, verliert diesen Zugang (§ 6a Abs. 1a Nr. 3 BKGG, gesetze-im-internet.de, Abruf 21.11.2026)
     var mehr = (w.rente ? [] : (mitKiz ? ['weg.kv'] : []).concat([w.lage === 'wahl' ? 'weg.dringendWahl' : 'weg.dringend'])).concat(['weg.abgelehnt'], kinder && !w.rente ? ['weg.beide'] : []);
     var titel = vor ? t('erg.weg.h', { a: wegName(w, reihe[0]), b: wegName(w, reihe[1]) }) : t('weg.h');
-    var summen = '<ul class="weg-summen">' + reihe.map(zeile).join('') + '</ul>' + (beideBetrag ? '<p class="small weg-nicht">' + esc(t('weg.nichtZaehlen')) + '</p>' : '');
+    var summen = '<ul class="weg-summen">' + reihe.map(zeile).join('') + '</ul>', nicht = beideBetrag ? '<p class="small weg-nicht">' + esc(t('weg.nichtZaehlen')) + '</p>' : ''; // „nicht zusammenzählen“ bleibt immer offen
     return '<div class="wege" id="wege"><h4 id="h-wege">' + esc(titel) + '</h4>' +
-      '<p class="wege-lage">' + esc(wegLageSatz(w)) + '</p>' + (vor ? '' : summen) +
+      '<p class="wege-lage">' + esc(wegLageSatz(w)) + '</p>' + (vor ? '' : summen) + nicht +
       mehrHtml((vor ? summen : '') + '<ul>' + mehr.map(function (k) { return '<li>' + esc(tL(k)) + '</li>'; }).join('') + '</ul>', t('weg.mehr')) + (deKnopf() ? '<p class="wege-fuss">' + deKnopf() + '</p>' : '') + '</div>';
   }
 
