@@ -1569,6 +1569,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Beratung am PC: der nächste Fall beginnt beim Reiter „Angaben“ (Fund 27.12.2026) | ✓ | `ap-reiter-fall` |
 | Weitermachen führt in den angefangenen Antrag und zu den Werten eines nur eingelesenen Briefs, nicht in einen leeren Ordner (Fund 27.12.2026) | ✓ | `spaeter-antrag`, `spaeter-gelesen` |
 | Weitermachen nach reinem Antippen: jeder Antrag, zweiter Antrag, alter Vorgang daneben, Sprachwechsel, PIN, gesperrter Vorgang, automatisch gelöscht, anderer Brief (Prüfer-Fund 27.12.2026) | ✓ | `spaeter-tippen` |
+| Jeder Klick führt dorthin, wo er soll: alle Knöpfe, Reiter, Links und Suchtreffer in elf Lagen und am Ende von 20 Anträgen, Handy und PC, gegen die Zieltabelle; zurück an dieselbe Stelle (Auftrag David 27.12.2026) | ✓ | `klick-ziele` |
 | „Später weitermachen“, „Weitermachen“ und „Gespeichert.“ nach jedem Sprachwechsel in der gewählten Sprache (Zufallsreise, 27.12.2026) | ✓ | `spaeter-sprache` |
 | Drei Haushalte vom Check durch bis zu sechs Anträge: nichts wird zweimal getippt, Ausnahmen nur mit Grund (David 27.12.2026) | ✓ | `reise-eingaben` |
 | Einmal eingeben: Angaben aus Check und bestätigtem Bescheid erscheinen im Antrag als Vorschlag mit Herkunft, nie bei anderer Person, nach Umzug oder aus einem fremden Brief (David 27.12.2026) | ✓ | `einmal-eingeben` |
@@ -1606,6 +1607,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Regel | Status | Test |
 |---|---|---|
 | „ändern“ aus dem Ergebnis: Die Startseite bleibt im Verlauf, Browser-Zurück verlässt die App nicht; getippte Zahl geht beim Wechsel über die Leiste mit | ✓ | `zurueck` `eingabe` |
+| Nicht zu viel auf einer Seite: Obergrenzen für Wörter und Bildschirme je Seitenart, Ausnahmen mit Grund; kein Knopf bis an den Kartenrand (David 27.12.2026) | ✓ | `dichte` `kartenrand` |
 | Jede Seite im selben Rahmen: Leiste oder Menü, linker Rand, ein Hauptknopf, Weg zurück, weißer Grund am PC, Überschrift nicht verdeckt | ✓ | `seiten-aufbau` `bausteine` |
 ## Prüfvermerk (25.12.2026) – BAföG und laufender Kinderzuschlag, Belege nachgezogen (Marken `bafoegantrag`, `fragenbafoeg`)
 
@@ -1658,21 +1660,6 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Kinderzuschlag: „viel Vermögen“ neu, wenn jemand dazukommt, auszieht oder ein anderer Mensch ist; „zahlt zu wenig Unterhalt“ neu bei anderer erster Person | ✓ | `antwort-bindung` |
 | Hauptantrag beim Jobcenter: anderer Vorname auf derselben Karte → Frage auf der Haushaltsseite, bis dahin nichts vom alten Menschen in den Formularen und kein Speichern; „nur berichtigt“ lässt alles, auch Konto und Nummern, „andere Person“ leert die Karte. Akte ohne Merker: Seiten einmal neu zeigen, gelöscht wird nichts | ✓ | `antwort-bindung` |
 | Person entfernt: ihr Name bleibt auch in den Merkern nicht liegen; „Rückgängig“ bringt eine offene Frage zurück | ✓ | `antwort-bindung` |
-| Pflegegrad, Schwerbehindertenausweis, Bildung und Teilhabe: anderer Vorname auf derselben Karte → „Ist das eine andere Person?“, bis dahin steht nichts vom alten Menschen in Brief, Vordruck oder Blatt; bei „Ja“ sind seine Antworten weg, bei „Nein“ bleibt alles | ✓ | `antwort-bindung` |
-| Pflegegrad, Schwerbehindertenausweis, Asylbewerberleistungen: andere Person auf der ersten Karte → „Bist du der Vormund?“, Sorgerecht ohne eigenen Namen, „mit dir verwandt“ und wer den Antrag stellt neu gefragt | ✓ | `antwort-bindung` |
-| Bildung und Teilhabe: neue erste Person, neuer Partner oder Umzug → „Stimmen diese Angaben noch?“, gelöscht wird nichts | ✓ | `antwort-bindung` |
-| Unterhaltsvorschuss: anderes Kind auf der Karte → alles neu; andere erste Person → Elternteil, Unterhalt und Familienstand neu; neuer Partner → Steuerklasse, „Partner im Heim“, Verhältnis zum anderen Elternteil neu; Umzug → „Stimmen diese Angaben noch?“. „Ort geheim halten: ja“ bleibt bei jedem Wechsel stehen | ✓ | `antwort-bindung` |
-| Elterngeld: andere erste Person → anderer Elternteil, Alleinerziehend, Mutterschaftsgeld, Einkommensgrenze neu, der Rest erst nach „Stimmen diese Angaben noch?“; neuer Partner → Mutterschaftsgeld der alten Partnerin weg | ✓ | `antwort-bindung` |
-| Grundsicherung und Sozialhilfe: anderer Mensch auf der Karte → Gesundheit, Geld, Vermögen neu; andere erste Person → Leistung und Verhältnis neu, Rest erst bestätigen; nach einem Umzug steht „zur Miete“ bis zur Antwort nirgends; „ohne feste Wohnung“ gilt nicht mehr, wenn eine Anschrift dazukommt | ✓ | `antwort-bindung` |
-| BAföG und BAB: anderer Mensch auf der Karte eines Elternteils, Ehegatten, Kindes oder Geschwisters → seine Angaben und sein Einkommen stehen in keinem Formblatt mehr und werden neu gefragt; nach einem Umzug auch „Wohnst du bei den Eltern?“ neu | ✓ | `antwort-bindung` |
-| BAföG und BAB: „Unterhalt für Ehe- oder Lebenspartner“ gilt nur für genau diesen Partner, „Unterhalt für Kinder“ nur für genau diese Kinder; Karte entfernt oder neu angelegt → neu fragen | ✓ | `antwort-bindung` |
-| Unterhaltsvorschuss: Kreuz „Gewalt angedroht“ bei einem anderen Kind erst nach neuer Antwort; der Ort bleibt so lange verborgen | ✓ | `antwort-bindung` |
-| Akte aus einer früheren Testfassung (kein Merker, wer auf den Karten stand): jeder Antrag fragt genau einmal „Stimmen diese Angaben noch?“, gelöscht wird nichts | ✓ | `antwort-bindung` |
-| Wohngeld, Lastenzuschuss, Wohnberechtigungsschein: anderer Mensch, Zu- oder Auszug → Angaben zum Haushalt, Geld, Gründe und „mit dem Vermieter verwandt“ stehen erst nach „Stimmen diese Angaben noch?“ wieder im Antrag; was die Wohnung beschreibt, bleibt | ✓ | `antwort-bindung` |
-| Rundfunkbeitrag: anderer Mensch → Grund, Bescheid, Beitragsnummer neu; Umzug → „Wohnst du dort?“ und „bei den Eltern“ neu, die Beitragsnummer bleibt | ✓ | `antwort-bindung` |
-| Kinderzuschlag: „viel Vermögen“ neu, wenn jemand dazukommt, auszieht oder ein anderer Mensch ist; „zahlt zu wenig Unterhalt“ neu bei anderer erster Person | ✓ | `antwort-bindung` |
-| Hauptantrag beim Jobcenter: anderer Vorname auf derselben Karte → Frage auf der Haushaltsseite, bis dahin nichts vom alten Menschen in den Formularen und kein Speichern; „nur berichtigt“ lässt alles, auch Konto und Nummern, „andere Person“ leert die Karte. Akte ohne Merker: Seiten einmal neu zeigen, gelöscht wird nichts | ✓ | `antwort-bindung` |
-| Person entfernt: ihr Name bleibt auch in den Merkern nicht liegen; „Rückgängig“ bringt eine offene Frage zurück | ✓ | `antwort-bindung` |
 | Karte mit anderem Vornamen überschrieben: jeder Antrag (auch zum ersten Mal geöffnet), Konto und Nummern, PC-Arbeitsplatz und kurzer Brief fragen zuerst „Ist das eine andere Person?“, vorher wird nichts gefüllt; eine Antwort gilt überall | ✓ | `personenfrage-paare` |
 | Weitergabe mit offener Personenfrage: der Empfänger wird gefragt, der alte Name geht nicht mit | ✓ | `personenfrage-paare` |
 | Kein Wechsel: alle Anträge nacheinander, keine Frage mehr als vor den Bindungen, beim zweiten Öffnen keine neue | ✓ | `ohne-wechsel` |
@@ -1687,4 +1674,6 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Weitergabe: Was nach einer geänderten Antwort nicht mehr gilt, geht nicht mit; was gilt, kommt unverändert an | ✓ | `wg-verneint-bleibt` |
 | Weitergabe: Kindergeldnummer nur mit eigenem Haken, in jeder Sprache genannt | ✓ | `wg-kgnr` |
 | Weitergabe: Die Vorschau nennt „Gesundheit“ auch, wenn sie nur als Kreuz oder nur in der Mitteilung ans Jobcenter, beim Landespflegegeld oder in einer Anlage steht; nie wegen eines Namens | ✓ | `wg-gesundheit` |
+| Referenz-Haushalte je Antrag: Vordruck, Blatt, Brief, „selbst eintragen“ und Fragen bleiben gleich, auch wenn eine Angabe fehlt oder anders lautet; jede Änderung wird angesehen, bevor sie gilt | ✓ | `antrag-referenz` |
+| Anträge: Konto und Nummern nur auf dem Blatt der eigenen Person; Kreuze nur, wenn die Angabe sicher ist; die Zahl 0 ist keine Angabe | ✓ | `antrag-genau` |
 | Weitergabe: Ist „andere Person?“ noch offen, geht der alte Name nicht mit; der Empfänger wird trotzdem gefragt | ✓ | `wg-altname` |

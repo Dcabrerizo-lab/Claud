@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
- "stand": "2026-12-27",
- "testdateien": 486,
+ "stand": "2026-12-28",
+ "testdateien": 488,
  "ausgeliefert": [
   "start"
  ],
@@ -10,7 +10,7 @@
   "start": {
    "name": "Start-Version",
    "ausgeliefert": true,
-   "quelle": "dist/solo-start.html",
+   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-start.html)",
    "funktionen": {
     "gesamt": 542,
     "getestet": 542,
@@ -1050,10 +1050,10 @@
    "getestet": true,
    "tests": [
     "test/dom-test.js",
+    "test/test-antrag-referenz.js",
     "test/test-antragsweg-bekannt.js",
     "test/test-keine-doppelfrage.js",
-    "test/test-ohne-geld.js",
-    "test/test-suche.js"
+    "test/test-ohne-geld.js"
    ]
   },
   {
@@ -4742,7 +4742,7 @@
     "test/test-akte-auszug.js",
     "test/test-akte-check-app.js",
     "test/test-akte-check.js",
-    "test/test-antrag-sprache.js"
+    "test/test-antrag-referenz.js"
    ]
   },
   {
@@ -4816,8 +4816,8 @@
     "test/dom-test.js",
     "test/test-akte-check.js",
     "test/test-akte.js",
-    "test/test-antragsweg-bekannt.js",
-    "test/test-asylblg-antrag.js"
+    "test/test-antrag-referenz.js",
+    "test/test-antragsweg-bekannt.js"
    ]
   },
   {
@@ -4860,8 +4860,8 @@
     "test/dom-test.js",
     "test/test-akte-auszug.js",
     "test/test-akte.js",
-    "test/test-antragsweg-bekannt.js",
-    "test/test-kette-bescheid-abgleich.js"
+    "test/test-antrag-referenz.js",
+    "test/test-antragsweg-bekannt.js"
    ]
   },
   {
@@ -5065,9 +5065,9 @@
    "tests": [
     "test/dom-test.js",
     "test/test-akte.js",
-    "test/test-but-antrag.js",
-    "test/test-fallbibliothek-oberflaeche.js",
-    "test/test-fragen-bildung.js"
+    "test/test-antrag-genau.js",
+    "test/test-antrag-referenz.js",
+    "test/test-but-antrag.js"
    ]
   },
   {
@@ -9027,8 +9027,8 @@
     "test/test-abhaengigkeiten.js",
     "test/test-akte-auszug.js",
     "test/test-antrag-fertig.js",
-    "test/test-antwort-bindung.js",
-    "test/test-aufenthalt.js"
+    "test/test-antrag-referenz.js",
+    "test/test-antwort-bindung.js"
    ]
   },
   {

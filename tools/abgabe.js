@@ -11,6 +11,7 @@ const LAEUFE = [
   { wf: 'ci.yml', name: 'Alle Tests bei jeder Änderung', eingaben: {}, pflicht: ['^Tests \\(Regeln', '^Tests a ', '^Android$', '^iOS'] },
   { wf: 'freigabe.yml', name: 'Freigabe-Prüfung (jeder Knopf, Update, Daten)', eingaben: {}, pflicht: ['^10 Klick.*solo', '^11–15 \\(solo', '^Ampel$'] },
   { wf: 'layout-waechter.yml', name: 'Layout auf Handy, Tablet, PC', eingaben: {}, pflicht: ['Teil 1/2', 'Teil 2/2'] },
+  { wf: 'klick-ziele.yml', name: 'Jeder Klick ans richtige Ziel', eingaben: {}, pflicht: ['1/8', '2/8', '3/8', '4/8', '5/8', '6/8', '7/8', '8/8'] },
   { wf: 'browser-engines.yml', name: 'WebKit (iPhone-Technik) und Firefox', eingaben: {}, pflicht: ['webkit', 'firefox'] },
   { wf: 'schwer.yml', name: 'Schwere Tests, Emulator, Netzmitschnitt, iOS', eingaben: {}, pflicht: ['^Rastertest', '^Logik-Test', '^Mutationstest', '^Browsertests', '^Prüfbibliothek Oberfläche', '^Android-Emulator API 26$', '^Android-Emulator API 30$', '^Android-Emulator API 35$', '^Fototest', '^iOS'] },
   { wf: 'android-alt.yml', name: 'Ältere Android-Handys', eingaben: {}, pflicht: ['API 24 start', 'API 28 start'] },

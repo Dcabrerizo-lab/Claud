@@ -4474,7 +4474,7 @@
   {
    "id": "rs-seiten-aufbau",
    "bereich": "Bedienung",
-   "pruefung": "Alle Seiten nach derselben Logik (docs/SEITEN-AUFBAU.md): Leiste oder Menü da, gleicher linker Rand und gleiche rechte Spalte, höchstens ein Hauptknopf, Weg zurück, am PC weißer Grund, Listen der PC-Ansicht nie auf dem Papier; jede Seite der Seitenkarte und die Seiten des Antrags, PC und Handy; Ausnahmen nur mit Grund",
+   "pruefung": "Alle Seiten nach derselben Logik (docs/SEITEN-AUFBAU.md): Leiste oder Menü da, gleicher linker Rand und gleiche rechte Spalte, höchstens ein Hauptknopf, Weg zurück, am PC weißer Grund, Listen der PC-Ansicht nie auf dem Papier; jede Seite der Seitenkarte und die Seiten des Antrags, PC und Handy; Ausnahmen nur mit Grund; nicht zu viel auf einmal: Obergrenzen für Wörter und Bildschirme je Seitenart, auch am Handy auf Russisch und Arabisch [dichte]; kein Knopf bis an den Kartenrand [kartenrand]",
    "herkunft": "Vorgabe David (25.12.2026)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -5428,7 +5428,7 @@
   {
    "id": "af-personenfrage",
    "bereich": "Bedienung",
-   "pruefung": "„Wer steht auf der Karte?“ gehört zur Karte, nicht zum Antrag: jedes Paar aus allen Anträgen (A ausgefüllt, Karte 1, 2 oder 3 mit anderem Vornamen überschrieben, Frage offen, B zum ersten Mal geöffnet). B fragt zuerst und füllt nichts; „nur berichtigt“ in A oder B: alles wie vorher und in keinem Antrag eine Frage mehr; „andere Person“ in A oder B: nichts Altes, danach neu Eingetragenes bleibt. Weitergabe mit offener Frage hin und zurück, alte Akten ohne gemeinsamen Merker. An den Bildschirmen: jeder Antrag, Konto und Nummern, Antrag ohne Formular, PC-Arbeitsplatz, kurzer Brief vorab zeigen zuerst nur diese Frage",
+   "pruefung": "„Wer steht auf der Karte?“ gehört zur Karte, nicht zum Antrag: jedes Paar aus allen Anträgen (A ausgefüllt, Karte 1, 2 oder 3 mit anderem Vornamen überschrieben, Frage offen, B zum ersten Mal geöffnet). B fragt zuerst und füllt nichts; „nur berichtigt“ in A oder B: alles wie vorher und in keinem Antrag eine Frage mehr; „andere Person“ in A oder B: nichts Altes, danach neu Eingetragenes bleibt. Weitergabe mit offener Frage hin und zurück, alte Akten ohne gemeinsamen Merker. An den Bildschirmen: jeder Antrag, Konto und Nummern, Antrag ohne Formular, PC-Arbeitsplatz zeigen zuerst nur diese Frage (kurzer Brief: af-antrag-vorab)",
    "herkunft": "Opus-Prüfer und Vorgabe David, 27.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
@@ -9250,6 +9250,44 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-antrag-referenz",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Referenz-Haushalte je Antrag (dazu Hauptantrag Jobcenter): Einträge, Kreuze, Blatt, Brief, „selbst eintragen“ und offene Fragen bleiben gleich, auch wenn eine Angabe fehlt oder anders lautet, ohne Wohnung, ohne Konto, mit fremdem Konto, bei jedem Familienstand; eine gewollte Änderung wird Zeile für Zeile angesehen und mit --neu übernommen",
+   "herkunft": "Mutationstest „Anträge“, Läufe 52115717837 und 52167483099 (27.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antrag-referenz.js#antrag-referenz"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antrag-genau",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Einzelne Stellen aus dem Mutationstest „Anträge“: Konto und Nummern bei der richtigen Person im Vordruck, „Eltern verheiratet: nein“ nur wenn sicher, Zahl 0 ist keine Angabe, Blatt ohne Namen bleibt leer, fehlendes Feld zur richtigen Datei gemeldet",
+   "herkunft": "Mutationstest „Anträge“, Läufe 52115717837 und 52167483099 (27.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antrag-genau.js#antrag-genau"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-keine-doppelfrage",
    "bereich": "Bedienung",
    "pruefung": "Keine Tatsache wird zweimal gefragt: Was in einem Antrag steht (Miete, Wohnfläche, Heizung, früherer Name, Pflegegrad, Behinderung, Geld vom Amt, Kindergeldnummer, Konten und anderer Besitz mit Betrag, Auto, Weg zur Arbeit, Versicherungen …), zeigt SoLo an derselben Frage der anderen Anträge mit Herkunft; es gilt erst nach der Bestätigung, eigene Antworten bleiben, nach Umzug, bei anderer Person oder fehlenden Teilbeträgen kein Vorschlag; jede neue Frage mit gleichem Wortlaut braucht einen gemeinsamen Ort oder eine Ausnahme mit Grund. Anlagen VM, EK und KDU: jede Tabellenzeile bei der richtigen Person, Unvollständiges bleibt unter „selbst eintragen“, Kontonummern und fremde IBAN trägt SoLo nicht ein",
@@ -9485,7 +9523,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "workflow:klick-ziele.yml#klick"
+    "test/test-klick-ziele.js#klick-ziele"
    ],
    "fassungen": [
     "start"

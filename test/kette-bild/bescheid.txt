@@ -18455,7 +18455,7 @@
 +         "Unbekannter Absender oder fremdes Konto? Dann kann es Betrug sein. Frag nach, bevor du zahlst."
 +     p
 +       "Stimmt die Forderung nicht, schreib das dem Inkassobüro. Bei Fragen hilft eine Schuldnerberatung."
-@@ 208 -50 +19
+@@ 208 -50 +22
 -       "Widerspruch vorbereiten"
 -     div.grid2
 -       div
@@ -18507,21 +18507,24 @@
 -     p.muted.rb-satz.rb-schreiben.small data-t="rb.satz"
 -       "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 +       "Kostenlose Hilfe"
-+     ul
-+       li
-+         strong
-+           "Schuldnerberatung"
-+         "von Stadt, Landkreis oder Wohlfahrtsverband: bei Schulden, Inkasso, Mahnbescheid, Pfändung."
-+       li
-+         strong
-+           "Sozialberatung"
-+         "eines Wohlfahrtsverbands: bei Briefen von Ämtern."
-+       li
-+         strong
-+           "Migrationsberatung"
-+         ": wenn du wenig Deutsch sprichst."
-+     p.muted.small
-+       "Die Beratung bei diesen Stellen ist meist kostenlos. Frag bei der Terminvereinbarung nach."
++     details [zu]
++       summary
++         "Mehr dazu"
++       ul
++         li
++           strong
++             "Schuldnerberatung"
++           "von Stadt, Landkreis oder Wohlfahrtsverband: bei Schulden, Inkasso, Mahnbescheid, Pfändung."
++         li
++           strong
++             "Sozialberatung"
++           "eines Wohlfahrtsverbands: bei Briefen von Ämtern."
++         li
++           strong
++             "Migrationsberatung"
++           ": wenn du wenig Deutsch sprichst."
++       p.muted.small
++         "Die Beratung bei diesen Stellen ist meist kostenlos. Frag bei der Terminvereinbarung nach."
 +     div.btns.umfang-aus
 +       button#an-pfaendung.btn.ghost
 +         "Pfändung: Was muss mir bleiben? (Rechner)"
@@ -18951,7 +18954,7 @@
 +   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
 +     "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 +   div#ga-ber.pp-ber [versteckt]
-@@ 120 -34 +15
+@@ 120 -37 +15
 -     h2
 -       "Brief vom Inkassobüro"
 -     p
@@ -18968,21 +18971,24 @@
 -   div.card
 -     h2
 -       "Kostenlose Hilfe"
--     ul
--       li
--         strong
--           "Schuldnerberatung"
--         "von Stadt, Landkreis oder Wohlfahrtsverband: bei Schulden, Inkasso, Mahnbescheid, Pfändung."
--       li
--         strong
--           "Sozialberatung"
--         "eines Wohlfahrtsverbands: bei Briefen von Ämtern."
--       li
--         strong
--           "Migrationsberatung"
--         ": wenn du wenig Deutsch sprichst."
--     p.muted.small
--       "Die Beratung bei diesen Stellen ist meist kostenlos. Frag bei der Terminvereinbarung nach."
+-     details [zu]
+-       summary
+-         "Mehr dazu"
+-       ul
+-         li
+-           strong
+-             "Schuldnerberatung"
+-           "von Stadt, Landkreis oder Wohlfahrtsverband: bei Schulden, Inkasso, Mahnbescheid, Pfändung."
+-         li
+-           strong
+-             "Sozialberatung"
+-           "eines Wohlfahrtsverbands: bei Briefen von Ämtern."
+-         li
+-           strong
+-             "Migrationsberatung"
+-           ": wenn du wenig Deutsch sprichst."
+-       p.muted.small
+-         "Die Beratung bei diesen Stellen ist meist kostenlos. Frag bei der Terminvereinbarung nach."
 -     div.btns.umfang-aus
 -       button#an-pfaendung.btn.ghost
 -         "Pfändung: Was muss mir bleiben? (Rechner)"
@@ -22491,7 +22497,7 @@
 +           "Stimmt die Forderung, zahle sie in dieser Frist oder frage eine Schuldnerberatung."
 +       p.muted.small
 +         "Quelle: Zivilprozessordnung § 692 Abs. 1 Nr. 2 bis 5, § 694, § 700 Abs. 1 mit § 339 Abs. 1, § 180 (gesetze-im-internet.de, abgerufen am 20.11.2026)."
-@@ 237 -50 +33
+@@ 237 -50 +36
 -       "Widerspruch vorbereiten"
 -     div.grid2
 -       div
@@ -22557,21 +22563,24 @@
 +   div.card
 +     h2
 +       "Kostenlose Hilfe"
-+     ul
-+       li
-+         strong
-+           "Schuldnerberatung"
-+         "von Stadt, Landkreis oder Wohlfahrtsverband: bei Schulden, Inkasso, Mahnbescheid, Pfändung."
-+       li
-+         strong
-+           "Sozialberatung"
-+         "eines Wohlfahrtsverbands: bei Briefen von Ämtern."
-+       li
-+         strong
-+           "Migrationsberatung"
-+         ": wenn du wenig Deutsch sprichst."
-+     p.muted.small
-+       "Die Beratung bei diesen Stellen ist meist kostenlos. Frag bei der Terminvereinbarung nach."
++     details [zu]
++       summary
++         "Mehr dazu"
++       ul
++         li
++           strong
++             "Schuldnerberatung"
++           "von Stadt, Landkreis oder Wohlfahrtsverband: bei Schulden, Inkasso, Mahnbescheid, Pfändung."
++         li
++           strong
++             "Sozialberatung"
++           "eines Wohlfahrtsverbands: bei Briefen von Ämtern."
++         li
++           strong
++             "Migrationsberatung"
++           ": wenn du wenig Deutsch sprichst."
++       p.muted.small
++         "Die Beratung bei diesen Stellen ist meist kostenlos. Frag bei der Terminvereinbarung nach."
 +     div.btns.umfang-aus
 +       button#an-pfaendung.btn.ghost
 +         "Pfändung: Was muss mir bleiben? (Rechner)"
@@ -23001,7 +23010,7 @@
 +   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
 +     "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 +   div#ga-ber.pp-ber [versteckt]
-@@ 120 -34 +15
+@@ 120 -37 +15
 -     h2
 -       "Brief vom Inkassobüro"
 -     p
@@ -23018,21 +23027,24 @@
 -   div.card
 -     h2
 -       "Kostenlose Hilfe"
--     ul
--       li
--         strong
--           "Schuldnerberatung"
--         "von Stadt, Landkreis oder Wohlfahrtsverband: bei Schulden, Inkasso, Mahnbescheid, Pfändung."
--       li
--         strong
--           "Sozialberatung"
--         "eines Wohlfahrtsverbands: bei Briefen von Ämtern."
--       li
--         strong
--           "Migrationsberatung"
--         ": wenn du wenig Deutsch sprichst."
--     p.muted.small
--       "Die Beratung bei diesen Stellen ist meist kostenlos. Frag bei der Terminvereinbarung nach."
+-     details [zu]
+-       summary
+-         "Mehr dazu"
+-       ul
+-         li
+-           strong
+-             "Schuldnerberatung"
+-           "von Stadt, Landkreis oder Wohlfahrtsverband: bei Schulden, Inkasso, Mahnbescheid, Pfändung."
+-         li
+-           strong
+-             "Sozialberatung"
+-           "eines Wohlfahrtsverbands: bei Briefen von Ämtern."
+-         li
+-           strong
+-             "Migrationsberatung"
+-           ": wenn du wenig Deutsch sprichst."
+-       p.muted.small
+-         "Die Beratung bei diesen Stellen ist meist kostenlos. Frag bei der Terminvereinbarung nach."
 -     div.btns.umfang-aus
 -       button#an-pfaendung.btn.ghost
 -         "Pfändung: Was muss mir bleiben? (Rechner)"

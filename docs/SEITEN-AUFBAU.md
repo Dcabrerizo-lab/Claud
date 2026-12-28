@@ -17,6 +17,20 @@ Vorgabe David, 25.12.2026. Gilt für jede Seite von SoLo, neue und alte. Der Tes
 | 8 | Beraterteile nur mit Lizenz | Sonst stehen sie nicht einmal im DOM (`[ansicht-rs]`) |
 | 10 | Immer aufhören können (David 27.12.2026) | Oben rechts gegenüber „← Zurück“ steht auf jeder Seite mit Fragen klein „Später weitermachen“, nie als eigene Leiste unten. Weitermachen führt an dieselbe Stelle (`src/spaeter.js`, neue Fragenseite dort in `ORT` eintragen). Test `[spaeter]` |
 | 9 | Kein Rücksprung zur Startseite | „Zurück“ führt eine Ebene hoch, nie weiter |
+| 11 | Nicht zu viel auf einmal (David 27.12.2026) | Obergrenzen je Seitenart, siehe unten. Test `[dichte]` in `test/test-seiten-aufbau.js` |
+
+**Obergrenzen (gemessen wird nur, was man sieht, ohne Zugeklapptes):**
+
+| Seitenart | Wörter | Bildschirme am Handy (390 × 800) |
+|---|---|---|
+| Seite | 110 | 1,6 |
+| Frage (Check, Antrag) | 120 | 2,2 |
+| Liste (Antragsmappe, Meine Anträge, Fälle) | 150 | 2,3 |
+
+- Höchstens ein Hauptknopf je Seite.
+- Übersetzungen dürfen länger sein: Russisch 35 %, Arabisch 25 %. Beide werden am Handy mitgemessen, sie stehen für die übrigen Sprachen.
+- Zu lang? Zuerst Doppeltes streichen, dann Erklärungen zuklappen. **Nie zuklappen:** Fristen, Beträge, Warnungen, „gibt es nicht gleichzeitig“, „nicht zusammenzählen“ und dass das Amt entscheidet.
+- Ausnahmen stehen mit Grund und eigener Obergrenze in `GRENZEN`. Auch sie dürfen nicht wachsen.
 
 **Gleiche Wörter:** Weiter · Zurück · ändern · Später · Antrag ausfüllen · Mein Ordner · Fristen · Meine Anträge · wahrscheinlich / möglich.
 
