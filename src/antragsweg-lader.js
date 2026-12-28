@@ -45,7 +45,7 @@ var AntragswegApp = (function () {
     init: function (c) { ctx = c; },
     // Wechselt der Vorgang, während noch geladen wird, öffnet sich danach nichts mehr
     kann: function (id) { return KANN.indexOf(id) >= 0 || AUCH.indexOf(id) >= 0; },
-    // Jeden Antrag auch ohne Check öffnen. Landespflegegeld (Bayern) steht überall: Es zählt die Meldung am 31. Dezember des Jahres, nicht die heutige Anschrift (Art. 2 Abs. 1 BayLPflGG); der Antrag fragt danach zuerst (28.12.2026)
+    // Jeden Antrag auch ohne Check öffnen. Landespflegegeld (Bayern) steht überall: Es zählt die Meldung am 31. Dezember des Jahres, nicht die heutige Anschrift (Art. 2 Abs. 1 Satz 2 BayLPflGG). Der Antrag fragt danach, sobald die Person und von Januar bis März das Jahr feststehen (src/lpg-antrag.js FRAGEN); bei „Nein“ gibt es kein Formular (28.12.2026)
     alle: function () { return KANN.slice(); },
     oeffnen: function (id) { var n = ++nr, v = ctx ? ctx.vorgang() : ''; laden(function (a) { if (a && ctx && n === nr && v === ctx.vorgang()) a.oeffnen(id); }); },
     text: function () { return ctx ? ctx.t('ant.ausfuellen') : ''; }, // Beschriftung des Einstiegsknopfs

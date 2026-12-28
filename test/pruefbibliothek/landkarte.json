@@ -10,7 +10,7 @@
   "start": {
    "name": "Start-Version",
    "ausgeliefert": true,
-   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-start.html)",
+   "quelle": "dist/solo-start.html",
    "funktionen": {
     "gesamt": 547,
     "getestet": 547,
@@ -1390,6 +1390,7 @@
    "getestet": true,
    "tests": [
     "test/dom-test.js",
+    "test/test-fall-wege-browser.js",
     "test/test-menue-browser.js",
     "test/test-seiten-aufbau.js",
     "test/test-stelle-behalten-browser.js"

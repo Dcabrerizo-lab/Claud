@@ -84,8 +84,8 @@ var Faelle = (function () {
       if (!zu && !v.name && ctx.leer(v)) return; // leerer Standard-Vorgang: kein Fall
       var f = zu ? null : naechsteFrist(fr[v.id], heute), s = zu ? null : status(an[v.id]);
       var m = zu ? {} : { check: checkAngaben(st[v.id]), pflege: mitAngaben(pf[v.id]), bescheid: !!(s && (s.s === 'bescheid' || s.s === 'wid')) || widerspruchDa(sw[v.id]) };
-      // „Neu“: angelegt oder eingelesen und seitdem nichts eingetragen; ab der ersten Angabe „In Arbeit“, mit einem Antrag dessen Stand (28.12.2026, Test [bw-status])
-      var arbeit = !zu && !s && (m.check || m.pflege || m.bescheid || !!f) && (v.geaendert || 0) > (v.erstellt || 0);
+      // „Neu“: angelegt oder eingelesen und seitdem nichts eingetragen; ab der ersten Angabe gleich wo „In Arbeit“ (dieselbe Leer-Prüfung wie src/vorgaenge.js ohneInhalt), mit einem Antrag dessen Stand (28.12.2026, Test [bw-status])
+      var arbeit = !zu && !s && !!v.leer && !v.leer() && (v.geaendert || 0) > (v.erstellt || 0);
       out.push({ v: v, arbeit: arbeit, zu: zu, offen: v.id === aktiv, f: f, tage: f && f.bis ? tageBis(heute, f.bis) : null, s: s, m: m });
     });
     out.sort(function (a, b) {
