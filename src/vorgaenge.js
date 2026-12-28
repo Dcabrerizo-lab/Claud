@@ -290,13 +290,13 @@ const Vorgaenge = (function () {
     }
     // Nachweislich ganz leer: kein Name, keine Sperre, keine gemessene Zeit und in KEINEM Datenschlüssel ein Inhalt. Strenger als ohneAngaben, denn davon hängt ab, ob die Ansicht für
     // Ratsuchende ohne PIN endet (Schutz der Daten anderer). Im Zweifel (nicht lesbar, unbekannter Schlüssel mit Inhalt) zählt der Vorgang mit. Test [rs-leerer-vorgang]
-    function voll(x, k) { return x == null || k === 'v' ? false : typeof x === 'string' ? !!x.trim() : typeof x === 'number' ? x !== 0 : typeof x === 'object' ? Object.keys(x).some(function (y) { return voll(x[y], y); }) : !!x; }
+    function voll(x, oben) { return x == null ? false : typeof x === 'string' ? !!x.trim() : typeof x === 'number' ? x !== 0 : typeof x === 'object' ? Object.keys(x).some(function (y) { return !(oben && y === 'v') && voll(x[y]); }) : !!x; } // oben: v ist nur dort die Fassung des Speicherstands
     function ganzLeer(v) {
       if (gesp(v) || !v.daten || v.name || v.kurz || !ohneAngaben(v) || (c.zeit && c.zeit.f && c.zeit.f[v.id])) return false;
       return !Object.keys(v.daten).some(function (k) {
         var roh = v.daten[k], j; if (roh == null || !String(roh).trim()) return false;
         try { j = JSON.parse(roh); } catch (e) { return true; }
-        if (k !== 'lotse.state') return voll(j);
+        if (k !== 'lotse.state') return voll(j, true);
         if (!j || typeof j !== 'object') return true;
         var st = Object.assign({}, j.s); if (Number(st.adults) === 1) delete st.adults; // Voreinstellung „Allein“
         return !!j.e || voll(st) || voll(j.p) || !!(j.sf && (voll(j.sf.ja) || voll(j.sf.k)));

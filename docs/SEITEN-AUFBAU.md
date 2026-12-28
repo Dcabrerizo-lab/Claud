@@ -38,6 +38,19 @@ Vorgabe David, 25.12.2026. Gilt für jede Seite von SoLo, neue und alte. Der Tes
 - Kann eine offene Frage die Einstufung ändern, steht der Satz mit „Genauer rechnen“ auch oben (Test `[genau-oben]`).
 - Zurück aus Antrag oder Erklärung: dieselbe Zeile, dieselbe Stelle (Test `[erg-rueckweg]`). Am PC steht die Liste links, rechts die gewählte Hilfe.
 
+**„Zurück“ im Leistungs-Check (28.12.2026, Test `[zurueck-verlauf]`):** ein einziger Stapel der besuchten Seiten (`spur` in `src/schritte.js`), „Zurück“ nimmt immer die oberste weg. Knopf und Browser-Zurück tun dasselbe.
+
+| Man ist auf … | „Zurück“ führt … |
+|---|---|
+| einer Frage, nacheinander beantwortet (auch nachgeholt) | zur Frage, von der man kam |
+| dem Ergebnis | zur Übersicht „Deine Angaben“ |
+| der Übersicht | zur letzten Frage der Reihenfolge, von dort Frage für Frage bis zur ersten |
+| einer Frage, mit „ändern“ aus der Übersicht geöffnet | genau einmal zur Übersicht, an dieselbe Zeile |
+| einem Abschnitt aus der Seitenliste (PC) | zur Seite, von der man kam |
+| einer Frage über „Jetzt angeben“ oder „Genauer rechnen“ | zum Ergebnis |
+| der ersten Frage | kein Zurück-Knopf; hinaus auf dem Weg, auf dem man hereinkam |
+| einer Frage nach dem Neuladen | zur Frage davor in der festen Reihenfolge |
+
 **Gleiche Wörter:** Weiter · Zurück · ändern · Später · Antrag ausfüllen · Mein Ordner · Fristen · Meine Anträge · wahrscheinlich / möglich.
 
 ## Bausteine

@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-28",
- "testdateien": 491,
+ "testdateien": 492,
  "ausgeliefert": [
   "start"
  ],
@@ -10,7 +10,7 @@
   "start": {
    "name": "Start-Version",
    "ausgeliefert": true,
-   "quelle": "dist/solo-start.html",
+   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-start.html)",
    "funktionen": {
     "gesamt": 545,
     "getestet": 545,
@@ -5374,7 +5374,7 @@
     "test/e2e-beh.js",
     "test/test-akte-check-app.js",
     "test/test-altstaende.js",
-    "test/test-einkommen-app.js"
+    "test/test-check-rueckwege.js"
    ]
   },
   {
@@ -6023,7 +6023,8 @@
    "tests": [
     "test/test-ansicht-ratsuchende.js",
     "test/test-ansicht-rs-leck.js",
-    "test/test-rs-leerer-vorgang.js"
+    "test/test-rs-leerer-vorgang.js",
+    "test/test-rs-meldungen.js"
    ]
   },
   {
@@ -6038,7 +6039,8 @@
    "tests": [
     "test/test-ansicht-ratsuchende.js",
     "test/test-ansicht-rs-leck.js",
-    "test/test-rs-leerer-vorgang.js"
+    "test/test-rs-leerer-vorgang.js",
+    "test/test-rs-meldungen.js"
    ]
   },
   {
@@ -6969,7 +6971,7 @@
     "test/test-kette-bild-ordner.js",
     "test/test-kette-ordner.js",
     "test/test-kette-pruefung-fall.js",
-    "test/test-vorgaenge-app.js"
+    "test/test-rs-meldungen.js"
    ]
   },
   {
