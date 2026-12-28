@@ -4684,7 +4684,11 @@
   function vgKopieName(n) { var x = n; while (x.length > 1 && Vorgaenge.nameSauber(t('vg.kopieName', { name: x })) !== t('vg.kopieName', { name: x }).replace(/\s+/g, ' ').trim()) x = x.slice(0, -1).trim(); return t('vg.kopieName', { name: x }); }
   function vgName(v) { return v && v.name ? v.name : t('vg.ohneName'); }
   function vgDatum(ms) { return Fmt.datum(new Date(ms), lang); }
-  function vgMsg(txt) { var m = $(aktAnsicht === 'einst' ? 'vgMsgS' : 'vgMsg'); if (txt) txt += elAbbruchText(); if (m) m.textContent = txt; } // Meldung in „Mein Ordner“ und in „Sicherheit und Daten“
+  function vgMsg(txt) { // Meldung in „Mein Ordner“ und in „Sicherheit und Daten“
+    var m = $(aktAnsicht === 'einst' ? 'vgMsgS' : 'vgMsg'), ab = txt ? elAbbruchText() : '', h = $('vgFehler'); if (txt) txt += ab; if (m) m.textContent = txt;
+    // Beratung am PC: Der Reiter „Angaben“ zeigt diese Zeile nicht. „Einlesen abgebrochen“ steht dann oben, bis zur nächsten Meldung. Test [bw-faelle-neu]
+    if (ab && berWeit()) vgHinweis(ab.trim(), 'einlesen'); else if (h && h.getAttribute('data-art') === 'einlesen') h.hidden = true;
+  }
   // Vor dem Löschen: alte Meldung („… ist geöffnet“) weg, vgRender übernähme sie sonst in die neue Liste. Test [p4-ordner]
   function vgMsgLeer() { ['vgMsg', 'vgMsgS'].forEach(function (id) { if ($(id)) $(id).textContent = ''; }); }
   // Lief beim Wechsel des Vorgangs ein Einlesen (Brief prüfen), steht einmal „Einlesen abgebrochen …“ an der nächsten Meldung (sonst wartet man vergeblich)
@@ -6739,7 +6743,7 @@
       leer: vgLeer, // gemeinsame Leer-Prüfung (alle Bereiche), Prüfrunde 5 F1
       checkDa: function (roh) { return !!(window.Weitergabe && Weitergabe.stateBefuellt) && Weitergabe.stateBefuellt((function () { try { return JSON.parse(roh); } catch (e) { return null; } })()); }, // Farbmarke „Check“ (F2)
       anlegen: function (feld) { return faelleAn() ? vgAnlegenKern(feld) : ''; },
-      abbruchText: elAbbruchText, // „Einlesen abgebrochen …“ einmal an der Meldung nach dem Anlegen (src/faelle.js)
+      angelegt: function (name) { bwZuOrdner(true); vgMsg(t('vg.geoeffnet', { name: name })); }, // neuer Fall: gleich darin, wie ein Tipp auf die Zeile („Einlesen abgebrochen …“ hängt vgMsg an)
       // Zeile: Fall öffnen und zu „Mein Ordner“
       oeffnen: function (id) {
         if (!faelleAn()) return;

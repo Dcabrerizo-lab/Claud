@@ -100,20 +100,28 @@ async function mengen() {
   s.$('bwNeuAbbr').click(); await K.warte(10);
   ck('[bw-faelle-neu] Abbrechen: Formular zu, Fokus auf „Neuer Fall“', !s.$('bwNeuForm') && s.d.activeElement === s.$('bwNeu'));
   s.$('bwNeu').click(); s.$('bwNeuName').value = 'Fam K'; s.$('bwNeuOk').click(); await K.warte(30);
+  ck('[bw-faelle-neu] Anlegen öffnet den neuen Fall sofort: „Mein Ordner“ mit Meldung, nicht die Liste', s.$('app').getAttribute('data-ansicht') === 'ordner' && s.w.__solo.aktiv() === 'Fam K' && text(s.$('vgMsg')) === tx('vg.geoeffnet', { name: 'Fam K' }), [s.$('app').getAttribute('data-ansicht'), s.w.__solo.aktiv(), text(s.$('vgMsg'))]);
+  K.nav(s, 'start'); await K.warte(20);
   const v1 = JSON.parse(mem['lotse.vorgaenge']).klar.liste;
   ck('[bw-faelle-neu] Anlegen: leerer Standard-Vorgang benannt (kein leerer Zusatzfall)', v1.length === 1 && v1[0].name === 'Fam K', v1.map((v) => v.name));
-  ck('[bw-faelle-0-1-50] 1 Fall: eine Zeile, „geöffnet“, Status „Neu“, Frist „keine“, Meldung', zeilenNamen(s).join() === 'Fam K' && !!s.d.querySelector('#bwTab tr.offen .bw-off') &&
-    text(s.d.querySelector('#bwTab .bw-st')) === tx('bw.st.neu') && text(s.d.querySelector('#bwTab tbody .bw-c3')).includes(tx('bw.keine')) && text(s.$('bwMsg')) === tx('vg.geoeffnet', { name: 'Fam K' }),
-    [zeilenNamen(s), text(s.d.querySelector('#bwTab .bw-st')), text(s.d.querySelector('#bwTab .bw-c3')), text(s.$('bwMsg')), tx('vg.geoeffnet', { name: 'Fam K' })]);
+  ck('[bw-faelle-0-1-50] 1 Fall: eine Zeile, „geöffnet“, Status „Neu“, Frist „keine“', zeilenNamen(s).join() === 'Fam K' && !!s.d.querySelector('#bwTab tr.offen .bw-off') &&
+    text(s.d.querySelector('#bwTab .bw-st')) === tx('bw.st.neu') && text(s.d.querySelector('#bwTab tbody .bw-c3')).includes(tx('bw.keine')),
+    [zeilenNamen(s), text(s.d.querySelector('#bwTab .bw-st')), text(s.d.querySelector('#bwTab .bw-c3'))]);
   ck('[bw-faelle-0-1-50] 1 Fall: Suche da, keine „Weitere“-Zeile, Kurzzugriffe für „Fam K“', !!s.$('bwSuche') && !s.$('bwMehr') && text(s.$('bwKzFallH')) === tx('bw.kz.fall', { name: 'Fam K' }) &&
     ['check', 'brief', 'pflege', 'afh'].every((w) => !!s.$('bwWz-' + w)));
-  s.$('bwNeu').click(); s.$('bwNeuName').value = 'Fam K'; s.$('bwNeuOk').click(); await K.warte(30);
+  s.$('bwNeu').click(); s.$('bwNeuName').value = 'Fam K'; s.$('bwNeuOk').click(); await K.warte(30); K.nav(s, 'start'); await K.warte(20);
   ck('[bw-faelle-neu] gleicher Name: zweiter Fall heißt „Fam K (2)“ und ist geöffnet', zeilenNamen(s).includes('Fam K (2)') && text(s.d.querySelector('#bwTab tr.offen .bw-name')) === 'Fam K (2)', zeilenNamen(s));
   ck('[bw-faelle-neu] Kopf: „2 Fälle“', text(s.d.querySelector('.bw-anz')).startsWith(tx('bw.anz', { n: '2' })));
   // „Mein Ordner“ im Beratungsmodus: gleicher Hinweis beim Anlegen
   K.nav(s, 'ordner'); await K.warte(10); s.$('vgPlus').click(); await K.warte(10);
   ck('[bw-faelle-neu] Mein Ordner (Beratung): Hinweis „Kürzel oder Aktenzeichen genügt.“', text(s.$('vgNameNeuH')).startsWith(tx('bw.neu.hint')));
   ck('[bw-faelle-neu] keine Skriptfehler', s.errors.length === 0, s.errors);
+
+  // Brief wird gerade gelesen, da wird ein neuer Fall angelegt: Am PC zeigt der Reiter „Angaben“ die Zeile der Fallliste nicht, darum steht „Einlesen abgebrochen“ oben
+  { const e = await berater(vorgaenge(2)); e.w.Response = class { arrayBuffer() { return Promise.resolve(new ArrayBuffer(4)); } }; e.w.pdfjsLib = { getDocument: () => ({ promise: new Promise(() => {}) }) };
+    e.$('goBriefe').click(); await K.warte(20); const fi = e.$('elPdfFile'); fi.click = () => {}; Object.defineProperty(fi, 'files', { value: [new e.w.Blob(['x'], { type: 'application/pdf' })], configurable: true }); K.fire(e, fi, 'change'); await K.bis(() => e.$('elScan').disabled, 3000); ck('[bw-faelle-neu] Testaufbau: Einlesen läuft', e.$('elScan').disabled);
+    K.nav(e, 'start'); await K.warte(20); const neu = async (n) => { e.$('bwNeu').click(); e.$('bwNeuName').value = n; e.$('bwNeuOk').click(); await K.warte(30); }, oben = () => (e.$('vgFehler') && !e.$('vgFehler').hidden ? text(e.$('vgFehler')) : '');
+    await neu('Fall X'); ck('[bw-faelle-neu] Einlesen abgebrochen: steht am PC oben', /Das Einlesen wurde abgebrochen/.test(oben()) && e.w.__solo.aktiv() === 'Fall X', [oben(), text(e.$('vgMsg')), e.$('elScan').disabled]); K.nav(e, 'start'); await K.warte(20); await neu('Fall Y'); ck('[bw-faelle-neu] nächste Meldung nimmt es weg', oben() === '', [oben(), text(e.$('vgMsg')), e.$('app').getAttribute('data-ansicht')]); ck('[bw-faelle-neu] keine Skriptfehler (Einlesen)', !e.errors.length, e.errors); e.w.close(); }
 
   // 50 Fälle
   const m50 = vorgaenge(50);

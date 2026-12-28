@@ -1380,7 +1380,7 @@ Betrifft SoLo Start (ausgeliefert). Nur mit gültiger Lizenz im Beratungsmodus, 
 |---|---|---|
 | Ohne Lizenz, ohne Beratungsmodus, in der Ansicht für Ratsuchende: Fälle-Seite leer und versteckt (nichts im DOM), normale Startseite | ✓ | `bw-faelle-sicht`, `ansicht-rs`, `ansicht-rs-leck` |
 | Mengen 0 – 1 – 50: Hinweis ohne Suche; eine Zeile „geöffnet“; 20 Zeilen + „Weitere anzeigen“; Sortierung abgelaufen → nach Datum → ohne Frist nach letzter Änderung; „Fristen in 7 Tagen“ ohne gesperrte Fälle; Status = weitester Schritt aus „Meine Anträge“, ohne Antrag „Neu“ | ✓ | `bw-faelle-0-1-50` |
-| „Neuer Fall“: leerer Name = Fehler am Feld, Hinweis „Kürzel oder Aktenzeichen genügt.“, leerer Standard-Vorgang wird benannt, gleicher Name „(2)“ | ✓ | `bw-faelle-neu` |
+| „Neuer Fall“: leerer Name = Fehler am Feld, Hinweis „Kürzel oder Aktenzeichen genügt.“, leerer Standard-Vorgang wird benannt, gleicher Name „(2)“; „Anlegen“ öffnet den neuen Fall sofort, „Einlesen abgebrochen“ bleibt auch am PC sichtbar (David 28.12.2026) | ✓ | `bw-faelle-neu` |
 | Kette: Von Ratsuchenden bekommen → neuer Fall → öffnen → Brief einlesen → Frist merken → Zeile rutscht nach oben; Meine Anträge → Status; Gegenprobe: andere Fälle unverändert | ✓ | `bw-faelle-kette` |
 | Suche (Groß/klein egal, keine Treffer, × und Esc leeren); Schalter „nur Kürzel“ (bleibt nach Neustart, „Alles löschen“ setzt zurück) | ✓ | `bw-faelle-suche`, `bw-faelle-kuerzel` |
 | Kurzzugriffe (Leistungs-Check, Brief einlesen, Pflege, Ausfüllhilfe, Statistik nur wenn an, Lizenz); Menü „Hilfe“; Hinweis „Beratungsmodus · Stelle“ hell im Kopf statt Balken | ✓ | `bw-faelle-werkzeuge`, `bw-faelle-nav` |
