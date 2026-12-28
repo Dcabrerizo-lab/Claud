@@ -516,7 +516,7 @@ var Weitergabe = (function () {
   // „Angaben für Anträge“ und Aufenthalt ebenso: nie vorgewählt
   function teilAn(id, wahl) { return /^(pruefung|akte|aufenthalt|nummern)$/.test(id) ? !!wahl && wahl[id] === true : !wahl || wahl[id] !== false; }
   // Text der Akte → Auszug als Text; null: nicht lesbar
-  function akteAuszug(v, mitAufenthalt, mitNr, fehltNoch) { var j = jsonOder(v); return istObj(j) && Array.isArray(j.personen) ? JSON.stringify(AZ.auszug(j, mitAufenthalt, mitNr, fehltNoch)) : null; }
+  function akteAuszug(v, mitAufenthalt, mitNr, fehltNoch, quellen) { var j = jsonOder(v); return istObj(j) && Array.isArray(j.personen) ? JSON.stringify(AZ.auszug(j, mitAufenthalt, mitNr, fehltNoch, quellen)) : null; } // quellen: siehe nachweis() in src/akte-auszug.js
   // Momentaufnahme je Antrag (src/aenderung.js): enthält Angaben aus dem Check (Miete, Einkommen, Gesundheit) und bleibt immer auf diesem Gerät, auch wenn
   // nur „Meine Anträge“ gewählt ist; beim Empfang (pruefen) wird sie ebenfalls entfernt. Test [aend-weitergabe]
   function ohneMerk(v) { var j = jsonOder(v); if (!istObj(j) || !istObj(j.a)) return v; var neu = 'x' in j; delete j.x; // x: Merker der Ansicht (weggeklickt, Antworten)
@@ -571,7 +571,7 @@ var Weitergabe = (function () {
     teile.forEach(function (id) {
       if (id === 'p' || id === 'aufenthalt' || id === 'nummern') return;
       var k = 'lotse.' + id, v = daten[k];
-      if (id === 'akte') v = akteAuszug(v, an('aufenthalt'), mitNr, !mitNr && (meta.kontoFehlt === true || AZ.privatVoll(AZ.privatAuszug(jsonOder(daten['lotse.akte-privat']), jsonOder(v))))); // kontoFehlt: Die App hat Konto und Nummern gar nicht erst herausgegeben // enthält Namen und Geburtsdaten: ohne „Name und Anschrift“ geht sie nicht mit (pAb oben)
+      if (id === 'akte') v = akteAuszug(v, an('aufenthalt'), mitNr, !mitNr && (meta.kontoFehlt === true || AZ.privatVoll(AZ.privatAuszug(jsonOder(daten['lotse.akte-privat']), jsonOder(v)))), { check: teile.indexOf('state') >= 0, brief: teile.indexOf('pruefung') >= 0 }); // kontoFehlt: Die App hat Konto und Nummern gar nicht erst herausgegeben // enthält Namen und Geburtsdaten: ohne „Name und Anschrift“ geht sie nicht mit (pAb oben)
       if (id === 'state' && teile.indexOf('p') < 0) v = ohneP(v);
       if (id === 'antraege') v = ohneMerk(v);
       if (id === 'fristliste') v = fristenRueckfall(v);

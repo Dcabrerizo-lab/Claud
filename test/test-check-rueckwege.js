@@ -98,7 +98,7 @@ const BASIS = { adults: 1, kids: 0, kidsU6: 0, kids14: 0, young: 0, ek1Art: 'loh
   let gelaufen = 0; const LAEUFE = Number(process.argv[2]) || 24;
   for (let i = 0; i < LAEUFE; i++) {
     const frisch = i % 4 === 0; if (frisch) await neuerFall(); else { s.w.__solo.set(KIND); S.laden({ pos: ['miete', 'uebersicht', 'ergebnis'][i % 4 - 1], ja: alleJa }); await K.warte(4); } const spur = [];
-    if (frisch) for (let k = 0, vor = ''; k < 12 + rnd(40) && !fertig(); k++) { const p = pos(); if (vor && alleJa.indexOf(p) < alleJa.indexOf(vor)) neuNachgeholt++; vor = p; await beantworte(p); } // so weit wie ein Mensch, dann alle Bewegungen durcheinander
+    if (frisch) for (let k = 0, vor = ''; k < (i % 8 ? 12 + rnd(40) : 99) && !fertig(); k++) { const p = pos(); if (vor && alleJa.indexOf(p) < alleJa.indexOf(vor)) neuNachgeholt++; vor = p; await beantworte(p); } // mal bis zum Ende, mal unterwegs, dann alle Bewegungen durcheinander
     for (let n = 4 + rnd(9); n > 0; n--) {
       const d = rnd(100), q = s.d.querySelector('#schritte #sfZurueck'); let art = '';
       if (d < 38) { art = 'weiter'; if (pos() === 'ergebnis') continue; if (pos() === 'uebersicht') await klick('#sfErgebnis'); else await beantworte(pos()); }
