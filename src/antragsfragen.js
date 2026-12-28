@@ -629,7 +629,7 @@ var Antragsfragen = (function () {
   // „Das trägst du selbst ein“ in zwei Gruppen: Pflicht zuerst, dann nur Bedingtes oder Freiwilliges. Im Zweifel Pflicht (nichts Nötiges verstecken); Unterschriften immer Pflicht
   var BEDINGT = /^(?:(?:punkt|abschnitt)[^:]*: )?(?:freiwillig|nur (?:bei|wenn|ohne|für|falls)|soll(?:en)? |falls )|nur (?:ausfüllen|eintragen|nötig), wenn |nur wenn |, (?:wenn|falls|sofern) (?:er|es|sie|du|das) /i;
   function bedingt(t) { return BEDINGT.test(t) && !/unterschr/i.test(t); }
-  function formularName(T, x) { return (x.name || 'Blatt zum Abschreiben') + (x.person == null || !c.akte.personen[x.person] || c.akte.personen.length < 2 ? '' : ' für ' + (x.person ? umschreibung(c.akte, x.person) : vorname(c.akte, 0) || 'dich')); }
+  function formularName(T, x) { var et = FP().elternteil(c.akte, x); return (x.name || 'Blatt zum Abschreiben') + (et ? ': ' + et : '') + (x.person == null || !c.akte.personen[x.person] || c.akte.personen.length < 2 ? '' : ' für ' + (x.person ? umschreibung(c.akte, x.person) : vorname(c.akte, 0) || 'dich')); }
   // Freiwilliges, das SoLo auch eintragen könnte: was vonHand() als offen nennt und wozu es eine Frage gibt → [Eintrag]
   function freieFrage(T, art, id) { return art === 'g' ? G().fragen[id] : art === 't' ? (T.fragen || {})[id] : (T.freiwillig || {})[art.slice(2)]; }
   function freiwillige(T, l0, e) {
@@ -739,7 +739,7 @@ var Antragsfragen = (function () {
     var gilt = function () { return n === lauf && ctx === c && v === (ctx.vorgang ? ctx.vorgang() : ''); }, melde = function (t) { var m = box && box.querySelector('.aw-meldung'); if (m && gilt()) m.textContent = t; }, k = box.querySelector('.aw-weiter'); k.disabled = true; melde('Einen Moment, SoLo füllt aus …');
     var holen = function (f) { return ctx.pdf[f] ? ctx.pdf[f]() : Promise.resolve(null); };
     var fest = null; return Promise.all([holen('pdfjs'), holen('lib'), holen('zeichner').catch(function () { return null; }), holen('schrift').catch(function () { return null; })]).then(function (r) { return sicherRechnen(T, gilt).then(function (s) { fest = s; return r; }); }).then(function (r) {
-      var liste = function (x) { if (!fest) return N.eintraege(e, x); var f = fest.gesperrt ? null : fest.formulare.filter(function (y) { return y.key === FP().formKey(x); })[0]; if (!f) throw new Error('offen'); return f.liste; };
+      var liste = function (x) { if (!fest) return N.eintraege(e, x); var f = fest.gesperrt ? null : fest.formulare.filter(function (y) { return y.key === FP().formKey(x); })[0]; if (!f || f.unsicher) throw Object.assign(new Error('offen'), { code: 'offen', frage: f && f.klaeren[0] ? klaerText(T, f.klaeren[0]) : '' }); return f.liste; };
       var w = { P: r[0], L: r[1], zeichner: r[2], schrift: r[3] };
       return kann.reduce(function (vor, x, i) { return vor.then(function () {
         if (!gilt()) return null; var platz = alle.indexOf(x);
@@ -749,7 +749,7 @@ var Antragsfragen = (function () {
             if (!gilt()) return null; if (erg.nameZuLang || erg.blattLeer || erg.leer || !erg.bytes) { aus[platz] = { fehler: ausweg(T, FEHLER.name) }; return null; }
             return Promise.resolve(ctx.pdf.ausgeben(erg.bytes, dateiname(namen[i]))).then(function () { delete erg.bytes; aus[platz] = { name: namen[i], erg: erg }; });
           });
-        }).catch(function (f) { aus[platz] = { fehler: ausweg(T, FEHLER[(f || {}).code === 'nameZuLang' ? 'name' : (f || {}).code] || 'Das hat nicht geklappt. Versuch es noch einmal. {weg}') }; });
+        }).catch(function (f) { aus[platz] = { fehler: f && f.code === 'offen' ? 'Erst eine Frage klären' + (f.frage ? ': ' + f.frage : '') : ausweg(T, FEHLER[(f || {}).code === 'nameZuLang' ? 'name' : (f || {}).code] || 'Das hat nicht geklappt. Versuch es noch einmal. {weg}') }; });
       }); }, Promise.resolve());
     }).then(function () {
       if (!gilt()) return; ergebnis[T.antrag] = aus; if (ctx.erzeugt) ctx.erzeugt(T, alle.filter(function (x, i) { return aus[i] && aus[i].name; }), e); var gut = Object.keys(aus).filter(function (i) { return aus[i].name; }).length; s.meldung = (gut ? (gut === 1 ? 'Ein Formular' : gut + ' Formulare') + ' gespeichert. ' : '') + (gut < kann.length ? (kann.length - gut === 1 ? 'Ein Formular hat' : kann.length - gut + ' Formulare haben') + ' nicht geklappt. Der Grund steht oben.' : 'Sieh nach, was du noch selbst einträgst.');
@@ -892,7 +892,10 @@ var e = umgebung(T), N = V().fuer(T), l = gruppen(angaben(T)).reduce(function (l
   // Für „Formulare jetzt ansehen“ (src/formulare-seite.js): anderer Kasten, angefangene Seite als Entwurf sichern, Antrag ohne Formular, Wortlaut zu „selbst eintragen“
   function kasten(e) { box = e; }
   function frageKurz(e) { var i = e.ziel, w = i == null || i < 1 ? '' : umschreibung(c.akte, i), t = e.q ? txt(wert(e.q.text, kontext(c.akte, e.x))) : 'Wer lebt bei dir?'; return w && t.indexOf(w) < 0 ? t + ' (' + w + ')' : t; }
+  // Welche offene Frage entscheidet, ob es dieses Formular überhaupt gibt?
+  function klaerText(T, x) { var l = offen(T), k = eintrag(T, Object.assign({}, x)).key, e = l.filter(function (y) { return y.key === k; })[0] || l[0]; return e ? frageKurz(e) : ''; }
+  function klaerKey(T, x) { return eintrag(V().tabelle(T), Object.assign({}, x)).key; }
   function abbrechen() { if (c) { verlassen(S); S = null; verlauf = []; if (box) box.textContent = ''; } }
-  return { kasten: kasten, verlassen: abbrechen, ohneFormular: function (T, erg) { T = V().tabelle(T); if (erg) sicher[T.antrag] = { text: sicherText(T), erg: erg }; return ohneFormular(T); }, frageText: function (e) { return frageKurz(e); }, handText: function (T, x, h, liste) { return handText(T, x, h, liste, (T.modul && T.modul()) || {}); }, brief: briefBauen, zeilen: function () { return c ? zeilen() : []; }, bearbeiten: function (k) { return c ? bearbeiten(k) : false; }, antragStand: function (T) { return antragStand(V().tabelle(T)); }, haushaltOffen: function () { return c ? haushaltOffen() : true; }, oeffnen: oeffnen, zurueck: zurueck, nochmal: nochmal, merken: seitenStand, wieder: wieder, zuruecksetzen: zuruecksetzen, seite: seite, gehe: function (s) { return c ? geheZu(s) : false; }, offen: function (T) { return c ? offen(T && V().tabelle(T)) : []; }, angaben: function (T) { return c ? angaben(V().tabelle(T)) : []; }, uebersicht: function (T) { return c ? uebersicht(V().tabelle(T)).map(function (g) { return { titel: g.titel, zeilen: g.zeilen }; }) : []; } };
+  return { kasten: kasten, verlassen: abbrechen, ohneFormular: function (T, erg) { T = V().tabelle(T); if (erg) sicher[T.antrag] = { text: sicherText(T), erg: erg }; return ohneFormular(T); }, frageText: function (e) { return frageKurz(e); }, klaerKey: function (T, x) { try { return klaerKey(T, x); } catch (_) { return ''; } }, handText: function (T, x, h, liste) { return handText(T, x, h, liste, (T.modul && T.modul()) || {}); }, brief: briefBauen, zeilen: function () { return c ? zeilen() : []; }, bearbeiten: function (k) { return c ? bearbeiten(k) : false; }, antragStand: function (T) { return antragStand(V().tabelle(T)); }, haushaltOffen: function () { return c ? haushaltOffen() : true; }, oeffnen: oeffnen, zurueck: zurueck, nochmal: nochmal, merken: seitenStand, wieder: wieder, zuruecksetzen: zuruecksetzen, seite: seite, gehe: function (s) { return c ? geheZu(s) : false; }, offen: function (T) { return c ? offen(T && V().tabelle(T)) : []; }, angaben: function (T) { return c ? angaben(V().tabelle(T)) : []; }, uebersicht: function (T) { return c ? uebersicht(V().tabelle(T)).map(function (g) { return { titel: g.titel, zeilen: g.zeilen }; }) : []; } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Antragsfragen;

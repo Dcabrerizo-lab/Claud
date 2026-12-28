@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches-ignore: ['main']
-    paths: ['tools/formular-abhaengig.js', 'src/*-antrag.js', 'src/fragen/**', 'src/akte.js', 'src/akte-anlagen.js', 'src/hauptantrag-fragen.js', 'src/personen-stand.js', 'src/gehoert.js', 'src/gleich.js', '.github/workflows/formular-abhaengig.yml']
+    paths: ['tools/formular-abhaengig.js', 'tools/formular-leser.js', 'src/*-antrag.js', 'src/fragen/**', 'src/akte.js', 'src/akte-anlagen.js', 'src/hauptantrag-fragen.js', 'src/personen-stand.js', 'src/gehoert.js', 'src/gleich.js', '.github/workflows/formular-abhaengig.yml']
 
 permissions:
   contents: read
@@ -25,10 +25,11 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       # Tabelle gehört schon zu genau diesem Stand: nichts zu tun
       - id: s
         run: |
-          if [ "${{ github.event_name }}" = push ] && grep -q "STAND = '$(node tools/formular-abhaengig.js --stand x)'" src/formular-abhaengig.js; then echo "ja=nein" >> "$GITHUB_OUTPUT"; else echo "ja=ja" >> "$GITHUB_OUTPUT"; fi
+          if [ "${{ github.event_name }}" = push ] && [ "$(node tools/formular-abhaengig.js --aktuell x)" = ja ]; then echo "ja=nein" >> "$GITHUB_OUTPUT"; else echo "ja=ja" >> "$GITHUB_OUTPUT"; fi
   sammeln:
     needs: noetig
     if: needs.noetig.outputs.ja == 'ja'
@@ -43,6 +44,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: |
           mkdir roh; IFS=, read -ra L <<< "${{ matrix.lauf }}"; sek=$((1500 / ${#L[@]}))
           for x in "${L[@]}"; do set -- $x; node tools/formular-abhaengig.js --antrag "$1" --sek $sek --start $(( $2 * 1000000 )) --aus "roh/roh-$1-$2.json"; done
@@ -58,6 +60,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - uses: actions/download-artifact@v8
         with: { pattern: 'roh-*', path: roh }
       - run: node --max-old-space-size=6000 tools/formular-abhaengig.js --zusammen roh | tee -a "$GITHUB_STEP_SUMMARY"
@@ -74,6 +77,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - uses: actions/download-artifact@v8
         with: { name: formular-abhaengig, path: src }
       - run: NUR='${{ matrix.teil }}' N=400 ENDS=20 SEK=330 ZEIGE=1 S=${{ github.run_number }} node test/test-formulare-paket.js

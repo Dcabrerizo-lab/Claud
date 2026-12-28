@@ -23,6 +23,12 @@ var FormularePaket = (function () {
   // Vordruck, Person und bei BAföG das Elternteil: Zwei Formblätter 3 sind zwei Formulare (Fund E1, 28.12.2026)
   function formKey(x) { return (x.vordruck || '') + '/' + (x.person || 0) + ((x.f || {}).bei ? '/' + x.f.bei : ''); }
 
+  // BAföG, Formblatt 3: um wen geht es? Steht im Namen des Formulars und der Datei, sonst sind zwei Blätter nicht zu unterscheiden
+  function elternteil(a, x) {
+    var bei = (x.f || {}).bei, ich = (a.personen || [])[x.person || 0] || {}, o = (ich.baf || {})[bei] || {}, p = bei === 'ehe' ? null : o.lage === 'akte' ? (a.personen || []).filter(function (y) { return y.id === o.wer; })[0] : o; if (!bei) return '';
+    return ({ e1: 'Elternteil 1', e2: 'Elternteil 2', ehe: 'Ehe- oder Lebenspartner' }[bei] || '') + (p && txt(p.vor) ? ' (' + txt(p.vor) + ')' : '');
+  }
+
   // ---------- Ein Antrag als Rechnung: { T (Tabelle), N (Verzeichnis), e: { a, privat, tag, land, form } } ----------
   function frage(T, x, tabellen) { var q = (T.fragen || {})[x.id] || G().fragen[x.id]; if (q) return q; var t = (tabellen || []).filter(function (y) { return (y.seiten || {})[x.seite] && (y.fragen || {})[x.id]; })[0]; return t ? t.fragen[x.id] : null; }
   function kontext(e, x) { var i = x.person == null ? null : x.person, n = function (j) { return txt(((e.a.personen || [])[j] || {}).vor) || (j ? 'Diese Person' : 'Du'); }; return { a: e.a, privat: e.privat, tag: e.tag, land: e.land, form: x.form !== undefined ? x.form : e.form, i: i, p: i == null ? null : e.a.personen[i], x: x, name: i == null ? '' : n(i), namen: n }; }
@@ -93,7 +99,7 @@ var FormularePaket = (function () {
   }
   // Nachschlagen dauert Millisekunden; das Versprechen bleibt, damit die Seite vorher „Einen Moment“ zeichnen kann. gilt() false = verworfen
   function langsam(o, gilt, sofort) { return new Promise(function (gut, schlecht) { var los = function () { if (!gilt()) { gut(null); return; } try { gut(rechnen(o)); } catch (f) { schlecht(f); } }; if (sofort) los(); else setTimeout(los, 0); }); }
-  return { langsam: langsam, rechnen: rechnen, blattSicher: blattSicher, blattFelder: blattFelder, feldVon: feldVon, inhalt: inhalt, formKey: formKey, frage: frage, kontext: kontext, offen: offen, passtNicht: passtNicht, antworten: antworten, eintraege: eintraegeVon, KEINE: KEINE, NICHT: NICHT,
+  return { langsam: langsam, rechnen: rechnen, blattSicher: blattSicher, blattFelder: blattFelder, feldVon: feldVon, inhalt: inhalt, formKey: formKey, elternteil: elternteil, frage: frage, kontext: kontext, offen: offen, passtNicht: passtNicht, antworten: antworten, eintraege: eintraegeVon, KEINE: KEINE, NICHT: NICHT,
     knoten: knoten, rolle: rolle, sicht: sicht, formTyp: formTyp, tafelFeld: tafelFeld, beantwortet: beantwortet, mitTafel: function (t) { tafel = t; } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FormularePaket;

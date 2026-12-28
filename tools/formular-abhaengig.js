@@ -2,6 +2,7 @@
 // Erzeugt src/formular-abhaengig.js: Welches Feld eines Formulars hängt von welcher Frage ab? Nachgeschlagen von src/formulare-paket.js, Erklärung dort und in docs/PRUEFUNGEN.md.
 // Verfahren: viele erfundene Haushalte, Fragen in zufälliger Reihenfolge beantworten. In jedem Zwischenstand einzelne offene Fragen mit mehreren Antworten ausprobieren und nur diese eine Antwort vergleichen:
 //   Feld war gefüllt und ist danach anders oder weg → abhängig. Feld war gefüllt und bleibt gleich → ein Beleg für „unabhängig“. Ab MIN Belegen und ohne Gegenbeispiel gilt es als unabhängig, sonst nie.
+//   Zweites Kriterium (tools/formular-leser.js): Der Rechenteil darf die Antwort für dieses Feld auch nie gelesen haben, in keinem von mindestens MINLESEN überwachten Ständen. Unabhängig nur, wenn beide es sagen
 //   Dazu: welche Frage durch welche Antwort neu aufkommt (folge), welches Formular dazukommt (neu).
 //
 //   node tools/formular-abhaengig.js --antrag wohngeld --sek 300 --start 1 --aus roh.json    Belege sammeln (Workflow formular-abhaengig.yml, je Antrag mehrere Teile)
@@ -9,7 +10,8 @@
 //   node tools/formular-abhaengig.js --stand                                                  Prüfwert der Rechenteile und Fragen
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), R = path.join(__dirname, '..'), src = (n) => require(path.join(R, 'src', n));
-const MIN = 25, ZIEL = path.join(R, 'src', 'formular-abhaengig.js');
+const LESER = require('./formular-leser.js');
+const MIN = 25, MINLESEN = 4, ZIEL = path.join(R, 'src', 'formular-abhaengig.js');
 const ANTRAEGE = ['hauptantrag', 'kindergeld', 'kinderzuschlag', 'kiz-kurz', 'wohngeld', 'wbs', 'elterngeld', 'bafoeg', 'unterhaltsvorschuss', 'bildung', 'sozialhilfe', 'ausweis', 'landespflegegeld', 'jcmeldung', 'weiterbewilligung', 'anlagen', 'arbeitslosengeld', 'asylbewerberleistungen', 'pflegegrad', 'rundfunk', 'beratungshilfe', 'prozesskostenhilfe'];
 const LAENDER = ['BW', 'BY', 'BE', 'BB', 'HB', 'HH', 'HE', 'MV', 'NI', 'NW', 'RP', 'SL', 'SN', 'ST', 'SH', 'TH'], EIGEN = { wohngeld: ['BY', 'ST', 'NI', 'BW'], wbs: ['BY', 'BE', 'BB', 'BW', 'RP'], ausweis: ['BY', 'BE', 'BB', 'HE', 'NI'], landespflegegeld: ['BY'] };
 // Alles, was Einträge oder Fragen bestimmt. Kommentare und Leerraum zählen nicht mit
@@ -53,7 +55,9 @@ function probe(L, r, e, x, z) {
   try { const v = wuerfle(L, q, L.FP.kontext(f, x), z, x); if (v === undefined) return null; L.FP.antworten(r, f, x, v); const l = L.FP.offen(r, f); if (L.FP.passtNicht(f) || l.some((y) => L.FP.NICHT.test(y.grund || ''))) return null; return { e: f, offen: l, ende: l.some((y) => y.id === 'keinKind') }; } catch (_) { return null; }
 }
 function sammeln(name, sek, von) {
-  const L = laden(), r = antrag(L, name), FP = L.FP, bis = Date.now() + sek * 1000, o = { antrag: r.T.antrag, stand: stand(), haushalte: 0, schritte: 0, feld: {}, folge: {}, neu: {}, fragen: {} };
+  const L = laden(), r = antrag(L, name), FP = L.FP, bis = Date.now() + sek * 1000, o = { antrag: r.T.antrag, stand: stand(), haushalte: 0, schritte: 0, feld: {}, lesen: {}, folge: {}, neu: {}, fragen: {}, staende: {}, da: {} };
+  // Formulare, die es immer gibt, brauchen keine Frage dazu
+  const zaehlen = (e, E) => { const w = e.land + '/' + e.form; o.staende[w] = (o.staende[w] || 0) + 1; new Set(Object.keys(E).map((key) => FP.formTyp(key, E[key]))).forEach((t) => { const d = o.da[t] = o.da[t] || {}; d[w] = (d[w] || 0) + 1; }); };
   const schritt = (e, E, x, da, m) => { // Stand vorher, Einträge vorher, Frage, offene Knoten vorher, danach
     const kn = FP.knoten(x); o.schritte++; kn.forEach((n) => { o.fragen[n.id] = (o.fragen[n.id] || 0) + 1; });
     let N; try { N = m.ende ? {} : FP.eintraege(r, m.e); } catch (f) { if (/doppelt/.test(f.message)) throw f; return null; } if (m.ende) return null; // kein Antrag mehr möglich: Dann füllt SoLo nichts
@@ -65,31 +69,48 @@ function sammeln(name, sek, von) {
     m.offen.forEach((y) => FP.knoten(y).forEach((n) => { if (da[JSON.stringify(n)]) return; const wie = (FP.beantwortet(r, e, n) ? 2 : 1), ziel = n.id + '|' + FP.rolle(m.e.a, n.i) + '|' + n.bei; kn.forEach((q) => { const w = o.folge[q.id + '|' + FP.rolle(e.a, q.i)] = o.folge[q.id + '|' + FP.rolle(e.a, q.i)] || {}; w[ziel] = (w[ziel] || 0) | wie | (n.i != null && n.i !== q.i ? 4 : 0); }); }));
     return N;
   };
+  // Überwachter Lauf im selben Stand: welche Pfade hat jeder Eintrag gelesen?
+  const lesen = (e, E) => {
+    const aus = {}, merke = (key, k, p) => { const t = aus[key] = aus[key] || {}; t[k] = t[k] ? new Map([...t[k], ...p]) : p; }; let f0 = [];
+    const lauf = LESER.ueberwacht(e, (f, marke) => { marke('formulare'); f0 = r.N.formulare(f).filter((x) => x.vordruck); f0.forEach((x) => { marke(FP.formKey(x)); r.N.eintraege(f, x); }); marke('blatt/0'); r.N.blatt(f); }), teile = {};
+    LESER.auswerten(lauf).forEach((y) => { if (y.marke === 'formulare') { (teile[y.was.vordruck] = teile[y.was.vordruck] || new Map()); y.pfade.forEach((f, p) => teile[y.was.vordruck].set(p, f)); return; } if (!E[y.marke] || typeof y.was.vordruck === 'string') return; if (y.marke === 'blatt/0') { const v = String(y.was.gruppe || '').replace(/\s+/g, ' ').trim() + '|' + String(y.was.name || '').replace(/\s+/g, ' ').trim(); Object.keys(E['blatt/0'].feld).forEach((k) => { if (k.slice(0, k.lastIndexOf('|')) === v) merke('blatt/0', k, y.pfade); }); } else merke(y.marke, FP.feldVon(y.was), y.pfade); });
+    // Welches Formular gibt es? Ohne eigene Stelle im Quelltext zählt alles, was dafür gelesen wurde
+    const alles = new Map(lauf.liest.filter((l) => l.marke === 'formulare').map((l) => [l.pfad, l.kette.slice(-3).map((f) => f.fn || '·').join('>')])); Object.keys(E).forEach((key) => { if (key !== 'blatt/0') merke(key, '#', teile[E[key].x.vordruck] || alles); }); return aus;
+  };
+  const gelesen = (e, E, G, x, m) => { const W = LESER.geaendert({ a: e.a, privat: e.privat }, { a: m.e.a, privat: m.e.privat }).map((p) => p.replace(/^a\./, '')), kn = FP.knoten(x); Object.keys(G).forEach((key) => { const F = E[key], t = o.lesen[FP.formTyp(key, F)] = o.lesen[FP.formTyp(key, F)] || {}, s = [...new Set(kn.map((n) => FP.sicht(e.a, F.x, n)))]; Object.keys(G[key]).forEach((k) => { if (k !== '#' && F.feld[k] === undefined) return; const g = FP.tafelFeld(e.a, key, k), c = t[g] = t[g] || {}, ja = W.find((p) => G[key][k].has(p)); s.forEach((q) => { const d = c[q] = c[q] || [0, 0]; d[0]++; if (ja) { d[1]++; if (!d[2]) d[2] = ja + '@' + G[key][k].get(ja); } }); }); }); };
+  let naechstes = 0;
   for (let s = von; Date.now() < bis; s += 1) {
     const st = start(L, name, s), z = st.z; let e = st.e, l, E; try { l = FP.offen(r, e); if (l.some((y) => FP.NICHT.test(y.grund || '') || y.id === 'keinKind')) continue; E = FP.eintraege(r, e); } catch (f) { if (/doppelt/.test(f.message)) throw f; continue; } o.haushalte++;
+    const mal = {}, oft = (y) => (mal[JSON.stringify(FP.knoten(y)[0])] || 0) > 3; // bleibt trotz Antwort offen: nicht im Kreis drehen
     const monat = z() < 0.25 ? z.zahl(5, 60) : -1;
     for (let i = 0; i < 260 && l.length && Date.now() < bis; i++) {
       if (i === monat) { const f = Object.assign({}, e, { tag: '2027-01-08' }); try { const l2 = FP.offen(r, f); if (!l2.some((y) => FP.NICHT.test(y.grund || '') || y.id === 'keinKind')) { e = f; l = l2; E = FP.eintraege(r, e); if (!l.length) break; } } catch (_) { /* bleibt im alten Monat */ } }
-      const da = {}; l.forEach((y) => FP.knoten(y).forEach((n) => { da[JSON.stringify(n)] = 1; })); let weiter = null;
-      for (let p = 0; p < 2; p++) { const x = z() < 0.5 ? z.aus(l) : l.reduce((b, y) => ((o.fragen[FP.knoten(y)[0].id] || 0) < (o.fragen[FP.knoten(b)[0].id] || 0) ? y : b)), art = (FP.frage(r.T, x, r.tabellen) || {}).art, n = /^(text|stand|datum|monat)$/.test(art) ? 1 : 2; for (let v = 0; v < n; v++) { const m = probe(L, r, e, x, z); if (!m) continue; const N = schritt(e, E, x, da, m); if (N && (!weiter || z() < 0.4)) weiter = { e: m.e, l: m.offen, E: N }; } }
-      if (!weiter) break; e = weiter.e; l = weiter.l; E = weiter.E;
+      zaehlen(e, E); const da = {}; l.forEach((y) => FP.knoten(y).forEach((n) => { da[JSON.stringify(n)] = 1; })); let weiter = null, G = null; if (--naechstes < 0) { naechstes = 9; G = lesen(e, E); const l3 = l.slice(); for (let j = 0; j < 14 && l3.length; j++) { const x = l3.splice(Math.floor(z() * l3.length), 1)[0], m = probe(L, r, e, x, z); if (m) gelesen(e, E, G, x, m); } }
+      const l4 = l.filter((y) => !oft(y)); if (!l4.length) break;
+      for (let p = 0; p < 2; p++) { const x = z() < 0.5 ? z.aus(l4) : l4.reduce((b, y) => ((o.fragen[FP.knoten(y)[0].id] || 0) < (o.fragen[FP.knoten(b)[0].id] || 0) ? y : b)), art = (FP.frage(r.T, x, r.tabellen) || {}).art, n = /^(text|stand|datum|monat)$/.test(art) ? 1 : 2; for (let v = 0; v < n; v++) { const m = probe(L, r, e, x, z); if (!m) continue; if (G) gelesen(e, E, G, x, m); const N = schritt(e, E, x, da, m); if (N && (!weiter || z() < 0.4)) weiter = { e: m.e, l: m.offen, E: N, x }; } }
+      if (!weiter) { const x = z.aus(l4), w = JSON.stringify(FP.knoten(x)[0]); mal[w] = (mal[w] || 0) + 2; continue; } { const w = JSON.stringify(FP.knoten(weiter.x)[0]); mal[w] = (mal[w] || 0) + 1; } e = weiter.e; l = weiter.l; E = weiter.E;
     }
   }
   return o;
 }
+// ---------- Ausnahmen vom zweiten Kriterium ----------
+// Gelesen, aber ohne Wirkung auf genau diese Angaben. Nur Bekanntes wie Name und Geburtsdatum, jede Ausnahme einzeln begründet und geprüft (test/test-formulare-paket.js, „Ausnahme …“). Das erste Kriterium (nie geändert) gilt trotzdem
+const AUSNAHMEN = [];
+function ausnahme(antrag, typ, k, q) { return AUSNAHMEN.some((x) => x.antrag === antrag && x.typ.test(typ) && x.feld.test(k) && x.frage.test(q)); }
 // ---------- Zusammenfassen ----------
 function zusammen(roh) {
   const alle = {}; roh.forEach((o) => {
-    const t = alle[o.antrag] = alle[o.antrag] || { stand: o.stand, haushalte: 0, schritte: 0, feld: {}, folge: {}, neu: {}, fragen: {} }; if (t.stand !== o.stand) throw new Error('Teile von verschiedenen Ständen: ' + o.antrag); t.haushalte += o.haushalte; t.schritte += o.schritte;
-    Object.entries(o.feld).forEach(([typ, f]) => { const a = t.feld[typ] = t.feld[typ] || {}; Object.entries(f).forEach(([k, c]) => { const b = a[k] = a[k] || {}; Object.entries(c).forEach(([q, d]) => { const g = b[q] = b[q] || [0, 0]; g[0] += d[0]; g[1] += d[1]; }); }); });
+    const t = alle[o.antrag] = alle[o.antrag] || { stand: o.stand, haushalte: 0, schritte: 0, feld: {}, lesen: {}, folge: {}, neu: {}, fragen: {}, staende: {}, da: {} }; if (t.stand !== o.stand) throw new Error('Teile von verschiedenen Ständen: ' + o.antrag); t.haushalte += o.haushalte; t.schritte += o.schritte;
+    ['feld', 'lesen'].forEach((w) => Object.entries(o[w]).forEach(([typ, f]) => { const a = t[w][typ] = t[w][typ] || {}; Object.entries(f).forEach(([k, c]) => { const b = a[k] = a[k] || {}; Object.entries(c).forEach(([q, d]) => { const g = b[q] = b[q] || [0, 0]; g[0] += d[0]; g[1] += d[1]; if (d[2] && !g[2]) g[2] = d[2]; }); }); }));
+    const plus = (a, b) => Object.entries(b).forEach(([k, v]) => { a[k] = (a[k] || 0) + v; }); plus(t.staende, o.staende); Object.entries(o.da).forEach(([k, d]) => plus(t.da[k] = t.da[k] || {}, d));
     Object.entries(o.folge).forEach(([q, f]) => { const a = t.folge[q] = t.folge[q] || {}; Object.entries(f).forEach(([z, w]) => { a[z] = (a[z] || 0) | w; }); }); Object.entries(o.neu).forEach(([v, w]) => { t.neu[v] = Object.assign(t.neu[v] || {}, w); });
   });
   const aus = {}; Object.keys(alle).sort().forEach((name) => {
     const t = alle[name], fragen = {}, muster = [], nr = {}, formulare = {}; Object.values(t.feld).forEach((f) => Object.values(f).forEach((c) => Object.keys(c).forEach((q) => { fragen[q] = 0; }))); Object.keys(fragen).sort().forEach((q, i) => { fragen[q] = i; }); const breite = Math.ceil(Object.keys(fragen).length / 6);
-    Object.keys(t.feld).sort().forEach((typ) => { const F = t.feld[typ], a = formulare[typ] = {};
+    Object.keys(t.feld).sort().forEach((typ) => { const F = t.feld[typ], a = formulare[typ] = {}, immer = Object.entries(t.da[typ] || {}).every(([w, x]) => x === t.staende[w]);
       // Zeile einer Person nur als Ganzes: Ändert eine Frage mehrere verschiedene Angaben derselben Zeile, entscheidet sie, wer dort steht. Dann hängt die ganze Zeile an ihr
       const reihe = (k) => { const m = /^([A-Za-z_]*\d+)[_.]?([A-Za-z].*)$/.exec(k); return m ? m[1] : ''; }, wer = {}; Object.keys(F).forEach((k) => { const g = typ === 'blatt' ? '' : reihe(k); if (g) Object.entries(F[k]).forEach(([q, d]) => { if (d[1]) (wer[g + '\0' + q] = wer[g + '\0' + q] || []).push(k); }); });
-      Object.keys(F).sort().forEach((k) => { const b = new Array(breite).fill(0), g = typ === 'blatt' ? '' : reihe(k); Object.entries(F[k]).forEach(([q, d]) => { if (d[0] >= MIN && !d[1] && !(g && (wer[g + '\0' + q] || []).length > 1)) b[Math.floor(fragen[q] / 6)] |= 1 << (fragen[q] % 6); }); const s = b.map((x) => String.fromCharCode(48 + x)).join(''); if (nr[s] === undefined) { nr[s] = muster.length; muster.push(s); } a[k] = nr[s]; }); });
+      Object.keys(F).sort().forEach((k) => { const b = new Array(breite).fill(0), g = typ === 'blatt' ? '' : reihe(k); Object.entries(F[k]).forEach(([q, d]) => { const y = ((t.lesen[typ] || {})[k] || {})[q] || [0, 0]; if (d[0] >= MIN && !d[1] && y[0] >= MINLESEN && (!y[1] || (k === '#' && immer) || ausnahme(name, typ, k, q)) && !(g && (wer[g + '\0' + q] || []).length > 1)) b[Math.floor(fragen[q] / 6)] |= 1 << (fragen[q] % 6); }); const s = b.map((x) => String.fromCharCode(48 + x)).join(''); if (nr[s] === undefined) { nr[s] = muster.length; muster.push(s); } a[k] = nr[s]; }); });
     const neu = {}; Object.keys(t.neu).sort().forEach((v) => { neu[v] = Object.keys(t.neu[v]).sort(); }); aus[name] = { fragen, folge: t.folge, neu, formulare, muster };
   });
   return { aus, stand: roh[0].stand, zahl: Object.fromEntries(Object.entries(alle).map(([k, t]) => [k, [t.haushalte, t.schritte]])) };
@@ -99,10 +120,10 @@ function text(z) {
     '// Haushalte und geprüfte Antworten je Antrag: ' + Object.entries(z.zahl).map(([k, v]) => k + ' ' + v.join('/')).join(', ') + '\nvar FormularAbhaengig = ' + JSON.stringify(z.aus) + ';\n' +
     "if (typeof module !== 'undefined' && module.exports) { module.exports = FormularAbhaengig; module.exports.STAND = '" + z.stand + "'; }\n";
 }
-module.exports = { ANTRAEGE, EIGEN, stand, laden, antrag, haushalt, start, sammeln, zusammen, text };
+module.exports = { AUSNAHMEN, ANTRAEGE, EIGEN, stand, laden, antrag, haushalt, start, sammeln, zusammen, text };
 if (require.main === module) {
   const a = process.argv.slice(2), w = (n) => { const i = a.indexOf('--' + n); return i < 0 ? '' : a[i + 1] || 'ja'; };
-  if (w('stand')) console.log(stand()); else if (w('zusammen')) { const o = w('zusammen'), l = []; (function lauf(d) { fs.readdirSync(d, { withFileTypes: true }).forEach((f) => { const p = path.join(d, f.name); if (f.isDirectory()) lauf(p); else if (/^roh.*\.json$/.test(f.name)) l.push(JSON.parse(fs.readFileSync(p, 'utf8'))); }); })(o); const z = zusammen(l), fehlt = ANTRAEGE.length - Object.keys(z.aus).length; fs.writeFileSync(ZIEL, text(z)); console.log(l.length + ' Teile, ' + Object.keys(z.aus).length + ' Anträge' + (fehlt ? ', es FEHLEN ' + fehlt : '') + ', ' + (fs.statSync(ZIEL).size / 1024).toFixed(0) + ' KB'); }
+  if (w('stand')) console.log(stand()); else if (w('aktuell')) { let T = {}; try { T = require(ZIEL); } catch (_) { /* fehlt */ } const L = laden(); console.log(T.STAND === stand() && ANTRAEGE.every((x) => T[antrag(L, x).T.antrag]) ? 'ja' : 'nein'); } else if (w('zusammen')) { const o = w('zusammen'), l = []; (function lauf(d) { fs.readdirSync(d, { withFileTypes: true }).forEach((f) => { const p = path.join(d, f.name); if (f.isDirectory()) lauf(p); else if (/^roh.*\.json$/.test(f.name)) l.push(JSON.parse(fs.readFileSync(p, 'utf8'))); }); })(o); const z = zusammen(l), fehlt = ANTRAEGE.length - Object.keys(z.aus).length; fs.writeFileSync(ZIEL, text(z)); console.log(l.length + ' Teile, ' + Object.keys(z.aus).length + ' Anträge' + (fehlt ? ', es FEHLEN ' + fehlt : '') + ', ' + (fs.statSync(ZIEL).size / 1024).toFixed(0) + ' KB'); }
   else if (w('antrag')) { const o = sammeln(w('antrag'), +(w('sek') || 60), +(w('start') || 1)); fs.writeFileSync(w('aus') || 'roh.json', JSON.stringify(o)); console.log(w('antrag') + ': ' + o.haushalte + ' Haushalte, ' + o.schritte + ' Antworten geprüft'); }
   else { console.error('Aufruf siehe Kopf der Datei'); process.exit(2); }
 }
