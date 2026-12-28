@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-28",
- "testdateien": 506,
+ "testdateien": 509,
  "ausgeliefert": [
   "start"
  ],
@@ -10,7 +10,7 @@
   "start": {
    "name": "Start-Version",
    "ausgeliefert": true,
-   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-start.html)",
+   "quelle": "dist/solo-start.html",
    "funktionen": {
     "gesamt": 547,
     "getestet": 547,
@@ -5232,11 +5232,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/alle-antraege.js",
     "test/app-test.js",
     "test/breite-akte.js",
     "test/breite-antraege.js",
-    "test/breite-schirme.js",
-    "test/dom-test.js"
+    "test/breite-schirme.js"
    ]
   },
   {
@@ -7591,8 +7591,8 @@
     "test/test-bausteine-dom.js",
     "test/test-beratung.js",
     "test/test-browser-engines.js",
-    "test/test-umfang-start-dom.js",
-    "tools/bildvergleich.js"
+    "test/test-fall-wege-browser.js",
+    "test/test-umfang-start-dom.js"
    ]
   },
   {
@@ -8021,6 +8021,7 @@
    "getestet": true,
    "tests": [
     "test/test-berater-faelle.js",
+    "test/test-fall-wege-browser.js",
     "test/test-pc-knoepfe-browser.js",
     "test/test-stat-beratung-dom.js"
    ]
@@ -8889,11 +8890,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/alle-antraege.js",
     "test/breite-antraege.js",
     "test/breite-pdf.js",
     "test/breite-schirme.js",
-    "test/fragen-ersatz.js",
-    "test/klick-lagen.js"
+    "test/fragen-ersatz.js"
    ]
   },
   {
