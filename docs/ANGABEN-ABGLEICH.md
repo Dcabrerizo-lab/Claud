@@ -13,10 +13,11 @@ Anlass: unabhängige Zweitprüfung vom 28.12.2026. Eine Rentnerin hatte 900 € 
 | Danach kommt eine neue Angabe dazu, oder auf der Karte steht jemand anderes | Wieder fragen |
 | Eine bestätigte Angabe fällt weg | Nicht noch einmal fragen |
 | Liste der Einnahmen (Wohngeld, Wohnberechtigungsschein): „Keine Einnahmen“ oder eine bekannte Einnahme fehlt | Fragen, in allen 16 Ländern |
+| Geld für ein Kind unter 15 steht im Hauptantrag beim Elternteil, hier aber richtig beim Kind | Keine Rückfrage. Steht es nirgends, wird gefragt |
 | Wer zählt bei „jemand von euch“? | Die Haushaltsregel des Antrags. Nicht verwandte Mitbewohner zählen nie |
 | Mensch auf der Karte ungeklärt oder ein anderer | Nichts gilt als bekannt |
 
-**„Bekommt“ und „beantragt“:** Beantragt ist nur, was laut Antwort schon beim Amt liegt, auch der abgeschickte Brief „Heute schon Bescheid geben“. Was SoLo nur vorbereitet, zählt nicht. Der Brief zählt höchstens drei Monate. „Abgelehnt“ geht vor „beantragt“.
+**„Bekommt“ und „beantragt“:** Beantragt ist nur, was laut Antwort schon beim Amt liegt, auch der abgeschickte Brief „Heute schon Bescheid geben“. Was SoLo nur vorbereitet, zählt nicht. Der Brief zählt höchstens drei Monate. „Abgelehnt“ geht vor „beantragt“, aber nur, wenn die Ablehnung im laufenden Monat angegeben oder bestätigt wurde. Danach kann ein neuer Antrag laufen.
 
 **Unterhalt nicht durchgesetzt (Wohngeld Bayern Nr. 18, Bundesmuster Nr. 17):** Ob ein Anspruch besteht, wenn der andere Elternteil nicht zahlen kann, entscheidet SoLo nicht. Es fragt nur nach. Offen für die Rechtsprüfung.
 
@@ -87,4 +88,3 @@ Erste Spalte: Antrag und Frage. Zweite Spalte: bekannte Angabe ← Antrag, aus d
 | Hauptantrag: Leistung, die erst beantragt werden soll | Der Vordruck fragt auch nach der Absicht. SoLo schlägt nur vor, was beim Amt liegt |
 | Bundesmuster Wohngeld: Pflegegrad als Wert | Bleibt von Hand; nur Bayern Nr. 19 hat dafür eigene Spalten |
 | „Meine Anträge“ (abgehakte Schritte) | Dort steht nicht, für wen und mit welchem Ausgang. Das gäbe Fehlalarme |
-| Alte Ablehnung, danach neuer Antrag | Das Datum der Ablehnung ist nicht bekannt. Es gilt die Ablehnung, SoLo fragt dann nicht nach |
