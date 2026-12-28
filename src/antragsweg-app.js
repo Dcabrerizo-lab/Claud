@@ -184,6 +184,7 @@ var AntragswegApp = (function () {
   // Nummern, die nach „Ja, eine andere Person“ aufgehoben sind (src/personen-stand.js, privatAufheben), bekommt kein Bildschirm zu sehen
   function liesPrivat() { var p = lies(PRIVAT, privatOk); if (p) delete p.vorWechsel; return p; }
   function nummernZurueck(a) {
+    var t = null; ctx.laden(PRIVAT, function (x) { t = x; }); if (!t || t.indexOf('"vorWechsel"') < 0) return; // erst ansehen: lies() sichert Unlesbares jedes Mal neu
     var p = lies(PRIVAT, privatOk); if (!p || !p.vorWechsel || !PersonenStand.privatZurueck(a, p)) return; ctx.schreiben(PRIVAT, JSON.stringify(p)); delete p.vorWechsel; [Antragsfragen, Antragsweg].forEach(function (M) { M.privatNeu(kopie(p)); });
   }
   function schreibe(key, o) { if (!gilt()) return; if (key === PRIVAT) { if (o && offeneAkte) { var h = !!offeneAkte.vorWechsel; o = PersonenStand.privatAufheben(offeneAkte, lies(PRIVAT, privatOk), kopie(o)); if (h && !offeneAkte.vorWechsel) ctx.schreiben(AKTE, JSON.stringify(offeneAkte)); /* neue Nummer für die neue Person: Aufgehobenes ist weg */ } var sz = salzVon(); if (sz && (!o || o.salz !== sz)) o = Object.assign({}, o || { personen: {} }, { salz: sz }); } var ok = ctx.schreiben(key, o == null ? null : JSON.stringify(o)); if (key === AKTE && o) nummernZurueck(o); stand(ok); }
