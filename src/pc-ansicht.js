@@ -10,7 +10,7 @@
 /* exported PcAnsicht */
 var PcAnsicht = (function () {
   'use strict';
-  var ctx = null, breit = null, planung = null, gewaehlt = '', auf = {}, letzter = { start: '', schritte: '', erg: '', seiten: '' }, alleFragen = false, selbstAuf = '', vorher = '', fall = '', zahlen = { stand: '', n: {} };
+  var ctx = null, breit = null, planung = null, gewaehlt = '', auf = {}, letzter = { start: '', schritte: '', erg: '', seiten: '' }, alleFragen = false, kannFragen = false, selbstAuf = '', vorher = '', fall = '', zahlen = { stand: '', n: {} };
   function $(id) { return document.getElementById(id); }
   function t(k, p) { return ctx.t(k, p); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -23,7 +23,7 @@ var PcAnsicht = (function () {
   function zeichnen() {
     if (!ctx || !$('pcStart')) return; var ein = an(), a = ctx.ansicht(), app = $('app'), b = false; if (a !== 'leistungen' || fall !== ctx.vorgang()) { if (fall !== ctx.vorgang()) { vorher = ''; gewaehlt = ''; auf = {}; } alleFragen = false; fall = ctx.vorgang(); } klasse(document.documentElement, 'pc-rs', ein);
     if (ein && a === 'start') start(); else leeren('pcStart', 'start');
-    seitenliste(app, a); b = beraterErg(app, a); var zs = !b && zweisprachig(app, a); klasse(app, 'pc-fragen', (b || zs) && alleFragen); klasse(app, 'pc-zs-erg', zs && !alleFragen);
+    seitenliste(app, a); b = beraterErg(app, a); var zs = !b && zweisprachig(app, a); kannFragen = b || zs; klasse(app, 'pc-fragen', (b || zs) && alleFragen); klasse(app, 'pc-zs-erg', zs && !alleFragen);
     if (ein && a === 'leistungen' && app.classList.contains('sf-frage')) schritte(); else if ((b || zs) && alleFragen) zurueckLeiste(); else if (zs) fragenLeiste(); else leeren('pcSchritte', 'schritte');
     if ((ein && a === 'leistungen' && app.classList.contains('sf-erg')) || (b && !alleFragen)) ergebnis(b); else { leeren('pcErg', 'erg'); frei(); }
   }
@@ -155,6 +155,8 @@ var PcAnsicht = (function () {
       var k = [].filter.call(document.querySelectorAll('#mappeMake, #cards .karte-antrag .btn'), function (e) { return e.getClientRects().length > 0; })[0]; ziel(k, 'center');
     })();
   }
+  // „Zurück“ zu einem Knopf im Fragebogen („Alle Fragen des Checks öffnen“): Der Fragebogen geht wieder auf, sonst stünde dort das Ergebnis (Fund 28.12.2026, Test [erg-rueckweg])
+  function fragenFuer(e) { if (kannFragen && !alleFragen && ctx.ansicht() === 'leistungen' && window.Schritte.weg() !== 'schritt' && e && e.closest('#form')) fragenAuf(true); }
   function ziel(e, wo) { if (!e) return; try { e.scrollIntoView({ block: wo }); e.focus({ preventScroll: true }); } catch (x) { e.focus(); } }
   // Öffnet die App selbst eine Karte (Suche, „Jetzt angeben“, Link), wird sie auch gewählt
   function aufgeklappt(e) { var d = e.target, c; if (!$('pcErg') || $('pcErg').hidden || !d.open || !d.classList || !d.classList.contains('karte')) return; c = d.closest('article'); if (c && c.id === 'c-' + selbstAuf) { selbstAuf = ''; return; } /* von hier aufgeklappt, meldet sich verspätet: ändert die Wahl nicht */ if (c && c.classList.contains('pc-aus')) waehlen(c.id.slice(2), false); }
@@ -175,6 +177,6 @@ var PcAnsicht = (function () {
     if ($('startWeiter')) new M(planen).observe($('startWeiter'), { attributes: true, attributeFilter: ['hidden'] }); // Knopf „Mit den letzten Angaben weitermachen“
     weit(); if (breit && breit.addEventListener) breit.addEventListener('change', planen); planen();
   }
-  return { init: init, zeichnen: planen, waehlen: waehlen, oeffne: oeffne };
+  return { init: init, zeichnen: planen, waehlen: waehlen, oeffne: oeffne, fragenFuer: fragenFuer };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PcAnsicht;

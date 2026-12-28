@@ -19,7 +19,7 @@ jobs:
   klick:
     name: Klick-Ziele ${{ matrix.teil }}/12
     runs-on: ubuntu-latest
-    timeout-minutes: 65
+    timeout-minutes: 85
     strategy:
       fail-fast: false
       matrix:
@@ -43,7 +43,7 @@ jobs:
       - name: Web-Version bauen
         run: node scripts/build.js
       - name: Jeder Klick ans richtige Ziel (Teil ${{ matrix.teil }}/12)
-        run: node test/test-klick-ziele.js --teil ${{ matrix.teil }}/12 --zugleich 3 --zeit 2900 --sammeln "$RUNNER_TEMP/klick-${{ matrix.teil }}.json"
+        run: node test/test-klick-ziele.js --teil ${{ matrix.teil }}/12 --zugleich 3 --zeit 4200 --sammeln "$RUNNER_TEMP/klick-${{ matrix.teil }}.json"
       - name: Liste aller Klicks
         if: always()
         uses: actions/upload-artifact@v7

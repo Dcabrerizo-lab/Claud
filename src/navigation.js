@@ -75,6 +75,7 @@ var Navigation = (function () {
     if (!s || (s.vg !== undefined && s.vg !== vorgang())) return; var zeiten = [0, 60, 100, 150], ist = -1, lauf = ++stelle.nr, pfad = ebene().pfad;
     (function los() {
       if (lauf !== stelle.nr || (ist >= 0 && Math.abs(rollen() - ist) > 2) || ebene().pfad !== pfad || (window.Menue && window.Menue.offen())) return; // Menü schon offen: nicht dazwischenfunken
+      if (s.anker && s.anker.el.isConnected && window.PcAnsicht && window.PcAnsicht.fragenFuer) window.PcAnsicht.fragenFuer(s.anker.el);
       var e = ankerDa(s.anker), z = e ? rollen() + e.getBoundingClientRect().top - s.anker.top : s.y, f = document.activeElement;
       try { if (Math.abs(rollen() - z) > 2) window.scrollTo(0, z); if (e && (!f || f === document.body || !f.getClientRects().length)) e.focus({ preventScroll: true }); } catch (x) { return; }
       ist = !s.anker || (e && zeiten.length < 4) ? rollen() : -1; if (zeiten.length > 1) { zeiten.shift(); setTimeout(los, zeiten[0]); }

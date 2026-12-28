@@ -89,5 +89,13 @@ const hier = (p) => p.waitForFunction(() => { const a = document.getElementById(
       const los = () => { if (window.Navigation.pfad() !== 'ordner/antraege') { setTimeout(los, 5); return; } kl('#appnav [data-ansicht="start"]'); kl('#appnav [data-ansicht="ordner"]'); kl('#or-antraege'); setTimeout(() => ok([window.Navigation.pfad(), scrollY]), 700); }; los(); }), wie);
     ck('[erg-rueckweg] Gegenprobe (' + wie + '): über das Menü beginnt Meine Anträge oben', oben[0] === 'ordner/antraege' && oben[1] < 100, oben); await s.ctx.close();
   }
+  { // Im Fall am PC: „Alle Fragen des Checks öffnen“ → „Pflegegrad selbst einschätzen“ → Zurück: Fragebogen wieder offen, derselbe Knopf (Fund 28.12.2026). Gegenprobe: über den Reiter kommt das Ergebnis
+    const s = await S.sitzung(b, 'start', { breite: 1366, hoehe: 768 }), p = s.page; await LAGEN.fall.bauen(s, S); await LAGEN.fall.danach(s);
+    const offen = (x) => p.waitForFunction((y) => document.getElementById('app').getAttribute('data-ansicht') === 'leistungen' && document.getElementById('app').classList.contains('pc-fragen') === y, x, { timeout: 4000 }).then(() => true, () => false);
+    await p.click('#apR-ergebnis'); await p.click('#pcAngaben'); await offen(true); await p.locator('#paStart').scrollIntoViewIfNeeded(); const vor = await lage(p, '#paStart'); await p.click('#paStart');
+    await p.waitForFunction(() => document.getElementById('app').getAttribute('data-ansicht') === 'pflege'); await p.goBack(); const da = await offen(true) && await p.waitForFunction((t) => Math.abs(document.getElementById('paStart').getBoundingClientRect().top - t) < 40, vor.top, { timeout: 4000 }).then(() => true, () => false);
+    ck('[erg-rueckweg] Fall am PC: Zurück aus dem Pflege-Check in den offenen Fragebogen, gleiche Stelle', da, { vor, nach: await lage(p, '#paStart') });
+    await p.click('#apR-antraege'); await p.click('#apR-ergebnis'); ck('[erg-rueckweg] Gegenprobe: über den Reiter kommt das Ergebnis, nicht der Fragebogen', await offen(false) && await p.locator('#pcErg').isVisible()); await s.ctx.close();
+  }
   await b.close(); console.log(fehler ? fehler + ' FEHLER' : 'OK: ' + n + ' Prüfungen der Ergebniszeilen'); process.exit(fehler ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

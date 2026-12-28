@@ -52,6 +52,7 @@ const hochVon = (k) => k.replace(/ [:@].*$/, '').replace(/\/[^/]*$/, '');
 const passtSeite = (muster, seite) => new RegExp('^(?:' + muster + ')$', 'u').test(muster.includes('@') ? seite : seite.replace(/ @\w+/, ''));
 const zielVon = (e, d, seite) => { if (e.ziel && e.ziel.includes('$antrag')) return e.ziel.replace('$antrag', (/ :(\w+)/.exec(seite) || [])[1] || '-');  const m = e.ziel && e.ziel.includes('$1') && [kurz(d), '[' + d.kn + ']'].map((x) => e.r.exec(x)).find((x) => x); return m ? e.ziel.replace('$1', m.slice(1).find((x) => x) || '') : e.ziel; };
 
+const LAGE_NAMEN = /^(Ich|Mama|Oma|Fall (Mira|Okan|Lena))$/; // Vorgänge der Lagen (test/klick-lagen.js)
 let bau = Promise.resolve(); // Lagen nacheinander herstellen (eine Test-Lizenz für alle), dann zugleich prüfen
 async function lauf(browser, lage, breite) {
   const t0 = Date.now(), wo = lage + ' ' + breite, funde = [], liste = [], zahl = { klicks: 0, seiten: 0, zurueck: 0, starts: 0, offen: 0, aussen: 0, feld: 0, gleich: 0, nicht: 0, weg: 0, ohneStelle: 0 }, benutzt = new Set(); // testguete: ok nur Laufzeit
@@ -81,7 +82,7 @@ async function lauf(browser, lage, breite) {
   const stelleMerken = async (d) => Object.assign(d, { y0: null, top0: null, hoch0: null }, await page.evaluate(() => window.__kzStelle).catch(() => null)); // null = nicht gemessen
   const klick = async (d) => {
     if (!(await page.evaluate(KLICK.finde, d))) return '';
-    const l = page.locator('[data-fv="1"]').first(); await l.scrollIntoViewIfNeeded({ timeout: 800 }).catch(() => {}); d.schon = await l.evaluate((x) => x.getAttribute('aria-pressed') === 'true' || !!x.checked).catch(() => false); await page.evaluate(() => { window.__kzStelle = null; });
+    const l = page.locator('[data-fv="1"]').first(); await l.scrollIntoViewIfNeeded({ timeout: 800 }).catch(() => {}); d.schon = await l.evaluate((x) => x.getAttribute('aria-pressed') === 'true' || !!x.checked).catch(() => false); await page.evaluate((id) => { window.__kzStelle = null; if (id === 'loeschJa') window.__SOLO_FRISCH__ = true; }, d.id); // Löschen wie in der echten App: danach ist ein leerer Vorgang offen (src/vorgaenge.js sitzung)
     try { await l.click({ timeout: 1200 }); await stelleMerken(d); return 'ja'; } catch (e) { if (!(await l.count())) { await stelleMerken(d); return 'ja'; } try { await l.evaluate((x) => x.click()); await stelleMerken(d); return 'verdeckt'; } catch (x) { return ''; } }
   };
   const seiten = new Map(), reihe = [], gesehen = new Map(), bekannt = new Map(), weg0 = L.nur ? new RegExp(L.nur) : null;
@@ -133,7 +134,7 @@ async function lauf(browser, lage, breite) {
         else if (e.h && !o.h.some((t) => new RegExp(e.h, 'iu').test(t))) fund('Überschrift', x.key, d, e.h, o.h.slice(0, 6).join(' / '));
         if (gleich && o.seite === x.key && !e.wirkungslos && !d.schon /* schon gewählt */) fund('ohne Wirkung', x.key, d, 'etwas passiert', 'nichts');
         if (e.aus && nach.aus === basis.aus) fund('ohne Wirkung', x.key, d, e.aus, 'nichts gespeichert, gedruckt, geteilt oder kopiert');
-        if (!e.vorgang && o.vorgang !== vor.vorgang) fund('Vorgang', x.key, d, 'Vorgang „' + vor.vorgang + '“ bleibt offen', '„' + o.vorgang + '“');
+        if (e.leer ? o.vorgang !== vor.vorgang && LAGE_NAMEN.test(o.vorgang) : !e.vorgang && o.vorgang !== vor.vorgang) fund('Vorgang', x.key, d, e.leer ? 'nach dem Löschen kein anderer Vorgang offen' : 'Vorgang „' + vor.vorgang + '“ bleibt offen', '„' + o.vorgang + '“');
         const alt = texte.get(d.text); if (d.text && alt && alt.ziel !== o.seite && !e.gruppe && !alt.gruppe) fund('gleiche Beschriftung', x.key, d, alt.ziel, o.seite); if (d.text && !alt) texte.set(d.text, { ziel: o.seite, gruppe: e.gruppe });
       }
       if (o.seite === x.key) await mehr(x, d);

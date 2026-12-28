@@ -4894,9 +4894,9 @@
    "tests": [
     "test/a11y.js",
     "test/e2e-pflege.js",
+    "test/test-ergebnis-zeilen.js",
     "test/test-leer-einheitlich.js",
-    "test/test-pc-handy-funde.js",
-    "test/test-pflege-start.js"
+    "test/test-pc-handy-funde.js"
    ]
   },
   {
