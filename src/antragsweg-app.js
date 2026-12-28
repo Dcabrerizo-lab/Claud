@@ -41,8 +41,8 @@ var AntragswegApp = (function () {
   var DATEIEN = {
     KG1: [['Antrag auf Kindergeld (KG 1)', 'der Antrag selbst'], { url: BA + 'kg1-antrag-kindergeld_ba036550.pdf' }], KG1ANK: [['Anlage Kind (KG 1 AnK)', 'für jedes Kind'], { url: BA + 'kg1-anlagekind_ba033765.pdf' }],
     KG12A: [['Erklärung für ein Pflegekind (KG 12a)', 'für jedes Pflegekind'], { url: BA + 'erklaerung-pflegekind-kg12a_ba056445.pdf' }], KG1ANEU: [['Anlage EU (KG 1-AnEU)', 'für Bürgerinnen und Bürger anderer EU-Staaten'], { url: BA + 'anlage-eu-zum-hauptantrag-kindergeld-kg1-aneu-_ba031900.pdf' }],
-    KIZ1: [['Antrag auf Kinderzuschlag (KiZ 1)', 'der Antrag selbst'], { url: BA + 'kiz1-antrag_ba036540.pdf' }], KIZ1ANA: [['Anlage Antragsteller (KiZ 1-AnA)', 'Wohnung und Einkommen'], { url: BA + 'kiz1-ana_ba034980.pdf' }], KIZ1ANK: [['Anlage Kind (KiZ 1-AnK)', 'für jedes Kind'], { url: BA + 'kiz1-ank_ba035005.pdf' }],
-    KIZ1K: [['Kurzantrag auf Kinderzuschlag (KiZ 1-K)', 'der Antrag selbst'], { url: BA + 'kiz1-k_ba034985.pdf' }], KIZ5C: [['Anlage zu Unterhalt (KiZ 5c)', 'wenn kein oder wenig Unterhalt kommt'], { url: BA + 'erklaerung-kiz5c_ba036530.pdf' }], KIZ6: [['Anlage zum Vermögen (KiZ 6)', 'bei viel Vermögen'], { url: BA + 'erklaerung-kiz6_ba034560.pdf' }],
+    KIZ1: [['Antrag auf Kinderzuschlag (KiZ 1)', 'der Antrag selbst'], { url: BA + 'kiz1-antrag_ba036540.pdf' }], KIZ1ANA: [['Anlage Antragsteller (KiZ 1-AnA)', 'Wohnung und Einkommen'], { url: BA + 'kiz1-ana_ba034980.pdf', ab: '2027-01' }], KIZ1ANK: [['Anlage Kind (KiZ 1-AnK)', 'für jedes Kind'], { url: BA + 'kiz1-ank_ba035005.pdf' }],
+    KIZ1K: [['Kurzantrag auf Kinderzuschlag (KiZ 1-K)', 'der Antrag selbst'], { url: BA + 'kiz1-k_ba034985.pdf', ab: '2027-01' }], KIZ5C: [['Anlage zu Unterhalt (KiZ 5c)', 'wenn kein oder wenig Unterhalt kommt'], { url: BA + 'erklaerung-kiz5c_ba036530.pdf' }], KIZ6: [['Anlage zum Vermögen (KiZ 6)', 'bei viel Vermögen'], { url: BA + 'erklaerung-kiz6_ba034560.pdf' }],
     'EG-BUND': [['Antrag auf Elterngeld', 'Bundeseinheitlicher Vordruck, Datei vom Landkreis Zwickau'], { url: 'https://www.landkreis-zwickau.de/uploads/formulare/BundeseinheitlicherElterngeldantragab01042025_851.pdf', ohne: ['SN'], vielleicht: true }, { land: ['SN'], url: 'https://www.landkreis-zwickau.de/uploads/formulare/BundeseinheitlicherElterngeldantragab01042025_851.pdf' }],
     BAF1: [['Formblatt 1', 'der BAföG-Antrag selbst'], { url: BAF + '1.pdf?__blob=publicationFile' }], BAF3: [['Formblatt 3', 'Einkommen der Eltern oder des Ehepartners'], { url: BAF + '3.pdf?__blob=publicationFile' }], BAF4: [['Formblatt 4', 'eigene Kinder'], { url: BAF + '4.pdf?__blob=publicationFile' }],
     'WG-BW': [[MZ, 'Baden-Württemberg'], { url: 'https://sbwmedia.landbw.de/documents/wm/wohngeld/Mietzuschuss%20nach%20dem%20Wohngeldgesetz%20BUND%20bf%20v2.3.pdf' }], 'WG-BB': [[MZ, 'Brandenburg'], { url: 'https://mil.brandenburg.de/sixcms/media.php/9/Mietzuschuss_nach_WoGG_BUND.pdf' }],
@@ -245,11 +245,12 @@ var AntragswegApp = (function () {
     if (wache) wache.disconnect(); var b = knopf('linkbtn aw-lese-los', 'Lese-Blatt in deiner Sprache', leseblatt), z = function () { b.hidden = !amSchluss(); }; ende.insertBefore(b, ende.firstChild); z();
     if (typeof MutationObserver === 'undefined') return; wache = new MutationObserver(z); wache.observe(box, { childList: true });
   }
-  function leseblatt() {
-    if (!amSchluss()) return; var m = antrag.modul(), T = antrag.fragen ? antrag.tabelle() : null, sprachen = Object.keys(I18N).filter(function (l) { return l !== 'de'; }).map(function (l) { return [l, I18N[l]['meta.name'] || l]; }), l = ctx.lang(), meine = oeffnung;
+  // abschreiben: Weg heraus, wenn das Amt die Formulare geändert hat, dann auch nur auf Deutsch
+  function leseblatt(abschreiben) {
+    if (!amSchluss()) return; abschreiben = abschreiben === true; var m = antrag.modul(), T = antrag.fragen ? antrag.tabelle() : null, sprachen = Object.keys(I18N).filter(function (l) { return abschreiben || l !== 'de'; }).map(function (l) { return [l, I18N[l]['meta.name'] || l]; }), l = ctx.lang(), meine = oeffnung;
     var d = AntragLeseblatt.sammeln({ box: box, modul: m, tabelle: T, name: T ? T.name : 'Hauptantrag', stelle: antrag.stelle.replace(/^der /, '').replace(/^des (.+)s$/, '$1') });
     lauf++; neben = function () { neben = null; lauf++; if (!gilt()) return; if (antrag.fragen) m.nochmal(); else m.gehe('paket'); };
-    AntragLeseblatt.zeigen({ box: box, sprachen: sprachen, sprache: l !== 'de' ? l : letzteSprache || 'en', daten: d, eigen: eigeneTexte(), laden: function (x, f) { letzteSprache = x; AntragSprache.laden(x, f); },
+    AntragLeseblatt.zeigen({ box: box, sprachen: sprachen, sprache: l !== 'de' || abschreiben ? l : letzteSprache || 'en', daten: d, eigen: eigeneTexte(), laden: function (x, f) { letzteSprache = x; AntragSprache.laden(x, f); },
       drucken: function (e, titel) { if (!ctx.nativ) { ctx.drucken(e, titel); return null; } return ctx.lib().then(function (L) { return AntragLeseblatt.alsPdf(L, e, titel); }).then(function (b) { return meine === oeffnung && gilt() ? ctx.ausgeben(b, 'Lese-Blatt.pdf') : null; }); } });
   }
   var letzteSprache = '';
@@ -570,8 +571,10 @@ var AntragswegApp = (function () {
   // Quelle austauschbar: ctx.abruf = { hole(id) → Promise<{ bytes, von: 'netz' | 'geraet' }>, Fehler mit code NETZ | AMT; behalte(id) } (App: Plugin Vordruck, src/app.js). Browser: null → selbst laden und auswählen.
   // Mitgelieferte Vordrucke: DABEI (unten). id ist nur ein Kürzel; die Adressen kennt das Paket (abrufListe → scripts/build.js, vordruck-adressen.json).
   // Nie von selbst: erst Hinweis, dann Tippen. Unbekannte Fassung → nichts eintragen, auch nicht mit einer alten Datei vom Gerät.
-  function abrufId(n) { if (!antrag.fragen) return AMT[n] ? 'JC-' + n : ''; var d = datei(n, wo(offeneAkte)); return d ? n + '#' + DATEIEN[n].indexOf(d) : ''; }
-  function abrufListe() { var l = {}; Object.keys(AMT).forEach(function (n) { l['JC-' + n] = AMT[n]; }); Object.keys(DATEIEN).forEach(function (n) { DATEIEN[n].forEach(function (x, i) { if (i && x.url) l[n + '#' + i] = x.url; }); }); return l; }
+  function abrufId(n) { if (!antrag.fragen) return AMT[n] ? 'JC-' + n : ''; var d = datei(n, wo(offeneAkte)); return d ? kuerzelVon(n, DATEIEN[n].indexOf(d)) : ''; }
+  // ab: Neue Fassung unter derselben Adresse und mit denselben Feldern. Das andere Kürzel sorgt dafür, dass eine früher behaltene Datei nicht mehr einspringt, auch ohne Netz; SoLo holt einmal neu
+  function kuerzelVon(n, i) { var x = DATEIEN[n][i]; return n + '#' + i + (x.ab ? '-' + x.ab : ''); }
+  function abrufListe() { var l = {}; Object.keys(AMT).forEach(function (n) { l['JC-' + n] = AMT[n]; }); Object.keys(DATEIEN).forEach(function (n) { DATEIEN[n].forEach(function (x, i) { if (i && x.url) l[kuerzelVon(n, i)] = x.url; }); }); return l; }
   // Rechner, von dem ein Formular kommt, aus der festen Adresse abgeleitet: steht je Formular auf der Seite („von arbeitsagentur.de“)
   function rechner(url) { var m = /^https:\/\/(?:www\.)?([a-z0-9.-]+)\//i.exec(url || ''); return m ? m[1].toLowerCase().replace('xn--bafg-7qa', 'bafög') : ''; }
   function vonWo(n) { return rechner(antrag.amt ? antrag.amt(n) : AMT[n]); }
@@ -580,8 +583,11 @@ var AntragswegApp = (function () {
   var GEAENDERT = 'Das Amt hat dieses Formular geändert. SoLo kann es noch nicht ausfüllen.';
   function leerLink(li, n) { var u = antrag.amt ? antrag.amt(n) : AMT[n], a; if (!u) return; a = el('a', 'aw-chip', 'Leeres Formular'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', vordruckName(n)[0] + ': Leeres Formular'); li.appendChild(a); }
   function geaendertWeg(platz, nummer) {
-    var alt = platz.querySelector('.aw-ohne-form'); if (alt) alt.remove(); if (!antrag.fragen) return 'Fülle das leere Formular selbst aus. Deine Angaben sind gespeichert.';
-    var b = knopf('aw-chip aw-ohne-form', 'Antrag ohne Formular', function () { if (nummer !== oeffnung) return; holSeite = false; liestGerade = false; lauf++; var m = antrag.modul(); if (!m.gehe('antrag:' + antrag.tabelle().antrag)) m.gehe('haushalt'); try { window.scrollTo(0, 0); } catch (e) { /* alte WebView */ } }); platz.insertBefore(b, platz.children[1] || null);
+    var alt = platz.querySelector('.aw-ohne-form'); if (alt) alt.remove(); var b; if (!antrag.fragen) { // Jobcenter-Hauptantrag: Lese-Blatt mit allen Antworten
+      b = knopf('aw-chip aw-ohne-form', 'Blatt zum Abschreiben', function () { if (nummer !== oeffnung || !gilt()) return; holSeite = false; liestGerade = false; lauf++; antrag.modul().gehe('paket'); leseblatt(true); }); platz.insertBefore(b, platz.children[1] || null);
+      return 'Nimm das Blatt zum Abschreiben und fülle das leere Formular selbst aus. Deine Angaben sind gespeichert.';
+    }
+    b = knopf('aw-chip aw-ohne-form', 'Antrag ohne Formular', function () { if (nummer !== oeffnung) return; holSeite = false; liestGerade = false; lauf++; var m = antrag.modul(); if (!m.gehe('antrag:' + antrag.tabelle().antrag)) m.gehe('haushalt'); try { window.scrollTo(0, 0); } catch (e) { /* alte WebView */ } }); platz.insertBefore(b, platz.children[1] || null);
     return 'Nimm den Antrag ohne Formular oder fülle das leere Formular selbst aus. Deine Angaben sind gespeichert.';
   }
   function abrufSeite(alle, weiter) {
