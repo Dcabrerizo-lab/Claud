@@ -3697,7 +3697,7 @@
   }
   function rsSetzen(an) {
     if (an && !lizenzFrei()) return;
-    if (window.Fallzeit) Fallzeit.sperre();
+    if (window.Fallzeit) Fallzeit.schliessen();
     rsBekannt = true; rsAnsicht = !!an; Store.set('lotse.rsAnsicht', rsAnsicht ? '1' : '0');
     if (rsAnsicht && beratung) { beratungGemerkt = true; beratungSetzen(false, false); }
     if (!rsAnsicht) Store.get('lotse.beratung', function (v) { if (v === '1') beratungGemerkt = true; });
@@ -4881,7 +4881,7 @@
       if (ausAlt) { /* „Alles löschen und neu beginnen“ bei nicht mehr lesbaren Angaben: Die Lizenz für Fachkräfte bleibt */ } else if (window.SoloProfi && window.SoloProfi.entfernen) window.SoloProfi.entfernen(); else StoreRoh.remove('lotse.profi');
       fotosErlaubt = true; schutzAnwenden();
     }
-    vgNeuLaden();
+    vgNeuLaden(); if (ausAlt) fachPruefen();
     // Ein laufendes Einlesen wurde mit den Angaben verworfen; „… weil ein anderer Vorgang geöffnet wurde“ passt hier nicht und darf auch nicht an
     // einer späteren Meldung hängen (Prüferfund #376, Test [kette-async-wechsel])
     elAbbruchHinweis = false;
