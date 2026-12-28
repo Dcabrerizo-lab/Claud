@@ -355,6 +355,19 @@ Stand 25.12.2026 (Frage David: „Wie können wir sicherstellen, dass die angege
 
 **Mitgelieferte Vordrucke** (Schalter, Standard aus; docs/VORDRUCKE-LAENDER.md „Mitliefern“): Job `mitliefern` in `vordruck-waechter.yml` holt die Dateien in einen temporären Ordner und lässt `test/test-vordrucke-mitliefern-browser.js` jeden Vordruck im echten Browser am PC ausfüllen, Schalter an und aus, Feld für Feld gleich wie der Ausfüll-Nachweis. Bei der Familienkasse vergleicht er auch die eingebetteten Daten (XFA). Rot: gleiche Datei zuerst mit `tools/ausfuell-nachweis.js --nur ID` prüfen; ist sie dort grün, liegt es am Weg in der App. Örtlich: `VORDRUCKE_ORDNER=<Ordner> NUR=WG-BY node test/test-vordrucke-mitliefern-browser.js`. Ohne Dateien prüft `test/test-vordrucke-mitliefern.js` den Bau.
 
+## Teilweise gefüllte Formulare
+
+Eine einfache Regel (`src/formulare-paket.js`, Entscheidung 28.12.2026):
+
+| Stand des Antrags | Was SoLo einträgt |
+|---|---|
+| Alle Fragen beantwortet | alles, genau über den normalen Weg |
+| Noch etwas offen | nur Name, Geburtsdatum, Anschrift und Telefon der antragstellenden Person, in den Feldern der Liste `FEST`, und nur, wenn der Wert wörtlich die eigene Angabe ist |
+| Vordruck steht noch nicht fest (`KLAEREN`, z. B. Miete oder Eigentum, für welches Kind) | nichts; SoLo nennt die klärende Frage |
+| Formular hätte noch keinen einzigen Eintrag | keine Datei, „Noch keine Datei“ |
+
+Neuer Vordruck: Felder erst in `FEST` eintragen, wenn sie am Vordruck geprüft sind. Test `[paket-teil]` (`test/test-formulare-paket.js`) vergleicht jeden Eintrag mit vollständigen Fortsetzungen zufälliger Haushalte; der Startwert wechselt täglich. Meldet er etwas: ernster Fehler, mit `S=… NUR=… SPUR=1` wiederholen. Die Tabelle der Abhängigkeiten (feinere Regel) liegt abgeschaltet auf dem Zweig `claude/formular-tabelle`.
+
 ## Gesetzes-Wächter
 
 Stand 03.12.2026. Erkennt jede Woche, ob sich der Wortlaut einer Vorschrift geändert hat, auf die SoLo sich stützt.

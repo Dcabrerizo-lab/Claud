@@ -16,13 +16,13 @@
 +     h2#h-kb tabindex="-1" data-t="kb.h"
 +       "Für Klient zusammenstellen"
 +     p data-t="kb.intro"
-+       "Hake an, was dein Klient bekommen soll. Daraus entsteht ein Blatt zum Drucken oder Teilen."
++       "Haken Sie an, was Ihr Klient bekommen soll. Daraus entsteht ein Blatt zum Drucken oder Teilen."
 +     div#kbWahl.kb-wahl
 +       h3.kb-schritt
-+         "1 · Was bekommt dein Klient?"
++         "1 · Was bekommt Ihr Klient?"
 +       fieldset#kwModus.kb-gruppe.kw-modus
 +         legend
-+           "Was gibst du weiter?"
++           "Was geben Sie weiter?"
 +         label.check
 +           input#kwModus-blatt [x]
 +           span
@@ -137,7 +137,7 @@
 +             span
 +               "Bildung und Teilhabe"
 +     h3#kbS2.kb-schritt data-t="kb.s2"
-+       "2 · Wie gibst du es weiter?"
++       "2 · Wie geben Sie es weiter?"
 +     p#kbWegBlatt.kb-weg
 +       b data-t="kb.weg.blatt"
 +         "Als Blatt: auf Papier oder als Datei"
@@ -153,7 +153,7 @@
 +       h4
 +         "An die SoLo-App des Klienten geben"
 +       p.small
-+         "Dein Klient öffnet den Inhalt in seiner SoLo-App unter „Mein Ordner“. Dort wird er als neuer Vorgang gespeichert."
++         "Ihr Klient öffnet den Inhalt in seiner SoLo-App unter „Mein Ordner“. Dort wird er als neuer Vorgang gespeichert."
 +       div#kwCodeZeile.kw-codebox
 +         p.kw-codewert
 +           span
@@ -4574,13 +4574,13 @@
 - div#kwQr.kw-qr [versteckt]
 + div#kwQr.kw-qr
 +   p.small
-+     "Dein Klient: SoLo öffnen → „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“."
++     "Ihr Klient: SoLo öffnen → „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“."
 +   p.kw-codewdh.small
 +     "Den Code getrennt weitergeben: mündlich oder auf einem anderen Weg als die Datei, nie in derselben Nachricht."
 @@ 3 -1 +0
 -   "Zu groß für einen QR-Code – bitte als SoLo-Datei teilen."
 === familie 9: Gesprächsansicht ⟦karten⟧
-@@ 1 -0 +3479
+@@ 1 -0 +3496
 + div#cards.results.zs-an
 +   div.zs-kopf.zs-zeile
 +     div.zs-links.zs-zelle lang="en" dir="ltr"
@@ -4596,10 +4596,13 @@
 +       section#naechst.mit-meist.naechst
 +         h3#h-naechst
 +           "Brings the most: one of two routes (Wohngeld and Kinderzuschlag or Grundsicherungsgeld), up to approx. €1,420 per month."
++         div.fs-ergebnis.no-print
++           button.btn data-fs-auf="alle" data-t="ant.formulare"
++             "See the forms now"
 +         p
 +           "First: apply for Wohngeld and Kinderzuschlag or Grundsicherungsgeld."
 +         p.btns
-+           button#mappeMake.btn data-antrag=""
++           button#mappeMake.linkbtn data-antrag="" data-fs-war="btn"
 +             "Prepare application"
 +         p#naechstUnterhalt.naechst-fehlt
 +           "Still missing: Child support."
@@ -4762,6 +4765,8 @@
 +               p.btns.karte-antrag
 +                 button.btn data-antrag="kindergeld"
 +                   "Prepare application"
++                 button.linkbtn.no-print data-fs-auf="kindergeld" data-t="ant.formulare"
++                   "See the forms now"
 +               p.karte-stelle
 +                 "Responsible office:"
 +                 span lang="de" dir="ltr"
@@ -4915,6 +4920,8 @@
 +               p.btns.karte-antrag
 +                 button.btn data-antrag="wohngeld"
 +                   "Prepare application"
++                 button.linkbtn.no-print data-fs-auf="wohngeld" data-t="ant.formulare"
++                   "See the forms now"
 +               p.karte-stelle
 +                 "Responsible office:"
 +                 span lang="de" dir="ltr"
@@ -5076,6 +5083,8 @@
 +               p.btns.karte-antrag
 +                 button.btn data-antrag="ggeld"
 +                   "Prepare application"
++                 button.linkbtn.no-print data-fs-auf="ggeld" data-t="ant.formulare"
++                   "See the forms now"
 +               p.karte-stelle
 +                 "Responsible office:"
 +                 span lang="de" dir="ltr"
@@ -5245,6 +5254,8 @@
 +               p.btns.karte-antrag
 +                 button.btn data-antrag="but"
 +                   "Prepare application"
++                 button.linkbtn.no-print data-fs-auf="but" data-t="ant.formulare"
++                   "See the forms now"
 +               p.karte-stelle
 +                 "Responsible office:"
 +                 span lang="de" dir="ltr"
@@ -5385,6 +5396,8 @@
 +               p.btns.karte-antrag
 +                 button.btn data-antrag="wbs"
 +                   "Prepare application"
++                 button.linkbtn.no-print data-fs-auf="wbs" data-t="ant.formulare"
++                   "See the forms now"
 +               p.karte-stelle
 +                 "Responsible office:"
 +                 span lang="de" dir="ltr"
@@ -5534,6 +5547,8 @@
 +               p.btns.karte-antrag
 +                 button.btn data-antrag="kiz"
 +                   "Prepare application"
++                 button.linkbtn.no-print data-fs-auf="kiz" data-t="ant.formulare"
++                   "See the forms now"
 +               p.karte-stelle
 +                 "Responsible office:"
 +                 span lang="de" dir="ltr"
@@ -5694,6 +5709,8 @@
 +                 p.btns.karte-antrag
 +                   button.btn data-antrag="uvg"
 +                     "Prepare application"
++                   button.linkbtn.no-print data-fs-auf="uvg" data-t="ant.formulare"
++                     "See the forms now"
 +                 p.karte-stelle
 +                   "Responsible office:"
 +                   span lang="de" dir="ltr"
@@ -8061,7 +8078,7 @@
 +     button#ebOpen.btn.ghost
 +       "Print or share result"
 === familie 9b: Handy-Knopf Deutsch ⟦zeile⟧
-@@ 1 -0 +29
+@@ 1 -0 +32
 + div.zs-de-zeigen.zs-zeile
 +   button.btn.ghost.klein.zs-knopf aria-pressed="true" lang="en" dir="ltr"
 +     "Back to my language"
@@ -8069,10 +8086,13 @@
 +     section#naechst.mit-meist.naechst
 +       h3#h-naechst
 +         "Brings the most: one of two routes (Wohngeld and Kinderzuschlag or Grundsicherungsgeld), up to approx. €1,420 per month."
++       div.fs-ergebnis.no-print
++         button.btn data-fs-auf="alle" data-t="ant.formulare"
++           "See the forms now"
 +       p
 +         "First: apply for Wohngeld and Kinderzuschlag or Grundsicherungsgeld."
 +       p.btns
-+         button#mappeMake.btn data-antrag=""
++         button#mappeMake.linkbtn data-antrag="" data-fs-war="btn"
 +           "Prepare application"
 +       p#naechstUnterhalt.naechst-fehlt
 +         "Still missing: Child support."
@@ -10964,7 +10984,7 @@
 @@ 1 -5 +1
 - div#kwQr.kw-qr
 -   p.small
--     "Dein Klient: SoLo öffnen → „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“."
+-     "Ihr Klient: SoLo öffnen → „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“."
 -   p.kw-codewdh.small
 -     "Den Code getrennt weitergeben: mündlich oder auf einem anderen Weg als die Datei, nie in derselben Nachricht."
 + div#kwQr.kw-qr [versteckt]
@@ -10975,7 +10995,7 @@
 - div#kwQr.kw-qr [versteckt]
 + div#kwQr.kw-qr
 +   p.small
-+     "Dein Klient: SoLo öffnen → „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“."
++     "Ihr Klient: SoLo öffnen → „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“."
 +   p.kw-codewdh.small
 +     "Den Code getrennt weitergeben: mündlich oder auf einem anderen Weg als die Datei, nie in derselben Nachricht."
 @@ 3 -1 +0
@@ -10987,35 +11007,35 @@
 @@ 15 -1 +1
 -           "Brings the most: one of two routes (Wohngeld and Kinderzuschlag or Grundsicherungsgeld), up to approx. €1,420 per month."
 +           "Next step"
-@@ 17 -1 +1
+@@ 20 -1 +1
 -           "First: apply for Wohngeld and Kinderzuschlag or Grundsicherungsgeld."
 +           "First: apply for Wohnberechtigungsschein. At the Wohnungsamt of your municipality or city."
-@@ 19 -1 +1
--           button#mappeMake.btn data-antrag=""
-+           button#mappeMake.btn data-antrag="wbs"
-@@ 21 -4 +0
+@@ 22 -1 +1
+-           button#mappeMake.linkbtn data-antrag="" data-fs-war="btn"
++           button#mappeMake.linkbtn data-antrag="wbs" data-fs-war="btn"
+@@ 24 -4 +0
 -         p#naechstUnterhalt.naechst-fehlt
 -           "Still missing: Child support."
 -           button.linkbtn data-angeben="uvg" data-felder="unterhalt"
 -             "Enter now"
-@@ 26 -1 +1
+@@ 29 -1 +1
 -       section#zsde-naechst.mit-meist.naechst
 +       section#zsde-naechst.naechst
-@@ 28 -1 +1
+@@ 31 -1 +1
 -           "Bringt am meisten: einer von zwei Wegen (Wohngeld und Kinderzuschlag oder Grundsicherungsgeld), bis ca. 1.420 € im Monat."
 +           "Nächster Schritt"
-@@ 30 -1 +1
+@@ 33 -1 +1
 -           "Als Erstes: Wohngeld und Kinderzuschlag oder Grundsicherungsgeld beantragen."
 +           "Als Erstes: Wohnberechtigungsschein beantragen. Beim Wohnungsamt deiner Gemeinde oder Stadt."
-@@ 32 -1 +1
+@@ 35 -1 +1
 -           button#zsde-mappeMake.btn data-antrag=""
 +           button#zsde-mappeMake.btn data-antrag="wbs"
-@@ 34 -4 +0
+@@ 37 -4 +0
 -         p#zsde-naechstUnterhalt.naechst-fehlt
 -           "Es fehlt noch: Unterhalt für die Kinder."
 -           button.linkbtn data-angeben="uvg" data-felder="unterhalt"
 -             "Jetzt angeben"
-@@ 49 -6 +1
+@@ 52 -6 +1
 -             "It is close for you. You can probably choose. Important: if you have already applied for Grundsicherungsgeld, you can no longer get Kinderzuschlag this way. Ask the Familienkasse first."
 -           small.de-netz lang="de" dir="ltr" data-de="Bei dir ist es knapp. Du kannst voraussichtlich wählen. Wichtig: Wer Grundsicherungsgeld schon beantragt hat, kann den Kinderzuschlag auf diesem Weg nicht mehr bekommen. Frag vorher bei der Familienkasse nach."
 -             span.de-netz-v lang="en" dir="ltr"
@@ -11023,10 +11043,10 @@
 -             span
 -               "Bei dir ist es knapp. Du kannst voraussichtlich wählen. Wichtig: Wer Grundsicherungsgeld schon beantragt hat, kann den Kinderzuschlag auf diesem Weg nicht mehr bekommen. Frag vorher bei der Familienkasse nach."
 +             "You cannot get both together. Both routes are possible for you. Tip: Have both checked and ask which route is better for you."
-@@ 58 -1 +1
+@@ 61 -1 +1
 -                 "Wohngeld and Kinderzuschlag"
 +                 "Wohngeld"
-@@ 61 -8 +2
+@@ 64 -8 +2
 -                 "together up to approx. €1,270 per month"
 -             li
 -               b
@@ -11037,7 +11057,7 @@
 -               small.de-netz lang="de" dir="ltr" data-de="bis ca. 1.420 € im Monat"
 +                 "approx. €180 to €240 per month"
 +               small.de-netz lang="de" dir="ltr" data-de="ca. 180 € bis 240 € im Monat"
-@@ 72 -3 +4
+@@ 75 -3 +4
 -                   "bis ca. 1.420 € im Monat"
 -           p.small.weg-nicht
 -             "Please do not add up the amounts of the two routes."
@@ -11045,7 +11065,7 @@
 +             li
 +               b
 +                 "Grundsicherung im Alter"
-@@ 80 -9 +0
+@@ 83 -9 +0
 -                 "With Grundsicherungsgeld you have health insurance through the Jobcenter. With Wohngeld and Kinderzuschlag you need your own insurance, for example through your job."
 -               li
 -                 "Do you need money for food or rent right now? Then go to the Jobcenter. It pays first. Important: once you have applied there, you can no longer get Kinderzuschlag this way."
@@ -11055,19 +11075,19 @@
 -                   span
 -                     "Fehlt dir jetzt Geld für Essen oder Miete? Dann geh zum Jobcenter. Es zahlt zuerst. Wichtig: Nach dem Antrag dort gibt es den Kinderzuschlag auf diesem Weg nicht mehr."
 -               li
-@@ 95 -2 +0
+@@ 98 -2 +0
 -               li
 -                 "Bildung und Teilhabe (education and participation package) and daycare without a parental fee are available on both routes."
-@@ 108 -1 +1
+@@ 111 -1 +1
 -             "Bei dir ist es knapp. Du kannst voraussichtlich wählen. Wichtig: Wer Grundsicherungsgeld schon beantragt hat, kann den Kinderzuschlag auf diesem Weg nicht mehr bekommen. Frag vorher bei der Familienkasse nach."
 +             "Beides zusammen gibt es nicht. Für dich kommen beide Wege in Frage. Tipp: Lass beides prüfen und frage, welcher Weg dir mehr bringt."
-@@ 112 -1 +1
+@@ 115 -1 +1
 -                 "Wohngeld und Kinderzuschlag"
 +                 "Wohngeld"
-@@ 115 -1 +1
+@@ 118 -1 +1
 -                 "zusammen bis ca. 1.270 € im Monat"
 +                 "ca. 180 € bis 240 € im Monat"
-@@ 118 -6 +1
+@@ 121 -6 +1
 -                 "Grundsicherungsgeld"
 -               ":"
 -               span.weg-betrag
@@ -11075,21 +11095,21 @@
 -           p.small.weg-nicht
 -             "Bitte die Beträge der zwei Wege nicht zusammenzählen."
 +                 "Grundsicherung im Alter"
-@@ 129 -4 +0
+@@ 132 -4 +0
 -                 "Mit Grundsicherungsgeld bist du über das Jobcenter krankenversichert. Mit Wohngeld und Kinderzuschlag brauchst du eine eigene Versicherung, zum Beispiel über deine Arbeit."
 -               li
 -                 "Fehlt dir jetzt Geld für Essen oder Miete? Dann geh zum Jobcenter. Es zahlt zuerst. Wichtig: Nach dem Antrag dort gibt es den Kinderzuschlag auf diesem Weg nicht mehr."
 -               li
-@@ 134 -2 +0
+@@ 137 -2 +0
 -               li
 -                 "Bildung und Teilhabe und die Kita ohne Elternbeitrag gibt es auf beiden Wegen."
-@@ 140 -1 +1
+@@ 143 -1 +1
 -           "Likely (5)"
 +           "Likely (2)"
-@@ 146 -1 +1
+@@ 149 -1 +1
 -           "Wahrscheinlich (5)"
 +           "Wahrscheinlich (2)"
-@@ 154 -151 +0
+@@ 157 -153 +0
 -         article#c-kindergeld.auf.card data-id="kindergeld"
 -           details.karte [zu]
 -             summary
@@ -11118,6 +11138,8 @@
 -               p.btns.karte-antrag
 -                 button.btn data-antrag="kindergeld"
 -                   "Prepare application"
+-                 button.linkbtn.no-print data-fs-auf="kindergeld" data-t="ant.formulare"
+-                   "See the forms now"
 -               p.karte-stelle
 -                 "Responsible office:"
 -                 span lang="de" dir="ltr"
@@ -11241,19 +11263,19 @@
 -       button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 -         "Show in German"
 -       div.zs-links.zs-zelle lang="en" dir="ltr"
-@@ 315 -1 +1
+@@ 320 -1 +1
 -                     "or Grundsicherungsgeld"
 +                     "or Grundsicherung im Alter"
-@@ 322 -1 +1
+@@ 327 -1 +1
 -                   "up to approx. €680"
 +                   "approx. €180 to €240"
-@@ 344 -1 +1
+@@ 351 -1 +1
 -                     "Limit (household size 3, rent level III): about €2,937 to €3,749 gross per month, depending on deductions."
 +                     "Limit (household size 1, rent level III): about €1,685 to €1,895 gross per month, depending on deductions."
-@@ 346 -1 +1
+@@ 353 -1 +1
 -                     "Rough estimate: up to about €680 per month."
 +                     "Rough estimate: about €180 to €240 per month."
-@@ 351 -9 +0
+@@ 358 -9 +0
 -                 p.karte-hinweis
 -                   span
 -                     "ⓘ"
@@ -11263,24 +11285,24 @@
 -                     "German:"
 -                   span
 -                     "Wohngeld und Kinderzuschlag lassen sich kombinieren. Beantrage beides, auch wenn eins davon knapp ist."
-@@ 397 -1 +1
+@@ 404 -1 +1
 -                     "oder Grundsicherungsgeld"
 +                     "oder Grundsicherung im Alter"
-@@ 404 -1 +1
+@@ 411 -1 +1
 -                   "bis ca. 680 €"
 +                   "ca. 180 € bis 240 €"
-@@ 426 -1 +1
+@@ 433 -1 +1
 -                     "Grenze (Haushaltsgröße 3, Mietenstufe III): etwa 2.937 € bis 3.749 € brutto im Monat, je nach Abzügen."
 +                     "Grenze (Haushaltsgröße 1, Mietenstufe III): etwa 1.685 € bis 1.895 € brutto im Monat, je nach Abzügen."
-@@ 428 -1 +1
+@@ 435 -1 +1
 -                     "Grob geschätzt: bis etwa 680 € im Monat."
 +                     "Grob geschätzt: etwa 180 € bis 240 € im Monat."
-@@ 433 -4 +0
+@@ 440 -4 +0
 -                 p.karte-hinweis
 -                   span
 -                     "ⓘ"
 -                   "Wohngeld und Kinderzuschlag lassen sich kombinieren. Beantrage beides, auch wenn eins davon knapp ist."
-@@ 466 -315 +0
+@@ 473 -319 +0
 -         article#c-ggeld.auf.card data-id="ggeld"
 -           details.karte [zu]
 -             summary
@@ -11311,6 +11333,8 @@
 -               p.btns.karte-antrag
 -                 button.btn data-antrag="ggeld"
 -                   "Prepare application"
+-                 button.linkbtn.no-print data-fs-auf="ggeld" data-t="ant.formulare"
+-                   "See the forms now"
 -               p.karte-stelle
 -                 "Responsible office:"
 -                 span lang="de" dir="ltr"
@@ -11480,6 +11504,8 @@
 -               p.btns.karte-antrag
 -                 button.btn data-antrag="but"
 -                   "Prepare application"
+-                 button.linkbtn.no-print data-fs-auf="but" data-t="ant.formulare"
+-                   "See the forms now"
 -               p.karte-stelle
 -                 "Responsible office:"
 -                 span lang="de" dir="ltr"
@@ -11596,52 +11622,55 @@
 -       button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 -         "Show in German"
 -       div.zs-links.zs-zelle lang="en" dir="ltr"
-@@ 801 -1 +1
+@@ 812 -1 +1
 -                   "Your gross income is below the limit for subsidised housing in Bavaria: €35,100 per year for your household. The Wohnungsamt calculates exactly (with deductions) and checks further conditions."
 +                   "Your gross income is below the limit for subsidised housing in Bavaria: €17,500 per year for your household. The Wohnungsamt calculates exactly (with deductions) and checks further conditions."
-@@ 867 -1 +1
+@@ 880 -1 +1
 -                   "Dein Bruttoeinkommen liegt unter der Grenze für geförderte Wohnungen in Bayern: 35.100 € im Jahr für deinen Haushalt. Das Wohnungsamt rechnet genau (mit Abzügen) und prüft weitere Voraussetzungen."
 +                   "Dein Bruttoeinkommen liegt unter der Grenze für geförderte Wohnungen in Bayern: 17.500 € im Jahr für deinen Haushalt. Das Wohnungsamt rechnet genau (mit Abzügen) und prüft weitere Voraussetzungen."
-@@ 911 -2 +0
+@@ 924 -2 +0
 -         span.erg-mon
 -           "per month"
-@@ 917 -2 +0
+@@ 930 -2 +0
 -         span.erg-mon
 -           "im Monat"
-@@ 924 -1 +1
+@@ 937 -1 +1
 -         article#c-kiz.auf.card data-id="kiz"
 +         article#c-gsa.auf.card data-id="gsa"
-@@ 930 -1 +1
+@@ 943 -1 +1
 -                     "Kinderzuschlag"
 +                     "Grundsicherung im Alter und bei voller Erwerbsminderung"
-@@ 932 -1 +1
+@@ 945 -1 +1
 -                     "Child supplement for low incomes"
 +                     "Basic security in old age or with reduced earning capacity"
-@@ 934 -1 +1
+@@ 947 -1 +1
 -                     "or Grundsicherungsgeld"
 +                     "or Wohngeld"
-@@ 940 -4 +0
+@@ 953 -4 +0
 -                 span.h2-b
 -                   "up to approx. €590"
 -                   span.h2-m
 -                     "per month"
-@@ 945 -1 +1
+@@ 958 -1 +1
 -                   "· Familienkasse (family benefits office)"
 +                   "Sozialamt (social welfare office)"
-@@ 950 -1 +1
+@@ 963 -1 +1
 -                   "Child supplement (Kinderzuschlag, up to €297 per child) only gets you off basic income support (Grundsicherungsgeld) together with housing benefit (Wohngeld). Apply for both; the family benefits office (Familienkasse) checks them together."
 +                   "This is what your household needs to live by law, including rent: about €1,163 per month. Your income is just below or above. The office calculates allowances and deductions exactly."
-@@ 952 -1 +1
+@@ 965 -1 +1
 -                 button.btn data-antrag="kiz"
 +                 button.btn data-antrag="gsa"
-@@ 957 -1 +5
+@@ 967 -1 +1
+-                 button.linkbtn.no-print data-fs-auf="kiz" data-t="ant.formulare"
++                 button.linkbtn.no-print data-fs-auf="gsa" data-t="ant.formulare"
+@@ 972 -1 +5
 -                   "Familienkasse Bayern Nord, 90316 Nürnberg"
 +                   "Stadt Nürnberg, 90403 Nürnberg"
 +               p.karte-rf.karte-stelle
 +                 "With the decision letter (Bescheid), an exemption from the broadcasting fee (Rundfunkbeitrag) is also possible. This can also work after a very narrow rejection."
 +                 button.linkbtn data-antrag="rundfunk"
 +                   "Application for exemption"
-@@ 963 -19 +5
+@@ 978 -19 +5
 -                     "Rough estimate: up to about €590 per month."
 -                 p.karte-hinweis
 -                   span
@@ -11666,13 +11695,13 @@
 +                     "Rent is only covered up to a local limit. In the first year the office pays at most one and a half times this limit (§ 22 SGB II, § 35 SGB XII). After that, it usually first asks you to lower the costs and as a rule keeps paying the higher rent for up to 6 more months. Then it usually pays only the limit."
 +                   li
 +                     "Apply for separately (§ 31 SGB XII): initial furnishing of the flat (furniture, household appliances), initial clothing, repair or rental of therapeutic equipment. Always apply before buying."
-@@ 986 -1 +1
+@@ 1001 -1 +1
 -                     "§ 6a BKGG"
 +                     "§§ 41 ff. SGB XII"
-@@ 992 -1 +1
+@@ 1007 -1 +1
 -                     "Familienkasse Bayern Nord, Kinderzuschlag"
 +                     "Stadt Nürnberg, Sozialamt, Grundsicherung im Alter und bei Erwerbsminderung"
-@@ 994 -5 +6
+@@ 1009 -5 +6
 -                     "90316 Nürnberg"
 -                   p.small
 -                     bdi
@@ -11684,40 +11713,40 @@
 +                   p
 +                     a href="https://www.nuernberg.de"
 +                       "Website of the authority"
-@@ 1005 -1 +1
+@@ 1020 -1 +1
 -                     "Address from official information (the authority's legal notice or BayernPortal, retrieved 6.11.2026). Please check before sending; offices sometimes move."
 +                     "Address from official information (the authority's legal notice or BayernPortal, retrieved 5.11.2026). Please check before sending; offices sometimes move."
-@@ 1010 -1 +1
+@@ 1025 -1 +1
 -         article#zsde-c-kiz.auf.card data-id="kiz"
 +         article#zsde-c-gsa.auf.card data-id="gsa"
-@@ 1016 -1 +1
+@@ 1031 -1 +1
 -                     "Kinderzuschlag"
 +                     "Grundsicherung im Alter und bei voller Erwerbsminderung"
-@@ 1018 -1 +1
+@@ 1033 -1 +1
 -                     "oder Grundsicherungsgeld"
 +                     "oder Wohngeld"
-@@ 1024 -4 +0
+@@ 1039 -4 +0
 -                 span.h2-b
 -                   "bis ca. 590 €"
 -                   span.h2-m
 -                     "im Monat"
-@@ 1029 -1 +1
+@@ 1044 -1 +1
 -                   "· Familienkasse"
 +                   "Sozialamt"
-@@ 1034 -1 +1
+@@ 1049 -1 +1
 -                   "Kinderzuschlag (bis 297 € je Kind) hilft dir nur zusammen mit Wohngeld, ohne Grundsicherungsgeld auszukommen. Beantrage beides; die Familienkasse prüft das zusammen."
 +                   "So viel braucht dein Haushalt laut Gesetz zum Leben, mit Miete: etwa 1.163 € im Monat. Dein Einkommen liegt knapp darunter oder darüber. Die Stelle rechnet Freibeträge und Abzüge genau."
-@@ 1036 -1 +1
+@@ 1051 -1 +1
 -                 button.btn data-antrag="kiz"
 +                 button.btn data-antrag="gsa"
-@@ 1041 -1 +5
+@@ 1056 -1 +5
 -                   "Familienkasse Bayern Nord, 90316 Nürnberg"
 +                   "Stadt Nürnberg, 90403 Nürnberg"
 +               p.karte-rf.karte-stelle
 +                 "Mit dem Bescheid ist auch eine Befreiung vom Rundfunkbeitrag möglich. Das kann auch nach einer ganz knappen Ablehnung klappen."
 +                 button.linkbtn data-antrag="rundfunk"
 +                   "Antrag auf Befreiung"
-@@ 1047 -9 +5
+@@ 1062 -9 +5
 -                     "Grob geschätzt: bis etwa 590 € im Monat."
 -                 p.karte-hinweis
 -                   span
@@ -11732,13 +11761,13 @@
 +                     "Die Miete wird nur bis zu einer örtlichen Grenze übernommen. Im ersten Jahr zahlt das Amt höchstens das Eineinhalbfache dieser Grenze (§ 22 SGB II, § 35 SGB XII). Danach fordert es dich meist zuerst auf, die Kosten zu senken, und zahlt die höhere Miete in der Regel noch bis zu 6 Monate. Dann zahlt es meist nur noch die Grenze."
 +                   li
 +                     "Zusätzlich extra beantragen (§ 31 SGB XII): Erstausstattung für die Wohnung (Möbel, Haushaltsgeräte), Erstausstattung mit Kleidung, Reparatur oder Miete therapeutischer Geräte. Immer vor dem Kauf beantragen."
-@@ 1060 -1 +1
+@@ 1075 -1 +1
 -                     "§ 6a BKGG"
 +                     "§§ 41 ff. SGB XII"
-@@ 1066 -1 +1
+@@ 1081 -1 +1
 -                     "Familienkasse Bayern Nord, Kinderzuschlag"
 +                     "Stadt Nürnberg, Sozialamt, Grundsicherung im Alter und bei Erwerbsminderung"
-@@ 1068 -5 +6
+@@ 1083 -5 +6
 -                     "90316 Nürnberg"
 -                   p.small
 -                     bdi
@@ -11750,41 +11779,44 @@
 +                   p
 +                     a href="https://www.nuernberg.de"
 +                       "Website der Behörde"
-@@ 1079 -1 +1
+@@ 1094 -1 +1
 -                     "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 6.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
 +                     "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 5.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-@@ 1090 -1 +1
+@@ 1105 -1 +1
 -           article#c-uvg.auf.card data-id="uvg"
 +           article#c-zuzahl.auf.card data-id="zuzahl"
-@@ 1096 -1 +1
+@@ 1111 -1 +1
 -                       "Unterhaltsvorschuss"
 +                       "Befreiung von Zuzahlungen"
-@@ 1098 -1 +1
+@@ 1113 -1 +1
 -                       "Advance on child support"
 +                       "Exemption from health insurance co-payments"
-@@ 1103 -3 +3
+@@ 1118 -3 +3
 -                 p.h2-fest.head2
 -                   span.h2-g
 -                     "Still missing: Child support"
 +                 p.head2
 +                   span.h2-r
 +                     "Krankenkasse (health insurance)"
-@@ 1110 -1 +1
+@@ 1125 -1 +1
 -                     "Does the other parent pay child support? Enter the monthly amount, 0 if you get nothing. If the other parent pays no child support or too little, or has died, you may be able to get Unterhaltsvorschuss."
 +                     "For co-payments on medicines, aids and treatments there is a limit of 2 % of the annual gross income for living expenses. Once it is reached, the Krankenkasse issues an exemption for the rest of the year. There are allowances for family members in the household."
-@@ 1112 -1 +1
+@@ 1127 -1 +1
 -                   button.btn data-antrag="uvg"
 +                   button.btn data-antrag="zuzahl"
-@@ 1115 -3 +1
+@@ 1129 -2 +0
+-                   button.linkbtn.no-print data-fs-auf="uvg" data-t="ant.formulare"
+-                     "See the forms now"
+@@ 1132 -3 +1
 -                   "Responsible office:"
 -                   span lang="de" dir="ltr"
 -                     "Stadt Nürnberg, 90403 Nürnberg"
 +                   "Responsible office: Krankenkasse (health insurance)"
-@@ 1121 -0 +3
+@@ 1138 -0 +3
 +                   ul.punkte
 +                     li
 +                       "Dentures and crowns (Zahnersatz): with a low income, Grundsicherungsgeld, social assistance or BAföG, the health insurance pays the standard treatment (Regelversorgung) in full (hardship case). Submit the dentist’s treatment and cost plan (Heil- und Kostenplan) to the health insurance before the treatment."
-@@ 1125 -21 +3
+@@ 1142 -21 +3
 -                       "Unterhaltsvorschussgesetz, §§ 1–4 UVG"
 -                   div.behoerde.zust lang="de" dir="ltr"
 -                     p
@@ -11809,38 +11841,38 @@
 +                       "§ 62 SGB V"
 +                   p.zust
 +                     "Responsible office: Krankenkasse (health insurance)"
-@@ 1147 -2 +0
+@@ 1164 -2 +0
 -               button.btn.ghost.karte-angeben data-angeben="uvg" data-felder="unterhalt"
 -                 "Enter now"
-@@ 1152 -1 +1
+@@ 1169 -1 +1
 -           article#zsde-c-uvg.auf.card data-id="uvg"
 +           article#zsde-c-zuzahl.auf.card data-id="zuzahl"
-@@ 1158 -1 +1
+@@ 1175 -1 +1
 -                       "Unterhaltsvorschuss"
 +                       "Befreiung von Zuzahlungen"
-@@ 1163 -3 +3
+@@ 1180 -3 +3
 -                 p.h2-fest.head2
 -                   span.h2-g
 -                     "Es fehlt noch: Unterhalt für die Kinder"
 +                 p.head2
 +                   span.h2-r
 +                     "Krankenkasse"
-@@ 1170 -1 +1
+@@ 1187 -1 +1
 -                     "Zahlt der andere Elternteil Unterhalt? Trage den Betrag im Monat ein, 0 wenn nichts kommt. Zahlt er keinen oder zu wenig Unterhalt oder ist er gestorben, bekommst du vielleicht Unterhaltsvorschuss."
 +                     "Bei den Zuzahlungen zu Medikamenten, Hilfsmitteln und Behandlungen gibt es eine Belastungsgrenze von 2 % der jährlichen Bruttoeinnahmen zum Lebensunterhalt. Ist sie erreicht, stellt die Krankenkasse eine Befreiung für den Rest des Jahres aus. Für Familienangehörige im Haushalt gibt es Freibeträge."
-@@ 1172 -1 +1
+@@ 1189 -1 +1
 -                   button.btn data-antrag="uvg"
 +                   button.btn data-antrag="zuzahl"
-@@ 1175 -3 +1
+@@ 1192 -3 +1
 -                   "Zuständig:"
 -                   span lang="de" dir="ltr"
 -                     "Stadt Nürnberg, 90403 Nürnberg"
 +                   "Zuständig: Krankenkasse"
-@@ 1181 -0 +3
+@@ 1198 -0 +3
 +                   ul.punkte
 +                     li
 +                       "Zahnersatz: Bei geringem Einkommen, mit Grundsicherungsgeld, Sozialhilfe oder BAföG zahlt die Krankenkasse die Regelversorgung ganz (Härtefall). Den Heil- und Kostenplan vom Zahnarzt vor der Behandlung bei der Krankenkasse einreichen."
-@@ 1185 -24 +3
+@@ 1202 -24 +3
 -                       "Unterhaltsvorschussgesetz, §§ 1–4 UVG"
 -                   div.behoerde.zust lang="de" dir="ltr"
 -                     p
@@ -11868,45 +11900,45 @@
 +                       "§ 62 SGB V"
 +                   p.zust
 +                     "Zuständig: Krankenkasse"
-@@ 1238 -6 +0
+@@ 1255 -6 +0
 -     details#mehrarbeit.mehr.tipp [zu]
 -       summary
 -         span.tipp-sym
 -         span.tipp-kurz
 -           "Is working more worth it? This much is left for you"
 -       div#maInhalt
-@@ 1353 -1 +1
+@@ 1370 -1 +1
 -       "Probably not a match (24)"
 +       "Probably not a match (27)"
-@@ 1355 -1 +1
+@@ 1372 -1 +1
 -         "Wahrscheinlich nicht passend (24)"
 +         "Wahrscheinlich nicht passend (27)"
-@@ 1360 -1 +1
+@@ 1377 -1 +1
 -         article#c-gsa.auf.card.dim data-id="gsa"
 +         article#c-kindergeld.auf.card.dim data-id="kindergeld"
-@@ 1366 -1 +1
+@@ 1383 -1 +1
 -                     "Grundsicherung im Alter und bei voller Erwerbsminderung"
 +                     "Kindergeld"
-@@ 1368 -1 +1
+@@ 1385 -1 +1
 -                     "Basic security in old age or with reduced earning capacity"
 +                     "Child benefit"
-@@ 1375 -1 +1
+@@ 1392 -1 +1
 -                   "Requirement not met"
 +                   "No child in the household"
-@@ 1380 -1 +1
+@@ 1397 -1 +1
 -                   "Basic security in old age is paid from the standard retirement age or with permanent full incapacity to work. You stated neither."
 +                   "Child benefit is paid for children up to 18, and up to 25 if in training."
-@@ 1384 -0 +3
+@@ 1401 -0 +3
 +                 ul.punkte
 +                   li
 +                     "Kindergeld is also paid for children up to 21 who have no job and are registered as job seekers with the Agentur für Arbeit (employment agency), and up to 25 in voluntary service, while looking for a training place or in a break of at most 4 months between two training periods. After the first training the child may work at most 20 hours a week."
-@@ 1388 -1 +1
+@@ 1405 -1 +1
 -                     "§§ 41 ff. SGB XII"
 +                     "§§ 62 ff. EStG, Höhe § 66 EStG; Kinder ab 18: § 32 Abs. 4 EStG"
-@@ 1394 -1 +1
+@@ 1411 -1 +1
 -                     "Stadt Nürnberg, Sozialamt, Grundsicherung im Alter und bei Erwerbsminderung"
 +                     "Familienkasse Bayern Nord"
-@@ 1396 -0 +318
+@@ 1413 -0 +318
 +                     "90316 Nürnberg"
 +                   p.small
 +                     bdi
@@ -12225,25 +12257,25 @@
 +                   address
 +                     "Stadt Nürnberg, Bildung und Teilhabe"
 +                     br
-@@ 1413 -1 +1
+@@ 1430 -1 +1
 -         article#zsde-c-gsa.auf.card.dim data-id="gsa"
 +         article#zsde-c-but.auf.card.dim data-id="but"
-@@ 1419 -1 +1
+@@ 1436 -1 +1
 -                     "Grundsicherung im Alter und bei voller Erwerbsminderung"
 +                     "Bildung und Teilhabe"
-@@ 1426 -1 +1
+@@ 1443 -1 +1
 -                   "Voraussetzung nicht erfüllt"
 +                   "Kein Kind im Haushalt"
-@@ 1431 -1 +1
+@@ 1448 -1 +1
 -                   "Die Grundsicherung im Alter gibt es ab der Regelaltersgrenze oder bei dauerhafter voller Erwerbsminderung. Beides hast du nicht angegeben."
 +                   "Das Bildungspaket gilt für Kinder und für junge Erwachsene bis 25, die zur Schule gehen und keine Ausbildungsvergütung bekommen."
-@@ 1439 -1 +1
+@@ 1456 -1 +1
 -                     "§§ 41 ff. SGB XII"
 +                     "§ 28 SGB II, § 6b BKGG, § 34 SGB XII"
-@@ 1445 -1 +1
+@@ 1462 -1 +1
 -                     "Stadt Nürnberg, Sozialamt, Grundsicherung im Alter und bei Erwerbsminderung"
 +                     "Stadt Nürnberg, Bildung und Teilhabe"
-@@ 1464 -0 +104
+@@ 1481 -0 +104
 +         article#c-uvg.auf.card.dim data-id="uvg"
 +           details.karte [zu]
 +             summary
@@ -12348,13 +12380,13 @@
 +       button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +         "Show in German"
 +       div.zs-links.zs-zelle lang="en" dir="ltr"
-@@ 1729 -1 +1
+@@ 1746 -1 +1
 -         "Also 20 benefits for special situations: none fits your answers"
 +         "Also 19 benefits for special situations: none fits your answers"
-@@ 1731 -1 +1
+@@ 1748 -1 +1
 -           "Dazu 20 Leistungen für besondere Lagen: keine passt zu deinen Angaben"
 +           "Dazu 19 Leistungen für besondere Lagen: keine passt zu deinen Angaben"
-@@ 1756 -6 +1
+@@ 1773 -6 +1
 -                     "Hilfe zum Lebensunterhalt is only for people who cannot work or already receive an old-age pension and get no other Grundsicherung. Anyone who can work gets Grundsicherungsgeld from the Jobcenter."
 -                   small.de-netz lang="de" dir="ltr" data-de="Hilfe zum Lebensunterhalt gibt es nur für Menschen, die nicht arbeiten können oder schon Altersrente beziehen und keine andere Grundsicherung bekommen. Wer arbeiten kann, bekommt Grundsicherungsgeld vom Jobcenter."
 -                     span.de-netz-v lang="en" dir="ltr"
@@ -12362,22 +12394,22 @@
 -                     span
 -                       "Hilfe zum Lebensunterhalt gibt es nur für Menschen, die nicht arbeiten können oder schon Altersrente beziehen und keine andere Grundsicherung bekommen. Wer arbeiten kann, bekommt Grundsicherungsgeld vom Jobcenter."
 +                     "From the Regelaltersgrenze or with permanent full reduction in earning capacity, you get Grundsicherung im Alter from the same Sozialamt instead. It takes priority."
-@@ 1812 -1 +1
+@@ 1829 -1 +1
 -                     "Hilfe zum Lebensunterhalt gibt es nur für Menschen, die nicht arbeiten können oder schon Altersrente beziehen und keine andere Grundsicherung bekommen. Wer arbeiten kann, bekommt Grundsicherungsgeld vom Jobcenter."
 +                     "Ab der Regelaltersgrenze oder bei dauerhafter voller Erwerbsminderung gibt es stattdessen die Grundsicherung im Alter vom selben Sozialamt. Sie geht vor."
-@@ 2132 -1 +1
+@@ 2149 -1 +1
 -                     "Requirement not met"
 +                     "No child in the household"
-@@ 2137 -1 +1
+@@ 2154 -1 +1
 -                     "Child sickness benefit (Kinderkrankengeld) is paid when a sick child under 12 has to be cared for at home. If that is the case now, tick it in the questionnaire under children."
 +                     "Kinderkrankengeld is paid when a child under 12 is ill and a parent with statutory insurance cannot work because of it."
-@@ 2165 -1 +1
+@@ 2182 -1 +1
 -                     "Voraussetzung nicht erfüllt"
 +                     "Kein Kind im Haushalt"
-@@ 2170 -1 +1
+@@ 2187 -1 +1
 -                     "Kinderkrankengeld gibt es, wenn ein krankes Kind unter 12 zu Hause betreut werden muss. Ist das gerade so, kreuze es im Fragebogen bei den Kindern an."
 +                     "Kinderkrankengeld gibt es, wenn ein Kind unter 12 krank ist und ein gesetzlich versicherter Elternteil deshalb nicht arbeiten kann."
-@@ 2629 -1 +6
+@@ 2646 -1 +6
 -                     "A pension for reduced earning capacity is only paid once an adult can work fewer than 6 hours a day because of illness or disability."
 +                     "From the standard retirement age there is no pension for reduced earning capacity any more, but the old-age pension."
 +                   small.de-netz lang="de" dir="ltr" data-de="Ab der Regelaltersgrenze gibt es keine Erwerbsminderungsrente mehr, sondern die Altersrente."
@@ -12385,13 +12417,13 @@
 +                       "German:"
 +                     span
 +                       "Ab der Regelaltersgrenze gibt es keine Erwerbsminderungsrente mehr, sondern die Altersrente."
-@@ 2662 -1 +1
+@@ 2679 -1 +1
 -                     "Eine Rente wegen Erwerbsminderung gibt es erst, wenn eine erwachsene Person wegen Krankheit oder Behinderung nur noch weniger als 6 Stunden am Tag arbeiten kann."
 +                     "Ab der Regelaltersgrenze gibt es keine Erwerbsminderungsrente mehr, sondern die Altersrente."
-@@ 2692 -1 +1
+@@ 2709 -1 +1
 -                     "No matching information given"
 +                     "Requirement not met"
-@@ 2697 -1 +6
+@@ 2714 -1 +6
 -                     "This pension is for people with a degree of disability of 50 or more."
 +                     "From the statutory retirement age there is the normal old-age pension."
 +                   small.de-netz lang="de" dir="ltr" data-de="Ab der Regelaltersgrenze gibt es die normale Altersrente."
@@ -12399,13 +12431,13 @@
 +                       "German:"
 +                     span
 +                       "Ab der Regelaltersgrenze gibt es die normale Altersrente."
-@@ 2725 -1 +1
+@@ 2742 -1 +1
 -                     "Keine passende Angabe"
 +                     "Voraussetzung nicht erfüllt"
-@@ 2730 -1 +1
+@@ 2747 -1 +1
 -                     "Diese Rente gibt es für Menschen mit einem Grad der Behinderung ab 50."
 +                     "Ab der Regelaltersgrenze gibt es die normale Altersrente."
-@@ 3339 -74 +0
+@@ 3356 -74 +0
 -           article#c-zuzahl.auf.card.dim data-id="zuzahl"
 -             details.karte [zu]
 -               summary
@@ -12487,30 +12519,30 @@
 @@ 7 -1 +1
 -         "Brings the most: one of two routes (Wohngeld and Kinderzuschlag or Grundsicherungsgeld), up to approx. €1,420 per month."
 +         "Next step"
-@@ 9 -1 +1
+@@ 12 -1 +1
 -         "First: apply for Wohngeld and Kinderzuschlag or Grundsicherungsgeld."
 +         "First: apply for Wohnberechtigungsschein. At the Wohnungsamt of your municipality or city."
-@@ 11 -1 +1
--         button#mappeMake.btn data-antrag=""
-+         button#mappeMake.btn data-antrag="wbs"
-@@ 13 -4 +0
+@@ 14 -1 +1
+-         button#mappeMake.linkbtn data-antrag="" data-fs-war="btn"
++         button#mappeMake.linkbtn data-antrag="wbs" data-fs-war="btn"
+@@ 16 -4 +0
 -       p#naechstUnterhalt.naechst-fehlt
 -         "Still missing: Child support."
 -         button.linkbtn data-angeben="uvg" data-felder="unterhalt"
 -           "Enter now"
-@@ 18 -1 +1
+@@ 21 -1 +1
 -     section#zsde-naechst.mit-meist.naechst
 +     section#zsde-naechst.naechst
-@@ 20 -1 +1
+@@ 23 -1 +1
 -         "Bringt am meisten: einer von zwei Wegen (Wohngeld und Kinderzuschlag oder Grundsicherungsgeld), bis ca. 1.420 € im Monat."
 +         "Nächster Schritt"
-@@ 22 -1 +1
+@@ 25 -1 +1
 -         "Als Erstes: Wohngeld und Kinderzuschlag oder Grundsicherungsgeld beantragen."
 +         "Als Erstes: Wohnberechtigungsschein beantragen. Beim Wohnungsamt deiner Gemeinde oder Stadt."
-@@ 24 -1 +1
+@@ 27 -1 +1
 -         button#zsde-mappeMake.btn data-antrag=""
 +         button#zsde-mappeMake.btn data-antrag="wbs"
-@@ 26 -4 +0
+@@ 29 -4 +0
 -       p#zsde-naechstUnterhalt.naechst-fehlt
 -         "Es fehlt noch: Unterhalt für die Kinder."
 -         button.linkbtn data-angeben="uvg" data-felder="unterhalt"

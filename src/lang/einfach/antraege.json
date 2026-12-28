@@ -1,10 +1,12 @@
 {
+  "ant.formulare": "=",
   "ant.ordner": "=",
   "ant.zaehl": "=",
   "ant.intro": "Hier siehst du: So weit ist jeder Antrag. Du stellst das selbst ein.",
   "ant.leer": "Hier ist noch kein Antrag. Mach zuerst den Check. Dann wähle Leistungen für die Antragsmappe.",
   "ant.schritte": "=",
   "ant.s.vor": "Fertig gemacht",
+  "ant.gewaehlt": "=",
   "ant.s.ab": "=",
   "ant.s.bescheid": "Brief vom Amt da",
   "ant.s.wid": "=",

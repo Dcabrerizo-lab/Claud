@@ -128,3 +128,29 @@
 .aw-lese-wahl { box-sizing: border-box; width: 100%; max-width: 22em; min-height: 52px; border: 2px solid var(--field); border-radius: var(--r-ctl); padding: 0 14px; background: var(--surface); color: var(--ink); font: inherit; }
 @media (min-width: 700px) { .aw-lese-paar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 @media print { .aw-lese-paar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); break-inside: avoid; } }
+/* „Formulare jetzt ansehen“ (src/formulare-seite.js) */
+.fs .fs-liste { display: grid; gap: 10px; }
+.fs .fs-zeile { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--surface); display: grid; gap: 4px; min-width: 0; }
+.fs details .fs-zeile { margin-top: 10px; }
+.fs .fs-wahl { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; margin: 0; }
+.fs .fs-wahl input { width: 22px; height: 22px; flex: none; margin: 0; appearance: none; -webkit-appearance: none; border: 2px solid var(--muted); border-radius: 5px; background: var(--surface); display: grid; place-content: center; cursor: pointer; }
+.fs .fs-wahl input:checked { background: var(--accent); border-color: var(--accent); }
+.fs .fs-wahl input:checked::after { content: ""; width: 6px; height: 11px; border: solid var(--accent-ink); border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); }
+@media (forced-colors: active) { .fs .fs-wahl input { appearance: auto; -webkit-appearance: auto; } }
+.fs .fs-stand { display: grid; gap: 4px; }
+.fs .fs-stand p, .fs .fs-zeile p { margin: 0; }
+.fs .fs-voll { color: var(--accent); }
+.fs .fs-gegen { color: var(--ink); }
+.fs .fs-mehr > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--accent); }
+.fs .fs-form { padding: 8px 0; border-top: 1px solid var(--line); }
+.fs .fs-luecken { margin: 4px 0 0; padding-inline-start: 20px; }
+.fs .fs-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.fs .fs-rest { font-weight: 600; }
+.fs .fs-netz { margin-top: 12px; }
+.fs-ergebnis { margin: 0 0 14px; } .naechst .fs-ergebnis { margin: 4px 0; } .erg-fest .btn.ghost { background: var(--surface); }
+.fs .fs-titel { font-weight: 600; margin: 8px 0 0; }
+.fs .aw-unten .aw-zwei { flex: 0 1 auto; }
+@media (min-width: 1024px) { .fs .aw-unten .aw-zwei { border-radius: 10px; min-height: 48px; padding-inline: 32px; } }
+@media (max-width: 599px) { .fs .aw-unten .aw-zwei { flex: 1 1 100%; } }
+/* Der feste Knopf unten verdeckt nie das Feld mit dem Cursor (dazu src/antragsweg-app.js freiHalten) */
+.aw input, .aw textarea, .aw select { scroll-margin-bottom: 110px; scroll-margin-top: 80px; }

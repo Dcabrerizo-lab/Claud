@@ -80,7 +80,7 @@ const MOCK = () => {
   await p.goto(origin + '/index.html');
   await warte(() => !!document.getElementById('v-start') && document.getElementById('v-start').offsetParent !== null && (window.__calls || []).some((c) => c[0] === 'Preferences.remove' && c[1] && c[1].key === 'lotse.fristen'));
   ok('Keine Skriptfehler beim Start', errs.length === 0, errs.join('|'));
-  await p.click('#mnKnopf'); ok('Start: Startseite, Menü mit sechs Punkten', await p.isVisible('#v-start') && (await p.locator('#appnav button:visible').count()) === 6); await p.keyboard.press('Escape');
+  await p.click('#mnKnopf'); ok('Start: Startseite, Menü mit sieben Punkten', await p.isVisible('#v-start') && (await p.locator('#appnav button:visible').count()) === 7 && await p.isVisible('#navFristen')); await p.keyboard.press('Escape');
   ok('Alte Fristen werden über Preferences gelöscht', (await calls('Preferences.remove')).some((c) => c.key === 'lotse.fristen'));
   // Prüfpaket läuft unter der CSP der App
   await menueKlick(p, '#appnav [data-ansicht=start]'); await p.click('#goBriefe'); await kachel(p, '#brief-jc'); await p.click('#elMehr summary'); await p.click('#elSelbst'); await p.evaluate(() => document.querySelector('#p-bescheid [id$="-beispiel"]').click());

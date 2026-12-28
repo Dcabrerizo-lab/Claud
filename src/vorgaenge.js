@@ -299,6 +299,14 @@ const Vorgaenge = (function () {
         var v = c.liste.filter(function (x) { return x !== aktiv(c) && !ohneAngaben(x); }).sort(function (a, b) { return b.geaendert - a.geaendert; })[0];
         return v ? v.id : '';
       },
+      // Ansicht für Ratsuchende: welcher Fall gezeigt wird. an: merken (übersteht den Neustart, der einen leeren Vorgang öffnet). aus: Kennung zurückgeben und vergessen;
+      // '' wenn es ihn nicht mehr gibt, er schon offen ist oder im geöffneten Vorgang inzwischen etwas steht (das bleibt offen, nichts geht verloren). Test [rs-rueckweg]
+      gezeigt: function (an) {
+        if (!bereit) return '';
+        if (an) { c.gezeigt = c.aktiv; speichern(); return c.aktiv; }
+        var id = c.gezeigt, v = aktiv(c); if (!id) return ''; delete c.gezeigt; speichern();
+        return id !== v.id && finde(c, id) && !v.name && ohneAngaben(v) ? id : '';
+      },
       // Vorgang wechseln: vorher müssen die Angaben im Speicher stehen (App: flush())
       oeffnen: function (id) {
         if (!bereit || !finde(c, id) || id === c.aktiv) return false;

@@ -21,7 +21,7 @@ var FragenBekannt = (function () {
   var S = function () { return typeof SozialhilfeAntrag !== 'undefined' ? SozialhilfeAntrag : node ? require('./sozialhilfe-antrag.js') : null; }, GE = function () { return typeof Gehoert !== 'undefined' ? Gehoert : node ? require('./gehoert.js') : null; }, PS = function () { return typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('./personen-stand.js') : null; };
   var LB = function () { return typeof LeistungenBekannt !== 'undefined' ? LeistungenBekannt : node ? require('./leistungen-bekannt.js') : null; };
   var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : node ? require('./gleich.js') : null; };
-  var NAME = { '*': 'Grundsicherungsgeld', anlagen: 'Grundsicherungsgeld', check: 'Check', brief: 'Dein Bescheid', weiterbewilligung: 'Grundsicherungsgeld: Weiterbewilligung', rundfunk: 'Befreiung vom Rundfunkbeitrag' };
+  var NAME = { meine: 'Meine Anträge', '*': 'Grundsicherungsgeld', anlagen: 'Grundsicherungsgeld', check: 'Check', brief: 'Dein Bescheid', weiterbewilligung: 'Grundsicherungsgeld: Weiterbewilligung', rundfunk: 'Befreiung vom Rundfunkbeitrag' };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, leer = function (v) { return v == null || v === '' || (Array.isArray(v) && !v.length); };
   function name(antrag) { return NAME[antrag] || ((TAB[antrag] ? TAB[antrag]() : null) || {}).name || antrag; }
   // Gemeinsame Angabe ('*'): Nur wer den Antrag beim Jobcenter wirklich ausgefüllt hat, liest „Grundsicherungsgeld“. Sonst der Antrag, der die Frage gestellt hat, sonst der Check (Fund 27.12.2026: „Schon angegeben bei Grundsicherungsgeld“ nach Kindergeld und Check)
@@ -324,8 +324,9 @@ var FragenBekannt = (function () {
   // ---------- Aus dem Check und aus dem eingelesenen Bescheid (David 27.12.2026: einmal eingeben; Richtigkeit vor Bequemlichkeit) ----------
   // Beides gibt src/antragsweg-app.js beim Öffnen mit (quellen) und nimmt es beim Schließen zurück: nie aus einem anderen Vorgang. Immer ein Knopf (nur die Postleitzahl steht sichtbar im leeren Feld), nur wenn kein Antrag etwas weiß.
   // Check: Miete „mit Nebenkosten und Heizung“ und Heizkosten, nur für dieselbe Postleitzahl, zur Miete und ohne Mitbewohner; Brutto nur bei Lohn und Rente der richtigen Person, nie das Netto; Pflegegrad nur, wer allein lebt
-  var QUELLE = { da: false, check: null, brief: null }; // da: ein Vorgang ist offen. Sonst sähe „nichts bekannt“ aus wie „nichts eingetragen“
-  function quellen(q) { QUELLE = { da: !!q, check: (q || {}).check || null, brief: (q || {}).brief || null }; }
+  var QUELLE = { da: false, check: null, brief: null, antraege: null }; // da: ein Vorgang ist offen. Sonst sähe „nichts bekannt“ aus wie „nichts eingetragen“
+  function quellen(q) { QUELLE = { da: !!q, check: (q || {}).check || null, brief: (q || {}).brief || null, antraege: (q || {}).antraege || null }; }
+  function quelle() { return QUELLE; } // auch für src/leistungen-bekannt.js: „Meine Anträge“ und Check
   // Jeder Wert aus Check und Bescheid trägt mit, für wen, welche Wohnung und welchen Monat er galt (a.quelleFuer, src/akte.js quelleMerken). Aufruf bei jedem Zeichnen, vor den Fragen
   function zweite(a) { return pp(a).map(function (p) { return p.rolle; }).indexOf('partner'); }
   // Je Angabe ein eigener Eintrag: Ändert sich eine, gelten die anderen nicht mit als neu. '' = im Check oder als Bescheid nicht da
@@ -398,6 +399,6 @@ var FragenBekannt = (function () {
   }
   // Für den Test „keine Tatsache zweimal gefragt“: alle Fragen, die hier einen Ort haben
   function bekannteFragen() { var o = {}; FAKTEN.forEach(function (f) { f.orte.forEach(function (q) { o[q[0] + ':' + q[1]] = f.id; }); }); Object.keys(RECHNEN).forEach(function (x) { if (!o[x]) o[x] = 'rechnen'; }); return o; }
-  return { woher: woher, SCHALTER: SCHALTER, quellen: quellen, merken: merken, briefJobcenter: briefJobcenter, name: name, merkeWeg: merkeWeg, istWeg: istWeg, anders: anders, mieteAnders: mieteAnders, vorschlaege: vorschlaege, fuerFrage: fuerFrage, FAKTEN: FAKTEN, RECHNEN: RECHNEN, bekannteFragen: bekannteFragen, TAB: TAB };
+  return { woher: woher, SCHALTER: SCHALTER, quellen: quellen, quelle: quelle, merken: merken, briefJobcenter: briefJobcenter, name: name, merkeWeg: merkeWeg, istWeg: istWeg, anders: anders, mieteAnders: mieteAnders, vorschlaege: vorschlaege, fuerFrage: fuerFrage, FAKTEN: FAKTEN, RECHNEN: RECHNEN, bekannteFragen: bekannteFragen, TAB: TAB };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenBekannt;
