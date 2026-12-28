@@ -285,10 +285,6 @@
    "datum": 1,
    "warten": 0
   },
-  "test/test-sperre-sprache.js": {
-   "datum": 1,
-   "warten": 0
-  },
   "test/test-statistik-dom.js": {
    "datum": 3,
    "warten": 0
@@ -311,10 +307,6 @@
   },
   "test/test-vorgaenge.js": {
    "datum": 4,
-   "warten": 0
-  },
-  "test/test-vorgang-pin-dom.js": {
-   "datum": 2,
    "warten": 0
   },
   "test/test-weitergabe-boese.js": {

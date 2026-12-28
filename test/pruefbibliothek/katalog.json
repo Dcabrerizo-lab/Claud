@@ -1316,8 +1316,7 @@
    "risiko": "hoch",
    "test": [
     "test/test-vorgaenge-app.js",
-    "test/test-vorgang-wechsel-dom.js",
-    "test/test-vorgang-pin-dom.js"
+    "test/test-vorgang-wechsel-dom.js"
    ],
    "fassungen": [
     "start"
@@ -1861,7 +1860,7 @@
   {
    "id": "be-geraete",
    "bereich": "Bedienung",
-   "pruefung": "Echte Geräte: kleines/großes/altes Android, iPhone, Tablet – Start ohne Internet, große Schrift, dunkles Design, Zurück-Taste, Kamera, Erinnerung, PIN, Update",
+   "pruefung": "Echte Geräte: kleines/großes/altes Android, iPhone, Tablet – Start ohne Internet, große Schrift, dunkles Design, Zurück-Taste, Kamera, Erinnerung, Update",
    "herkunft": "docs/FREIGABE-CHECKLISTE.md Punkt 16",
    "art": "manuell",
    "risiko": "mittel",
@@ -2446,15 +2445,14 @@
   {
    "id": "ts-verschluesselung",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Verschlüsselung (AES-GCM), Geräteschlüssel, PIN mit Wartezeit, einzelne Vorgänge sperren",
+   "pruefung": "Verschlüsselung (AES-GCM), Geräteschlüssel ohne Zutun des Nutzers, alte Bestände werden beim ersten Öffnen verschlüsselt",
    "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
     "test/test-krypto.js",
     "test/test-geraet.js",
-    "test/test-vorgaenge.js",
-    "test/test-vorgang-pin.js"
+    "test/test-vorgaenge.js"
    ],
    "fassungen": [
     "start"
@@ -3595,7 +3593,7 @@
   {
    "id": "kt-ordner",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Prozesskette Mein Ordner am Stück (390/1280 px, de/ar/fr, alle Fassungen): Vorgänge anlegen/umbenennen/kopieren/löschen mit Rückgängig, 0–1–50 Vorgänge, gleicher Name wird unterscheidbar (2), Tab im Namen, lange Namen in fremder Schrift, Vorgangswechsel ohne Reste, „Alles löschen“ beendet ein offenes „Rückgängig“, PIN an/aus mit Sperrbildschirm, Wartezeit nach 5 Fehlversuchen (auch nach Neuladen), einzelner Vorgang gesperrt (auch mitten in der Eingabe), automatisch löschen 30/90 Tage, Einstellungen-Unterseiten mit Zurück/Android-Zurück, große Schrift, Einfache Sprache, Erinnerung, Datenschutz-Links; Pflege ohne Du-Form. Dazu (Mutationstest Abläufe 13.12.2026): PIN-Fehlversuche zählen über einen Neustart weiter [kette-ordner-zaehler].",
+   "pruefung": "Prozesskette Mein Ordner am Stück (390/1280 px, de/ar/fr, alle Fassungen): Vorgänge anlegen/umbenennen/kopieren/löschen mit Rückgängig, 0–1–50 Vorgänge, gleicher Name wird unterscheidbar (2), Tab im Namen, lange Namen in fremder Schrift, Vorgangswechsel ohne Reste, „Alles löschen“ beendet ein offenes „Rückgängig“, automatisch löschen 30/90 Tage, Einstellungen-Unterseiten mit Zurück/Android-Zurück, große Schrift, Einfache Sprache, Erinnerung, Datenschutz-Links; Pflege ohne Du-Form.",
    "herkunft": "Prüfkette Ordner/Profi/Geld 13.12.2026 (Funde: Rückgängig nach Alles löschen, gleiche Namen, Tab, Du-Form Pflege)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -3614,7 +3612,7 @@
   {
    "id": "kt-profi",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Prozesskette Beratungsmodus mit Testlizenz: Lizenz kaputt/fremd/Demo/abgelaufen/gültig, Fehlermeldung nennt weiter gültige Lizenz, gespeicherte abgelaufene Lizenz entfernbar, Vorgang-Kopf nur in Beratung und nie für gesperrte, Gesprächsansicht zweisprachig (ar/fr, Handy/PC, keine doppelten IDs), Blatt „Für Klient zusammenstellen“ drucken, Blatt schließt bei Vorgangswechsel und bei jeder Sperre, „Alles löschen“ entfernt die Lizenz. Dazu (Mutationstest Abläufe 13.12.2026): Drucken/Teilen im Klient-Blatt folgen dem Inhalt (leer → aus, ganzer Vorgang → weg) [kette-profi-knoepfe]; Reihenfolge QR-Code/SoLo-Datei nach QR-Prüfung [kette-profi-qr].",
+   "pruefung": "Prozesskette Beratungsmodus mit Testlizenz: Lizenz kaputt/fremd/Demo/abgelaufen/gültig, Fehlermeldung nennt weiter gültige Lizenz, gespeicherte abgelaufene Lizenz entfernbar, Vorgang-Kopf nur in Beratung, Gesprächsansicht zweisprachig (ar/fr, Handy/PC, keine doppelten IDs), Blatt „Für Klient zusammenstellen“ drucken, Blatt schließt bei Vorgangswechsel, „Alles löschen“ entfernt die Lizenz. Dazu (Mutationstest Abläufe 13.12.2026): Drucken/Teilen im Klient-Blatt folgen dem Inhalt (leer → aus, ganzer Vorgang → weg) [kette-profi-knoepfe]; Reihenfolge QR-Code/SoLo-Datei nach QR-Prüfung [kette-profi-qr].",
    "herkunft": "Prüfkette Ordner/Profi/Geld 13.12.2026 (Funde: abgelaufene Lizenz nicht entfernbar, Blatt bei Sperre eines anderen Vorgangs offen)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -3633,7 +3631,7 @@
   {
    "id": "qt-zufallsreisen",
    "bereich": "Bedienung",
-   "pruefung": "Zufallsreisen mit Prüfregeln: die App wird tausendfach zufällig, aber nachstellbar bedient (Knöpfe, Felder, Sprache mitten im Ablauf inkl. Arabisch, Zurück, Vorgang anlegen/wechseln/kopieren/löschen mit Rückgängig, Beratungsmodus, App-PIN, Einfache Sprache, große Schrift, Neustart); nach jedem Schritt: keine Skriptfehler, keine Daten verloren, nichts aus einem anderen Vorgang sichtbar, keine Textschlüssel oder deutschen Reste in anderer Sprache, überall ein Weg zurück, keine leere Seite",
+   "pruefung": "Zufallsreisen mit Prüfregeln: die App wird tausendfach zufällig, aber nachstellbar bedient (Knöpfe, Felder, Sprache mitten im Ablauf inkl. Arabisch, Zurück, Vorgang anlegen/wechseln/kopieren/löschen mit Rückgängig, Beratungsmodus, Einfache Sprache, große Schrift, Neustart); nach jedem Schritt: keine Skriptfehler, keine Daten verloren, nichts aus einem anderen Vorgang sichtbar, keine Textschlüssel oder deutschen Reste in anderer Sprache, überall ein Weg zurück, keine leere Seite",
    "herkunft": "Qualitätstor Punkt 9 (CLAUDE.md, David 13.12.2026); Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt); sonntags groß in mutation-ablaeufe.yml",
    "art": "automatisch",
    "risiko": "hoch",
@@ -3848,7 +3846,7 @@
    "herkunft": "Entscheidung David 13.12.2026 (Ansicht für Ratsuchende, Ergänzung)",
    "id": "ui-ansicht-rs-knopf",
    "bereich": "Bedienung",
-   "pruefung": "Knopf „Ansicht für Ratsuchende zeigen“: nichts für Berater sichtbar, keine Namen anderer Vorgänge, bleibt nach Neustart; Rückweg „Zurück zur Beratungsansicht“ mit PIN (falsche PIN bleibt); Band „Beratungsmodus · Stelle“ und Hilfe für Fachkräfte nur im Beratungsmodus mit Lizenz",
+   "pruefung": "Knopf „Ansicht für Ratsuchende zeigen“: nichts für Berater sichtbar, keine Namen anderer Vorgänge, bleibt nach Neustart; bei mehreren Vorgängen vorher ein kurzer Hinweis; Rückweg „Zurück zur Beratungsansicht“ mit einem Tipp; Band „Beratungsmodus · Stelle“ und Hilfe für Fachkräfte nur im Beratungsmodus mit Lizenz",
    "test": [
     "test/test-ansicht-ratsuchende.js#ansicht-rs-knopf"
    ]
@@ -3913,13 +3911,12 @@
   {
    "id": "be-start-ablaeufe",
    "bereich": "Bedienung",
-   "pruefung": "Ablauf-Tests laufen zusätzlich für die Start-Version (Zeilen „node test/… start“ in test/listen/oberflaeche.txt, SOLO_DATEI/UMFANG=start in package.json): Pflege-Startkachel, Suche (Geld-Ziele in Start nicht erreichbar, Gegenprobe [suche-start]), Für Klient zusammenstellen, Gesprächsansicht, Weitergabe an Ratsuchende, Sicherheit, Fristen, kleine Handys (320 px, 200 %), Store-App ohne Netz ([app-start]: Foto vom Brief, Karte Antragsformular statt Formular-Scan), Mein Ordner als Berater und PIN privat ([kette-ordner-start]). Hier verankert die neuen Teile: Pflege-Kette mit Haken Stuhlinkontinenz (4.12 zählt nur mit Haken, kein erfundener Grund) und PIN-Rückweg über den Knopf (gesperrt während der Prüfung)",
+   "pruefung": "Ablauf-Tests laufen zusätzlich für die Start-Version (Zeilen „node test/… start“ in test/listen/oberflaeche.txt, SOLO_DATEI/UMFANG=start in package.json): Pflege-Startkachel, Suche (Geld-Ziele in Start nicht erreichbar, Gegenprobe [suche-start]), Für Klient zusammenstellen, Gesprächsansicht, Weitergabe an Ratsuchende, Sicherheit, Fristen, kleine Handys (320 px, 200 %), Store-App ohne Netz ([app-start]: Foto vom Brief, Karte Antragsformular statt Formular-Scan), Mein Ordner als Berater ([kette-ordner-start]). Hier verankert die neuen Teile: Pflege-Kette mit Haken Stuhlinkontinenz (4.12 zählt nur mit Haken, kein erfundener Grund)",
    "herkunft": "Qualitätstor Punkt 1 und 2 (David 13.12.2026): Abläufe der Start-Version vorher 5 von 21 mit Test am Stück",
    "art": "automatisch",
    "risiko": "mittel",
    "test": [
-    "test/test-kette-pflege.js#kette-pflege-stuhl",
-    "test/test-ansicht-ratsuchende.js#rs-pin-knopf"
+    "test/test-kette-pflege.js#kette-pflege-stuhl"
    ],
    "fassungen": [
     "start"
@@ -3953,7 +3950,7 @@
   {
    "id": "ds-ansicht-rs-sicher",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Ansicht für Ratsuchende: keine PIN setzen/ändern/ausschalten, kein automatisches oder sonstiges Löschen, kein Empfang; „Jetzt sperren“ bleibt; Rückfrage „Alles löschen“ nennt eine gespeicherte Lizenz (auch abgelaufen); Sperrbildschirm ohne „PIN vergessen → Alles löschen“, kein Erinnerungs-Schalter, „Öffnen mit“ meldet kurz statt still zu verwerfen (zweite Prüfrunde 13.12.2026); Sperrbildschirm-Hinweis „Gerät gehört der Beratungsstelle“, Hilfe für Fachkräfte zu „PIN vergessen“",
+   "pruefung": "Ansicht für Ratsuchende: kein automatisches oder sonstiges Löschen, kein Empfang; Rückfrage „Alles löschen“ nennt eine gespeicherte Lizenz (auch abgelaufen); kein Erinnerungs-Schalter, „Öffnen mit“ meldet kurz statt still zu verwerfen (zweite Prüfrunde 13.12.2026)",
    "herkunft": "Prüfer-Fund 13.12.2026 (Sammelstand Weitergabe/Ansicht für Ratsuchende)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4067,7 +4064,7 @@
   {
    "id": "ds-ansicht-rs-zustand",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Ansicht für Ratsuchende endet nur über den Rückweg mit PIN: Zustandstabelle (Hintergrund/Vordergrund, Sprachwechsel, Uhr zurück, Lizenz entfernt/abgelaufen, Neustart mit Sperrbildschirm, Empfang); kein Aufblitzen fremder Vorgänge beim Start (auch asynchroner App-Speicher); ohne Lizenz führt der Rückweg in die Privatansicht",
+   "pruefung": "Ansicht für Ratsuchende endet nur über den Rückweg: Zustandstabelle (Hintergrund/Vordergrund, Sprachwechsel, Uhr zurück, Lizenz entfernt/abgelaufen, Neustart, Empfang); kein Aufblitzen fremder Vorgänge beim Start (auch asynchroner App-Speicher)",
    "herkunft": "Zweite Prüfrunde 13.12.2026 (Sperrschicht rsSicht)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4222,14 +4219,15 @@
    "turnus": "jede Änderung"
   },
   {
-   "id": "ds-ansicht-rs-pin",
+   "id": "ds-ohne-pin",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "PIN-Pflicht bei mehreren Vorgängen: Ansicht für Ratsuchende nur mit PIN (Knopf führt zum PIN-Festlegen, danach an); Rückweg nie ohne PIN auf allen Wegen; ein Vorgang ohne PIN; ehrliche Erklärung",
-   "herkunft": "Dritte Prüfrunde 13.12.2026; Entscheidung David 13.12.2026",
+   "pruefung": "Nirgends eine PIN der App: kein Textschlüssel, kein Text in 13 Sprachen, Einfacher Sprache und Sie-Form, keine Funktion und keine Kennung im Code, kein Wort auf einer Seite (Ausnahme: PIN des Personalausweises und der Behörden); Weitergabe-Code heißt überall „Code“",
+   "herkunft": "Entscheidung David 28.12.2026 („Kein PIN, komplett aus der Software raus“)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-ansicht-rs-leck.js#ansicht-rs-pin"
+    "test/test-ohne-pin.js#ohne-pin",
+    "test/test-ohne-pin-dom.js#ohne-pin-seiten"
    ],
    "fassungen": [
     "start"
@@ -4241,14 +4239,52 @@
    "turnus": "jede Änderung"
   },
   {
-   "id": "ds-pin-pruefen-zaehler",
+   "id": "ds-ohne-pin-alt",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Rückweg-PIN: Fehlversuchszähler und Wartezeit wie beim Entsperren, auch über Neustart; Sperrbildschirm in der Ansicht mit Rückgabe-Hinweis",
-   "herkunft": "Dritte Prüfrunde 13.12.2026; Entscheidung David 13.12.2026",
+   "pruefung": "Speicherstand einer alten Testfassung mit PIN (ganze App oder einzelne Vorgänge): kein Absturz, nichts still gelöscht oder überschrieben, verständliche Meldung, „Neu anfangen“ nur auf ausdrücklichen Tipp; Lizenz bleibt",
+   "herkunft": "Entscheidung David 28.12.2026 („Kein PIN, komplett aus der Software raus“)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-ansicht-rs-leck.js#pin-pruefen-zaehler"
+    "test/test-ohne-pin-dom.js#ohne-pin-alt"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-rs-rueckweg",
+   "bereich": "Bedienung",
+   "pruefung": "„Mit Klient ansehen“: bei mehreren Fällen vorher ein Hinweis ohne Namen, danach nur der gezeigte Fall; Rückweg „Zurück zur Beratungsansicht“ auf jeder Seite ganz unten, nie gesperrt, auch nach Neustart, führt zuerst in den gezeigten Fall; ohne Lizenz nie sichtbar",
+   "herkunft": "Entscheidung David 28.12.2026 („Kein PIN, komplett aus der Software raus“)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ohne-pin-dom.js#rs-rueckweg"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-fotos-schutz",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Schutz vor Bildschirmfotos und verdeckte App-Vorschau: eigener Schalter in „Sicherheit und Daten“, Vorgabe erlaubt, Einstellung bleibt nach Neustart, im Browser kein Schalter",
+   "herkunft": "Entscheidung David 28.12.2026 („Kein PIN, komplett aus der Software raus“)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ohne-pin-dom.js#fotos-schutz"
    ],
    "fassungen": [
     "start"
@@ -4358,7 +4394,7 @@
   {
    "id": "ds-statistik",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Statistik ohne Namen (Monatssummen) für Beratungsstellen: nur Monatssummen fester Codes, nie Namen/Beträge/PLZ/Freitext/Uhrzeit; aus = zählt nicht; unter-3-Regel; CSV ohne Formel-Injektion; böse Statistik-Dateien abgelehnt; Zusammenzählen; Löschen eines Vorgangs ändert nichts, „Alles löschen“ löscht sie; mit PIN verschlüsselt",
+   "pruefung": "Statistik ohne Namen (Monatssummen) für Beratungsstellen: nur Monatssummen fester Codes, nie Namen/Beträge/PLZ/Freitext/Uhrzeit; aus = zählt nicht; unter-3-Regel; CSV ohne Formel-Injektion; böse Statistik-Dateien abgelehnt; Zusammenzählen; Löschen eines Vorgangs ändert nichts, „Alles löschen“ löscht sie",
    "herkunft": "Entscheidung David 13.12.2026 (Konzept 2a)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4512,7 +4548,7 @@
   {
    "id": "be-rs-leerer-vorgang",
    "bereich": "Bedienung",
-   "pruefung": "Rückweg aus der Ansicht für Ratsuchende nach dem Schließen: ein Fall + nachweislich leerer Vorgang geht ohne PIN; jeder andere Inhalt (Name, Frist, Notiz, jeder Datenschlüssel, gesperrt, nicht lesbar) zählt mit; mit PIN wird sie verlangt; leer geöffnet neben einem Fall: erst PIN [rs-leerer-vorgang]",
+   "pruefung": "Ansicht für Ratsuchende neben dem leeren Vorgang vom Start: ein Fall + nachweislich leerer Vorgang geht ohne Hinweis an und mit einem Tipp zurück; jeder andere Inhalt (Name, Frist, Notiz, jeder Datenschlüssel) zählt mit und zeigt vorher den Hinweis auf weitere Fälle; danach kein Name eines anderen Falls im Dokument [rs-leerer-vorgang]",
    "herkunft": "Liefer-Test 28.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
@@ -5065,7 +5101,7 @@
   {
    "id": "af-antragsweg-app",
    "bereich": "Bedienung",
-   "pruefung": "Antrag ausfüllen lassen in SoLo Start: Kette Check → Antragsmappe → Antragsweg → Vordrucke wählen → Druckdatei im echten Browser; Vorgang wechseln und zurück ohne Verlust und ohne Angaben des anderen Vorgangs; Neuladen, PIN, Löschen; Haushaltsakte, Konto und Nummern nie in der Weitergabe; benutzte, fremde und kaputte Dateien abgelehnt; Schrift 200 %, Arabisch, hell/dunkel, Handy/PC",
+   "pruefung": "Antrag ausfüllen lassen in SoLo Start: Kette Check → Antragsmappe → Antragsweg → Vordrucke wählen → Druckdatei im echten Browser; Vorgang wechseln und zurück ohne Verlust und ohne Angaben des anderen Vorgangs; Neuladen, Löschen; im Browser-Speicher nichts lesbar; Haushaltsakte, Konto und Nummern nie in der Weitergabe; benutzte, fremde und kaputte Dateien abgelehnt; Schrift 200 %, Arabisch, hell/dunkel, Handy/PC",
    "herkunft": "Auftrag David 25.12.2026 (Antragsweg in die App)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -5141,7 +5177,7 @@
   {
    "id": "af-kette-antraege-stoerung",
    "bereich": "Bedienung",
-   "pruefung": "Unterbrechungen mitten im Antrag: Vorgangswechsel, Neustart, PIN-Sperre, Zurück, Alles löschen, Person ergänzen und entfernen, Trennung, Umzug: nichts verloren, nichts vom anderen Vorgang, nichts von Entfernten im fertigen Antrag",
+   "pruefung": "Unterbrechungen mitten im Antrag: Vorgangswechsel, Neustart, Zurück, Alles löschen, Person ergänzen und entfernen, Trennung, Umzug: nichts verloren, nichts vom anderen Vorgang, nichts von Entfernten im fertigen Antrag",
    "herkunft": "Prozessketten Antragsweg, 25.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6144,7 +6180,7 @@
   {
    "id": "bw-faelle-start",
    "bereich": "Bedienung",
-   "pruefung": "Berater-Startseite „Fälle“ (nur Lizenz + Beratungsmodus, nie Ansicht für Ratsuchende): 0/1/50 Fälle, Sortierung nach nächster Frist, 20 Zeilen + „Weitere anzeigen“, Suche, Status aus „Meine Anträge“ (ohne Antrag „Neu“, nichts erfunden), gesperrter Fall „erst entsperren“, „nur Kürzel“; Kette „Von Ratsuchenden bekommen → neuer Fall → Brief einlesen → Frist → Zeile rutscht nach oben“; Kurzzugriffe, Menü „Hilfe“, Hinweis im Kopf; Datenschutz zusätzlich in [ansicht-rs]/[ansicht-rs-leck]; Name der Fall-Knöpfe = sichtbarer Text („Fall öffnen:“ nur für Bildschirmleser, kein aria-label, Fehlerart label-content-name-mismatch, [bw-faelle-name], Prüfbibliothek 14.12.2026)",
+   "pruefung": "Berater-Startseite „Fälle“ (nur Lizenz + Beratungsmodus, nie Ansicht für Ratsuchende): 0/1/50 Fälle, Sortierung nach nächster Frist, 20 Zeilen + „Weitere anzeigen“, Suche, Status aus „Meine Anträge“ (ohne Antrag „Neu“, nichts erfunden), „nur Kürzel“; Kette „Von Ratsuchenden bekommen → neuer Fall → Brief einlesen → Frist → Zeile rutscht nach oben“; Kurzzugriffe, Menü „Hilfe“, Hinweis im Kopf; Datenschutz zusätzlich in [ansicht-rs]/[ansicht-rs-leck]; Name der Fall-Knöpfe = sichtbarer Text („Fall öffnen:“ nur für Bildschirmleser, kein aria-label, Fehlerart label-content-name-mismatch, [bw-faelle-name], Prüfbibliothek 14.12.2026)",
    "herkunft": "Entwurf Berater-Startseite 13.12.2026, freigegeben von David mit Änderungen (heller Hinweis statt Balken, PC ohne Leiste unten, zentrierte Startseite)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6325,7 +6361,7 @@
   {
    "id": "vg-speichern",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Fehlerart „stiller Datenverlust beim Speichern“: scheitert ein Schreibschritt (Verschlüsseln, Gerätespeicher voll/gesperrt) – einzeln gesperrter Vorgang geöffnet und beim Wechsel, Geräte-PIN, ohne PIN –, bleibt der neue Stand erhalten, die App meldet „nicht gesichert … nicht schließen … Erneut versuchen“, Nachholen gelingt, nach Neustart ist der Stand da; Sperren lädt nicht neu, solange etwas ungesichert ist; Gegenprobe ohne Fehler",
+   "pruefung": "Fehlerart „stiller Datenverlust beim Speichern“: scheitert ein Schreibschritt (Verschlüsseln, Gerätespeicher voll/gesperrt), bleibt der neue Stand erhalten, die App meldet „nicht gesichert … nicht schließen … Erneut versuchen“, Nachholen gelingt, nach Neustart ist der Stand da; Gegenprobe ohne Fehler",
    "herkunft": "Mutationstest Abläufe 15.12.2026 (Fund bei [kette-vorgaenge-raender]): gSchliessen warf den Klartext eines gesperrten Vorgangs vor dem Verschlüsseln weg; Fehlerstufe ernst",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6344,7 +6380,7 @@
   {
    "id": "vg-schnittstelle",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Vorgänge-Tresor an den Rändern: Löschen unbekannter/geöffneter Vorgänge (Klartext = geöffneter Vorgang, nichts vom gelöschten), PIN-Öffnen nicht gesperrter/unbekannter/schon offener Vorgänge, Sperre aufheben beim geöffneten Vorgang, Geräte-PIN nie Klartext, Uhrsprung beim Start mit „automatisch löschen“ nur mit Rückfrage",
+   "pruefung": "Vorgänge-Tresor an den Rändern: Löschen unbekannter/geöffneter Vorgänge (Klartext = geöffneter Vorgang, nichts vom gelöschten), Öffnen unbekannter/schon offener Vorgänge, Speicherstand einer alten Testfassung mit PIN nie übernommen oder gelöscht, Uhrsprung beim Start mit „automatisch löschen“ nur mit Rückfrage",
    "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): Überlebende src/vorgaenge.js:90, :213, :396, :397, :416, :491. 15.12.2026: zuletzt bleibt mit PIN erhalten (Uhrsprung), Verschlüsseln scheitert → kein Datenverlust, Fehlversuche nach „PIN aus“ zurück, Wartezeit gegen vorgestellte Uhr, unverändertes Setzen, unbekannte Vorgänge, Weitergabe ohne Daten ([kette-vorgaenge-raender])",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6364,7 +6400,7 @@
   {
    "id": "wg-pruefen-grenzen",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Empfangene Weitergabe-Daten an den Grenzen: Tiefe 8, Liste 2000, 300 Schlüssel, Text 5000 (Widerspruch 20 000), nur endliche Zahlen, harmlose Schlüssel, keine Steuerzeichen; Ziffern-PIN gleichverteilt",
+   "pruefung": "Empfangene Weitergabe-Daten an den Grenzen: Tiefe 8, Liste 2000, 300 Schlüssel, Text 5000 (Widerspruch 20 000), nur endliche Zahlen, harmlose Schlüssel, keine Steuerzeichen",
    "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): Überlebende src/weitergabe.js:129, :220–228",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6402,7 +6438,7 @@
   {
    "id": "dw-stil4",
    "bereich": "Bedienung",
-   "pruefung": "Design „Stil 4“ als Standard (Entscheidung David 14.12.2026): immer an in SoLo (kein Schalter, kein ?design=, alter Testwert gelöscht), SoLo Pflege & Rente unverändert; Startkacheln = bestehende Knöpfe (Check, Brief, Pflege) plus „Nächste Frist“ (nur mit Frist) und „Antrag ausfüllen“ (ohne Ergebnis Ausfüllhilfe, mit Ergebnis Antragsmappe); Zahnrad auf jeder Seite neben „Hilfe“ mit Rückweg zur selben Stelle ohne Datenverlust, ohne Umgehung von PIN-Sperre und Ansicht für Ratsuchende; Beratungsmodus am PC nach Skizze A (Gruß, Kennzahlen nur aus vorhandenen Daten, Farbmarken mit Gegenprobe, „Fristen“-Filter, „Statistik“ nur eingeschaltet, „nur Kürzel“); Texte 13 Sprachen + Einfache Sprache, Berater in Sie-Form; Kontraste WCAG AA",
+   "pruefung": "Design „Stil 4“ als Standard (Entscheidung David 14.12.2026): immer an in SoLo (kein Schalter, kein ?design=, alter Testwert gelöscht), SoLo Pflege & Rente unverändert; Startkacheln = bestehende Knöpfe (Check, Brief, Pflege) plus „Nächste Frist“ (nur mit Frist) und „Antrag ausfüllen“ (ohne Ergebnis Ausfüllhilfe, mit Ergebnis Antragsmappe); Zahnrad auf jeder Seite neben „Hilfe“ mit Rückweg zur selben Stelle ohne Datenverlust, ohne Umgehung der Ansicht für Ratsuchende; Beratungsmodus am PC nach Skizze A (Gruß, Kennzahlen nur aus vorhandenen Daten, Farbmarken mit Gegenprobe, „Fristen“-Filter, „Statistik“ nur eingeschaltet, „nur Kürzel“); Texte 13 Sprachen + Einfache Sprache, Berater in Sie-Form; Kontraste WCAG AA",
    "herkunft": "Auftrag David 13.12.2026 (Testdesign Stil 4), Standard und Skizze A: Entscheidung David 14.12.2026",
    "art": "automatisch",
    "risiko": "mittel",
@@ -6842,7 +6878,7 @@
   {
    "id": "vg-speichern-async",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Stiller Datenverlust ohne App-PIN: Gerätespeicher schreibt asynchron nacheinander, der große Datenschlüssel scheitert, lotse.vorgaenge gelingt → nie „gesichert“ (Fehlerzähler, Entscheidung mit aktuellem Stand), Angabe bleibt im Arbeitsspeicher, Nachholen schreibt sie",
+   "pruefung": "Stiller Datenverlust: Gerätespeicher schreibt asynchron nacheinander, der große Datenschlüssel scheitert, lotse.vorgaenge gelingt → nie „gesichert“ (Fehlerzähler, Entscheidung mit aktuellem Stand), Angabe bleibt im Arbeitsspeicher, Nachholen schreibt sie",
    "herkunft": "Prüfer-Fund PR #379 (15.12.2026), ernst",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6867,45 +6903,6 @@
    "risiko": "hoch",
    "test": [
     "test/test-fri-wort.js#fri-wort"
-   ],
-   "fassungen": [
-    "start"
-   ],
-   "stufe": 1,
-   "wer": [
-    "github"
-   ],
-   "turnus": "jede Änderung"
-  },
-  {
-   "id": "vg-sperre-ungesichert",
-   "bereich": "Technik/Sicherheit",
-   "pruefung": "Sperre auch bei ungesicherten Angaben sofort, ohne Neuladen: mit App-PIN Sperrbildschirm über der Oberfläche (Inhalt verborgen und inert), Entsperren nur mit PIN-Prüfung (gleicher Fehlversuchszähler), Angaben bleiben, danach Nachholen; einzeln gesperrter Vorgang sofort geschlossen (Klartext nur im Arbeitsspeicher), in der Ansicht für Ratsuchende neuer leerer Vorgang statt eines fremden; Sperre-Aufheben während des Nachholens ohne Kettenabbruch; Löschen entfernt ausstehenden Klartext; „Alles löschen“ setzt aufgeschobenes Sperren und Meldung zurück",
-   "herkunft": "Prüfer-Fund PR #379 (15.12.2026), ernst (Datenschutz)",
-   "art": "automatisch",
-   "risiko": "hoch",
-   "test": [
-    "test/test-vorgang-speichern.js#vorgang-sperre-ungesichert",
-    "test/test-vorgang-speichern.js#vorgang-sperre-vergessen"
-   ],
-   "fassungen": [
-    "start"
-   ],
-   "stufe": 1,
-   "wer": [
-    "github"
-   ],
-   "turnus": "jede Änderung"
-  },
-  {
-   "id": "vg-sperre-sprache",
-   "bereich": "Sprachen",
-   "pruefung": "Sperrbildschirm der App-PIN nach Neustart in der App-Sprache (13 Sprachen: Überschrift, Text, Feld, Entsperren, PIN vergessen, Alles löschen), lang und dir (rtl bei ar, fa, fa-AF, ps); Gegenprobe Deutsch Laufende Wartemeldung wird beim Sprachwechsel neu beschriftet.",
-   "herkunft": "Prüfrunde 6 (15.12.2026), F2 klein, vor Pilot: Sperrbildschirm immer Deutsch/LTR",
-   "art": "automatisch",
-   "risiko": "mittel",
-   "test": [
-    "test/test-sperre-sprache.js#sperre-sprache"
    ],
    "fassungen": [
     "start"
@@ -7071,7 +7068,7 @@
   {
    "id": "ab-tresor-schutz",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Vorgänge-Tresor bei Störungen: beschädigter Gerätespeicher, Ausnahme beim Schreiben, Verschlüsseln scheitert, zwei gesperrte Vorgänge warten gleichzeitig, Löschen während Sperren/Öffnen/Aufheben, Rückgängig bei geöffnetem gesperrtem Vorgang, App-PIN aus während des Sperrens, Sofort-Sperren direkt nach einer Änderung, „Erneut versuchen“ schreibt die Angaben nach, Sofort-Sperren mit App-PIN schreibt nie Klartext (tresor-klartext) – keine Angabe verloren, nichts im Klartext",
+   "pruefung": "Vorgänge-Tresor bei Störungen: beschädigter Gerätespeicher, Ausnahme beim Schreiben, Löschen und „Rückgängig“ mit inzwischen geänderten oder angelegten Vorgängen, „Erneut versuchen“ schreibt die Angaben nach – keine Angabe verloren",
    "herkunft": "Vollerhebung Mutationstest 18./19.12.2026 (Issues #390–#393, Qualitätstor Punkt 3); Funde: Rückgängig verwarf die letzte Änderung eines geöffneten gesperrten Vorgangs, inzwischen geänderte Namen/Angaben anderer Vorgänge und inzwischen angelegte Vorgänge (Fehlerstufe ernst, behoben in src/vorgaenge.js sicherung/zurueck)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -7147,7 +7144,7 @@
   {
    "id": "ab-klient-modul",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Klient-Blatt und Gesprächsansicht für sich: Vorgang und PIN, Haken Name/Widersprüche, spätes Ergebnis nach Änderung wird verworfen, QR zu groß, fehlende Seitenteile, nichts ohne Beratungsmodus weitergeben, Haken „Brief prüfen“ nur zusammen mit Name/Anschrift und Check (kw-pruefung-haken)",
+   "pruefung": "Klient-Blatt und Gesprächsansicht für sich: Vorgang wechseln, Haken Name/Widersprüche, spätes Ergebnis nach Änderung wird verworfen, QR zu groß, fehlende Seitenteile, nichts ohne Beratungsmodus weitergeben, Haken „Brief prüfen“ nur zusammen mit Name/Anschrift und Check (kw-pruefung-haken)",
    "herkunft": "Vollerhebung Mutationstest 18./19.12.2026 (Issues #390–#393, Qualitätstor Punkt 3); Fund: leere Antwort beim Öffnen eines gesperrten Vorgangs blieb ohne Meldung (behoben)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -7377,7 +7374,7 @@
   {
    "id": "bf-pruefung-fall",
    "bereich": "Brief/Fristen",
-   "pruefung": "Eingaben der Bescheid-Prüfung (Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag) bleiben im Fall: Fall A mit Bescheid und Miet-Antworten → Fall B leer → zurück zu A mit allen Feldern, Antworten, gleichem Ergebnis und gleichem Schreiben (per Klick neu); unbestätigte Werte bleiben „bitte prüfen“; Kopie, Fall löschen und „Rückgängig“, „Angaben löschen“, Neustart der App, gesperrter Vorgang (nichts im Klartext, mit PIN wieder da); Ratsuchende ohne Bewertung; kaputter oder unbekannter Stand gesichert statt überschrieben; ohne eigenen Haken nie in der Weitergabe",
+   "pruefung": "Eingaben der Bescheid-Prüfung (Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag) bleiben im Fall: Fall A mit Bescheid und Miet-Antworten → Fall B leer → zurück zu A mit allen Feldern, Antworten, gleichem Ergebnis und gleichem Schreiben (per Klick neu); unbestätigte Werte bleiben „bitte prüfen“; Kopie, Fall löschen und „Rückgängig“, „Angaben löschen“, Neustart der App; Ratsuchende ohne Bewertung; kaputter oder unbekannter Stand gesichert statt überschrieben; ohne eigenen Haken nie in der Weitergabe",
    "herkunft": "Entscheidung David 20.12.2026 (F7, Entwurf „Prüfung im Fall“)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -8942,7 +8939,7 @@
   {
    "id": "ae-ansicht",
    "bereich": "Bedienung",
-   "pruefung": "„Das ändert sich für dich“ im echten Browser: Merken bei „abgeschickt“/„Bescheid da“, Karte nur bei einem Ergebnis, je Leistung ein Knopf, Brief, Rückfragen, Wegklicken genau für diese Änderung, nicht berechenbar nie „unverändert“; Vorgangswechsel, Löschen, PIN, Weitergabe ohne Reste; Zurück, Arabisch, Schrift 200 %, Handy/PC",
+   "pruefung": "„Das ändert sich für dich“ im echten Browser: Merken bei „abgeschickt“/„Bescheid da“, Karte nur bei einem Ergebnis, je Leistung ein Knopf, Brief, Rückfragen, Wegklicken genau für diese Änderung, nicht berechenbar nie „unverändert“; Vorgangswechsel, Löschen, Weitergabe ohne Reste; gemerkter Stand nicht lesbar im Speicher; Zurück, Arabisch, Schrift 200 %, Handy/PC",
    "herkunft": "Auftrag David 25.12.2026 (Hinweis bei geänderten Angaben)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -9133,7 +9130,7 @@
   {
    "id": "ae-naht",
    "bereich": "Bedienung",
-   "pruefung": "Naht zwischen „Das ändert sich für dich“ und der Klärung Check gegen Antrag: Solange ein Widerspruch offen ist, bleibt die Erinnerung ans Ende der Bewilligung, sonst führt eine kleine Karte zur Klärung; nie ein Vergleich mit ungeklärten Angaben; nach „Später“ oder „Übernehmen“ sofort die richtige Karte; nach Neustart, Entsperren und Vorgangswechsel genau eine Karte ohne Seitenwechsel; Klärung erreichbar, egal wo der Check steht (Ablauf im Einzelnen: Marke naht-karte in test/test-akte-check-app.js, Eintrag af-akte-check-app)",
+   "pruefung": "Naht zwischen „Das ändert sich für dich“ und der Klärung Check gegen Antrag: Solange ein Widerspruch offen ist, bleibt die Erinnerung ans Ende der Bewilligung, sonst führt eine kleine Karte zur Klärung; nie ein Vergleich mit ungeklärten Angaben; nach „Später“ oder „Übernehmen“ sofort die richtige Karte; nach Neustart und Vorgangswechsel genau eine Karte ohne Seitenwechsel; Klärung erreichbar, egal wo der Check steht (Ablauf im Einzelnen: Marke naht-karte in test/test-akte-check-app.js, Eintrag af-akte-check-app)",
    "herkunft": "Opus-Prüfung 26.12.2026 (einbau-2 16a082dd)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -9347,7 +9344,7 @@
   {
    "id": "sp-tippen",
    "bereich": "Bedienung",
-   "pruefung": "Weitermachen führt in den zuletzt beantworteten Antrag, auch wenn nur angetippt wurde: jeder Antrag, zweiter Antrag, alter Vorgang daneben, Sprachwechsel, PIN, gesperrter Vorgang, automatisch gelöscht, danach anderer Brief [spaeter-tippen]",
+   "pruefung": "Weitermachen führt in den zuletzt beantworteten Antrag, auch wenn nur angetippt wurde: jeder Antrag, zweiter Antrag, alter Vorgang daneben, Sprachwechsel, neu geladen, automatisch gelöscht, danach anderer Brief [spaeter-tippen]",
    "herkunft": "Durchgang PC und Handy 27.12.2026 (Auftrag David)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -9404,7 +9401,7 @@
   {
    "id": "be-frischer-start",
    "bereich": "Bedienung",
-   "pruefung": "Neu geöffnet zeigt SoLo nie alte Angaben oder ein altes Ergebnis (alle Fassungen, Handy und PC, privat, Beratung, PIN); Zurück und Neuladen behalten alles; der vorige Vorgang bleibt gespeichert, auch bei vollem Speicher, Abbruch und zwei Fenstern; „Mit den letzten Angaben weitermachen“ öffnet ihn wieder",
+   "pruefung": "Neu geöffnet zeigt SoLo nie alte Angaben oder ein altes Ergebnis (alle Fassungen, Handy und PC, privat, Beratung); Zurück und Neuladen behalten alles; der vorige Vorgang bleibt gespeichert, auch bei vollem Speicher, Abbruch und zwei Fenstern; „Mit den letzten Angaben weitermachen“ öffnet ihn wieder",
    "herkunft": "Vorgabe David 27.12.2026",
    "art": "automatisch",
    "risiko": "hoch",

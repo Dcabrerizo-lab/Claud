@@ -68,7 +68,7 @@ const berater = (extra) => grund(Object.assign({ 'lotse.beratung': '1', 'lotse.p
       if (knopf === 'rsAnBtn') s.w.__solo.unterseite('einst', 'fach'); s.$(knopf).click(); await K.warte(40); const h = s.$('rsHinweis');
       ck(breite + ' ' + knopf + ', mehrere Fälle: erst der Hinweis, noch nicht an', !!h && /nicht aus der Hand/.test(h.textContent) && mem['lotse.rsAnsicht'] !== '1' && !/Zyxwq/.test(h.textContent), h && h.textContent);
       s.$('rsHinweisAb').click(); ck(breite + ' ' + knopf + ': Abbrechen schließt ihn, Fokus zurück', !s.$('rsHinweis') && s.d.activeElement === s.$(knopf) && mem['lotse.rsAnsicht'] !== '1'); }
-    s.$('rsAnBand').click(); s.$('rsHinweisJa').click(); await K.warte(60);
+    s.$('rsAnBand').click(); { const hT = s.$('rsHinweisT'); ck(breite + ' Hinweis: Überschrift steht im Kasten', !!hT && s.$('rsHinweis').contains(hT) && hT.textContent.trim().length > 5, hT && hT.textContent); } s.$('rsHinweisJa').click(); await K.warte(60);
     ck(breite + ' mehrere Fälle: nach dem Hinweis an, Hinweis weg', mem['lotse.rsAnsicht'] === '1' && !s.$('rsHinweis'));
     for (const a of ['start', 'leistungen', 'briefe', 'ordner', 'einst']) { s.w.__solo.unterseite(a, ''); await K.warte(20); const z = s.$('rsZurueckZeile'), m = s.$('inhalt');
       ck(breite + ' ' + a + ': Rückweg sichtbar, ganz am Ende der Seite, genau einmal', !z.hidden && !z.closest('[hidden]') && m.lastElementChild === z && s.d.querySelectorAll('#rsZurueck').length === 1);

@@ -7,7 +7,7 @@
 //   öffnet das Such-Fenster. Frist-Kachel nur mit offener Frist (und öffnet die Fristen). Ohne Lizenz nichts für Berater; mit Lizenz im
 //   Beratungsmodus bleibt die Berater-Startseite (Stil-Regel html.ber-an blendet #dwStart aus). Alle Texte dw.* in 13 Sprachen + Einfache Sprache.
 // [design-weich-zahnrad] Einstellungen (Zahnrad) im Menü auf jeder Seite (auch Antragsmappe, Ausfüllhilfe, Unterseiten): öffnet die Einstellungen,
-//   „← Zurück“ führt zur selben Stelle mit denselben Eingaben; PIN-Sperre und Ansicht für Ratsuchende werden nicht umgangen.
+//   „← Zurück“ führt zur selben Stelle mit denselben Eingaben; die Ansicht für Ratsuchende wird nicht umgangen.
 // [design-weich-antrag] „Antrag ausfüllen“: direkt die Auswahl der Anträge (src/antragsweg-app.js wahlSeite); mit Check-Ergebnis passende zuerst und ein Link zur Antragsmappe.
 // [design-weich-wechsel] Fehlerart „Daten anderer sichtbar“ (Fund 14.12.2026, ansicht-rs-leck zeitweise rot): Die Frist-Kachel zeigt nach einem
 //   Vorgangswechsel sofort nichts mehr vom vorigen Vorgang (Gegenprobe: zurück zum Vorgang mit Frist zeigt sie wieder).
@@ -189,7 +189,7 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     const vis = (id) => { const e = A.$(id); return !!e && !e.closest('[hidden]') && !e.hidden; };
     check('[design-weich-zahnrad] Ansicht für Ratsuchende: Zahnrad öffnet die Einstellungen ohne Berater-Teile (kein Regler, keine Lizenz-Verwaltung, kein Beratungsmodus)', ansicht(A) === 'einst' && !A.d.documentElement.classList.contains('ber-an') && !vis('beratungBtn') && !vis('plEntfernen') && !vis('rsAnBtn'), ansicht(A));
     A.w.__solo.unterseite('einst', 'sicher'); await warte(50);
-    check('[design-weich-zahnrad] Ansicht für Ratsuchende: unter „Sicherheit und Daten“ weiter keine PIN-Änderung und kein „Alles löschen“ (wie ohne Testdesign)', !vis('vgPin1') && !vis('vgPinSchalter') && !/Alles auf diesem Gerät löschen/.test([...A.$('es-sicher').querySelectorAll('button')].filter((b) => !b.closest('[hidden]')).map((b) => b.textContent).join(' ')));
+    check('[design-weich-zahnrad] Ansicht für Ratsuchende: unter „Sicherheit und Daten“ weiter kein „Alles löschen“ (wie ohne Testdesign)', !/Alles auf diesem Gerät löschen/.test([...A.$('es-sicher').querySelectorAll('button')].filter((b) => !b.closest('[hidden]')).map((b) => b.textContent).join(' ')));
     A.klick(A.d.querySelector('#es-sicher [data-nav-zurueck]')); await warte(50);
     A.klick(A.$('dwEinstZurueck')); await bis(() => ansicht(A) === 'ordner', 3000);
     check('[design-weich-zahnrad] Ansicht für Ratsuchende: Zurück führt wieder nach „Mein Ordner“, Ansicht bleibt an', ansicht(A) === 'ordner' && A.mem['lotse.rsAnsicht'] === '1');

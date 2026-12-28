@@ -4,18 +4,14 @@
 //   alle Ansichten und Unterseiten (ganzer DOM-Text und alle Attribute, auch verborgene Teile), Suche, Weitergabe-Auswahl; kein Weg in B
 //   (Knöpfe des Frist-Hinweises, alle Knöpfe in „Mein Ordner“, Fristen-Seite). Rückweg zur Beratungsansicht: B ist mit Frist und Widerspruch
 //   unverändert da (nichts verloren). Gegenprobe: im Beratungsmodus erscheint B (der Test findet das Leck, wenn es da ist).
-// [ansicht-rs-sicher] In der Ansicht für Ratsuchende unter Einstellungen → Sicherheit und Daten: keine PIN festlegen/ändern/ausschalten, kein
-//   automatisches Löschen, kein „Alles löschen“, kein Löschen des Vorgangs (auch nicht „Angaben löschen“ im Check), kein Einzel-Sperren;
-//   mit PIN bleibt „Jetzt sperren“. Rückfrage von „Alles auf diesem Gerät löschen“ nennt die Lizenz, wenn eine gespeichert ist (gültig oder
-//   abgelaufen), sonst nicht.
+// [ansicht-rs-sicher] In der Ansicht für Ratsuchende unter Einstellungen → Sicherheit und Daten: kein automatisches Löschen, kein „Alles löschen“,
+//   kein Löschen des Vorgangs (auch nicht „Angaben löschen“ im Check). Rückfrage von „Alles auf diesem Gerät löschen“ nennt die Lizenz, wenn eine
+//   gespeichert ist (gültig oder abgelaufen), sonst nicht.
 // [ansicht-rs-zustand] Zustandstabelle (zweite Prüfrunde 13.12.2026): Die Ansicht endet NUR über „Zurück zur Beratungsansicht“. Ereignisse:
-//   Hintergrund/Vordergrund, Sprachwechsel, Uhr −3 Tage, Lizenz entfernt, Lizenz abgelaufen (Neustart), Neustart (mit PIN-Sperrbildschirm),
-//   Empfang einer Datei („Öffnen mit“ → kurzer Hinweis, kein neuer Vorgang), Löschen-Wege. Nach jedem: Ansicht an, nichts von B im DOM,
-//   kein PIN-/Lösch-Knopf, kein Erinnerungs-Schalter, Sperrbildschirm ohne „PIN vergessen → Alles löschen“. Beim Start blitzt nichts von B
-//   auf (MutationObserver ab dem ersten Zeichnen). Rückweg mit PIN: ohne Lizenz in die Privatansicht (Beratungsmodus aus).
-// [ansicht-rs-pin] PIN-Pflicht (Entscheidung David 13.12.2026): mehrere Vorgänge ohne PIN → „Ansicht für Ratsuchende zeigen“ führt zum PIN-Festlegen,
-//   danach Ansicht sofort an; Rückweg bei mehreren Vorgängen nie ohne PIN (Knopf, Verlauf zurück, Adresse, Unterseiten); ein Vorgang: ohne PIN.
-// [pin-pruefen-zaehler] Rückweg mit falscher PIN: derselbe Zähler und dieselbe Wartezeit wie beim Entsperren, auch nach einem Neustart.
+//   Hintergrund/Vordergrund, Sprachwechsel, Uhr −3 Tage, Lizenz entfernt, Lizenz abgelaufen (Neustart), Neustart, Empfang einer Datei („Öffnen mit“
+//   → kurzer Hinweis, kein neuer Vorgang), Löschen-Wege. Nach jedem: Ansicht an, nichts von B im DOM, kein Lösch-Knopf, kein Erinnerungs-Schalter.
+//   Beim Start blitzt nichts von B auf (MutationObserver ab dem ersten Zeichnen).
+// Seit 28.12.2026 ohne PIN (David): mehrere Vorgänge → kurzer Hinweis, danach Ansicht an; der Rückweg ist nie gesperrt ([rs-rueckweg] in test/test-ohne-pin-dom.js).
 'use strict';
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');

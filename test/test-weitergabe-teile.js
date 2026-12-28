@@ -132,7 +132,7 @@ const ohneSchreiben = (inh) => !!inh && !('lotse.schreiben' in inh.daten) && !/A
     check('[wg-unsichtbar] keine Skriptfehler', S.errors.length === 0, S.errors);
     S.w.close();
     // Alte Daten (vor der Korrektur unsichtbar gespeichert): Rückweg und Beratung ohne Haken dafür, Inhalt ohne sie
-    // geöffneter Vorgang: Angaben unter den bisherigen Schlüsseln (src/vorgaenge.js ohne PIN)
+    // geöffneter Vorgang: Angaben unter den bisherigen Schlüsseln (src/vorgaenge.js)
     const O = app(html, Object.assign({ 'lotse.ack': '1', 'lotse-lang': 'de' }, daten));
     await warte(400); zuOrdner(O); await warte(200); await kwAusAuf(O);
     const oh = [...O.d.querySelectorAll('#kwAusT-Teile input[data-teil]')].map((x) => x.getAttribute('data-teil'));
