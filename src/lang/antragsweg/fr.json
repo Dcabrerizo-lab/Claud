@@ -7768,7 +7768,7 @@
 "Erst eine Frage klären":"Réponds d’abord à une question",
 "Noch 1 Angabe offen":"Il manque encore 1 information",
 "Noch {1} Angaben offen":"Informations encore manquantes : {1}",
-"Gibt es nicht gleichzeitig mit: {1}":"Impossible en même temps que : {1}",
+"In der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"En général, pas en même temps que : {1}. Les administrations le vérifient.",
 "Einzelheiten":"Détails",
 "Diesen Antrag einzeln öffnen":"Ouvrir cette demande séparément",
 "Fehlendes ergänzen ({1})":"Compléter ce qui manque ({1})",
@@ -7811,7 +7811,7 @@
 "Noch nicht vollständig: {1}. Was fehlt, steht unten und auf dem ersten Blatt der Datei.":"Pas encore complet : {1}. Ce qui manque est indiqué ci-dessous et sur la première page du fichier.",
 "(erst die offenen Fragen beantworten)":"(réponds d’abord aux questions ouvertes)",
 "{1} (erst die offenen Fragen beantworten)":"{1} (réponds d’abord aux questions ouvertes)",
-"Solange etwas fehlt, trägt SoLo nur deinen Namen, dein Geburtsdatum, deine Anschrift und deine Telefonnummer ein. Ist alles beantwortet, füllt SoLo den ganzen Antrag aus.":"Tant qu’il manque quelque chose, SoLo inscrit seulement ton nom, ta date de naissance, ton adresse et ton numéro de téléphone. Quand tu as répondu à tout, SoLo remplit toute la demande.",
+"Solange etwas fehlt, trägt SoLo höchstens deinen Namen, dein Geburtsdatum, deine Anschrift und deine Telefonnummer ein. Ist alles beantwortet, füllt SoLo den ganzen Antrag aus.":"Tant qu’il manque quelque chose, SoLo inscrit au maximum ton nom, ta date de naissance, ton adresse et ton numéro de téléphone. Quand tu as répondu à tout, SoLo remplit toute la demande.",
 "{1} selbst":"{1} en personne",
 "Diese Person selbst":"Cette personne elle-même",
 "Meine Antwort hier stimmt":"Ma réponse ici est juste",
@@ -7833,4 +7833,6 @@
 "Nummer 19: Schwerbehinderung, Pflegegrad und wo gepflegt wird, oder Verfolgung in der Zeit des Nationalsozialismus, wenn das auf jemanden zutrifft":"Numéro 19 : handicap grave, degré de dépendance (Pflegegrad) et lieu des soins, ou persécution à l’époque du national-socialisme, si cela concerne quelqu’un",
 "Wer unterschreibt":"Qui signe",
 "Bei den Einnahmen steht: {1}. Ändere eins von beiden.":"Dans les revenus, il est indiqué : {1}. Change l’un des deux.",
-"In einem anderen Antrag steht: {1}.":"Dans une autre demande, il est indiqué : {1}."}
+"In einem anderen Antrag steht: {1}.":"Dans une autre demande, il est indiqué : {1}.",
+"Arbeitsuchend melden: Melde dich noch heute arbeitsuchend, falls du es noch nicht getan hast.":"Déclaration de recherche d’emploi (arbeitsuchend) : déclare-toi aujourd’hui même en recherche d’emploi, si tu ne l’as pas encore fait.",
+"Ob beides zusammen geht, prüfen die Stellen: {1}":"Les administrations vérifient si les deux sont possibles ensemble : {1}"}

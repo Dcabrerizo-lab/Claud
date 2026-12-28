@@ -9916,6 +9916,25 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "rr-formulare-vorwahl",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "„Deine Formulare“: Grundsicherungsgeld nie neben Kinderzuschlag oder Wohngeld vorgewählt, in jeder Reihenfolge; Kinderzuschlag fällt wegen Grundsicherung oder Hilfe zum Lebensunterhalt nie still heraus, dafür Hinweis; nichts ist gesperrt [formulare-vorwahl]",
+   "herkunft": "Rechtsprüfung 28.12.2026 (§ 6a BKGG, § 7 WoGG)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-formulare-vorwahl.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

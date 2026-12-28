@@ -7768,7 +7768,7 @@
 "Erst eine Frage klären":"Спочатку дай відповідь на одне запитання",
 "Noch 1 Angabe offen":"Бракує ще 1 відповіді",
 "Noch {1} Angaben offen":"Ще бракує відповідей: {1}",
-"Gibt es nicht gleichzeitig mit: {1}":"Не можна отримувати одночасно з: {1}",
+"In der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"Зазвичай не можна отримувати одночасно з: {1}. Це перевіряють установи.",
 "Einzelheiten":"Подробиці",
 "Diesen Antrag einzeln öffnen":"Відкрити цю заяву окремо",
 "Fehlendes ergänzen ({1})":"Доповнити те, чого бракує ({1})",
@@ -7811,7 +7811,7 @@
 "Noch nicht vollständig: {1}. Was fehlt, steht unten und auf dem ersten Blatt der Datei.":"Ще не повністю: {1}. Чого бракує, вказано нижче та на першому аркуші файлу.",
 "(erst die offenen Fragen beantworten)":"(спочатку дай відповідь на відкриті запитання)",
 "{1} (erst die offenen Fragen beantworten)":"{1} (спочатку дай відповідь на відкриті запитання)",
-"Solange etwas fehlt, trägt SoLo nur deinen Namen, dein Geburtsdatum, deine Anschrift und deine Telefonnummer ein. Ist alles beantwortet, füllt SoLo den ganzen Antrag aus.":"Поки чогось бракує, SoLo вписує лише твоє ім’я, дату народження, адресу та номер телефону. Коли на все є відповіді, SoLo заповнює заяву повністю.",
+"Solange etwas fehlt, trägt SoLo höchstens deinen Namen, dein Geburtsdatum, deine Anschrift und deine Telefonnummer ein. Ist alles beantwortet, füllt SoLo den ganzen Antrag aus.":"Поки чогось бракує, SoLo вписує щонайбільше твоє ім’я, дату народження, адресу та номер телефону. Коли на все є відповіді, SoLo заповнює заяву повністю.",
 "{1} selbst":"{1} особисто",
 "Diese Person selbst":"Ця людина особисто",
 "Meine Antwort hier stimmt":"Моя відповідь тут правильна",
@@ -7833,4 +7833,6 @@
 "Nummer 19: Schwerbehinderung, Pflegegrad und wo gepflegt wird, oder Verfolgung in der Zeit des Nationalsozialismus, wenn das auf jemanden zutrifft":"Номер 19: тяжка інвалідність, Pflegegrad і місце догляду або переслідування за часів націонал-соціалізму, якщо це когось стосується",
 "Wer unterschreibt":"Хто підписує",
 "Bei den Einnahmen steht: {1}. Ändere eins von beiden.":"У доходах вказано: {1}. Зміни одне з двох.",
-"In einem anderen Antrag steht: {1}.":"В іншій заяві вказано: {1}."}
+"In einem anderen Antrag steht: {1}.":"В іншій заяві вказано: {1}.",
+"Arbeitsuchend melden: Melde dich noch heute arbeitsuchend, falls du es noch nicht getan hast.":"Заявити, що шукаєш роботу (arbeitsuchend): Заяви сьогодні ж, що шукаєш роботу, якщо ще не зробив(ла) цього.",
+"Ob beides zusammen geht, prüfen die Stellen: {1}":"Чи можна отримувати обидва разом, перевіряють установи: {1}"}

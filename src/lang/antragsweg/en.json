@@ -7768,7 +7768,7 @@
 "Erst eine Frage klären":"First answer one question",
 "Noch 1 Angabe offen":"1 detail still open",
 "Noch {1} Angaben offen":"{1} details still open",
-"Gibt es nicht gleichzeitig mit: {1}":"Not possible at the same time as: {1}",
+"In der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"Usually not at the same time as: {1}. The offices check this.",
 "Einzelheiten":"Details",
 "Diesen Antrag einzeln öffnen":"Open this application on its own",
 "Fehlendes ergänzen ({1})":"Add what is missing ({1})",
@@ -7811,7 +7811,7 @@
 "Noch nicht vollständig: {1}. Was fehlt, steht unten und auf dem ersten Blatt der Datei.":"Not complete yet: {1}. What is missing is listed below and on the first page of the file.",
 "(erst die offenen Fragen beantworten)":"(answer the open questions first)",
 "{1} (erst die offenen Fragen beantworten)":"{1} (answer the open questions first)",
-"Solange etwas fehlt, trägt SoLo nur deinen Namen, dein Geburtsdatum, deine Anschrift und deine Telefonnummer ein. Ist alles beantwortet, füllt SoLo den ganzen Antrag aus.":"As long as something is missing, SoLo only enters your name, date of birth, address and phone number. Once everything is answered, SoLo fills in the whole application.",
+"Solange etwas fehlt, trägt SoLo höchstens deinen Namen, dein Geburtsdatum, deine Anschrift und deine Telefonnummer ein. Ist alles beantwortet, füllt SoLo den ganzen Antrag aus.":"As long as something is missing, SoLo enters at most your name, date of birth, address and phone number. Once everything is answered, SoLo fills in the whole application.",
 "{1} selbst":"{1} themself",
 "Diese Person selbst":"This person themself",
 "Meine Antwort hier stimmt":"My answer here is correct",
@@ -7833,4 +7833,6 @@
 "Nummer 19: Schwerbehinderung, Pflegegrad und wo gepflegt wird, oder Verfolgung in der Zeit des Nationalsozialismus, wenn das auf jemanden zutrifft":"Number 19: severe disability, care level (Pflegegrad) and where care is given, or persecution in the Nazi era, if this applies to someone",
 "Wer unterschreibt":"Who signs",
 "Bei den Einnahmen steht: {1}. Ändere eins von beiden.":"Under income it says: {1}. Change one of the two.",
-"In einem anderen Antrag steht: {1}.":"Another application says: {1}."}
+"In einem anderen Antrag steht: {1}.":"Another application says: {1}.",
+"Arbeitsuchend melden: Melde dich noch heute arbeitsuchend, falls du es noch nicht getan hast.":"Register as seeking work (arbeitsuchend): Register today as seeking work if you have not done so yet.",
+"Ob beides zusammen geht, prüfen die Stellen: {1}":"The offices check whether both are possible together: {1}"}

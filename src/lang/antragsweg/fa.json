@@ -7768,7 +7768,7 @@
 "Erst eine Frage klären":"اول به یک پرسش پاسخ دهید",
 "Noch 1 Angabe offen":"هنوز 1 مورد باز است",
 "Noch {1} Angaben offen":"هنوز {1} مورد باز است",
-"Gibt es nicht gleichzeitig mit: {1}":"هم‌زمان با این ممکن نیست: {1}",
+"In der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"معمولاً هم‌زمان با این ممکن نیست: {1}. اداره‌ها این را بررسی می‌کنند.",
 "Einzelheiten":"جزئیات",
 "Diesen Antrag einzeln öffnen":"این درخواست را جداگانه باز کنید",
 "Fehlendes ergänzen ({1})":"موارد کم را کامل کنید ({1})",
@@ -7811,7 +7811,7 @@
 "Noch nicht vollständig: {1}. Was fehlt, steht unten und auf dem ersten Blatt der Datei.":"هنوز کامل نیست: {1}. آنچه کم است پایین و در صفحهٔ اول فایل نوشته شده است.",
 "(erst die offenen Fragen beantworten)":"(اول به پرسش‌های باز پاسخ دهید)",
 "{1} (erst die offenen Fragen beantworten)":"{1} (اول به پرسش‌های باز پاسخ دهید)",
-"Solange etwas fehlt, trägt SoLo nur deinen Namen, dein Geburtsdatum, deine Anschrift und deine Telefonnummer ein. Ist alles beantwortet, füllt SoLo den ganzen Antrag aus.":"تا وقتی چیزی کم است، SoLo فقط نام، تاریخ تولد، نشانی و شماره تلفن شما را می‌نویسد. وقتی به همه پرسش‌ها پاسخ دهید، SoLo تمام درخواست را پر می‌کند.",
+"Solange etwas fehlt, trägt SoLo höchstens deinen Namen, dein Geburtsdatum, deine Anschrift und deine Telefonnummer ein. Ist alles beantwortet, füllt SoLo den ganzen Antrag aus.":"تا وقتی چیزی کم است، SoLo حداکثر نام، تاریخ تولد، نشانی و شماره تلفن شما را می‌نویسد. وقتی به همه پرسش‌ها پاسخ دهید، SoLo تمام درخواست را پر می‌کند.",
 "{1} selbst":"خود {1}",
 "Diese Person selbst":"خود این شخص",
 "Meine Antwort hier stimmt":"پاسخ من در اینجا درست است",
@@ -7833,4 +7833,6 @@
 "Nummer 19: Schwerbehinderung, Pflegegrad und wo gepflegt wird, oder Verfolgung in der Zeit des Nationalsozialismus, wenn das auf jemanden zutrifft":"شماره 19: معلولیت شدید، درجه مراقبت (Pflegegrad) و محل مراقبت، یا تعقیب در دوران ناسیونال‌سوسیالیسم، اگر درباره کسی درست است",
 "Wer unterschreibt":"چه کسی امضا می‌کند",
 "Bei den Einnahmen steht: {1}. Ändere eins von beiden.":"در درآمدها نوشته شده: {1}. یکی از این دو را تغییر دهید.",
-"In einem anderen Antrag steht: {1}.":"در درخواست دیگری نوشته شده: {1}."}
+"In einem anderen Antrag steht: {1}.":"در درخواست دیگری نوشته شده: {1}.",
+"Arbeitsuchend melden: Melde dich noch heute arbeitsuchend, falls du es noch nicht getan hast.":"اعلام جویای کار بودن (arbeitsuchend): اگر هنوز این کار را نکرده‌اید، همین امروز خود را جویای کار معرفی کنید.",
+"Ob beides zusammen geht, prüfen die Stellen: {1}":"اداره‌ها بررسی می‌کنند که آیا هر دو با هم ممکن است: {1}"}

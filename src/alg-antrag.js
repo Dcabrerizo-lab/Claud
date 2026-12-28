@@ -56,15 +56,17 @@ var AlgAntrag = (function () {
   function lange(g, tag) { var e = iso(g.ende); return endet(g) && !!e && e < minusMonate(tag, 18); }
   // Online nur mit Ausweis mit Online-Funktion (auch elektronischer Aufenthaltstitel, eID-Karte) und PIN: arbeitsagentur.de, „Wie Sie sich arbeitslos melden“, Abruf 24.12.2026; § 141 Abs. 1 Satz 2 SGB III
   // Schritte: [{ art, bis?, vorbei?, ab? }], art arbeitsuchend | arbeitslos | antrag. Tage ohne Verschiebung bei Wochenende oder Feiertag (sichere Seite)
+  // Eine offene Antwort lässt nie eine Frist verschwinden (Prüfer-Fund K2, 28.12.2026): Fehlt „arbeitsuchend gemeldet?“, die letzte Tätigkeit oder der letzte Tag, steht der Schritt ohne Datum da (offen)
   function schritte(a, tag) {
     var i = wer(a, tag), g = i < 0 ? {} : aktuell(a, tag).personen[i].al || {}, e = iso(g.ende), aus = [];
-    if (endet(g) && e && pflichtFrueh(g) && g.gemeldet !== 'ja' && e >= tag) { var f = minusMonate(e, 3), k = iso(kenntnis(g, tag)), bis = f < tag && k ? (k > f ? plusTage(k, 3) : f) : f; if (f >= tag || k || g.gemeldet) aus.push({ art: 'arbeitsuchend', bis: bis, vorbei: bis < tag, heute: bis === tag }); }
+    if (endet(g) && e && pflichtFrueh(g) && g.gemeldet !== 'ja' && e >= tag) { var f = minusMonate(e, 3), k = iso(kenntnis(g, tag)), bis = f < tag && k ? (k > f ? plusTage(k, 3) : f) : f; aus.push(f >= tag || k || g.gemeldet ? { art: 'arbeitsuchend', bis: bis, vorbei: bis < tag, heute: bis === tag } : { art: 'arbeitsuchend', bis: '', offen: true }); }
+    else if (g.gemeldet !== 'ja' && (hat(ZULETZT, g.zuletzt) ? pflichtFrueh(g) && !e : !e || e >= tag)) aus.push({ art: 'arbeitsuchend', bis: '', offen: true });
     if (g.alo !== 'ja') { var erster = endet(g) && e && !lange(g, tag) ? plusTage(e, 1) : ''; aus.push({ art: 'arbeitslos', bis: erster, ab: erster ? minusMonate(erster, 3) : '', vorbei: !!erster && erster < tag, heute: erster === tag, lange: lange(g, tag) }); } // § 141 Abs. 1 Satz 3: frühestens drei Monate vorher
     aus.push({ art: 'antrag' }); return aus;
   }
   function schrittText(s, tag) {
-    if (s.art === 'antrag') return 'Antrag auf Arbeitslosengeld online stellen (www.arbeitsagentur.de, mit eigenem Online-Konto).';
-    if (s.art === 'arbeitsuchend') return s.heute ? 'Arbeitsuchend melden: Die Frist endet heute. Melde dich noch heute.' : s.vorbei ? 'Arbeitsuchend melden: Die Frist war wahrscheinlich am ' + schoen(s.bis) + '. Melde dich noch heute.' : 'Arbeitsuchend melden: spätestens am ' + schoen(s.bis) + '.';
+    if (s.art === 'antrag') return 'Antrag auf Arbeitslosengeld stellen: online (www.arbeitsagentur.de, mit eigenem Online-Konto) oder bei der Agentur für Arbeit.';
+    if (s.art === 'arbeitsuchend') return s.offen ? 'Arbeitsuchend melden: Melde dich noch heute arbeitsuchend, falls du es noch nicht getan hast.' : s.heute ? 'Arbeitsuchend melden: Die Frist endet heute. Melde dich noch heute.' : s.vorbei ? 'Arbeitsuchend melden: Die Frist war wahrscheinlich am ' + schoen(s.bis) + '. Melde dich noch heute.' : 'Arbeitsuchend melden: spätestens am ' + schoen(s.bis) + '.';
     var wie = ' Das geht persönlich bei der Agentur für Arbeit oder online auf www.arbeitsagentur.de. Online brauchst du einen Ausweis mit Online-Funktion und die PIN dazu. Klappt es online nicht, geh am selben Tag hin.';
     return (s.lange ? 'Arbeitslos melden: Melde dich noch heute, wenn du arbeitslos bist.' : s.heute ? 'Arbeitslos melden: Heute ist dein erster Tag ohne Arbeit. Melde dich noch heute.' : !s.bis ? 'Arbeitslos melden: spätestens am ersten Tag ohne Arbeit.' : s.vorbei ? 'Arbeitslos melden: Dein erster Tag ohne Arbeit war der ' + schoen(s.bis) + '. Melde dich noch heute.' : 'Arbeitslos melden: spätestens am ' + schoen(s.bis) + '.' + (s.ab > tag ? ' Möglich ab ' + schoen(s.ab) + '.' : '')) + wie;
   }

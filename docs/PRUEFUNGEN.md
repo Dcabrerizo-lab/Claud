@@ -363,7 +363,8 @@ Eine einfache Regel (`src/formulare-paket.js`, Entscheidung 28.12.2026):
 |---|---|
 | Alle Fragen beantwortet | alles, genau über den normalen Weg |
 | Noch etwas offen | nur Name, Geburtsdatum, Anschrift und Telefon der antragstellenden Person, in den Feldern der Liste `FEST`, und nur, wenn der Wert wörtlich die eigene Angabe ist |
-| Vordruck steht noch nicht fest (`KLAEREN`, z. B. Miete oder Eigentum) | nichts; SoLo nennt die klärende Frage |
+| Vordruck steht noch nicht fest (`KLAEREN`, z. B. Miete oder Eigentum, für welches Kind) | nichts; SoLo nennt die klärende Frage |
+| Formular hätte noch keinen einzigen Eintrag | keine Datei, „Noch keine Datei“ |
 
 Neuer Vordruck: Felder erst in `FEST` eintragen, wenn sie am Vordruck geprüft sind. Test `[paket-teil]` (`test/test-formulare-paket.js`) vergleicht jeden Eintrag mit vollständigen Fortsetzungen zufälliger Haushalte; der Startwert wechselt täglich. Meldet er etwas: ernster Fehler, mit `S=… NUR=… SPUR=1` wiederholen. Die Tabelle der Abhängigkeiten (feinere Regel) liegt abgeschaltet auf dem Zweig `claude/formular-tabelle`.
 
