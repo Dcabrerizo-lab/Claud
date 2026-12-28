@@ -11,7 +11,7 @@ var FragenWbs = (function () {
   var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : node ? require('../gleich.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
   var w = function (k) { return (k.a.wbs = k.a.wbs || {}); }, pw = function (p) { return (p.wbs = p.wbs || {}); }, L = function (k) { return M().LAENDER.indexOf(k.land) >= 0 ? k.land : 'DB'; };
-  var grund = function (k, g) { return (k.x || {}).grund === g; }, streit = function (k) { return grund(k, 'widerspruch'); };
+  var grund = function (k, g) { return (k.x || {}).grund === g; }, streit = function (k) { return grund(k, 'widerspruch') && !k.x.bekannt; };
   // Wie alle() im Rechenteil: Person 1, Partner und Kinder
   function leute(k) { return (k.a.personen || []).map(function (p, i) { return { p: p, i: i }; }).filter(function (x) { return !x.i || x.p.rolle === 'partner' || x.p.rolle === 'kind'; }); }
   function mitName(t, n) { return t.replace(/\{n\}/g, function (m, stelle) { return n === 'Diese Person' && stelle ? 'diese Person' : n; }); }

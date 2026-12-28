@@ -75,8 +75,15 @@ var LeistungenBekannt = (function () {
     ['anlagen', 'UH3_vorschuss', 'kind', ['uvg'], 'bekommt', NEIN, JA], ['anlagen', 'UH3_vorschussAntrag', 'kind', ['uvg'], 'beantragt', NEIN, JA],
     ['landespflegegeld', 'pflegegrad', 'person', ['pflege'], 'bekommt', { kein: 1 }, function (f) { return +f.zusatz > 1 ? f.zusatz : null; }], ['pflegegrad', 'art', 'person', ['pflege'], 'bekommt', { erst: 1 }, function () { return 'hoeher'; }], ['ausweis', 'pflege', 'person', ['pflege'], 'bekommt', 'pflegeKein', null]
   ];
-  // „Keine Einnahmen“ angetippt, obwohl eine Leistung bekannt ist, die dort als Einnahme zählt. Kindergeld, Kinderzuschlag und Wohngeld fragt diese Liste nicht
-  var ALSGELD = ['rente', 'alg', 'krankengeld', 'elterngeld', 'mutterschaft', 'unterhalt', 'uvg', 'uebergang', 'verletzten', 'bafoeg', 'bab', 'abg']; ZIELE.push(['wohngeld', 'brutto', 'person', ALSGELD, 'bekommt', 'keine', null], ['wbs', 'brutto', 'person', ALSGELD.concat('ggeld', 'sozialhilfe'), 'bekommt', 'keine', null]);
+  // Liste der Einnahmen mit Beträgen (Wohngeld und WBS p.brutto, WBS Berlin p.wbs.einnahmen): „Keine Einnahmen“ oder eine Liste ohne diese Leistung, obwohl eine Leistung bekannt ist, die dort als Einnahme zählt. Kindergeld, Kinderzuschlag und Wohngeld fragt diese Liste nicht
+  var ALSGELD = ['rente', 'alg', 'krankengeld', 'elterngeld', 'mutterschaft', 'unterhalt', 'uvg', 'uebergang', 'verletzten', 'bafoeg', 'bab', 'abg']; ZIELE.push(['wohngeld', 'brutto', 'person', ALSGELD, 'bekommt', 'geld', null], ['wbs', 'brutto', 'person', ALSGELD.concat('ggeld', 'sozialhilfe'), 'bekommt', 'geld', null], ['wbs', 'einnahmen', 'person', ALSGELD.concat('ggeld', 'sozialhilfe'), 'bekommt', 'geld', null]);
+  // Berlin: Nummern der Auswahl in src/fragen/wbs.js B. Passt mehr als eine, genügt jede
+  var BERLIN = { rente: [12], alg: [14], ggeld: [14], sozialhilfe: [14], uebergang: [14], verletzten: [10, 14], krankengeld: [10], elterngeld: [7], mutterschaft: [7], unterhalt: [15], uvg: [15], bafoeg: [3], bab: [3], abg: [1, 3, 14] };
+  function geldDagegen(id, f, p) {
+    var be = id === 'einnahmen', o = p.wbs || {}, l = (be ? o.einnahmen : p.brutto) || [], kein = be ? o.keineEinnahmen === true : p.bruttoKeine === true; if (!l.length) return kein;
+    return !l.some(function (x) { var t = String((x || {}).art || '').toLowerCase(), n = NAME[f.art].toLowerCase(); return (be && BERLIN[f.art].indexOf(+x.b) >= 0) || (!be && (BRUTTO[x.art] === f.art || (x.art === 'BAföG oder BAB' && /^(bafoeg|bab|abg)$/.test(f.art)))) || (!!t && (t.indexOf(n) >= 0 || (f.art === 'rente' && /rente|pension/.test(t)))); });
+  }
+  function geldLeeren(b, i, q, k) { q.setz(k, []); delete b.personen[i].bruttoKeine; if (b.personen[i].wbs) delete b.personen[i].wbs.keineEinnahmen; }
   var SAMMEL = { 'wohngeld:wohngeldVor12': 1, 'wohngeld:behinderungPflege': 1, 'wbs:beantragt': 1 }; // Kreuz in einer Liste
   // Einnahmen eines Vordrucks als Liste zum Ankreuzen: fehlt dort etwas, das schon angegeben ist?
   [['weiterbewilligung', 'einnahmen', { rente: 'Renten', kiz: 'Kinderzuschlag', uvg: 'Unterhaltsvorschuss', bafoeg: 'BAfoeG', bab: 'BAB', wohngeld: 'Wohngeld', sozialhilfe: 'Sozialhilfe', kindergeld: 'Kindergeld', alg: 'Arbeitslosengeld', krankengeld: 'Krankengeld', elterngeld: 'Elterngeld', unterhalt: 'Unterhalt' }],
@@ -107,13 +114,16 @@ var LeistungenBekannt = (function () {
   }
   function text(z, f, a) {
     var aus = FB().woher({ a: a }, z[0], f.aus, f.wo), was = f.art === 'pflege' ? 'Pflegegrad ' + f.zusatz : NAME[f.art]; if (f.art === 'ohneUnterhalt') return 'Bei „' + aus + '“ steht, dass kein oder zu wenig Unterhalt kommt. Müsste jemand an euch zahlen?';
-    if (f.aus === z[0]) return 'Bei den Einnahmen steht: ' + was + '. Passt deine Antwort hier noch?'; return f.stand === 'beantragt' ? 'Bei „' + aus + '“ steht: ' + was + ', beantragt. Passt deine Antwort hier noch?' : 'Bei „' + aus + '“ steht: ' + was + '. Passt deine Antwort hier noch?';
+    if (hierSichtbar(z[0], f)) return 'Bei den Einnahmen steht: ' + was + '. Ändere eins von beiden.';
+    if (f.wo === 'brutto') return 'Bei den Einnahmen steht: ' + was + '. Passt deine Antwort hier noch?'; // dieselbe Liste für Wohngeld und Wohnberechtigungsschein
+    return f.stand === 'beantragt' ? 'Bei „' + aus + '“ steht: ' + was + ', beantragt. Passt deine Antwort hier noch?' : 'Bei „' + aus + '“ steht: ' + was + '. Passt deine Antwort hier noch?';
   }
   // Bestätigt wird jede Angabe einzeln, für genau diesen Menschen (Kennung und laufende Nummer p.mensch): Fällt eine weg, wird nicht neu gefragt; kommt eine dazu oder steht jemand anderes auf der Karte, schon
   function wer(a, i) { var p = (a.personen || [])[i || 0] || {}; return (p.id || '') + '#' + (p.mensch || ''); }
   function kurzzahl(t) { var h = 7; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h.toString(36); }
-  function key(z, p, f) { return 'abgleich:' + z[0] + ':' + z[1] + ':' + (p ? p.id || '' : '') + (f ? ':' + kurzzahl([f.art, f.i, f.stand, f.aus].join('|')) : ''); }
-  function marke(f, a) { return [{ wert: [f.art, f.i, f.stand, f.aus, f.zusatz, wer(a, f.i)].join('|') }]; }
+  function kennung(f, a) { return [f.art, f.i === null ? '' : wer(a, f.i), f.stand, f.aus].join('|'); } // nie die Stelle in der Liste: Sie verschiebt sich, wenn jemand geht
+  function key(z, p, f, a) { return 'abgleich:' + z[0] + ':' + z[1] + ':' + (p ? p.id || '' : '') + (f ? ':' + kurzzahl(kennung(f, a)) : ''); }
+  function marke(f, a) { return [{ wert: [kennung(f, a), f.zusatz, wer(a, f.i)].join('|') }]; }
   var leer = function (v) { return v == null || v === '' || (Array.isArray(v) && !v.length); };
 
   // Ein Fehler darf die Seite nie anhalten, im Test aber auffallen: LeistungenBekannt.streng = true wirft ihn
@@ -124,15 +134,15 @@ var LeistungenBekannt = (function () {
     var a = e.a, aus = [], z0 = ZIELE.filter(function (z) { return z[0] === antrag; }); if (!z0.length && antrag !== 'sozialhilfe') return aus; var w = wissen(a, e.tag); if (!w.length) return aus; a = JSON.parse(JSON.stringify(a)); /* Manche Fragen legen beim Lesen leere Felder an: nie in der Akte selbst */ var leute = a.personen || [], k = function (b, i, x) { return { a: b, privat: e.privat || { personen: {} }, tag: e.tag, land: e.land, form: e.form, x: x || { person: i }, i: i == null ? null : i, p: i == null ? null : b.personen[i], name: '', namen: function () { return ''; }, eintrag: {} }; };
     var mit = zaehlt(antrag, a), pruefe = function (z, i, id, da, leeren) {
       var l = w.filter(function (f) { return passt(z, f, i, a, mit); }); if (!l.length) return; var q = frage(id); if (!q || !q.lies || !q.setz) return; var v; try { if (q.wenn && !q.wenn(k(a, i))) return; v = q.lies(k(a, i)); } catch (_) { return; }
-      l = l.filter(function (f) { return da ? da(f, v) : z[5] === 'keine' ? leute[i].bruttoKeine === true && !(leute[i].brutto || []).length : dagegen(z, f, v, i); }); if (!l.length) return; var p = i == null ? null : leute[i], fest = l.some(function (f) { return hierSichtbar(antrag, f); }); if (!fest) l = l.filter(function (f) { return !FB().istWeg(a, key(z, p, f), marke(f, a)); }); if (!l.length) return;
+      l = l.filter(function (f) { return da ? da(f, v) : z[5] === 'geld' ? geldDagegen(z[1], f, leute[i]) : dagegen(z, f, v, i); }); if (!l.length) return; var p = i == null ? null : leute[i], fest = l.some(function (f) { return hierSichtbar(antrag, f); }); if (!fest) l = l.filter(function (f) { return !FB().istWeg(a, key(z, p, f, a), marke(f, a)); }); if (!l.length) return;
       // Fragt der Antrag das hier überhaupt? Antwort auf einer Kopie leeren, dann muss die Frage offen sein; von dort kommt auch die Seite
       // Zweiter Versuch ohne die Einnahmen der Akte: Manche Anträge setzen eine leere Antwort daraus selbst, das eingetragene „Nein“ geht dort aber vor
       var x = null, blank, LEER = q.art === 'liste' ? [[], [{}]] : q.art === 'mehr' ? [[]] : [undefined];
       [false, true].forEach(function (ohne) { LEER.forEach(function (w0) {
         if (x) return; var b = JSON.parse(JSON.stringify(a)); if (ohne) b.personen.forEach(function (q0) { delete q0.einnahmen; delete q0.kindergeld; });
-        try { if (leeren) leeren(b); else if (z[5] === 'keine') delete b.personen[i].bruttoKeine; else q.setz(k(b, i), w0); x = fehlt(b).filter(function (y) { return (y.id === id || y.seite + '_' + y.id === id || (y.ids || []).indexOf(id) >= 0 || (leeren && /^geld:/.test(y.id) && RENTEN.indexOf(y.id.slice(5)) >= 0)) && (i == null || y.person === i || (z[2] === 'ich' && y.person == null)); })[0]; blank = w0; } catch (x0) { fehler(x0); }
+        try { if (leeren) leeren(b); else if (z[5] === 'geld') geldLeeren(b, i, q, k(b, i)); else q.setz(k(b, i), w0); x = fehlt(b).filter(function (y) { return (y.id === id || y.seite + '_' + y.id === id || (y.ids || []).indexOf(id) >= 0 || (leeren && /^geld:/.test(y.id) && RENTEN.indexOf(y.id.slice(5)) >= 0)) && (i == null || y.person === i || (z[2] === 'ich' && y.person == null)); })[0]; blank = w0; } catch (x0) { fehler(x0); }
       }); });
-      if (!x) return; var f1 = l.filter(function (f) { return hierSichtbar(antrag, f); })[0] || l[0], y = Object.assign({}, x, { id: x.seite + '_' + x.id === id ? x.id : id, grund: 'widerspruch', bekannt: { text: text(z, f1, a), fest: fest, key: key(z, p), marken: l.map(function (f) { return [key(z, p, f), marke(f, a)]; }), leer: blank, keine: z[5] === 'keine', frage: id } }); delete y.weiter; aus.push(y);
+      if (!x) return; var f1 = l.filter(function (f) { return hierSichtbar(antrag, f); })[0] || l[0], y = Object.assign({}, x, { id: x.seite + '_' + x.id === id ? x.id : id, grund: 'widerspruch', bekannt: { text: text(z, f1, a), fest: fest, key: key(z, p), marken: l.map(function (f) { return [key(z, p, f, a), marke(f, a)]; }), leer: blank, geld: z[5] === 'geld', frage: id } }); delete y.weiter; aus.push(y);
     };
     z0.forEach(function (z) { if (z[2] === 'haus' && !/^(bildung)$/.test(antrag)) { pruefe(z, null, z[1]); return; } leute.forEach(function (p, i) { if (!hier(p) || (z[2] === 'kind' && p.rolle !== 'kind') || (z[2] === 'ich' && i) || (antrag === 'bildung' && p.rolle !== 'kind')) return; pruefe(z, i, z[1]); }); });
     if (antrag === 'sozialhilfe') leute.forEach(function (p, i) { var g = (p.gs || {}).geld || {}; if (!hier(p) || !RENTEN.every(function (x) { return (g[x] || {}).da === 'nein' || (x === 'landwirt' && (g[x] || {}).da !== 'ja'); })) return; pruefe(['sozialhilfe', 'alle:rente', 'person', ['rente'], 'bekommt', 'fehlt', null], i, 'alle:rente', function () { return true; }, function (b) { RENTEN.forEach(function (x) { delete b.personen[i].gs.geld[x]; }); }); });
@@ -144,15 +154,18 @@ var LeistungenBekannt = (function () {
     var mit = zaehlt(antrag, k.a), f = wissen(k.a, k.tag).filter(function (y) { return passt(z, y, i, k.a, mit); })[0], s = f && soll(z, f); return leer(s) ? [] : [{ wert: SAMMEL[antrag + ':' + id] ? [s = id] : s, dazu: !!SAMMEL[antrag + ':' + id], aus: f.aus, teile: f.art === 'pflege' || !NAME[f.art] || f.art === 'offen' ? '' : NAME[f.art] }];
   }
   // Hauptantrag beim Jobcenter (src/akte.js widersprueche, Karte in src/antragsweg.js): Steht in einem anderen Antrag eine Leistung, die hier bei niemandem angetippt ist?
-  // H = { blatt, jnFragen, einnahmen, kindergeldFragen } aus src/akte.js → [{ id, seite, wer: [Stelle, bei der die Antwort steht], von: Stelle, deren Angabe bekannt ist | null, beantwortet, bekannt }]. Geld für ein Kind unter 15 steht bei einem Elternteil
+  // H = { blatt, jnFragen, einnahmen, kindergeldFragen } aus src/akte.js → [{ id, seite, wer: [Stelle, bei der die Antwort steht], beantwortet, zeilen: [{ von: Stelle, deren Angabe bekannt ist | null, kurz }], bekannt }]. Geld für ein Kind unter 15 steht bei einem Elternteil
   var HA = { rente: 'Renten', kiz: 'Kinderzuschlag', uvg: 'Unterhaltsvorschuss', bafoeg: 'BAfoeG', bab: 'BAB', abg: 'Ausbildungsgeld', uebergang: 'Übergangsgeld', wohngeld: 'Wohngeld', sozialhilfe: 'Sozialhilfe', alg: 'Arbeitslosengeld', krankengeld: 'Krankengeld', elterngeld: 'Elterngeld', unterhalt: 'Unterhalt' };
   function hauptantrag(a, tag, H) {
     var pp = a.personen || [], bl = pp.map(function (p, i) { return H.blatt(p, i, tag); }), er = pp.map(function (_, i) { return i; }).filter(function (i) { return /^(HA|WEP)$/.test(bl[i] || ''); }), w = wissen(a, tag).filter(function (f) { return f.aus !== '*' && (f.i === null || bl[f.i]); }), aus = [];
     var jn = function (id, seite, l, ersatz) { // l: Fakten; ersatz: Wird die Person hier nicht gefragt, zählt die Antwort der Erwachsenen
       var gefragt = function (i) { return H.jnFragen(pp[i], bl[i], tag).some(function (q) { return q[0] === id; }); }; l.forEach(function (f) { var wer = f.i !== null && gefragt(f.i) ? [f.i] : f.i === null || ersatz ? er.filter(gefragt) : []; melden(id, seite, f, wer, function (i) { return (pp[i].jn || {})[id]; }); }); };
     var melden = function (id, seite, f, wer, wert) {
-      if (!wer.length || wer.some(function (i) { return wert(i) === 'ja'; }) || aus.some(function (x) { return x.id === id && x.wer.join() === wer.join(); })) return; var key = ['abgleich:hauptantrag', id, wer.map(function (i) { return pp[i].id || ''; }).join('+')].join(':'), m = marke(f, a); key += ':' + kurzzahl([f.art, f.i, f.stand, f.aus].join('|')); if (FB().istWeg(a, key, m)) return;
-      aus.push({ id: id, seite: seite, wer: wer, von: f.i, beantwortet: wer.every(function (i) { return wert(i) === 'nein'; }), bekannt: { text: text(['hauptantrag'], f, a), kurz: kurz(f, a), key: key, marken: [[key, m]] } });
+      if (!wer.length || wer.some(function (i) { return wert(i) === 'ja'; })) return; var key = ['abgleich:hauptantrag', id, wer.map(function (i) { return pp[i].id || ''; }).join('+')].join(':'), m = marke(f, a); key += ':' + kurzzahl(kennung(f, a)); if (FB().istWeg(a, key, m)) return;
+      // Mehrere Quellen für dieselbe Zeile: eine Karte
+      var war = aus.filter(function (x) { return x.id === id; })[0], fertig = wer.every(function (i) { return wert(i) === 'nein'; }), z = { von: f.i, kurz: kurz(f, a) };
+      if (war) { if (!war.zeilen.some(function (y) { return y.von === z.von && y.kurz === z.kurz; })) war.zeilen.push(z); war.bekannt.marken.push([key, m]); war.beantwortet = war.beantwortet || fertig; wer.forEach(function (i) { if (war.wer.indexOf(i) < 0) war.wer.push(i); }); return; }
+      aus.push({ id: id, seite: seite, wer: wer.slice(), beantwortet: fertig, zeilen: [z], bekannt: { text: text(['hauptantrag'], f, a), key: key, marken: [[key, m]] } });
     };
     w.forEach(function (f) { var x = HA[f.art]; if (!x || f.stand !== 'bekommt') return; melden(x, 'einnahmen', f, f.i !== null && er.indexOf(f.i) >= 0 ? [f.i] : er, function (i) { var l = H.einnahmen(pp[i]); return l.indexOf(x) >= 0 ? 'ja' : l.length ? 'nein' : ''; }); });
     jn('asylblg', 'aufenthalt', w.filter(function (f) { return f.art === 'asylblg' && f.stand === 'bekommt'; })); jn('bezug3Jahre', 'frueher', w.filter(function (f) { return /^(ggeld|sozialhilfe)$/.test(f.art) && f.stand === 'bekommt'; }), true);
@@ -160,8 +173,8 @@ var LeistungenBekannt = (function () {
     var kg = H.kindergeldFragen(a, tag); w.forEach(function (f) { if (f.art === 'kindergeld' && f.stand === 'bekommt' && kg.indexOf(f.i) >= 0 && pp[f.i].kindergeld === 'nein') melden('kindergeld', 'einnahmen', f, [f.i], function () { return 'nein'; }); });
     return aus;
   }
-  function kurz(f, a) { return 'Bei „' + FB().woher({ a: a }, 'hauptantrag', f.aus, f.wo) + '“ steht: ' + NAME[f.art] + (f.stand === 'beantragt' ? ', beantragt.' : '.'); }
+  function kurz(f, a) { if (f.wo === 'brutto') return 'In einem anderen Antrag steht: ' + NAME[f.art] + '.'; return 'Bei „' + FB().woher({ a: a }, 'hauptantrag', f.aus, f.wo) + '“ steht: ' + NAME[f.art] + (f.stand === 'beantragt' ? ', beantragt.' : '.'); }
   function bestaetigt(a, b) { b.marken.forEach(function (m) { FB().merkeWeg(a, m[0], m[1]); }); }
-  var aussen = { streng: false, wissen: wissen, grad: grad, freibetrag: freibetrag, streit: streit, vorschlag: vorschlag, bestaetigt: bestaetigt, hauptantrag: hauptantrag, HA: HA, ZIELE: ZIELE, NAME: NAME, RENTEN: RENTEN }; return aussen;
+  var aussen = { streng: false, wissen: wissen, grad: grad, freibetrag: freibetrag, streit: streit, vorschlag: vorschlag, bestaetigt: bestaetigt, geldLeeren: geldLeeren, hauptantrag: hauptantrag, HA: HA, ZIELE: ZIELE, NAME: NAME, RENTEN: RENTEN }; return aussen;
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = LeistungenBekannt;

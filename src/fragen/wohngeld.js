@@ -10,7 +10,7 @@ var FragenWohngeld = (function () {
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, jnWert = function (v) { return v === 'ja' || v === 'nein' ? v : undefined; };
   var wg = function (k) { return (k.a.wg = k.a.wg || {}); }, by = function (k) { return k.land === 'BY' && !eigen(k); }, st = function (k) { return k.land === 'ST' && !eigen(k); }; function eigen(k) { return M().wohnArt(k.a) === 'eigentum'; }
   var leute = function (k) { return [(k.a.personen || [])[0] || {}].concat(M().mitglieder(k.a).map(function (x) { return x.p; })); };
-  var streit = function (k) { return (k.x || {}).grund === 'widerspruch'; };
+  var streit = function (k) { var x = k.x || {}; return x.grund === 'widerspruch' && !x.bekannt; };
   function mitName(t, n) { return t.replace(/\{n\}/g, function (m, stelle) { return n === 'Diese Person' && stelle ? 'diese Person' : n; }); }
   function du(ich, andere) { return function (k) { return k.i ? mitName(andere, k.name) : ich; }; }
   function freiText(k) { var f = M().freiWert(k.p) || {}; return [f.pg && 'Pflegegrad ' + f.pg, f.gdb && 'Grad der Behinderung ' + f.gdb].filter(Boolean).join(', '); }

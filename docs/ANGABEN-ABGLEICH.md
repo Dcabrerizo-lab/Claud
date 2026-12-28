@@ -9,11 +9,14 @@ Anlass: unabhängige Zweitprüfung vom 28.12.2026. Eine Rentnerin hatte 900 € 
 | Frage leer, Angabe steht in einem anderen Antrag | „Schon angegeben bei …“, gilt erst nach dem Antippen |
 | Antwort widerspricht einer bekannten Angabe | Die Frage kommt wieder. Bis zur Klärung steht die Antwort in keinem Vordruck, Blatt oder Brief |
 | Beides steht in verschiedenen Anträgen | Antwort ändern oder „Meine Antwort hier stimmt“ |
-| Beides steht im selben Antrag | Nur ändern |
-| Danach kommt eine neue Angabe dazu | Wieder fragen |
+| Beides steht sichtbar im selben Antrag | Nur ändern |
+| Danach kommt eine neue Angabe dazu, oder auf der Karte steht jemand anderes | Wieder fragen |
+| Eine bestätigte Angabe fällt weg | Nicht noch einmal fragen |
+| Liste der Einnahmen (Wohngeld, Wohnberechtigungsschein): „Keine Einnahmen“ oder eine bekannte Einnahme fehlt | Fragen, in allen 16 Ländern |
+| Wer zählt bei „jemand von euch“? | Die Haushaltsregel des Antrags. Nicht verwandte Mitbewohner zählen nie |
 | Mensch auf der Karte ungeklärt oder ein anderer | Nichts gilt als bekannt |
 
-**„Bekommt“ und „beantragt“:** Beantragt ist nur, was laut Antwort schon beim Amt liegt, auch der abgeschickte Brief „Heute schon Bescheid geben“. Was SoLo nur vorbereitet, zählt nicht.
+**„Bekommt“ und „beantragt“:** Beantragt ist nur, was laut Antwort schon beim Amt liegt, auch der abgeschickte Brief „Heute schon Bescheid geben“. Was SoLo nur vorbereitet, zählt nicht. Der Brief zählt höchstens drei Monate. „Abgelehnt“ geht vor „beantragt“.
 
 **Unterhalt nicht durchgesetzt (Wohngeld Bayern Nr. 18, Bundesmuster Nr. 17):** Ob ein Anspruch besteht, wenn der andere Elternteil nicht zahlen kann, entscheidet SoLo nicht. Es fragt nur nach. Offen für die Rechtsprüfung.
 
@@ -54,6 +57,9 @@ Erste Spalte: Antrag und Frage. Zweite Spalte: bekannte Angabe ← Antrag, aus d
 | landespflegegeld:pflegegrad | pflege←sozialhilfe, pflege←wbs, pflege←ausweis |
 | pflegegrad:art | pflege←sozialhilfe, pflege←wbs, pflege←landespflegegeld, pflege←ausweis |
 | ausweis:pflege | pflege←sozialhilfe, pflege←wbs, pflege←landespflegegeld |
+| wohngeld:brutto | rente←*, rente←sozialhilfe, rente←arbeitslosengeld, rente←wohngeld, alg←*, krankengeld←*, elterngeld←*, mutterschaft←arbeitslosengeld, unterhalt←*, uvg←*, uvg←unterhaltsvorschuss, uvg←sozialhilfe, uebergang←*, verletzten←arbeitslosengeld, bafoeg←*, bafoeg←rundfunk, bab←*, bab←arbeitslosengeld, abg←* |
+| wbs:brutto | rente←*, rente←sozialhilfe, rente←arbeitslosengeld, rente←wohngeld, alg←*, krankengeld←*, elterngeld←*, mutterschaft←arbeitslosengeld, unterhalt←*, uvg←*, uvg←unterhaltsvorschuss, uvg←sozialhilfe, uebergang←*, verletzten←arbeitslosengeld, bafoeg←*, bafoeg←rundfunk, bab←*, bab←arbeitslosengeld, abg←*, ggeld←sozialhilfe, ggeld←unterhaltsvorschuss, ggeld←rundfunk, ggeld←weiterbewilligung, sozialhilfe←*, sozialhilfe←rundfunk |
+| wbs:einnahmen | rente←*, rente←sozialhilfe, rente←arbeitslosengeld, rente←wohngeld, alg←*, krankengeld←*, elterngeld←*, mutterschaft←arbeitslosengeld, unterhalt←*, uvg←*, uvg←unterhaltsvorschuss, uvg←sozialhilfe, uebergang←*, verletzten←arbeitslosengeld, bafoeg←*, bafoeg←rundfunk, bab←*, bab←arbeitslosengeld, abg←*, ggeld←sozialhilfe, ggeld←unterhaltsvorschuss, ggeld←rundfunk, ggeld←weiterbewilligung, sozialhilfe←*, sozialhilfe←rundfunk |
 | weiterbewilligung:einnahmen | rente←*, rente←sozialhilfe, rente←arbeitslosengeld, rente←wohngeld, kiz←*, kiz←kinderzuschlag, kiz←sozialhilfe, uvg←*, uvg←unterhaltsvorschuss, uvg←sozialhilfe, bafoeg←*, bafoeg←rundfunk, bab←*, bab←arbeitslosengeld, wohngeld←*, wohngeld←bildung, sozialhilfe←*, sozialhilfe←rundfunk, kindergeld←*, kindergeld←kindergeld, alg←*, krankengeld←*, elterngeld←*, unterhalt←* |
 | kinderzuschlag:ein | ggeld←sozialhilfe, ggeld←unterhaltsvorschuss, ggeld←rundfunk, ggeld←weiterbewilligung, sozialhilfe←*, sozialhilfe←rundfunk, asylblg←*, asylblg←bildung, alg←*, krankengeld←*, rente←*, rente←sozialhilfe, rente←arbeitslosengeld, rente←wohngeld, elterngeld←*, unterhalt←*, uvg←*, uvg←unterhaltsvorschuss, uvg←sozialhilfe |
 | beratungshilfe:ein | kindergeld←*, kindergeld←kindergeld, kiz←*, kiz←kinderzuschlag, kiz←sozialhilfe, wohngeld←*, wohngeld←bildung, unterhalt←*, rente←*, rente←sozialhilfe, rente←arbeitslosengeld, rente←wohngeld, alg←*, ggeld←sozialhilfe, ggeld←unterhaltsvorschuss, ggeld←rundfunk, ggeld←weiterbewilligung, krankengeld←*, elterngeld←* |
@@ -80,3 +86,5 @@ Erste Spalte: Antrag und Frage. Zweite Spalte: bekannte Angabe ← Antrag, aus d
 | Angaben aus dem Check | Dafür gibt es schon die Karte „Im Check steht …“ (`src/akte-check.js`) |
 | Hauptantrag: Leistung, die erst beantragt werden soll | Der Vordruck fragt auch nach der Absicht. SoLo schlägt nur vor, was beim Amt liegt |
 | Bundesmuster Wohngeld: Pflegegrad als Wert | Bleibt von Hand; nur Bayern Nr. 19 hat dafür eigene Spalten |
+| „Meine Anträge“ (abgehakte Schritte) | Dort steht nicht, für wen und mit welchem Ausgang. Das gäbe Fehlalarme |
+| Alte Ablehnung, danach neuer Antrag | Das Datum der Ablehnung ist nicht bekannt. Es gilt die Ablehnung, SoLo fragt dann nicht nach |
