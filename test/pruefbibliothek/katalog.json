@@ -1196,7 +1196,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-anzeige.js"
+    "test/test-anzeige.js#anzeige-rechnung"
    ],
    "fassungen": [
     "start"
