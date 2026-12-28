@@ -130,7 +130,7 @@ function modul(opt) {
     s.$('kwImpCode').value = CODE; s.senden(); ck('neuer Versuch: alte Fehlermeldung sofort weg', s.$('kwImpCodeFehler').hidden && !s.$('kwImpCode').hasAttribute('aria-invalid')); for (let i = 0; i < 200 && !s.$('kwImpTeile'); i++) await warte(10);
     ck('richtiger Code: Vorschau ohne „nicht verschlüsselt“-Warnung', !!s.$('kwImpTeile') && !s.$('kwImpOffen'));
     await s.W.importStart(ALT); const i = s.$('kwImpCode'), z = s.$('kwImpCodeZeigen'), a = [i.type + z.getAttribute('aria-pressed')]; s.klick(z); a.push(i.type + z.getAttribute('aria-pressed')); s.klick(z); a.push(i.type + z.getAttribute('aria-pressed'));
-    ck('alte Datei mit PIN: verdeckt, zeigen, wieder verdeckt', a.join() === 'passwordfalse,texttrue,passwordfalse', a);
+    ck('alte Datei mit Ziffern-Code: verdeckt, zeigen, wieder verdeckt', a.join() === 'passwordfalse,texttrue,passwordfalse', a);
     i.value = '000000'; s.senden(); await warte(5); s.W.importLeeren(); await warte(400); ck('inzwischen geschlossen: späte Antwort zeigt nichts', s.box().hidden && s.box().textContent === '' && s.msg() === '');
   }
   {

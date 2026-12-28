@@ -112,7 +112,7 @@ const M = S.monat(), VM = M.endsWith('-01') ? (+M.slice(0, 4) - 1) + '-12' : M.s
   ck('kein eigener Schlüssel im Speicher', !Object.keys(A.mem).some((k) => /fallzeit/.test(k)));
   A.klick(A.$('sbEnde')); await warte(5); ck('gemessene Zeit auf 5 Minuten vorgeschlagen und so bezeichnet', wahl(A, 'sbDauer').join() === '20' && /gemessen/.test(A.$('sbBlatt').textContent), wahl(A, 'sbDauer'));
   A.klick(A.$('sbZaehlen')); await warte(5); ck('danach beginnt die Zeit neu', min() === 0 && b(A).some((x) => x.d === 20)); A.klick(A.$('sbZurueck')); await warte(5); ck('Rückgängig: Minuten wieder da', min() >= 20, min());
-  const vorher = min(); A.vor(1.5); A.w.__solo.sperren(); await bis(() => A.neustart > 0); ck('Sperre: letzte Minuten vorher gespeichert', A.neustart > 0 && min() >= vorher + 1, [vorher, min()]);
+  const vorher = min(); A.vor(1.5); A.w.dispatchEvent(new A.w.Event('pagehide')); await warte(20); ck('App verlassen: letzte Minuten vorher gespeichert', min() >= vorher + 1, [vorher, min()]);
   await fach(A); A.frage = false; aendere(A, A.$('sbZeit'), false); await warte(5); ck('Ausschalten abgelehnt: bleibt an', A.$('sbZeit').checked && min() > 0);
   A.frage = true; aendere(A, A.$('sbZeit'), false); await warte(5); ck('Ausschalten löscht die Minuten, Beratungen bleiben', min() === null && b(A).length === 3); aendere(A, A.$('sbZeit'), true); await warte(5); ck('wieder an: beginnt bei 0', min() === 0, min());
   A.w.__solo.loeschen(true); await warte(40); ck('Alles löschen: Zeilen, Themen, Minuten weg', !roh(A) || (!roh(A).b && !roh(A).t), roh(A));

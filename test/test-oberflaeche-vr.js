@@ -1,5 +1,5 @@
 // Oberfläche Verkaufsreife (Prüfung 2.12.2026):
-// - [hilfe-faq] Hilfe mit 8 häufigen Fragen (aufklappbar), Platzhalter aus den Texten der App, in allen 13 Sprachen und Einfacher Sprache
+// - [hilfe-faq] Hilfe mit 7 häufigen Fragen (aufklappbar), Platzhalter aus den Texten der App, in allen 13 Sprachen und Einfacher Sprache
 // - [fehler-melden] „Fehler melden“: E-Mail-Entwurf nur mit Version, Plattform, Sprache; keine Angaben aus dem Fragebogen; abgefangene
 //   Skriptfehler nur im Speicher, nur mit Haken im Entwurf, ohne Text in Anführungszeichen
 // - [info-links] Über die App: Links zur vollständigen Datenschutzerklärung und zu den Nutzungsbedingungen; volle Lizenztexte im Rechtlichen
@@ -17,7 +17,7 @@ const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FAIL 
 
 // ---------- Texte ----------
 const lies = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {});
-const FAQ = ['kosten', 'behoerde', 'daten', 'moeglich', 'aktuell', 'falsch', 'pin', 'offline'];
+const FAQ = ['kosten', 'behoerde', 'daten', 'moeglich', 'aktuell', 'falsch', 'offline'];
 const KEYS = ['hilfe.faq.h', 'hilfe.fehler.h', 'hilfe.fehler.t', 'hilfe.fehler.btn', 'hilfe.fehler.technik', 'hilfe.fehler.technik.t', 'hilfe.fehler.vorlage']
   .concat(...FAQ.concat(['datennutzung']).map((k) => ['hilfe.faq.' + k + '.f', 'hilfe.faq.' + k + '.a'])); // „datennutzung“ zeigt nur die Android-App (Issue #275)
 const ph = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join();
@@ -76,17 +76,17 @@ const klick = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
   check('[mietstufe-erkl] Formular: Erklärung zum Aufklappen mit Hinweis auf die Postleitzahl', sm && sm.tagName === 'DETAILS' && !sm.open && /Mietenstufe zeigt/.test(sm.textContent) && /Postleitzahl/.test(sm.textContent), sm && sm.textContent);
   // Häufige Fragen
   const faq = () => [...d.querySelectorAll('#hilfeFaq details')];
-  check('[hilfe-faq] 8 Fragen, zugeklappt, Frage und Antwort', faq().length === 8 && faq().every((x) => !x.open && x.querySelector('summary').textContent.trim() && x.querySelector('p').textContent.length > 40), faq().length);
+  check('[hilfe-faq] 7 Fragen, zugeklappt, Frage und Antwort', faq().length === 7 && faq().every((x) => !x.open && x.querySelector('summary').textContent.trim() && x.querySelector('p').textContent.length > 40), faq().length);
   check('[hilfe-faq] „Ist SoLo eine Behörde?“ – Nein', faq().some((x) => /Behörde\?/.test(x.querySelector('summary').textContent) && /^Nein\. SoLo ist keine App einer Behörde/.test(x.querySelector('p').textContent)));
-  check('[hilfe-faq] Stufen und Wege aus den App-Texten eingesetzt', /„Wahrscheinlich“ und „Möglich“/.test(d.getElementById('hilfeFaq').textContent) && /Einstellungen → Sicherheit und Daten/.test(d.getElementById('hilfeFaq').textContent) && /„PIN vergessen\?“/.test(d.getElementById('hilfeFaq').textContent));
+  check('[hilfe-faq] Stufen und Wege aus den App-Texten eingesetzt', /„Wahrscheinlich“ und „Möglich“/.test(d.getElementById('hilfeFaq').textContent) && /Einstellungen → /.test(d.getElementById('hilfeFaq').textContent) && !/PIN/.test(d.getElementById('hilfeFaq').textContent));
   const sel = d.getElementById('lang');
   const offen = [];
   for (const l of LANGS) {
     sel.value = l; sel.dispatchEvent(new w.Event('change', { bubbles: true })); await warte(30);
     const txt = d.getElementById('hilfeFaq').textContent + d.getElementById('hilfeFehler').textContent;
-    if (/\{\w+\}/.test(txt) || faq().length !== 8) offen.push(l);
+    if (/\{\w+\}/.test(txt) || faq().length !== 7) offen.push(l);
   }
-  check('[hilfe-faq] Alle Sprachen: 8 Fragen, keine offenen Platzhalter', offen.length === 0, offen);
+  check('[hilfe-faq] Alle Sprachen: 7 Fragen, keine offenen Platzhalter', offen.length === 0, offen);
   sel.value = 'de'; sel.dispatchEvent(new w.Event('change', { bubbles: true })); await warte(30);
   // Fehler melden
   d.getElementById('hilfeFehlerMail').addEventListener('click', (e) => e.preventDefault()); // kein Seitenwechsel im Test

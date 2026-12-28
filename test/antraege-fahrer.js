@@ -41,7 +41,7 @@ function fahre(o) {
   for (let i = 0; i < 220 && !aus.fehler.length; i++) {
     const seite = Antragsfragen.seite(); aus.seiten++; pruefe(); if (/^(schluss|liste)/.test(seite)) { aus.ende = titel(); return aus; }
     if (seite === 'haushalt') {
-      c.akte.personen.forEach((p, j) => { const f = (o.personen || [])[j] || {}; ['vor', 'nach', 'geb'].forEach((x) => { const e = mit('data-af-id', 'haushalt.' + j + '.' + x); if (e && !e.value && f[x]) tippe(e, f[x]); }); }); klick(box().querySelector('.aw-weiter')); if (Antragsfragen.seite() === 'haushalt') { aus.fehler.push('Haushalt geht nicht weiter'); } continue;
+      c.akte.personen.forEach((p, j) => { const f = (o.personen || [])[j] || {}; ['vor', 'nach', 'geb'].forEach((x) => { const e = mit('data-af-id', 'haushalt.' + j + '.' + x); if (e && !e.value && f[x]) tippe(e, f[x]); }); }); for (let w = 0, j; w < 4 && (j = [...box().querySelectorAll('[data-aw-weniger] button')].find((b) => b.textContent === 'Ja, stimmt so')); w++) klick(j); /* weniger Personen als im Check: bestätigen ([haushalt-weniger]) */ klick(box().querySelector('.aw-weiter')); if (Antragsfragen.seite() === 'haushalt') { aus.fehler.push('Haushalt geht nicht weiter'); } continue;
     }
     if (/^ende/.test(seite)) { klick($$('button').find((x) => x.textContent === 'Etwas ändern') || box().querySelector('.aw-weiter')); continue; } // sonst führt der Hauptknopf zur Auswahl der Anträge
     if (/^angaben/.test(seite) || !$$('.aw-frage').length) { klick(box().querySelector('.aw-weiter')); continue; }
