@@ -1,0 +1,50 @@
+{
+ "landespflegegeld": {
+  "Antrag-auf-Landespflegegeld-Bayerisches-Landesamt-fuer-Pflege.pdf": [
+   "S. 1 1 1 Herr  Frau  Keine Angabe  Titel: = Winter",
+   "S. 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 = Helga",
+   "seit = 07",
+   "S. 1 1 1 1 [Geburtsmonat] = 03",
+   "S. 1 1 1 1 [Geburtsjahr] = 1950",
+   "Bitte tragen Sie den beim Einwohnermeldeamt gemeldeten Hauptwohnsitz ein = 2",
+   "S. 1 ITJITJIII [Tag] = 01",
+   "S. 1 ITJITJIII [Monat] = 09",
+   "S. 1  [Jahr] = 2025",
+   "Wohnort = Rosengasse",
+   "Hausnummer = 12",
+   "S. 1  [Postleitzahl] = 90402",
+   "S. 1 1 1 1 Hausnummer*: = Nürnberg",
+   "oder = Winter",
+   "S. 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 = Helga",
+   "S. 1  [undefined_12] = DE75",
+   "S. 1  [undefined_13] = 5121",
+   "S. 1 1 1 1 [undefined_14] = 0800",
+   "S. 1 1 1 1 1 1 [undefined_15] = 1245",
+   "S. 1 1 1 1 1 1 [undefined_16] = 1261",
+   "S. 1 1 1 1 [undefined_17] = 99",
+   "S. 1 auf mein Konto (Anspruchsberechtigte/-r) oder  auf das Konto von (abweichende/- = x:Ja"
+  ]
+ },
+ "ausweis": {
+  "Antrag-auf-Feststellung-einer-Behinderung-ZBFS-Nr-1700.pdf": [
+   "Name (surname, nom) = Winter",
+   "Vorname (first name, prénom) = Helga",
+   "Geburtsdatum = 07.03.1950",
+   "Geschlecht der antragstellenden Person: weiblich = x:On",
+   "Staatsangehörigkeit = deutsch",
+   "Beeinträchtigung: Zu Fuß kann ich längere Strecken (übl … keiten oder gar nicht zurücklegen. (Merkzeichen G) = x:Ja",
+   "Gesundheitsstörung(en)/Behinderung(en) Nummer 1 = Muster",
+   "Ursache Nummer 1 = 09",
+   "S. 3 Name und Anschrift der Hausärztin/des Hausarztes: = Muster",
+   "Name und Anschrift der Klinik = Muster",
+   "Nummer aus C = 1",
+   "Ambulant oder stationär? = stationär",
+   "Unterlagen beim Hausarzt? ja = x:On",
+   "Antrag auf Rente wegen Erwerbsminderung aus der gesetzlichen Rentenversicherung wurde nicht gestellt = x:On",
+   "Es wurde ein Pflegegrad zuerkannt = x:On",
+   "Pflegegrad = 1",
+   "Ich verzichte auf die Ausstellung eines Schwerbehindertenausweises = x:Ja",
+   "Vor- und Nachname des Antragstellers = Helga Winter"
+  ]
+ }
+}
