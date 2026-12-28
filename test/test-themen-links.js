@@ -19,13 +19,13 @@ let seiten = 0, getippt = 0, hin = 0, gesagt = 0;
 for (const T of Object.values(tabellen)) for (const spaeter of [false, true]) {
   // spaeter: Antrag im nächsten Monat wieder geöffnet, dann kommen die Rückfragen „Stimmt das noch?“ dazu
   let a = haus(); oeffnen(a, T, '2026-12-28'); if (spaeter) { for (let i = 0; i < 60 && !/^(angaben|schluss|liste|ende)/.test(F.seite()); i++) { chips().slice(0, 4).forEach(klick); if (!weiterOderSpaeter()) break; } a = JSON.parse(JSON.stringify(akte)); oeffnen(a, T, '2027-02-15'); }
-  const doppelt = new Set(), still = new Set(), verloren = new Set();
+  const probiert = new Set(), doppelt = new Set(), still = new Set(), verloren = new Set();
   for (let i = 0; i < 60 && !/^(angaben|schluss|liste|ende)/.test(F.seite()); i++) {
     seiten++; const g = themen(), alle = g.map((l) => l.map((b) => glatt(b.textContent)));
     alle.forEach((l) => l.forEach((t, k) => { if (l.indexOf(t) !== k) doppelt.add(t); })); if (alle.length > 1) alle[1].forEach((t) => { if (alle[0].includes(t) && glatt(($$('.aw-themen > div > p')[1] || {}).textContent) === 'Du') doppelt.add(t + ' (Allgemein und Du)'); });
     if (F.seite() !== 'haushalt') {
       chips().slice(0, 3).forEach((b) => { const x = $$('[data-af-id]').find((y) => y.getAttribute('data-af-id') === b.getAttribute('data-af-id')); if (x) klick(x); });
-      const stand = JSON.stringify(akte), seite = F.seite(), titel = h2(), ziele = themen().flat().filter((b) => !b.hasAttribute('aria-current')).map((b) => glatt(b.textContent)).slice(0, 3);
+      const stand = JSON.stringify(akte), seite = F.seite(), titel = h2(), wahl0 = gedrueckt(), ziele = themen().flat().filter((b) => !b.hasAttribute('aria-current')).map((b) => glatt(b.textContent)).filter((t) => !probiert.has([seite, wahl0, t].join('|'))).slice(0, 2); ziele.forEach((t) => probiert.add([seite, wahl0, t].join('|'))); /* jede Lage einmal */
       for (const t of ziele) {
         const b = themen().flat().find((y) => glatt(y.textContent) === t && !y.hasAttribute('aria-current')); if (!b) continue; const wahl = gedrueckt(); klick(b); getippt++;
         const offenId = (x) => $$('.aw-fragen [data-af-id]').some((y) => y.getAttribute('data-af-id') === x && y.getAttribute('aria-pressed') === 'false'); /* zugeklappt mit „Ändern“ zählt als erhalten */ const da = F.seite() !== seite || h2() !== titel, sagt = $$('.aw-meldung').some((x) => x.textContent.trim()); if (da) hin++; else if (sagt) gesagt++; else still.add(titel + ' › ' + t); if (!da && wahl.split(',').some((x) => x && offenId(x))) verloren.add(titel + ' › ' + t);

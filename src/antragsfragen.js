@@ -99,7 +99,7 @@ var Antragsfragen = (function () {
   // Angefangene Zeile einer Liste („Weiterer Zeitraum“, nur der Monat gewählt): Manche Fragen können sie nicht speichern und ließen sie still weg (Fund 28.12.2026, Elterngeld; Test [liste-angefangen]).
   // Nummern der Zeilen, von denen nach dem Speichern nichts übrig bliebe. Ganz leere Zeilen zählen nicht, auch nicht „Nein“ allein: Das speichern manche Fragen als leere Liste
   function angefangen(e, zeilen) {
-    if (!e.q || e.q.art !== 'liste' || !Array.isArray(zeilen)) return []; var luecke = function (z) { var kk = Object.assign({}, kontext(c.akte, e.x), { eintrag: z }); return Object.keys(e.q.felder).some(function (f) { var u = e.q.felder[f]; return (!u.wenn || u.wenn(kk)) && !wert(u.frei, kk) && leer(u.lies ? u.lies(kk) : z[f]); }); }, nichts = function (z) { return Object.keys(z).every(function (f) { return leer(z[f]) || z[f] === 'nein' || (Array.isArray(z[f]) && !z[f].length); }); };
+    if (!e.q || e.q.art !== 'liste' || !Array.isArray(zeilen)) return []; var luecke = function (z) { var kk = Object.assign({}, kontext(c.akte, e.x), { eintrag: z }); return Object.keys(e.q.felder).some(function (f) { var u = e.q.felder[f]; return (!u.wenn || u.wenn(kk)) && !wert(u.frei, kk) && leer(u.lies ? u.lies(kk) : z[f]); }); }, nichts = function (z) { return Object.keys(z).every(function (f) { return leer(z[f]) || (Array.isArray(z[f]) && !z[f].length); }); };
     return zeilen.map(function (z, i) { return i; }).filter(function (i) { return !nichts(zeilen[i]) && luecke(zeilen[i]) && probe(function (a) { e.q.setz(kontext(a, e.x), [kopie(zeilen[i])]); var v = e.q.lies(kontext(a, e.x)); return !(Array.isArray(v) && v.some(function (y) { return !leer1(y) && Object.keys(zeilen[i]).every(function (f) { return leer(zeilen[i][f]) || !leer((y || {})[f]); }); })); }) === true; }); // auch wenn nur ein Teil der Zeile erhalten bliebe (Ausweis: „Kennst du die Anschrift?“ ohne Namen der Praxis)
   }
   // Solche Zeilen warten als Entwurf und halten die Frage offen, auch wenn der Rechenteil mit dem Rest zufrieden ist
@@ -163,7 +163,8 @@ var Antragsfragen = (function () {
     ergebnis = {}; lauf++; if (!c.speichern) return; if (!S || !S.vorher) { c.speichern(c.akte); return; }
     var a = JSON.parse(S.vorher), d = a.fragenEntwurf = a.fragenEntwurf || {}; entwurfMerken(d); c.speichern(a);
   }
-  function entwurfKey(e) { return e.T.antrag + JSON.stringify(fuerAkte(e)); }
+  // Bündel („Was ist in deiner Miete schon enthalten?“): offen ist mal die eine, mal die andere Teilfrage. Der Entwurf hängt an der ersten, sonst wäre nach „Zurück“ nur ein alter Teil da (Fund 28.12.2026)
+  function entwurfKey(e) { var o = fuerAkte(e); if (e.q && e.q.buendel && e.T.fragen) o.id = Object.keys(e.T.fragen).filter(function (id) { return e.T.fragen[id] === e.q; })[0] || o.id; return e.T.antrag + JSON.stringify(o); }
   // Fragen „Für wen?“ haben als Wert die Nummer der Person. Im Entwurf steht stattdessen ihre Kennung („@p3“), sonst wäre nach dem Entfernen einer Person die falsche angekreuzt
   function istPersonenwahl(q, k) {
     if (!/^(wahl|mehr|person)$/.test(q.art)) return false; var l = (wert(q.wahl, k) || []).filter(function (x) { return /^\d+$/.test(String(x[0])); }), pp = k.a.personen || [];
@@ -208,8 +209,13 @@ var Antragsfragen = (function () {
   // „Andere Wohnung?“, „Andere Krankenkasse?“ räumen auf und lassen sich nicht zurücklesen. Umentscheiden heißt deshalb: Stand vor der Seite, alle anderen Antworten der Seite noch einmal, dann die neue
   function einmalig(e) { return e.x.id === 'umgezogen' || e.x.id === 'personGewechselt' || /^gleich:/.test(e.x.id); }
   function neuAufsetzen(e) { var l = S.neu, k = entwurfKey(e); ersetze(c.akte, JSON.parse(S.vorher)); Object.keys(l).forEach(function (n) { if (n !== k) try { eintragen(l[n].e, l[n].d); } catch (_) { /* passt nicht mehr */ } }); }
+  // Eine Antwort kreuzt auch in einer Liste auf derselben Seite etwas an („Gehen Beiträge ab?“ → Sozialversicherung): Der wartende Entwurf der Liste geht mit, sonst nähme er die Antwort nach „Zurück“ wieder weg
+  function listenStand(e) {
+    var l = !S || !S.vorher ? [] : Object.keys(S.neu).filter(function (n) { return n !== entwurfKey(e) && S.neu[n].e.q.art === 'mehr' && S.neu[n].d.wert !== undefined; }), lies = function (n) { var y = S.neu[n].e; return y.q.lies(kontext(c.akte, y.x)); }, vor = l.map(function (n) { return JSON.stringify(lies(n)); });
+    return function () { l.forEach(function (n, i) { var w = S.neu[n] && lies(n); if (Array.isArray(w) && JSON.stringify(w) !== vor[i]) S.neu[n].d = alsKennung(S.neu[n].e, { wert: kopie(w) }); }); };
+  }
   function setzen(e, v) {
-    var vor = JSON.stringify(privat); if (einmalig(e) && S && S.vorher && S.neu[entwurfKey(e)]) neuAufsetzen(e); folgenSuchen(e, function () { antworten(e, kontext(c.akte, e.x), v); }); if (S && S.vorher) notieren(e, v); else merken(e); sichern(); if (JSON.stringify(privat) !== vor && c.speichernPrivat) c.speichernPrivat(kopie(privat));
+    var vor = JSON.stringify(privat); if (einmalig(e) && S && S.vorher && S.neu[entwurfKey(e)]) neuAufsetzen(e); var mit = listenStand(e); folgenSuchen(e, function () { antworten(e, kontext(c.akte, e.x), v); }); mit(); if (S && S.vorher) notieren(e, v); else merken(e); sichern(); if (JSON.stringify(privat) !== vor && c.speichernPrivat) c.speichernPrivat(kopie(privat));
   }
   // Kürzel einer Frage für die Akte (nie die Antwort); Personen über ihre Kennung, nicht über die Reihenfolge
   function fuerAkte(e) {
