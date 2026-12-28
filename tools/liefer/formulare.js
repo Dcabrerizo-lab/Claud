@@ -37,9 +37,9 @@ async function lies(datei, bilder) {
 }
 // Am fertigen Antrag: Formulare ausfüllen lassen. → [{ name, felder (nur, was SoLo eingetragen hat) }]
 async function ausfuellen(m) {
-  const vorher = m.dateien.length; await m.klick(/^Formulare? ausfüllen und speichern/, { wennDa: true }) || await m.klick(/einzelne Dateien/); let s = await m.lies(); const links = s.knoepfe.filter((k) => /herunterladen$/i.test(k.name) && k.href); const leer = new Map();
+  const vorher = m.dateien.length; m.vordrucke = []; await m.klick(/^Formulare? ausfüllen und speichern/, { wennDa: true }) || await m.klick(/einzelne Dateien/); let s = await m.lies(); const links = s.knoepfe.filter((k) => /herunterladen$/i.test(k.name) && k.href); const leer = new Map();
   if (links.length) {
-    const pfade = []; for (const l of links) { const f = await hole(l.href); if (!f) { m.fund('unklar', 'Vordruck nicht zu holen: ' + l.name + ' ' + l.href); continue; } const z = path.join(m.o.ablage, 'leer-' + pfade.length + '.pdf'); fs.copyFileSync(f, z); pfade.push(z); leer.set(l.name.replace(/ herunterladen$/i, ''), z); }
+    const pfade = []; for (const l of links) { const f = await hole(l.href); if (!f) { m.fund('unklar', 'Vordruck nicht zu holen: ' + l.name + ' ' + l.href); continue; } const z = path.join(m.o.ablage, 'leer-' + pfade.length + '.pdf'); fs.copyFileSync(f, z); pfade.push(z); m.vordrucke.push({ name: l.name.replace(/ herunterladen$/i, ''), url: l.href, sha256: crypto.createHash('sha256').update(fs.readFileSync(z)).digest('hex') }); leer.set(l.name.replace(/ herunterladen$/i, ''), z); }
     await m.dateienWaehlen('Dateien auswählen', pfade);
   }
   s = await m.bis((x) => /gespeichert\. |nicht geklappt|fehlt noch|fehlen noch|kennt SoLo nicht/.test(x.text) && !/geprüft …|füllt aus/.test(x.text), 60000); const meldung = m.s.zeilen.filter((z) => /gespeichert\.|geklappt|fehl(t|en) noch|kennt SoLo nicht/.test(z) && !/Alles ist gespeichert/.test(z)).join(' ');
@@ -73,4 +73,11 @@ function pruefeSoll(m, person, id, dateien) {
   const soll = alle[id]; if (!soll) { m.fund('unklar', 'Für ' + person + ', ' + id + ' gibt es noch keine geprüfte Erwartung'); return; }
   for (const n of new Set(Object.keys(soll).concat(Object.keys(ist)))) { if (!ist[n]) m.fund('ernst', 'Formular fehlt: ' + n); else if (!soll[n]) m.fund('ernst', 'Formular nicht erwartet: ' + n); else { const weg = soll[n].filter((x) => !ist[n].includes(x)), neu = ist[n].filter((x) => !soll[n].includes(x)); if (weg.length || neu.length) m.fund('ernst', n + ': erwartet, aber nicht da: ' + (weg.slice(0, 5).join(' | ') || '–') + '; da, aber nicht erwartet: ' + (neu.slice(0, 5).join(' | ') || '–')); } }
 }
-module.exports = { zeilen, pruefeSoll, ausfuellen, vergleiche, lies, netz, hole, kern, worte };
+// Was die Person eingegeben hat, ohne SoLos Ergebnis: Grundlage für eine unabhängige Zweitprüfung der erwarteten PDF (test/daten/liefer-personen/<Person>.json)
+const HINWEIS = 'Erfundene Person. Alles, was sie in SoLo eingegeben hat, in der Reihenfolge der Seiten, dazu die Adressen der leeren amtlichen Vordrucke mit Prüfsumme. Zweitprüfung ohne SoLo: Vordruck laden, aus diesen Eingaben von Hand ableiten, was in jedes Feld gehört, erst danach mit test/daten/liefer-pdf/<Person>.json vergleichen. Gleiches gilt für spätere Anträge: Angaben aus früheren Abschnitten sind bekannt und werden nicht noch einmal gefragt. nr: die wievielte Karte mit derselben Überschrift. Wo nichts eingegeben wurde, darf im Vordruck nichts stehen, außer es folgt zwingend.';
+const PERSONEN = path.join(__dirname, '../../test/daten/liefer-personen');
+function eingabenSchreiben(m, person, id, ab) {
+  if (!process.env.LIEFER_PDF_NEU) return; const z = path.join(PERSONEN, person + '.json'), da = fs.existsSync(z) ? JSON.parse(fs.readFileSync(z, 'utf8')) : {}, l = new Map(); m.eingaben.slice(ab).forEach((e) => { const k = [e.seite, e.wer, e.nr, e.frage].join('|') + (/abgewählt/.test(e.antwort) ? '' : '|' + e.antwort); l.set(k, e); });
+  da[id] = Object.assign({ eingaben: [...l.values()] }, id === 'check' ? {} : { vordrucke: m.vordrucke }); fs.mkdirSync(PERSONEN, { recursive: true }); const aus = Object.assign({ hinweis: HINWEIS }, da); for (const k of Object.keys(aus)) for (const e of aus[k].eingaben || []) if (/\?$/.test(e.wer)) delete e.wer; fs.writeFileSync(z, JSON.stringify(aus, null, 1) + '\n');
+}
+module.exports = { eingabenSchreiben, zeilen, pruefeSoll, ausfuellen, vergleiche, lies, netz, hole, kern, worte };

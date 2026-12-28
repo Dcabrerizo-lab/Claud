@@ -750,6 +750,9 @@ Liefer-Tor L3 bis L5 und L7 (David 27.12.2026, `docs/ABGABE-PRUEFUNG.md`). Katal
 | Werkzeug | `tools/liefer-test.js` (Reisen in `tools/liefer/reisen.js`, erfundene Personen in `tools/liefer/personen.js`) |
 | Rot | jeder ernste Fund, jede Frage, die der Test nicht kennt, und jede bekannte Schwäche, die die Selbstprobe nicht sieht |
 | Befund abarbeiten | Zusammenfassung des Laufs lesen (Reise, letzte Klicks, Bild im Artefakt); Fehler in der App beheben oder neue Frage in `personen.js` beantworten |
+| Reisen | Anträge bis zur PDF (`allein`, `paar`, `rente`), `pause`, `zahlen`, `person`, `update`, `zurueck`, `pin`, `sprache` (alle Sprachen), `bescheid` (Kürzungen, richtiger Bescheid ohne erfundenen Grund, Frist, Widerspruch, Ordner), `gutachten`, Beratung (`beratung`, `rueckweg`, `zweifaelle`, `weitergabe`, `abschluss`) |
+| Selbstprobe | jede Reise muss an einem eingebauten Fehler rot werden: `test/daten/liefer-fehler.json`, `node tools/liefer/selbstprobe.js` |
+| Zweitprüfung ohne SoLo | alle Eingaben je Person und die Adressen der Vordrucke: `test/daten/liefer-personen/` |
 | Fertige PDF | erwartete Einträge je Person in `test/daten/liefer-pdf/`; neu schreiben mit `LIEFER_PDF_NEU=1`, dann jede Zeile gegen die Person prüfen. Amtliche PDFs kommen nie ins Repo oder ins Artefakt |
 
 ## Layout-Wächter

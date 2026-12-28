@@ -35,7 +35,7 @@
    "was": "Ein eingelesener Bescheid überschrieb eigene Angaben",
    "fehlerart": "Eigene Eingabe still ersetzt",
    "beleg": "CLAUDE.md, Abschnitt Prozessketten",
-   "nachgestellt": "offen"
+   "nachgestellt": "bescheid"
   },
   {
    "id": "rueckweg-gesperrt",

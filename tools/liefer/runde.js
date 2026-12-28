@@ -30,6 +30,7 @@ async function gib(m, t) {
 }
 // o: { bis: (s) => true, wenn fertig; zurueck: n = nach jeder n-ten Seite „← Zurück“ und prüfen, dass alles noch dasteht; hoechstens }
 async function runde(m, antworten, o = {}) {
+  if (m.o.zurueck && !o.zurueck) o = Object.assign({}, o, { zurueck: m.o.zurueck });
   let alt = '', gleich = 0, seiten = 0; const spur = [], schon = new Set();
   for (let i = 0; i < (o.hoechstens || 160); i++) {
     let s = await m.lies(); m.s = s; if (o.bis && o.bis(s)) return spur; const k = kern(s); gleich = k === alt ? gleich + 1 : 0; alt = k;
@@ -37,10 +38,10 @@ async function runde(m, antworten, o = {}) {
     if (gleich === 1 && leer.length) { m.fund('unklar', 'Der Test kennt die Antwort nicht: ' + leer.join(' || ')); if (!process.env.LIEFER_RATEN) throw new Error('Weg endet'); await raten(m, s, gr0); continue; }
     if (gleich >= 2) { m.fund('ernst', 'Sackgasse: ' + fragen(s).slice(0, 3).join(' / ') + ' – Meldung: ' + s.zeilen.filter((z) => /bitte|fehlt|noch/i.test(z)).slice(0, 2).join(' ')); throw new Error('Weg endet'); }
     const benutzt = new Set(), gegeben = []; const vorKlick = m.geklickt.length; let weg = false, t;
-    while ((t = finde(antworten, s, benutzt))) { benutzt.add(schl(t.muster, t)); gegeben.push(t.f); if (t.gruppe) { const sl = (t.kopf || '') + '|' + t.f; if (o.zurueck && t.leer && schon.has(sl) && /^(true|false)$/.test(t.wahl[0].an)) m.fund('klein', 'Schon beantwortet, jetzt wieder leer: „' + t.f + '“'); schon.add(sl); } if (process.env.LIEFER_RATEN || process.env.LIEFER_FRAGEN) console.log('     ? ' + (t.kopf ? t.kopf + ' → ' : '') + t.f); const vor = kern(s); await gib(m, t); s = await m.lies(); m.s = s; const gleicheSeite = fragen(s).some((x) => x === t.f) || s.felder.some((x) => x.name === t.f); spur.push(t.f); if (!gleicheSeite && kern(s) !== vor) { weg = true; break; } }
+    while ((t = finde(antworten, s, benutzt))) { benutzt.add(schl(t.muster, t)); gegeben.push(t.f); if (t.gruppe) { const sl = s.titel.slice(0, 2).join('|') + '|' + (t.kopf || '') + '|' + t.f; if (o.zurueck && t.leer && schon.has(sl) && /^(true|false)$/.test(t.wahl[0].an)) m.fund('klein', 'Schon beantwortet, jetzt wieder leer: „' + t.f + '“'); schon.add(sl); } if (process.env.LIEFER_RATEN || process.env.LIEFER_FRAGEN) console.log('     ? ' + (t.kopf ? t.kopf + ' → ' : '') + t.f); const vor = kern(s); await gib(m, t); s = await m.lies(); m.s = s; const gleicheSeite = fragen(s).some((x) => x === t.f) || s.felder.some((x) => x.name === t.f); spur.push(t.f); if (!gleicheSeite && kern(s) !== vor) { weg = true; break; } }
     if (weg) { if (o.zurueck && ++seiten % o.zurueck === 0) await zurueckProbe(m, gegeben, null, spur, m.geklickt.slice(vorKlick)); continue; }
     const w = s.knoepfe.find((x) => WEITER.test(x.name));
-    if (w && (gegeben.length || /sonst trifft nichts zu/.test(w.name) && !offen.some((x) => x.feld && x.leer && !/freiwillig/.test(x.f)) || !offen.some((x) => x.gruppe || x.feld))) { const f0 = s.felder.filter((f) => f.wert && !/^(radio|checkbox)$/.test(f.art)); await m.klick(w.name); if (o.zurueck && ++seiten % o.zurueck === 0) await zurueckProbe(m, gegeben, f0, spur, m.geklickt.slice(vorKlick)); continue; }
+    if (w && (gegeben.length || /sonst trifft nichts zu/.test(w.name) && !offen.some((x) => x.feld && x.leer && !/freiwillig/.test(x.f)) || !offen.some((x) => x.gruppe || x.feld))) { const f0 = s.felder.filter((f) => f.wert && !/^(radio|checkbox)$/.test(f.art)); const wo = fragen(s)[0] + s.titel[0]; await m.klick(w.name); const jetzt = await m.lies(); if (fragen(jetzt)[0] + jetzt.titel[0] === wo) continue; if (o.zurueck && ++seiten % o.zurueck === 0) await zurueckProbe(m, gegeben, f0, spur, m.geklickt.slice(vorKlick)); continue; }
     m.fund('unklar', 'Der Test kennt die Antwort nicht: ' + (leer.join(' || ') || fragen(s).slice(0, 5).join(' / ') + ' | Knöpfe: ' + s.knoepfe.map((x) => x.name).slice(3, 16).join(' · ')));
     if (!process.env.LIEFER_RATEN) throw new Error('Weg endet'); await raten(m, s, gr0);
   }
@@ -58,8 +59,10 @@ async function raten(m, s, gr) {
 async function zurueckProbe(m, gegeben, felder, spur, getan) {
   const da = await m.lies(), ziel = fragen(da)[0]; if (!da.knoepfe.some((k) => /^← Zurück$/.test(k.name))) return; await m.klick('← Zurück'); const s = await m.lies(); m.s = s;
   if (s.titel.includes('Deine Angaben')) { await m.klick(/^Ergebnis zeigen/); return; } // Vom Ergebnis zurück: Übersicht aller Antworten
+  // Vom fertigen Antrag zurück landet man bei manchen Anträgen in der Liste der Anträge statt bei der letzten Frage
+  if (/^Welchen Antrag möchtest du/.test(fragen(s)[0] || '') && /vorbereitet/.test(da.titel.join()) && m.letzterAntrag) { m.fund('klein', 'Vom fertigen Antrag führt „← Zurück“ in die Liste der Anträge, nicht zur letzten Frage „' + (gegeben[0] || '') + '“'); await m.klick(m.letzterAntrag); return; }
   const hier = fragen(s).concat(s.felder.map((x) => x.name)), eben = hier.some((x) => gegeben.includes(x)); if (gegeben.length && !eben) m.fund(hier.some((x) => spur.includes(x)) ? 'klein' : 'ernst', 'Zurück führt nicht zur Frage „' + gegeben[0] + '“ von eben, sondern zu: ' + hier.slice(0, 2).join(' / '));
-  (felder || []).forEach((f) => { const x = s.felder.find((y) => y.name === f.name && y.gruppe === f.gruppe && y.kopf === f.kopf); if (x && !gleichWert(x.wert, f.wert)) m.fund('ernst', 'Nach „Zurück“: „' + f.name + '“ war „' + f.wert + '“, jetzt „' + x.wert + '“'); });
+  const gleich = (f) => (y) => y.name === f.name && y.gruppe === f.gruppe && y.kopf === f.kopf; (felder || []).forEach((f) => { const x = s.felder.filter(gleich(f))[felder.filter(gleich(f)).indexOf(f)]; if (x && !gleichWert(x.wert, f.wert)) m.fund('ernst', 'Nach „Zurück“: „' + f.name + '“ war „' + f.wert + '“, jetzt „' + x.wert + '“'); });
   // Gedrückte Antworten müssen noch gewählt sein (nur Knöpfe, die ihren Zustand zeigen)
   if (eben) getan.forEach((n) => { const x = s.knoepfe.filter((y) => y.name === n && y.gruppe && /^(true|false)$/.test(y.an)); if (x.length && !x.some((y) => y.an === 'true')) m.fund('ernst', 'Nach „Zurück“ ist „' + n + '“ nicht mehr gewählt (' + hier[0] + ')'); });
   const v = s.knoepfe.find((x) => WEITER.test(x.name)); if (v) { await m.klick(v.name); const n = await m.lies(); if (eben && fragen(n)[0] !== ziel) m.fund('klein', 'Zurück und Weiter endet woanders: vorher „' + ziel + '“, jetzt „' + fragen(n)[0] + '“'); }

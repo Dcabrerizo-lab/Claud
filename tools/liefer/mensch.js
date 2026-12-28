@@ -1,6 +1,6 @@
 // Bedient die fertige Datei wie ein Mensch (Liefer-Tor L3, David 27.12.2026): nur sichtbare Dinge, gefunden über die Beschriftung, nur echte Klicks und Tasten.
 // Kein Zugriff auf den Speicher, keine Testmarken. page.evaluate liest nur, was auf dem Bildschirm steht (LIES), es bedient und ändert nie etwas.
-/* global document, window, getComputedStyle, NodeFilter */
+/* global document, window, getComputedStyle, NodeFilter, innerWidth, innerHeight */
 'use strict';
 const fs = require('fs'), path = require('path');
 const glatt = (t) => String(t == null ? '' : t).replace(/[\u00ad\u200b]/g, '').replace(/\s+/g, ' ').trim();
@@ -28,17 +28,19 @@ function LIES() {
 
 // b: Browser-Typ aus Playwright, o: { datei, profil, breite, hoehe, zoom, bilder, bericht, exe }
 class Mensch {
-  constructor(typ, o) { this.typ = typ; this.o = Object.assign({ breite: 390, hoehe: 844, zoom: 1 }, o); this.funde = []; this.schritte = []; this.dateien = []; this.getippt = []; this.geklickt = []; this.nr = 0; this.reise = o.reise || ''; }
+  constructor(typ, o) { this.typ = typ; this.o = Object.assign({ breite: 390, hoehe: 844, zoom: 1 }, o); this.funde = []; this.schritte = []; this.dateien = []; this.getippt = []; this.geklickt = []; this.eingaben = []; this.nr = 0; this.reise = o.reise || ''; }
   async oeffnen(datei) {
     if (datei) this.o.datei = datei; const { breite, hoehe, zoom } = this.o, v = { width: Math.round(breite / zoom), height: Math.round(hoehe / zoom) }; // Vergrößerung im Browser: weniger Platz, größere Punkte
     this.ctx = await this.typ.launchPersistentContext(this.o.profil, { executablePath: this.o.exe || undefined, viewport: v, deviceScaleFactor: zoom, locale: 'de-DE', timezoneId: 'Europe/Berlin', acceptDownloads: true, hasTouch: breite < 600 && this.typ.name() !== 'firefox' });
     if (this.o.netz) await this.o.netz(this.ctx);
-    this.p = this.ctx.pages()[0] || await this.ctx.newPage(); this.p.setDefaultTimeout(6000);
+    this.p = this.ctx.pages()[0] || await this.ctx.newPage(); this.p.setDefaultTimeout(6000); if (this.o.uhr) await this.ctx.clock.install({ time: new Date(this.o.uhr) });
     // Safari-Technik und Datei vom Gerät: pdf.js darf seinen Helfer nicht aus der Datei laden und rechnet ohne ihn weiter. Über http kommt die Meldung nicht (Lauf 52223310325, webkit-web); ob die Formulare stimmen, prüft das Zurücklesen
     this.p.on('pageerror', (e) => this.fund(!this.o.web && /^Cross-origin script load denied/.test(e.message) && this.typ.name() === 'webkit' ? 'klein' : 'ernst', 'Skriptfehler: ' + e.message)); this.p.on('dialog', (d) => { this.fund('ernst', 'Fenster des Browsers: ' + d.message()); d.dismiss().catch(() => {}); });
     this.p.on('download', (d) => { const z = path.join(this.o.ablage, this.dateien.length + '-' + d.suggestedFilename()); this.dateien.push({ name: d.suggestedFilename(), pfad: z, fertig: d.saveAs(z).then(() => true, () => false) }); });
-    await this.p.goto(this.o.web || 'file://' + path.resolve(this.o.datei)); await this.ruhe(); await this.pruefe('Datei geöffnet'); return this;
+    await this.p.goto(this.o.web || 'file://' + path.resolve(this.o.datei)); if (!await this.startbildWeg()) this.fund('ernst', 'Das Startbild geht nicht weg'); await this.ruhe(); await this.pruefe('Datei geöffnet'); return this;
   }
+  // Ein Mensch tippt erst, wenn das Startbild (deckt das ganze Fenster zu) weg ist
+  async startbildWeg() { for (let i = 0; i < 60; i++) { const da = await this.p.evaluate(() => [...document.querySelectorAll('body *')].some((e) => { const c = getComputedStyle(e); if (c.position !== 'fixed' || c.display === 'none' || c.visibility === 'hidden' || +c.opacity < 0.02 || e.querySelector('button,a[href],input')) return false; const r = e.getBoundingClientRect(); return r.width >= innerWidth * 0.98 && r.height >= innerHeight * 0.98; })); if (!da) return true; await this.p.waitForTimeout(150); } return false; }
   async schliessen() { await this.p.waitForTimeout(300); await this.ctx.close(); }
   // Fenster zu, Datei neu öffnen: derselbe Browser, derselbe Speicher
   async neuOeffnen(datei) { await this.schliessen(); this.schritte.push('Fenster geschlossen, ' + (datei ? 'andere Datei' : 'dieselbe Datei') + ' neu geöffnet'); return this.oeffnen(datei); }
@@ -61,11 +63,12 @@ class Mensch {
     const wurzel = s.fenster ? this.p.locator('dialog[open],[role=dialog][aria-modal=true]').filter({ visible: true }).last() : this.p.locator('body'), ziel = t ? wurzel.locator('button,a[href],summary,[role=button],[role=tab],[role=menuitem],[role=radio],[role=checkbox]') : wurzel.locator('input:not([type=hidden]):not([type=file]),select,textarea');
     const l = await this.sichtbar(ziel, t ? t[1] : kasten[o.nr || 0][1]); const n = t ? t[0].name : kasten[0][0].name; if (t && t[0].gesperrt) { this.fund('ernst', 'Knopf „' + n + '“ ist gesperrt'); throw new Error('Weg endet'); }
     try { await this.druecke(l, !t); } catch (e) { this.fund('ernst', 'Knopf „' + n + '“ lässt sich nicht anklicken (verdeckt oder nicht erreichbar): ' + (/<[^>]+>[^\n]* intercepts/.exec(e.message) || [''])[0]); throw new Error('Weg endet'); }
-    this.geklickt.push(n); await this.ruhe(); await this.pruefe('Klick „' + n.slice(0, 60) + '“'); return true;
+    this.geklickt.push(n); { const e = t ? t[0] : kasten[o.nr || 0][0]; if (e.gruppe) this.eingaben.push({ seite: s.titel.slice(0, 2).join(' / '), wer: e.ueber === e.gruppe ? '' : e.ueber, frage: e.gruppe, antwort: n + (e.an === 'true' || e.wert === true ? ' (wieder abgewählt)' : '') }); } await this.ruhe(); await this.pruefe('Klick „' + n.slice(0, 60) + '“'); return true;
   }
   async druecke(l, kasten) { if (kasten) { const id = await l.getAttribute('id'), lab = id ? this.p.locator('label[for="' + id + '"]').filter({ visible: true }).first() : null; if (lab && await lab.count()) return lab.click(); try { await l.click({ timeout: 1500 }); return; } catch (e) { return l.locator('xpath=ancestor::label[1]').click(); } } return l.click(); }
   // Das n-te Sichtbare, gleiche Regel wie LIES
   async sichtbar(l, n) { const i = await l.evaluateAll((alle, nr) => { const g = (e) => { if (!e.getClientRects().length) return false; for (let d = e.closest('details:not([open])'); d; d = d.parentElement && d.parentElement.closest('details:not([open])')) { const k = d.querySelector(':scope > summary'); if (!k || !k.contains(e)) return false; } const s = getComputedStyle(e); if (s.visibility === 'hidden' || +s.opacity === 0) return false; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && !e.closest('[inert]'); }; let z = -1; for (let k = 0; k < alle.length; k++) if (g(alle[k]) && ++z === nr) return k; return -1; }, n); return l.nth(i); }
+  nrVon(s, t) { return s.felder.filter((f, i) => i <= t[1] && f.name === t[0].name && f.kopf === t[0].kopf).length; }
   feldNr(s, was, o = {}) { const l = s.felder.map((f, i) => [f, i]).filter(([f]) => !/^(radio|checkbox)$/.test(f.art) && (was instanceof RegExp ? was.test(f.name) || was.test(f.gruppe + ' ' + f.name) : f.name === was) && (!o.kopf || o.kopf.test(f.kopf)) && (!o.gruppe || o.gruppe.test(f.gruppe))); return l[o.nr || 0]; }
   // In ein Feld tippen wie ein Mensch: hineinklicken, Altes markieren, tippen, mit Tab weiter
   async tippe(was, wert, o = {}) {
@@ -73,7 +76,7 @@ class Mensch {
     const wurzel = s.fenster ? this.p.locator('dialog[open],[role=dialog][aria-modal=true]').filter({ visible: true }).last() : this.p.locator('body'), l = await this.sichtbar(wurzel.locator('input:not([type=hidden]):not([type=file]),select,textarea'), t[1]);
     if (t[0].art === 'select') { const w = t[0].wahl.find((x) => (wert instanceof RegExp ? wert.test(x) : x === wert)); if (!w) { this.fund('ernst', 'Auswahl „' + t[0].name + '“ kennt „' + wert + '“ nicht: ' + t[0].wahl.slice(0, 12).join(' | ')); return false; } await l.selectOption({ label: await l.evaluate((e, x) => [...e.options].find((q) => q.textContent.replace(/[\u00ad]/g, '').replace(/\s+/g, ' ').trim() === x).label, w) }); wert = w; }
     else { await l.click(); await this.p.keyboard.press('ControlOrMeta+A'); await this.p.keyboard.press('Delete'); await this.p.keyboard.type(String(wert), { delay: 4 }); await this.p.keyboard.press('Tab'); }
-    await this.p.waitForTimeout(60); this.getippt.push({ frage: t[0].gruppe || t[0].kopf, feld: t[0].name, wert: String(wert), seite: s.titel.slice(0, 2).join(' / ') }); await this.ruhe();
+    await this.p.waitForTimeout(60); this.eingaben.push({ seite: s.titel.slice(0, 2).join(' / '), wer: t[0].kopf, nr: s.felder.filter((f) => f.name === t[0].name && f.kopf === t[0].kopf).length > 1 ? this.nrVon(s, t) : undefined, frage: (t[0].gruppe && t[0].gruppe !== t[0].kopf ? t[0].gruppe + ': ' : '') + t[0].name, antwort: String(wert) }); this.getippt.push({ frage: t[0].gruppe || t[0].kopf, feld: t[0].name, wert: String(wert), seite: s.titel.slice(0, 2).join(' / ') }); await this.ruhe();
     const nach = this.feldNr(await this.lies(), was, o); if (nach && !gleichWert(nach[0].wert, wert)) this.fund('ernst', 'Feld „' + t[0].name + '“: getippt „' + wert + '“, da steht „' + nach[0].wert + '“'); await this.pruefe('„' + t[0].name.slice(0, 40) + '“ = ' + wert); return true;
   }
   // Auf „Dateien auswählen“ klicken und im Fenster des Betriebssystems diese Dateien nehmen
