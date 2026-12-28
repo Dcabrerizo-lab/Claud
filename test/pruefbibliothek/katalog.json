@@ -8511,6 +8511,82 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-leseblatt",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Lese-Blatt und Blatt zum Abschreiben: jede gestellte Frage je Person mit Ja, Nein (nur bestätigt) oder „Noch offen“; Konto, Rentennummer und Steuer-ID je Person als „trägst du selbst ein“, Werte nie auf dem Blatt; Abgabestelle je Antrag, nie die Herkunft des Vordrucks",
+   "herkunft": "Prüfer-Funde 28.12.2026 (Verneintes fehlte, falsche Abgabestelle)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-leseblatt.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-check-frage-da",
+   "bereich": "Bedienung",
+   "pruefung": "Antrag verlassen, egal wie (Später weitermachen, Zurück, Menü, Adresse, Browser zurück): Unterscheiden sich Antrag und Check, steht die Frage „Diese Angaben auch für den Check nutzen?“ sichtbar und genau einmal über dem Ergebnis. Gegenprobe: gleiche Angaben, keine Frage",
+   "herkunft": "Prüferfund 28.12.2026: Nach „Später weitermachen“ blieb das Ergebnis still auf dem alten Stand",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-check-frage-browser.js#check-frage-da"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "sp-nackte-textnamen",
+   "bereich": "Sprachen",
+   "pruefung": "Kein nackter Textname (wie „hilfe.fach.6“) und kein leerer Text auf dem Bildschirm: alle Seiten, Briefe, Hilfe, Antragsmappe, Klientenblatt, auch zugeklappte Teile, Beschriftungen und Platzhalter; Ratsuchende, Beratung und Klientenansicht in 13 Sprachen und Einfacher Sprache; kein Textname doppelt in einer Sprachdatei (test/test-sprachen-je-app.js)",
+   "herkunft": "Fund 28.12.2026 (Zeile ohne Text in der Hilfe für Fachkräfte)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-nackte-textnamen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "sp-fachkraft-sie",
+   "bereich": "Sprachen",
+   "pruefung": "Fachkräfte werden mit „Sie“ angesprochen, wo nur sie den Text sehen (Sprachdateien Deutsch, Einfache Sprache und Fachsprache, eingebaute Texte der Beratungsseiten, Fallliste, Für Fachkräfte, Hilfe, Klientenblatt, Hinweis vor der Klientenansicht; Handy und PC); Gegenprobe: Blatt für den Klienten und Startseite für Ratsuchende duzen weiter",
+   "herkunft": "Entscheidung David 28.12.2026",
+   "art": "automatisch",
+   "risiko": "niedrig",
+   "test": [
+    "test/test-fachkraft-sie.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "be-zweite-arbeit",
    "bereich": "Bedienung",
    "pruefung": "Fehlerart „Papier ersetzt still eine andere Angabe derselben Art“: Lohnabrechnung einer zweiten Firma → drei gleich starke Knöpfe (statt des alten, beides, so lassen), bei mehreren Löhnen Frage welcher, abweichender Arbeitgeber genannt; Übersicht = Akte; andere Löhne, Einnahmen und die Anschrift der ersten Arbeit bleiben; Gegenproben gleicher Lohn, gleiche Firma, kein Lohn",
@@ -9731,6 +9807,25 @@
    "test": [
     "test/test-fehltipp.js#fehltipp",
     "test/test-fehltipp-speicher.js#fehltipp-speicher"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-person-felder",
+   "bereich": "Bedienung",
+   "pruefung": "Nach „Ja, eine andere Person“ bleiben auf der Karte nur Rolle, neuer Name, neues Geburtsdatum und die Anschrift des Haushalts (nicht die einer Person, die woanders lebt). Jedes Feld aus dem Code bekommt eine Spur, danach steht nichts davon in Vordruck, Blatt, Brief, Vorschlag oder Weitergabe, und das Ergebnis ist gleich, egal was die alte Person geantwortet hatte. Geburtsort und Staatsangehörigkeit werden neu gefragt; auch Aufenthalt, Einreise, EU und Verpflichtungserklärung bleiben nicht stehen",
+   "herkunft": "Prüferfund 28.12.2026: Geburtsname, Geburtsort, Geburtsland und Staatsangehörigkeit der alten Person blieben stehen",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-person-felder.js#person-felder"
    ],
    "fassungen": [
     "start"

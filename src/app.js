@@ -4684,7 +4684,11 @@
   function vgKopieName(n) { var x = n; while (x.length > 1 && Vorgaenge.nameSauber(t('vg.kopieName', { name: x })) !== t('vg.kopieName', { name: x }).replace(/\s+/g, ' ').trim()) x = x.slice(0, -1).trim(); return t('vg.kopieName', { name: x }); }
   function vgName(v) { return v && v.name ? v.name : t('vg.ohneName'); }
   function vgDatum(ms) { return Fmt.datum(new Date(ms), lang); }
-  function vgMsg(txt) { var m = $(aktAnsicht === 'einst' ? 'vgMsgS' : 'vgMsg'); if (txt) txt += elAbbruchText(); if (m) m.textContent = txt; } // Meldung in „Mein Ordner“ und in „Sicherheit und Daten“
+  function vgMsg(txt) { // Meldung in „Mein Ordner“ und in „Sicherheit und Daten“
+    var m = $(aktAnsicht === 'einst' ? 'vgMsgS' : 'vgMsg'), ab = txt ? elAbbruchText() : '', h = $('vgFehler'); if (txt) txt += ab; if (m) m.textContent = txt;
+    // Beratung am PC: Der Reiter „Angaben“ zeigt diese Zeile nicht. „Einlesen abgebrochen“ steht dann oben, bis zur nächsten Meldung. Test [bw-faelle-neu]
+    if (ab && berWeit()) vgHinweis(ab.trim(), 'einlesen'); else if (h && h.getAttribute('data-art') === 'einlesen') h.hidden = true;
+  }
   // Vor dem Löschen: alte Meldung („… ist geöffnet“) weg, vgRender übernähme sie sonst in die neue Liste. Test [p4-ordner]
   function vgMsgLeer() { ['vgMsg', 'vgMsgS'].forEach(function (id) { if ($(id)) $(id).textContent = ''; }); }
   // Lief beim Wechsel des Vorgangs ein Einlesen (Brief prüfen), steht einmal „Einlesen abgebrochen …“ an der nächsten Meldung (sonst wartet man vergeblich)
@@ -6279,6 +6283,13 @@
       textAusgeben: function (text, titel, msg) { if (!NATIVE) { schreibenDrucken(text); return; } schreibenAusgeben({ value: text }, titel, plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen', msg); },
       mappe: function (id) { herkunft = {}; mappeVonHier(id); },
       veraltet: function (id) { return !!window.AntragswegApp && AntragswegApp.veraltet(id); }, // Angaben nach dem Erzeugen der Formulare geändert (src/formular-stand.js)
+      // Hat SoLo dazu schon etwas erzeugt? Formular oder Blatt (akte.erzeugt), kurzer Brief (akte.vorab), Schreiben der Antragsmappe gedruckt, geteilt oder kopiert (mappeBriefe). Test [vorbereitet-echt]
+      erstellt: function (id) {
+        if (haken['brief|' + id]) return true;
+        var a = null; Store.get('lotse.akte', function (v) { try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } }); if (!a) return false;
+        var k = { hlu: 'gsa', bab: 'bafoeg' }[id] || id, vorab = (a.vorab || {})[{ kiz: 'kinderzuschlag', pflege: 'pflegegrad', gsa: 'sozialhilfe', uvg: 'unterhaltsvorschuss', but: 'bildung', lpg: 'landespflegegeld' }[k] || k] || {};
+        return !!(a.erzeugt || {})[k] || Object.keys(vorab).some(function (p) { return !!vorab[p] && !!(vorab[p].gedruckt || vorab[p].ab === 'ja'); });
+      },
       ausfuellen: antragswegFuer, alleAusfuellen: function () { return window.AntragswegApp ? AntragswegApp.alle() : []; },
       // „Bescheid prüfen“ (Stand „Bescheid da“): Prüfung der Stelle öffnen, Datum aus „Meine Anträge“ nur in ein leeres Feld
       bescheid: function (art, datum, nachWid) { oeffneVon('briefe', false); briefOeffnen(art); if ((datum || nachWid) && window.PruefpaketLesen && window.PruefpaketLesen.datum) window.PruefpaketLesen.datum(art, datum, nachWid); }
@@ -6448,7 +6459,7 @@
       // Auswahl der Anträge (Startkachel „Antrag ausfüllen“): Ergebnis des Checks, Wege zum Check und zur Antragsmappe
       name: function (id) { return Rules.NAMES[id] || id; },
       passend: function () { return started && edited && lastOut ? lastOut.results.filter(function (r) { return (r.level === 'ja' || r.level === 'vielleicht') && !gekoppelt(r); }).map(function (r) { return { id: r.id, level: r.level }; }) : []; },
-      abgeschickt: function (id) { return !!window.Antraege && Antraege.liste().some(function (x) { return x.id === id && x.s !== 'vor'; }); }, geschlossen: function () { if (window.Antraege) Antraege.render(); if (pickedIds().length) buildMappe(); /* Mappe hinter dem Antrag: Antwort „Wohnort geheim?“ gilt sofort */ if (aktAnsicht === 'briefe' && briefArt) { briefAuffrischen(briefArt); briefAbgleich(); } }, // letztes: im Antrag oder auf der Seite danach wurde vielleicht etwas geändert
+      abgeschickt: function (id) { return !!window.Antraege && Antraege.liste().some(function (x) { return x.id === id && x.s !== 'vor'; }); }, spaeter: function () { if (window.Spaeter) Spaeter.fertig(); }, geschlossen: function () { if (window.Antraege) Antraege.render(); if (pickedIds().length) buildMappe(); /* Mappe hinter dem Antrag: Antwort „Wohnort geheim?“ gilt sofort */ if (aktAnsicht === 'briefe' && briefArt) { briefAuffrischen(briefArt); briefAbgleich(); } }, // letztes: im Antrag oder auf der Seite danach wurde vielleicht etwas geändert
       zumCheck: function () { oeffneVon('leistungen', false); },
       mappe: function () { return started && edited && lastOut && $('mappeMake') ? function () { mappeVonHier(); } : null; },
       // Leere amtliche Vordrucke beim Amt holen (nur App, Plugin Vordruck: feste Adressen im Paket, keine Angaben in der Anfrage). Browser: null → selbst laden
@@ -6687,7 +6698,9 @@
   // die Stelle den Schalter unter „Für Fachkräfte“ eingeschaltet hat. SoLo Pflege & Rente: nie. Tests [statistik], [statistik-dom].
   function statDarf() { return !VAR_PFLEGE && !!beratung && fachFrei() && !!(tresor && tresor.bereit && tresor.bereit()); }
   function statZaehle(kat, code, opt) { if (window.Statistik) Statistik.zaehle(kat, code, opt); }
-  function statAntraege() { pickedIds().forEach(function (r) { statZaehle('antrag', r.id, { einmal: true }); }); } // Antragsmappe ausgegeben: je Leistung einmal
+  function statAntraege() { pickedIds().forEach(function (r) { statZaehle('antrag', r.id, { einmal: true }); }); mappeBriefe(); } // Antragsmappe ausgegeben: je Leistung einmal
+  // Schreiben der Mappe gedruckt, geteilt, gespeichert oder kopiert: erst damit gilt der Antrag als „Vorbereitet“ (Antraege.init erstellt)
+  function mappeBriefe() { var neu = false; briefIds().forEach(function (r) { if (!haken['brief|' + r.id]) { haken['brief|' + r.id] = true; neu = true; } }); if (neu) Store.set('lotse.haken', JSON.stringify(haken)); }
   function statGeaendert() { vgKopf(); if (window.Faelle) Faelle.zeichnen(); if (window.Design && window.Design.leiste) window.Design.leiste(); } // Statistik an/aus, Beratung gezählt: Knopf „Beratung abschließen“ und Kennzahl neu
   // Zeit im Fall: im Tresor wie die Statistik (tresor.zeit/zeitSetzen), Uhr ohne Sprünge (performance.now); Eingaben höchstens alle 5 Sekunden gemeldet
   if (window.Fallzeit) {
@@ -6739,7 +6752,7 @@
       leer: vgLeer, // gemeinsame Leer-Prüfung (alle Bereiche), Prüfrunde 5 F1
       checkDa: function (roh) { return !!(window.Weitergabe && Weitergabe.stateBefuellt) && Weitergabe.stateBefuellt((function () { try { return JSON.parse(roh); } catch (e) { return null; } })()); }, // Farbmarke „Check“ (F2)
       anlegen: function (feld) { return faelleAn() ? vgAnlegenKern(feld) : ''; },
-      abbruchText: elAbbruchText, // „Einlesen abgebrochen …“ einmal an der Meldung nach dem Anlegen (src/faelle.js)
+      angelegt: function (name) { bwZuOrdner(true); vgMsg(t('vg.geoeffnet', { name: name })); }, // neuer Fall: gleich darin, wie ein Tipp auf die Zeile („Einlesen abgebrochen …“ hängt vgMsg an)
       // Zeile: Fall öffnen und zu „Mein Ordner“
       oeffnen: function (id) {
         if (!faelleAn()) return;
@@ -6844,7 +6857,7 @@
       unterlagenUe: function () { var i = started && edited && lastOut ? kbInhalt(null) : null; return i ? i.unterlagen.filter(function (x) { return x.items.length; }) : []; }, schritteUe: function () { var i = started && edited && lastOut ? kbInhalt(null) : null; return i ? i.hilfen.filter(function (x) { return x.schritt; }).map(function (x) { return { id: x.id, text: x.name + ': ' + x.schritt }; }) : []; },
       unterlagen: function () { var i = apInhalt(); return i ? i.unterlagen.filter(function (x) { return x.items.length; }) : []; },
       schritte: function () { var i = apInhalt(); return i ? i.hilfen.filter(function (x) { return x.schritt; }).map(function (x) { return { id: x.id, text: x.name + ': ' + x.schritt }; }) : []; },
-      antraege: function () { return window.Antraege ? Antraege.liste().map(function (x) { return { id: x.id, text: I18N.de['ant.s.' + x.s] || '' }; }) : []; },
+      antraege: function () { return window.Antraege ? Antraege.liste().map(function (x) { return { id: x.id, text: (x.s !== 'vor' || x.fertig) && I18N.de['ant.s.' + x.s] || '' }; }) : []; },
       name: function (id) { return Rules.NAMES[id] || id; },
       lesen: function (k) { var r = null; if (faelleAn()) Store.get(k, function (v) { r = v; }); return r; },
       schreiben: function (k, v) { if (!faelleAn()) return false; if (v == null) { Store.remove(k); return true; } return Store.set(k, v) !== false; },
