@@ -7855,4 +7855,6 @@
 "Nimm den Antrag ohne Formular oder fülle das leere Formular selbst aus. Deine Angaben sind gespeichert.":"از درخواست بدون فرم استفاده کنید یا فرم خالی را خودتان پر کنید. اطلاعات شما ذخیره شده است.",
 "Nimm das Blatt zum Abschreiben und fülle das leere Formular selbst aus. Deine Angaben sind gespeichert.":"از برگه رونویسی استفاده کنید و فرم خالی را خودتان پر کنید. اطلاعات شما ذخیره شده است.",
 "Ja, stimmt so":"بله، درست است",
-"Beantworte zuerst die Frage zum Check.":"ابتدا به سؤال مربوط به بررسی پاسخ دهید."}
+"Beantworte zuerst die Frage zum Check.":"ابتدا به سؤال مربوط به بررسی پاسخ دهید.",
+"Das gilt, falls du es noch nicht getan hast.":"این در صورتی است که هنوز این کار را نکرده‌اید.",
+"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"علامت نخورده است، چون معمولاً هم‌زمان با این ممکن نیست: {1}. اداره‌ها این را بررسی می‌کنند."}

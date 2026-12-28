@@ -7855,4 +7855,6 @@
 "Nimm den Antrag ohne Formular oder fülle das leere Formular selbst aus. Deine Angaben sind gespeichert.":"استخدم الطلب بدون استمارة أو املأ الاستمارة الفارغة بنفسك. بياناتك محفوظة.",
 "Nimm das Blatt zum Abschreiben und fülle das leere Formular selbst aus. Deine Angaben sind gespeichert.":"استخدم ورقة النقل واملأ الاستمارة الفارغة بنفسك. بياناتك محفوظة.",
 "Ja, stimmt so":"نعم، هذا صحيح",
-"Beantworte zuerst die Frage zum Check.":"أجب أولاً عن السؤال المتعلق بالفحص."}
+"Beantworte zuerst die Frage zum Check.":"أجب أولاً عن السؤال المتعلق بالفحص.",
+"Das gilt, falls du es noch nicht getan hast.":"ينطبق هذا إذا لم تفعل ذلك بعد.",
+"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"لم يتم وضع علامة، لأنه في العادة لا يمكن الحصول عليه في الوقت نفسه مع: {1}. الدوائر تتحقق من ذلك."}

@@ -7855,4 +7855,6 @@
 "Nimm den Antrag ohne Formular oder fülle das leere Formular selbst aus. Deine Angaben sind gespeichert.":"Use the application without a form, or fill in the blank form yourself. Your details are saved.",
 "Nimm das Blatt zum Abschreiben und fülle das leere Formular selbst aus. Deine Angaben sind gespeichert.":"Use the sheet to copy from and fill in the blank form yourself. Your details are saved.",
 "Ja, stimmt so":"Yes, that is right",
-"Beantworte zuerst die Frage zum Check.":"Please answer the question about the check first."}
+"Beantworte zuerst die Frage zum Check.":"Please answer the question about the check first.",
+"Das gilt, falls du es noch nicht getan hast.":"This applies if you have not done so yet.",
+"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"Not ticked, because usually not at the same time as: {1}. The offices check this."}

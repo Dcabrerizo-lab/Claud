@@ -7855,4 +7855,6 @@
 "Nimm den Antrag ohne Formular oder fülle das leere Formular selbst aus. Deine Angaben sind gespeichert.":"Возьми заявление без бланка или заполни пустой бланк самостоятельно. Твои данные сохранены.",
 "Nimm das Blatt zum Abschreiben und fülle das leere Formular selbst aus. Deine Angaben sind gespeichert.":"Возьми лист для переписывания и заполни пустой бланк самостоятельно. Твои данные сохранены.",
 "Ja, stimmt so":"Да, верно",
-"Beantworte zuerst die Frage zum Check.":"Сначала ответь на вопрос о проверке."}
+"Beantworte zuerst die Frage zum Check.":"Сначала ответь на вопрос о проверке.",
+"Das gilt, falls du es noch nicht getan hast.":"Это нужно, если ты ещё не сделал(а) этого.",
+"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"Не отмечено, потому что, как правило, нельзя получать одновременно с: {1}. Это проверяют ведомства."}

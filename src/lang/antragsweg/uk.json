@@ -7855,4 +7855,6 @@
 "Nimm den Antrag ohne Formular oder fülle das leere Formular selbst aus. Deine Angaben sind gespeichert.":"Візьми заяву без бланка або заповни порожній бланк самостійно. Твої дані збережено.",
 "Nimm das Blatt zum Abschreiben und fülle das leere Formular selbst aus. Deine Angaben sind gespeichert.":"Візьми аркуш для переписування і заповни порожній бланк самостійно. Твої дані збережено.",
 "Ja, stimmt so":"Так, правильно",
-"Beantworte zuerst die Frage zum Check.":"Спочатку дай відповідь на запитання про перевірку."}
+"Beantworte zuerst die Frage zum Check.":"Спочатку дай відповідь на запитання про перевірку.",
+"Das gilt, falls du es noch nicht getan hast.":"Це потрібно, якщо ти ще не зробив(ла) цього.",
+"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"Не позначено, бо зазвичай не можна отримувати одночасно з: {1}. Це перевіряють установи."}
