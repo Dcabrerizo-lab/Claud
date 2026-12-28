@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-28",
- "testdateien": 509,
+ "testdateien": 510,
  "ausgeliefert": [
   "start"
  ],
@@ -10,7 +10,7 @@
   "start": {
    "name": "Start-Version",
    "ausgeliefert": true,
-   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-start.html)",
+   "quelle": "dist/solo-start.html",
    "funktionen": {
     "gesamt": 545,
     "getestet": 545,

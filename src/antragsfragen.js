@@ -90,6 +90,21 @@ var Antragsfragen = (function () {
     return { text: t, ist: function (k) { var v = q.lies(k); return Array.isArray(v) && !v.length && k.offen !== true; }, setz: function (k, an) { if (an) q.setz(k, []); } };
   }
   function beantwortet(e, k) { var ke = keineVon(e.q); return !leer(e.q.lies(k)) || !!(ke && ke.ist(k)); }
+  // Angefangene Zeile einer Liste („Weiterer Zeitraum“, nur der Monat gewählt): Manche Fragen können sie nicht speichern und ließen sie still weg (Fund 28.12.2026, Elterngeld; Test [liste-angefangen]).
+  // Nummern der Zeilen, von denen nach dem Speichern nichts übrig bliebe. Ganz leere Zeilen zählen nicht, auch nicht „Nein“ allein: Das speichern manche Fragen als leere Liste
+  function angefangen(e, zeilen) {
+    if (!e.q || e.q.art !== 'liste' || !Array.isArray(zeilen)) return []; var luecke = function (z) { var kk = Object.assign({}, kontext(c.akte, e.x), { eintrag: z }); return Object.keys(e.q.felder).some(function (f) { var u = e.q.felder[f]; return (!u.wenn || u.wenn(kk)) && !wert(u.frei, kk) && leer(u.lies ? u.lies(kk) : z[f]); }); }, nichts = function (z) { return Object.keys(z).every(function (f) { return leer(z[f]) || z[f] === 'nein' || (Array.isArray(z[f]) && !z[f].length); }); };
+    return zeilen.map(function (z, i) { return i; }).filter(function (i) { return !nichts(zeilen[i]) && luecke(zeilen[i]) && probe(function (a) { e.q.setz(kontext(a, e.x), [kopie(zeilen[i])]); var v = e.q.lies(kontext(a, e.x)); return !(Array.isArray(v) && v.some(function (y) { return !leer1(y); })); }) === true; });
+  }
+  // Solche Zeilen warten als Entwurf und halten die Frage offen, auch wenn der Rechenteil mit dem Rest zufrieden ist
+  function entwurfOffen(T) {
+    var d = Object.assign({}, c.akte.fragenEntwurf), l = []; if (S && S.vorher) Object.keys(S.neu || {}).forEach(function (n) { d[n] = S.neu[n].d; }); Object.keys(d).forEach(function (n) { // offene Seite: was gerade dasteht
+      if (n.indexOf(T.antrag + '{') !== 0 || !Array.isArray(d[n].wert)) return; try {
+        var x = JSON.parse(n.slice(T.antrag.length)), weg = false; ['person', 'stamm'].forEach(function (f) { if (typeof x[f] !== 'string') return; x[f] = (c.akte.personen || []).map(function (p) { return p.id; }).indexOf(x[f]); if (x[f] < 0) weg = true; });
+        delete x.frei; var e = weg ? null : eintrag(T, x); if (e && e.q && (!e.q.wenn || e.q.wenn(kontext(c.akte, x))) && angefangen(e, d[n].wert).length) l.push(Object.assign(x, { angefangen: true }));
+      } catch (_) { /* Entwurf passt nicht mehr */ }
+    }); return l;
+  }
   function hinweis(e) { return !!e.x.weiter; }
   function hinweisKey(e) { return e.key + '!' + (e.x.grund || '') + JSON.stringify(e.x.monate || ''); }
   function ruht(e) { return e.x.grund === 'pruefen' || istEnde(e); } // hält die Seite nicht auf: Die Person kann es hier nicht ändern
@@ -104,7 +119,7 @@ var Antragsfragen = (function () {
     var l = [], da = {};
     (nur ? [nur] : antraege().filter(function (T) { return !beendet[T.antrag]; })).forEach(function (T) {
       var liste = liesFehlende(T); if (c.akte.familienstandPruefen && txt(c.akte.personen[0].familienstand)) liste = liste.filter(function (x) { return !(x.id === 'familienstand' && (x.person === 0 || x.wer === 'A')); }).concat({ id: 'familienstand', seite: 'familie', person: 0, grund: 'haushaltNeu' });
-      var ohne = liste.filter(function (x) { return x.id === 'keinKind'; }); if (ohne.length) liste = ohne; // kein Antrag möglich: erklären, nichts weiter fragen
+      var ohne = liste.filter(function (x) { return x.id === 'keinKind'; }); if (ohne.length) liste = ohne; /* kein Antrag möglich: erklären, nichts weiter fragen */ else liste = liste.concat(entwurfOffen(T));
       var zu = {}; liste.forEach(function (x) { var q = frage(T, x); if (q && typeof q.verdeckt === 'function') (q.verdeckt(kontext(c.akte, x)) || []).forEach(function (id) { zu[id + '/' + x.person] = true; }); }); // erst nach diesem Bündel an der Reihe
       liste.forEach(function (x) {
         if (zu[x.id + '/' + x.person]) return;
@@ -182,7 +197,7 @@ var Antragsfragen = (function () {
   // Ausdrücklich Beantwortetes bleibt, Listen zum Ankreuzen nicht: Dort hieße das Nichtangekreuzte „nein“. Sie warten als Entwurf
   function verlassen(s) {
     if (!s || !s.vorher) return; if (!Object.keys(s.neu).length) { var d0 = JSON.parse(s.vorher); s.vorher = null; ersetze(c.akte, d0); return; } var l = s.neu, a = JSON.parse(s.vorher), d = a.fragenEntwurf = a.fragenEntwurf || {}; ersetze(c.akte, a); s.vorher = null; s.neu = {};
-    Object.keys(l).forEach(function (n) { var e = l[n].e; if (e.x.id === 'personGewechselt') { delete d[n]; return; } /* „andere Person“ gilt erst mit „Weiter“ */ if (e.q.buendel || e.q.art === 'mehr') { d[n] = l[n].d; return; } delete d[n]; try { eintragen(e, l[n].d); merken(e); } catch (_) { d[n] = l[n].d; } }); if (!Object.keys(d).length) delete c.akte.fragenEntwurf; sichern();
+    Object.keys(l).forEach(function (n) { var e = l[n].e; if (e.x.id === 'personGewechselt') { delete d[n]; return; } /* „andere Person“ gilt erst mit „Weiter“ */ if (e.q.buendel || e.q.art === 'mehr' || angefangen(e, l[n].d.wert).length) { d[n] = l[n].d; return; } delete d[n]; try { eintragen(e, l[n].d); merken(e); } catch (_) { d[n] = l[n].d; } }); if (!Object.keys(d).length) delete c.akte.fragenEntwurf; sichern();
   }
   // „Andere Wohnung?“, „Andere Krankenkasse?“ räumen auf und lassen sich nicht zurücklesen. Umentscheiden heißt deshalb: Stand vor der Seite, alle anderen Antworten der Seite noch einmal, dann die neue
   function einmalig(e) { return e.x.id === 'umgezogen' || e.x.id === 'personGewechselt' || /^gleich:/.test(e.x.id); }
@@ -192,7 +207,7 @@ var Antragsfragen = (function () {
   }
   // Kürzel einer Frage für die Akte (nie die Antwort); Personen über ihre Kennung, nicht über die Reihenfolge
   function fuerAkte(e) {
-    var o = {}, id = function (i) { return ((c.akte.personen || [])[i] || {}).id || ''; }; Object.keys(e.x).forEach(function (f) { if (!/^(grund|weiter|monate|name|kind|wen|ausweg|form|ids)$/.test(f)) o[f] = f === 'person' || f === 'stamm' ? id(e.x[f]) : e.x[f]; }); if (e.frei) o.frei = e.frei; return o;
+    var o = {}, id = function (i) { return ((c.akte.personen || [])[i] || {}).id || ''; }; Object.keys(e.x).forEach(function (f) { if (!/^(angefangen|grund|weiter|monate|name|kind|wen|ausweg|form|ids)$/.test(f)) o[f] = f === 'person' || f === 'stamm' ? id(e.x[f]) : e.x[f]; }); if (e.frei) o.frei = e.frei; return o;
   }
   function merken(e) {
     var o = fuerAkte(e);
@@ -341,7 +356,7 @@ var Antragsfragen = (function () {
         var fw = feldBauen(u, kk, u.lies ? u.lies(kk) : z[f], function (neu, ganz) { if (u.setz) u.setz(kk, neu); else z[f] = neu; setz(gefuellt(), ganz); }, pfad + '.' + i + '.' + f, !!wert(u.frei, kk)); if (wert(u.frei, kk)) fw.setAttribute('data-af-frei', ''); if (u.kurz === true) fw.classList.add('kurz'); b.appendChild(fw);
         if (u.art === 'wahl' && leer(u.lies ? u.lies(kk) : z[f]) && istLang(u, kk, wert(u.wahl, kk) || [])) warten = true; // lange Liste: erst wählen, dann erscheinen Betrag und Zeitraum
       });
-      if (!eine && (l.length > 1 || ke)) b.appendChild(knopf('aw-link', 'Entfernen', function () { l.splice(i, 1); langStand = {}; setz(gefuellt(), 'h'); })); w.appendChild(b);
+      if (!eine && (l.length > 1 || ke || !leer1(z))) b.appendChild(knopf('aw-link', 'Entfernen', function () { l.splice(i, 1); langStand = {}; setz(gefuellt(), 'h'); })); w.appendChild(b);
     });
     var r = el('div', 'aw-reihe'), dazu; if (!eine && l.length < (q.max || 20)) { dazu = knopf('aw-plus', '+ ' + (l.length ? q.neu || 'Weiterer Eintrag' : 'Hinzufügen'), function () { l.push({}); setz(null, pfad + '.' + (l.length - 1)); }); dazu.setAttribute('data-af-id', pfad + ':neu'); r.appendChild(dazu); }
     if (ke && l.every(leer1)) { var kn = knopf('aw-chip', ke.text, function () { zeilenStand[pfad] = keine ? [{}] : []; ke.setz(k, !keine); setz(null, '#' + pfad + ':keine'); }); kn.setAttribute('aria-pressed', String(!!keine)); kn.setAttribute('data-af-id', pfad + ':keine'); r.appendChild(kn); }
@@ -384,7 +399,7 @@ var Antragsfragen = (function () {
     var schon = einmalig(e) && S && S.vorher ? S.neu[entwurfKey(e)] : null, k = kontext(schon ? JSON.parse(S.vorher) : c.akte, e.x); k.offen = !!istOffen; var q = e.q, w, g = grundtext(e), kasten = e.x.grund && g ? el('p', 'aw-warum', g) : null;
     if (!bedienbar(q, k) || e.x.id === 'keinKind') { w = el('div', 'aw-karte aw-offen'); w.setAttribute('data-af', pfadVon(e)); if (q) w.appendChild(el('p', '', txt(wert(q.text, k)))); if (g) w.appendChild(el('p', '', g)); if (q && txt(wert(q.hilfe, k))) w.appendChild(el('p', 'aw-klein', txt(wert(q.hilfe, k)))); return w; }
     var mit = !!e.streit && !!S.auf && !!S.auf[e.streit] && !!S.auf[e.streit].x.grund; if (kasten && S.liste.some(function (y) { return y.streit === e.key; })) kasten.textContent += ' Prüfe auch die umrandete Antwort dazu.'; w = el('div', 'aw-frage' + (kasten || mit ? ' aw-streit' : '')); if (kasten) w.appendChild(kasten);
-    var bk = istOffen || e.frei ? schonDa(e) : [], v0 = q.lies(k); if (bk.length && schreibbar(e, bk)) v0 = bk[0].wert; if (istOffen && !e.x.grund && !zeilenStand[pfadVon(e)] && (AUSWAHL.test(q.art) || q.art === 'liste') && vorschlag(e)) v0 = q.art === 'liste' ? ohneAuswahl(q, v0) : undefined; if (schon) v0 = schon.d.wert; k.folge = !!e.unter;
+    var bk = istOffen || e.frei ? schonDa(e) : [], v0 = q.lies(k); if (bk.length && schreibbar(e, bk)) v0 = bk[0].wert; if (istOffen && !e.x.grund && !zeilenStand[pfadVon(e)] && (AUSWAHL.test(q.art) || q.art === 'liste') && vorschlag(e)) v0 = q.art === 'liste' ? ohneAuswahl(q, v0) : undefined; if (schon) v0 = schon.d.wert; var ew = q.art === 'liste' && S && S.neu && S.neu[entwurfKey(e)]; if (ew && angefangen(e, ew.d.wert).length) v0 = ew.d.wert; k.folge = !!e.unter;
     if (/^(text|zahl|datum|monat|betrag)$/.test(q.art)) w.classList.add('aw-halb'); w.appendChild(feldBauen(q, k, v0, function (v, ganz) { if (v !== null) { if (leer(v)) vorschlagWeg(e); setzen(e, v); } else { notieren(e, null); sichern(); } if (ganz) zeichnen(ganz); }, pfadVon(e), !!e.frei, folge)); if (bk.length) schonDaBauen(w, e, k, bk);
     if (q.art === 'liste' && e.x.grund === 'widerspruch' && !e.x.bekannt && keineVon(q)) w.appendChild(knopf('aw-chip', 'Die Beträge stimmen', function () { setzen(e, kopie(q.lies(kontext(c.akte, e.x)))); zeichnen('h'); })); // Gegenstück zum Knopf „keine“
     // Widerspricht einer Angabe aus einem anderen Antrag (src/leistungen-bekannt.js): ändern oder bestätigen. Steht beides in diesem Antrag, hilft nur ändern
@@ -581,16 +596,17 @@ var Antragsfragen = (function () {
   function weiter(s, m) {
     vorbereiten(); sichtbaresSpeichern(sichtbare(s)); var vor = s.liste.length, da = sichtbare(s), l = {}; offen().forEach(function (e) { l[e.key] = e; }); if (s.liste.length > vor) { zeichnen('h'); return; }
     var fehlt = da.filter(function (e) { return !e.frei && l[e.key] && !hinweis(l[e.key]) && !ruht(l[e.key]) && bedienbar(e.q, kontext(c.akte, e.x)) && !weissOffen(e) && l[e.key].x.grund !== 'haushaltNeu'; });
+    var halb = {}; da.forEach(function (e) { var z = angefangen(e, zeilenStand[pfadVon(e)]); if (!z.length) return; halb[e.key] = z; if (fehlt.indexOf(e) < 0) fehlt.push(e); }); // angefangene Zeile: nie still weglassen, auch nicht bei einer freiwilligen Frage
     // Ankreuzliste mit verborgenen Punkten: erst zeigen, sonst hieße Ungesehenes „nein“
     var verborgen = [].slice.call(box.querySelectorAll('[data-af-verborgen="mehr"]')).map(function (x) { return x.getAttribute('data-af'); }).filter(function (pf) { return da.some(function (e) { return (pf === pfadVon(e) || pf.indexOf(pfadVon(e) + '.') === 0) && (l[e.key] || s.neu[entwurfKey(e)]); }); });
     if (verborgen.length) { var erster = [].slice.call(box.querySelectorAll('[data-af-id]')).filter(function (x) { return x.getAttribute('data-af-id') === verborgen[0] + ':weitere'; })[0]; verborgen.slice(1).forEach(function (pf) { langStand[pf] = 'auf'; }); erster.click(); m = box.querySelector('.aw-meldung'); m.textContent = 'Es gibt noch weitere Punkte. Kreuze an, was stimmt. Tippe dann auf „Weiter“.'; return; }
     if (fehlt.length) {
       zeichnen('h'); m = box.querySelector('.aw-meldung'); var erste = null;
       fehlt.forEach(function (e) {
-        var w = [].slice.call(box.querySelectorAll('[data-af]')).filter(function (x) { return x.getAttribute('data-af') === pfadVon(e); })[0]; if (!w) return; var v = e.q.lies(kontext(c.akte, e.x)), t = l[e.key].x.grund ? 'Bitte prüfe diese Antwort.' : leer(v) ? (/^(jn|wahl|person)$/.test(e.q.art) ? 'Bitte wähle eine Antwort.' : 'Hier fehlt noch etwas.') : { datum: 'Bitte so eintragen: Tag.Monat.Jahr, zum Beispiel 04.05.1990.', monat: 'Bitte so eintragen: Monat.Jahr, zum Beispiel 09.2027.', betrag: 'Bitte nur den Betrag eintragen, zum Beispiel 450 oder 450,50.', zahl: 'Bitte prüfe diese Zahl.', liste: 'Hier fehlt noch etwas, oder eine Angabe ist nicht richtig geschrieben.' }[e.q.art] || 'Bitte prüfe diese Angabe.';
+        var w = [].slice.call(box.querySelectorAll('[data-af]')).filter(function (x) { return x.getAttribute('data-af') === pfadVon(e); })[0]; if (!w) return; var v = e.q.lies(kontext(c.akte, e.x)), t = l[e.key] && l[e.key].x.grund ? 'Bitte prüfe diese Antwort.' : leer(v) ? (/^(jn|wahl|person)$/.test(e.q.art) ? 'Bitte wähle eine Antwort.' : 'Hier fehlt noch etwas.') : { datum: 'Bitte so eintragen: Tag.Monat.Jahr, zum Beispiel 04.05.1990.', monat: 'Bitte so eintragen: Monat.Jahr, zum Beispiel 09.2027.', betrag: 'Bitte nur den Betrag eintragen, zum Beispiel 450 oder 450,50.', zahl: 'Bitte prüfe diese Zahl.', liste: 'Hier fehlt noch etwas, oder eine Angabe ist nicht richtig geschrieben.' }[e.q.art] || 'Bitte prüfe diese Angabe.';
         // Liste: rot wird nur, was wirklich fehlt, nie ein freiwilliges oder schon beantwortetes Feld (Fund 27.12.2026: Beim anderen Elternteil war alles rot, auch „(freiwillig)“; Test [liste-fehlt])
-        var luecken = e.q.art !== 'liste' ? [] : [].slice.call(w.querySelectorAll('[data-af]')).filter(function (x) { if (x.hasAttribute('data-af-frei') || x.closest('[data-af-frei]')) return false; var i = x.querySelector('input,textarea'); return x.tagName === 'FIELDSET' ? !!x.querySelector('.aw-chip') && !x.querySelector('[aria-pressed="true"]') : !!i && !txt(i.value); });
-        if (luecken.length) luecken.forEach(function (x) { x.classList.add('fehlt'); var i = x.querySelector('input,textarea'); if (i) i.setAttribute('aria-invalid', 'true'); });
+        var nurDiese = halb[e.key] && (!l[e.key] || l[e.key].x.angefangen) ? halb[e.key].map(function (i) { return pfadVon(e) + '.' + i + '.'; }) : null, luecken = e.q.art !== 'liste' ? [] : [].slice.call(w.querySelectorAll('[data-af]')).filter(function (x) { if (nurDiese && !nurDiese.some(function (p) { return x.getAttribute('data-af').indexOf(p) === 0; })) return false; var fr = x.closest('[data-af-frei]'); if (fr && (fr !== w || !nurDiese)) return false; var i = x.querySelector('input,textarea'); return x.tagName === 'FIELDSET' ? !!x.querySelector('.aw-chip') && !x.querySelector('[aria-pressed="true"]') : !!i && !txt(i.value); });
+        if (luecken.length) luecken.forEach(function (x) { x.classList.add('fehlt'); var i = x.querySelector('input,textarea'); if (i) i.setAttribute('aria-invalid', 'true'); var fp = x.querySelector('[data-af-fehler]'); if (fp && halb[e.key]) fp.textContent = x.tagName === 'FIELDSET' ? 'Bitte wähle eine Antwort.' : 'Hier fehlt noch etwas.'; });
         else w.classList.add('fehlt'); if (!luecken.length) [].slice.call(w.querySelectorAll('input,textarea')).filter(function (n) { return !n.closest('.aw-folge') || w.closest('.aw-folge') === n.closest('.aw-folge'); }).forEach(function (n) { if (e.q.art !== 'liste' || !txt(n.value)) { n.setAttribute('aria-invalid', 'true'); } }); var p = [].slice.call(w.querySelectorAll('[data-af-fehler]')).filter(function (x) { return x.closest('[data-af]') === w; }).pop(); if (p) p.textContent = t; erste = erste || (luecken[0] || w).querySelector('[aria-invalid]') || (luecken[0] || w).querySelector('input,textarea,button');
       });
       if (s.liste.some(personFrage)) { m.textContent = 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.'; return; }

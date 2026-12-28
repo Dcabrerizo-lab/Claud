@@ -131,6 +131,7 @@ node test/test-antragsfragen.js 4/5
 node test/test-antragsfragen.js 5/5
 node test/test-antragsfragen-schleife.js
 node test/test-schirm-funde.js
+node test/test-liste-angefangen.js
 node test/test-einmal-eingeben.js
 node test/test-quelle-gilt.js
 node test/test-haushalt-weniger.js
