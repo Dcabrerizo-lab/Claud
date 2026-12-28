@@ -89,6 +89,9 @@ function finde(d) {
   document.querySelectorAll('[data-fv]').forEach((e) => e.removeAttribute('data-fv'));
   let el = null;
   if (d.id) { el = document.getElementById(d.id); if (el && !sichtbar(el)) return false; /* da, aber gerade nicht zu sehen (z. B. im Menü): nie einen anderen Knopf mit demselben Text nehmen */ }
+  if (!el && /(^| )af-id=/.test(d.kn || '')) { // Antwort im Antrag: nur genau diese, nie eine andere mit demselben Text („Ja“)
+    el = [...document.querySelectorAll('[data-af-id]')].filter(sichtbar).find((e) => (' ' + d.kn + ' ').includes(' af-id=' + e.getAttribute('data-af-id') + ' ')); if (!el) return false;
+  }
   if (!el) {
     const L = window.__fvLage();
     let wurzel = document;
