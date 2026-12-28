@@ -127,13 +127,13 @@
   "KG1": {
    "fassung": "KG1-2025-09",
    "text": [
-    "7fa03745161b",
+    "4abb08391e65",
     "474984bebec3",
     "7852531e862d",
     "6ff721f0382d",
     "09736947397b"
    ],
-   "geprueft": "2026-12-27",
+   "geprueft": "2026-12-28",
    "links": [
     "/datei/anlage-eu-zum-hauptantrag-kindergeld-kg1-aneu-_ba031900.pdf",
     "/datei/erklaerung-pflegekind-kg12a_ba056445.pdf",
@@ -202,13 +202,13 @@
    ]
   },
   "KIZ1ANA": {
-   "fassung": "KIZ1ANA-2026-07",
+   "fassung": "KIZ1ANA-2027-01",
    "text": [
-    "09d37681c644",
-    "6cae97b04fd6",
+    "a4449ef8de55",
+    "1e1f60f9e718",
     "9c519bce1b65"
    ],
-   "geprueft": "2026-12-27",
+   "geprueft": "2026-12-28",
    "links": [
     "/datei/erklaerung-kiz5c_ba036530.pdf",
     "/datei/erklaerung-kiz6_ba034560.pdf",
@@ -235,12 +235,12 @@
    ]
   },
   "KIZ1K": {
-   "fassung": "KIZ1K-2026-02",
+   "fassung": "KIZ1K-2027-01",
    "text": [
-    "ccf5fd7c9a4c",
-    "1f95fc728df3"
+    "ba7a6f45c838",
+    "abe33c4afcb0"
    ],
-   "geprueft": "2026-12-27",
+   "geprueft": "2026-12-28",
    "links": [
     "/datei/erklaerung-kiz5c_ba036530.pdf",
     "/datei/erklaerung-kiz6_ba034560.pdf",
@@ -45194,7 +45194,7 @@
     "K",
     "1",
     2,
-    60,
+    62,
     374
    ],
    [
@@ -48768,7 +48768,7 @@
     81
    ]
   ],
-  "KIZ1ANA-2026-07": [
+  "KIZ1ANA-2027-01": [
    [
     "topmostSubform[0].Page1[0].Kopfzeile[0].Name_Vorname_KGB[0]",
     "T",
@@ -49788,7 +49788,7 @@
     74
    ]
   ],
-  "KIZ1K-2026-02": [
+  "KIZ1K-2027-01": [
    [
     "topmostSubform[0].Page2[0].Kopfzeile[0].Name_Vorname_KGB[0]",
     "T",
