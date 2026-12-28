@@ -22,6 +22,8 @@ var FormulareSeite = (function () {
   // Offene Fragen wie im Fragen-Bildschirm: jede Sache einmal, auch wenn mehrere Anträge sie brauchen
   function offene() { return Antragsfragen.offen().filter(function (e) { return !e.x.weiter && e.x.grund !== 'pruefen'; }); }
   function fuer(l, T) { return l.filter(function (e) { return e.fuer.some(function (t) { return t.antrag === T.antrag; }); }); }
+  // Anträge, die im Moment nicht passen, zählen nicht mit: Ihre Fragen stehen in keiner Zeile der Übersicht
+  function zaehlt(e) { return !e.fuer || e.fuer.some(function (t) { return gewaehlt().some(function (id) { var o = (stand.antrag || {})[id]; return o && !o.ende && o.T.antrag === t.antrag; }); }); }
   function haushaltFehlt(l) { return Antragsfragen.haushaltOffen() && !l.some(function (e) { return e.x.seite === 'person' || e.x.seite === 'haushalt'; }); } // „Wer lebt bei dir?“ zählt mit, solange es niemand bestätigt hat
   function rechnen() {
     clearTimeout(uhr); var n = ++lauf; stand = {}; var l = offene(), extra = haushaltFehlt(l) ? 1 : 0; stand.gesamt = l.length + extra; stand.antrag = {}; var arbeit = [];
@@ -29,10 +31,11 @@ var FormulareSeite = (function () {
       var T = h.tabelle(id), s = Antragsfragen.antragStand(T), o = { id: id, T: T, fragen: fuer(l, T), extra: extra, offen: fuer(l, T).length + extra, ende: s.ende, sperre: fuer(l, T).some(function (e) { return /^(widerspruch|sperre|haushaltNeu|personenwechsel)$/.test(e.x.grund || ''); }), r: null, fertig: null }; stand.antrag[id] = o; if (o.ende) return;
       arbeit.push(o);
     });
+    stand.gesamt = l.filter(zaehlt).length + (extra && gewaehlt().some(function (id) { return !stand.antrag[id].ende; }) ? 1 : 0);
     // Rechnen in kleinen Schritten, damit das Handy dazwischen reagiert
     var weiter = function () {
-      if (n !== lauf || !h || !h.gilt()) return; var o = arbeit[0], t = Date.now(); if (!o) { stand.fertig = true; if (seite === 'uebersicht') zeilenNeu(); if (stand.dann) { var f = stand.dann; stand.dann = null; f(); } return; }
-      try { if (!o.r) o.r = FormularePaket.beginnen({ T: o.T, e: h.umgebung(o.T), tabellen: h.hilfstabellen, blatt: true }); while (Date.now() - t < 24) if (o.r.schritt()) { o.fertig = o.r.ergebnis; break; } } catch (e) { o.fertig = { gesperrt: true, formulare: [], offen: [] }; }
+      if (n !== lauf || !h || !h.gilt()) return; var o = arbeit[0], t = FormularePaket.uhr(); if (!o) { stand.fertig = true; if (seite === 'uebersicht') zeilenNeu(); if (stand.dann) { var f = stand.dann; stand.dann = null; f(); } return; }
+      try { if (!o.r) o.r = FormularePaket.beginnen({ T: o.T, e: h.umgebung(o.T), tabellen: h.hilfstabellen, blatt: true }); while (FormularePaket.uhr() - t < 24) if (o.r.schritt()) { o.fertig = o.r.ergebnis; break; } } catch (e) { o.fertig = { gesperrt: true, formulare: [], offen: [] }; }
       if (o.fertig) { try { o.ohne = o.fertig.gesperrt ? null : Antragsfragen.ohneFormular(o.T, o.fertig); } catch (e) { o.ohne = null; } try { o.da = o.fertig.gesperrt ? [] : Antragsfragen.uebersicht(o.T).reduce(function (l, g) { return g.titel === 'Wer zu dir gehört' ? l : l.concat(g.zeilen); }, []); } catch (e) { o.da = []; } arbeit.shift(); if (seite === 'uebersicht') zeilenNeu(); } uhr = setTimeout(weiter, 0);
     }; uhr = setTimeout(weiter, 0);
   }
@@ -63,7 +66,7 @@ var FormulareSeite = (function () {
   function standText(o) { return o.ende ? 'Passt im Moment nicht' : o.sperre ? 'Erst eine Frage klären' : o.offen ? (o.offen === 1 ? 'Noch 1 Angabe offen' : 'Noch ' + o.offen + ' Angaben offen') : 'Alle Angaben sind da'; }
   function standZeigen(s, id, auf) {
     var o = (stand.antrag || {})[id]; var gegen = gewaehlt().filter(function (y) { return y !== id && schliesstAus(id, y); }); if (gegen.length) s.appendChild(el('p', 'aw-klein fs-gegen', 'Gibt es nicht gleichzeitig mit: ' + gegen.map(h.name).join(', '))); if (!o) return;
-    s.appendChild(el('p', o.offen || o.ende || o.sperre ? 'fs-offen' : VOLL, standText(o))); if (!o.ende && !o.sperre && daText(o)) s.appendChild(el('p', 'aw-klein fs-da', daText(o))); if (o.ende) { s.appendChild(el('p', 'aw-klein', o.ende)); return; }
+    s.appendChild(el('p', o.offen || o.ende || o.sperre ? 'fs-offen' : VOLL, standText(o))); if (!o.ende && !o.sperre && daText(o)) s.appendChild(el('p', 'aw-klein fs-da', daText(o))); if (o.ende) { s.appendChild(el('p', 'aw-klein', o.ende)); s.appendChild(knopf('aw-link', 'Diesen Antrag einzeln öffnen', function () { h.antrag(id); })); return; }
     var d = el('details', 'fs-mehr'); d.open = auf; d.appendChild(el('summary', '', 'Einzelheiten')); s.appendChild(d); var v = h.vorab && h.vorab(id);
     if (!o.fertig) d.appendChild(el('p', 'aw-klein', MOMENT)); else if (!o.sperre) {
       liste(d, 'Fehlt noch', fehltListe(o)); if (o.da.length) { var w = el('details', 'fs-mehr'); w.appendChild(el('summary', '', 'Schon beantwortet (' + o.da.length + ')')); var dl = el('dl', 'aw-werte'); o.da.forEach(function (z) { var r = el('div'); r.appendChild(el('dt', '', z[0])); r.appendChild(el('dd', '', z[1])); dl.appendChild(r); }); w.appendChild(dl); d.appendChild(w); }
@@ -98,11 +101,11 @@ var FormulareSeite = (function () {
   function vonHand(o, f, erg) { var l = [], T = o.T, N = FragenVerzeichnis.fuer(T), e = h.umgebung(T); if (!f.f) return ['Datum und Unterschrift']; try { N.vonHand(e, f.f.x, erg).forEach(function (k) { var t = Antragsfragen.handText(T, f.f.x, k, f.f.liste); if (!/^(hinweis|pruefen):/.test(k) && t && l.indexOf(t) < 0) l.push(t); }); } catch (_) { l = ['Datum und Unterschrift']; } return l; }
 
   // ---------- Fehlendes ergänzen: der Fragen-Bildschirm, eingebettet ----------
-  function naechsteFrage() { if (Antragsfragen.haushaltOffen()) return { haushalt: true }; return Antragsfragen.zeilen().filter(function (z) { return z.offen && !z.hinweis && !spaeter[z.key]; })[0] || null; }
+  function naechsteFrage() { if (Antragsfragen.haushaltOffen()) return { haushalt: true }; return Antragsfragen.zeilen().filter(function (z) { return z.offen && !z.hinweis && !spaeter[z.key] && zaehlt(z.e); })[0] || null; }
   var offenKey = '', platz = null;
   function ergaenzen() {
     var z = naechsteFrage(); if (!z) { uebersicht(); return; } seite = 'fragen'; box.textContent = ''; box.className = FS;
-    var n = offene().length + (haushaltFehlt(offene()) ? 1 : 0), k = el('div', 'fs-kopf'); k.appendChild(el('span', 'fs-rest', 'noch ' + n)); k.appendChild(knopf('aw-link', 'Zu den Formularen', function () { Antragsfragen.verlassen(); uebersicht(); })); box.appendChild(k);
+    var n = offene().filter(zaehlt).length + (haushaltFehlt(offene()) ? 1 : 0), k = el('div', 'fs-kopf'); k.appendChild(el('span', 'fs-rest', 'noch ' + n)); k.appendChild(knopf('aw-link', 'Zu den Formularen', function () { Antragsfragen.verlassen(); uebersicht(); })); box.appendChild(k);
     platz = el('div', 'aw af'); box.appendChild(platz); h.kasten(platz); if (z.haushalt) { offenKey = ''; Antragsfragen.gehe('haushalt'); } else { offenKey = z.key; if (!Antragsfragen.bearbeiten(z.key)) { spaeter[z.key] = true; ergaenzen(); return; } } oben();
   }
   // Ruft der Fragen-Bildschirm nach „Weiter“ oder „Später“. Steht dieselbe Frage noch offen, war es „Später“: kommt diesmal nicht noch einmal

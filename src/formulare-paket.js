@@ -123,8 +123,9 @@ var FormularePaket = (function () {
     } }; return lauf;
   }
   function rechnen(o) { var l = beginnen(o); while (!l.schritt()) { /* alles in einem Zug (Tests) */ } return l.ergebnis; }
+  function uhr() { return typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now(); }
   // In Stücken rechnen, damit das Handy dazwischen reagiert. sofort: in einem Zug (Tests). Sonst höchstens 24 ms am Stück; gilt() false = verworfen
-  function langsam(o, gilt, sofort) { return new Promise(function (gut, schlecht) { var l; try { l = beginnen(o); } catch (f) { schlecht(f); return; } var los = function () { if (!gilt()) { gut(null); return; } try { var t = Date.now(); while (sofort || Date.now() - t < 24) if (l.schritt()) { gut(l.ergebnis); return; } } catch (f) { schlecht(f); return; } setTimeout(los, 0); }; los(); }); }
-  return { langsam: langsam, blattSicher: blattSicher, blattFelder: blattFelder, beginnen: beginnen, rechnen: rechnen, feldVon: feldVon, inhalt: inhalt, formKey: formKey, moeglich: moeglich, frage: frage, kontext: kontext, offen: offen, passtNicht: passtNicht, antworten: antworten, eintraege: eintraegeVon };
+  function langsam(o, gilt, sofort) { return new Promise(function (gut, schlecht) { var l; try { l = beginnen(o); } catch (f) { schlecht(f); return; } var los = function () { if (!gilt()) { gut(null); return; } try { var t = uhr(); while (sofort || uhr() - t < 24) if (l.schritt()) { gut(l.ergebnis); return; } } catch (f) { schlecht(f); return; } setTimeout(los, 0); }; los(); }); }
+  return { uhr: uhr, langsam: langsam, blattSicher: blattSicher, blattFelder: blattFelder, beginnen: beginnen, rechnen: rechnen, feldVon: feldVon, inhalt: inhalt, formKey: formKey, moeglich: moeglich, frage: frage, kontext: kontext, offen: offen, passtNicht: passtNicht, antworten: antworten, eintraege: eintraegeVon };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FormularePaket;

@@ -133,7 +133,10 @@
 .fs .fs-zeile { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--surface); display: grid; gap: 4px; min-width: 0; }
 .fs details .fs-zeile { margin-top: 10px; }
 .fs .fs-wahl { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; margin: 0; }
-.fs .fs-wahl input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--accent); }
+.fs .fs-wahl input { width: 22px; height: 22px; flex: none; margin: 0; appearance: none; -webkit-appearance: none; border: 2px solid var(--muted); border-radius: 5px; background: var(--surface); display: grid; place-content: center; cursor: pointer; }
+.fs .fs-wahl input:checked { background: var(--accent); border-color: var(--accent); }
+.fs .fs-wahl input:checked::after { content: ""; width: 6px; height: 11px; border: solid var(--accent-ink); border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); }
+@media (forced-colors: active) { .fs .fs-wahl input { appearance: auto; -webkit-appearance: auto; } }
 .fs .fs-stand { display: grid; gap: 4px; }
 .fs .fs-stand p, .fs .fs-zeile p { margin: 0; }
 .fs .fs-voll { color: var(--accent); }
