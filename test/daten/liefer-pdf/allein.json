@@ -14,7 +14,7 @@
    "Geschlecht der antragstellenden Person @S2 320,475 = w",
    "Staatsangehörigkeit der antragstellenden Person @S2 371,475 = deutsch",
    "Anschrift der antragstellenden Person, bestehend aus Straße, Platz, Hausnummer, Postleitzahl, Wohnort, Staat. @S2 60,421 = Musterweg 4, 91054 Erlangen",
-   "Ankreuzen, wenn ledig. @S2 60,374 = x",
+   "Ankreuzen, wenn ledig. @S2 62,374 = x",
    "IBAN @S2 60,120 = DE89370400440532013000",
    "Kontoinhaber, Kontoinhaberin ist antragstellende Person, wie unter Nummer 1 @S2 61,59 = x"
   ],
