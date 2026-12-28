@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-28",
- "testdateien": 510,
+ "testdateien": 512,
  "ausgeliefert": [
   "start"
  ],
@@ -10,7 +10,7 @@
   "start": {
    "name": "Start-Version",
    "ausgeliefert": true,
-   "quelle": "dist/solo-start.html",
+   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-start.html)",
    "funktionen": {
     "gesamt": 545,
     "getestet": 545,
@@ -967,6 +967,7 @@
    "getestet": true,
    "tests": [
     "test/e2e-pflege.js",
+    "test/test-nackte-textnamen.js",
     "test/test-navigation.js",
     "test/test-pflege-einfach-dom.js"
    ]
@@ -984,8 +985,8 @@
     "test/e2e-pflege.js",
     "test/test-arbeitsplatz.js",
     "test/test-berater-faelle.js",
-    "test/test-navigation.js",
-    "test/test-ohne-geld.js"
+    "test/test-nackte-textnamen.js",
+    "test/test-navigation.js"
    ]
   },
   {
@@ -1187,9 +1188,9 @@
    "tests": [
     "test/test-ansicht-rs-leck.js",
     "test/test-kette-ordner.js",
+    "test/test-nackte-textnamen.js",
     "test/test-navigation.js",
-    "tools/bildvergleich.js",
-    "tools/freigabe/design.js"
+    "tools/bildvergleich.js"
    ]
   },
   {
@@ -1552,8 +1553,8 @@
     "test/app-test-scanner.js",
     "test/app-test.js",
     "test/e2e-briefe.js",
-    "test/test-kette-async-wechsel.js",
-    "test/test-kette-bild-bescheid.js"
+    "test/test-berater-faelle.js",
+    "test/test-kette-async-wechsel.js"
    ]
   },
   {
@@ -1649,6 +1650,7 @@
    "tests": [
     "test/e2e-briefe.js",
     "test/e2e-pdf.js",
+    "test/test-berater-faelle.js",
     "test/test-kette-async-wechsel.js"
    ]
   },
@@ -5880,10 +5882,10 @@
    "getestet": true,
    "tests": [
     "test/test-ansicht-ratsuchende.js",
+    "test/test-fachkraft-sie.js",
     "test/test-kette-bild-klient.js",
     "test/test-kette-klient-modul.js",
-    "test/test-kette-profi.js",
-    "test/test-klient-dom.js"
+    "test/test-kette-profi.js"
    ]
   },
   {
@@ -5943,8 +5945,8 @@
     "test/test-ansicht-ratsuchende.js",
     "test/test-berater-faelle.js",
     "test/test-browser-engines.js",
-    "test/test-kette-start.js",
-    "test/test-kette-weitergabe-modul.js"
+    "test/test-fachkraft-sie.js",
+    "test/test-kette-start.js"
    ]
   },
   {
@@ -6399,7 +6401,7 @@
     "test/test-ansicht-ratsuchende.js",
     "test/test-ansicht-rs-leck.js",
     "test/test-design-weich.js",
-    "test/test-ohne-pin-dom.js"
+    "test/test-fachkraft-sie.js"
    ]
   },
   {
@@ -6844,11 +6846,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-fachkraft-sie.js",
     "test/test-kette-bild-klient.js",
     "test/test-kette-profi.js",
     "test/test-klient-dom.js",
-    "test/test-weitergabe-boese.js",
-    "test/test-weitergabe-dom.js"
+    "test/test-nackte-textnamen.js"
    ]
   },
   {
@@ -7322,6 +7324,7 @@
    "tests": [
     "test/test-ansicht-ratsuchende.js",
     "test/test-ansicht-rs-leck.js",
+    "test/test-fachkraft-sie.js",
     "test/test-ohne-pin-dom.js",
     "test/test-rs-leerer-vorgang.js"
    ]
@@ -7366,6 +7369,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-fachkraft-sie.js",
     "test/test-ohne-pin-dom.js"
    ]
   },
@@ -7524,8 +7528,8 @@
     "test/a11y.js",
     "test/pruefbibliothek/oberflaeche-listen.js",
     "test/pruefbibliothek/seiten.js",
-    "test/test-alle-fristen-browser.js",
-    "test/test-berater-faelle.js"
+    "test/test-akte-check-app.js",
+    "test/test-alle-fristen-browser.js"
    ]
   },
   {
@@ -7933,6 +7937,7 @@
    "tests": [
     "test/test-berater-faelle.js",
     "test/test-design-weich.js",
+    "test/test-fachkraft-sie.js",
     "test/test-leer-einheitlich.js",
     "test/test-pc-knoepfe-browser.js"
    ]
@@ -8479,9 +8484,9 @@
    "tests": [
     "test/test-berater-faelle.js",
     "test/test-browser-engines.js",
+    "test/test-fachkraft-sie.js",
     "test/test-kette-pruefung-fall2.js",
-    "test/test-kette-start.js",
-    "test/test-kette-weitergabe-modul.js"
+    "test/test-kette-start.js"
    ]
   },
   {
@@ -8701,9 +8706,9 @@
    "tests": [
     "test/test-brief-einfach.js",
     "test/test-infotexte-dom.js",
+    "test/test-nackte-textnamen.js",
     "test/test-ohne-geld.js",
-    "test/test-stat-beratung.js",
-    "test/test-statistik-dom.js"
+    "test/test-stat-beratung.js"
    ]
   },
   {

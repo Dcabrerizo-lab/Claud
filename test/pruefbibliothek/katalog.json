@@ -8530,6 +8530,63 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-check-frage-da",
+   "bereich": "Bedienung",
+   "pruefung": "Antrag verlassen, egal wie (Später weitermachen, Zurück, Menü, Adresse, Browser zurück): Unterscheiden sich Antrag und Check, steht die Frage „Diese Angaben auch für den Check nutzen?“ sichtbar und genau einmal über dem Ergebnis. Gegenprobe: gleiche Angaben, keine Frage",
+   "herkunft": "Prüferfund 28.12.2026: Nach „Später weitermachen“ blieb das Ergebnis still auf dem alten Stand",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-check-frage-browser.js#check-frage-da"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "sp-nackte-textnamen",
+   "bereich": "Sprachen",
+   "pruefung": "Kein nackter Textname (wie „hilfe.fach.6“) und kein leerer Text auf dem Bildschirm: alle Seiten, Briefe, Hilfe, Antragsmappe, Klientenblatt, auch zugeklappte Teile, Beschriftungen und Platzhalter; Ratsuchende, Beratung und Klientenansicht in 13 Sprachen und Einfacher Sprache; kein Textname doppelt in einer Sprachdatei (test/test-sprachen-je-app.js)",
+   "herkunft": "Fund 28.12.2026 (Zeile ohne Text in der Hilfe für Fachkräfte)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-nackte-textnamen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "sp-fachkraft-sie",
+   "bereich": "Sprachen",
+   "pruefung": "Fachkräfte werden mit „Sie“ angesprochen, wo nur sie den Text sehen (Sprachdateien Deutsch, Einfache Sprache und Fachsprache, eingebaute Texte der Beratungsseiten, Fallliste, Für Fachkräfte, Hilfe, Klientenblatt, Hinweis vor der Klientenansicht; Handy und PC); Gegenprobe: Blatt für den Klienten und Startseite für Ratsuchende duzen weiter",
+   "herkunft": "Entscheidung David 28.12.2026",
+   "art": "automatisch",
+   "risiko": "niedrig",
+   "test": [
+    "test/test-fachkraft-sie.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "be-zweite-arbeit",
    "bereich": "Bedienung",
    "pruefung": "Fehlerart „Papier ersetzt still eine andere Angabe derselben Art“: Lohnabrechnung einer zweiten Firma → drei gleich starke Knöpfe (statt des alten, beides, so lassen), bei mehreren Löhnen Frage welcher, abweichender Arbeitgeber genannt; Übersicht = Akte; andere Löhne, Einnahmen und die Anschrift der ersten Arbeit bleiben; Gegenproben gleicher Lohn, gleiche Firma, kein Lohn",

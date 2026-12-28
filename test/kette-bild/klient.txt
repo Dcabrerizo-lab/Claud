@@ -16,13 +16,13 @@
 +     h2#h-kb tabindex="-1" data-t="kb.h"
 +       "Für Klient zusammenstellen"
 +     p data-t="kb.intro"
-+       "Hake an, was dein Klient bekommen soll. Daraus entsteht ein Blatt zum Drucken oder Teilen."
++       "Haken Sie an, was Ihr Klient bekommen soll. Daraus entsteht ein Blatt zum Drucken oder Teilen."
 +     div#kbWahl.kb-wahl
 +       h3.kb-schritt
-+         "1 · Was bekommt dein Klient?"
++         "1 · Was bekommt Ihr Klient?"
 +       fieldset#kwModus.kb-gruppe.kw-modus
 +         legend
-+           "Was gibst du weiter?"
++           "Was geben Sie weiter?"
 +         label.check
 +           input#kwModus-blatt [x]
 +           span
@@ -137,7 +137,7 @@
 +             span
 +               "Bildung und Teilhabe"
 +     h3#kbS2.kb-schritt data-t="kb.s2"
-+       "2 · Wie gibst du es weiter?"
++       "2 · Wie geben Sie es weiter?"
 +     p#kbWegBlatt.kb-weg
 +       b data-t="kb.weg.blatt"
 +         "Als Blatt: auf Papier oder als Datei"
@@ -153,7 +153,7 @@
 +       h4
 +         "An die SoLo-App des Klienten geben"
 +       p.small
-+         "Dein Klient öffnet den Inhalt in seiner SoLo-App unter „Mein Ordner“. Dort wird er als neuer Vorgang gespeichert."
++         "Ihr Klient öffnet den Inhalt in seiner SoLo-App unter „Mein Ordner“. Dort wird er als neuer Vorgang gespeichert."
 +       div#kwCodeZeile.kw-codebox
 +         p.kw-codewert
 +           span
@@ -4574,7 +4574,7 @@
 - div#kwQr.kw-qr [versteckt]
 + div#kwQr.kw-qr
 +   p.small
-+     "Dein Klient: SoLo öffnen → „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“."
++     "Ihr Klient: SoLo öffnen → „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“."
 +   p.kw-codewdh.small
 +     "Den Code getrennt weitergeben: mündlich oder auf einem anderen Weg als die Datei, nie in derselben Nachricht."
 @@ 3 -1 +0
@@ -10984,7 +10984,7 @@
 @@ 1 -5 +1
 - div#kwQr.kw-qr
 -   p.small
--     "Dein Klient: SoLo öffnen → „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“."
+-     "Ihr Klient: SoLo öffnen → „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“."
 -   p.kw-codewdh.small
 -     "Den Code getrennt weitergeben: mündlich oder auf einem anderen Weg als die Datei, nie in derselben Nachricht."
 + div#kwQr.kw-qr [versteckt]
@@ -10995,7 +10995,7 @@
 - div#kwQr.kw-qr [versteckt]
 + div#kwQr.kw-qr
 +   p.small
-+     "Dein Klient: SoLo öffnen → „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“."
++     "Ihr Klient: SoLo öffnen → „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“."
 +   p.kw-codewdh.small
 +     "Den Code getrennt weitergeben: mündlich oder auf einem anderen Weg als die Datei, nie in derselben Nachricht."
 @@ 3 -1 +0

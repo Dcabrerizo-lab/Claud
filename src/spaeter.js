@@ -24,7 +24,7 @@ var Spaeter = (function () {
   function setze(e, x) { if (e && e.textContent.replace(/\u00ad/g, '') !== x) e.textContent = x; }
   function beschriften() {
     if (!btn || !window.SoloMehr) return; var t = window.SoloMehr.t; setze(btn, t('spaeter.btn', 'Später weitermachen'));
-    if ($('spaeterOk') && $('spaeterOk').textContent) setze($('spaeterOk'), meldung.map(function (k) { return t(k, ''); }).join(' '));
+    ['spaeterOk', 'spaeterFall'].forEach(function (id) { if ($(id) && $(id).textContent) setze($(id), meldung.map(function (k) { return t(k, ''); }).join(' ')); });
   }
   function zeigen() {
     if (!btn) return; beschriften();
@@ -32,7 +32,7 @@ var Spaeter = (function () {
     if (k && btn.parentNode !== k) k.appendChild(btn); // auch, wenn die Seite ihre Kopfzeile neu gezeichnet hat
     // Antrag verlassen und auf der Startseite: „Mit den letzten Angaben weitermachen“ steht gleich da, nicht erst nach dem nächsten Öffnen
     var b = blatt(); if (warBlatt && !b && ansicht() === 'start' && app && /^antrag/.test(ort() || '')) app.sichern().then(function () { if (ansicht() === 'start' && !blatt()) app.zeigen(); }); warBlatt = b;
-    if (ansicht() !== 'start' && $('spaeterOk') && $('spaeterOk').textContent) $('spaeterOk').textContent = '';
+    if (ansicht() !== 'start') ['spaeterOk', 'spaeterFall'].forEach(function (id) { if ($(id) && $(id).textContent) $(id).textContent = ''; });
   }
   function ort() { var o = null, s = speicher(); if (s) s.get(KEY, function (v) { o = v && ORT.test(v) ? v : null; }); return o; }
   // Angefangener Antrag („Antrag ausfüllen lassen“, eigenes Blatt mit eigenem Knopf): Weitermachen führt wieder in diesen Antrag. Vorher landete man in „Mein Ordner“, und dort stand
@@ -63,10 +63,19 @@ var Spaeter = (function () {
     if (ansicht() === 'leistungen' && window.Schritte && !window.Schritte.darfWeg()) return; // getippte Zahl: übernehmen oder Hinweis am Feld
     if (unlesbar()) return;
     var text = ansicht() === 'briefe' && TEXT.some(function (id) { return $(id) && String($(id).value).trim(); });
+    fertig(text);
+  }
+  // Bestätigung: auf der Startseite über „weitermachen“; in der Fallliste der Beratung (dort ist diese Zeile ausgeblendet) oben im Inhalt
+  function ziel() {
+    if (!document.documentElement.classList.contains('ber-an')) return $('spaeterOk'); var f = $('spaeterFall');
+    if (!f && $('inhalt')) { f = document.createElement('p'); f.id = 'spaeterFall'; f.className = 'msg'; f.setAttribute('role', 'status'); $('inhalt').insertBefore(f, $('inhalt').firstChild); } return f;
+  }
+  // Zur Startseite mit kurzer Bestätigung. Auch der Antrag hört so auf (src/antragsweg-app.js spaeter()): sofort, ohne eine Seite dazwischen (David 28.12.2026). Test [spaeter-sofort]
+  function fertig(text) {
     location.hash = '#start'; try { window.scrollTo(0, 0); } catch (x) { /* ohne Fenster */ }
     // „Gespeichert.“ erst, wenn es wirklich gespeichert ist (Speicher voll: die Warnung der App steht oben)
     setTimeout(function () { (app ? app.sichern() : Promise.resolve(false)).then(function (gut) {
-      var m = $('spaeterOk'), w = $('startWeiter'), t = window.SoloMehr.t; if (ansicht() !== 'start') return;
+      var m = ziel(), w = $('startWeiter'), t = window.SoloMehr.t; if (ansicht() !== 'start') return;
       if (app) app.zeigen();
       if (m) { meldung = [gut ? 'f.gespeichertWahl' : '', text ? 'spaeter.text' : ''].filter(Boolean); m.textContent = meldung.map(function (k) { return t(k, ''); }).join(' '); }
       if (w && w.offsetHeight) w.focus({ preventScroll: true });
@@ -96,7 +105,7 @@ var Spaeter = (function () {
     init: function (a) { app = a; }, // src/app.js: sichern() → Promise(gespeichert und nicht leer), zeigen() → Knopf auf der Startseite
     da: function () { return !!ort(); }, // im geöffneten Vorgang gibt es einen Ort zum Weitermachen
     hin: hin,
-    antrag: antrag // src/antragsweg-app.js: In diesem Antrag wurde gerade etwas gespeichert
+    fertig: fertig, antrag: antrag // src/antragsweg-app.js: In diesem Antrag wurde gerade etwas gespeichert
   };
 })();
 if (typeof window !== 'undefined') window.Spaeter = Spaeter;

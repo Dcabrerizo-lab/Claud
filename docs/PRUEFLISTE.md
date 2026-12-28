@@ -1380,7 +1380,7 @@ Betrifft SoLo Start (ausgeliefert). Nur mit gültiger Lizenz im Beratungsmodus, 
 |---|---|---|
 | Ohne Lizenz, ohne Beratungsmodus, in der Ansicht für Ratsuchende: Fälle-Seite leer und versteckt (nichts im DOM), normale Startseite | ✓ | `bw-faelle-sicht`, `ansicht-rs`, `ansicht-rs-leck` |
 | Mengen 0 – 1 – 50: Hinweis ohne Suche; eine Zeile „geöffnet“; 20 Zeilen + „Weitere anzeigen“; Sortierung abgelaufen → nach Datum → ohne Frist nach letzter Änderung; „Fristen in 7 Tagen“ ohne gesperrte Fälle; Status = weitester Schritt aus „Meine Anträge“, ohne Antrag „Neu“ | ✓ | `bw-faelle-0-1-50` |
-| „Neuer Fall“: leerer Name = Fehler am Feld, Hinweis „Kürzel oder Aktenzeichen genügt.“, leerer Standard-Vorgang wird benannt, gleicher Name „(2)“ | ✓ | `bw-faelle-neu` |
+| „Neuer Fall“: leerer Name = Fehler am Feld, Hinweis „Kürzel oder Aktenzeichen genügt.“, leerer Standard-Vorgang wird benannt, gleicher Name „(2)“; „Anlegen“ öffnet den neuen Fall sofort, „Einlesen abgebrochen“ bleibt auch am PC sichtbar (David 28.12.2026) | ✓ | `bw-faelle-neu` |
 | Kette: Von Ratsuchenden bekommen → neuer Fall → öffnen → Brief einlesen → Frist merken → Zeile rutscht nach oben; Meine Anträge → Status; Gegenprobe: andere Fälle unverändert | ✓ | `bw-faelle-kette` |
 | Suche (Groß/klein egal, keine Treffer, × und Esc leeren); Schalter „nur Kürzel“ (bleibt nach Neustart, „Alles löschen“ setzt zurück) | ✓ | `bw-faelle-suche`, `bw-faelle-kuerzel` |
 | Kurzzugriffe (Leistungs-Check, Brief einlesen, Pflege, Ausfüllhilfe, Statistik nur wenn an, Lizenz); Menü „Hilfe“; Hinweis „Beratungsmodus · Stelle“ hell im Kopf statt Balken | ✓ | `bw-faelle-werkzeuge`, `bw-faelle-nav` |
@@ -1708,3 +1708,8 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Speicherstand einer alten Testfassung mit PIN: kein Absturz, nichts still gelöscht, verständliche Meldung, „Neu anfangen“ nur auf Tipp; Lizenz bleibt | ✓ | `ohne-pin-alt` |
 | „Mit Klient ansehen“: Hinweis bei mehreren Fällen, Rückweg auf jeder Seite ganz unten, nie gesperrt, zuerst in den gezeigten Fall | ✓ | `rs-rueckweg` |
 | Schutz vor Bildschirmfotos: eigener Schalter, Vorgabe erlaubt, bleibt nach Neustart | ✓ | `fotos-schutz` |
+| Kein nackter Textname („hilfe.fach.6“) und kein leerer Text auf allen Seiten, in allen Rollen und 13 Sprachen (Fund 28.12.2026) | ✓ | `nackte-textnamen` |
+| „Später weitermachen“ im Antrag: sofort zu, keine Seite dazwischen, „Gespeichert.“ auf der Startseite bzw. über der Fallliste; die Frage zum Check steht weiter über dem Ergebnis (David 28.12.2026) | ✓ | `spaeter-sofort` |
+| Antrag verlassen, egal wie (Später, Zurück, Menü, Adresse, Browser zurück): Die Frage zum Check steht sichtbar und genau einmal über dem Ergebnis, 390 und 1280 px; bei gleichen Angaben keine Frage | ✓ | `check-frage-da` |
+| „Meine Anträge“: „Vorbereitet: n“ zählt nur Anträge, zu denen SoLo ein Formular, Blatt oder Schreiben erzeugt hat oder deren Stand selbst gesetzt ist; nur Ausgewähltes zählt nicht, ohne etwas steht dort nichts (David 28.12.2026) | ✓ | `vorbereitet-echt` |
+| Fachkräfte werden mit „Sie“ angesprochen, wo nur sie den Text sehen; Ratsuchende, Klientenansicht und gemeinsame Seiten bleiben beim Du (David 28.12.2026) | ✓ | `fachkraft-sie` |
