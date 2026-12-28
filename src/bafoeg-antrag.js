@@ -473,7 +473,7 @@ var BafoegAntrag = (function () {
       return W().lesen(P, r.bytes, FASSUNGEN).then(function (d) {
         var n = 0; Object.keys(kopf).forEach(function (k) { var w = d.felder.filter(function (x) { return x.name === fa.kopf[k] && x.art === 'T'; }); if (!w.length) { e.ohneFeld.push(k); return; } var fremd1 = /[^\u0020-\u007e]/.test(kopf[k]), bild = w.map(function (x) { return fremd1 && zeichner && P.soloXfa ? zeichner(kopf[k], x) : null; });
           if (kopf[k].length * 5 > w[0].breite || (/[^\u0020-\u007e\u00a0-\u00ff\u0160\u0161\u017d\u017e]/.test(kopf[k].normalize('NFC')) && bild.some(function (y) { return !y; }))) { zu.push(k); return; } w.forEach(function (x, i) { n++; d.doc.annotationStorage.setValue(x.id, bild[i] ? { value: kopf[k], soloPfad: bild[i] } : { value: kopf[k] }); }); });
-        return n ? d.doc.saveDocument().then(function (y) { e.bytes = y; return e; }) : e; });
+        var schluss = function () { try { d.doc.destroy(); } catch (x) { /* schon zu */ } return e; }; return n ? d.doc.saveDocument().then(function (y) { e.bytes = y; return schluss(); }) : schluss(); });
     });
   }
   // Zusätzliches Blatt: was im Vordruck keine Zeile hat oder beim Füllen nicht passte → [{ gruppe, name, wert, zeile }], oben der Kopf

@@ -99,12 +99,13 @@ var AntragswegApp = (function () {
         if (!x.vordruck) return x; var d = datei(x.vordruck, o); if (!d) return Object.assign({}, x, { vordruck: '', name: '', nurFuer: '' }); return Object.assign({}, x, /(^|, )Datei (von|vom|der|des) /.test(DATEIEN[x.vordruck][0][1]) ? { herkunft: DATEIEN[x.vordruck][0][1] } : null, d.nurFuer ? { nurFuer: d.nurFuer } : null, d.vielleicht ? { vielleicht: true } : null); }); } });
       T = Object.assign({}, t, { weg: weg }); return T; };
     return {
-      fragen: true, modul: function () { return Antragsfragen; }, tabelle: tab, stelle: stelle,
+      fragen: true, modul: function () { return Antragsfragen; }, tabelle: tab, stelle: stelle, fassungen: liste,
       vordruck: function (v) { return (DATEIEN[v] || [['Formular', '']])[0]; }, amt: function (v) { var d = datei(v, wo(akteNun())) || {}; return d.url || d.seite || ''; }, nurSeite: function (v) { return !(datei(v, wo(akteNun())) || {}).url; },
       werkzeug: function () { return Promise.all([ctx.pdfjs(), ctx.lib()]).then(function (r) { return { P: r[0], L: r[1] }; }); },
       // Bekannte Fassung? Dann einmal leer füllen: Der Rechenteil lehnt schon benutzte Dateien selbst ab
       pruefen: function (w, b) {
         return WohngeldAntrag.lesen(w.P, b, liste()).then(function (r) {
+          try { r.doc.destroy(); } catch (e) { /* schon zu */ } // gebraucht werden nur noch Fassung und Feldnamen
           var fa = r.fassung, land = wo(akteNun()).land, v = fa ? kuerzel(id, fa, land) : ''; if (!v) { v = fa ? '' : aehnlich(r.felder, liste(), function (y) { return kuerzel(id, y, land); }); return v ? { grund: 'neu', fuer: v } : { grund: 'fremd' }; } var leer = []; leer.art = fa.art || 'BUND';
           return tab().weg.fuellen(w, b, leer, { vordruck: v, f: {} }).then(function () { return { vordruck: v }; }, function (e) { if (e && e.code === 'nichtLeer') return { grund: 'voll' }; throw e; });
         });
@@ -169,7 +170,7 @@ var AntragswegApp = (function () {
       },
       werk: function () { return Promise.all([ctx.pdfjs(), ctx.lib(), zeichen().catch(function () { return null; })]).then(function (r) { return { P: r[0], L: r[1], schrift: r[2], zeichner: r[2] ? Schriftzug.zeichner(r[2].fontkit.default || r[2].fontkit, r[2].schrift) : null }; }); },
       fuellen: function (id, x, liste, roh, w) { if (id !== 'ggeld') return ANTRAEGE[id].tabelle().weg.fuellen(w, roh, liste, x); return PdfAusfuellen.fuellen(w.L, roh, PdfAusfuellen.FASSUNGEN.filter(function (f) { return f.vordruck === x.vordruck; })[0].id, liste, w.schrift || {}).then(function (b) { return { bytes: b }; }); },
-      netz: DABEI ? 'dabei' : ctx.abruf ? 'holt' : 'selbst', holen: function (l, melde, weiter) { if (jetzt()) paketHolen(l, melde, weiter); }, ausgeben: function (b, n) { return jetzt() ? ctx.ausgeben(b, n) : Promise.reject(new Error('gewechselt')); },
+      quelle: function (id, n) { var an = ANTRAEGE[id]; return DABEI || !ctx.abruf || (an.nurSeite && an.nurSeite(n)) ? '' : rechner(an.amt ? an.amt(n) : AMT[n]); }, felder: ANSICHT ? feldTabelle : null, netz: DABEI ? 'dabei' : ctx.abruf ? 'holt' : 'selbst', holen: function (l, melde, weiter) { if (jetzt()) paketHolen(l, melde, weiter); }, ausgeben: function (b, n) { return jetzt() ? ctx.ausgeben(b, n) : Promise.reject(new Error('gewechselt')); },
       antrag: function (id) { if (jetzt()) wechseln(id, 'formulare'); }, vorab: function (id) { var s = zeig[id] || id, war = startId, r = null; startId = s; try { r = vorabDaten(); } finally { startId = war; } return r ? { wann: r.wann, zeigen: function () { if (!jetzt()) return; startId = s; vorabZeigen(); } } : null; },
       abgleich: function (weiter) { return jetzt() && paketAbgleich(weiter); }, erzeugt: function (T, was, e) { if (jetzt()) erzeugtMerken(T, was, e); }
     });
@@ -701,6 +702,9 @@ var AntragswegApp = (function () {
   // DABEI: Kürzel wie abrufId → [Datei, Prüfwert sha256-…, Abrufdatum, gilt bis]; nach „gilt bis“ nimmt SoLo die Datei nicht mehr (sie kann veraltet sein); null = aus, dann ist alles wie ohne diesen Abschnitt. Datei liegt neben der App in vordrucke/ und wird erst jetzt geladen,
   // oder steckt als Datenblock solo-vordruck-<Datei> in der Seite. Fehlt sie, ist sie verändert oder unbekannt: der Weg ohne mitgelieferte Dateien.
   var DABEI = /*VORDRUCKE-DABEI*/ null;
+  var ANSICHT = /*ANSICHT*/ true; // „Formular ansehen“ (src/formular-ansicht.js) an oder aus
+  // Welches Feld gehört zu welchem Eintrag? Tabelle der Fassung; null: Der Eintrag nennt das Feld selbst (Jobcenter)
+  function feldTabelle(id, roh, w) { var an = ANTRAEGE[id]; if (id === 'ggeld' || !an.fassungen) return Promise.resolve(null); return WohngeldAntrag.lesen(w.P, roh, an.fassungen()).then(function (r) { try { r.doc.destroy(); } catch (e) { /* schon zu */ } return Object.assign({}, (r.fassung || {}).kopf, (r.fassung || {}).felder); }); }
   function dabeiGilt(id) { var d = DABEI[id]; return !!d && heute() <= d[3] && Date.parse(d[2]) - Date.parse(heute()) <= 864e5; } // Gerätedatum mehr als einen Tag vor dem Abruf: Uhr falsch, dann ist „gilt bis“ nichts wert
   function mitgeliefert(id) {
     var d = DABEI[id], el1 = d && document.getElementById('solo-vordruck-' + d[0]); if (!d) return Promise.resolve(null);

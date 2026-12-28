@@ -10011,6 +10011,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "rr-formular-ansicht",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "„Formular ansehen“: Jede Nummer steht nur an Feldern, die genau diese Frage füllt, nie an denen einer anderen; auch Auswahlfragen, alle Anträge mit Formular (Jobcenter, Wohngeld, Sozialhilfe, Ausweis, Unterhaltsvorschuss …). Unabhängig nachgerechnet mit gewürfelten Antworten. Im Browser: Nummern auf dem Blatt = Liste, Zahl oben stimmt, Steuer-ID und IBAN mit Stift „trägst du selbst ein“, nichts wird gespeichert, ausgeschaltet kein Knopf [formular-ansicht]",
+   "herkunft": "Auftrag David 28.12.2026: Formular ansehen und bei offenen Punkten begleitet werden",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-formular-ansicht.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-formulare-sofort",
    "bereich": "Bedienung",
    "pruefung": "Ab dem Ergebnis höchstens zwei Klicks bis zur gespeicherten Datei, wo die leeren Formulare da sind (mitgeliefert oder von SoLo geholt); sonst höchstens drei bis zum Antrag ohne Formular. Drei Haushalte: Übersicht nennt den Stand je Antrag, „Fehlendes ergänzen“ stellt jede offene Frage einmal und die Zahl sinkt, unvollständig heißt unvollständig, kein gewählter Antrag fehlt still, Jobcenter oder Sozialamt nie mit Wohngeld oder Kinderzuschlag vorgewählt [formulare-sofort]",
@@ -10096,6 +10115,25 @@
    "risiko": "hoch",
    "test": [
     "test/test-formulare-vorwahl.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "rr-formulare-einstieg",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Kasten oben im Ergebnis: ein Hauptknopf „Formulare jetzt ansehen“; „Als Erstes: …“ entfällt nur, wenn es die Überschrift wiederholt, nie wenn es eine andere Leistung nennt [formulare-einstieg]",
+   "herkunft": "CI-Befund 28.12.2026: Ergebnisseite über der Textgrenze",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-formulare-einstieg.js"
    ],
    "fassungen": [
     "start"

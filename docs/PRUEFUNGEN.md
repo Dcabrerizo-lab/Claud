@@ -370,6 +370,8 @@ Eine einfache Regel (`src/formulare-paket.js`, Entscheidung 28.12.2026):
 | Vordruck steht noch nicht fest (`KLAEREN`, z. B. Miete oder Eigentum, für welches Kind) | nichts; SoLo nennt die klärende Frage |
 | Formular hätte noch keinen einzigen Eintrag | keine Datei, „Noch keine Datei“ |
 
+„Formular ansehen“ (`src/formular-ansicht.js`) zeigt dieselbe Datei als Bild mit Nummern. Welche Frage zu welchem Feld gehört, sagt `src/formular-stellen.js`: nur Anzeige, nie zum Eintragen. Test `[formular-ansicht]`. Abschalten: `ANSICHT` in `src/antragsweg-app.js`.
+
 Neuer Vordruck: Felder erst in `FEST` eintragen, wenn sie am Vordruck geprüft sind. Test `[paket-teil]` (`test/test-formulare-paket.js`) vergleicht jeden Eintrag mit vollständigen Fortsetzungen zufälliger Haushalte; der Startwert wechselt täglich. Meldet er etwas: ernster Fehler, mit `S=… NUR=… SPUR=1` wiederholen. Die Tabelle der Abhängigkeiten (feinere Regel) liegt abgeschaltet auf dem Zweig `claude/formular-tabelle`.
 
 ## Gesetzes-Wächter

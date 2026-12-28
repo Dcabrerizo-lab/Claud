@@ -1580,7 +1580,13 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Einzelner Antrag mit Lücken: nur, was feststeht, in Formular, Blatt und Antrag ohne Formular (Fund 28.12.2026) | ✓ | `fast-fertig` |
 | Person ohne Vornamen: „von dieser Person“ in allen Fragen und Antworten, alle Sprachen (Fund 28.12.2026) | ✓ | `diese-person` |
 | Hauptantrag fragt nach, wenn ein anderer Antrag etwas anderes sagt; beide Wege lösen es (Fund 28.12.2026) | ✓ | `ha-abgleich` |
+| „Formular ansehen“: Nummern an den richtigen Feldern, Steuer-ID und IBAN als „trägst du selbst ein“ erkennbar, Schalter aus geht (28.12.2026) | ✓ | `formular-ansicht` |
+| „Formular ansehen“: „Größer“ verzerrt nicht; Tippen auf einen Punkt oder eine Nummer führt zur Frage und zurück an dieselbe Stelle, auch mit der Zurück-Taste; ohne Netz klarer Satz und „Noch einmal versuchen“ (28.12.2026) | ✓ | `formular-ansicht` |
+| Leere Formulare in der App: Oben steht vorher, von welchen Seiten SoLo holt; kommt ein Formular verspätet, springt nichts dazwischen (28.12.2026) | ✓ | `formulare-sofort` |
+| Beratung am PC: „Formulare jetzt ansehen“ im Reiter „Anträge“ öffnet den richtigen Fall, Zurück führt dorthin (28.12.2026) | ✓ | `ap-formulare` |
 | Vorauswahl der Formulare: Grundsicherungsgeld nie neben Kinderzuschlag oder Wohngeld, nichts gesperrt, Hinweis bei Unsicherem (Rechtsprüfung 28.12.2026) | ✓ | `formulare-vorwahl` |
+| Ergebnis: kein doppelter Satz unter dem Hauptknopf, andere Leistung bleibt genannt (28.12.2026) | ✓ | `formulare-einstieg` |
+| Arbeitslosengeld: Meldefristen stehen im Blatt, auch wenn „Für wen?“ oder „gemeldet?“ offen oder veraltet ist (28.12.2026) | ✓ | `algantrag` |
 | Zurück im selben Augenblick wie eine neue Seite geht nur eine Ebene hoch (Fund 28.12.2026) | ✓ | `menue` |
 | Teilweise gefülltes Formular: nur, was feststeht; kein „Nein“ ohne Antwort, keine Zahl, die sich noch ändert; BAföG: jedes Elternteil hat sein eigenes Formblatt 3 (David 28.12.2026, Prüfung E1 bis E4) | ✓ | `paket-teil` |
 | Werte aus Check und Bescheid werden nur angeboten, wenn nachweislich dieselbe Person und Wohnung gemeint ist (kein Nachweis = kein Angebot): alle Werte mal alle Wechselarten mal Herkunft der Akte (neu geladen, ältere Akte, Weitergabe hin, zurück, ungeöffnet), Gegenprobe ohne Wechsel; Nachweis in der Weitergabe ohne Namen und Beträge; Einkommen ab dem Folgemonat „aus einem früheren Monat“ (Prüfer 28.12.2026). Umgekehrt: „Im Check steht …“ hält „Weiter“ immer an, wenn hier etwas fehlt, auch nach jedem Wechsel; „Stimmt nicht mehr“ gilt nur für genau diese Menschen und diesen Betrag. Notschalter für das Anbieten: `FragenBekannt.SCHALTER.ausCheck` | ✓ | `quelle-gilt` |
