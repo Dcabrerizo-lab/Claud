@@ -12,7 +12,7 @@ on:
   # Auf Arbeitszweigen: Änderung am Werkzeug startet einen Probelauf ohne Issue
   push:
     branches-ignore: ['main']
-    paths: ['tools/vordruck-waechter.js', 'tools/vordruck-seiten.json', 'tools/ausfuell-*', 'tools/vordrucke-mitliefern.js', 'test/test-vordrucke-mitliefern-browser.js', 'src/antragsweg-app.js', '.github/workflows/vordruck-waechter.yml', 'src/*-antrag.js', 'src/*-felder.js', 'src/akte.js', 'src/akte-anlagen.js', 'src/antrag-bogen.js', 'src/pdf-ausfuellen.js', 'src/schriftzug.js', 'src/fragen/**', 'scripts/pdfjs-xfa.js']
+    paths: ['tools/vordruck-waechter.js', 'tools/vordruck-seiten.json', 'tools/ausfuell-*', 'tools/vordrucke-mitliefern.js', 'test/test-vordrucke-mitliefern-browser.js', 'test/test-formulare-*.js', 'src/formulare-*.js', 'src/hauptantrag-fragen.js', 'src/antragsweg-app.js', '.github/workflows/vordruck-waechter.yml', 'src/*-antrag.js', 'src/*-felder.js', 'src/akte.js', 'src/akte-anlagen.js', 'src/antrag-bogen.js', 'src/pdf-ausfuellen.js', 'src/schriftzug.js', 'src/fragen/**', 'scripts/pdfjs-xfa.js']
 
 permissions:
   contents: read
@@ -143,3 +143,11 @@ jobs:
       - name: Jeden Vordruck am PC ausfüllen, Schalter an und aus
         env: { VORDRUCKE_PFLICHT: '1', TEIL: '${{ matrix.teil }}/2' }
         run: VORDRUCKE_ORDNER="$RUNNER_TEMP/vordrucke" node test/test-vordrucke-mitliefern-browser.js
+      # „Formulare jetzt ansehen“: gespeichert nach höchstens zwei Klicks ab dem Ergebnis, mit den echten Vordrucken (Auftrag David 28.12.2026); dazu mehr Zufallshaushalte für „teilweise = Teilmenge“
+      - name: Formulare sofort, höchstens zwei Klicks
+        if: matrix.teil == 1
+        env: { VORDRUCKE_PFLICHT: '1' }
+        run: VORDRUCKE_ORDNER="$RUNNER_TEMP/vordrucke" node test/test-formulare-sofort-browser.js
+      - name: Teilweise gefüllt ist eine Teilmenge (viele Haushalte)
+        if: matrix.teil == 2
+        run: N=60 node test/test-formulare-paket.js

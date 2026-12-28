@@ -1572,6 +1572,8 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | „Später weitermachen“, „Weitermachen“ und „Gespeichert.“ nach jedem Sprachwechsel in der gewählten Sprache (Zufallsreise, 27.12.2026) | ✓ | `spaeter-sprache` |
 | Drei Haushalte vom Check durch bis zu sechs Anträge: nichts wird zweimal getippt, Ausnahmen nur mit Grund (David 27.12.2026) | ✓ | `reise-eingaben` |
 | Einmal eingeben: Angaben aus Check und bestätigtem Bescheid erscheinen im Antrag als Vorschlag mit Herkunft, nie bei anderer Person, nach Umzug oder aus einem fremden Brief (David 27.12.2026) | ✓ | `einmal-eingeben` |
+| „Formulare jetzt ansehen“: gespeichert nach höchstens zwei Klicks ab dem Ergebnis, „Fehlendes ergänzen“ fragt jede Sache einmal, kein gewählter Antrag fehlt still, nichts Doppeltes zwischen Jobcenter und Wohngeld (David 28.12.2026) | ✓ | `formulare-sofort` |
+| Teilweise gefülltes Formular: nur, was feststeht; kein „Nein“ ohne Antwort, keine Zahl, die sich noch ändert, jede Lücke in der Liste (David 28.12.2026) | ✓ | `paket-teil` |
 | Fragen im Antrag: rot wird nur, was fehlt, nie „(freiwillig)“ oder schon Beantwortetes; „(freiwillig)“ hält nie auf (Fund 27.12.2026) | ✓ | `liste-fehlt` |
 | „Im Brief gelesen“ zeigt die Zeile, wie sie im Brief steht (Fund 27.12.2026) | ✓ | `gelesen-zeile` |
 | Ende der Bewilligung freiwillig; ohne Datum immer der Hinweis, im Bescheid nachzusehen | ✓ | `aend-bis` |

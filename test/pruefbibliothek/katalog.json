@@ -9514,6 +9514,46 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "rr-formulare-teil",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "„Formulare jetzt ansehen“: Teilweise gefüllt ist je Vordruck eine Teilmenge des vollständig gefüllten, kein Feld mit anderem Wert (Zufallshaushalte, auch im neuen Monat); jede Lücke hat eine offene Frage in der Liste; ohne Antwort kein „Nein“; nur Gefolgertes zählt nicht; offene Personenfrage sperrt; Unterschrift und Datum leer. Gegenprobe: Der Rechenteil allein zählt nur ein Kind [paket-teil]",
+   "herkunft": "Auftrag David 28.12.2026; Fund: Zahl der Anlagen und Reihenfolge der Kinder standen vor der letzten Antwort falsch da",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-formulare-paket.js",
+    "workflow:vordruck-waechter.yml#mitliefern"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-formulare-sofort",
+   "bereich": "Bedienung",
+   "pruefung": "Ab dem Ergebnis höchstens zwei Klicks bis zur gespeicherten Datei, wo die leeren Formulare da sind (mitgeliefert oder von SoLo geholt); sonst höchstens drei bis zum Antrag ohne Formular. Drei Haushalte: Übersicht nennt den Stand je Antrag, „Fehlendes ergänzen“ stellt jede offene Frage einmal und die Zahl sinkt, unvollständig heißt unvollständig, kein gewählter Antrag fehlt still, Jobcenter oder Sozialamt nie mit Wohngeld oder Kinderzuschlag vorgewählt [formulare-sofort]",
+   "herkunft": "Auftrag David 28.12.2026 (ein oder zwei Klicks bis zum Formular)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-formulare-sofort-browser.js",
+    "workflow:vordruck-waechter.yml#mitliefern"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung; mit den amtlichen Dateien mittwochs"
   }
  ]
 }
