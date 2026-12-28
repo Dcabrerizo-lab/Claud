@@ -37,24 +37,19 @@ const holen = (t, k) => { let v; t.get(k, (x) => { v = x; }); return v; };
     return Buffer.from(await globalThis.crypto.subtle.decrypt({ name: 'AES-GCM', iv }, k2, ct)).equals(Buffer.from([1, 2, 3]));
   })());
 
-  // Alte Daten: Vorgang mit eigener PIN
-  { const b = B.vorgangSperre, s = speicher(b.mem), t = V.tresor(s.roh, {});
-    await t.fertig();
-    const r = await t.gOeffnen(b.id, b.pin);
-    ck('Alter gesperrter Vorgang öffnet mit der PIN', r && (r.ok === undefined || r.ok) && t.aktiv().id === b.id && holen(t, 'lotse.state') === b.erwartet && t.aktiv().name === b.name, r); }
-  // Alte Daten: App-PIN
-  { const b = B.appPin, s = speicher(b.mem), t = V.tresor(s.roh, { gesperrt: () => {} });
-    ck('Alter Speicher mit App-PIN: falsche PIN abgelehnt', !(await t.entsperren('00000')).ok);
-    const r = await t.entsperren(b.pin);
-    ck('Alter Speicher mit App-PIN öffnet', r.ok && holen(t, 'lotse.state') === b.erwartet && t.aktiv().name === b.name); }
+  // Alte Testfassungen mit PIN lassen sich nicht mehr öffnen, bleiben aber unangetastet liegen (ausführlich: test/test-ohne-pin-dom.js [ohne-pin-alt])
+  { const b = B.vorgangSperre, s = speicher(b.mem), t = V.tresor(s.roh, {}), ct = JSON.parse(b.mem['lotse.vorgaenge']).klar.liste.filter((v) => v.sperre)[0].sperre.ct; await t.fertig(); t.neu('Neu'); await t.fertig(); let neu = ''; s.roh.get('lotse.vorgaenge', (x) => { neu = x; });
+    ck('Alter Vorgang mit eigener PIN: nicht in der Liste, aber weiter gespeichert', !t.liste().some((v) => v.id === b.id) && t.alteVorgaenge() > 0 && neu.includes(ct), [t.liste(), t.alteVorgaenge()]); }
+  { const b = B.appPin, s = speicher(b.mem); let alt = 0; const t = V.tresor(s.roh, { alteFassung: () => { alt++; } }); let neu = ''; s.roh.get('lotse.vorgaenge', (x) => { neu = x; });
+    ck('Alter Speicher mit App-PIN: gemeldet, nichts verändert', alt === 1 && t.alteFassung() && !t.bereit() && neu === b.mem['lotse.vorgaenge'], [alt, t.bereit()]); }
   // Alte Daten: Weitergabe-Kode
   { const b = B.weitergabe;
     const m = await W.auspacken(b.mitPin, b.pin);
-    ck('Alter SoLo-Kode mit PIN (AAD Kopf) öffnet', m.name === b.name && m.daten['lotse.haken'] === b.haken);
+    ck('Alter SoLo-Kode mit Ziffern (AAD Kopf) öffnet', m.name === b.name && m.daten['lotse.haken'] === b.haken);
     const o = await W.auspacken(b.ohnePin);
-    ck('Alter SoLo-Kode ohne PIN öffnet', o.name === b.name);
+    ck('Alter SoLo-Kode ohne Code öffnet', o.name === b.name);
     let art = null; try { await W.auspacken(b.mitPin, '000000'); } catch (e) { art = e.art; }
-    ck('Alter SoLo-Kode: falsche PIN -> pinFalsch', art === 'pinFalsch'); }
+    ck('Alter SoLo-Kode: falscher Code', art === 'codeFalsch'); }
 
   // Kein doppelter Krypto-Code mehr
   const src = (f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
