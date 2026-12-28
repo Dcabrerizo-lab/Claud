@@ -39,6 +39,7 @@ var LeistungenBekannt = (function () {
       var fehlt = (Array.isArray(uh.warum) ? uh.warum : []).some(function (x) { return !/^(wechsel|solo)$/.test(x); }); if (p.rolle === 'kind' && (fehlt || u.gezahlt === 'nein')) dazu('ohneUnterhalt', i, 'bekommt', fehlt ? 'kinderzuschlag' : 'unterhaltsvorschuss', 'uhWarum');
       var g = grad(p); if (g) dazu('pflege', i, 'bekommt', g[1], g[2], g[0]); if ((p.wbs || {}).schwerbehindert === 'ja' || /^([5-9]0|100)$/.test(gs.gdb || '')) hat('behindert', (p.wbs || {}).schwerbehindert === 'ja' ? 'wbs' : 'sozialhilfe', 'schwerbehindert');
     });
+    if (unklar.length) return l; // Steht vielleicht ein anderer Mensch auf einer Karte, gilt auch nichts für den ganzen Haushalt
     if ((a.kiz || {}).laeuft === 'ja') dazu('kiz', null, 'bekommt', 'kinderzuschlag', 'laeuft'); var rf = a.rf || {}, w = RF[rf.grund], rw = (a.personen || []).map(function (p) { return p.id; }).indexOf(rf.wer); if (w) dazu(w, rw < 0 ? null : rw, 'bekommt', 'rundfunk', 'grund'); if ((a.wbs || {}).beantragt === 'ja') dazu('offen', null, 'beantragt', 'wbs', 'beantragt');
     // Schreiben „Heute schon Bescheid geben“ abgeschickt: Der Antrag ist beim Amt
     Object.keys(a.vorab || {}).forEach(function (x) { if (VORAB[x] && Object.keys(a.vorab[x] || {}).some(function (id) { return (a.vorab[x][id] || {}).ab === 'ja'; })) dazu(VORAB[x], null, 'beantragt', x, 'vorab'); });
@@ -141,7 +142,7 @@ var LeistungenBekannt = (function () {
     var kg = H.kindergeldFragen(a, tag); w.forEach(function (f) { if (f.art === 'kindergeld' && f.stand === 'bekommt' && kg.indexOf(f.i) >= 0 && pp[f.i].kindergeld === 'nein') melden('kindergeld', 'einnahmen', f, [f.i], function () { return 'nein'; }); });
     return aus;
   }
-  function kurz(f) { return 'Bei „' + FB().name(f.aus) + '“ steht: ' + (f.art === 'offen' ? 'eine andere Leistung' : NAME[f.art]) + (f.stand === 'beantragt' ? ', beantragt.' : '.'); }
+  function kurz(f) { return 'Bei „' + FB().name(f.aus) + '“ steht: ' + NAME[f.art] + (f.stand === 'beantragt' ? ', beantragt.' : '.'); }
   function bestaetigt(a, b) { FB().merkeWeg(a, b.key, b.marke); }
   return { wissen: wissen, grad: grad, freibetrag: freibetrag, streit: streit, vorschlag: vorschlag, bestaetigt: bestaetigt, hauptantrag: hauptantrag, HA: HA, ZIELE: ZIELE, NAME: NAME, RENTEN: RENTEN };
 })();

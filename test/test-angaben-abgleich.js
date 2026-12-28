@@ -2,7 +2,7 @@
 //  1. die zwei Funde; 2. jedes Paar „bekannte Angabe × Frage“ in jedem Antrag: leer → Vorschlag, „nein“ → Frage kommt wieder und die Antwort bleibt aus dem Formular, richtige Antwort → nichts; bestätigt → gilt;
 //  3. Gegenprobe: nur vorbereitete Anträge, andere Person, Kind woanders, nichts bekannt → kein Widerspruch; 4. Zufallshaushalte: nie ein Widerspruch ohne Beleg, jeder lösbar
 'use strict';
-const src = (n) => require('../src/' + n), A = src('akte.js'), LB = src('leistungen-bekannt.js'), FB = src('fragen-bekannt.js'), V = src('fragen/verzeichnis.js'), G = src('fragen/gemeinsam.js'), fs = require('fs'), path = require('path'), { zufall, antwort } = require('./fragen-lauf.js'), { gefuellt } = require('./breite-antraege.js'), J = JSON.stringify, kopie = (x) => JSON.parse(J(x)), TAG = '2027-01-15';
+const src = (n) => require('../src/' + n), A = src('akte.js'), LB = src('leistungen-bekannt.js'), PS = src('personen-stand.js'), FB = src('fragen-bekannt.js'), V = src('fragen/verzeichnis.js'), G = src('fragen/gemeinsam.js'), fs = require('fs'), path = require('path'), { zufall, antwort } = require('./fragen-lauf.js'), { gefuellt } = require('./breite-antraege.js'), J = JSON.stringify, kopie = (x) => JSON.parse(J(x)), TAG = '2027-01-15';
 let n = 0, rot = 0; const ck = (t, ok, info) => { n++; if (!ok) { rot++; if (rot < 60) console.log('FAIL [angaben-abgleich] ' + t + (info === undefined ? '' : ' -> ' + J(info).slice(0, 600))); } };
 const TAFEL = {}; fs.readdirSync(path.join(__dirname, '../src/fragen')).filter((f) => !/^(gemeinsam|verzeichnis|jobcenter)\.js$/.test(f)).forEach((f) => { const T = V.tabelle(src('fragen/' + f)); if (T.antrag) TAFEL[T.antrag] = T; });
 const p = (rolle, vor, geb, x) => Object.assign({ rolle, jn: {}, vor, nach: 'Beispiel', geb, staat: 'deutsch', familienstand: 'ledig' }, x), akte = (l, x) => A.kennungen(Object.assign({ v: 1, autos: [], vermoegen: {}, personen: l }, x)), ICH = { str: 'Weg', nr: '4', plz: '90402', ort: 'Nürnberg' };
@@ -52,6 +52,12 @@ for (const [antrag, id, wer, arten, stand] of LB.ZIELE) for (const art of arten 
   const st = st0 || 'bekommt'; if (stand !== 'beide' && stand !== st) continue; if (aus === antrag && !(antrag === 'wohngeld' && art === 'rente')) continue; if (!arten && (st !== 'beantragt' || { uvg: 'unterhaltsvorschuss' }[art] === antrag)) continue;
   const a = akte([p('ich', 'Mira', '04.05.1990', ICH), p('kind', 'Leo', '14.03.2012', { beziehung: 'leiblich' })]), i = wer === 'haus' ? (antrag === 'bildung' ? 1 : null) : wer === 'kind' ? 1 : 0, von = wer === 'haus' ? (/^(uvg|kindergeld|ohneUnterhalt)$/.test(art) ? 1 : 0) : i; tun(a.personen[von], a); const w = LB.wissen(a, TAG).filter((f) => f.art === art && f.stand === st); ck('bekannt: ' + art + ' aus ' + aus, w.length > 0 && w[0].aus === aus, w); ck('Name des Antrags ' + aus, FB.name(aus) !== aus || aus === '*', FB.name(aus)); (matrix[antrag + ':' + id] = matrix[antrag + ':' + id] || new Set()).add(art + (st === 'beantragt' ? '°' : '') + '←' + aus); paare++;
 }
+
+// Nur Angaben, die für den heutigen Menschen auf der Karte gelten: anderer Mensch, noch ungeklärt oder geklärt → nichts davon bekannt
+Object.keys(ANGABEN).forEach((art) => ANGABEN[art].forEach(([aus, tun]) => [0, 1].forEach((i) => {
+  const a = akte([p('ich', 'Mira', '04.05.1990', ICH), p('kind', 'Leo', '14.03.2012', { beziehung: 'leiblich' })]), auf = () => { Object.values(TAFEL).forEach((T) => { if (T.lauf) T.lauf(a, TAG, 'BY'); }); A.menschMerken(a); }; auf(); tun(a.personen[i], a); auf(); const vor = LB.wissen(a, TAG).filter((f) => f.art === art); if (!vor.length) return; const id = a.personen[i].id;
+  Object.assign(a.personen[i], { vor: 'Olga', geb: i ? '07.07.2013' : '07.07.1977' }); auf(); const noch = () => LB.wissen(a, TAG).filter((f) => f.art === art && (f.i === i || (f.i === null && (!i || PS.unklar(a).length)))); /* Haushalt: gehört zur antragstellenden Person */ ck('anderer Mensch, ungeklärt: ' + art + ' aus ' + aus + ' nicht bekannt', !noch().length, noch()); if (PS.unklar(a).indexOf(id) >= 0) PS.entscheide(a, id, false); auf(); ck('anderer Mensch, geklärt: ' + art + ' aus ' + aus + ' nicht bekannt', !noch().length, noch());
+})));
 
 module.exports = { matrix, TAFEL, streit, ANGABEN };
 if (require.main === module) {
