@@ -1676,5 +1676,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Weitergabe: Kindergeldnummer nur mit eigenem Haken, in jeder Sprache genannt | ✓ | `wg-kgnr` |
 | Weitergabe: Die Vorschau nennt „Gesundheit“ auch, wenn sie nur als Kreuz oder nur in der Mitteilung ans Jobcenter, beim Landespflegegeld oder in einer Anlage steht; nie wegen eines Namens | ✓ | `wg-gesundheit` |
 | Referenz-Haushalte je Antrag: Vordruck, Blatt, Brief, „selbst eintragen“ und Fragen bleiben gleich, auch wenn eine Angabe fehlt oder anders lautet; jede Änderung wird angesehen, bevor sie gilt | ✓ | `antrag-referenz` |
+| Anträge: Jeder Eintrag entspricht der Eingabe (Person, Betrag, Datum, Konto, Nummer, Kreuz), zurückverfolgt bis zur Frage | ✓ | `antrag-herkunft` |
+| Anträge: Breite Zufallshaushalte und Bildschirme bleiben gleich, bis eine Änderung angesehen ist | ✓ | `antrag-breite` |
 | Anträge: Konto und Nummern nur auf dem Blatt der eigenen Person; Kreuze nur, wenn die Angabe sicher ist; die Zahl 0 ist keine Angabe | ✓ | `antrag-genau` |
 | Weitergabe: Ist „andere Person?“ noch offen, geht der alte Name nicht mit; der Empfänger wird trotzdem gefragt | ✓ | `wg-altname` |
