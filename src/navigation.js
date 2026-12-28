@@ -40,7 +40,7 @@ var Navigation = (function () {
   }
 
   // ---------- Ebenen und Verlauf ----------
-  var app = null, st = [], k = 0, sitzung = '', warte = null, spaet = null, geplant = false, stumm = false, zurueckLauf = false;
+  var app = null, st = [], k = 0, sitzung = '', warte = null, neuUm = 0, spaet = null, geplant = false, stumm = false, zurueckLauf = false;
   function zustand(e, i) { return { solo: sitzung, i: i, t: e.tiefe, p: e.pfad }; }
   function adresse(e) { return '#' + String(e.pfad).split('/')[0]; }
   function setze(art, e, i) { try { history[art](zustand(e, i), '', adresse(e)); } catch (x) { /* ohne Verlauf (z. B. file: in alten WebViews) */ } }
@@ -107,7 +107,7 @@ var Navigation = (function () {
     if (!(hs && hs.solo === sitzung) && app.folgtAdresse && app.folgtAdresse()) return;
     if (!(hs && hs.solo === sitzung)) { k++; st.length = k; st[k] = e; setze('replaceState', e, k); return; }
     if (gleich(e, cur)) { if (location.hash !== adresse(e)) setze('replaceState', e, k); return; }
-    if (e.tiefe > cur.tiefe) { if (klick && klick.pfad === cur.pfad) cur.stelle = klick; k++; st.length = k; st[k] = e; setze('pushState', e, k); return; }
+    if (e.tiefe > cur.tiefe) { if (klick && klick.pfad === cur.pfad) cur.stelle = klick; k++; st.length = k; st[k] = e; neuUm = Date.now(); setze('pushState', e, k); return; }
     if (!nachVor) merkeQuer(cur, e);
     if (e.tiefe === cur.tiefe || nachVor || k === 0) { st[k] = e; setze('replaceState', e, k); return; }
     // höher: im Verlauf zurück bis zum Eintrag dieser Ebene (größter Eintrag mit Tiefe <= neue Tiefe)
@@ -144,10 +144,13 @@ var Navigation = (function () {
     var n = s.i, sp = spaet; spaet = null;
     if (sp && n === sp.j && n < k) { k = n; st[k] = sp.e; setze('replaceState', sp.e, k); abgleich(false); return; }
     if (n < k) {
-      var schritte = k - n, alt = st[n], von = ebene().pfad; k = n; st[n] = { pfad: s.p, tiefe: s.t };
+      // „Zurück“ gedrückt, bevor der letzte Schritt im Verlauf stand (langsames Handy): Der Browser zählt vom Eintrag davor und landet eins zu weit. Die Person hat einmal gedrückt, also nur eine Ebene
+      // (Fund 28.12.2026: aus der Sprachwahl bis in die Antragsauswahl statt in den Antrag, Test [nav-ruecksprung]). Ein Sprung über den Verlauf des Browsers kommt nie so kurz nach dem Tipp
+      var schritte = k - n > 1 && Date.now() - neuUm < 400 ? k - n - 1 : k - n, alt = st[n], jetzt = ebene(), von = jetzt.pfad, offen = klick && klick.frei && klick.pfad === st[k].pfad && jetzt.tiefe > st[k].tiefe ? klick : null; /* offen: Schritt noch gar nicht vermerkt */
+      k = n; st[n] = { pfad: s.p, tiefe: s.t };
       for (var i = 0; i < schritte; i++) if (!eineEbeneHoch()) break;
       if (alt && alt.stelle && ebene().pfad === alt.pfad) { st[n].stelle = alt.stelle; stelle(alt.stelle); }
-      zurueckLauf = true; try { abgleich(false); } finally { zurueckLauf = false; } querZurueck(von);
+      zurueckLauf = true; try { abgleich(false); } finally { zurueckLauf = false; } querZurueck(von); if (offen && ebene().pfad === offen.pfad) stelle(offen);
     } else if (n > k) {
       k = n; st[n] = { pfad: s.p, tiefe: s.t };
       if (app.vor) try { app.vor(String(s.p).replace(BLATT, '').replace(STUFE, '')); } catch (x) { /* Ebene nicht mehr da */ }
