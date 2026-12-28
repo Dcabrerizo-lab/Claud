@@ -133,10 +133,10 @@ Stichprobe Abschnitt 1 (10 Zeilen), alle bestätigt:
 
 Offen: e2e-Test der Vorschau (`test/erweiterungen/e2e-vorschau.js`) lief hier nicht (kein Browser in der Arbeitsumgebung) → CI. Nicht geprüft: SV-Rechengrößen 2027, BAföG, UVG-Beträge, Landeswerte (nicht Teil der Stichprobe). recht.bund.de nicht abgerufen; BGBl.-Stand über den Aktualitätendienst.
 
-## Für die Fable-Rechtsprüfung (Kinderzuschlag 2027, 28.12.2026)
+## Rechtsprüfung Kinderzuschlag 2027 (28.12.2026): Freigabe JA
 
-1. Höchstbetrag 304 € ab 1.1.2027: Rechnung aus BT-Drs. 21/9545 (Vorabfassung) und Familienportal, § 6a Abs. 2 BKGG. Unser Verständnis: keine eigene Verkündung nötig, der Betrag folgt unmittelbar aus Satz 1 (Existenzminimum „für das jeweilige Kalenderjahr“), Satz 3 (Stand zu Jahresbeginn, mindestens Vorjahr) und Satz 4 (plus 25 €). Bitte bestätigen, dass das Existenzminimum mit dem Bericht vom 7.12.2026 „feststeht“ (sonst Satz 2: Mindestunterhalt der zweiten Altersstufe).
-2. Änderung gilt auch im laufenden Bewilligungszeitraum (§ 6a Abs. 7 BKGG). Antrag im Dezember: Dezember 297 €, ab Januar 304 €.
-3. Bescheid-Check: Bescheide von Juli 2026 bis Juni 2027 → 297 € und 304 € gelten beide als richtig, mit Hinweis auf Januar 2027; ab Juli 2027 nur 304 €.
-4. Steigt das Kindergeld rückwirkend auf 267 € (`estr2027`), rechnet SoLo mit mindestens 297 €. Ob der Höchstbetrag dann rückwirkend sinkt oder für 2027 bei 304 € bleibt (§ 6a Abs. 2: Höhe zu Jahresbeginn), ist offen.
-5. Wohnkostenanteil der Eltern unverändert: § 6a Abs. 5 BKGG nennt den 12. Existenzminimumbericht.
+- 304 € ab 1.1.2027 und die Wirkung im laufenden Bewilligungszeitraum (§ 6a Abs. 7 Satz 3 BKGG) sind richtig.
+- Der Existenzminimumbericht (BT-Drs. 21/9545) nennt den Kinderzuschlag nicht selbst; er liefert nur das Existenzminimum für die Rechnung. Amtliche Bestätigung des Betrags ist das Familienportal.
+- Wohnkostenanteil der Eltern unverändert: § 6a Abs. 5 BKGG nennt den 12. Existenzminimumbericht.
+- Bescheid-Prüfung: Es zählen die Monate im Bescheid, nicht sein Datum. Nur Monate ab Januar 2027: 297 € ist zu wenig. Auch Monate aus 2026: kein Alarm. Zeitraum unbekannt: „bitte prüfen“.
+- **Bedingung vor dem Umlegen von `estr2027`:** Steigt das Kindergeld rückwirkend, darf der Höchstbetrag für 2027 nicht still auf 297 € sinken. § 6a Abs. 2 Satz 3 BKGG nimmt den Betrag „zu Beginn des Jahres“. Dann 297 bis 304 € als Spanne und nur „möglich“, bis Gesetz oder Familienkasse es klären (`kizMax` liefert heute eine Zahl; Check, Rechenweg und Bescheid-Prüfung brauchen dafür zwei).

@@ -66,6 +66,7 @@ var Design = (function () {
   function leiste() {
     var h = document.documentElement, ber = h.classList.contains('ber-an');
     h.classList.toggle('bw-stat-an', ber && statAn());
+    var ok = document.querySelector('.or-klient'); if (ok) ok.hidden = !ber; // „Für Klient zusammenstellen“ in Mein Ordner: ohne Beratungsmodus gar nicht da
     var nur = ber && typeof Faelle !== 'undefined' && Faelle.nurFristen && Faelle.nurFristen() && ansicht() === 'start';
     h.classList.toggle('bw-nur-fristen', !!nur);
     var nf = $('navFristen'); if (nf) { if (nur) nf.setAttribute('aria-current', 'page'); else nf.removeAttribute('aria-current'); }

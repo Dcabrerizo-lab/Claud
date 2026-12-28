@@ -90,7 +90,7 @@ function einkommen() {
   ck('[wg-27] Minijob vorsichtig ohne Werbungskosten-Pauschbetrag: ab 220 €', mjR && mjR.a.eur === 220, mjR);
 }
 function check() {
-  const S = { adults: 1, kids: 1, kidsU6: 1, miete: 700, heizkosten: 80, mietstufe: '3', plz: '90419', vermoegen: 500, gebJahr: 1990, einkommen: [{ art: 'lohn', b: 1800, n: 1300, p: 1 }] };
+  const S = { adults: 1, kids: 1, kidsU6: 1, miete: 700, heizkosten: 80, mietstufe: '3', plz: '90419', vermoegen: 500, gebJahr: 1990, einkommen: [{ art: 'lohn', b: 1700, n: 1240, p: 1 }] }; // 1.800 € liegt 2027 im Übergang der zwei Wege (Kinderzuschlag 304 € statt 297 €): dort „möglich“
   const a = wg(S, ALT), b = wg(S, NEU);
   ck('[wg-27] Januar 2027: „wahrscheinlich“ mit Betrag und Hinweis auf die neuen Regeln, nicht mehr „kennt die Werte nicht“', b.level === 'ja' && !!sch(b) && keys(b).includes('wohngeld.neu27') && !keys(b).some((k) => /reform27|stand2026/.test(k)), keys(b));
   ck('[wg-27] Dezember 2026: alter Betrag, Vorab-Hinweis, kein neuer Hinweis', a.level === 'ja' && JSON.stringify(sch(a)) === JSON.stringify(sch(wg(S, 2026.5))) && keys(a).includes('wohngeld.reform27bald') && !keys(a).includes('wohngeld.neu27'));

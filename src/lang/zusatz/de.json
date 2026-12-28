@@ -268,6 +268,7 @@
   "mf.grenze.h": "Der Betrag steht oft im Bescheid oder in einem Brief bei „angemessen“, „Richtwert“ oder „Mietobergrenze“.",
   "mf.grenze.weiss": "Steht nirgends oder weiß ich nicht",
   "mf.priv": "Das kann wichtig sein. Bitte diesen Punkt mit der Beratung besprechen. Die Antworten stehen in der Liste für die Beratung.",
+  "pb.frage.kizmax": "Für welche Monate gilt der Bescheid? Bis Dezember 2026 sind es höchstens 297 € je Kind, ab Januar 2027 höchstens 304 €.",
   "pb.frage.kizeink": "Welches Einkommen hat die Familienkasse angerechnet? Sie nimmt den Durchschnitt aus sechs Monaten. Der Betrag steht in der Berechnung im Bescheid. Bitte oben eintragen, dann vergleicht SoLo genauer.",
   "pb.frage.zeile": "Die Beträge aus dem Bescheid ergeben zusammen nicht den Zahlbetrag. Vielleicht fehlt oben eine Zeile oder ein Betrag steht im Bescheid anders. Bitte noch einmal mit dem Bescheid vergleichen.",
   "pb.ug.kzausb": "Freibetrag für Eltern unter 25 in Schule, Studium oder Ausbildung (§ 11b Abs. 2b SGB II): rechnet SoLo beim Kinderzuschlag nicht mit",

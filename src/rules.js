@@ -103,7 +103,7 @@ const Rules = (function () {
     // auch 2027 gelten 259 € (§ 66 Abs. 1 EStG) und 12.348 € (§ 32a Abs. 1 EStG „ab dem Veranlagungszeitraum 2026“).
     // Nach der Verkündung: Beträge mit dem BGBl. vergleichen, Fundstelle eintragen, verkuendet auf true. Zusammen umstellen: Unterhaltsvorschuss
     // (uvg = Mindestunterhalt minus Kindergeld, § 2 Abs. 2 UVG; Mindestunterhalt 2027 seit 19.12.2026 eingebaut: mindestunterhalt2027). Der Kinderzuschlag-Höchstbetrag
-    // rechnet von selbst mit (kizMax); ob eine rückwirkende Erhöhung auch ihn rückwirkend senkt, regelt erst das Gesetz: dann prüfen. Lohnsteuer (pap2026) erst mit dem endgültigen Programmablaufplan 2027.
+    // rechnet von selbst mit (kizMax). VOR dem Umlegen: Satz 3 nimmt den Betrag „zu Beginn des Jahres“; bei rückwirkender Erhöhung für 2027 deshalb 297 bis 304 € und nur „möglich“ (docs/WERTE-2027.md). Lohnsteuer (pap2026) erst mit dem endgültigen Programmablaufplan 2027.
     // Im selben Entwurf (Art. 1 Nr. 2 und 5): Arbeitnehmer-Pauschbetrag 1.430 € (§ 9a), Handwerkerleistungen 15 %, höchstens 900 € (§ 35a Abs. 3).
     // Bei Verkündung mit umstellen: wgWerbung.lohn, uvg.wk (1/12), bafoeg.wkJahr, steuer.anPausch/handwerk; Elterngeld (eg.pausch) erst für
     // Geburten ab 2028 (§ 2c Abs. 1 Satz 4 BEEG: Fassung am 1. Januar des Jahres vor der Geburt). Liste: docs/WERTE-2027.md.
