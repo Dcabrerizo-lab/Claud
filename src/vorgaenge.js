@@ -291,8 +291,10 @@ const Vorgaenge = (function () {
     // Nachweislich ganz leer: kein Name, keine Sperre, keine gemessene Zeit und in KEINEM Datenschlüssel ein Inhalt. Strenger als ohneAngaben, denn davon hängt ab, ob die Ansicht für
     // Ratsuchende ohne PIN endet (Schutz der Daten anderer). Im Zweifel (nicht lesbar, unbekannter Schlüssel mit Inhalt) zählt der Vorgang mit. Test [rs-leerer-vorgang]
     function voll(x, oben) { return x == null ? false : typeof x === 'string' ? !!x.trim() : typeof x === 'number' ? x !== 0 : typeof x === 'object' ? Object.keys(x).some(function (y) { return !(oben && y === 'v') && voll(x[y]); }) : !!x; } // oben: v ist nur dort die Fassung des Speicherstands
-    function ganzLeer(v) {
-      if (gesp(v) || !v.daten || v.name || v.kurz || !ohneAngaben(v) || (c.zeit && c.zeit.f && c.zeit.f[v.id])) return false;
+    function ganzLeer(v) { return !(gesp(v) || !v.daten || v.name || v.kurz || (c.zeit && c.zeit.f && c.zeit.f[v.id])) && ohneInhalt(v); }
+    // In keinem Datenschlüssel ein Inhalt; der Name des Vorgangs zählt hier nicht (auch für „Neu“ in der Fallliste, src/faelle.js, Test [bw-status])
+    function ohneInhalt(v) {
+      if (!ohneAngaben(v)) return false;
       return !Object.keys(v.daten).some(function (k) {
         var roh = v.daten[k], j; if (roh == null || !String(roh).trim()) return false;
         try { j = JSON.parse(roh); } catch (e) { return true; }
@@ -564,7 +566,7 @@ const Vorgaenge = (function () {
       gesperrt: function () { return !!(meta && meta.pin) && !bereit; },
       sperrRest: sperrRest,
       // Gesperrte Vorgänge: name = freiwilliger Kurzname (sonst leer), offen = gerade mit PIN geöffnet (dann der richtige Name)
-      liste: function () { return bereit ? c.liste.map(function (v) { return { id: v.id, name: gName(v), erstellt: v.erstellt, geaendert: v.geaendert, ablauf: ablauf(v, meta.tage || 0), gesperrt: gesp(v), offen: gOffen(v) }; }) : []; },
+      liste: function () { return bereit ? c.liste.map(function (v) { return { id: v.id, name: gName(v), erstellt: v.erstellt, geaendert: v.geaendert, ablauf: ablauf(v, meta.tage || 0), gesperrt: gesp(v), offen: gOffen(v), leer: function () { return ohneInhalt(v); } }; }) : []; },
       // Wert eines Datenschlüssels in allen Vorgängen (nur lesen), z. B. für den Fristen-Hinweis beim Öffnen
       ueberall: function (k) { if (!bereit) return []; return c.liste.map(function (v) { return { id: v.id, name: gName(v), aktiv: v.id === c.aktiv, wert: v.daten && v.daten[k] != null ? v.daten[k] : null }; }); }, // gesperrt und nicht geöffnet: keine Angaben
       aktiv: function () { if (!bereit) return null; var v = aktiv(c); return { id: v.id, name: gName(v), geaendert: v.geaendert, ablauf: ablauf(v, meta.tage || 0), gesperrt: gesp(v) }; },

@@ -1516,6 +1516,7 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | PC, Reiter „Ordner und Weitergabe“ im geöffneten Fall: nur dieser Fall, keine Namen anderer Fälle; alle Fälle unter „← Alle Fälle“; ein gesperrter Fall aus der Liste zeigt sein PIN-Feld (26.12.2026) | ✓ | `ap-ordner-fall`, `ap-ordner-pin` |
 | Akte sagt „kein Unterhalt“ (0), Check ohne Antwort: Bei Alleinerziehenden zählt die 0 als Antwort, beim Paar keine Meldung (26.12.2026) | ✓ | `akte-check-unterhalt0` |
 | Menü mit drei Strichen und Auftakt: 13 Sprachen, Handy und PC, Schrift 100/200 %, Zurück-Taste (David 26.12.2026); Browser-Zurück aus Antrag und Einstellungen führt nie aus SoLo hinaus | ✓ | `menue`, `zurueck-blatt` |
+| „Alle Fristen“ im Menü, Handy und PC; ohne Frist ein klarer Satz; Ansicht für Ratsuchende zeigt nie Fristen anderer Fälle (David 28.12.2026) | ✓ | `test/test-alle-fristen-browser.js` [alle-fristen] |
 | Neu geöffnet ist SoLo immer leer, kein altes Ergebnis; Zurück und Neuladen behalten die Eingaben; voriger Vorgang bleibt gespeichert, Knopf „Mit den letzten Angaben weitermachen“ (David 27.12.2026). Startbild steht 2 Sekunden | ✓ | `frischer-start`, `menue` |
 | „Später weitermachen“ oben rechts gegenüber „← Zurück“ auf jeder Seite mit Fragen (Check, Brief prüfen, Pflegegrad, Antrag), am Handy und PC gleich; Weitermachen führt an dieselbe Stelle, auch nach dem Schließen (David 27.12.2026) | ✓ | `spaeter` |
 | Bescheid prüfen (Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag): Ist das Formular offen, stehen die Einlese-Knöpfe in einer Zeile zum Aufklappen; nichts gelesen: Knöpfe bleiben offen; Beschriftungen bei den Personen so groß wie die übrigen (Ü6, 26.12.2026) | ✓ | `einlese-zeile` |
@@ -1688,5 +1689,8 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Weitergabe: Kindergeldnummer nur mit eigenem Haken, in jeder Sprache genannt | ✓ | `wg-kgnr` |
 | Weitergabe: Die Vorschau nennt „Gesundheit“ auch, wenn sie nur als Kreuz oder nur in der Mitteilung ans Jobcenter, beim Landespflegegeld oder in einer Anlage steht; nie wegen eines Namens | ✓ | `wg-gesundheit` |
 | Referenz-Haushalte je Antrag: Vordruck, Blatt, Brief, „selbst eintragen“ und Fragen bleiben gleich, auch wenn eine Angabe fehlt oder anders lautet; jede Änderung wird angesehen, bevor sie gilt | ✓ | `antrag-referenz` |
+| Anträge: Jeder Eintrag entspricht der Eingabe (Person, Betrag, Datum, Konto, Nummer, Kreuz), zurückverfolgt bis zur Frage | ✓ | `antrag-herkunft` |
+| Anträge: Breite Zufallshaushalte und Bildschirme bleiben gleich, bis eine Änderung angesehen ist | ✓ | `antrag-breite` |
+| Antragsweg in der App: Papier, Formulare aus dem Netz und Speichern nach einem Wechsel nie im anderen Vorgang; Absender im kurzen Brief ganz oder leer; richtige Datei je Land | ✓ | `antragsweg-app-breit` |
 | Anträge: Konto und Nummern nur auf dem Blatt der eigenen Person; Kreuze nur, wenn die Angabe sicher ist; die Zahl 0 ist keine Angabe | ✓ | `antrag-genau` |
 | Weitergabe: Ist „andere Person?“ noch offen, geht der alte Name nicht mit; der Empfänger wird trotzdem gefragt | ✓ | `wg-altname` |

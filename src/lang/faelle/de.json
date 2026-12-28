@@ -23,6 +23,7 @@
  "bw.keine": "keine",
  "bw.gesp": "erst entsperren",
  "bw.st.neu": "Neu",
+ "bw.st.arbeit": "In Arbeit",
  "bw.st.gesp": "Gesperrt",
  "bw.plus": "+{n}",
  "bw.f.heute": "heute",
@@ -65,5 +66,6 @@
  "bw.m.pflege": "Pflege",
  "bw.m.bescheid": "Bescheid",
  "bw.nurFristen": "Nur Fälle mit offener Frist",
+ "bw.ohneFrist": "Kein Fall hat eine offene Frist.",
  "bw.alle": "Alle Fälle zeigen"
 }
