@@ -159,7 +159,7 @@ function fristen(n, mitAr) {
     B.$('kwImpCode').value = code.toLowerCase().replace(/-/g, ' '); fire(B.w, B.$('kwImpCode').form, 'submit');
     check(`[wg-rueckweg] [${fassung}] Vorschau nach richtigem Code (Klein-/Leerschreibung egal)`, await bis(() => B.$('kwImpSpeichern')), B.$('kwImpMsg').textContent);
     const box = B.$('kwImpBox').textContent;
-    check(`[wg-rueckweg] [${fassung}] Vorschau: „ausgefüllt auf Arabisch“`, B.$('kwImpFremdSprache') && B.$('kwImpFremdSprache').textContent === DEB['kw.imp.sprache'].replace('{sprache}', DEB['kw.sp.ar']), box);
+    check(`[wg-rueckweg] [${fassung}] Vorschau: „ausgefüllt auf Arabisch“`, B.$('kwImpFremdSprache') && B.$('kwImpFremdSprache').textContent === DEB['kw.imp.sprache.rs'].replace('{sprache}', DEB['kw.sp.ar']), box);
     const fremdT = B.$('kwImpFremd') ? B.$('kwImpFremd').textContent : '';
     check(`[wg-rueckweg] [${fassung}] Hinweis fremde Schrift nennt Name/Anschrift und 1 Frist, zeigt aber nie den fremden Text`,
       fremdT.includes(DEB['kw.ft.p']) && fremdT.includes(DEB['kw.ft.fristliste'].replace('{n}', '1')) && ![AR_NAME, AR_ORT, AR_FRIST].some((x) => box.includes(x)), fremdT);

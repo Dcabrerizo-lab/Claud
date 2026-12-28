@@ -113,7 +113,7 @@ var AkteCheckApp = (function () {
   // ---------- Über dem Ergebnis ----------
   function karte(ziel) {
     var alt = document.getElementById('acKarte'); if (alt) alt.remove(); var x = ziel ? lage() : null; if (!x || !x.l.length) { offen = null; return; } var v = ctx.vorgang(), k;
-    if (offen && offen.v === v && offen.kennung === x.kennung && offen.l === sprache()) { ziel.insertBefore(offen.kasten, ziel.firstChild); return; } // Auswahl bleibt beim Neuzeichnen
+    if (offen && offen.v === v && offen.kennung === x.kennung) { if (offen.l !== sprache()) { offen.l = sprache(); neueSprache(offen.kasten); } ziel.insertBefore(offen.kasten, ziel.firstChild); return; } // Auswahl bleibt beim Neuzeichnen
     var auf = !!offen && offen.v === v; offen = null; k = el('section', 'ac-karte'); k.id = 'acKarte'; k.setAttribute('aria-label', 'Angaben aus dem Antrag'); inSprache(k);
     var zeige = function (fokus) { offen = { v: v, l: sprache(), kennung: x.kennung, kasten: k }; k.className = 'ac-karte'; seite(k, null, fokus); };
     if (faellig(x) || auf) zeige(false);

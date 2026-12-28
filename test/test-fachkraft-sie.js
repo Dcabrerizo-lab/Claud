@@ -2,7 +2,7 @@
 //  1. Texte, die nur Fachkräfte sehen (Sprachdateien Deutsch und Einfache Sprache, Fachsprache src/lang/fach) und die fest eingebauten Texte der Beratungsseiten: keine Du-Form
 //  2. gebaute App im Beratungsmodus, Handy und PC: Fallliste, Arbeitsplatz-Rahmen, Klientenblatt (ohne die Vorschau für den Klienten), Für Fachkräfte, Hilfe für Fachkräfte, Statistik, Hinweis vor der Klientenansicht
 //  3. Gegenprobe: Das Blatt für den Klienten selbst und die Startseite für Ratsuchende duzen weiter
-// Neuer Text nur für Fachkräfte? Anfang des Schlüssels unten in NUR_FACH eintragen. Aufruf (nach node scripts/build.js): node test/test-fachkraft-sie.js
+// Neuer Text nur für Fachkräfte? Anfang des Schlüssels in test/nur-fach.js eintragen. Aufruf (nach node scripts/build.js): node test/test-fachkraft-sie.js
 'use strict';
 const fs = require('fs'), path = require('path'), K = require('./kette-hilfe.js'), TL = require('./profi-testlizenz.js');
 const { ck, ende } = K.pruefer('fachkraft-sie'), W = path.join(__dirname, '..');
@@ -10,7 +10,7 @@ const DU = /(?:^|[^\p{L}])((?:[Dd]u|[Dd]ir|[Dd]ich|[Dd]ein(?:e|en|em|er|es)?|[Ee
 // Befehle in der Du-Form am Satzanfang („Hake an“, „Gib“); „Sie“ hieße „Haken Sie an“
 const BEFEHL = /(?:^|[.!?:–] )(Tippe?|Wähle?|Gib|Prüfe?|Schau|Lies|Öffne|Nimm|Trage?|Hake?|Sag|Schicke?|Zeige?|Drücke?|Speichere|Frag|Lass|Mache?|Drucke?|Lege?|Schreibe?|Klicke?|Bestätige|Ergänze|Beantworte|Lade|Geh|Ändere|Kopiere|Stell|Achte|Vergiss|Warte)(?= (?!\d)[\p{Ll}„])/u;
 const du = (x) => { const m = DU.exec(x) || BEFEHL.exec(x); return m ? m[1] : ''; };
-const NUR_FACH = /^(bw\.|rs\.(an|hinweis|zurueck)|hilfe\.fach|set\.(fach|beratung)|st\.|pl\.(h|t|datei|code|einlesen|entfernen|keine|ok|bald|format|signatur|nochNicht|abgelaufen|uhr|demo|beratungAus|entfernt|gesperrt|erinnerung)|kb\.(btn|intro|s1|s2|vorgang|datenschutz|bis)|kw\.(modus|vorgang\.h|intro|qr\.hilfe)|kw\.imp\..*\.rs$)/;
+const NUR_FACH = require('./nur-fach.js');
 const TEXTE = ['arbeitsplatz.js', 'stat-beratung.js', 'statistik.js', 'faelle.js', 'fallzeit.js'];
 (async () => {
   ck('Gegenprobe: Du-Formen fallen auf, Sie-Formen nicht', ['Was gibst du weiter?', 'Hake an, was fehlt.', 'Dein Klient', 'Fertig. Gib den Code ein.'].every(du) && !['Was geben Sie weiter?', 'Haken Sie an, was fehlt.', 'Ihr Klient', 'Frage offen', 'Stelle: Jobcenter', 'Prüfen, ausfüllen', 'Trage 1'].some(du), ['Frage offen', 'Stelle: Jobcenter', 'Prüfen, ausfüllen'].map(du));

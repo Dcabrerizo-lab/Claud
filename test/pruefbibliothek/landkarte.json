@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-28",
- "testdateien": 522,
+ "testdateien": 538,
  "ausgeliefert": [
   "start"
  ],
@@ -12,8 +12,8 @@
    "ausgeliefert": true,
    "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-start.html)",
    "funktionen": {
-    "gesamt": 545,
-    "getestet": 545,
+    "gesamt": 546,
+    "getestet": 546,
     "prozent": 100,
     "ausgeblendet": 14,
     "ausnahmen": 1
@@ -35,8 +35,8 @@
      "prozent": 100
     },
     "Brief prüfen": {
-     "gesamt": 224,
-     "getestet": 224,
+     "gesamt": 225,
+     "getestet": 225,
      "prozent": 100
     },
     "Pflege": {
@@ -116,8 +116,8 @@
    "getestet": 7
   },
   "Bedienelement": {
-   "gesamt": 380,
-   "getestet": 376
+   "gesamt": 381,
+   "getestet": 377
   },
   "Bedienelement (dynamisch)": {
    "gesamt": 98,
@@ -3867,6 +3867,19 @@
     "test/test-brief-generator.js",
     "test/test-kette-bescheid-luecken.js",
     "test/test-kette-brief-felder.js"
+   ]
+  },
+  {
+   "schluessel": "id:kz-b-monate",
+   "art": "Bedienelement",
+   "bereich": "Brief prüfen",
+   "fassungen": [
+    "start"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-kiz-monate.js"
    ]
   },
   {
@@ -9382,7 +9395,8 @@
    "tests": [
     "test/erweiterungen/test-lizenz.js",
     "test/profi-testlizenz.js",
-    "test/test-lizenz-verwaltung.js"
+    "test/test-lizenz-verwaltung.js",
+    "tools/liefer/bauen.js"
    ]
   },
   {
