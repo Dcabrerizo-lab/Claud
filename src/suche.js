@@ -246,6 +246,7 @@ var Suche = (function () {
   return { ZIELE: ZIELE, BEREICHE: BEREICHE, LEISTUNGEN: LEISTUNGEN, WOERTER: WOERTER, norm: norm, dist: dist, toleranz: toleranz, wortGuete: wortGuete, index: index, suche: suche,
     init: init, zeigen: zeigen, sprache: sprache, fokus: fokus, offen: offen, oeffnen: oeffnen, schliessen: schliessen,
     // Für die Kacheln des Testdesigns (src/design.js): Ziel öffnen wie ein Treffer; gibt es das Ziel in dieser Fassung?
-    gehe: function (id) { if (app) gehe(id); }, erlaubt: function (id) { return !!app && (!app.erlaubt || !!app.erlaubt(id)); } };
+    gehe: function (id) { if (offen()) schliessen(false); if (app) app.gehe(id, true); }, // von einer Kachel (src/design.js): „Zurück“ führt nicht in die Suche (Fund 27.12.2026: Kachel „Nächste Frist“)
+    erlaubt: function (id) { return !!app && (!app.erlaubt || !!app.erlaubt(id)); } };
 })();
 if (typeof module !== 'undefined') module.exports = Suche;

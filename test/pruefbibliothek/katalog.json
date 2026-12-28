@@ -4588,7 +4588,7 @@
   {
    "id": "be-erg-zeilen",
    "bereich": "Bedienung",
-   "pruefung": "Ergebnisseite im Browser: Zeile mit Tastatur und Vorlesen [erg-zeile], Rückweg zur selben Zeile an derselben Stelle [erg-rueckweg], „Genauer rechnen“ oben, wenn die Einstufung unsicher ist [genau-oben], Drucken aufgeklappt",
+   "pruefung": "Ergebnisseite im Browser: Zeile mit Tastatur und Vorlesen [erg-zeile], Betrag in 13 Sprachen und drei Breiten in Liste und Karte gleich [betrag-ueberall], Rückweg zur selben Zeile an derselben Stelle [erg-rueckweg], „Genauer rechnen“ oben, wenn die Einstufung unsicher ist [genau-oben], Drucken aufgeklappt",
    "herkunft": "Auftrag David 28.12.2026 (Ergebnisseite: alles berücksichtigen, übersichtlich, keine Fehler)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -9600,6 +9600,25 @@
    "risiko": "hoch",
    "test": [
     "test/test-weitergabe-werte.js#wg-kgnr"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-klick-ziele",
+   "bereich": "Bedienung",
+   "pruefung": "Jeder Klick führt dorthin, wo er soll [klick-ziele]: jeder Knopf, Link, Reiter und Menüpunkt in elf Lagen (leer, Check, Antrag angefangen, Brief mit Frist, mehrere Vorgänge, Beratung mit 0, 1 und 3 Fällen, im Fall, Klientenansicht) und auf der Schlussseite von 20 Anträgen, Handy und PC, gegen die Zieltabelle; danach zurück an dieselbe Stelle im selben Vorgang; jeder Treffer der Suche; neuer Knopf ohne Eintrag, Knopf ohne Wirkung und falsche Adresse sind rot",
+   "herkunft": "Auftrag David 27.12.2026 („Dass jeder Klick dich dahin bringt, wo er soll“)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-klick-ziele.js#klick-ziele"
    ],
    "fassungen": [
     "start"

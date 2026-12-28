@@ -1227,7 +1227,7 @@
     });
     // Geburtsdatum beim Verlassen des Feldes einheitlich als TT.MM.JJJJ (Unklares bleibt wie eingegeben)
     $('p-geb').addEventListener('change', function () { var f = Fmt.gebDatum($('p-geb').value); if (f !== $('p-geb').value) { $('p-geb').value = f; person.geb = f; save(); } });
-    ergebnisStelle();
+    ergebnisDrucken();
     // „Briefe für die Anträge machen“ (entsteht mit den Karten): öffnet die Antragsmappe; Auswahl, Name und Anschrift stehen dort oben
     $('cards').addEventListener('click', function (e) {
       var z = e.target && e.target.closest ? e.target : null; if (!z) return;
@@ -1636,7 +1636,7 @@
   function naechsterHtml(results, wege) {
     var k = kartenReihe(results), felder = [], ids = [], meist = meistSatz({ results: results, wege: wege });
     k.passt.forEach(function (r) { if (r.level !== 'ja' && r.level !== 'vielleicht') return; var ff = fehltFelder(r).filter(function (f) { return f !== 'unterhalt'; }); /* nur für den Unterhaltsvorschuss nötig: steht an seiner Karte, hält den nächsten Schritt nicht auf */ ff.forEach(function (f) { if (felder.indexOf(f) < 0) felder.push(f); }); if (ff.length) ids.push(r.id); });
-    var box = function (txt, knopfHtml) { return '<section class="naechst' + (meist ? ' mit-meist' : '') + '" id="naechst" aria-labelledby="h-naechst"><h3 id="h-naechst">' + esc(meist || t('erg.next.h')) + '</h3>' + (txt ? '<p>' + txt + '</p>' : '') + knopfHtml + '<p class="naechst-zwei" id="ergZwei" hidden></p></section>'; }; // #ergZwei: Platz für einen Textlink neben dem einen Hauptknopf („Formulare jetzt ansehen“)
+    var box = function (txt, knopfHtml) { return '<section class="naechst' + (meist ? ' mit-meist' : '') + '" id="naechst" aria-labelledby="h-naechst"><h3 id="h-naechst">' + esc(meist || t('erg.next.h')) + '</h3>' + (txt ? '<p>' + txt + '</p>' : '') + knopfHtml + '</section>'; };
     var antrag = function (id) { return '<p class="btns"><button type="button" class="btn" id="mappeMake" data-antrag="' + esc(id) + '">' + esc(t('akt.antrag')) + '</button></p>'; }; // leere id: Mappe mit offener Wahl des Wegs
     if (felder.length) {
       felder = ['einkommen', 'miete', 'vermoegen'].filter(function (f) { return felder.indexOf(f) >= 0; });
@@ -1708,27 +1708,11 @@
   }
 
   // Ergebniskarte aufklappen (Sprung aus der Übersicht, Rückkehr von der Pflege-Einschätzung oder der Erklärseite)
-  // Zurück aus Antrag, Mappe, Erklärung oder Ergebnisblatt: dieselbe Zeile an derselben Stelle (David 28.12.2026, Test [erg-rueckweg]). Gemerkt wird der Knopf, der wegführte,
-  // und wo er stand. Wer über Start, Mein Ordner, Briefe oder Einstellungen kommt oder den Vorgang wechselt, sieht das Ergebnis wieder von oben.
-  function ergebnisStelle() {
+  // Zurück aus Antrag, Mappe, Erklärung oder Ergebnisblatt: dieselbe Zeile an derselben Stelle (David 28.12.2026, Test [erg-rueckweg]) macht src/navigation.js für alle Seiten
+  function ergebnisDrucken() {
     // Drucken über den Browser: alles aufgeklappt, danach wieder wie vorher (das Ergebnisblatt „Ergebnis drucken oder teilen“ ist immer vollständig)
     var zu = []; window.addEventListener('beforeprint', function () { if (zu.length) return; document.querySelectorAll('#cards details:not([open])').forEach(function (d) { if (d.id !== 'mehrarbeit' && !d.closest('.neinbox')) { d.open = true; zu.push(d); } }); });
     window.addEventListener('afterprint', function () { zu.forEach(function (d) { d.open = false; }); zu = []; });
-    var m = null, app = $('app'), weg = false; if (!window.MutationObserver) return;
-    var hier = function () { return app.getAttribute('data-ansicht') === 'leistungen' && !app.classList.contains('pm'); }, vg = function () { return tresor && tresor.bereit() ? (tresor.aktiv() || {}).id : ''; };
-    $('cards').addEventListener('click', function (e) {
-      var k = e.target.closest && e.target.closest('button'), a = k && k.closest('article, section, #ergTipps, .erg-knopf'); if (!k || !a) return;
-      m = { a: a.id, k: [].indexOf.call(a.querySelectorAll('button'), k), top: k.getBoundingClientRect().top, vg: vg() }; weg = false;
-    }, true);
-    new MutationObserver(function () {
-      if (!m) return; if (/^(start|ordner|briefe|einst)$/.test(app.getAttribute('data-ansicht'))) { m = null; return; }
-      if (!hier()) { weg = true; return; } if (!weg) return;
-      var x = m; m = null; setTimeout(function () {
-        var a = x.a && $(x.a), k = a && a.querySelectorAll('button')[x.k]; if (!k || !hier() || x.vg !== vg() || !k.getClientRects().length || (window.Menue && window.Menue.offen())) return; // Menü schon offen: nicht dazwischenfunken
-        var f = document.activeElement, frei = !f || f === document.body || !f.getClientRects().length; // nur Fokus geben, wenn ihn sonst nichts hat
-        try { window.scrollBy(0, k.getBoundingClientRect().top - x.top); if (frei) k.focus({ preventScroll: true }); } catch (err) {}
-      }, 60);
-    }).observe(app, { attributes: true, attributeFilter: ['class', 'data-ansicht'] });
   }
   // Liegt die Zeile in einer zugeklappten Gruppe („Möglich“, „Wahrscheinlich nicht passend“), geht diese mit auf: Kein Sprung endet im Verborgenen
   function gruppenAuf(a) { for (var p = a && a.parentElement; p && p.id !== 'cards'; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true; }
@@ -2487,8 +2471,12 @@
   window.SoloMappe = { oeffnenMit: mappeOeffnenMit };
 
 
+  // „Zur Antragsmappe“ aus „Meine Anträge“ oder der Auswahl der Anträge: Die Mappe liegt über dem Ergebnis, das die Person gar nicht geöffnet hat. „Zurück“ führt
+  // deshalb gleich wieder dorthin, woher sie kam (blattSchliessen), nicht erst ins Ergebnis (Fund 28.12.2026, Test [klick-ziele])
+  var mappeWeiter = false;
+  function mappeVonHier(id) { var fremd = aktAnsicht !== 'leistungen'; oeffneVon('leistungen', false); mappeOeffnenMit(id); mappeWeiter = fremd && !$('mappe').hidden; }
   function closeMappe() {
-    $('mappe').hidden = true;
+    mappeWeiter = false; $('mappe').hidden = true;
     $('app').classList.remove('pm');
     if (esAltState) { state = esAltState.state; picked = esAltState.picked; pickedUser = esAltState.pickedUser; lastOut = esAltState.lastOut; esAltState = null; render(); }
   }
@@ -4545,8 +4533,8 @@
   var herkunftT = {}; // Tiefe der Herkunft beim Öffnen (zeigeAnsicht), damit „hoch“ genau dorthin zurückführt
   function ansichtTiefe(a, n) {
     if (a === 'start') return 0;
-    if (NAV_BEREICHE.indexOf(a) >= 0) return 1;
     var h = herkunftVon(a), r = herkunftT[a];
+    if (NAV_BEREICHE.indexOf(a) >= 0 && !(herkunft[a] && r && r.von === herkunft[a])) return 1; // aus dem Ergebnis geöffnet: eine Ebene unter dem Ergebnis
     if (herkunft[a] && r && r.von === herkunft[a]) return r.t + 1;
     return (n > 6 ? 0 : ansichtTiefe(h, (n || 0) + 1)) + 1;
   }
@@ -4582,7 +4570,7 @@
     if (window.AntragswegApp && AntragswegApp.offen()) { AntragswegApp.zurueck(); return true; } // Antrag ausfüllen: eine Seite zurück, auf der ersten zu
     if (window.StatBeratung && StatBeratung.offen()) { StatBeratung.schliessen(); return true; } // Beratung abschließen
     if (window.Ausfuellhilfe && Ausfuellhilfe.offen()) { Ausfuellhilfe.schliessen(); return true; } // Ausfüllhilfe (Blatt über der Mappe)
-    if (!$('mappe').hidden) { closeMappe(); return true; }
+    if (!$('mappe').hidden) { var mw = mappeWeiter; closeMappe(); if (mw && aktAnsicht === 'leistungen' && herkunft.leistungen) zurueckZurHerkunft('leistungen'); return true; }
     return false;
   }
   // Am PC bleibt die Leiste auch über Antrag, Mappe und Ausfüllhilfe stehen (docs/SEITEN-AUFBAU.md): Wer dort wechselt, schließt das Blatt. Angefangenes ist gespeichert
@@ -5813,7 +5801,7 @@
       ['dienst', bis(je(R.pflegeSach)), 'budget', 'pi-dienst'],
       ['entl', n27 ? bis(piEuro(W.entl)) + ' ' + t('pfl.pu.einheit.quartal') : t('pfl.pi.z.entl.h', { betrag: piEuro(W.entl) }), 'budget', 'pi-entl'],
       ['verh', t('pfl.pi.z.verh.h', { betrag: piEuro(R.entlastungsbudget) }), 'budget', 'pi-verh'],
-      ['tages', bis(je(R.pflegeTages)), 'budget', 'pi-dienst'],
+      ['tages', bis(je(R.pflegeTages)), 'budget', 'pi-tages'],
       ['hilfs', t27('pfl.pi.z.hilfs.h', { betrag: piEuro(R.beh.verbrauch) }), 'budget', 'pi-hilfs'],
       ['umbau', t('pfl.pi.z.umbau.h', { betrag: piEuro(R.beh.wohnumfeld) }), 'budget', 'pi-hilfs'],
       // Pflege im Heim (§§ 43, 43a, 43c SGB XI; Beträge rules.js pflegeHeim, Vollprüfung B08, 24.11.2026)
@@ -5842,6 +5830,8 @@
     // (§ 37 Abs. 2 SGB XI; BMG „Verhinderungspflege“ nur „auch stundenweise“) → nur „möglich“. Frist: § 39 Abs. 1 Satz 2 SGB XI.
     var V = R.pnog2027.verh;
     abschnitt('pi-verh', 6, 0, { betrag: piEuro(R.entlastungsbudget), v2: piEuro(V[2]), v3: piEuro(V[3]), v4: piEuro(V[4]), v5: piEuro(V[5]) });
+    // Tages- und Nachtpflege: Der Link in der Tabelle öffnete „Pflegedienst“, dort stand davon nichts (Fund 28.12.2026, Test [klick-ziele]). Betrag und dieselben Sätze wie unter „Welche Unterstützung gibt es?“
+    var dt = el('details'); dt.id = 'pi-tages'; dt.appendChild(el('summary', t('pfl.pi.z.tages'))); dt.appendChild(el('p', bis(je(R.pflegeTages)))); ['x', 'm0', 'm1'].forEach(function (x) { dt.appendChild(el('p', t('pfl.pu.tages.' + x))); }); box.appendChild(dt);
     abschnitt('pi-hilfs', 3, 0, null);
     var hilfs = $('pi-hilfs').querySelectorAll('p'); hilfs[0].textContent = t27('pfl.pi.hilfs.0', { betrag: piEuro(R.beh.verbrauch) }); hilfs[2].textContent = t('pfl.pi.hilfs.2', { betrag: piEuro(R.beh.wohnumfeld) });
     abschnitt('pi-heim', 3, 0, puHeimWerte());
@@ -6434,7 +6424,7 @@
 
   function briefZurueckTun() {
     elGesammelt = ''; var war = null, k, art = null; document.querySelectorAll('#checkBox .pp-teil').forEach(function (s) { if (!s.hidden) war = s.id; });
-    for (k in BRIEF_TEIL) if (BRIEF_TEIL[k] === war) art = k;
+    for (k in BRIEF_TEIL) if (BRIEF_TEIL[k] === war && (art === null || k === briefArt)) art = k; // „Anderer Brief“ teilt sich den Abschnitt mit Kacheln der Pflege-Variante: ohne briefArt galt die letzte, und „Zurück“ übersprang eine Ebene (Fund 27.12.2026, Test [klick-ziele])
     if (abVon && (art === 'an' || art === 'af')) { briefOeffnen('ab'); var u = $('brief-' + art); if (u) u.focus(); return; } // eine Ebene hoch: zur gemeinsamen Kachel
     briefOeffnen(null);
     var z = wahlAuf ? $('brief-' + (art === 'an' || art === 'af' ? 'ab' : art)) : $('briefWahlBtn'); if (z) z.focus(); // Liste zugeklappt (Brief kam per Foto): Fokus auf dem Knopf darüber
@@ -6529,7 +6519,7 @@
       empfaenger: function (id) { return ANTRAG[id] ? empfZeilen(id) : []; },
       absender: function () { return Object.assign({}, absender(), { name: absenderWert('name') }); }, // name eigens: Fehlt die Straße, ist er aus den Zeilen nicht sicher zu erkennen (geheimer Wohnort, Test [og-nur-name])
       textAusgeben: function (text, titel, msg) { if (!NATIVE) { schreibenDrucken(text); return; } schreibenAusgeben({ value: text }, titel, plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen', msg); },
-      mappe: function (id) { herkunft = {}; oeffneVon('leistungen', false); mappeOeffnenMit(id); },
+      mappe: function (id) { herkunft = {}; mappeVonHier(id); },
       veraltet: function (id) { return !!window.AntragswegApp && AntragswegApp.veraltet(id); }, // Angaben nach dem Erzeugen der Formulare geändert (src/formular-stand.js)
       ausfuellen: antragswegFuer, alleAusfuellen: function () { return window.AntragswegApp ? AntragswegApp.alle() : []; },
       // „Bescheid prüfen“ (Stand „Bescheid da“): Prüfung der Stelle öffnen, Datum aus „Meine Anträge“ nur in ein leeres Feld
@@ -6703,7 +6693,7 @@
       passend: function () { return started && edited && lastOut ? lastOut.results.filter(function (r) { return (r.level === 'ja' || r.level === 'vielleicht') && !gekoppelt(r); }).map(function (r) { return { id: r.id, level: r.level }; }) : []; },
       abgeschickt: function (id) { return !!window.Antraege && Antraege.liste().some(function (x) { return x.id === id && x.s !== 'vor'; }); }, geschlossen: function () { if (window.Antraege) Antraege.render(); if (pickedIds().length) buildMappe(); /* Mappe hinter dem Antrag: Antwort „Wohnort geheim?“ gilt sofort */ if (aktAnsicht === 'briefe' && briefArt) { briefAuffrischen(briefArt); briefAbgleich(); } }, // letztes: im Antrag oder auf der Seite danach wurde vielleicht etwas geändert
       zumCheck: function () { oeffneVon('leistungen', false); },
-      mappe: function () { return started && edited && lastOut && $('mappeMake') ? function () { oeffneVon('leistungen', false); mappeOeffnenMit(); } : null; },
+      mappe: function () { return started && edited && lastOut && $('mappeMake') ? function () { mappeVonHier(); } : null; },
       // Leere amtliche Vordrucke beim Amt holen (nur App, Plugin Vordruck: feste Adressen im Paket, keine Angaben in der Anfrage). Browser: null → selbst laden
       abruf: NATIVE && plug('Vordruck') ? {
         hole: function (id) { return plug('Vordruck').hole({ id: id }).then(function (r) { var bin = atob(r.data), z = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) z[i] = bin.charCodeAt(i); return { bytes: z, von: r.von }; }); },
@@ -6831,7 +6821,7 @@
     window.scrollTo(0, 0);
     Suche.fokus();
   }
-  function sucheGehe(id) {
+  function sucheGehe(id, ohneSuche) { // ohneSuche: Kachel der Startseite benutzt denselben Weg, „Zurück“ öffnet dann nicht die Suche
     var k = id.split('-'), x = k.slice(1).join('-'), DR = ['konto', 'strom', 'mahn', 'miete', 'check'];
     // Aus dem Such-Fenster (Lupe) direkt von der aktuellen Seite aus öffnen, ohne Umweg über die Startseite (der Verlauf würde sonst zurückspringen);
     // „Zurück“ führt trotzdem zur Startseite mit Suche (sucheRueck)
@@ -6840,7 +6830,7 @@
     else if (k[0] === 'l') { // Leistung: Hilfen-Check; gibt es schon ein Ergebnis, direkt zur Karte der Leistung
       oeffneVon('leistungen', true);
       var c = $('c-' + x), rf = !c && x === 'rundfunk' && document.querySelector('#cards .karte-rf'); if (rf) c = rf.closest('article'); // gekoppelt: Karte der Leistung mit der Zeile
-      if (rf) x = c.getAttribute('data-id'); if (c && !c.closest('[hidden]')) { var d = c.closest('details:not(.karte)'); if (d) d.open = true; karteAuf('c-' + x); try { c.scrollIntoView({ block: 'start' }); } catch (e) {} var s = c.querySelector('summary'); if (s) s.focus({ preventScroll: true }); }
+      if (rf) x = c.getAttribute('data-id'); if (c && !c.closest('[hidden]')) { var d = c.closest('details:not(.karte)'); if (d) d.open = true; karteAuf('c-' + x); try { c.scrollIntoView({ block: 'start' }); } catch (e) {} var s = c.querySelector('summary'); if (s) s.focus({ preventScroll: true }); if (window.PcAnsicht) PcAnsicht.oeffne(x); }
     }
     else if (id === 'brief') oeffneVon('briefe', true);
     else if (k[0] === 'b') { if (briefArt) briefOeffnen(null); oeffneVon('briefe', false); briefOeffnen(x); }
@@ -6860,15 +6850,17 @@
     else if (id === 'p-schaetzen') paOeffnen(true);
     else if (id === 'p-gutachten') { if (briefArt) briefOeffnen(null); oeffneVon('briefe', false); briefOeffnen('pk'); } // wie Brief → Pflegekasse
     else if (id === 'ausziehen' || k[0] === 'a') { $('goAusziehen').click(); if (k[0] === 'a' && window.Ausziehen) Ausziehen.oeffnen(x); }
-    else if (id === 'mappe') { oeffneVon('leistungen', true); var mk = $('mappeMake'); if (mk && !mk.closest('[hidden]')) { try { mk.scrollIntoView({ block: 'center' }); } catch (e) {} mk.focus({ preventScroll: true }); } } // Knopf zur Antragsmappe unter dem Ergebnis (ohne Ergebnis: der Hilfen-Check)
+    else if (id === 'mappe') { oeffneVon('leistungen', true); var mk = $('mappeMake'); if (mk && !mk.closest('[hidden]')) { try { mk.scrollIntoView({ block: 'center' }); } catch (e) {} mk.focus({ preventScroll: true }); if (window.PcAnsicht) PcAnsicht.oeffne('mappe'); } } // Knopf zur Antragsmappe unter dem Ergebnis (ohne Ergebnis: der Hilfen-Check)
     else if (id === 'einst' || id === 'ordner') { usZeigen(id, '', false); zeigeAnsicht(id, true); }
     else if (id === 'e-sprache') { zeigeAnsicht('einst', false); usZeigen('einst', 'anzeige', true); var ls = $('lang'); if (ls) { try { ls.scrollIntoView({ block: 'center' }); } catch (x4) {} ls.focus({ preventScroll: true }); } } // Sprache: direkt ins Sprachfeld
     else if (k[0] === 'e') { zeigeAnsicht('einst', false); usZeigen('einst', x, true); }
     else if (id === 'o-import') { usZeigen('ordner', '', false); zeigeAnsicht('ordner', false); var ki = $('kwImport'); if (ki) { ki.open = true; try { ki.scrollIntoView({ block: 'start' }); } catch (x3) {} var ks = ki.querySelector('summary'); if (ks) ks.focus({ preventScroll: true }); } } // „Von der Beratung bekommen“
     else if (id === 'o-fristen') { zeigeAnsicht('ordner', false); usZeigen('ordner', 'fristen', true); }
     else if (id === 'o-ausfuellen') { zeigeAnsicht('ordner', false); usZeigen('ordner', 'antraege', true); var aa = $('antAlle'); if (aa) { aa.open = true; try { aa.scrollIntoView({ block: 'start' }); } catch (x5) {} var as = aa.querySelector('summary'); if (as) as.focus({ preventScroll: true }); } } // „Antrag ausfüllen lassen“: Liste aller Anträge
+    else if (id === 'o-ergebnis' && !(started && lastOut)) oeffneVon('leistungen', true); // noch kein Ergebnis: der Check von oben, nicht die leere Stelle darunter (Fund 28.12.2026, Test [klick-ziele])
     else if (id === 'o-ergebnis') { oeffneVon('leistungen', false); var e = $('ergebnis'); if (e) { try { e.scrollIntoView({ block: 'start' }); } catch (x2) {} e.focus({ preventScroll: true }); } }
-    if (aktAnsicht !== 'start') { sucheRueck = navEbene().pfad; if (navBereit) Navigation.melde(); }
+    if ((id === 'ordner' || id === 'o-import') && window.Arbeitsplatz) Arbeitsplatz.ordner(true); // Beratung am PC mit offenem Fall: sonst stand dort der Reiter „Angaben“ (Fund 27.12.2026, Test [klick-ziele])
+    if (aktAnsicht !== 'start') { sucheRueck = ohneSuche ? '' : navEbene().pfad; if (navBereit) Navigation.melde(); }
   }
   var ORDNER_SUCHE = { 'o-fristen': 'fristen', 'o-ergebnis': 'ergebnis' }; // Suchziele (src/suche.js), die zu einem Ordner-Teil gehören
   if (window.Bausteine) Bausteine.init({ t: t }); // Fehler-Muster, große Schrift, Hilfe an fester Stelle (src/bausteine.js)
@@ -7232,7 +7224,7 @@
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('[data-kwaus]'); if (!a) return;
     e.preventDefault();
-    if (aktAnsicht !== 'ordner') zeigeAnsicht('ordner', true);
+    if (aktAnsicht !== 'ordner') oeffneVon('ordner', true); // „Zurück“ führt wieder zum Ergebnis statt zur Startseite (Fund 28.12.2026, Test [klick-ziele])
     var d = $('kwAus'); if (!d || d.hidden) return;
     d.open = true; if (window.Klient) Klient.rsNeu();
     var s = d.querySelector('summary'); if (s) { try { s.focus({ preventScroll: true }); d.scrollIntoView({ block: 'start' }); } catch (x) {} }
@@ -7278,7 +7270,7 @@
   // Einheitliche Navigation (src/navigation.js): Zurück-Knopf, Android-Taste, Browser-Zurück/-Vorwärts und Wischen auf dem iPhone.
   // Rand-Wischen in JavaScript nur als Rückfall in der iPhone-App, wenn das native Wischen (MainViewController.swift) fehlt.
   if (window.Navigation) {
-    Navigation.init({ ebene: navEbene, hoch: ebeneHoch, vor: navVor, schliessen: blattSchliessen,
+    Navigation.init({ vorgang: function () { return tresor && tresor.bereit() ? (tresor.aktiv() || {}).id : ''; }, ebene: navEbene, hoch: ebeneHoch, vor: navVor, schliessen: blattSchliessen,
       folgtAdresse: function () { var a = adresseAnsicht(); return ANSICHTEN.indexOf(a) >= 0 && a !== aktAnsicht; }, // Link #ansicht noch nicht verarbeitet (hashchange folgt)
       randWischen: NATIVE && !!window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios' && !window.SoLoNativWischen });
     navBereit = true;

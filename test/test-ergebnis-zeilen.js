@@ -2,6 +2,8 @@
 //  - [erg-rueckweg] Zurück aus Antrag, Pflege-Erklärung, Höherstufung und Ergebnisblatt: dieselbe Zeile offen, derselbe Knopf an derselben Stelle (Handy und PC).
 //  - [erg-zeile] Zeile ist ein Knopf mit Zustand (Tastatur), zugeklappt nur Name und Betrag, offen ganze Karte; Stufe für Vorleser; Drucken klappt alles auf und danach wieder zu.
 //  - [genau-oben] Kann eine offene Frage die Einstufung ändern, steht der Satz mit „Genauer rechnen“ auch oben; sonst nur unter den Listen.
+//  - [betrag-ueberall] In allen 13 Sprachen und bei 320, 390 und 1280 px steht jeder Betrag sichtbar in der Zeile, in der Liste am PC und auf der Karte, überall derselbe; keiner fällt wegen seiner Länge weg
+//    (bis 28.12.2026 ließ src/pc-ansicht.js Beträge ab 32 Zeichen still weg: Arabisch, Paschtu, Somali).
 // Aufruf (nach node scripts/build.js): node test/test-ergebnis-zeilen.js
 /* global document, window, innerHeight, innerWidth, scrollY */
 'use strict';
@@ -45,11 +47,27 @@ const hier = (p) => p.waitForFunction(() => { const a = document.getElementById(
       const gut = await p.waitForFunction(([x, t]) => { const k = document.querySelector(x); return k && k.getClientRects().length && Math.abs(k.getBoundingClientRect().top - t) < 40; }, [sel, vor.top], { timeout: 4000 }).then(() => true, () => false), nach = await lage(p, sel);
       ck('[erg-rueckweg] ' + T + name + ': dieselbe Zeile offen, Knopf an derselben Stelle', gut && nach.sicht && nach.auf, { vor, nach });
     }
+    // Rollt jemand gleich nach dem Zurück selbst (Rollbalken, Finger), zieht SoLo die Seite nicht wieder weg (Fund 28.12.2026: zwei Lösungen für „gleiche Stelle“ arbeiteten gegeneinander)
+    await p.locator('#ebOpen').scrollIntoViewIfNeeded(); await p.click('#ebOpen'); await p.waitForFunction(() => document.getElementById('app').classList.contains('pm')); await p.goBack(); await hier(p);
+    const eigen = await p.evaluate(() => new Promise((ok) => setTimeout(() => { window.scrollTo(0, 40); setTimeout(() => ok(scrollY), 600); }, 90))); ck('[erg-rueckweg] ' + T + 'eigenes Rollen direkt danach bleibt', eigen === 40, eigen);
     // Gegenprobe: über die Startseite zurück beginnt das Ergebnis oben
     await p.evaluate(() => document.querySelector('#appnav [data-ansicht="start"]').click()); await p.waitForFunction(() => document.getElementById('app').getAttribute('data-ansicht') === 'start'); await p.evaluate(() => document.getElementById('goLeistungen').click()); await hier(p);
     ck('[erg-rueckweg] ' + T + 'Gegenprobe: vom Start kommend beginnt die Seite oben', await p.evaluate(() => scrollY < innerHeight / 2));
     ck(T + 'keine Skriptfehler', !s.fehlerListe.length, s.fehlerListe); await s.ctx.close();
   }
+  { const s = await ergebnis(b, 1280, 900), p = s.page, LANGS = await p.evaluate(() => [...document.getElementById('lang').options].map((o) => o.value)); ck('[betrag-ueberall] 13 Sprachen', LANGS.length === 13, LANGS);
+    const zahlen = (x) => (x.replace(/[\u0660-\u0669]/g, (z) => z.charCodeAt(0) - 0x660).replace(/[\u06f0-\u06f9]/g, (z) => z.charCodeAt(0) - 0x6f0).match(/\d[\d.,\s\u00a0\u202f]*/g) || []).map((y) => y.replace(/\D/g, '')).join('-'); let soll = null, laengster = 0;
+    for (const l of ['de'].concat(LANGS.filter((x) => x !== 'de'))) {
+      await p.setViewportSize({ width: 1280, height: 900 }); await p.evaluate((x) => { const e = document.getElementById('lang'); e.value = x; e.dispatchEvent(new window.Event('change', { bubbles: true })); }, l); await p.waitForFunction((x) => document.documentElement.lang === x, l);
+      for (const w of [1280, 390, 320]) {
+        await p.setViewportSize({ width: w, height: 900 }); await p.waitForFunction((pc) => document.getElementById('app').classList.contains('pc-liste-an') === pc && (!pc || document.querySelector('#pcErg .pc-hilfe')), w > 1000); await p.evaluate(() => document.querySelectorAll('#gr-vielleicht, #pcG-vielleicht').forEach((d) => { d.open = true; }));
+        const z = await p.evaluate((pc) => { const T = (e) => (e ? e.textContent.replace(/[\u00ad\u200b]/g, '').replace(/\s+/g, ' ').trim() : ''), da = (e) => { if (!e || !e.checkVisibility()) return false; const r = e.getBoundingClientRect(), k = (e.closest('.pc-hilfe') || e.closest('summary') || e).getBoundingClientRect(); return r.width > 5 && r.left >= Math.max(-1, k.left - 1) && r.right <= Math.min(window.innerWidth, k.right) + 1; };
+          return [...document.querySelectorAll('.erg-h + .erg-liste > article, #gr-vielleicht article')].map((a) => { const h = a.querySelector('.h2-b'), k = document.getElementById('pcE-' + a.id.slice(2)), li = k && k.querySelector('.pc-hilfe-b'); return { id: a.id, karte: T(h), liste: pc ? T(li) : null, da: !h || (pc ? da(li) : da(h)) }; }); }, w > 1000);
+        const falsch = z.filter((x) => !x.da || (w > 1000 && x.karte !== x.liste)); ck('[betrag-ueberall] ' + l + ' ' + w + ' px: jeder Betrag sichtbar und gleich', !falsch.length, falsch); laengster = Math.max(laengster, ...z.map((x) => x.karte.length));
+        const jetzt = z.map((x) => x.id + ':' + zahlen(x.karte)).join(' '); if (!soll) soll = jetzt; ck('[betrag-ueberall] ' + l + ' ' + w + ' px: dieselben Zahlen wie auf Deutsch', jetzt === soll && /\d/.test(jetzt), [jetzt, soll]);
+      }
+    }
+    ck('[betrag-ueberall] Vorbedingung: ein Betrag länger als 32 Zeichen kam vor', laengster > 32, laengster); ck('[betrag-ueberall] keine Skriptfehler', !s.fehlerListe.length, s.fehlerListe); await s.ctx.close(); }
   const genau = (p) => p.evaluate(() => ({ oben: !document.getElementById('genauOben').hidden, unten: !document.getElementById('ergGenau').hidden, vorKarten: !!(document.getElementById('genauOben').compareDocumentPosition(document.getElementById('cards')) & 4) }));
   { const s = await ergebnis(b, 390, 844, speicher(RENTE)), g = await genau(s.page); ck('[genau-oben] Frage kann die Einstufung ändern: Satz oben und Kasten unten', g.oben && g.unten && g.vorKarten, g);
     await s.page.click('#sfGenauOben'); ck('[genau-oben] „Genauer rechnen“ oben führt zur Frage', await s.page.evaluate(() => document.getElementById('app').classList.contains('sf-frage') && !!document.getElementById('sfFrage')));

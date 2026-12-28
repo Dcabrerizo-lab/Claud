@@ -16,7 +16,7 @@ const BASIS = { adults: 1, kids: 0, kidsU6: 0, kids14: 0, young: 0, ek1Art: 'loh
   // ---------- Postleitzahl mit mehreren Orten ----------
   await setze({}, 'plz', alleJa.filter((x) => !/^plz|mietstufe/.test(x))); s.$('sfIn').value = '91054'; await klick('#sfWeiter'); ck('[plz-ort-bleibt] Vorbedingung: 91054 fragt nach dem Ort', pos() === 'plzPick' && orte().length > 1, pos());
   await klick(orte()[1]); const ort = st().plzPick, stufe = st().mietstufe; ck('[plz-ort-bleibt] Ort und Mietenstufe gewählt', !!ort && !!stufe, [ort, stufe]);
-  await klick('#sfZurueck'); while (pos() !== 'plz') await klick('#sfZurueck'); await klick('#sfWeiter');
+  await klick('#sfZurueck'); for (let k = 0; k < 9 && pos() !== 'plz'; k++) await klick('#sfZurueck'); await klick('#sfWeiter');
   ck('[plz-ort-bleibt] zurück und vor: derselbe Ort ist markiert', pos() === 'plzPick' && st().plzPick === ort && orte().filter((b) => b.getAttribute('aria-pressed') === 'true').length === 1 && orte()[1].getAttribute('aria-pressed') === 'true', [pos(), st().plzPick]);
   await setze({ plz: '91054', plzPick: ort, mietstufe: stufe }, 'uebersicht', alleJa); await klick('[data-aendern="plz"]'); await klick('#sfWeiter');
   ck('[plz-ort-bleibt] „ändern“ unverändert bestätigt: Ort und Stufe bleiben, keine Frage nach der Mietenstufe', st().plzPick === ort && st().mietstufe === stufe && pos() === 'uebersicht', [pos(), st().plzPick, st().mietstufe]);
@@ -66,8 +66,46 @@ const BASIS = { adults: 1, kids: 0, kidsU6: 0, kids14: 0, young: 0, ek1Art: 'loh
     let k = 0; const vor = []; while (!fertig() && k++ < 90) { vor.push(pos()); await beantworte(pos()); } if (!fertig()) ck('[zurueck-verlauf] danach wieder vor bis zum Ergebnis', false, { i, vor });
   }
   ck('[zurueck-verlauf] ' + laeufe + ' Läufe ohne Kreis (längster Weg zurück sagt, ob genug geprüft wurde)', laengster > 15, laengster);
-  // aus der Übersicht in eine Frage gesprungen
-  for (const id of ['miete', 'vermoegen', 'kids']) { s.w.__solo.set(Object.assign({}, BASIS, { kids: 1, plz: '90402', mietstufe: '5' })); S.laden({ pos: 'uebersicht', ja: alleJa }); await K.warte(4); await klick('[data-aendern="' + id + '"]'); const weg = [pos()]; let gut = true; for (let k = 0; k < 90 && pos() !== 'uebersicht' && s.d.querySelector('#schritte #sfZurueck'); k++) { await klick('#sfZurueck'); if (weg.includes(pos())) { gut = false; break; } weg.push(pos()); } ck('[zurueck-verlauf] aus der Übersicht in „' + id + '“: kein Kreis', gut, weg); }
+  // ---------- Zufallslauf über alle Arten von Bewegung, danach nur noch „Zurück“ ----------
+  // Regel: docs/SEITEN-AUFBAU.md. „Zurück“ endet immer an der ersten Frage; auf dem Weg keine Seite zweimal und keine Frage übersprungen. Ab der Übersicht zählt es neu (dort beginnt die feste Reihenfolge).
+  const uebersichtIds = () => [...s.d.querySelectorAll('#schritte [data-aendern]')].map((b) => b.getAttribute('data-aendern')), ganze = () => pos() === 'uebersicht' && !s.$('app').classList.contains('sf-frage'), ort1 = () => (pos() === 'uebersicht' && !ganze() ? 'abschnitt ' + uebersichtIds().join() : pos());
+  const nurZurueck = async () => {
+    let weg = [ort1()], liste = null, ueb = 0; const alle = [ort1()];
+    for (let k = 0; k < 130; k++) {
+      if (ganze()) { if (++ueb > 1) return { was: 'zweimal in der Übersicht', alle }; liste = uebersichtIds().sort((a, b) => alleJa.indexOf(a) - alleJa.indexOf(b)); /* die Übersicht ordnet nach Abschnitten */ weg = ['uebersicht']; }
+      if (!s.d.querySelector('#schritte #sfZurueck')) break; await klick('#sfZurueck'); const o = ort1(); alle.push(o); if (o !== 'uebersicht' && weg.includes(o)) return { was: 'Seite zweimal: ' + o, alle }; weg.push(o);
+    }
+    if (pos() !== 'adults') return { was: 'endet nicht an der ersten Frage', alle };
+    const start = alle.find((x) => alleJa.includes(x)); if (!liste) { S.uebersicht(); await K.warte(4); const ja = S.stand().ja; liste = uebersichtIds().filter((x) => ja.includes(x) && alleJa.indexOf(x) <= alleJa.indexOf(start)); S.laden(Object.assign(S.stand(), { pos: 'adults' })); await K.warte(4); } else if (weg.slice(1).reverse().join() !== liste.join()) return { was: 'nach der Übersicht nicht die ganze Reihenfolge', alle, liste };
+    const fehlt = liste.filter((x) => !weg.includes(x)); return fehlt.length ? { was: 'übersprungen: ' + fehlt.join(), alle } : null;
+  };
+  const ARTEN = { weiter: 0, zurueck: 0, browser: 0, aendern: 0, seitenliste: 0, uebersicht: 0, neuladen: 0, fall: 0, angeben: 0 }, KIND = Object.assign({}, BASIS, { kids: 1, kidsAlter: true, plz: '90402', mietstufe: '5', ek1Brutto: 900, ek1Netto: 720 });
+  // Feste Reisen des Prüfers zuerst
+  const FEST = [['Übersicht, „ändern“, nur Zurück', async () => { S.laden({ pos: 'uebersicht', ja: alleJa }); await K.warte(4); await klick('[data-aendern="miete"]'); ck('[zurueck-verlauf] aus „ändern“ zuerst genau zur Übersicht', (await klick('#sfZurueck'), ganze()), pos()); }],
+    ['ganz zurück, Übersicht, dann Zurück', async () => { S.laden({ pos: 'miete', ja: alleJa }); await K.warte(4); for (let k = 0; k < 90 && s.d.querySelector('#schritte #sfZurueck'); k++) await klick('#sfZurueck'); S.uebersicht(); await K.warte(4); }],
+    ['Abschnitt aus der Seitenliste bei offener Übersicht', async () => { S.laden({ pos: 'uebersicht', ja: alleJa }); await K.warte(4); S.aendern('miete'); await K.warte(4); ck('[zurueck-verlauf] Vorbedingung: Abschnitt offen', !ganze() && pos() === 'uebersicht'); await klick('#sfZurueck'); ck('[zurueck-verlauf] Abschnitt: „Zurück“ zur Übersicht, von der man kam', ganze()); }],
+    ['Abschnitt aus der Seitenliste mitten in den Fragen', async () => { S.laden({ pos: 'miete', ja: alleJa }); await K.warte(4); S.aendern('kids'); await K.warte(4); await klick('#sfZurueck'); ck('[zurueck-verlauf] Abschnitt: „Zurück“ zur Frage, von der man kam', pos() === 'miete', pos()); }],
+    ['eigener Abschnitt aus der Seitenliste', async () => { S.laden({ pos: 'miete', ja: alleJa }); await K.warte(4); S.aendern('miete'); await K.warte(4); await klick('#sfZurueck'); ck('[zurueck-verlauf] eigener Abschnitt: „Zurück“ zur Frage', pos() === 'miete', pos()); await klick('#sfWeiter'); ck('[zurueck-verlauf] danach normal weiter, nicht in den Abschnitt', pos() !== 'uebersicht', pos()); }]];
+  for (const [was, tun] of FEST) { s.w.__solo.set(KIND); await tun(); const f = await nurZurueck(); ck('[zurueck-verlauf] ' + was, !f, f); }
+  s.w.__solo.set(KIND); s.w.__solo.speichern(); await K.warte(30); const faelle = [s.w.__solo.vgListe()[0].id]; s.w.__solo.vgAnlegen('Zweiter'); await K.warte(60); s.w.__solo.set(KIND); s.w.__solo.speichern(); await K.warte(30); faelle.push(s.w.__solo.vgListe().map((v) => v.id).find((x) => x !== faelle[0]));
+  let gelaufen = 0; const LAEUFE = Number(process.argv[2]) || 24;
+  for (let i = 0; i < LAEUFE; i++) {
+    s.w.__solo.set(KIND); S.laden({ pos: ['adults', 'miete', 'uebersicht', 'ergebnis'][i % 4], ja: i % 4 ? alleJa : [] }); await K.warte(4); const spur = [];
+    for (let n = 4 + rnd(9); n > 0; n--) {
+      const d = rnd(100), q = s.d.querySelector('#schritte #sfZurueck'); let art = '';
+      if (d < 38) { art = 'weiter'; if (pos() === 'ergebnis') continue; if (pos() === 'uebersicht') await klick('#sfErgebnis'); else await beantworte(pos()); }
+      else if (d < 52) { if (!q) continue; art = 'zurueck'; await klick(q); }
+      else if (d < 57) { if (!q) continue; art = 'browser'; const soll = q.getAttribute('data-zu') || 'uebersicht'; s.w.history.back(); await K.warte(60); if (pos() !== soll && pos() !== 'uebersicht') ck('[zurueck-verlauf] Browser-Zurück wie der Knopf', false, { i, spur, ist: pos(), soll }); }
+      else if (d < 70) { const l = uebersichtIds(); if (pos() !== 'uebersicht' || !l.length) { S.uebersicht(); art = 'uebersicht'; await K.warte(4); } else { art = 'aendern'; await klick('[data-aendern="' + l[rnd(l.length)] + '"]'); } }
+      else if (d < 82) { art = 'seitenliste'; S.aendern(['kids', 'miete', 'ek1Art', 'vermoegen', 'gebJahr'][rnd(5)]); await K.warte(4); }
+      else if (d < 88) { art = 'neuladen'; S.laden(S.stand()); await K.warte(4); }
+      else if (d < 93) { art = 'fall'; s.w.__solo.speichern(); await K.warte(10); const andere = faelle.find((x) => x !== s.w.__solo.vgListe().map((v) => v.id)[0]); s.w.__solo.vgOeffnen(andere); await K.warte(40); if (pos() === '') S.laden({ pos: 'miete', ja: alleJa }); await K.warte(4); }
+      else { if (pos() !== 'ergebnis') continue; art = 'angeben'; S.angeben(['vermoegen', 'miete']); await K.warte(4); }
+      ARTEN[art]++; spur.push(art + ':' + pos());
+    }
+    gelaufen++; const f = await nurZurueck(); if (f) ck('[zurueck-verlauf] Zufallslauf, dann nur „Zurück“', false, { i, was: f.was, spur, alle: f.alle.slice(0, 40), liste: f.liste });
+  }
+  ck('[zurueck-verlauf] jede Art von Bewegung kam vor', LAEUFE < 20 || Object.values(ARTEN).every((x) => x > 0), ARTEN); console.log('Zufallsläufe: ' + gelaufen + ' ' + JSON.stringify(ARTEN));
   // „Jetzt angeben“ für die Postleitzahl fragt den Ort gleich mit
   s.w.__solo.set(Object.assign({}, BASIS, { plz: '90402', mietstufe: '5' })); S.laden({ pos: 'ergebnis', ja: alleJa }); await K.warte(4); S.angeben(['plz']); await K.warte(4); s.$('sfIn').value = '91054'; await klick('#sfWeiter'); ck('[plz-ort-bleibt] „Jetzt angeben“: nach der Postleitzahl kommt die Frage nach dem Ort', pos() === 'plzPick', pos()); await klick(orte()[0]); ck('[plz-ort-bleibt] „Jetzt angeben“: danach zurück zum Ergebnis, Stufe gesetzt', pos() === 'ergebnis' && !!st().mietstufe, [pos(), st().mietstufe]);
   ck('[zurueck-verlauf] mindestens drei Haushalte mit nachgeholter Frage geprüft', mitNachgeholt >= 3, mitNachgeholt);
