@@ -166,13 +166,14 @@
    },
    {
     "seite": "Fragen zu dir / Wo wohnst du?",
-    "frage": "Postleitzahl",
-    "antwort": "90402"
+    "frage": "Wohnort",
+    "antwort": "Nürnberg"
    },
    {
     "seite": "Fragen zu dir / Wo wohnst du?",
-    "frage": "Wohnort",
-    "antwort": "Nürnberg"
+    "frage": "Postleitzahl",
+    "antwort": "stand schon da: 90402",
+    "bestaetigt": true
    },
    {
     "seite": "Fragen zu dir / Wer den Antrag stellt",
@@ -529,7 +530,7 @@
    },
    {
     "seite": "Dein Haushalt / Lebt ein Elternteil getrennt und teilt ihr euch die Betreuung eines Kindes?",
-    "frage": "Bekommt jemand von euch eine andere Leistung, oder ist sie beantragt?",
+    "frage": "Bekommt jemand von euch Rente, Kinderzuschlag, Unterhaltsvorschuss oder BAföG, oder ist etwas davon schon beantragt?",
     "antwort": "Ja"
    },
    {
@@ -595,6 +596,12 @@
     "frage": "Ändern sich eure Einnahmen in den nächsten 12 Monaten?",
     "antwort": "nicht angetippt: Ja, es wird weniger · Ja, es wird mehr",
     "bestaetigt": true
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Gilt das noch für dich: Pflegegrad 2?",
+    "wer": "Weitere Fragen zum Geld",
+    "frage": "Gilt das noch für dich: Pflegegrad 2?",
+    "antwort": "Ja"
    },
    {
     "seite": "Deine Miete / Ist jemand aus deinem Haushalt mit dem Vermieter oder der Vermieterin verwandt?",
