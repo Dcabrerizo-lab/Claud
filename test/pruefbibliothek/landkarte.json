@@ -13,8 +13,8 @@
    "quelle": "dist/solo-start.html",
    "funktionen": {
     "gesamt": 545,
-    "getestet": 543,
-    "prozent": 99.6,
+    "getestet": 545,
+    "prozent": 100,
     "ausgeblendet": 14,
     "ausnahmen": 1
    },
@@ -66,8 +66,8 @@
     },
     "Allgemein (src/app.js)": {
      "gesamt": 36,
-     "getestet": 35,
-     "prozent": 97.2
+     "getestet": 36,
+     "prozent": 100
     },
     "Allgemein (src/arbeitsplatz.js)": {
      "gesamt": 4,
@@ -81,8 +81,8 @@
     },
     "Allgemein (src/pc-ansicht.js)": {
      "gesamt": 2,
-     "getestet": 1,
-     "prozent": 50
+     "getestet": 2,
+     "prozent": 100
     },
     "Allgemein (src/stat-beratung.js)": {
      "gesamt": 6,
@@ -116,7 +116,7 @@
   },
   "Bedienelement (dynamisch)": {
    "gesamt": 97,
-   "getestet": 91
+   "getestet": 93
   },
   "Briefart": {
    "gesamt": 9,
@@ -137,22 +137,7 @@
    "grund": "Gehört zu „Formular erklären lassen“, in der Auslieferfassung seit 02.12.2026 ausgeblendet; e2e-briefe prüft, dass der Bereich nie sichtbar wird"
   }
  ],
- "luecken": [
-  {
-   "bereich": "Allgemein (src/app.js)",
-   "anzahl": 1,
-   "beispiele": [
-    "pi-tages"
-   ]
-  },
-  {
-   "bereich": "Allgemein (src/pc-ansicht.js)",
-   "anzahl": 1,
-   "beispiele": [
-    "pcG-*"
-   ]
-  }
- ],
+ "luecken": [],
  "ablaeufe": [
   {
    "id": "A01",
@@ -7573,8 +7558,10 @@
     "start"
    ],
    "ausgeblendet": [],
-   "getestet": false,
-   "tests": []
+   "getestet": true,
+   "tests": [
+    "test/test-pflege-einfach-dom.js"
+   ]
   },
   {
    "schluessel": "id:pu-*",
@@ -8331,8 +8318,10 @@
     "start"
    ],
    "ausgeblendet": [],
-   "getestet": false,
-   "tests": []
+   "getestet": true,
+   "tests": [
+    "test/test-ergebnis-zeilen.js"
+   ]
   },
   {
    "schluessel": "id:pcWg*",
