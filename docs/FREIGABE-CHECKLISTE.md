@@ -81,6 +81,7 @@ Notieren: Wo hat die Person gezögert, falsch getippt oder gefragt? Welche Wört
 | Store-Texte aktuell (docs/STORE-START.md), „Neuigkeiten“ geschrieben | ☐ |
 | Bildschirmfotos zeigen die aktuelle Version | ☐ |
 | Datenschutzerklärung online und gleich wie in der App | ☐ |
+| **Datenschutzerklärung ohne PIN** (28.12.2026, Entscheidung David): Der neue Text soll erst mit der Veröffentlichung 2027 online stehen, nicht vorher. Achtung: Die Seiten in `docs/` sind die öffentliche Website (GitHub Pages, siehe `docs/DAVID-START-CHECKLISTE.md`); ein Zusammenführen nach `main` stellt sie sofort online. Vorher festlegen, wie der alte Text bis dahin stehen bleibt. Neue Sätze: Anwaltsliste E27 | ☐ |
 | Play Console: Angaben zur Datensicherheit stimmen (docs/PLAY-DATENSICHERHEIT.md) | ☐ |
 | Apple: Datenschutz-Angaben („Nutzungsdaten“) und Altersfreigabe stimmen | ☐ |
 | Kontakt-E-Mail und Impressum im Store eingetragen | ☐ |
