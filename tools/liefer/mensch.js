@@ -5,6 +5,8 @@
 const fs = require('fs'), path = require('path');
 const glatt = (t) => String(t == null ? '' : t).replace(/[\u00ad\u200b]/g, '').replace(/\s+/g, ' ').trim();
 const KAPUTT = /\bundefined\b|\bNaN\b|\[object |\bnull\b|\{\{?\w+\}?\}|\bInvalid Date\b|\u0000|\uFFFD|\bkw\.\w|\baw\.\w/;
+// Keine PIN der App (David 28.12.2026); erlaubt ist nur die PIN des Online-Ausweises. In der zuletzt gelieferten Datei (Reise update) gab es sie noch
+const PIN = /(?<![\p{L}\p{N}])(?:PIN|ПИН|ПІН|پین|پِن)(?![\p{L}\p{N}])/u, AUSWEIS = /Ausweis|Online-Funktion|arbeitsagentur/;
 
 // Was steht auf dem Bildschirm? Nur lesen
 function LIES() {
@@ -30,7 +32,7 @@ function LIES() {
 class Mensch {
   constructor(typ, o) { this.typ = typ; this.o = Object.assign({ breite: 390, hoehe: 844, zoom: 1 }, o); this.funde = []; this.schritte = []; this.dateien = []; this.getippt = []; this.geklickt = []; this.eingaben = []; this.gefragt = new Set(); /* alle Fragen dieser Reise */ this.nr = 0; this.reise = o.reise || ''; }
   async oeffnen(datei) {
-    if (datei) this.o.datei = datei; const { breite, hoehe, zoom } = this.o, v = { width: Math.round(breite / zoom), height: Math.round(hoehe / zoom) }; // Vergrößerung im Browser: weniger Platz, größere Punkte
+    if (datei) { this.o.datei = datei; this.o.alt = false; } const { breite, hoehe, zoom } = this.o, v = { width: Math.round(breite / zoom), height: Math.round(hoehe / zoom) }; // Vergrößerung im Browser: weniger Platz, größere Punkte
     this.ctx = await this.typ.launchPersistentContext(this.o.profil, { executablePath: this.o.exe || undefined, viewport: v, deviceScaleFactor: zoom, locale: 'de-DE', timezoneId: 'Europe/Berlin', acceptDownloads: true, hasTouch: breite < 600 && this.typ.name() !== 'firefox' });
     if (this.o.netz) await this.o.netz(this.ctx);
     this.p = this.ctx.pages()[0] || await this.ctx.newPage(); this.p.setDefaultTimeout(6000); if (this.o.uhr) await this.ctx.clock.install({ time: new Date(this.o.uhr) });
@@ -53,6 +55,7 @@ class Mensch {
   // Nach jedem Schritt: kein kaputter Text, nichts abgeschnitten
   async pruefe(schritt) {
     this.schritte.push(schritt); if (this.o.laut) console.log('   · ' + schritt); await this.bild(schritt); const s = await this.lies(); this.s = s; const k = s.zeilen.find((z) => KAPUTT.test(z)); if (k) this.fund('ernst', 'kaputter Text: ' + k.slice(0, 160)); if (s.text.length < 20) this.fund('ernst', 'leerer Bildschirm');
+    const pin = !this.o.alt && s.zeilen.concat(s.knoepfe.map((b) => b.name), s.felder.map((f) => f.name)).find((z) => PIN.test(z) && !AUSWEIS.test(z)); if (pin) this.fund('ernst', 'Hier ist noch von einer PIN die Rede: ' + pin.slice(0, 160));
     if (s.quer) this.fund('klein', 'Seite lässt sich seitlich schieben (' + s.titel.slice(0, 2).join(' / ') + ')'); s.eng.forEach((x) => this.fund('klein', x)); (this.o.immer || []).forEach((f) => f(this, s)); return s;
   }
   passt(k, was) { return was instanceof RegExp ? was.test(k.name) || was.test(k.text) : k.name === was || k.text === was; }
