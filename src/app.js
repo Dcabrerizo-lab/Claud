@@ -1722,8 +1722,9 @@
       if (!m) return; if (/^(start|ordner|briefe|einst)$/.test(app.getAttribute('data-ansicht'))) { m = null; return; }
       if (!hier()) { weg = true; return; } if (!weg) return;
       var x = m; m = null; setTimeout(function () {
-        var a = x.a && $(x.a), k = a && a.querySelectorAll('button')[x.k]; if (!k || !hier() || x.vg !== vg() || !k.getClientRects().length) return;
-        try { window.scrollBy(0, k.getBoundingClientRect().top - x.top); k.focus({ preventScroll: true }); } catch (err) {}
+        var a = x.a && $(x.a), k = a && a.querySelectorAll('button')[x.k]; if (!k || !hier() || x.vg !== vg() || !k.getClientRects().length || (window.Menue && window.Menue.offen())) return; // Menü schon offen: nicht dazwischenfunken
+        var f = document.activeElement, frei = !f || f === document.body || !f.getClientRects().length; // nur Fokus geben, wenn ihn sonst nichts hat
+        try { window.scrollBy(0, k.getBoundingClientRect().top - x.top); if (frei) k.focus({ preventScroll: true }); } catch (err) {}
       }, 60);
     }).observe(app, { attributes: true, attributeFilter: ['class', 'data-ansicht'] });
   }

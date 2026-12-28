@@ -215,7 +215,7 @@ for (let i = 0; i < N; i++) {
     if (out.wege) {
       const wg = norm(d.getElementById('wege').textContent), w0 = out.wege, wn = (s) => (w0.rente ? text(lang, s === 'a' ? 'weg.rA' : w0.em ? 'weg.rBem' : 'weg.rB') : text(lang, s === 'b' ? 'weg.b' : w0.a.includes('kiz') ? (w0.a.includes('wohngeld') ? 'weg.a' : 'weg.aKiz') : 'weg.a0'));
       const muss = [wn('a'), wn('b'), text(lang, 'weg.mehr'), text(lang, 'weg.abgelehnt')].concat(w0.rente ? [] : [text(lang, w0.lage === 'wahl' ? 'weg.dringendWahl' : 'weg.dringend')], w0.aBetrag && w0.bBetrag ? [text(lang, 'weg.nichtZaehlen')] : [], wVor ? [text(lang, 'weg.pill')] : []);
-      [w0.aBetrag, w0.bBetrag].forEach((b) => { if (b) muss.push(Fmt.euro(b.hi.eur, lang, dl['meta.dir'] === 'rtl')); });
+      [w0.aBetrag, w0.bBetrag].forEach((b) => { if (b) muss.push(Fmt.euro((b.mind && !b.bis && b.lo.eur > 0 ? b.lo : b.hi).eur /* „mindestens“ nennt die untere Zahl */, lang, dl['meta.dir'] === 'rtl')); });
       muss.forEach((x) => { if (!wg.includes(norm(x))) melde('[erg-inhalt] Kasten „Entweder – oder“ unvollständig', { ...fall, fehlt: x, wege: w0 }); });
     }
     if (i % 12 < 2 && je.ja + je.vielleicht) { // Ergebnisblatt zum Mitgeben: alle Leistungen und alle ernsten Hinweise
