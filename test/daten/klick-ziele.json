@@ -11,7 +11,7 @@
   {"k": "#navEinst|\\[ansicht=einst\\]", "art": "geht", "ziel": "einst", "h": "Einstellungen", "wirkungslos": true},
   {"k": "#navFristen", "art": "geht", "ziel": "start", "h": "Fälle", "wirkungslos": true, "warum": "zeigt die Fallliste nur mit Fristen (src/design.js). Vorschlag an David: „Alle Fristen“, weil der Reiter im Fall ebenso heißt"},
   {"k": "#navStat", "art": "geht", "ziel": "einst/fach", "h": "Statistik"},
-  {"k": "#sfZurueck", "text": "← Zurück", "auf": "/sf-", "art": "zurueck", "ziel": "leistungen/sf-(?!uebersicht).*", "streng": "sf-(uebersicht|ergebnis)$", "warum": "Frage für Frage: eine Frage zurück in der festen Reihenfolge; aus der Übersicht („ändern“) oder dem Ergebnis („Jetzt angeben“) geöffnet: genau dorthin"},
+  {"k": "#sfZurueck", "text": "← Zurück", "auf": "/sf-", "art": "zurueck", "ziel": "leistungen/sf-(?!uebersicht).*", "genau": "^\\[aendern=|^\\[angeben=|^#pcS-|^#pcAngaben", "warum": "Feste Regel (docs/SEITEN-AUFBAU.md, 28.12.2026): nacheinander beantwortet → vorige Frage; Übersicht → letzte Frage; „ändern“, „Jetzt angeben“ oder Seitenliste → genau die Seite, von der man kam"},
   {"k": "\\[nav-zurueck\\]", "text": "← Zurück", "auf": "^pflegestart/liste", "art": "zurueck", "ziel": "pflegestart/pg\\d?"},
   {"k": "\\[nav-zurueck\\]", "text": "← Zurück", "auf": "@(pflege|briefe|fristen)", "art": "zurueck", "ziel": "start|ordner @angaben", "warum": "Beratung am PC: eine Ebene hoch ist die Fallliste. Ob es der Fall sein soll, entscheidet David (gleiche Frage wie „Zurück“ in den Fristen eines Falls)"},
   {"k": "\\[nav-zurueck\\]|#\\w+(Close|Zurueck|Zu)|#es-zurueck|„← Zurück“", "text": "← Zurück", "art": "zurueck"},

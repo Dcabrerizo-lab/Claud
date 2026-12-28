@@ -5,7 +5,7 @@
 // Aufruf (nach node scripts/build.js): node test/test-ergebnis-zeilen.js
 /* global document, window, innerHeight, innerWidth, scrollY */
 'use strict';
-const S = require('./pruefbibliothek/seiten.js'); let fehler = 0, n = 0;
+const S = require('./pruefbibliothek/seiten.js'), LAGEN = require('./klick-lagen.js'); let fehler = 0, n = 0;
 const ck = (t, ok, info) => { n++; if (!ok) { fehler++; console.log('FAIL ' + t, info === undefined ? '' : JSON.stringify(info)); } };
 const RENTE = { adults: 1, kids: 0, kidsU6: 0, kids14: 0, young: 0, ek1Art: 'rente', ek1Brutto: '900', ek1Netto: '800', miete: '480', plz: '90402', vermoegen: '2000', gebJahr: '1950', bezug: {} };
 const PFLEGE5 = { adults: 1, kids: 0, kidsU6: 0, kids14: 0, young: 0, ek1Art: 'rente', ek1Brutto: '1000', ek1Netto: '890', miete: '600', plz: '90402', vermoegen: '2000', gebJahr: '1945', pflegegrad: '5', bezug: {} };
@@ -58,5 +58,17 @@ const hier = (p) => p.waitForFunction(() => { const a = document.getElementById(
     await s.ctx.close(); }
   { const s = await ergebnis(b, 390, 844), g = await genau(s.page); ck('[genau-oben] Gegenprobe: Frage ändert nur Beträge, dann nur der Kasten unten', !g.oben && g.unten, g); await s.ctx.close(); }
   { const s = await ergebnis(b, 390, 844, speicher(PFLEGE5)), x = await s.page.evaluate(() => ({ h: document.querySelector('#h-naechst').textContent, z: document.querySelector('#c-pflege .h2-b').textContent })); ck('[erg-zeile] Höheres Pflegegeld in der Zeile: oben kein „Am meisten bringt dir“ mit kleinerem Betrag', /990/.test(x.z) && !/Am meisten/.test(x.h), x); await s.ctx.close(); }
+  // Quer in einen anderen Bereich (Meine Anträge → Antragsmappe) und zurück: gleiche Stelle; über das Menü beginnt die Seite oben (Fund 28.12.2026)
+  for (const wie of ['Browser', 'Knopf']) {
+    const s = await S.sitzung(b, 'start', { breite: 390 }), p = s.page; await LAGEN.berater3.bauen(s, S);
+    const auf = async () => { await p.evaluate(() => document.querySelector('#appnav [data-ansicht=ordner]').click()); await p.locator('#or-antraege').click(); await p.waitForFunction(() => window.Navigation.pfad() === 'ordner/antraege'); };
+    await auf(); const k = p.locator('button:has-text("Zur Antragsmappe")').locator('visible=true').nth(1); await k.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    const vor = await p.evaluate(() => scrollY); await k.click(); await p.waitForFunction(() => document.getElementById('app').classList.contains('pm'));
+    if (wie === 'Browser') await p.goBack(); else await p.evaluate(() => window.__fvZurueck());
+    const da = await p.waitForFunction((y) => window.Navigation.pfad() === 'ordner/antraege' && Math.abs(scrollY - y) < 5, vor, { timeout: 4000 }).then(() => true, () => false);
+    ck('[erg-rueckweg] Meine Anträge → Antragsmappe → Zurück (' + wie + '): gleiche Stelle', vor > 100 && da, { vor, nach: await p.evaluate(() => scrollY) });
+    await p.evaluate(() => document.querySelector('#appnav [data-ansicht="start"]').click()); await auf(); await p.evaluate(() => new Promise((ok) => setTimeout(ok, 500)));
+    ck('[erg-rueckweg] Gegenprobe (' + wie + '): über das Menü beginnt Meine Anträge oben', await p.evaluate(() => scrollY) < 100); await s.ctx.close();
+  }
   await b.close(); console.log(fehler ? fehler + ' FEHLER' : 'OK: ' + n + ' Prüfungen der Ergebniszeilen'); process.exit(fehler ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
