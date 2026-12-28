@@ -242,7 +242,7 @@
   var tresorRoh = null, rsFrueh = false;
   function rsSicht(tz) {
     var roh = {}; tresorRoh = roh;
-    ['liste', 'ueberall', 'oeffnen', 'neu', 'kopie', 'loeschen', 'umbenennen', 'tage', 'gSperren', 'gOeffnen', 'oeffneGesperrt', 'gAufheben', 'pinSetzen', 'pinAus', 'allesLoeschen', 'stat', 'statSetzen', 'zeit', 'zeitSetzen'].forEach(function (k) { roh[k] = tz[k]; });
+    ['liste', 'ueberall', 'oeffnen', 'neu', 'kopie', 'loeschen', 'umbenennen', 'tage', 'gSperren', 'gOeffnen', 'oeffneGesperrt', 'gAufheben', 'pinSetzen', 'pinAus', 'allesLoeschen', 'stat', 'statSetzen', 'zeit', 'zeitSetzen', 'zurueck'].forEach(function (k) { roh[k] = tz[k]; });
     // Solange lotse.rsAnsicht noch nicht gelesen ist (App: Speicher antwortet asynchron, Tresor zeichnet vorher), vorsichtshalber auch nur der
     // geöffnete Vorgang: kein kurzes Aufblitzen fremder Vorgänge (Prüfer-Fund 13.12.2026). Test [ansicht-rs-zustand].
     var nurAktiv = function (l) {
@@ -254,7 +254,7 @@
     tz.liste = function () { return nurAktiv(roh.liste.apply(tz, arguments)); };
     tz.ueberall = function (k) { return nurAktiv(roh.ueberall.call(tz, k)); };
     var nein = function (k, wert) { tz[k] = function () { return rsAnsicht ? (typeof wert === 'function' ? wert() : wert) : roh[k].apply(tz, arguments); }; };
-    ['oeffnen', 'umbenennen'].forEach(function (k) { nein(k, false); });
+    ['oeffnen', 'umbenennen', 'zurueck'].forEach(function (k) { nein(k, false); }); // zurueck: „Rückgängig“ nach dem Löschen
     ['neu', 'kopie'].forEach(function (k) { nein(k, null); });
     nein('loeschen', false); nein('allesLoeschen', function () { return Promise.resolve(false); });
     nein('stat', null); nein('statSetzen', false); nein('zeit', null); nein('zeitSetzen', false); // Statistik ohne Namen (Monatssummen) (src/statistik.js): in der Ansicht für Ratsuchende weder sichtbar noch gezählt [statistik-dom]
@@ -420,9 +420,11 @@
     $('plzField').hidden = !Plz.available();
     plzFelder(false);
     if (!Plz.available()) return;
-    var raw = String(state.plz || '').replace(/\D/g, '');
+    var raw = String(state.plz || '').replace(/\D/g, ''), r = raw.length < 5 ? null : Plz.lookup(raw);
+    // apply = die Postleitzahl hat sich geändert (Feld, Frage, Übernahme aus einem Antrag): Ort und Mietenstufe der alten gelten nicht mehr, auch wenn die neue unvollständig, leer oder unbekannt ist.
+    // Sonst rechnete das Wohngeld mit der Stufe des alten Orts weiter (Prüfer-Fund 28.12.2026, Test [plz-ort-bleibt])
+    if (apply && !(r && r.candidates.concat(r.alternatives || []).some(function (c) { return c.label + '|' + c.kreis + '|' + c.stufe === state.plzPick; }))) { state.plzPick = ''; state.plzOrt = ''; state.mietstufe = ''; $('mietstufe').value = ''; if (window.Schritte && Schritte.plzNeu) Schritte.plzNeu(); }
     if (raw.length < 5) return;
-    var r = Plz.lookup(raw);
     // Vorgang von vor 2027 im neuen Jahr geöffnet: alte Mietenstufe des Orts durch die neue ersetzen (Test [wg-27])
     var um = apply ? null : Plz.umstellen27(raw, state.plzPick, state.mietstufe);
     if (um) { state.mietstufe = um.stufe; state.plzPick = um.pick; $('mietstufe').value = um.stufe; }
@@ -458,8 +460,6 @@
       say(esc(t('plz.stimmt')));
       src(); altBlock(); plzFelder(r.bl && r.bl === state.bundesland && String(r.stufe) === String(state.mietstufe) && state.plzOrt !== 'nein'); aend.hidden = !$('stufeField').hidden; return;
     }
-    // Andere Postleitzahl mit mehreren Orten: Die Mietenstufe des alten Orts gilt nicht mehr (sonst rechnete das Wohngeld mit der falschen Stufe). Test [plz-ort-bleibt]
-    if (apply && !r.candidates.concat(r.alternatives || []).some(function (c) { return c.label + '|' + c.kreis + '|' + c.stufe === state.plzPick; })) { state.mietstufe = ''; $('mietstufe').value = ''; }
     if (r.candidates.every(function (c) { return !c.stufe; })) { say(esc(t('plz.unknown'))); return; }
     say(esc(t('plz.ask')));
     var sel = document.createElement('select'); sel.id = 'plzPick'; sel.setAttribute('aria-label', t('plz.ask'));
@@ -1085,8 +1085,8 @@
   // text: fertiger Text oder Funktion, die ihn in der aktuellen Sprache liefert (Sprachwechsel bei offener Leiste: neu beschriften, applyLang;
   // Fund Zufallsreise 14.12.2026, Startwert 47516: „Der Vorgang ist gelöscht.“ blieb nach dem Wechsel auf Dari deutsch)
   var undoTextFn = null;
-  function undoZeigen(text, fn) { undoFn = fn; undoTextFn = typeof text === 'function' ? text : null; $('undoText').textContent = undoTextFn ? undoTextFn() : text; $('undoBar').hidden = false; undoUhr(); }
-  $('undoBtn').addEventListener('click', function () { var f = undoFn; undoWeg(); if (f) f(); });
+  function undoZeigen(text, fn) { if (rsAnsicht) return; undoFn = fn; undoTextFn = typeof text === 'function' ? text : null; $('undoText').textContent = undoTextFn ? undoTextFn() : text; $('undoBar').hidden = false; undoUhr(); }
+  $('undoBtn').addEventListener('click', function () { var f = undoFn; undoWeg(); if (f && !rsAnsicht) f(); });
   $('undoBar').addEventListener('focusout', undoUhr);
   // Rückfrage vor dem Löschen: dieselbe klare Aussage, „Abbrechen“ als Hauptknopf, „Ja, endgültig löschen“ rot
   function loeschFragen(nach, ausloeser, titel, was, ja, mitUndo) {
@@ -1636,7 +1636,7 @@
   function naechsterHtml(results, wege) {
     var k = kartenReihe(results), felder = [], ids = [], meist = meistSatz({ results: results, wege: wege });
     k.passt.forEach(function (r) { if (r.level !== 'ja' && r.level !== 'vielleicht') return; var ff = fehltFelder(r).filter(function (f) { return f !== 'unterhalt'; }); /* nur für den Unterhaltsvorschuss nötig: steht an seiner Karte, hält den nächsten Schritt nicht auf */ ff.forEach(function (f) { if (felder.indexOf(f) < 0) felder.push(f); }); if (ff.length) ids.push(r.id); });
-    var box = function (txt, knopfHtml) { return '<section class="naechst' + (meist ? ' mit-meist' : '') + '" id="naechst" aria-labelledby="h-naechst"><h3 id="h-naechst">' + esc(meist || t('erg.next.h')) + '</h3>' + (txt ? '<p>' + txt + '</p>' : '') + knopfHtml + '</section>'; };
+    var box = function (txt, knopfHtml) { return '<section class="naechst' + (meist ? ' mit-meist' : '') + '" id="naechst" aria-labelledby="h-naechst"><h3 id="h-naechst">' + esc(meist || t('erg.next.h')) + '</h3>' + (txt ? '<p>' + txt + '</p>' : '') + knopfHtml + '<p class="naechst-zwei" id="ergZwei" hidden></p></section>'; }; // #ergZwei: Platz für einen Textlink neben dem einen Hauptknopf („Formulare jetzt ansehen“)
     var antrag = function (id) { return '<p class="btns"><button type="button" class="btn" id="mappeMake" data-antrag="' + esc(id) + '">' + esc(t('akt.antrag')) + '</button></p>'; }; // leere id: Mappe mit offener Wahl des Wegs
     if (felder.length) {
       felder = ['einkommen', 'miete', 'vermoegen'].filter(function (f) { return felder.indexOf(f) >= 0; });
@@ -3716,6 +3716,7 @@
     if (rsAnsicht && beratung) { beratungGemerkt = true; beratungSetzen(false, false); }
     if (!rsAnsicht) Store.get('lotse.beratung', function (v) { if (v === '1') beratungGemerkt = true; });
     blaetterZu(); // Ansicht für Ratsuchende an/aus: nichts aus der vorigen Ansicht offen lassen
+    if (rsAnsicht) rsMeldungenWeg();
     fachPruefen(); rsNeuZeichnen();
     if (rsAnsicht) { usZeigen('einst', '', false); zeigeAnsicht('start', true); }
   }
@@ -3729,6 +3730,16 @@
     var vr = $('vgSperreRs'); if (vr) vr.hidden = !rsAnsicht;
     var ki = $('kwImport'); if (ki) { if (rsAnsicht) { ki.hidden = true; ki.setAttribute('data-rs', '1'); } else if (ki.hasAttribute('data-rs')) { ki.removeAttribute('data-rs'); ki.hidden = false; } }
     document.documentElement.classList.toggle('rs-ansicht', !!rsAnsicht);
+  }
+  // Jede noch offene Meldung, Rückfrage oder Eingabe zu einem anderen Vorgang verschwindet beim Einschalten („Rückgängig“ nach dem Löschen nannte den Namen eines anderen Falls und
+  // holte ihn zurück, Prüfer-Fund 28.12.2026, Test [rs-meldungen])
+  function rsMeldungenWeg() {
+    undoWeg(); $('undoText').textContent = ''; vgMsgLeer();
+    ['loeschFrage', 'vgGForm', 'vgPinForm', 'vgForm'].forEach(function (id) { var e = $(id); if (e) e.remove(); });
+    ['loeschMsg', 'rsZurueckMsg', 'ebMsg', 'copyMsg'].forEach(function (id) { var e = $(id); if (e) e.textContent = ''; });
+    if (window.Weitergabe && Weitergabe.importLeeren) Weitergabe.importLeeren();
+    var f = $('vgFehler'); if (f && f.getAttribute('data-art') !== 'speicher') { f.hidden = true; f.textContent = ''; }
+    elAbbruchHinweis = false;
   }
   function rsNeuZeichnen() {
     if (tresor && tresor.bereit && tresor.bereit()) vgRender(); // Mein Ordner, Sicherheit und Daten, Löschen neu (nur der geöffnete Vorgang)

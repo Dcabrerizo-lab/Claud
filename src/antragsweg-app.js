@@ -99,7 +99,7 @@ var AntragswegApp = (function () {
         if (!x.vordruck) return x; var d = datei(x.vordruck, o); if (!d) return Object.assign({}, x, { vordruck: '', name: '', nurFuer: '' }); return Object.assign({}, x, /(^|, )Datei (von|vom|der|des) /.test(DATEIEN[x.vordruck][0][1]) ? { herkunft: DATEIEN[x.vordruck][0][1] } : null, d.nurFuer ? { nurFuer: d.nurFuer } : null, d.vielleicht ? { vielleicht: true } : null); }); } });
       T = Object.assign({}, t, { weg: weg }); return T; };
     return {
-      fragen: true, modul: function () { return Antragsfragen; }, tabelle: tab, stelle: stelle,
+      fragen: true, modul: function () { return Antragsfragen; }, tabelle: tab, stelle: stelle, fassungen: liste,
       vordruck: function (v) { return (DATEIEN[v] || [['Formular', '']])[0]; }, amt: function (v) { var d = datei(v, wo(akteNun())) || {}; return d.url || d.seite || ''; }, nurSeite: function (v) { return !(datei(v, wo(akteNun())) || {}).url; },
       werkzeug: function () { return Promise.all([ctx.pdfjs(), ctx.lib()]).then(function (r) { return { P: r[0], L: r[1] }; }); },
       // Bekannte Fassung? Dann einmal leer füllen: Der Rechenteil lehnt schon benutzte Dateien selbst ab
@@ -129,7 +129,7 @@ var AntragswegApp = (function () {
   function jobcenter(id, tabelle, nur) {
     [['WBA', 'Weiterbewilligungsantrag', 'der Antrag selbst'], ['VM', 'Anlage VM', 'Vermögen'], ['UH3', 'Anlage UH3', 'Elternteil außerhalb des Haushalts'], ['UH1', 'Anlage UH1', 'Unterhalt nach der Trennung'], ['VE', 'Anlage VE', 'zusammen wohnen'], ['HG', 'Anlage HG', 'Verwandte im Haushalt'], ['SV', 'Anlage SV', 'Krankenversicherung'], ['UH2', 'Anlage UH2', 'Unterhalt in der Schwangerschaft'], ['BB', 'Anlage BB', 'besonderer Bedarf']].forEach(function (x) { if (!DATEIEN[x[0]] && AMT[x[0]]) DATEIEN[x[0]] = [[x[1], x[2]], { url: AMT[x[0]] }]; });
     return Object.assign(mitFragen(id, tabelle, 'des Jobcenters'), {
-      werkzeug: function () { return ctx.lib(); },
+      fassungen: null, werkzeug: function () { return ctx.lib(); },
       pruefen: function (L, b) { return PdfAusfuellen.lesen(L, b).then(function (r) { var fa = r.felder && PdfAusfuellen.erkennen(r.felder); if (!fa || fa.antrag !== 'ggeld' || nur.indexOf(fa.vordruck) < 0) return { grund: 'fremd' }; return r.felder.some(function (x) { return x.voll; }) ? { grund: 'voll' } : { vordruck: fa.vordruck }; }); }
     });
   }
@@ -147,6 +147,9 @@ var AntragswegApp = (function () {
   // Kurzantrag: nur, solange noch ein Kind im Haushalt steht
   function kizLaeuft(a) { var l = (a || {}).personen || []; if (l.length && !l.some(function (p) { return p.rolle === 'kind' && !p.lebtWoanders; })) return false; return (ctx.laeuft ? ctx.laeuft() : []).indexOf('kiz') >= 0 || ((a || {}).kiz || {}).laeuft === 'ja'; }
   // ---------- „Formulare jetzt ansehen“ (src/formulare-seite.js): alle gewählten Anträge auf einer Seite. Kein Antrag, deshalb nicht in ANTRAEGE ----------
+  var ANSICHT = true; // „Formular ansehen“ (src/formular-ansicht.js) an oder aus
+  // Welches Feld gehört zu welchem Eintrag? Tabelle der Fassung; null: Der Eintrag nennt das Feld selbst (Jobcenter)
+  function feldTabelle(id, roh, w) { var an = ANTRAEGE[id]; if (id === 'ggeld' || !an.fassungen) return Promise.resolve(null); return WohngeldAntrag.lesen(w.P, roh, an.fassungen()).then(function (r) { try { r.doc.destroy(); } catch (e) { /* schon zu */ } return Object.assign({}, (r.fassung || {}).kopf, (r.fassung || {}).felder); }); }
   var PAKET = { paket: true, stelle: 'des Amts', modul: function () { return FormulareSeite; } }, paketIds = null, kisten = {};
   function tabelleZu(id) { return id === 'ggeld' ? FragenHauptantrag : ANTRAEGE[id].tabelle(); }
   function paketStarten(akte, meins) {
@@ -163,7 +166,7 @@ var AntragswegApp = (function () {
       },
       werk: function () { return Promise.all([ctx.pdfjs(), ctx.lib(), zeichen().catch(function () { return null; })]).then(function (r) { return { P: r[0], L: r[1], schrift: r[2], zeichner: r[2] ? Schriftzug.zeichner(r[2].fontkit.default || r[2].fontkit, r[2].schrift) : null }; }); },
       fuellen: function (id, x, liste, roh, w) { if (id !== 'ggeld') return ANTRAEGE[id].tabelle().weg.fuellen(w, roh, liste, x); return PdfAusfuellen.fuellen(w.L, roh, PdfAusfuellen.FASSUNGEN.filter(function (f) { return f.vordruck === x.vordruck; })[0].id, liste, w.schrift || {}).then(function (b) { return { bytes: b }; }); },
-      netz: DABEI ? 'dabei' : ctx.abruf ? 'holt' : 'selbst', holen: function (l, melde, weiter) { if (jetzt()) paketHolen(l, melde, weiter); }, ausgeben: function (b, n) { return jetzt() ? ctx.ausgeben(b, n) : Promise.reject(new Error('gewechselt')); },
+      felder: ANSICHT ? feldTabelle : null, netz: DABEI ? 'dabei' : ctx.abruf ? 'holt' : 'selbst', holen: function (l, melde, weiter) { if (jetzt()) paketHolen(l, melde, weiter); }, ausgeben: function (b, n) { return jetzt() ? ctx.ausgeben(b, n) : Promise.reject(new Error('gewechselt')); },
       antrag: function (id) { if (jetzt()) wechseln(id, 'formulare'); }, vorab: function (id) { var s = zeig[id] || id, war = startId, r = null; startId = s; try { r = vorabDaten(); } finally { startId = war; } return r ? { wann: r.wann, zeigen: function () { if (!jetzt()) return; startId = s; vorabZeigen(); } } : null; },
       abgleich: function (weiter) { return jetzt() && paketAbgleich(weiter); }, erzeugt: function (T, was, e) { if (jetzt()) erzeugtMerken(T, was, e); }
     });

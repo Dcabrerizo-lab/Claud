@@ -4,7 +4,7 @@
 //   netz: 'holt' | 'dabei' | 'selbst', ausgeben(bytes, name), drucken(element, titel), antrag(id) (den Antrag selbst öffnen), vorab(id) → { wann, zeigen() } | null, gilt(), abgleich(weiter), kiste (Merker des Vorgangs), erzeugt(T, formulare, e) }
 var FormulareSeite = (function () {
   'use strict';
-  /* global Antragsfragen, FormularePaket, AntragFertig, PdfAusfuellen, FragenVerzeichnis */
+  /* global Antragsfragen, FormularAnsicht, FormularePaket, AntragFertig, PdfAusfuellen, FragenVerzeichnis */
   var FS = ['aw', 'fs'].join(' ');
   var box = null, h = null, seite = '', lauf = 0, stand = {}, wahl = null, spaeter = {}, ergebnis = null, uhr = null, zusatz = {};
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -44,7 +44,7 @@ var FormulareSeite = (function () {
   // ---------- Übersicht ----------
   function kopfzeile(t, unter) { box.textContent = ''; box.className = FS; var u = el('h2', '', t); u.tabIndex = -1; box.appendChild(u); if (unter) box.appendChild(el('p', 'aw-klein', unter)); return u; }
   function uebersicht(fokus) {
-    seite = 'uebersicht'; var u = kopfzeile('Deine Formulare'); if (!wahl.length && !h.ids.length && !h.moeglich.length) { box.appendChild(el('p', '', 'Noch kein Antrag passt zu deinen Angaben.')); return; }
+    if (h.felder) FormularAnsicht.schliessen(); seite = 'uebersicht'; var u = kopfzeile('Deine Formulare'); if (!wahl.length && !h.ids.length && !h.moeglich.length) { box.appendChild(el('p', '', 'Noch kein Antrag passt zu deinen Angaben.')); return; }
     var liste = el('div', 'fs-liste'); box.appendChild(liste); h.ids.forEach(function (id) { liste.appendChild(zeile(id)); });
     if (h.moeglich.length) { var d = el('details', 'aw-mehr'); d.open = h.moeglich.some(function (id) { return wahl.indexOf(id) >= 0; }); d.appendChild(el('summary', '', 'Auch möglich (' + h.moeglich.length + ')')); h.moeglich.forEach(function (id) { d.appendChild(zeile(id)); }); box.appendChild(d); }
     var su = el('p', 'aw-klein'); su.setAttribute('data-fs', 'summe'); su.hidden = true; box.appendChild(su); var m = el('p', 'aw-meldung'); m.setAttribute('role', 'status'); box.appendChild(m); var k = el('div', 'aw-unten'); k.setAttribute('data-fs', 'knoepfe'); box.appendChild(k);
@@ -66,7 +66,7 @@ var FormulareSeite = (function () {
   function standText(o) { return o.ende ? 'Passt im Moment nicht' : o.sperre ? 'Erst eine Frage klären' : o.offen ? (o.offen === 1 ? 'Noch 1 Angabe offen' : 'Noch ' + o.offen + ' Angaben offen') : 'Alle Angaben sind da'; }
   function standZeigen(s, id, auf) {
     var o = (stand.antrag || {})[id]; var gegen = gewaehlt().filter(function (y) { return y !== id && schliesstAus(id, y); }); if (gegen.length) s.appendChild(el('p', 'aw-klein fs-gegen', 'Gibt es nicht gleichzeitig mit: ' + gegen.map(h.name).join(', '))); if (!o) return;
-    s.appendChild(el('p', o.offen || o.ende || o.sperre ? 'fs-offen' : VOLL, standText(o))); if (!o.ende && !o.sperre && o.offen && daText(o)) s.appendChild(el('p', 'aw-klein fs-da', daText(o))); if (o.ende) { s.appendChild(el('p', 'aw-klein', o.ende)); s.appendChild(knopf('aw-link', 'Diesen Antrag einzeln öffnen', function () { h.antrag(id); })); return; }
+    s.appendChild(el('p', o.offen || o.ende || o.sperre ? 'fs-offen' : VOLL, standText(o))); if (!o.ende && !o.sperre && o.offen && daText(o)) s.appendChild(el('p', 'aw-klein fs-da', daText(o))); if (h.felder && h.netz !== 'selbst' && o.fertig && !o.ende && !o.sperre && formulareVon(o).length) s.appendChild(knopf('aw-link fs-ansehen', 'Formular ansehen', function () { ansehen(id); })); if (o.ende) { s.appendChild(el('p', 'aw-klein', o.ende)); s.appendChild(knopf('aw-link', 'Diesen Antrag einzeln öffnen', function () { h.antrag(id); })); return; }
     var d = el('details', 'fs-mehr'); d.open = auf; d.appendChild(el('summary', '', 'Einzelheiten')); s.appendChild(d); var v = h.vorab && h.vorab(id);
     if (!o.fertig) d.appendChild(el('p', 'aw-klein', MOMENT)); else if (!o.sperre) {
       liste(d, 'Fehlt noch', fehltListe(o)); if (o.da.length) { var w = el('details', 'fs-mehr'); w.appendChild(el('summary', '', 'Schon beantwortet (' + o.da.length + ')')); var dl = el('dl', 'aw-werte'); o.da.forEach(function (z) { var r = el('div'); r.appendChild(el('dt', '', z[0])); r.appendChild(el('dd', '', z[1])); dl.appendChild(r); }); w.appendChild(dl); d.appendChild(w); }
@@ -99,7 +99,7 @@ var FormulareSeite = (function () {
   function ohneDatei(l) {
     return gewaehlt().filter(function (id) { return !l.some(function (f) { return f.o.id === id; }); }).map(function (id) { var o = (stand.antrag || {})[id] || {}; return { id: id, name: h.name(id), text: o.ende ? 'Passt im Moment nicht' : o.sperre ? 'Erst eine Frage klären' : o.offen ? 'Noch keine Datei. Ergänze erst, was fehlt.' : istBrief(o) ? 'Fertiger Brief zum Ausdrucken' : '' }; });
   }
-  function vonHand(o, f, erg) { var l = [], T = o.T, N = FragenVerzeichnis.fuer(T), e = h.umgebung(T); if (!f.f) return ['Datum und Unterschrift']; try { N.vonHand(e, f.f.x, erg).forEach(function (k) { var t = Antragsfragen.handText(T, f.f.x, k, f.f.liste); if (!/^(hinweis|pruefen):/.test(k) && t && l.indexOf(t) < 0) l.push(t); }); } catch (_) { l = ['Datum und Unterschrift']; } return l; }
+  function handListe(o, f, erg) { var l = [], T = o.T, N = FragenVerzeichnis.fuer(T), e = h.umgebung(T), nur = [{ k: 'unterschrift', text: 'Datum und Unterschrift' }]; if (!f.f) return nur; try { N.vonHand(e, f.f.x, erg).forEach(function (k) { var t = Antragsfragen.handText(T, f.f.x, k, f.f.liste); if (!/^(hinweis|pruefen):/.test(k) && t && !l.some(function (y) { return y.text === t; })) l.push({ k: k, text: t }); }); } catch (_) { l = nur; } return l; }
 
   // ---------- Fehlendes ergänzen: der Fragen-Bildschirm, eingebettet ----------
   function naechsteFrage() { if (Antragsfragen.haushaltOffen()) return { haushalt: true }; return Antragsfragen.zeilen().filter(function (z) { return z.offen && !z.hinweis && !spaeter[z.key] && zaehlt(z.e); })[0] || null; }
@@ -126,14 +126,44 @@ var FormulareSeite = (function () {
       });
     });
   }
+  // Eine Datei füllen: d.bytes oder d.fehler, d.hand (Texte), d.liste ([{ k, text }])
+  function eines(w, d, da) {
+    var f = d.f, hand = function (erg) { d.liste = handListe(f.o, f, erg); d.hand = d.liste.map(function (x) { return x.text; }); }; hand();
+    if (f.ohne) return AntragFertig.pdf(w.L, f.ohne, w.schrift).then(function (b) { d.bytes = b; }, function () { d.fehler = 'geht'; });
+    d.roh = da(f.o.id, f.f.x.vordruck); if (!d.roh) { d.fehler = 'fehlt'; return Promise.resolve(); }
+    return h.fuellen(f.o.id, f.f.x, f.f.liste, d.roh, w).then(function (erg) { if (!erg || !erg.bytes || erg.nameZuLang || erg.blattLeer || erg.leer) { d.fehler = 'geht'; return; } d.bytes = erg.bytes; hand(erg); }).catch(function () { d.fehler = 'geht'; });
+  }
+  // ---------- Formular ansehen (src/formular-ansicht.js): dieselbe Datei wie beim Speichern, nichts wird gespeichert ----------
+  function ansehen(id) {
+    var n0 = lauf; [].slice.call(box.querySelectorAll('button')).forEach(function (b) { b.disabled = true; }); melde(MOMENT);
+    wennFertig(function () {
+      if (n0 !== lauf || !h.gilt()) return; var o = stand.antrag[id], l = o && o.fertig && !o.fertig.gesperrt ? formulareVon(o) : []; if (!l.length) { uebersicht(); melde(FEHLER.geht); return; }
+      h.holen(l.filter(function (f) { return f.f; }).map(function (f) { return { id: id, n: f.f.x.vordruck, name: f.name }; }), melde, function (da) { bild(o, l, 0, da); });
+    });
+  }
+  function bild(o, l, nr, da) {
+    var n = ++lauf, gilt = function () { return n === lauf && !!h && h.gilt(); }, f = l[nr], d = { f: f, name: f.name }; seite = 'bild'; var u = kopfzeile(f.name); box.classList.add('fa'); u.focus({ preventScroll: true }); oben();
+    if (l.length > 1) { var r = el('div', 'aw-reihe'); r.setAttribute('role', 'group'); r.setAttribute('aria-label', 'Formulare'); l.forEach(function (y, i) { var b = knopf('aw-chip', y.name, function () { bild(o, l, i, da); }); b.setAttribute('aria-pressed', String(i === nr)); r.appendChild(b); }); box.appendChild(r); }
+    var kopf = el('div', 'fa-kopf'), leg = el('p', 'aw-klein', ''), gross = knopf('aw-link', 'Größer', function () { var an = gross.getAttribute('aria-pressed') !== 'true'; gross.setAttribute('aria-pressed', String(an)); gross.textContent = an ? 'Kleiner' : 'Größer'; if (a) a.groesser(an); }), a = null; gross.setAttribute('aria-pressed', 'false'); gross.hidden = true; kopf.appendChild(el('p', o.offen ? 'fs-offen' : VOLL, standText(o))); kopf.appendChild(gross); box.appendChild(kopf); box.appendChild(leg);
+    var m = el('p', 'aw-meldung', MOMENT), z = el('div', 'fa-blaetter'), rest = el('div', 'fa-rest'); m.setAttribute('role', 'status'); box.appendChild(m); box.appendChild(z); box.appendChild(rest); var k = el('div', 'aw-unten'); if (o.offen) k.appendChild(knopf('aw-weiter', 'Fehlendes ergänzen', function () { spaeter = {}; FormularAnsicht.schliessen(); ergaenzen(); })); k.appendChild(knopf(o.offen ? 'aw-chip aw-zwei' : 'aw-weiter', 'Zu den Formularen', function () { uebersicht(); })); box.appendChild(k);
+    h.werk().then(function (w) { return eines(w, d, da).then(function () {
+      if (!gilt()) return null; if (!d.bytes) { m.textContent = FEHLER[d.fehler]; return null; }
+      return FormularAnsicht.zeigen(z, w.P, d.bytes, gilt).then(function (x) {
+        if (!x || !gilt()) return null; a = x; gross.hidden = false; m.textContent = f.f ? 'Offene Stellen werden gesucht …' : '';
+        var fertig = function (l1) { m.textContent = ''; a.marken(l1); if (l1.some(function (e) { return e.nr; })) leg.textContent = 'Die Nummern zeigen, was noch fehlt. Sie stehen nicht im gespeicherten Formular.'; [['frage', 'Fehlt noch, ohne feste Stelle im Formular'], ['hand', 'Das machst du von Hand']].forEach(function (g) { var t = l1.filter(function (e) { return !e.nr && e.art === g[0]; }); if (t.length) FormularAnsicht.gruppe(rest, g[1], t); }); box.setAttribute('data-fa', 'fertig'); };
+        if (!f.f) { fertig(o.fragen.map(function (e) { return { art: 'frage', nr: 0, text: Antragsfragen.frageText(e) }; }).concat(d.liste.map(function (y) { return { art: 'hand', nr: 0, text: y.text }; }))); return null; }
+        return Promise.all([h.felder(o.id, d.roh, w), FormularePaket.langsam({ T: o.T, e: h.umgebung(o.T), tabellen: h.hilfstabellen, genau: true, laeufe: 1 }, gilt)]).then(function (y) {
+          if (!gilt() || !y[1]) return; var texte = {}; o.fragen.forEach(function (e) { texte[e.key] = Antragsfragen.frageText(e); });
+          var l1 = FormularAnsicht.plan({ key: f.f.key, offen: y[1].offen, voll: f.f.liste.map(FormularePaket.feldVon), felder: y[0], widgets: a.widgets, hand: d.liste, frage: function (q) { var e = Antragsfragen.eintragFuer(o.T, q); return e ? { key: e.key, text: texte[e.key] || e.text } : null; } }); if (o.extra) l1.push({ art: 'frage', nr: 0, text: 'Wer lebt bei dir?', stellen: [] }); fertig(l1);
+        });
+      });
+    }); }).catch(function () { if (gilt()) m.textContent = FEHLER.geht; });
+  }
   // da(id, n) → Bytes des leeren Vordrucks oder null
   function fuellen(l, da) {
     var n = ++lauf, gilt = function () { return n === lauf && !!h && h.gilt(); }; seite = 'fuellt'; kopfzeile('Deine Formulare'); var m = el('p', 'aw-meldung', MOMENT); m.setAttribute('role', 'status'); box.appendChild(m); var dateien = [], w = null;
     return h.werk().then(function (x) { w = x; return l.reduce(function (vor, f) { return vor.then(function () {
-      if (!gilt()) return null; var d = { f: f, name: f.name, hand: vonHand(f.o, f) }; dateien.push(d);
-      if (f.ohne) return AntragFertig.pdf(w.L, f.ohne, w.schrift).then(function (b) { d.bytes = b; }, function () { d.fehler = 'geht'; });
-      var roh = da(f.o.id, f.f.x.vordruck); if (!roh) { d.fehler = 'fehlt'; return null; }
-      return h.fuellen(f.o.id, f.f.x, f.f.liste, roh, w).then(function (erg) { if (!erg || !erg.bytes || erg.nameZuLang || erg.blattLeer || erg.leer) { d.fehler = 'geht'; return; } d.bytes = erg.bytes; d.hand = vonHand(f.o, f, erg); }).catch(function () { d.fehler = 'geht'; });
+      if (!gilt()) return null; var d = { f: f, name: f.name }; dateien.push(d); return eines(w, d, da);
     }); }, Promise.resolve()); }).then(function () {
       if (!gilt()) return null; var gut = dateien.filter(function (d) { return d.bytes; }); ergebnis = { dateien: dateien, w: w, ohne: ohneDatei(l) }; if (!gut.length) { fertig(); return null; }
       return paket(w, gut).then(function (b) { if (!gilt()) return null; ergebnis.paket = b; ergebnis.name = ergebnis.ohne.length || stand.gesamt || dateien.some(function (d) { return !d.bytes; }) ? 'Formulare-unvollstaendig.pdf' : 'Formulare.pdf'; return Promise.resolve(h.ausgeben(b, ergebnis.name)).then(function () { ergebnis.gespeichert = true; }); }, function () { ergebnis.einzeln = true; });
@@ -190,8 +220,8 @@ var FormulareSeite = (function () {
   }
 
   function oeffnen(ziel, haken) { box = ziel; h = haken; lauf++; spaeter = {}; zusatz = h.kiste.stelle = h.kiste.stelle || {}; ergebnis = null; var alle = h.ids.concat(h.moeglich); wahl = (h.kiste.wahl || vorwahl()).filter(function (x) { return alle.indexOf(x) >= 0; }); h.fragen(gewaehlt()); uebersicht(); }
-  function zurueck() { if (!h || seite === 'uebersicht') return false; if (seite === 'fragen') { Antragsfragen.verlassen(); } lauf++; uebersicht(); return true; }
-  function zuruecksetzen() { lauf++; clearTimeout(uhr); if (h) Antragsfragen.zuruecksetzen(); h = null; box = null; seite = ''; stand = {}; ergebnis = null; }
+  function zurueck() { if (!h || seite === 'uebersicht') return false; if (h.felder) FormularAnsicht.schliessen(); if (seite === 'fragen') { Antragsfragen.verlassen(); } lauf++; uebersicht(); return true; }
+  function zuruecksetzen() { if (typeof FormularAnsicht !== 'undefined') FormularAnsicht.schliessen(); lauf++; clearTimeout(uhr); if (h) Antragsfragen.zuruecksetzen(); h = null; box = null; seite = ''; stand = {}; ergebnis = null; }
   return { oeffnen: oeffnen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, seite: function () { return seite ? 'formulare:' + seite : ''; }, gehe: function () { if (h) uebersicht(); }, nochmal: function () { if (!h) return false; h.fragen(gewaehlt()); uebersicht(); return true; }, nachFrage: nachFrage, schliesstAus: schliesstAus, beiblattZeilen: beiblattZeilen, standText: standText };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FormulareSeite;
