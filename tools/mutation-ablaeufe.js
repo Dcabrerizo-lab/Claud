@@ -201,7 +201,7 @@ const VOR_LANG = ['test-fragen-rueckzug.js', 'test-antragsfragen-schleife.js', '
 const REFERENZ = { alg: 'arbeitslosengeld', asylblg: 'asylbewerberleistungen', but: 'bildung', uvg: 'unterhaltsvorschuss', lpg: 'landespflegegeld', recht: 'beratungshilfe,prozesskostenhilfe', kinderzuschlag: 'kinderzuschlag,kizkurz' };
 const FRAGEN_TEST = { alg: 'arbeitslosengeld', asylblg: 'asylbewerberleistungen', but: 'bildung', uvg: 'unterhaltsvorschuss' };
 // Breite Haushalte und Herkunft (28.12.2026): der eigene Antrag; bei gemeinsam genutzten Dateien erst die Einheiten, die sie nennen, dann alle in Vierteln
-const EINHEITEN = ANTRAEGE ? [].concat(...['breite-antraege.js', 'breite-schirme.js', 'breite-pdf.js'].map((q) => require(path.join(tmp, 'test', q)).einheiten((p) => require(path.join(tmp, 'src', p))))) : [];
+const EINHEITEN = ANTRAEGE ? [].concat(...['breite-antraege.js', 'breite-schirme.js', 'breite-pdf.js', 'breite-akte.js'].map((q) => require(path.join(tmp, 'test', q)).einheiten((p) => require(path.join(tmp, 'src', p))))) : [];
 const VIERTEL = ['1/4', '2/4', '3/4', '4/4'].map((t) => 'test-antrag-breite.js ' + t);
 const breit = (datei, a) => { const u = EINHEITEN.filter((x) => x.dateien.includes('src/' + datei.replace(/^src\//, ''))).map((x) => x.name); return [].concat(u.length ? 'test-antrag-breite.js ' + u.join() : [], 'test-antrag-herkunft.js' + (a && u.length ? ' ' + u.join() : '')); };
 const vortests = (datei) => {
