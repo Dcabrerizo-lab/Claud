@@ -473,7 +473,7 @@ var Antragsfragen = (function () {
   }
   var ZEIGEN = { haushalt: haushaltZeigen, fragen: fragenZeigen, stand: standZeigen, angaben: angabenZeigen, liste: listeZeigen, schluss: schlussZeigen, blatt: blattZeigen, antrag: antragZeigen, ende: endeZeigen };
   function zeichnen(fokus) {
-    if (c && c.akte) A().menschMerken(c.akte); // steht auf einer Karte jetzt sicher jemand anderes?
+    if (c && c.akte) { A().menschMerken(c.akte); if (FB()) FB().merken(c.akte, tag()); } // steht auf einer Karte jetzt sicher jemand anderes? Wozu gehören die Werte aus Check und Bescheid?
     var id = fokus && fokus.charAt(0) === '#' ? fokus.slice(1) : null; box.textContent = ''; box.className = 'aw af'; ZEIGEN[S.art](S); themen(S);
     var alle = function (a, v) { return [].slice.call(box.querySelectorAll('[' + a + ']')).filter(function (x) { return x.getAttribute(a) === v; })[0]; };
     var z = fokus === 'h' ? box.querySelector('h2') : id ? alle('data-af-id', id) : fokus ? (alle('data-af-zeile', fokus) || box).querySelector('input,textarea,button') : null;

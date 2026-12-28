@@ -325,26 +325,33 @@ var FragenBekannt = (function () {
   // Check: Miete „mit Nebenkosten und Heizung“ und Heizkosten, nur für dieselbe Postleitzahl, zur Miete und ohne Mitbewohner; Brutto nur bei Lohn und Rente der richtigen Person, nie das Netto; Pflegegrad nur, wer allein lebt
   var QUELLE = { check: null, brief: null };
   function quellen(q) { QUELLE = { check: (q || {}).check || null, brief: (q || {}).brief || null }; }
+  // Jeder Wert aus Check und Bescheid trägt mit, für wen, welche Wohnung und welchen Monat er galt (a.quelleFuer, src/akte.js quelleMerken). Aufruf bei jedem Zeichnen, vor den Fragen
+  function zweite(a) { return pp(a).map(function (p) { return p.rolle; }).indexOf('partner'); }
+  function werte(a) {
+    var s = QUELLE.check, b = QUELLE.brief, o = {}; if (s) { o.miete = [0, [s.miete, s.heizkosten]]; o.plz = [0, A().plz(s.plz)]; o.pflegegrad = [0, s.pflegegrad]; o.ek1 = [0, [s.ek1Art, s.ek1Brutto]]; o.fakten1 = [0, A().faktenVon(a, false)]; if (s.adults === 2 && zweite(a) > 0) { o.ek2 = [zweite(a), [s.ek2Art, s.ek2Brutto]]; o.fakten2 = [zweite(a), A().faktenVon(a, true)]; } } if (b) o.brief = [0, [b.name, b.bg, b.ende]]; return o;
+  }
+  function merken(a, tag) { if (!(QUELLE.check || QUELLE.brief) || !pp(a).length) return; A().quelleMerken(a, werte(a), tag, PS().unklar(a)); }
+  function gilt(k, n, i, o) { var w = werte(k.a)[n]; return !!w && w[0] === i && !personUnklar(k.a, i) && A().quelleGilt(k.a, n, i, w[1], o); }
   function checkCent(v) { return typeof v === 'number' ? (v > 0 ? Math.round(v * 100) : null) : cent(v) || null; }
   function checkWohnung(k) {
-    var s = QUELLE.check, ich = pp(k.a)[0] || {}; if (!s || personUnklar(k.a, 0) || (ich.jn || {}).keinWohnsitz === 'ja' || s.wohnart || (s.hhAndere && s.hhAndere !== 'nein') || !A().plz(s.plz) || A().plz(ich.plz) !== A().plz(s.plz) || (k.a.wohnen && k.a.wohnen !== 'miete')) return null;
+    var s = QUELLE.check, ich = pp(k.a)[0] || {}; if (!s || !gilt(k, 'miete', 0, { ort: true }) || (ich.jn || {}).keinWohnsitz === 'ja' || s.wohnart || (s.hhAndere && s.hhAndere !== 'nein') || !A().plz(s.plz) || A().plz(ich.plz) !== A().plz(s.plz) || (k.a.wohnen && k.a.wohnen !== 'miete')) return null;
     var warm = checkCent(s.miete), heiz = checkCent(s.heizkosten); return warm ? { warm: warm, heiz: heiz && heiz < warm ? heiz : null } : null;
   }
   function checkBrutto(k, art) {
-    var s = QUELLE.check, p = k.p || {}, n = k.i === 0 ? '1' : p.rolle === 'partner' && s && s.adults === 2 ? '2' : ''; if (!s || !n || personUnklar(k.a, k.i) || s['ek' + n + 'Art'] !== { Lohn: 'lohn', Rente: 'rente' }[art]) return ''; var c = checkCent(s['ek' + n + 'Brutto']); return c ? euro(c) : '';
+    var s = QUELLE.check, p = k.p || {}, n = k.i === 0 ? '1' : p.rolle === 'partner' && s && s.adults === 2 ? '2' : ''; if (!s || !n || !gilt(k, 'ek' + n, k.i, { monat: k.tag }) || s['ek' + n + 'Art'] !== { Lohn: 'lohn', Rente: 'rente' }[art]) return ''; var c = checkCent(s['ek' + n + 'Brutto']); return c ? euro(c) : '';
   }
   var AUS_CHECK = {
     // Postleitzahl: steht im leeren Feld und gilt erst mit „Weiter“; nur für dich, nie ohne feste Wohnung oder im Ausland. Wer sie leert, sieht sie nicht wieder
-    '*:plz': function (k) { var s = QUELLE.check, ich = pp(k.a)[0] || {}, v = s && !k.i && !personUnklar(k.a, 0) && (ich.jn || {}).keinWohnsitz !== 'ja' && !txt(ich.wohnland) ? A().plz(s.plz) : ''; return v ? [Object.assign(w1(v, 'check'), { feld: true })] : []; },
+    '*:plz': function (k) { var s = QUELLE.check, ich = pp(k.a)[0] || {}, v = s && !k.i && gilt(k, 'plz', 0, { ort: true }) && (ich.jn || {}).keinWohnsitz !== 'ja' && !txt(ich.wohnland) ? A().plz(s.plz) : ''; return v ? [Object.assign(w1(v, 'check'), { feld: true })] : []; },
     'wohngeld:gesamtmiete': function (k) { var w = wohnZiel('wohngeld', k.a) ? checkWohnung(k) : null; if (!w) return []; var an = heizungAn(k.a), l = []; if (an !== 'versorger') l.push(w1(euro(w.warm), 'check', MITH)); if (w.heiz && an !== 'vermieter') l.push(w1(euro(w.warm - w.heiz), 'check', OHNER)); return l; },
     'wbs:warmmiete': function (k) { var w = wohnZiel('wbs', k.a) ? checkWohnung(k) : null; return w ? [w1(euro(w.warm), 'check', MITH)] : []; },
     '*:pauschalmiete': function (k) { var w = checkWohnung(k); return w ? [w1(euro(w.warm), 'check', MITH)] : []; }, '*:heizkosten': function (k) { var w = checkWohnung(k); return w && w.heiz ? [w1(euro(w.heiz), 'check', 'im Monat')] : []; }
   };
   ['ausweis:pflege', 'sozialhilfe:pflegegrad', 'landespflegegeld:pflegegrad', 'wbs:pflegegrad'].forEach(function (o) {
-    AUS_CHECK[o] = function (k) { var s = QUELLE.check, t = o.split(':'); if (!s || k.i !== 0 || pp(k.a).length !== 1 || s.adults !== 1 || s.kids || s.young || personUnklar(k.a, 0) || !/^[1-5]$/.test(String(s.pflegegrad))) return []; var z = FAKTEN.filter(function (f) { return f.id === 'pflegegrad'; })[0].orte.filter(function (y) { return y[0] === t[0] && y[1] === t[1]; })[0], v = z[3] ? z[3](String(s.pflegegrad), k) : String(s.pflegegrad); return leer(v) ? [] : [w1(v, 'check')]; };
+    AUS_CHECK[o] = function (k) { var s = QUELLE.check, t = o.split(':'); if (!s || k.i !== 0 || pp(k.a).length !== 1 || s.adults !== 1 || s.kids || s.young || !gilt(k, 'pflegegrad', 0) || !/^[1-5]$/.test(String(s.pflegegrad))) return []; var z = FAKTEN.filter(function (f) { return f.id === 'pflegegrad'; })[0].orte.filter(function (y) { return y[0] === t[0] && y[1] === t[1]; })[0], v = z[3] ? z[3](String(s.pflegegrad), k) : String(s.pflegegrad); return leer(v) ? [] : [w1(v, 'check')]; };
   });
   // Bescheid vom Jobcenter: Nummer und Ende. Ob er sicher zu dieser Person gehört, prüft briefJobcenter(); hier zählt nur noch, dass auf der Karte dieselbe Person steht
-  function ausBrief(k, antrag, id) { var b = QUELLE.brief; if (!b || antrag !== 'weiterbewilligung' || personUnklar(k.a, 0) || !namenGleich(b.name, pp(k.a)[0])) return []; return id === 'bgNr' && b.bg && !txt(k.a.bgNr) ? [Object.assign(w1(b.bg, 'brief'), { knopf: true })] : id === 'ende' && b.ende ? [Object.assign(w1(b.ende, 'brief'), { knopf: true })] : []; }
+  function ausBrief(k, antrag, id) { var b = QUELLE.brief; if (!b || antrag !== 'weiterbewilligung' || !gilt(k, 'brief', 0, { ort: true }) || !namenGleich(b.name, pp(k.a)[0])) return []; return id === 'bgNr' && b.bg && !txt(k.a.bgNr) ? [Object.assign(w1(b.bg, 'brief'), { knopf: true })] : id === 'ende' && b.ende ? [Object.assign(w1(b.ende, 'brief'), { knopf: true })] : []; }
   function namenGleich(n, p) { var t = function (v) { return txt(v).toLowerCase().split(/[\s,]+/).filter(Boolean).sort().join(' '); }; return !!p && !!txt(p.vor) && !!txt(p.nach) && t(n) === t(p.vor + ' ' + p.nach); }
   // o = gespeicherte Bescheid-Prüfung des Vorgangs (erweiterungen/vorschau.js pruefStand). Nur ein Bewilligungsbescheid, der nicht als fremd oder gemischt gilt, dessen Werte die Person bestätigt hat, mit genau einer Nummer und dem Namen dieser Person; Ende nur, solange es nicht vorbei ist
   function briefJobcenter(o, tag) {
@@ -386,6 +393,6 @@ var FragenBekannt = (function () {
   }
   // Für den Test „keine Tatsache zweimal gefragt“: alle Fragen, die hier einen Ort haben
   function bekannteFragen() { var o = {}; FAKTEN.forEach(function (f) { f.orte.forEach(function (q) { o[q[0] + ':' + q[1]] = f.id; }); }); Object.keys(RECHNEN).forEach(function (x) { if (!o[x]) o[x] = 'rechnen'; }); return o; }
-  return { quellen: quellen, briefJobcenter: briefJobcenter, name: name, merkeWeg: merkeWeg, istWeg: istWeg, anders: anders, mieteAnders: mieteAnders, vorschlaege: vorschlaege, fuerFrage: fuerFrage, FAKTEN: FAKTEN, RECHNEN: RECHNEN, bekannteFragen: bekannteFragen, TAB: TAB };
+  return { quellen: quellen, merken: merken, briefJobcenter: briefJobcenter, name: name, merkeWeg: merkeWeg, istWeg: istWeg, anders: anders, mieteAnders: mieteAnders, vorschlaege: vorschlaege, fuerFrage: fuerFrage, FAKTEN: FAKTEN, RECHNEN: RECHNEN, bekannteFragen: bekannteFragen, TAB: TAB };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenBekannt;
