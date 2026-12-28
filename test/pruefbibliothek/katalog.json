@@ -9834,6 +9834,25 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "sp-fachkraft-sie",
+   "bereich": "Sprachen",
+   "pruefung": "Fachkräfte werden mit „Sie“ angesprochen, wo nur sie den Text sehen (Sprachdateien Deutsch, Einfache Sprache und Fachsprache, eingebaute Texte der Beratungsseiten, Fallliste, Für Fachkräfte, Hilfe, Klientenblatt, Hinweis vor der Klientenansicht; Handy und PC); Gegenprobe: Blatt für den Klienten und Startseite für Ratsuchende duzen weiter",
+   "herkunft": "Entscheidung David 28.12.2026",
+   "art": "automatisch",
+   "risiko": "niedrig",
+   "test": [
+    "test/test-fachkraft-sie.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

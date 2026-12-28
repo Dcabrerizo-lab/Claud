@@ -94,7 +94,7 @@ const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files',
   check('Alte SoLo-Datei ohne Code: keine Abfrage nötig', !W.brauchtCode(W.ausDatei(dateiOhne)));
   // (a) ganzer Vorgang
   $('kwModus-vorgang').checked = true; fire(w, $('kwModus-vorgang'), 'change');
-  check('Auswahl (a): keine Haken, Übersicht „Das bekommt dein Klient“, Drucken/Teilen ausgeblendet', !$('kbHilfen') && $('kbSeite').textContent.includes(DE['kw.vorgang.h']) && $('kbSeite').textContent.includes(DE['kw.teil.state']) && $('kbDruck').hidden);
+  check('Auswahl (a): keine Haken, Übersicht „Das bekommt Ihr Klient“, Drucken/Teilen ausgeblendet', !$('kbHilfen') && $('kbSeite').textContent.includes(DE['kw.vorgang.h']) && $('kbSeite').textContent.includes(DE['kw.teil.state']) && $('kbDruck').hidden);
   const codeA = $('kwCode').textContent;
   A.aus.geteilt = null; $('kwDateiBtn').click(); await bis(() => A.aus.geteilt);
   const dateiA = await A.aus.geteilt.files[0].text();
