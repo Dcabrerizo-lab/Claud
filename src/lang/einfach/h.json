@@ -63,12 +63,11 @@
   "l.okEins": "=",
   "l.okOhne": "=",
   "l.okAlle": "Alles ist gelöscht. In der App ist nichts mehr gespeichert.",
-  "vg.mehrDazu": "Was schützen PIN und automatisches Löschen?",
+  "vg.mehrDazu": "Wie sind die Angaben geschützt?",
   "vg.plus": "=",
   "vg.plusWeiter": "=",
   "vg.kopf": "=",
   "vg.anlegen": "=",
   "vg.bearbeiten": "=",
-  "vg.fertig": "=",
-  "vg.zuSicher": "="
+  "vg.fertig": "="
 }

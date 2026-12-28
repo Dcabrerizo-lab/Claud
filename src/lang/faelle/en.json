@@ -21,9 +21,8 @@
  "bw.geaendert": "Changed:",
  "bw.heuteUm": "today, {zeit}",
  "bw.keine": "none",
- "bw.gesp": "unlock first",
  "bw.st.neu": "New",
- "bw.st.gesp": "Locked",
+ "bw.st.arbeit": "In progress",
  "bw.plus": "+{n}",
  "bw.f.heute": "today",
  "bw.f.in1": "in 1 day",
@@ -49,7 +48,6 @@
  "bw.neu.ok": "Create",
  "bw.neu.abbr": "Cancel",
  "bw.ohneName": "Case without a name",
- "bw.gespName": "Locked case",
  "bw.oeffnen": "Open case: {name}",
  "bw.set.kuerzel": "Show only initials in the case overview",
  "bw.set.kuerzel.t": "For rooms where others can see the screen. Full names stay in “My folder”.",
@@ -63,5 +61,6 @@
  "bw.m.pflege": "Care",
  "bw.m.bescheid": "Decision",
  "bw.nurFristen": "Only cases with an open deadline",
+ "bw.ohneFrist": "No case has an open deadline.",
  "bw.alle": "Show all cases"
 }

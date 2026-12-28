@@ -37,7 +37,7 @@ function app(html, plattform) {
     ck(name + ': beide Links zu den Nutzungsbedingungen da und gleich', /\/nutzungsbedingungen\.html$/.test($('legalNbLink').href) && $('infoNutzung').href === $('legalNbLink').href && $('infoNutzung').parentNode.hidden !== true, $('legalNbLink').href);
     if (!geraet) {
       $('hilfeKnopf').click(); await warte(30);
-      ck('Hilfe: Fenster geht auf, mindestens 8 häufige Fragen', !$('hilfeFenster').hidden && $('hilfeFaq').querySelectorAll('details').length >= 8, $('hilfeFaq').querySelectorAll('details').length);
+      ck('Hilfe: Fenster geht auf, mindestens 7 häufige Fragen', !$('hilfeFenster').hidden && $('hilfeFaq').querySelectorAll('details').length >= 7, $('hilfeFaq').querySelectorAll('details').length);
     }
     ck(name + ': keine Skriptfehler', a.js.length === 0, a.js.join(' | '));
     a.zu();

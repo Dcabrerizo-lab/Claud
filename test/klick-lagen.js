@@ -8,7 +8,7 @@ const tag = (n) => { const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.
 const fristen = (n, titel) => JSON.stringify({ v: 1, e: [{ id: 'f1', art: 'eigen', titel, basis: { fest: tag(n) }, neu: 1 }] });
 const daten = (mehr) => Object.assign({ 'lotse.state': JSON.stringify({ s: CHECK, p: { ort: '91054 Musterstadt' }, e: true }) }, mehr);
 const mitAntrag = () => daten({ 'lotse.akte': JSON.stringify(AKTE), 'lotse.antraege': JSON.stringify({ v: 1, a: { wohngeld: { s: 'vor' }, kiz: { s: 'ab', d: tag(-20) } } }), 'lotse.fristliste': fristen(12, 'Unterlagen Wohngeld'), 'lotse.ort': 'antrag/wohngeld' });
-// Vorgänge wie in src/vorgaenge.js ohne PIN; der erste ist geöffnet und steht zusätzlich klar im Speicher
+// Vorgänge wie in src/vorgaenge.js; der erste ist geöffnet und steht zusätzlich klar im Speicher
 const vorgaenge = (l) => { const jetzt = Date.now(), liste = l.map(([name, d], i) => ({ id: String(i + 1).padStart(12, '0'), name, erstellt: jetzt - i * 864e5, geaendert: jetzt - i * 36e5, daten: d })); return Object.assign({ 'lotse.vorgaenge': JSON.stringify({ v: 1, tage: 0, zuletzt: 0, klar: { aktiv: liste[0].id, liste } }) }, liste[0].daten); }; // testguete: ok Fristen müssen in der Zukunft liegen, geprüft werden Wege, keine Daten
 const auf = async (s, S, mehr) => { const r = await S.geheZu(s, Object.assign({ hash: 'start' }, mehr)); if (!r.ok) throw new Error(r.grund); await s.page.evaluate(() => window.__solo.fertig()); return { url: s.page.url().split('#')[0] }; };
 const los = (s, sel, zeit) => s.page.locator(sel).locator('visible=true').first().click({ timeout: zeit || 5000 });
@@ -28,10 +28,10 @@ module.exports = {
   // Ratsuchende
   leer: { voll: true, bauen: (s, S) => auf(s, S) },
   check: { voll: true, bauen: (s, S) => auf(s, S, { speicher: daten() }) },
-  antrag: { voll: '„Ansehen“|#kwAusT', bauen: async (s, S) => { // Wohngeld angefangen: Haushalt bestätigt, erste Frage beantwortet, dann „Später weitermachen“
+  antrag: { voll: '„Ansehen“|„on“|#kwAusT', bauen: async (s, S) => { // Wohngeld angefangen: Haushalt bestätigt, erste Frage beantwortet, dann „Später weitermachen“
     const z = await auf(s, S, { speicher: daten({ 'lotse.akte': JSON.stringify(AKTE) }) }), p = s.page; await los(s, '#dwAntrag, #pc-dwAntrag'); await los(s, '[data-aw-wahl="wohngeld"]'); await los(s, '#aw .aw-weiter'); await p.waitForTimeout(400); // testguete: ok Lage herstellen, danach wird der Zustand geprüft
     await los(s, '#aw .aw-chip'); await los(s, '#aw .spaeter-k'); await los(s, '#aw .ac-spaeter', 800).catch(() => {}); await p.waitForFunction(() => !document.getElementById('app').classList.contains('pm')); await p.evaluate(() => window.__solo.fertig()); return z; } },
-  brief: { voll: '^briefe/jc · (#bs-erk-ok|t:bp.erk.zu|„Frist merken“)|#kwAusT', bauen: async (s, S) => { // Bescheid eingelesen, Frist gemerkt
+  brief: { voll: '^briefe/jc · (#bs-erk-ok|t:bp.erk.zu|„Frist merken“|„Gemerkt ✓“)|#kwAusT', bauen: async (s, S) => { // Bescheid eingelesen, Frist gemerkt
     const z = await auf(s, S, { hash: 'briefe', speicher: daten() }), p = s.page; await los(s, '#elPaste');
     await p.fill('#elText', 'Jobcenter Musterstadt\nDatum: ' + deutsch(tag(-5)) + '\nBescheid über Grundsicherungsgeld nach dem SGB II\nRegelbedarf 563,00\nKosten der Unterkunft und Heizung 540,00\nZahlbetrag 1.103,00\nGegen diesen Bescheid kann innerhalb eines Monats Widerspruch erhoben werden.');
     await los(s, '#elLesen'); await p.waitForTimeout(300); await los(s, '#elJa'); await p.waitForTimeout(500); await los(s, '.pp-datum-ok'); await p.waitForTimeout(500); await los(s, '.fri-merken-btn'); await p.waitForTimeout(300); await p.evaluate(() => window.__solo.fertig()); return z; } }, // testguete: ok Lage herstellen, danach wird der Zustand geprüft
@@ -42,11 +42,11 @@ module.exports = {
   berater3: { bauen: (s, S) => auf(s, S, { lizenz: true, speicher: DREI() }) },
   // im geöffneten Fall, ab dort alle Reiter
   fall: { voll: '@|^einst/fach', bauen: (s, S) => auf(s, S, { lizenz: true, speicher: DREI() }), danach: fall('Fall Mira') },
-  // „Mit Klient ansehen“ aus einem Fall heraus (ein Fall: ohne PIN)
+  // „Mit Klient ansehen“ aus einem Fall heraus (ein Fall: ohne Hinweis)
   klient: { bauen: (s, S) => auf(s, S, { lizenz: true, speicher: vorgaenge([['Fall Mira', mitAntrag()]]) }), breiten: [1366], danach: async (s) => { await fall('Fall Mira')(s); await los(s, '#apKlient'); await s.page.waitForTimeout(400); } } // testguete: ok Lage herstellen, danach wird der Zustand geprüft
 };
-// Schlussseite jedes Antrags und alles, was von dort abgeht (die drei häufigsten auch am PC)
+// Schlussseite jedes Antrags und alles, was von dort abgeht (Handy und PC)
 // Die einzelnen Fragen des Checks sehen in jeder Lage gleich aus: durchgeklickt in „leer“, „check“ und „berater0“, sonst nur hin und zurück.
 // Hilfe und die reinen Einstellungsseiten sind überall gleich: ganz durchgeklickt ohne Angaben, ohne Fall und im Fall; sonst nur hin und zurück
 ['check', 'antrag', 'brief', 'vorgaenge', 'berater1', 'berater3', 'klient', 'fall'].forEach((l) => { module.exports[l].nur = '^(?!' + (l === 'fall' ? '-' : '\\[hilfeFenster|einst/(anzeige|erinnern|about)') + (l === 'check' ? '' : '|leistungen/sf-(?!uebersicht|ergebnis)') + ')'; });
-ANTRAEGE.forEach((id, i) => { module.exports['ende-' + id] = { bauen: module.exports.antrag.bauen, danach: bisSchluss(id), tiefe: 1, nur: ':', breiten: i < 3 ? [390, 1366] : [390] }; });
+ANTRAEGE.forEach((id) => { module.exports['ende-' + id] = { bauen: module.exports.antrag.bauen, danach: bisSchluss(id), tiefe: 1, nur: ':', breiten: [390, 1366] }; });

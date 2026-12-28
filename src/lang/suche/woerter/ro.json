@@ -77,7 +77,7 @@
   "Widerspruch"
  ],
  "b-af": [
-  "formular",
+  "Găsește formularul și instituția", "formular",
   "completare formular"
  ],
  "g-konto": [
@@ -134,8 +134,7 @@
   "mărimea textului"
  ],
  "e-sicher": [
-  "PIN",
-  "parolă",
+  "criptare",
   "șterge datele"
  ],
  "mappe": [
@@ -163,5 +162,6 @@
   "fișier SoLo",
   "fișier de la consiliere"
  ],
- "l-hlu": ["asistență socială", "pensie anticipată", "pensie temporară", "trai"]
+ "l-hlu": ["asistență socială", "pensie anticipată", "pensie temporară", "trai"],
+ "o-fristen": ["Toate termenele"]
 }

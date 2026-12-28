@@ -1,5 +1,5 @@
 // Geräteschlüssel (src/geraet.js): Krypto-Rundreise, Umstellung alter Klartext-Werte (Migration), Reihenfolge beim Schreiben,
-// Lesefehler (Schlüssel gerade nicht lesbar), neuer Schlüssel, Klartext-Rückfall, Zusammenspiel mit den Vorgängen (src/vorgaenge.js, PIN)
+// Lesefehler (Schlüssel gerade nicht lesbar), neuer Schlüssel, Klartext-Rückfall, Zusammenspiel mit den Vorgängen (src/vorgaenge.js)
 // und die Schlüsselquelle der App (natives Plugin). Den Browser-Weg (IndexedDB, nicht exportierbar) prüft test/e2e-sicherheit.js in Chromium.
 // Aufruf: node test/test-geraet.js
 'use strict';
@@ -97,10 +97,10 @@ const holen = (h, k) => new Promise((res, rej) => h.get(k, res, () => rej(new Er
   ck('Ohne sichere Ablage: Status „klar“, Werte wie bisher', h5.status() === 'klar' && s5.m.get('lotse.state') === 'klar' && (await holen(h5, 'lotse.ack')) === '1');
   ck('Ohne Schlüsselquelle: der bisherige Speicher selbst (keine Änderung)', G.huelle(s5, null) === s5);
 
-  // 8. Mit den Vorgängen und der PIN: im Speicher nie Klartext, nach Neustart alles da
+  // 8. Mit den Vorgängen: im Speicher nie Klartext, nach Neustart alles da
   const s6 = speicher({ 'lotse.state': '{"s":{"gdb":"50"},"p":{"name":"Max"}}' });
   const h6 = G.huelle(s6, () => Promise.resolve({ key: k1, neu: false }));
-  const tr = Vorgaenge.tresor(h6, { iter: 1000 });
+  const tr = Vorgaenge.tresor(h6, {});
   for (let i = 0; i < 100 && !tr.bereit(); i++) await warte(5);
   ck('Vorgänge: alter Stand übernommen', tr.bereit() && JSON.parse(await new Promise((r) => tr.get('lotse.state', r))).s.gdb === '50');
   tr.set('lotse.state', '{"s":{"gdb":"70"},"p":{"name":"Max Mustermann"}}'); tr.neu('Familie Beispiel');
@@ -108,13 +108,9 @@ const holen = (h, k) => new Promise((res, rej) => h.get(k, res, () => rej(new Er
   // Suchwörter so, dass verschlüsselter Text (Base64) sie nicht zufällig enthält: „gdb“ allein kam darin vor (offener Einzelpunkt 05.12.2026).
   // Mit Anführungszeichen und Doppelpunkt kann Base64 sie nicht bilden; Namen mit Leerzeichen ebenso nicht.
   ck('Vorgänge: Speicher enthält keinen Klartext (Name des Vorgangs, Angaben)', ![...s6.m.values()].some((v) => /Max Mustermann|Familie Beispiel|"gdb"\s*:|"s"\s*:\s*\{/.test(v)), Object.fromEntries(s6.m));
-  ck('Vorgänge: PIN zusätzlich setzbar', await tr.pinSetzen('480263'));
-  await tr.fertig(); await h6.fertig();
-  const h7 = G.huelle(s6, () => Promise.resolve({ key: k1, neu: false }));
-  const tr2 = Vorgaenge.tresor(h7, { iter: 1000 });
-  for (let i = 0; i < 100 && !tr2.gesperrt(); i++) await warte(5);
-  ck('Neustart: mit PIN gesperrt', tr2.gesperrt());
-  ck('Neustart: Entsperren mit PIN, Vorgänge da', (await tr2.entsperren('480263')).ok && tr2.liste().some((v) => v.name === 'Familie Beispiel'));
+  const h7 = G.huelle(s6, () => Promise.resolve({ key: k1, neu: false })), tr2 = Vorgaenge.tresor(h7, {});
+  for (let i = 0; i < 100 && !tr2.bereit(); i++) await warte(5);
+  ck('Neustart: Vorgänge und Angaben ohne weitere Eingabe da', tr2.bereit() && tr2.liste().some((v) => v.name === 'Familie Beispiel') && tr2.ueberall('lotse.state').some((v) => /Max Mustermann/.test(v.wert || '')), tr2.liste());
 
   // 9. Schlüsselquelle der App: Plugin liefert 32 Byte, daraus wird ein nicht exportierbarer Schlüssel
   const roh = new Uint8Array(32); globalThis.crypto.getRandomValues(roh);

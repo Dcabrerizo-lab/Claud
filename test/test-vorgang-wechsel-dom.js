@@ -1,6 +1,6 @@
 // Sicherheitsprüfung S4 (21.11.2026): Beim Wechsel des Vorgangs bleibt nichts vom vorigen sichtbar
 // (Scan-Ergebnis, Vorschau, eingefügter Brieftext, Ergebnis von „Brief prüfen“, Felder der Prüfung, geöffnete Kachel).
-// Dazu S2: Bildschirmfoto-Schutz folgt der App-PIN und der Einstellung „Bildschirmfotos erlauben“ (Plugin SoloSchutz nur gespielt).
+// Dazu S2: Bildschirmfoto-Schutz folgt nur der Einstellung „Bildschirmfotos erlauben“ (Plugin SoloSchutz nur gespielt).
 // Läuft mit der fertigen Web-Version (dist) in JSDOM. Aufruf: node test/test-vorgang-wechsel-dom.js
 'use strict';
 const { JSDOM } = require('jsdom');
@@ -18,7 +18,7 @@ function seite(mem, schutz) {
   const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://solo.test/#start',
     beforeParse(w) {
-      w.__SOLO_TEST__ = true; w.__SOLO_EINZELPIN__ = true; w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {};
+      w.__SOLO_TEST__ = true; w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {};
       w.confirm = () => true;
       Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
       Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } }, configurable: true });
@@ -121,8 +121,7 @@ const wechsel = (s, name) => { ordner(s); s.d.querySelector('#setHaushalte butto
     ck('[wechsel2] keine Fehler', u.errors.length === 0, u.errors);
   }
 
-  // ---------- S2: Bildschirmfoto-Schutz ----------
-  // ---------- S4, dritter Teil (nach dem Zusammenführen mit Weitergabe und Vorgang-PIN): Import-Dialog und PIN-Abfrage eines Vorgangs ----------
+  // ---------- S4, dritter Teil (nach dem Zusammenführen mit der Weitergabe): Import-Dialog und Code-Abfrage ----------
   {
     const mem3 = { 'lotse.ack': '1', 'lotse-lang': 'de' };
     const u = seite(mem3), g = (id) => u.d.getElementById(id), W = u.w.Weitergabe;
@@ -130,70 +129,45 @@ const wechsel = (s, name) => { ordner(s); s.d.querySelector('#setHaushalte butto
     anlegen(u, 'Klient C'); await warte(20); anlegen(u, 'Klient D'); await warte(20);
     const bis = async (f) => { for (let i = 0; i < 200; i++) { if (f()) return true; await warte(25); } return false; };
     const blatt = (name) => ({ s: 1, typ: 'auswahl', name, blatt: { l: 'de', rtl: false, zwei: false, titel: { art: 'h', k: 'Blatt von ' + name }, kopf: { art: 'p', k: 'k' }, abschnitte: [{ teil: 'hilfen', h: { art: 'h', k: 'Hilfen ' + name }, zeilen: [{ art: 'p', k: 'Geheimzeile ' + name }] }] } });
-    const ohnePin = await W._packenAlt(blatt('Fremd Eins'), null), mitPin = await W._packenAlt(blatt('Fremd Zwei'), '482915');
+    const ohneCode = await W._packenAlt(blatt('Fremd Eins'), null), mitCode = await W._packenAlt(blatt('Fremd Zwei'), '482915');
     ordner(u);
-    // (a) Vorschau einer Datei ohne PIN offen, dann Wechsel
-    W.importStart(ohnePin);
+    // (a) Vorschau einer Datei ohne Code offen, dann Wechsel
+    W.importStart(ohneCode);
     ck('[wechsel3] Vorbereitung: Vorschau der fremden Datei offen', await bis(() => g('kwImpTeile')) && /Fremd Eins/.test(g('kwImpBox').textContent + (g('kwImpName') || {}).value), g('kwImpBox').textContent.slice(0, 80));
     const vorher = u.d.querySelectorAll('#setHaushalte button.vg-zeile').length;
     wechsel(u, 'Klient C'); await warte(20);
     ck('[wechsel3] Wechsel: Vorschau, Name und Meldung des Imports weg', g('kwImpBox').hidden && g('kwImpBox').textContent === '' && !g('kwImpName') && g('kwImpMsg').textContent === '');
     ck('[wechsel3] Wechsel: entschlüsselter Inhalt vergessen (Speichern legt nichts an)', W.importSpeichern() == null && u.d.querySelectorAll('#setHaushalte button.vg-zeile').length === vorher);
-    // (b) PIN-Abfrage mit getippter PIN, dann Wechsel
-    W.importStart(mitPin); await bis(() => g('kwImpPin'));
-    g('kwImpPin').value = '482915';
+    // (b) Code-Abfrage mit getipptem Code, dann Wechsel
+    W.importStart(mitCode); await bis(() => g('kwImpCode'));
+    g('kwImpCode').value = '482915';
     wechsel(u, 'Klient D'); await warte(20);
-    ck('[wechsel3] Wechsel: PIN-Abfrage des Imports weg', !g('kwImpPin') && g('kwImpBox').hidden);
+    ck('[wechsel3] Wechsel: Code-Abfrage des Imports weg', !g('kwImpCode') && g('kwImpBox').hidden);
     // (c) Entschlüsseln läuft noch, Wechsel währenddessen: die Vorschau darf danach nicht mehr erscheinen
-    W.importStart(mitPin); await bis(() => g('kwImpPin'));
-    g('kwImpPin').value = '482915'; g('kwImpPinOk').click();
+    W.importStart(mitCode); await bis(() => g('kwImpCode'));
+    g('kwImpCode').value = '482915'; g('kwImpCodeOk').click();
     wechsel(u, 'Klient C');
     await warte(1500);
     ck('[wechsel3] Wechsel während des Entschlüsselns: keine Vorschau danach', !g('kwImpTeile') && g('kwImpBox').hidden && g('kwImpBox').textContent === '' && g('kwImpMsg').textContent === '' && !/Fremd Zwei|Geheimzeile/.test(u.d.body.textContent), g('kwImpBox').textContent.slice(0, 80));
-    // (d) Vorgang-PIN: Formular „Mit PIN sperren“ mit getippter PIN und Kurzname offen, dann Wechsel
-    ordner(u);
-    const be = g('vgBearb'); if (be && be.getAttribute('aria-pressed') !== 'true') be.click();
-    const zeile = u.d.querySelector('#setHaushalte [data-vg-name="Klient C"]').closest('li');
-    [...zeile.querySelectorAll('button')].find((b) => b.textContent === 'Mit PIN sperren').click();
-    ck('[wechsel3] Vorbereitung: PIN-Formular des Vorgangs offen', !!g('vgGForm') && !!g('vgGPin') && !!g('vgGKurz'));
-    if (g('vgGForm')) { g('vgGPin').value = '482915'; g('vgGPin2').value = '482915'; g('vgGKurz').value = 'Kurzname C'; }
-    wechsel(u, 'Klient D'); await warte(20);
-    ck('[wechsel3] Wechsel: PIN-Formular des Vorgangs weg (keine getippte PIN, kein Kurzname)', !g('vgGForm') && !g('vgGPin') && ![...u.d.querySelectorAll('input')].some((i) => i.value === '482915' || i.value === 'Kurzname C'));
-    ck('[wechsel3] PIN und Inhalt der fremden Datei in keinem Speicher', !/482915|Fremd Eins|Fremd Zwei|Geheimzeile|Kurzname C/.test(Object.values(mem3).join('\n')));
+    ck('[wechsel3] Code und Inhalt der fremden Datei in keinem Speicher', !/482915|Fremd Eins|Fremd Zwei|Geheimzeile/.test(Object.values(mem3).join('\n')));
     ck('[wechsel3] keine Fehler', u.errors.length === 0, u.errors);
   }
 
+  // ---------- S2: Bildschirmfoto-Schutz (eigener Schalter, Vorgabe: erlaubt) ----------
   const schutz = [], mem2 = { 'lotse.ack': '1', 'lotse-lang': 'de' };
   const t = seite(mem2, schutz), $$ = (id) => t.d.getElementById(id);
   await warte(50);
-  ck('[schutz] ohne PIN aus', schutz.length > 0 && schutz[schutz.length - 1] === false, schutz);
-  // PIN setzen
+  ck('[schutz] Vorgabe: aus', schutz.length > 0 && schutz[schutz.length - 1] === false, schutz);
   klick(t, t.d.querySelector('#appnav [data-ansicht="einst"]'));
-  const zeile = t.d.querySelector('#einstListe .zeile[data-seite="sicher"]'); klick(t, zeile);
-  klick(t, $$('vgPinSchalter'));
-  $$('vgPin1').value = '482915'; $$('vgPin2').value = '482915';
-  $$('vgPinForm').dispatchEvent(new t.w.Event('submit', { bubbles: true, cancelable: true }));
-  for (let i = 0; i < 100 && schutz[schutz.length - 1] !== true; i++) await warte(50);
-  ck('[schutz] mit PIN an', schutz[schutz.length - 1] === true, schutz);
+  klick(t, t.d.querySelector('#einstListe .zeile[data-seite="sicher"]'));
   const fs2 = $$('vgFotos');
-  ck('[schutz] Schalter „Bildschirmfotos erlauben“ da, aus', !!fs2 && fs2.getAttribute('role') === 'switch' && fs2.getAttribute('aria-checked') === 'false' && /Bildschirmfotos erlauben/.test(fs2.textContent));
-  if (fs2) klick(t, fs2);
-  ck('[schutz] erlaubt: Schutz aus, Einstellung gespeichert (ohne Inhalt)', schutz[schutz.length - 1] === false && mem2['lotse.fotosErlaubt'] === '1' && $$('vgFotos').getAttribute('aria-checked') === 'true');
-  if ($$('vgFotos')) klick(t, $$('vgFotos'));
-  ck('[schutz] wieder verboten: Schutz an', schutz[schutz.length - 1] === true && mem2['lotse.fotosErlaubt'] === '0');
-  // Neustart mit PIN (gesperrt): Schutz schon auf dem Sperrbildschirm an; Einstellung „erlauben“ gilt nach dem Neustart weiter
-  const schutzN = [], n1 = seite(mem2, schutzN); await warte(120);
-  ck('[schutz] Neustart mit PIN: Sperrbildschirm, Schutz an', !!n1.d.getElementById('vgSperre') && !n1.d.getElementById('vgSperre').hidden && schutzN[schutzN.length - 1] === true, schutzN);
-  mem2['lotse.fotosErlaubt'] = '1';
-  const schutzE = [], n2 = seite(mem2, schutzE); await warte(120);
-  ck('[schutz] Neustart mit PIN und „erlauben“: Schutz bleibt aus', !!n2.d.getElementById('vgSperre') && schutzE.length > 0 && schutzE[schutzE.length - 1] === false, schutzE); // kurz „an“ ist erlaubt (sichere Vorgabe, bis die Einstellung gelesen ist)
-  mem2['lotse.fotosErlaubt'] = '0';
-  // PIN ausschalten: Schutz geht aus, Schalter verschwindet
-  if ($$('vgPinSchalter')) klick(t, $$('vgPinSchalter'));
-  if ($$('vgPinAlt')) { $$('vgPinAlt').value = '482915'; }
-  const pf = $$('vgPinForm'); if (pf) { const p1 = pf.querySelector('input'); if (p1) p1.value = '482915'; pf.dispatchEvent(new t.w.Event('submit', { bubbles: true, cancelable: true })); }
-  for (let i = 0; i < 100 && schutz[schutz.length - 1] !== false; i++) await warte(50);
-  ck('[schutz] PIN aus: Schutz aus, kein Schalter mehr', schutz[schutz.length - 1] === false && !$$('vgFotos'), schutz.slice(-3));
+  ck('[schutz] Schalter „Bildschirmfotos erlauben“ da, an', !!fs2 && fs2.getAttribute('role') === 'switch' && fs2.getAttribute('aria-checked') === 'true' && /Bildschirmfotos erlauben/.test(fs2.textContent));
+  klick(t, $$('vgFotos'));
+  ck('[schutz] nicht erlaubt: Schutz an, Einstellung gespeichert (ohne Inhalt)', schutz[schutz.length - 1] === true && mem2['lotse.fotosErlaubt'] === '0' && $$('vgFotos').getAttribute('aria-checked') === 'false', schutz);
+  const schutzN = []; seite(mem2, schutzN); await warte(120);
+  ck('[schutz] Neustart: Schutz bleibt an', schutzN.length > 0 && schutzN[schutzN.length - 1] === true, schutzN);
+  klick(t, $$('vgFotos'));
+  ck('[schutz] wieder erlaubt: Schutz aus', schutz[schutz.length - 1] === false, schutz);
   ck('[schutz] ohne Plugin (Web) kein Schalter', !seite({ 'lotse.ack': '1' }).d.getElementById('vgFotos'));
   ck('[schutz] keine Fehler', t.errors.length === 0, t.errors);
 
@@ -217,17 +191,6 @@ const wechsel = (s, name) => { ordner(s); s.d.querySelector('#setHaushalte butto
     klick(v, g('beratungBtn')); await warte(10);
     ck('[T-reife-vg-kopf] Beratungsmodus wieder an: Hinweis zurück', /Klient A/.test(kopf()), kopf());
     ck('[T-reife-vg-kopf] keine Fehler', v.errors.length === 0, v.errors);
-    // App-PIN setzen, Neustart: Sperrbildschirm, nichts vom Vorgang oben sichtbar
-    klick(v, v.d.querySelector('#appnav [data-ansicht="einst"]'));
-    klick(v, v.d.querySelector('#einstListe .zeile[data-seite="sicher"]'));
-    klick(v, g('vgPinSchalter'));
-    g('vgPin1').value = '482915'; g('vgPin2').value = '482915';
-    g('vgPinForm').dispatchEvent(new v.w.Event('submit', { bubbles: true, cancelable: true }));
-    for (let i = 0; i < 100 && !/482915|pin/i.test(Object.keys(mem4).join() + '') && !Object.values(mem4).some((x) => /"pin"|salt/i.test(String(x))); i++) await warte(50);
-    await warte(300);
-    const gesperrt = seite(mem4); await warte(150);
-    const sp = gesperrt.d.getElementById('vgSperre'), hk = gesperrt.d.getElementById('vgAktiv');
-    ck('[T-reife-vg-kopf] gesperrte App (Sperrbildschirm): kein Hinweis auf einen Vorgang', !!sp && !sp.hidden && !(hk && !hk.hidden) && !/Klient [AB]/.test(gesperrt.d.body.textContent), [!!sp, sp && sp.hidden, hk && hk.textContent]);
   }
 
   console.log(`test-vorgang-wechsel-dom: ${n - fails}/${n} ok`);

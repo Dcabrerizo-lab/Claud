@@ -39,7 +39,7 @@ const BEREICHE = {
   bh: 'Fragen (Check)', uz: 'Fragen (Check)', bz: 'Fragen (Check)', gn: 'Fragen (Check)', plz: 'Fragen (Check)', wgmax: 'Fragen (Check)', lg: 'Fragen (Check)', mehr: 'Fragen (Check)',
   warn: 'Fragen (Check)', pl: 'Fragen (Check)', eu: 'Fragen (Check)', aufenthalt: 'Fragen (Check)', ausb: 'Fragen (Check)', stufe: 'Fragen (Check)', bl: 'Fragen (Check)',
   rules: 'So rechnet der Check', qs: 'So rechnet der Check', alt: 'Hinweise', rb: 'Rechtshinweis', foot: 'Rechtshinweis', first: 'Rechtshinweis', legal: 'Impressum und Datenschutz',
-  info: 'Impressum und Datenschutz', vg: 'Datenschutz und PIN', vgp: 'Datenschutz und PIN', sich: 'Datenschutz und PIN', l: 'Datenschutz und PIN', clear: 'Datenschutz und PIN',
+  info: 'Impressum und Datenschutz', vg: 'Datenschutz und Sicherheit', vgp: 'Datenschutz und Sicherheit', sich: 'Datenschutz und Sicherheit', l: 'Datenschutz und Sicherheit', clear: 'Datenschutz und Sicherheit',
   set: 'Einstellungen', einst: 'Einstellungen', lang: 'Einstellungen', dn: 'Einstellungen', big: 'Einstellungen', nav: 'Bedienung', home: 'Startseite', su: 'Suche',
   hilfe: 'Hilfe', fe: 'Fehlermeldungen', fb: 'Rückmeldung', jump: 'Ergebnis',
   hh: 'Fragen (Check)', bhWeitere: 'Fragen (Check)', nein: 'Fragen (Check)', auto: 'Fragen (Check)', wg: 'Fragen (Check)',

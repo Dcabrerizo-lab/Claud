@@ -1,4 +1,4 @@
-// [kette-antraege-stoerung] Unterbrechungen mitten im Antrag, SoLo Start in JSDOM: Vorgangswechsel, Neustart, PIN-Sperre, Zurück, „Alles löschen“, Personen ergänzen und entfernen, Trennung, Umzug.
+// [kette-antraege-stoerung] Unterbrechungen mitten im Antrag, SoLo Start in JSDOM: Vorgangswechsel, Neustart, Zurück, „Alles löschen“, Personen ergänzen und entfernen, Trennung, Umzug.
 // Nach jeder Störung: nichts verloren, was bestätigt war; nichts vom anderen Vorgang; nichts von entfernten Personen im fertigen Antrag; immer ein Weg weiter; keine Skriptfehler.
 // Aufruf: node test/test-kette-antraege-stoerung.js   (vorher UMFANG=start node scripts/build.js)
 'use strict';
@@ -9,14 +9,14 @@ const neu = async (mem) => { const s = K.seite(mem, { fassung: 'start' }); await
 const inhalt = async (s, id) => { const f = await A.fuellen(s, id === 'ggeld'); return JSON.stringify(f.dateien.map((x) => x.werte)); }, text = (s) => (A.offen(s) ? A.blatt(s).textContent + [...A.blatt(s).querySelectorAll('input')].map((e) => e.value).join(' ') : '');
 const haushalt = (s) => { P.slice(0, 3).forEach((p, i) => ['vor', 'nach', 'geb'].forEach((f) => { const e = s.d.querySelector('#aw [data-af-id="haushalt.' + i + '.' + f + '"]'); if (e) A.setzt(s, e, p[f]); })); };
 (async () => {
-  // ---------- Wechsel, Neustart, PIN, Zurück ----------
+  // ---------- Wechsel, Neustart, Zurück ----------
   const mem = { 'lotse.ack': '1' }; let s = await neu(mem); await A.check(s, CHECK); const EINS = s.w.__solo.aktiv(); await A.direkt(s, 'wohngeld'); ck('Antrag beginnt beim Haushalt', /Wer lebt bei dir/.test(A.titel(s)), A.titel(s)); haushalt(s); klick(s, A.blatt(s).querySelector('.aw-weiter')); ck('Haushalt bestätigt', !/Wer lebt bei dir/.test(A.titel(s)), A.titel(s));
   const e1 = A.blatt(s).querySelector('.aw-frage input'); if (e1) A.setzt(s, e1, 'Halbfertig'); await A.gespeichert(s); const seite1 = A.titel(s);
   s.w.__solo.vgAnlegen('Zweiter'); await bis(() => s.w.__solo.aktiv() === 'Zweiter'); await A.gespeichert(s); ck('Wechsel mitten im Antrag: Blatt zu, nichts mehr sichtbar', !A.offen(s) && !/Maria|Paul|Leo|Halbfertig/.test(s.$('aw') ? s.$('aw').textContent : '')); ck('neuer Vorgang ohne Angaben des ersten', !/Maria|Paul|Leo|Halbfertig/.test(JSON.stringify(A.daten(s))), JSON.stringify(A.daten(s)).slice(0, 300));
   await A.check(s, ALT); await A.direkt(s, 'gsa'); ck('Sozialhilfe im zweiten Vorgang leer', !/Maria|Paul|Leo|Halbfertig/.test(text(s)), text(s).slice(0, 200)); await zum(s, EINS); await A.direkt(s, 'wohngeld'); ck('zurück im ersten: dieselbe Seite, Entwurf da', A.titel(s) === seite1 && (!e1 || /Halbfertig/.test(text(s))), [A.titel(s), seite1, text(s).slice(0, 200)]);
   for (let i = 0; i < 12 && A.offen(s); i++) klick(s, s.$('awClose')); ck('Zurück führt immer hinaus', !A.offen(s)); await A.direkt(s, 'wohngeld'); ck('danach geht es weiter, Haushalt bleibt bestätigt', A.offen(s) && /Maria/.test(JSON.stringify(A.akte(s))) && !/Wer lebt bei dir/.test(A.titel(s)), A.titel(s)); await A.gespeichert(s); ck('keine Skriptfehler (1)', !s.errors.length, s.errors.slice(0, 2)); s.w.close();
   s = await neu(mem); if (s.w.__solo.aktiv() !== EINS) await zum(s, EINS); await A.direkt(s, 'wohngeld'); ck('Neustart: gleicher Stand', /Maria/.test(JSON.stringify(A.akte(s))) && !/Wer lebt bei dir/.test(A.titel(s)), A.titel(s));
-  await s.w.__solo.pinSetzen('482913'); await A.gespeichert(s); ck('mit PIN: nichts Lesbares im Speicher', !/Maria|Halbfertig|Paul/.test(JSON.stringify(mem)), Object.keys(mem)); s.w.__solo.sperren(); await warte(20); ck('Sperre mitten im Antrag: nichts mehr sichtbar', !A.offen(s) || !/Maria|Paul|Leo|Halbfertig/.test(text(s)), text(s).slice(0, 200)); s.w.close();
+  s.w.close();
   // ---------- Personen, Trennung, Umzug ----------
   s = await neu({ 'lotse.ack': '1' }); await A.check(s, CHECK); await A.direkt(s, 'wohngeld'); let r = A.fragen(s, P.slice(0, 3), ANTW, 4), w = await inhalt(s, 'wohngeld'); ck('Paar mit Kind: alle drei im Antrag', /Maria/.test(w) && /Paul/.test(w) && /Leo/.test(w), [r.ende, r.fehler, w.slice(0, 300)]); A.zu(s);
   // Kind kommt dazu

@@ -1,4 +1,4 @@
-// Fristen in „Mein Ordner“: Liste je Vorgang (lotse.fristliste in Vorgaenge.DATEN, mit PIN verschlüsselt, mitkopiert, mitgelöscht).
+// Fristen in „Mein Ordner“: Liste je Vorgang (lotse.fristliste in Vorgaenge.DATEN, verschlüsselt, mitkopiert, mitgelöscht).
 // Kein eigener Bereich, kein Kalender. Erinnerung als ruhiger Hinweis beim Öffnen, höchstens einmal am Tag; in der App zusätzlich freiwillig
 // als Mitteilung des Geräts (Benchmark 01.12.2026, siehe „Erinnerung auf dem Handy“ unten).
 // Fristen aus „Brief prüfen“ kommen NUR auf Knopfdruck („Frist merken“) in die Liste. (Bis 1.8: Folgeanträge aus „Bewilligt bis“ im Haushaltsplan;
@@ -677,7 +677,7 @@ var FristenOrdner = (function () {
   // Offene Fristen der übrigen Vorgänge, nur für Ratsuchende (ctx.andere): In der Beratung sind das andere Personen, dort zeigt sie die Fallliste
   function andereOffene(h) {
     if (!ctx.andere || !ctx.andere() || !ctx.alle) return [];
-    var out = []; ctx.alle().forEach(function (v) { if (!v.aktiv && !v.zu) offeneSortiert(normiere(v.fristliste, h).e).forEach(function (e) { out.push({ e: e, vg: v }); }); });
+    var out = []; ctx.alle().forEach(function (v) { if (!v.aktiv) offeneSortiert(normiere(v.fristliste, h).e).forEach(function (e) { out.push({ e: e, vg: v }); }); });
     return offeneSortiert(out.map(function (x) { return x.e; })).map(function (e) { return out.filter(function (x) { return x.e === e; })[0]; });
   }
   // Für die Karte in „Mein Ordner“: nächste offene Frist (oder null, wenn keine offen ist)
@@ -779,26 +779,21 @@ var FristenOrdner = (function () {
   // kein Push-Dienst. Zustimmung erst beim ersten „Frist merken“ (oder über den Schalter in Einstellungen → Erinnerungen).
   // Termine: 7 und 2 Tage vor dem Ende und am letzten Tag, jeweils 9 Uhr; höchstens EINE Mitteilung je Tag (mehrere Fristen zusammengefasst),
   // höchstens 60 geplante (iOS erlaubt 64). Der Text nennt nur Anzahl und Datum, nie Art, Stelle oder Inhalt (Sperrbildschirm).
-  // Gerätespeicher (ctx.roh, nicht je Vorgang): lotse.fristPush '1' an, '0' aus, fehlt = nie gefragt; lotse.fristPushTage { Vorgang: [Tage] } nur die
-  // Enddaten (ohne Inhalt) gesperrter Vorgänge, damit ihre Erinnerungen bleiben, solange sie zu sind. Geplant wird nach jeder Änderung neu.
+  // Gerätespeicher (ctx.roh, nicht je Vorgang): lotse.fristPush '1' an, '0' aus, fehlt = nie gefragt. Geplant wird nach jeder Änderung neu.
+  // lotse.fristPushTage (Enddaten einzeln gesperrter Vorgänge) gibt es seit 28.12.2026 nicht mehr; ein alter Eintrag wird beim Planen gelöscht.
   var PUSH_VORHER = [7, 2, 0], PUSH_STUNDE = 9, PUSH_MAX = 60;
-  var pushAn = null, pushCache = {}, pushUhr = null, pushHoerer = false;
+  var pushAn = null, pushUhr = null, pushHoerer = false;
   function pushPlugin() { try { return ctx && ctx.mitteilung ? ctx.mitteilung() : null; } catch (e) { return null; } }
-  // Alle offenen Enddaten aller Vorgänge (gesperrte aus dem Merker) → { tage: [JJJJ-MM-TT], cache }
+  // Alle offenen Enddaten aller Vorgänge: [JJJJ-MM-TT]
   function pushEnden() {
     var vg = []; try { vg = ctx.geraetAlle ? ctx.geraetAlle() : ctx.alle ? ctx.alle() : []; } catch (e) { vg = []; } // alle Vorgänge des Geräts, auch in der Ansicht für Ratsuchende (Texte ohne Namen)
-    var tage = [], cache = {};
+    var tage = [];
     if (!vg.length && daten) vg = [{ id: '', aktiv: true }];
     vg.forEach(function (v) {
-      var liste;
-      if (v.aktiv && daten) liste = daten.e;
-      else if (v.zu) { (Array.isArray(pushCache[v.id]) ? pushCache[v.id] : []).forEach(function (x) { if (gueltigerTag(x)) tage.push(x); }); cache[v.id] = pushCache[v.id] || []; return; }
-      else liste = normiere(v.fristliste).e;
-      var eig = liste.filter(function (e) { return !e.erledigt && e.bis; }).map(function (e) { return e.bis; });
-      if (v.id) cache[v.id] = eig;
-      tage = tage.concat(eig);
+      var liste = v.aktiv && daten ? daten.e : normiere(v.fristliste).e;
+      tage = tage.concat(liste.filter(function (e) { return !e.erledigt && e.bis; }).map(function (e) { return e.bis; }));
     });
-    return { tage: tage, cache: cache };
+    return tage;
   }
   // Geplante Mitteilungen aus den Enddaten (rein, für Tests): [{ id, tag, body }], jetzt = Date (Uhrzeit zählt nur für heute)
   function pushTermine(enden, jetzt) {
@@ -823,11 +818,8 @@ var FristenOrdner = (function () {
   function pushJetzt() {
     var P = pushPlugin(); if (!P || !ctx) return;
     var plan = [];
-    if (pushAn === '1' && bereit()) {
-      var r = pushEnden(); pushCache = r.cache;
-      if (ctx.roh) ctx.roh.set('lotse.fristPushTage', JSON.stringify(r.cache));
-      plan = pushTermine(r.tage, new Date());
-    } else if (pushAn !== '1' && ctx.roh && ctx.roh.remove) { pushCache = {}; ctx.roh.remove('lotse.fristPushTage'); } // aus: Enddaten nicht aufbewahren (Datenschutzerklärung)
+    if (ctx.roh && ctx.roh.remove) ctx.roh.remove('lotse.fristPushTage');
+    if (pushAn === '1' && bereit()) plan = pushTermine(pushEnden(), new Date());
     var weg = function () {
       return Promise.resolve(P.getPending ? P.getPending() : null).then(function (x) {
         var alt = (x && x.notifications || []).map(function (n) { return { id: n.id }; });
@@ -907,8 +899,7 @@ var FristenOrdner = (function () {
     var mitPush = function () {
       if (!ctx.roh) { pushSchalter(); weiter(); return; }
       ctx.roh.get('lotse.fristPush', function (v) {
-        pushAn = v === '1' || v === '0' ? v : null; pushSchalter();
-        ctx.roh.get('lotse.fristPushTage', function (c) { try { var o = JSON.parse(c || '{}'); pushCache = o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { pushCache = {}; } weiter(); });
+        pushAn = v === '1' || v === '0' ? v : null; pushSchalter(); weiter();
       });
     };
     if (ctx.roh) ctx.roh.get('lotse.fristHinweis', function (v) { erlaubt = v !== '0'; schalterSetzen(); mitPush(); });
@@ -917,7 +908,7 @@ var FristenOrdner = (function () {
   // „Alles auf diesem Gerät löschen“: Einstellungen der Erinnerungen auf den Anfang (Hinweis beim Öffnen an, Push nie gefragt) und gespeicherte
   // Enddaten weg; geplante Benachrichtigungen werden beim nächsten Planen entfernt (pushAn null: kein Plan)
   function zuruecksetzen() {
-    erlaubt = true; pushAn = null; pushCache = {};
+    erlaubt = true; pushAn = null;
     if (ctx && ctx.roh && ctx.roh.remove) ['lotse.fristHinweis', 'lotse.fristPush', 'lotse.fristPushTage'].forEach(function (k) { ctx.roh.remove(k); });
     schalterSetzen(); pushSchalter(); pushPlanen();
   }

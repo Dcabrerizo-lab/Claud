@@ -21,9 +21,8 @@
  "bw.geaendert": "La beddelay:",
  "bw.heuteUm": "maanta, {zeit}",
  "bw.keine": "ma jiro",
- "bw.gesp": "marka hore fur qufulka",
  "bw.st.neu": "Cusub",
- "bw.st.gesp": "Quful",
+ "bw.st.arbeit": "Waa lagu jiraa",
  "bw.plus": "+{n}",
  "bw.f.heute": "maanta",
  "bw.f.in1": "1 maalin kadib",
@@ -49,7 +48,6 @@
  "bw.neu.ok": "Samee",
  "bw.neu.abbr": "Jooji",
  "bw.ohneName": "Kiis aan magac lahayn",
- "bw.gespName": "Kiis quful",
  "bw.oeffnen": "Fur kiiska: {name}",
  "bw.set.kuerzel": "Liiska kiisaska ku muuji xarfaha hore oo keliya",
  "bw.set.kuerzel.t": "Qolalka ay dadka kale shaashadda ka arki karaan. Magacyada buuxa waxay ku jiraan “Galkayga”.",
@@ -63,5 +61,6 @@
  "bw.m.pflege": "Daryeel",
  "bw.m.bescheid": "Go'aan",
  "bw.nurFristen": "Kaliya kiisaska leh muddo furan",
+ "bw.ohneFrist": "Kiis kuma jiro muddo furan.",
  "bw.alle": "Muuji dhammaan kiisaska"
 }

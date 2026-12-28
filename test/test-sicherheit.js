@@ -143,9 +143,9 @@ async function weitere() {
 
   const T = require('../dist/i18n-start.js');
   const LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
-  ck('[texte] neue Texte in allen 13 Sprachen, alte Angabe „4 bis …“ entfernt', LANGS.every((l) => ['vg.pin.einfach', 'vg.lesefehler', 'f.empfSucheOrt'].every((k) => typeof T[l][k] === 'string' && T[l][k].length > 20) && ['vg.pin.label', 'vg.pin.kurz', 'vgp.pinNeu', 'vgp.format'].every((k) => /6/.test(T[l][k]) && !/\b4\b/.test(T[l][k]))));
+  ck('[texte] neue Texte in allen 13 Sprachen', LANGS.every((l) => ['vg.lesefehler', 'f.empfSucheOrt'].every((k) => typeof T[l][k] === 'string' && T[l][k].length > 20)));
   const E = Object.assign({}, ...fs.readdirSync(path.join(ROOT, 'src', 'lang', 'einfach')).filter((x) => x.endsWith('.json')).map((x) => require(path.join(ROOT, 'src', 'lang', 'einfach', x))));
-  ck('[texte] Einfache Sprache für die neuen Texte', ['vg.pin.einfach', 'vg.lesefehler', 'f.empfSucheOrt'].every((k) => typeof E[k] === 'string' && E[k].length > 10));
+  ck('[texte] Einfache Sprache für die neuen Texte', ['vg.lesefehler', 'f.empfSucheOrt'].every((k) => typeof E[k] === 'string' && E[k].length > 10));
 
   // P3: Foto vom QR-Code (Android) und andere Kamerafotos im App-Bilderordner löschen, nur genau diese Dateien
   const Klient = require('../src/klient.js');
@@ -214,23 +214,6 @@ async function weitere() {
     d3.dispatchEvent(new dom3.window.Event('visibilitychange'));
     await warte(400);
     ck('[lesefehler] wieder lesbar: Angaben geladen, Hinweis weg', d3.getElementById('miete').value === '777' && d3.getElementById('p-name').value === 'Echt' && hinweis().hidden, [d3.getElementById('miete').value, hinweis() && hinweis().hidden]);
-    // S7: neue PIN in der Oberfläche: zu leicht → Meldung, nichts gespeichert
-    const sw = d3.getElementById('vgPinSchalter');
-    if (sw) {
-      sw.click();
-      const p1 = d3.getElementById('vgPin1'), p2 = d3.getElementById('vgPin2');
-      if (p1 && p2) {
-        p1.value = '123456'; p2.value = '123456';
-        d3.getElementById('vgPinForm').dispatchEvent(new dom3.window.Event('submit', { bubbles: true, cancelable: true }));
-        await warte(50);
-        ck('[pin-staerke] Oberfläche: 123456 abgelehnt mit verständlicher Meldung, keine PIN gespeichert', d3.getElementById('vgPinForm').textContent.includes('123456') && !/"pin"/.test(mem['lotse.vorgaenge'] || ''));
-        p1.value = '4711'; p2.value = '4711';
-        d3.getElementById('vgPinForm').dispatchEvent(new dom3.window.Event('submit', { bubbles: true, cancelable: true }));
-        await warte(50);
-        ck('[pin-staerke] Oberfläche: 4 Ziffern abgelehnt (mindestens 6)', /6 (bis|to|ile) 12/.test(d3.getElementById('vgPinForm').textContent) && !/"pin"/.test(mem['lotse.vorgaenge'] || ''));
-        const ab2 = d3.getElementById('vgPinAbbr'); if (ab2) ab2.click();
-      } else ck('[pin-staerke] Oberfläche: Feld für neue PIN', false);
-    } else ck('[pin-staerke] Oberfläche: Schalter PIN-Sperre vorhanden', false);
     ck('[lesefehler] keine Skriptfehler', err3.length === 0, err3.join('; '));
     dom3.window.close();
   }

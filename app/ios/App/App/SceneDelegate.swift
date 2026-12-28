@@ -14,7 +14,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
 
-    // Vorschau im App-Wechsler verdecken, wenn die App-PIN an ist (SoloSchutzPlugin.aktiv, gesetzt aus src/app.js)
+    // Vorschau im App-Wechsler verdecken, wenn „Bildschirmfotos erlauben“ aus ist (SoloSchutzPlugin.aktiv, gesetzt aus src/app.js)
     private var abdeckung: UIView?
 
     func sceneWillResignActive(_ scene: UIScene) {

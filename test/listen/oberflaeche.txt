@@ -26,7 +26,7 @@ node test/test-frisch-dom.js
 node test/test-profi-dom.js
 node test/test-klient-dom.js
 node test/test-suche.js
-node test/test-vorgang-pin-dom.js
+node test/test-ohne-pin-dom.js
 node test/test-vorgang-wechsel-dom.js
 node test/test-denetz-dom.js
 node test/test-cache-reste.js
@@ -100,6 +100,7 @@ node test/test-reise-eingaben.js
 node test/test-kette-absender.js
 node test/test-kette-bescheid-abgleich.js
 node test/test-formular-stand.js
+node test/test-kette-antragsweg-app.js
 node test/test-ort-geheim.js
 node test/test-kette-antraege-haushalt.js
 node test/test-kette-antraege-stoerung.js
@@ -132,7 +133,6 @@ node test/test-pflege-27.js
 node test/test-pflege-r8.js
 node test/test-recht-27.js
 node test/test-fri-wort.js
-node test/test-sperre-sprache.js
 node test/test-fri-aendern-wirkt.js
 node test/test-runde9.js
 node test/test-runde9-bescheid.js 1

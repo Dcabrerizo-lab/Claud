@@ -65,7 +65,7 @@ Jeder Auftrag dauert etwa 5–10 Minuten. Nach jedem Auftrag kurz auf dem Bogen 
 | 6 | Merk dir eine Frist. Öffne unten **„Mein Ordner“**. | Findest du die Frist wieder? |
 | 7 | Tippe auf **„Pflege“**. Schau, was es bei Pflegegrad 2 gibt. Wer mag: Pflegegrad einschätzen. | Ist die Sprache verständlich? |
 | 8 | Einstellungen → **Anzeige und Sprache**: Einfache Sprache oder eine andere Sprache einschalten. Mach Auftrag 2 noch einmal kurz. | Ist die Übersetzung verständlich? |
-| 9 | Einstellungen → **Sicherheit und Daten**: PIN einschalten, App schließen, wieder öffnen. Danach „Alles auf diesem Gerät löschen“. | Klappt das? Ist klar, was gelöscht wird? |
+| 9 | Einstellungen → **Sicherheit und Daten**: App schließen, wieder öffnen (sind die Angaben noch da?). Danach „Alles auf diesem Gerät löschen“. | Klappt das? Ist klar, was gelöscht wird? |
 | 10 | Für Fachkräfte: einen echten (anonymisierten) Fall aus der Beratung durchspielen. | Stimmt das Ergebnis ungefähr? Fehlt etwas Wichtiges? |
 
 ---
@@ -86,7 +86,7 @@ Jeder Auftrag dauert etwa 5–10 Minuten. Nach jedem Auftrag kurz auf dem Bogen 
 > | 6 Mein Ordner | ☐ | ☐ | ☐ |
 > | 7 Pflege | ☐ | ☐ | ☐ |
 > | 8 Sprache | ☐ | ☐ | ☐ |
-> | 9 PIN und Löschen | ☐ | ☐ | ☐ |
+> | 9 Sicherheit und Löschen | ☐ | ☐ | ☐ |
 >
 > Was war schwer oder unklar? (Wo in der App?)
 > __________________________________________________

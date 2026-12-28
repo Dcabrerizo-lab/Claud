@@ -8,7 +8,7 @@ Vorgabe David, 25.12.2026. Gilt für jede Seite von SoLo, neue und alte. Der Tes
 |---|---|---|
 | 1 | Handy: eine Sache pro Seite | Ein Hauptknopf. „Weiter“ unten links zuerst, „Zurück“ oben links |
 | 2 | PC ab 1024 px: links Liste oder Schritte, rechts eine Sache | Mit Lizenz im Fall dazu die Reiter |
-| 2a | Überall dieselbe Kopfzeile (David 26.12.2026) | Oben links „☰ Menü“, daneben das Logo (führt zu Start). Handy und PC gleich, auch über Anträgen. Im Menü oben die Bereiche, unten Sprache, Hilfe, Einstellungen (`src/menue.js`). Keine Leiste unten, keine einzelnen Knöpfe oben rechts |
+| 2a | Überall dieselbe Kopfzeile (David 26.12.2026) | Oben links „☰ Menü“, daneben das Logo (führt zu Start). Handy und PC gleich, auch über Anträgen. Im Menü oben die Bereiche, dazu „Alle Fristen“ (David 28.12.2026: eigene Fristen, in der Beratung die Fälle mit Frist; in der Ansicht für Ratsuchende nur der gezeigte Fall; „Zurück“ führt an die vorige Stelle), unten Sprache, Hilfe, Einstellungen (`src/menue.js`). Keine Leiste unten, keine einzelnen Knöpfe oben rechts |
 | 3 | Nur fragen, was fehlt | Bekanntes zeigen und änderbar machen, nie neu abfragen |
 | 4 | Der nächste Schritt steht oben | Fristen zuerst |
 | 5 | Details zum Aufklappen | Erst das, was jetzt zählt |
@@ -52,6 +52,9 @@ Vorgabe David, 25.12.2026. Gilt für jede Seite von SoLo, neue und alte. Der Tes
 | einer Frage über „Jetzt angeben“ oder „Genauer rechnen“ | zum Ergebnis |
 | der ersten Frage | kein Zurück-Knopf; hinaus auf dem Weg, auf dem man hereinkam |
 | einer Frage nach dem Neuladen | zur Frage davor in der festen Reihenfolge |
+| einem Abschnitt, geöffnet während „Jetzt angeben“ | zur Frage; „Weiter“ führt danach wieder zum Ergebnis |
+
+Eine schon gezeigte Frage kommt weiter unten nicht noch einmal, weder mit „Zurück“ noch mit „Weiter“.
 
 **Gleiche Wörter:** Weiter · Zurück · ändern · Später · Antrag ausfüllen · Mein Ordner · Fristen · Meine Anträge · wahrscheinlich / möglich.
 

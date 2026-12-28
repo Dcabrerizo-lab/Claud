@@ -7,7 +7,7 @@
 //   öffnet das Such-Fenster. Frist-Kachel nur mit offener Frist (und öffnet die Fristen). Ohne Lizenz nichts für Berater; mit Lizenz im
 //   Beratungsmodus bleibt die Berater-Startseite (Stil-Regel html.ber-an blendet #dwStart aus). Alle Texte dw.* in 13 Sprachen + Einfache Sprache.
 // [design-weich-zahnrad] Einstellungen (Zahnrad) im Menü auf jeder Seite (auch Antragsmappe, Ausfüllhilfe, Unterseiten): öffnet die Einstellungen,
-//   „← Zurück“ führt zur selben Stelle mit denselben Eingaben; PIN-Sperre und Ansicht für Ratsuchende werden nicht umgangen.
+//   „← Zurück“ führt zur selben Stelle mit denselben Eingaben; die Ansicht für Ratsuchende wird nicht umgangen.
 // [design-weich-antrag] „Antrag ausfüllen“: direkt die Auswahl der Anträge (src/antragsweg-app.js wahlSeite); mit Check-Ergebnis passende zuerst und ein Link zur Antragsmappe.
 // [design-weich-wechsel] Fehlerart „Daten anderer sichtbar“ (Fund 14.12.2026, ansicht-rs-leck zeitweise rot): Die Frist-Kachel zeigt nach einem
 //   Vorgangswechsel sofort nichts mehr vom vorigen Vorgang (Gegenprobe: zurück zum Vorgang mit Frist zeigt sie wieder).
@@ -71,12 +71,12 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
   check('[design-weich] Stil: Suche, Fristen, Statistik und Sprache ohne das Design aus (SoLo Pflege & Rente)', /\.appnav \.nav-suche, \.appnav \.dw-marke, \.appnav \.nav-fristen, \.appnav \.nav-stat, \.appnav \.nav-sprache, \.appnav \.mn-trenn, \.appnav \.nav-ber \{ display: none; \}/.test(tpl));
   check('[design-weich-berater] „Fälle“ im Start-Knopf nur im Beratungsmodus am PC', /\.appnav button > \.nav-ber \{ display: none !important; \}/.test(tpl) && /ber-an #appnav > \[data-ansicht="start"\] > \.nav-ber \{ display: block !important; \}/.test(tpl));
   check('[design-weich-berater] Farbmarken haben eigene Klassen (nicht die Klasse „check“ der Ankreuzfelder)', /\.bw-m-check \{/.test(tpl) && !/\.bw-m\.check/.test(tpl));
-  check('[design-weich-berater] Stil: Fristen und Statistik nur im Beratungsmodus am PC, Statistik nur eingeschaltet, keine dunkle Seitenleiste',
-    /html\.design-weich #appnav > :is\(\.nav-fristen, \.nav-stat\)[^{]*\{ display: none; \}/.test(tpl) && /html\.design-weich\.ber-an #appnav > \.nav-fristen, html\.design-weich\.ber-an\.bw-stat-an #appnav > \.nav-stat \{ display: flex; \}/.test(tpl) && !/s4-seite/.test(tpl));
+  check('[design-weich-berater] Stil: Statistik nur im Beratungsmodus am PC, „Alle Fristen“ immer (David 28.12.2026), Statistik nur eingeschaltet, keine dunkle Seitenleiste',
+    /html\.design-weich #appnav > \.nav-stat[^{]*\{ display: none; \}/.test(tpl) && /html\.design-weich\.ber-an\.bw-stat-an #appnav > \.nav-stat \{ display: flex; \}/.test(tpl) && !/s4-seite/.test(tpl));
 
   // ---------- Texte: 13 Sprachen + Einfache Sprache ----------
-  const KEYS = ['mn.menue', 'dw.check.h', 'dw.check.los', 'dw.brief', 'dw.brief.t', 'dw.pflege', 'dw.pflege.t', 'dw.antrag', 'dw.antrag.t', 'dw.frist.h'];
-  const BKEYS = ['bw.gruss.morgen', 'bw.gruss.tag', 'bw.gruss.abend', 'bw.kpi.faelle', 'bw.kpi.fristen', 'bw.m.check', 'bw.m.pflege', 'bw.m.bescheid', 'bw.nurFristen', 'bw.alle'];
+  const KEYS = ['mn.menue', 'mn.fristen', 'dw.check.h', 'dw.check.los', 'dw.brief', 'dw.brief.t', 'dw.pflege', 'dw.pflege.t', 'dw.antrag', 'dw.antrag.t', 'dw.frist.h'];
+  const BKEYS = ['bw.gruss.morgen', 'bw.gruss.tag', 'bw.gruss.abend', 'bw.kpi.faelle', 'bw.kpi.fristen', 'bw.m.check', 'bw.m.pflege', 'bw.m.bescheid', 'bw.nurFristen', 'bw.ohneFrist', 'bw.alle'];
   const SPR = ['de', 'en', 'ar', 'fa', 'fa-AF', 'fr', 'pl', 'ps', 'ro', 'ru', 'so', 'tr', 'uk'];
   SPR.forEach((l) => { const o = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'bausteine', l + '.json'), 'utf8')); const fehlt = KEYS.filter((k) => !o[k] || !String(o[k]).trim()); check('[design-weich] Texte vollständig: ' + l, !fehlt.length, fehlt); });
   SPR.forEach((l) => { const o = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'faelle', l + '.json'), 'utf8')); const fehlt = BKEYS.filter((k) => !o[k] || !String(o[k]).trim()); check('[design-weich-berater] Texte vollständig: ' + l, !fehlt.length, fehlt); });
@@ -189,7 +189,7 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     const vis = (id) => { const e = A.$(id); return !!e && !e.closest('[hidden]') && !e.hidden; };
     check('[design-weich-zahnrad] Ansicht für Ratsuchende: Zahnrad öffnet die Einstellungen ohne Berater-Teile (kein Regler, keine Lizenz-Verwaltung, kein Beratungsmodus)', ansicht(A) === 'einst' && !A.d.documentElement.classList.contains('ber-an') && !vis('beratungBtn') && !vis('plEntfernen') && !vis('rsAnBtn'), ansicht(A));
     A.w.__solo.unterseite('einst', 'sicher'); await warte(50);
-    check('[design-weich-zahnrad] Ansicht für Ratsuchende: unter „Sicherheit und Daten“ weiter keine PIN-Änderung und kein „Alles löschen“ (wie ohne Testdesign)', !vis('vgPin1') && !vis('vgPinSchalter') && !/Alles auf diesem Gerät löschen/.test([...A.$('es-sicher').querySelectorAll('button')].filter((b) => !b.closest('[hidden]')).map((b) => b.textContent).join(' ')));
+    check('[design-weich-zahnrad] Ansicht für Ratsuchende: unter „Sicherheit und Daten“ weiter kein „Alles löschen“ (wie ohne Testdesign)', !/Alles auf diesem Gerät löschen/.test([...A.$('es-sicher').querySelectorAll('button')].filter((b) => !b.closest('[hidden]')).map((b) => b.textContent).join(' ')));
     A.klick(A.d.querySelector('#es-sicher [data-nav-zurueck]')); await warte(50);
     A.klick(A.$('dwEinstZurueck')); await bis(() => ansicht(A) === 'ordner', 3000);
     check('[design-weich-zahnrad] Ansicht für Ratsuchende: Zurück führt wieder nach „Mein Ordner“, Ansicht bleibt an', ansicht(A) === 'ordner' && A.mem['lotse.rsAnsicht'] === '1');

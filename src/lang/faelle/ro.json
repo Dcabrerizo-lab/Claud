@@ -21,9 +21,8 @@
  "bw.geaendert": "Modificat:",
  "bw.heuteUm": "azi, {zeit}",
  "bw.keine": "niciunul",
- "bw.gesp": "deblochează mai întâi",
  "bw.st.neu": "Nou",
- "bw.st.gesp": "Blocat",
+ "bw.st.arbeit": "În lucru",
  "bw.plus": "+{n}",
  "bw.f.heute": "azi",
  "bw.f.in1": "peste 1 zi",
@@ -49,7 +48,6 @@
  "bw.neu.ok": "Creează",
  "bw.neu.abbr": "Anulează",
  "bw.ohneName": "Caz fără nume",
- "bw.gespName": "Caz blocat",
  "bw.oeffnen": "Deschide cazul: {name}",
  "bw.set.kuerzel": "Arată în lista de cazuri doar inițialele",
  "bw.set.kuerzel.t": "Pentru camere în care alții văd ecranul. Numele complete rămân în „Dosarul meu”.",
@@ -63,5 +61,6 @@
  "bw.m.pflege": "Îngrijire",
  "bw.m.bescheid": "Decizie",
  "bw.nurFristen": "Doar cazurile cu termen deschis",
+ "bw.ohneFrist": "Niciun caz nu are un termen deschis.",
  "bw.alle": "Afișați toate cazurile"
 }
