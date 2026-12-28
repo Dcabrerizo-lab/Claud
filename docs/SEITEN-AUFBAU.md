@@ -34,7 +34,7 @@ Vorgabe David, 25.12.2026. Gilt für jede Seite von SoLo, neue und alte. Der Tes
 
 **Ergebnisseite (Entwurf von David gesehen 28.12.2026):** Überschrift mit Zahl → Kasten „Am meisten bringt dir“ mit dem einzigen Hauptknopf → ein Kasten mit Balken links für alle ernsten Hinweise (auch Entweder-oder) → „Wahrscheinlich (n)“ als offene Liste → „Möglich (n)“ und „Schon vorhanden (n)“ zugeklappt → „Genauer rechnen“ → Tipps → „Wahrscheinlich nicht passend“ → Drucken.
 - Zeile = Name und Betrag, antippen zeigt die ganze Karte. Zuklappen und kürzen, nie weglassen (Test `[erg-inhalt]`, 13 Sprachen).
-- „Möglich“ steht offen, wenn nichts wahrscheinlich ist oder oben eine mögliche Hilfe genannt wird (Knopf, Überschrift, ernster Hinweis, Entweder-oder), auch wenn Angaben fehlen.
+- „Möglich“ steht offen, wenn nichts wahrscheinlich ist. Nennt der Kopf eine mögliche Hilfe (Knopf, Überschrift, ernster Hinweis, Entweder-oder), steht nur deren Zeile offen unter „Möglich (n)“, der Rest bleibt zugeklappt unter „Weitere Hilfen (n)“.
 - Ein Vorbehalt („Einkommen eher zu niedrig“) steht schon in der zugeklappten Zeile. Fehlt der Unterhalt, steht das auch klein im Kasten oben.
 - „Am meisten bringt dir“ entfällt, wenn irgendwo auf der Seite ein höherer Betrag steht.
 - Kann eine offene Frage die Einstufung ändern, steht der Satz mit „Genauer rechnen“ auch oben (Test `[genau-oben]`).

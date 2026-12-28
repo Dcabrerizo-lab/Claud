@@ -13,8 +13,8 @@ const fs = require('fs'), path = require('path'), P = require('./pruefbibliothek
 const AUSN = JSON.parse(fs.readFileSync(path.join(__dirname, 'seiten-aufbau-ausnahmen.json'), 'utf8')), WO = [['pc', { breite: 1280, hoehe: 800, sprache: 'de' }], ['handy', { breite: 390, hoehe: 800, sprache: 'de' }], ['pc-ar', { breite: 1280, hoehe: 800, sprache: 'ar' }], ['handy-ru', { breite: 390, hoehe: 800, sprache: 'ru' }], ['handy-ar', { breite: 390, hoehe: 800, sprache: 'ar' }]].filter((x) => !process.env.SA_NUR || process.env.SA_NUR === x[0]);
 // Grenzen je Seitenart: [Seiten, Art, Wörter, Bildschirme, Grund]. Die erste passende Zeile gilt. Zeilen mit Grund sind Ausnahmen: Auch sie dürfen nicht wachsen; wird die Seite kürzer, Zahl senken.
 const GRENZEN = [
-  [/^\+ Ergebnis mit Haushalt$/, 'Ausnahme', 715, 11.9, '„Alles auf einer Seite“: Formular und Ergebnis zusammen, von der Person selbst so gewählt'],
-  [/^Ergebnis$/, 'Ausnahme', 228, 3.1, '14 passende Hilfen: Zeilen der wahrscheinlichen und ernste Hinweise stehen offen; „Möglich“ auch, wenn oben eine Hilfe daraus genannt ist (Prüfer 28.12.2026, vorher 210 und 2,6); alles andere ist zugeklappt'],
+  [/^\+ Ergebnis mit Haushalt$/, 'Ausnahme', 700, 11.5, '„Alles auf einer Seite“: Formular und Ergebnis zusammen, von der Person selbst so gewählt'],
+  [/^Ergebnis$/, 'Ausnahme', 210, 2.6, '14 passende Hilfen: Zeilen der wahrscheinlichen, oben genannte mögliche und ernste Hinweise stehen offen, alles andere ist zugeklappt'],
   [/^leistungen$/, 'Ausnahme', 315, 6.3, '„Alles auf einer Seite“: das ganze Formular des Checks, von der Person selbst so gewählt'],
   [/^\+ Berater: .*\(50\)$/, 'Ausnahme', 405, 6.3, 'Prüfung mit 50 Fällen: Die Zahl der Fälle bestimmt die Länge'],
   [/^Berater: Für Fachkräfte und Statistik$/, 'Ausnahme', 290, 2.7, 'Einstellungen nur für Fachkräfte, jede mit einem Satz zum Datenschutz'],

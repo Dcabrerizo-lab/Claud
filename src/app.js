@@ -1609,7 +1609,7 @@
     var stufe = function (l) { return k.passt.filter(function (r) { return r.level === l; }); }, ja = stufe('ja');
     // „Möglich“ steht offen, wenn nichts wahrscheinlich ist oder der Kasten oben eine mögliche Hilfe nennt (sonst fände man sie nicht)
     var oben = obenGenannt(results, wege, naechster), moegl = stufe('vielleicht');
-    var listen = gruppeHtml('ja', ja) + gruppeHtml('vielleicht', moegl, !ja.length || moegl.some(function (r) { return oben.indexOf(r.id) >= 0; })) + gruppeHtml('na', stufe('na'));
+    var listen = gruppeHtml('ja', ja) + gruppeHtml('vielleicht', moegl, !ja.length, ja.length ? moegl.filter(function (r) { return oben.indexOf(r.id) >= 0; }) : []) + gruppeHtml('na', stufe('na'));
     wegOder = {};
     // „Genauer rechnen“ steht unter den Listen (#ergGenau, gefüllt von Schritte.genauZeigen)
     return naechster + beachtenHtml(wege) + listen + '<div id="ergGenau" class="erg-genau" hidden></div>' + (fest ? '' : knopf) + reste + (fest ? knopf : '');
@@ -1624,8 +1624,14 @@
     return ids;
   }
   // Eine Liste je Stufe. „Wahrscheinlich“ ist immer offen; die anderen sind zugeklappt, „Möglich“ steht offen, wenn nichts wahrscheinlich ist
-  function gruppeHtml(l, liste, auf) {
+  // vorn: oben genannte Hilfen. Nur ihre Zeilen stehen offen unter „Möglich (n)“, der Rest bleibt zugeklappt unter „Weitere Hilfen (n)“ (David: weniger auf einer Seite)
+  function gruppeHtml(l, liste, auf, vorn) {
     if (!liste.length) return '';
+    if (vorn && vorn.length) {
+      var rest = liste.filter(function (r) { return vorn.indexOf(r) < 0; });
+      return '<h3 class="erg-h" id="h-gr-' + l + '"><span>' + esc(t('lvl.' + l)) + ' (' + liste.length + ')</span></h3><div class="erg-liste" id="gr-genannt" role="group" aria-labelledby="h-gr-' + l + '">' + vorn.map(card).join('') + '</div>' +
+        (rest.length ? '<details class="erg-gruppe" id="gr-' + l + '"><summary>' + esc(t('f.pickWeitere', { n: rest.length })) + '</summary><div class="erg-liste">' + rest.map(card).join('') + '</div></details>' : '');
+    }
     var titel = esc(t('lvl.' + l)) + ' (' + liste.length + ')', mitBetrag = liste.some(function (r) { return !!zeile2Teile(r).betrag; });
     var mon = mitBetrag ? '<span class="erg-mon" aria-hidden="true">' + esc(imMonat()) + '</span>' : '', zeilen = liste.map(card).join('');
     if (l === 'ja') return '<h3 class="erg-h" id="h-gr-ja"><span>' + titel + '</span>' + mon + '</h3><div class="erg-liste" role="group" aria-labelledby="h-gr-ja">' + zeilen + '</div>';
