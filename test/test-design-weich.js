@@ -71,12 +71,12 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
   check('[design-weich] Stil: Suche, Fristen, Statistik und Sprache ohne das Design aus (SoLo Pflege & Rente)', /\.appnav \.nav-suche, \.appnav \.dw-marke, \.appnav \.nav-fristen, \.appnav \.nav-stat, \.appnav \.nav-sprache, \.appnav \.mn-trenn, \.appnav \.nav-ber \{ display: none; \}/.test(tpl));
   check('[design-weich-berater] „Fälle“ im Start-Knopf nur im Beratungsmodus am PC', /\.appnav button > \.nav-ber \{ display: none !important; \}/.test(tpl) && /ber-an #appnav > \[data-ansicht="start"\] > \.nav-ber \{ display: block !important; \}/.test(tpl));
   check('[design-weich-berater] Farbmarken haben eigene Klassen (nicht die Klasse „check“ der Ankreuzfelder)', /\.bw-m-check \{/.test(tpl) && !/\.bw-m\.check/.test(tpl));
-  check('[design-weich-berater] Stil: Fristen und Statistik nur im Beratungsmodus am PC, Statistik nur eingeschaltet, keine dunkle Seitenleiste',
-    /html\.design-weich #appnav > :is\(\.nav-fristen, \.nav-stat\)[^{]*\{ display: none; \}/.test(tpl) && /html\.design-weich\.ber-an #appnav > \.nav-fristen, html\.design-weich\.ber-an\.bw-stat-an #appnav > \.nav-stat \{ display: flex; \}/.test(tpl) && !/s4-seite/.test(tpl));
+  check('[design-weich-berater] Stil: Statistik nur im Beratungsmodus am PC, „Alle Fristen“ immer (David 28.12.2026), Statistik nur eingeschaltet, keine dunkle Seitenleiste',
+    /html\.design-weich #appnav > \.nav-stat[^{]*\{ display: none; \}/.test(tpl) && /html\.design-weich\.ber-an\.bw-stat-an #appnav > \.nav-stat \{ display: flex; \}/.test(tpl) && !/s4-seite/.test(tpl));
 
   // ---------- Texte: 13 Sprachen + Einfache Sprache ----------
-  const KEYS = ['mn.menue', 'dw.check.h', 'dw.check.los', 'dw.brief', 'dw.brief.t', 'dw.pflege', 'dw.pflege.t', 'dw.antrag', 'dw.antrag.t', 'dw.frist.h'];
-  const BKEYS = ['bw.gruss.morgen', 'bw.gruss.tag', 'bw.gruss.abend', 'bw.kpi.faelle', 'bw.kpi.fristen', 'bw.m.check', 'bw.m.pflege', 'bw.m.bescheid', 'bw.nurFristen', 'bw.alle'];
+  const KEYS = ['mn.menue', 'mn.fristen', 'dw.check.h', 'dw.check.los', 'dw.brief', 'dw.brief.t', 'dw.pflege', 'dw.pflege.t', 'dw.antrag', 'dw.antrag.t', 'dw.frist.h'];
+  const BKEYS = ['bw.gruss.morgen', 'bw.gruss.tag', 'bw.gruss.abend', 'bw.kpi.faelle', 'bw.kpi.fristen', 'bw.m.check', 'bw.m.pflege', 'bw.m.bescheid', 'bw.nurFristen', 'bw.ohneFrist', 'bw.alle'];
   const SPR = ['de', 'en', 'ar', 'fa', 'fa-AF', 'fr', 'pl', 'ps', 'ro', 'ru', 'so', 'tr', 'uk'];
   SPR.forEach((l) => { const o = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'bausteine', l + '.json'), 'utf8')); const fehlt = KEYS.filter((k) => !o[k] || !String(o[k]).trim()); check('[design-weich] Texte vollständig: ' + l, !fehlt.length, fehlt); });
   SPR.forEach((l) => { const o = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'faelle', l + '.json'), 'utf8')); const fehlt = BKEYS.filter((k) => !o[k] || !String(o[k]).trim()); check('[design-weich-berater] Texte vollständig: ' + l, !fehlt.length, fehlt); });

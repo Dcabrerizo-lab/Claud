@@ -22,6 +22,7 @@
  "bw.heuteUm": "bugün, {zeit}",
  "bw.keine": "yok",
  "bw.st.neu": "Yeni",
+ "bw.st.arbeit": "İşlemde",
  "bw.plus": "+{n}",
  "bw.f.heute": "bugün",
  "bw.f.in1": "1 gün sonra",
@@ -60,5 +61,6 @@
  "bw.m.pflege": "Bakım",
  "bw.m.bescheid": "Karar",
  "bw.nurFristen": "Yalnızca açık süresi olan dosyalar",
+ "bw.ohneFrist": "Hiçbir dosyada açık süre yok.",
  "bw.alle": "Tüm dosyaları göster"
 }

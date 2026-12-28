@@ -22,6 +22,7 @@
  "bw.heuteUm": "azi, {zeit}",
  "bw.keine": "niciunul",
  "bw.st.neu": "Nou",
+ "bw.st.arbeit": "În lucru",
  "bw.plus": "+{n}",
  "bw.f.heute": "azi",
  "bw.f.in1": "peste 1 zi",
@@ -60,5 +61,6 @@
  "bw.m.pflege": "Îngrijire",
  "bw.m.bescheid": "Decizie",
  "bw.nurFristen": "Doar cazurile cu termen deschis",
+ "bw.ohneFrist": "Niciun caz nu are un termen deschis.",
  "bw.alle": "Afișați toate cazurile"
 }

@@ -5,7 +5,7 @@
 // Aufruf: node test/test-fragen-ohne-wechsel.js   SRC=<Ordner> (anderer Quellstand, zum Vergleich)   SCHREIBEN=1
 'use strict';
 const fs = require('fs'), path = require('path'), SRC = process.env.SRC || path.join(__dirname, '../src'), src = (n) => require(path.join(SRC, n)), { zufall, antwort } = require('./fragen-lauf.js');
-const A = src('akte.js'), G = src('fragen/gemeinsam.js'), V = src('fragen/verzeichnis.js'), N = src('akte-anlagen.js'), TAG = '2027-01-15', LAND = 'BY', DATEI = path.join(__dirname, 'daten/fragen-ohne-wechsel.json'), kopie = (x) => JSON.parse(JSON.stringify(x));
+const A = src('akte.js'), G = src('fragen/gemeinsam.js'), V = src('fragen/verzeichnis.js'), N = src('akte-anlagen.js'), LB = src('leistungen-bekannt.js'), TAG = '2027-01-15', LAND = 'BY', DATEI = path.join(__dirname, 'daten/fragen-ohne-wechsel.json'), kopie = (x) => JSON.parse(JSON.stringify(x));
 global.Akte = A;
 let n = 0, rot = 0; const ck = (t, ok, info) => { n++; if (!ok) { rot++; console.log('FAIL [ohne-wechsel] ' + t + (info === undefined ? '' : ' -> ' + JSON.stringify(info).slice(0, 900))); } }, nur = (f) => { try { return f(); } catch (_) { return undefined; } };
 const p = (rolle, vor, geb, m) => Object.assign({ rolle, jn: {}, vor, nach: 'Beispiel', geb }, m), ICH = { str: 'Weg', nr: '4', plz: '80331', ort: 'München' };
@@ -20,6 +20,8 @@ function ausfuellen(a, T, seed, setzen) {
   const M = V.fuer(T), e = () => ({ a, privat: { personen: {} }, tag: TAG, land: LAND, form: 'SR' }), aus = [], mal = {}; if (setzen && WILL[T.antrag]) WILL[T.antrag](a);
   for (let s = 0; s < 400; s++) {
     if (T.lauf) T.lauf(a, TAG, LAND); let l = M.fehlende(e()).filter((x) => !x.weiter); if (T.buendeln) l = T.buendeln(l, a); l = l.filter((x) => !x.weiter); if (!l.length) return { aus, fertig: true };
+    // Zufallsantworten verschiedener Anträge widersprechen sich manchmal (src/leistungen-bekannt.js): bestätigen wie am Bildschirm, höchstens einmal je Angabe; zählt nicht als Frage
+    if (l[0].bekannt && !l[0].bekannt.fest) { LB.bestaetigt(a, l[0].bekannt); const wo = 'abgleich ' + l[0].bekannt.key + JSON.stringify(l[0].bekannt.marke); mal[wo] = (mal[wo] || 0) + 1; if (mal[wo] > 1) return { aus: aus.concat(wo), fertig: false, an: wo }; continue; }
     const x = l[0], q = (T.fragen || {})[x.id] || G.fragen[x.id], i = x.person == null ? null : x.person, k = { a, privat: { personen: {} }, tag: TAG, land: LAND, form: 'SR', x, i, p: i == null ? null : a.personen[i], name: '', namen: (j) => (a.personen[j] || {}).vor || '', eintrag: {} }, key = x.id + (i == null ? '' : ':' + i) + (x.wer ? ':' + x.wer : '') + (x.elternteil ? ':' + x.elternteil : ''); mal[key] = (mal[key] || 0) + 1;
     if (q && q.art === 'stand') { const still = nur(() => (typeof q.ersteMalStill === 'function' ? q.ersteMalStill(k) : q.ersteMalStill) && !(q.zeigt && (q.zeigt(k) || []).length)); if (!still || x.grund) aus.push(key + (x.grund ? '!' + x.grund : '')); q.setz(k, true); if (mal[key] > 6) return { aus, fertig: false, an: key }; continue; }
     if (mal[key] === 1 || /personGewechselt|^umgezogen|^gleich:/.test(x.id)) aus.push(key + (/^(veraltet|personenwechsel)$/.test(x.grund || '') ? '!' + x.grund : '')); // Widerspruch durch die Zufallsantwort: dieselbe Frage zählt einmal

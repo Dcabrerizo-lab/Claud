@@ -22,6 +22,7 @@
  "bw.heuteUm": "heute, {zeit}",
  "bw.keine": "keine",
  "bw.st.neu": "Neu",
+ "bw.st.arbeit": "In Arbeit",
  "bw.plus": "+{n}",
  "bw.f.heute": "heute",
  "bw.f.in1": "in 1 Tag",
@@ -62,5 +63,6 @@
  "bw.m.pflege": "Pflege",
  "bw.m.bescheid": "Bescheid",
  "bw.nurFristen": "Nur Fälle mit offener Frist",
+ "bw.ohneFrist": "Kein Fall hat eine offene Frist.",
  "bw.alle": "Alle Fälle zeigen"
 }

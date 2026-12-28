@@ -1332,6 +1332,7 @@ Tests: test/test-ausfuellhilfe*.js, test/test-kontoauszug*.js, test/test-kette-k
 | Brief-Startseite: Foto zuerst, Absender-Liste zugeklappt („Ohne Foto weiter: Absender selbst wählen“), offen im Beratungsmodus und wenn Foto oder PDF nicht lesbar ist (David 25.12.2026) | ✓ | `brief-wahl-zu` |
 | Ergebnis ruhiger: Überschrift „Dein Ergebnis“; Titel „Antrag ausfüllen“ wie die Startkachel; im Browser überall „Foto vom Brief wählen“ (David 25.12.2026) | ✓ | `erg-ruhig` |
 | Profi-Lizenz und Beratungsmodus bleiben nach Neuladen und Neustart (Start wartet auf den verschlüsselten Speicher der App; Fund 25.12.2026, ernst) | ✓ | `lizenz-neustart` |
+| Rückmeldung beim Einlesen der Profi-Lizenz folgt einem Sprachwechsel bei offener Seite, kein deutscher Rest (Fund Zufallsreise 27.12.2026, klein) | ✓ | `pl-sprache` |
 | Funde der Fable-Rechtsprüfung vor der Version (Paket 5, 22.12.2026): Geschwisterbonus beim Elterngeld auch mit einem Kind 6–13 mit Behinderung (§ 2a BEEG); Arbeitsförderungsgeld nur bei Werkstattlohn unter 351 € (§ 59 SGB IX); Texte: Sozialamt entscheidet neu, Aufrechnung beim Sozialamt mit 30 %-Grenze, Eigentum beim Wohngeld, Schwerbehinderung ab 2027, Stand der Datenschutzerklärung | ✓ | `p5-egbonus`, `p5-wfbm`, `p5-texte` |
 | Fristen (Reifeprüfung Paket 5, K5): „Datum ändern“ bei Widerspruchs-/Klagefrist ohne Zugangstag bietet zusätzlich „Brief bekommen am“ an; Ankunftstag ergibt dieselbe Frist wie mit Zugangstag; Ankunft vor Briefdatum wird nicht übernommen | ✓ | `p5-zugang` |
 | Fristen (26.12.2026): zwei Bescheide am selben Tag – Datum des zweiten berichtigt, Frist des ersten bleibt (fremde Frist nie als eigene ersetzen) | ✓ | `vf-fremd` |
@@ -1502,6 +1503,7 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | PC, Reiter „Ordner und Weitergabe“ im geöffneten Fall: nur dieser Fall, keine Namen anderer Fälle; alle Fälle unter „← Alle Fälle“ (26.12.2026) | ✓ | `ap-ordner-fall` |
 | Akte sagt „kein Unterhalt“ (0), Check ohne Antwort: Bei Alleinerziehenden zählt die 0 als Antwort, beim Paar keine Meldung (26.12.2026) | ✓ | `akte-check-unterhalt0` |
 | Menü mit drei Strichen und Auftakt: 13 Sprachen, Handy und PC, Schrift 100/200 %, Zurück-Taste (David 26.12.2026); Browser-Zurück aus Antrag und Einstellungen führt nie aus SoLo hinaus | ✓ | `menue`, `zurueck-blatt` |
+| „Alle Fristen“ im Menü, Handy und PC; ohne Frist ein klarer Satz; Ansicht für Ratsuchende zeigt nie Fristen anderer Fälle (David 28.12.2026) | ✓ | `alle-fristen` |
 | Neu geöffnet ist SoLo immer leer, kein altes Ergebnis; Zurück und Neuladen behalten die Eingaben; voriger Vorgang bleibt gespeichert, Knopf „Mit den letzten Angaben weitermachen“ (David 27.12.2026). Startbild steht 2 Sekunden | ✓ | `frischer-start`, `menue` |
 | „Später weitermachen“ oben rechts gegenüber „← Zurück“ auf jeder Seite mit Fragen (Check, Brief prüfen, Pflegegrad, Antrag), am Handy und PC gleich; Weitermachen führt an dieselbe Stelle, auch nach dem Schließen (David 27.12.2026) | ✓ | `spaeter` |
 | Bescheid prüfen (Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag): Ist das Formular offen, stehen die Einlese-Knöpfe in einer Zeile zum Aufklappen; nichts gelesen: Knöpfe bleiben offen; Beschriftungen bei den Personen so groß wie die übrigen (Ü6, 26.12.2026) | ✓ | `einlese-zeile` |
@@ -1675,8 +1677,16 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Weitergabe: Kindergeldnummer nur mit eigenem Haken, in jeder Sprache genannt | ✓ | `wg-kgnr` |
 | Weitergabe: Die Vorschau nennt „Gesundheit“ auch, wenn sie nur als Kreuz oder nur in der Mitteilung ans Jobcenter, beim Landespflegegeld oder in einer Anlage steht; nie wegen eines Namens | ✓ | `wg-gesundheit` |
 | Referenz-Haushalte je Antrag: Vordruck, Blatt, Brief, „selbst eintragen“ und Fragen bleiben gleich, auch wenn eine Angabe fehlt oder anders lautet; jede Änderung wird angesehen, bevor sie gilt | ✓ | `antrag-referenz` |
+| Anträge: Jeder Eintrag entspricht der Eingabe (Person, Betrag, Datum, Konto, Nummer, Kreuz), zurückverfolgt bis zur Frage | ✓ | `antrag-herkunft` |
+| Anträge: Breite Zufallshaushalte und Bildschirme bleiben gleich, bis eine Änderung angesehen ist | ✓ | `antrag-breite` |
+| Antragsweg in der App: Papier, Formulare aus dem Netz und Speichern nach einem Wechsel nie im anderen Vorgang; Absender im kurzen Brief ganz oder leer; richtige Datei je Land | ✓ | `antragsweg-app-breit` |
 | Anträge: Konto und Nummern nur auf dem Blatt der eigenen Person; Kreuze nur, wenn die Angabe sicher ist; die Zahl 0 ist keine Angabe | ✓ | `antrag-genau` |
+| Anträge: Kein Antrag widerspricht einer Angabe, die SoLo schon kennt (Rente, Unterhaltsvorschuss, Wohngeld, Pflegegrad …); „beantragt“ nur, was beim Amt liegt; Widerspruch wird geklärt, bevor er ins Formular kommt | ✓ | `angaben-abgleich` |
 | Weitergabe: Ist „andere Person?“ noch offen, geht der alte Name nicht mit; der Empfänger wird trotzdem gefragt | ✓ | `wg-altname` |
+| Beratung am PC: „← Zurück“ in Fristen, Pflege und Briefen eines Falls führt in den Fall zurück, nie auf die Fallliste (28.12.2026) | ✓ | `ap-zurueck` |
+| Beratung: „Mein Ordner“ hat „Für Klient zusammenstellen“; ohne Lizenz und in der Ansicht für Ratsuchende nicht (28.12.2026) | ✓ | `ap-geben` |
+| Fallliste: „Neu“ nur, solange nichts eingetragen ist, danach „In Arbeit“, mit Antrag dessen Stand (28.12.2026) | ✓ | `bw-status` |
+| Bayerisches Landespflegegeld steht unter „Meine Anträge“ auch bei einer Anschrift in einem anderen Land: Es zählt die Meldung am 31. Dezember | ✓ | `lpg-ueberall` |
 
 ## Keine PIN mehr (Entscheidung David 28.12.2026; Marken `ohne-pin`, `ohne-pin-seiten`, `ohne-pin-alt`, `rs-rueckweg`, `fotos-schutz`)
 

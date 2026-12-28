@@ -7,7 +7,7 @@
 // Neue Frage: test/test-keine-doppelfrage.js verlangt entweder einen Ort hier oder eine Ausnahme mit Grund.
 var FragenBekannt = (function () {
   'use strict';
-  /* global Akte, FragenGemeinsam, FragenArbeitslosengeld, FragenAsylbewerberleistungen, FragenAusweis, FragenBafoeg, FragenBildung, FragenElterngeld, FragenKindergeld, FragenKinderzuschlag, FragenLandespflegegeld, FragenPflegegrad, FragenSozialhilfe, FragenUnterhaltsvorschuss, FragenWbs, FragenWohngeld, FragenAnlagen, WohngeldAntrag, WbsAntrag, SozialhilfeAntrag, Gehoert, Gleich, PersonenStand */
+  /* global Akte, FragenGemeinsam, FragenArbeitslosengeld, FragenAsylbewerberleistungen, FragenAusweis, FragenBafoeg, FragenBildung, FragenElterngeld, FragenKindergeld, FragenKinderzuschlag, FragenLandespflegegeld, FragenPflegegrad, FragenSozialhilfe, FragenUnterhaltsvorschuss, FragenWbs, FragenWohngeld, FragenAnlagen, WohngeldAntrag, WbsAntrag, SozialhilfeAntrag, Gehoert, Gleich, PersonenStand, LeistungenBekannt */
   var node = typeof module !== 'undefined' && typeof require === 'function';
   var TAB = {
     '*': function () { return typeof FragenGemeinsam !== 'undefined' ? FragenGemeinsam : node ? require('./fragen/gemeinsam.js') : null; }, arbeitslosengeld: function () { return typeof FragenArbeitslosengeld !== 'undefined' ? FragenArbeitslosengeld : node ? require('./fragen/arbeitslosengeld.js') : null; },
@@ -19,10 +19,11 @@ var FragenBekannt = (function () {
   };
   var A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; }, W = function () { return typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('./wohngeld-antrag.js') : null; }, B = function () { return typeof WbsAntrag !== 'undefined' ? WbsAntrag : node ? require('./wbs-antrag.js') : null; };
   var S = function () { return typeof SozialhilfeAntrag !== 'undefined' ? SozialhilfeAntrag : node ? require('./sozialhilfe-antrag.js') : null; }, GE = function () { return typeof Gehoert !== 'undefined' ? Gehoert : node ? require('./gehoert.js') : null; }, PS = function () { return typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('./personen-stand.js') : null; };
+  var LB = function () { return typeof LeistungenBekannt !== 'undefined' ? LeistungenBekannt : node ? require('./leistungen-bekannt.js') : null; };
   var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : node ? require('./gleich.js') : null; };
-  var NAME = { '*': 'Grundsicherungsgeld', anlagen: 'Grundsicherungsgeld', check: 'Check', brief: 'Dein Bescheid' };
+  var NAME = { '*': 'Grundsicherungsgeld', anlagen: 'Grundsicherungsgeld', check: 'Check', brief: 'Dein Bescheid', weiterbewilligung: 'Grundsicherungsgeld: Weiterbewilligung', rundfunk: 'Befreiung vom Rundfunkbeitrag' };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, leer = function (v) { return v == null || v === '' || (Array.isArray(v) && !v.length); };
-  function name(antrag) { return NAME[antrag] || (TAB[antrag]() || {}).name || antrag; }
+  function name(antrag) { return NAME[antrag] || ((TAB[antrag] ? TAB[antrag]() : null) || {}).name || antrag; }
   // Gemeinsame Angabe ('*'): Nur wer den Antrag beim Jobcenter wirklich ausgefüllt hat, liest „Grundsicherungsgeld“. Sonst der Antrag, der die Frage gestellt hat, sonst der Check (Fund 27.12.2026: „Schon angegeben bei Grundsicherungsgeld“ nach Kindergeld und Check)
   function woher(k, antrag, aus, id) {
     if (aus !== '*') return name(aus); var a = k.a || {}, g = a.gefragt || {}; if (!a.ausCheck || Object.keys(a.gesehen || {}).some(function (s) { return s !== 'haushalt'; })) return name(aus);
@@ -367,7 +368,7 @@ var FragenBekannt = (function () {
   // „Wie bei dir“: Staatsangehörigkeit, Geburtsland und Krankenkasse der anderen im Haushalt. Nur ein Knopf mit deinem Namen, nie vorausgefüllt: Es kann anders sein
   function wieIch(k, id) { var ich = pp(k.a)[0] || {}, v = txt(ich[id]); return /^(staat|geburtsland|kasse)$/.test(id) && k.i > 0 && k.p && v && txt(ich.vor) && !personUnklar(k.a, 0) && !personUnklar(k.a, k.i) ? [{ wert: v, aus: txt(ich.vor), teile: '', dazu: false, knopf: true, fehlt: '' }] : []; }
   function vorschlaege(k, antrag, id) {
-    var l = [], da = {}, ohne = function (v) { return JSON.stringify(v); }; try { l = ausFakten(k, antrag, id).concat(RECHNEN[antrag + ':' + id] ? RECHNEN[antrag + ':' + id](k) : []); if (!l.length) l = AUS_CHECK[antrag + ':' + id] ? AUS_CHECK[antrag + ':' + id](k) : ausBrief(k, antrag, id); if (antrag === 'ausweis' && id === 'pflege') l.forEach(seitDazu); } catch (_) { return []; }
+    var l = [], da = {}, ohne = function (v) { return JSON.stringify(v); }; try { l = ausFakten(k, antrag, id).concat(RECHNEN[antrag + ':' + id] ? RECHNEN[antrag + ':' + id](k) : []); if (!l.length && LB()) l = LB().vorschlag(k, antrag, id); if (!l.length) l = AUS_CHECK[antrag + ':' + id] ? AUS_CHECK[antrag + ':' + id](k) : ausBrief(k, antrag, id); if (antrag === 'ausweis' && id === 'pflege') l.forEach(seitDazu); } catch (_) { return []; }
     // Das Datum gehört zu genau diesem Pflegegrad: nur aus demselben Antrag, der Ausweis fragt Monat und Jahr
     function seitDazu(v) { var d = v.aus === 'landespflegegeld' ? A().datum(lies(k, 'landespflegegeld', 'seit', k.i)) : ''; if (d) v.wert = [Object.assign({}, v.wert[0], { ab: d.slice(3) })]; }
     return l.filter(function (v) { if (leer(v.wert)) return false; var s = ohne(v.wert); if (da[s]) return false; return (da[s] = true); }).map(function (v) { return { wert: JSON.parse(JSON.stringify(v.wert)), aus: woher(k, antrag, v.aus, v.id), teile: v.teile || '', dazu: v.dazu === true, knopf: v.knopf === true || (v.aus === 'check' && !v.feld), fehlt: v.fehlt || '' }; });
@@ -397,6 +398,6 @@ var FragenBekannt = (function () {
   }
   // Für den Test „keine Tatsache zweimal gefragt“: alle Fragen, die hier einen Ort haben
   function bekannteFragen() { var o = {}; FAKTEN.forEach(function (f) { f.orte.forEach(function (q) { o[q[0] + ':' + q[1]] = f.id; }); }); Object.keys(RECHNEN).forEach(function (x) { if (!o[x]) o[x] = 'rechnen'; }); return o; }
-  return { SCHALTER: SCHALTER, quellen: quellen, merken: merken, briefJobcenter: briefJobcenter, name: name, merkeWeg: merkeWeg, istWeg: istWeg, anders: anders, mieteAnders: mieteAnders, vorschlaege: vorschlaege, fuerFrage: fuerFrage, FAKTEN: FAKTEN, RECHNEN: RECHNEN, bekannteFragen: bekannteFragen, TAB: TAB };
+  return { woher: woher, SCHALTER: SCHALTER, quellen: quellen, merken: merken, briefJobcenter: briefJobcenter, name: name, merkeWeg: merkeWeg, istWeg: istWeg, anders: anders, mieteAnders: mieteAnders, vorschlaege: vorschlaege, fuerFrage: fuerFrage, FAKTEN: FAKTEN, RECHNEN: RECHNEN, bekannteFragen: bekannteFragen, TAB: TAB };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenBekannt;

@@ -22,6 +22,7 @@
  "bw.heuteUm": "اليوم، {zeit}",
  "bw.keine": "لا يوجد",
  "bw.st.neu": "جديدة",
+ "bw.st.arbeit": "قيد العمل",
  "bw.plus": "+{n}",
  "bw.f.heute": "اليوم",
  "bw.f.in1": "بعد يوم واحد",
@@ -60,5 +61,6 @@
  "bw.m.pflege": "الرعاية",
  "bw.m.bescheid": "القرار",
  "bw.nurFristen": "الحالات ذات المهلة المفتوحة فقط",
+ "bw.ohneFrist": "لا توجد حالة لها مهلة مفتوحة.",
  "bw.alle": "عرض كل الحالات"
 }

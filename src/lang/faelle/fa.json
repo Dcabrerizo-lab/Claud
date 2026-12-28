@@ -22,6 +22,7 @@
  "bw.heuteUm": "امروز، {zeit}",
  "bw.keine": "ندارد",
  "bw.st.neu": "جدید",
+ "bw.st.arbeit": "در دست اقدام",
  "bw.plus": "+{n}",
  "bw.f.heute": "امروز",
  "bw.f.in1": "۱ روز دیگر",
@@ -60,5 +61,6 @@
  "bw.m.pflege": "مراقبت",
  "bw.m.bescheid": "تصمیم",
  "bw.nurFristen": "فقط پرونده‌های دارای مهلت باز",
+ "bw.ohneFrist": "هیچ پرونده‌ای مهلت باز ندارد.",
  "bw.alle": "نمایش همهٔ پرونده‌ها"
 }
