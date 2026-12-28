@@ -1575,6 +1575,8 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | „Formulare jetzt ansehen“: gespeichert nach höchstens zwei Klicks ab dem Ergebnis, „Fehlendes ergänzen“ fragt jede Sache einmal, kein gewählter Antrag fehlt still, nichts Doppeltes zwischen Jobcenter und Wohngeld (David 28.12.2026) | ✓ | `formulare-sofort` |
 | Einzelner Antrag mit Lücken: nur, was feststeht, in Formular, Blatt und Antrag ohne Formular (Fund 28.12.2026) | ✓ | `fast-fertig` |
 | Person ohne Vornamen: „von dieser Person“ in allen Fragen und Antworten, alle Sprachen (Fund 28.12.2026) | ✓ | `diese-person` |
+| Angefangene Zeile in einer Liste (zweiter Zeitraum, Praxis ohne Namen, Anschrift ohne Straße): „Weiter“ sagt, was fehlt, nichts geht verloren, der Antrag gilt als offen, auch unter „Formulare jetzt ansehen“ (Fund 28.12.2026) | ✓ | `liste-angefangen` |
+| Themen links im Antrag: kein Name doppelt; ein Tippen vor „Weiter“ öffnet das Thema oder sagt, was fehlt; keine Antwort geht verloren (Fund 28.12.2026) | ✓ | `themen-links` |
 | Hauptantrag fragt nach, wenn ein anderer Antrag etwas anderes sagt; beide Wege lösen es (Fund 28.12.2026) | ✓ | `ha-abgleich` |
 | Vorauswahl der Formulare: Grundsicherungsgeld nie neben Kinderzuschlag oder Wohngeld, nichts gesperrt, Hinweis bei Unsicherem (Rechtsprüfung 28.12.2026) | ✓ | `formulare-vorwahl` |
 | Zurück im selben Augenblick wie eine neue Seite geht nur eine Ebene hoch (Fund 28.12.2026) | ✓ | `menue` |

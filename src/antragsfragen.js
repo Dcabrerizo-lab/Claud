@@ -539,11 +539,11 @@ var Antragsfragen = (function () {
     var t = titel(e, true), gleich = l.filter(function (y) { return y.seite !== e.seite && titel(y, true) === t && (y.ziel == null || y.ziel === 0 || y.ziel === e.ziel); }); if (!gleich.length) return t;
     return /\/stand$/.test(e.seite) || (e.q || {}).art === 'stand' ? t + ': Stimmt das noch?' : e.ziel == null && gleich.some(function (y) { return y.ziel != null; }) ? t + ': Alle' : t;
   }
-  // Thema angetippt, während auf der Seite Antworten auf „Weiter“ warten (Listen zum Ankreuzen, angefangene Zeilen): wie „Weiter“, danach zum gewählten Thema. Fehlt etwas, bleibt die Seite mit dem Hinweis stehen (Fund 28.12.2026, Test [thema-tippen])
+  // Thema angetippt, bevor „Weiter“ gedrückt ist: hinführen, Angefangenes wartet als Entwurf. Gibt es das Thema erst, wenn die Antworten hier übernommen sind (Listen zum Ankreuzen, „Für mich“),
+  // dann wie „Weiter“ und danach dorthin; fehlt etwas, bleibt die Seite mit dem Hinweis stehen (Fund 28.12.2026, Test [thema-tippen])
   function zumThema(s, seite) {
-    var warten = Object.keys(s.neu || {}).some(function (n) { var y = s.neu[n]; return y.e.q && (y.e.q.buendel || y.e.q.art === 'mehr' || angefangen(y.e, y.d.wert).length); });
-    if (warten && s.vorher) { zielThema = seite; weiter(s, box.querySelector('.aw-meldung')); zielThema = ''; }
-    else { verlassen(s); themaOeffnen(seite); }
+    verlassen(s); if (s.art !== 'fragen' || offen().some(function (y) { return y.seite === seite; })) { themaOeffnen(seite); return; }
+    beginnen(s); zielThema = seite; weiter(s, box.querySelector('.aw-meldung')); zielThema = '';
     // Bleibt dieselbe Seite stehen (eine Folgefrage ist dazugekommen), steht da, warum
     var m = box.querySelector('.aw-meldung'); if (S && S.art === 'fragen' && S.schluessel === s.schluessel && m && !m.textContent) m.textContent = 'Eine Angabe fehlt noch oder passt nicht. Weißt du sie gerade nicht, tippe auf „Später“.';
   }
