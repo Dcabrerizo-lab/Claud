@@ -9,7 +9,7 @@
   {"k": "#navSprache", "art": "geht", "ziel": "einst/anzeige", "h": "Anzeige und Sprache", "wirkungslos": true},
   {"k": "#navHilfe|#hilfe(Knopf|Start)", "art": "geht", "ziel": "\\[hilfeFenster\\]", "h": "Hilfe"},
   {"k": "#navEinst|\\[ansicht=einst\\]", "art": "geht", "ziel": "einst", "h": "Einstellungen", "wirkungslos": true},
-  {"k": "#navFristen", "art": "geht", "ziel": "start", "h": "Fristen", "wirkungslos": true},
+  {"k": "#navFristen", "art": "geht", "ziel": "start", "h": "Fälle", "wirkungslos": true, "warum": "zeigt die Fallliste nur mit Fristen (src/design.js). Vorschlag an David: „Alle Fristen“, weil der Reiter im Fall ebenso heißt"},
   {"k": "#navStat", "art": "geht", "ziel": "einst/fach", "h": "Statistik"},
   {"k": "\\[nav-zurueck\\]", "text": "← Zurück", "auf": "^pflegestart/liste", "art": "zurueck", "ziel": "pflegestart/pg\\d?"},
   {"k": "\\[nav-zurueck\\]", "text": "← Zurück", "auf": "@(pflege|briefe|fristen)", "art": "zurueck", "ziel": "start", "warum": "Beratung am PC: eine Ebene hoch ist die Fallliste. Ob es der Fall sein soll, entscheidet David (gleiche Frage wie „Zurück“ in den Fristen eines Falls)"},
@@ -165,7 +165,8 @@
   {"k": "„(Umbenennen.*|Löschen: .*|Neuen Vorgang anlegen|Behalten)“", "art": "macht"},
   {"k": "#(loeschNein|loeschJa|vgNeu|vgPin\\w*)", "art": "macht", "vorgang": true},
   {"k": "#antS-.*", "art": "waehlt", "wirkungslos": true},
-  {"k": "„(Stand ändern|Aus der Liste nehmen|Merken|Nichts davon|Ansehen)“", "auf": "^ordner", "art": "macht"},
+  {"k": "„Ansehen“", "auf": "^ordner/fristen", "art": "macht", "vorgang": true, "warum": "Frist eines anderen eigenen Vorgangs: öffnet diesen Vorgang, sein Name steht an der Frist"},
+  {"k": "„(Stand ändern|Aus der Liste nehmen|Merken|Nichts davon)“", "auf": "^ordner", "art": "macht"},
   {"k": "#kw(Aus|Qr|Datei|Scan|Imp|Teil|Foto)\\w*", "art": "macht"},
   {"k": "#pf-schaetzen.*", "art": "geht", "ziel": "pflege/q\\d+"},
   {"k": "„.* entfernen“|#(bs|ga|wg|kz|nk)-(plus|erw|kind)", "auf": "^briefe", "art": "macht"},
@@ -218,6 +219,7 @@
   "o-import": {"ziel": "ordner", "oben": "#kwImport > summary"}
  },
  "bekannt": [
+  {"art": "gleiche Beschriftung", "seite": "", "knopf": "(navFristen|apR-fristen)", "grund": "Menü „Fristen“ = alle Fälle mit Frist, Reiter „Fristen“ = dieser Fall. Vorschlag „Alle Fristen“ liegt bei David, 28.12.2026"},
   {"art": "gleiche Beschriftung", "seite": "schluss:weiterbewilligung", "knopf": "Arbeit und Ausbildung", "grund": "zwei Zeilen „Arbeit und Ausbildung“ für zwei Personen oder Seiten ohne Unterscheidung; src/antragsfragen.js, gemeldet 28.12.2026"},
   {"art": "gleiche Beschriftung", "seite": "schluss:sozialhilfe", "knopf": "Der Antrag", "grund": "zwei Zeilen „Der Antrag“: die eine fragt „Stimmen diese Angaben noch?“; src/antragsfragen.js, gemeldet 28.12.2026"}
  ]
