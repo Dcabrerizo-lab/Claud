@@ -31,7 +31,7 @@ var AntragSprache = (function () {
   var ZAHL = /^[\d\s.,:;/()–+€%-]*$/;
   // → Übersetzung oder null. eigen: Menge der Texte, die die Person selbst eingetragen hat (Namen, Orte …)
   // Namen aus mehreren Wörtern zählen als ein Wort (K statt Leerzeichen), sonst trennt „Hatte {1} {2} Einnahmen?“ mitten im Namen
-  var K = '\u2007', FEST = ['Diese Person', 'diese Person', 'Der andere Elternteil', 'der andere Elternteil', 'das Kind'];
+  var K = '\u2007', FEST = ['Diese Person', 'diese Person', 'dieser Person', 'Der andere Elternteil', 'der andere Elternteil', 'das Kind'];
   function kleben(s, eigen) { FEST.concat(Object.keys(eigen || {}).filter(function (n) { return n.length < 60 && n.indexOf(' ') > 0; })).forEach(function (n) { if (s.length > n.length && s.indexOf(n) >= 0) s = s.split(n).join(n.replace(/ /g, K)); }); return s; }
   function loesen(s) { return s.replace(/\u2007/g, ' '); }
   function finde(f, s0, eigen, tiefe) {

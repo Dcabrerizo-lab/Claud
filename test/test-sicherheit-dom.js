@@ -85,7 +85,7 @@ const anlegen = (A, name) => {
   const b90 = A.d.querySelector('#vgAngebot [data-tage="90"]');
   ck('[auto-angebot] Knöpfe 90 Tage, 30 Tage, „Nein, behalten“', !!b90 && !!A.d.querySelector('#vgAngebot [data-tage="30"]') && A.d.getElementById('vgAngebotNein').textContent === DE['sich.auto.nein']);
   b90.click();
-  ck('[auto-angebot] 90 Tage gewählt: eingestellt, gemerkt, Angebot weg, Meldung', await bis(() => !A.d.getElementById('vgAngebot') && tageVon(mem1) === 90) && mem1['lotse.autoGefragt'] === '1' && A.d.getElementById('vgMsg').textContent === DE['sich.auto.ok'].replace('{n}', '90'));
+  ck('[auto-angebot] 90 Tage gewählt: eingestellt, gemerkt, Angebot weg, Meldung', await bis(() => !A.d.getElementById('vgAngebot') && tageVon(mem1) === 90 && !!A.d.getElementById('vgMsg').textContent) && tageVon(mem1) === 90 && mem1['lotse.autoGefragt'] === '1' && A.d.getElementById('vgMsg').textContent === DE['sich.auto.ok'].replace('{n}', '90'));
   einst(A);
   ck('[auto-angebot] Einstellungen zeigen 90 Tage', A.d.getElementById('vgTage').value === '90');
   const gv = A.d.getElementById('vgGeraet');

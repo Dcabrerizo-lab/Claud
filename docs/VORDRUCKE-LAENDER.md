@@ -28,7 +28,7 @@ Bundesweit gleich in allen 16 Ländern: Grundsicherungsgeld (14 Formulare, seit 
 
 **Familienkasse, Fassung Januar 2027** (von arbeitsagentur.de geladen und verglichen am 28.12.2026): KG 1 Vorblatt 01.27 (der Antrag selbst bleibt 01.25, Stand September 2025), KiZ 1-AnA 01.27, KiZ 1-K 01.27. Alle Felder sind gleich geblieben, SoLo nimmt deshalb die alte und die neue Datei an. Geändert ist nur Text: Kinderzuschlag höchstens 304 € statt 297 €, „Kinderkrankengeld“ ausgeschrieben. Ob die Familienkasse die alte Fassung 2027 noch annimmt, steht dort nicht. Eine früher auf dem Gerät behaltene alte KiZ 1-AnA oder KiZ 1-K nimmt SoLo nicht mehr, es holt sie einmal neu (`ab` in `DATEIEN`, `src/antragsweg-app.js`).
 
-**Reine Textänderungen erkennt nur der Vordruck-Wächter,** nicht die App: Die App vergleicht die Felder, nicht den Text. Der Wächter läuft deshalb künftig täglich.
+**Reine Textänderungen erkennt nur der Vordruck-Wächter,** nicht die App: Die App vergleicht die Felder, nicht den Text. Der Wächter läuft deshalb täglich.
 
 Elterngeld „V“: bundeseinheitlicher Antrag April 2025, Datei des Landkreises Zwickau; dass jedes dieser Länder ihn annimmt, ist nicht je Land belegt.
 

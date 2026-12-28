@@ -126,6 +126,8 @@ async function hole(url) {
     return { status: r.status, ziel: r.url, typ: r.headers.get('content-type') || '', bytes: Buffer.from(await r.arrayBuffer()) };
   } catch (e) { const c = e.cause || {}; return { fehler: c.code || (e.name === 'TimeoutError' ? 'Zeitlimit' : e.message) }; } finally { zuletzt.set(host, Date.now()); }
 }
+// Zweiter Versuch nach einer Pause: auch, wenn der Rechnername nicht gefunden wurde (kurze Störung beim Namensdienst, Fund 28.12.2026). Erst danach gilt eine Adresse als tot
+const nochmal = (r) => !!r.fehler || r.status >= 500;
 // Abruf → '' (gut) oder { tot } / { nicht }
 function lage(r, art) {
   if (r.fehler) return /ENOTFOUND/.test(r.fehler) ? { tot: 'Rechnername nicht gefunden' } : { nicht: 'keine Verbindung (' + r.fehler + ')' };
@@ -222,7 +224,7 @@ async function pruefe(L, auswahl) {
   const w = await werkzeug(), erg = {}, seiten = {};
   const alleUrls = [...new Set(auswahl.flatMap((v) => [v.url, v.seite].filter(Boolean)))], roh = {};
   for (const u of alleUrls) { roh[u] = await hole(u); console.log((roh[u].status || roh[u].fehler) + ' ' + u); }
-  const noch = alleUrls.filter((u) => (roh[u].fehler && !/ENOTFOUND/.test(roh[u].fehler)) || roh[u].status >= 500);
+  const noch = alleUrls.filter((u) => nochmal(roh[u]));
   if (noch.length) { console.log('Zweiter Versuch für ' + noch.length + ' Adressen in ' + ZWEITER / 1000 + ' s'); await warte(ZWEITER); for (const u of noch) roh[u] = await hole(u); }
   for (const v of auswahl) {
     const r = roh[v.url], e = { datei: v.url ? lage(r, 'pdf') : { nicht: 'Die Person holt die Datei selbst auf der Seite des Amts' } }; erg[v.id] = e;
@@ -254,5 +256,5 @@ async function main(a) {
   if (urteile.filter((u) => u.nicht.some((x) => /^Datei/.test(x))).length > urteile.length / 2) { console.log('Mehr als die Hälfte der Dateien war nicht prüfbar.'); return 1; }
   return 0;
 }
-module.exports = { werkzeug, lesen, hole, liste, luecken, vergleich, gleicheDatei, links, passendeLinks, lage, bewerte, neuerStand, standText, bericht };
+module.exports = { werkzeug, lesen, hole, liste, luecken, vergleich, gleicheDatei, links, passendeLinks, nochmal, lage, bewerte, neuerStand, standText, bericht };
 if (require.main === module) main(process.argv.slice(2)).then((c) => process.exit(c), (e) => { console.error(e); process.exit(2); });

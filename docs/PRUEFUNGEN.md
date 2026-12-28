@@ -302,7 +302,7 @@ Workflow: `.github/workflows/schwer.yml`, Job „Android-Emulator API 35“ (son
 
 ## Werte-Wächter
 
-`tools/werte-waechter.js` läuft mit dem Gesetzes-Wächter (montags, von Hand) und meldet ins selbe Issue `pruefung-gesetze`. Er vergleicht Beträge auf dem Familienportal des Bundes mit `src/rules.js`: Kinderzuschlag und Unterhaltsvorschuss. Grund: Der Höchstbetrag beim Kinderzuschlag steht nicht im Gesetz, er folgt aus Existenzminimum und Kindergeld. Der Gesetzes-Wächter kann ihn deshalb nicht sehen (28.12.2026: SoLo rechnete für 2027 noch mit 297 € statt 304 €). „nicht prüfbar“ heißt: Seite nicht erreichbar oder umgebaut, von Hand ansehen. Test: `test/test-werte-waechter.js`.
+`tools/werte-waechter.js` läuft mit dem Gesetzes-Wächter (montags, von Hand) und meldet ins selbe Issue `pruefung-gesetze`. Er vergleicht Beträge auf dem Familienportal des Bundes mit `src/rules.js`: Kinderzuschlag und Unterhaltsvorschuss. Grund: Der Höchstbetrag beim Kinderzuschlag steht nicht im Gesetz, er folgt aus Existenzminimum und Kindergeld. Der Gesetzes-Wächter kann ihn deshalb nicht sehen (28.12.2026: SoLo rechnete für 2027 noch mit 297 € statt 304 €). „nicht prüfbar“ heißt: Seite nicht erreichbar oder umgebaut. Zweimal hintereinander ist das ein Befund, dann von Hand ansehen. Das Issue entsteht auch, wenn der Gesetzes-Wächter abbricht. Test: `test/test-werte-waechter.js`.
 
 ## Vordruck-Wächter
 
@@ -314,7 +314,7 @@ Stand 25.12.2026 (Wunsch David: „man muss überprüfen, ob es neue Anträge gi
 | Adressen und Fassungen | dort, wo die App sie liest: `src/antragsweg-app.js` (DATEIEN), `src/pdf-ausfuellen.js`, `src/ausfuellhilfe-daten.js`, Listen `FASSUNGEN` der Rechenteile |
 | Amtliche Seite je Vordruck | `tools/vordruck-seiten.json` (nur Seite und Suchwort, keine Datei-Adressen) |
 | Vergleichsstand (Felder, Text je Seite, Dateien auf der Amtsseite) | `docs/vordruck-stand.json`, vom Werkzeug erzeugt |
-| Workflow | `.github/workflows/vordruck-waechter.yml`: täglich 04:47 UTC und von Hand; Ausfüll-Nachweis und Mitliefern mittwochs. Ein Befund wird immer als Issue gemeldet, auch nach einem Push |
+| Workflow | `.github/workflows/vordruck-waechter.yml`: täglich 04:47 UTC und von Hand; Ausfüll-Nachweis und Mitliefern mittwochs. Ein Befund wird immer als Issue gemeldet, auch nach einem Push; bleibt er gleich, kommt kein neuer Kommentar. Rechnername nicht gefunden: erst nach dem zweiten Versuch „tot“ |
 | Meldung | ein offenes Issue mit Label `pruefung-vordrucke` (wird aktualisiert, nie doppelt; schließt sich nicht von selbst) |
 | Offline-Test | `test/test-vordruck-waechter.js`: Jede Fassung braucht Adresse, amtliche Seite (oder Grund) und Feldliste |
 
@@ -358,6 +358,19 @@ Stand 25.12.2026 (Frage David: „Wie können wir sicherstellen, dass die angege
 **Grenzen:** Ob ein Feld dasselbe fragt wie SoLo, sieht das Werkzeug nur bei Namen, Geburtsdatum, Anschrift, Telefon, IBAN und Ja/Nein an der Beschriftung. Alles andere sichert der Prüfwert der Zuordnung: Sie wurde einmal am Bild geprüft und darf sich nicht unbemerkt ändern. Umrisse für fremde Buchstaben sind kein lesbarer Text (`test/test-schriftzug.js`).
 
 **Mitgelieferte Vordrucke** (Schalter, Standard aus; docs/VORDRUCKE-LAENDER.md „Mitliefern“): Job `mitliefern` in `vordruck-waechter.yml` holt die Dateien in einen temporären Ordner und lässt `test/test-vordrucke-mitliefern-browser.js` jeden Vordruck im echten Browser am PC ausfüllen, Schalter an und aus, Feld für Feld gleich wie der Ausfüll-Nachweis. Bei der Familienkasse vergleicht er auch die eingebetteten Daten (XFA). Rot: gleiche Datei zuerst mit `tools/ausfuell-nachweis.js --nur ID` prüfen; ist sie dort grün, liegt es am Weg in der App. Örtlich: `VORDRUCKE_ORDNER=<Ordner> NUR=WG-BY node test/test-vordrucke-mitliefern-browser.js`. Ohne Dateien prüft `test/test-vordrucke-mitliefern.js` den Bau.
+
+## Teilweise gefüllte Formulare
+
+Eine einfache Regel (`src/formulare-paket.js`, Entscheidung 28.12.2026):
+
+| Stand des Antrags | Was SoLo einträgt |
+|---|---|
+| Alle Fragen beantwortet | alles, genau über den normalen Weg |
+| Noch etwas offen | nur Name, Geburtsdatum, Anschrift und Telefon der antragstellenden Person, in den Feldern der Liste `FEST`, und nur, wenn der Wert wörtlich die eigene Angabe ist |
+| Vordruck steht noch nicht fest (`KLAEREN`, z. B. Miete oder Eigentum, für welches Kind) | nichts; SoLo nennt die klärende Frage |
+| Formular hätte noch keinen einzigen Eintrag | keine Datei, „Noch keine Datei“ |
+
+Neuer Vordruck: Felder erst in `FEST` eintragen, wenn sie am Vordruck geprüft sind. Test `[paket-teil]` (`test/test-formulare-paket.js`) vergleicht jeden Eintrag mit vollständigen Fortsetzungen zufälliger Haushalte; der Startwert wechselt täglich. Meldet er etwas: ernster Fehler, mit `S=… NUR=… SPUR=1` wiederholen. Die Tabelle der Abhängigkeiten (feinere Regel) liegt abgeschaltet auf dem Zweig `claude/formular-tabelle`.
 
 ## Gesetzes-Wächter
 

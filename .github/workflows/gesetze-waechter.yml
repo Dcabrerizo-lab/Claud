@@ -27,6 +27,7 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: read # letzter Bericht: wie oft hintereinander nicht prüfbar
 
 concurrency:
   group: gesetze-waechter-${{ github.ref }}
@@ -62,7 +63,14 @@ jobs:
       # Beträge, die im Gesetz nicht stehen (Kinderzuschlag): Vergleich mit dem Familienportal des Bundes; hängt sich an denselben Bericht
       - name: Beträge mit dem Familienportal vergleichen
         if: always() && inputs.modus != 'stand'
-        run: node tools/werte-waechter.js --bericht /tmp/bericht.md
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # Wie oft hintereinander nicht prüfbar? Zähler aus dem Bericht des letzten Laufs auf demselben Zweig
+          vor=$(gh run list --workflow gesetze-waechter.yml --branch "$GITHUB_REF_NAME" --status completed --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true)
+          [ -n "$vor" ] && gh run download "$vor" --name gesetze-bericht --dir /tmp/vorher || true
+          node tools/werte-waechter.js --bericht /tmp/bericht.md --vorher /tmp/vorher/bericht.md.werte.json --json /tmp/bericht.md.werte.json
       - name: Artefakt Bericht
         if: always()
         uses: actions/upload-artifact@v7
@@ -71,13 +79,14 @@ jobs:
         if: always()
         run: '[ -f /tmp/bericht.md ] && cat /tmp/bericht.md >> "$GITHUB_STEP_SUMMARY" || true'
       - name: Issue anlegen oder aktualisieren
-        if: github.event_name != 'push' && inputs.modus != 'stand'
+        # auch, wenn der Gesetzes-Wächter abgebrochen ist: Der Werte-Wächter hat trotzdem ein Ergebnis
+        if: always() && github.event_name != 'push' && inputs.modus != 'stand'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          [ "$(cat /tmp/bericht.md.status)" = befund ] || { echo "Kein Befund."; exit 0; }
+          [ "$(cat /tmp/bericht.md.status 2>/dev/null)" = befund ] || { echo "Kein Befund."; exit 0; }
           gh label create pruefung-gesetze --color B60205 --description "Gesetzes-Wächter: zitierte Vorschrift geändert" 2>/dev/null || true
           { head -c 60000 /tmp/bericht.md; echo; echo; echo "Lauf: $LAUF"; } > /tmp/issue.md
           nr=$(gh issue list --label pruefung-gesetze --state open --json number --jq '.[0].number')

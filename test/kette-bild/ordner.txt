@@ -4838,7 +4838,7 @@
 +       summary data-t="kw.imp.h.rs"
 +         "Von Ratsuchenden bekommen"
 +       p.small data-t="kw.imp.t.rs"
-+         "Hat dir eine ratsuchende Person ihren Vorgang als SoLo-Datei oder QR-Code gegeben? Hier öffnen. Es entsteht ein neuer Vorgang, nichts wird überschrieben."
++         "Hat Ihnen eine ratsuchende Person ihren Vorgang als SoLo-Datei oder QR-Code gegeben? Hier öffnen. Es entsteht ein neuer Vorgang, nichts wird überschrieben."
 +       div.btns
 +         button#kwDatei.btn.ghost data-t="kw.imp.datei"
 +           "SoLo-Datei öffnen"
@@ -5076,7 +5076,7 @@
 -       summary data-t="kw.imp.h.rs"
 -         "Von Ratsuchenden bekommen"
 -       p.small data-t="kw.imp.t.rs"
--         "Hat dir eine ratsuchende Person ihren Vorgang als SoLo-Datei oder QR-Code gegeben? Hier öffnen. Es entsteht ein neuer Vorgang, nichts wird überschrieben."
+-         "Hat Ihnen eine ratsuchende Person ihren Vorgang als SoLo-Datei oder QR-Code gegeben? Hier öffnen. Es entsteht ein neuer Vorgang, nichts wird überschrieben."
 -       div.btns
 -         button#kwDatei.btn.ghost data-t="kw.imp.datei"
 -           "SoLo-Datei öffnen"

@@ -1733,7 +1733,11 @@ const Rules = (function () {
   // KiZ-Merkblatt 7/2026 Nr. 2.3; DA-KiZ Stand 20.02.2026 C.2.2.2): Das übersteigende Vermögen mindert nur den Kinderzuschlag des ersten Monats.
   // Ist es kleiner als der Monatsbetrag, gibt es den Kinderzuschlag (1. Monat gekürzt, danach voll); sonst entfällt der Anspruch.
   // Der Monatsbetrag ist hier nur geschätzt: knapp darüber höchstens „möglich“ mit Hinweis.
+  // Dezember 2026: Der Höchstbetrag steigt im Januar (§ 6a Abs. 2 und 7 BKGG, kizMax), auch im laufenden Zeitraum → ein Satz dazu, nur wenn etwas herauskommen kann. Test [kiz-2027]
   function kizRechnung(h, id) {
+    const r = kizRechnung1(h, id), t = Number(h.heute); return (r.level === 'ja' || r.level === 'vielleicht') && t >= 2026 + 11 / 12 - 1e-9 && t < 2027 ? { ...r, tx: r.tx.concat([['kiz.bald27', { max: eur(kizMax(2027)) }]]) } : r;
+  }
+  function kizRechnung1(h, id) {
     const vermGrenze = h.persons <= 2 ? R.kiz.vermZwei : R.kiz.vermDrei + R.kiz.vermJeWeiteres * (h.persons - 3);
     const vermUeber = h.vermoegen - vermGrenze;
     const vermNein = () => mk(id, 'nein', 'vermHoch', [['kiz.verm', { n: h.persons, limit: eur(vermGrenze) }]].concat(vermBald(h.vermoegen, vermGrenze)));

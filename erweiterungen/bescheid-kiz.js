@@ -30,6 +30,8 @@ const BescheidKiZ = (function () {
   // 297 €, ab Januar 304 €. Entschieden wird nach den Monaten im Bescheid (f.zeit = { von, bis }, aus dem Brief gelesen), nie nach seinem Datum: nur Monate ab Januar 2027 → 304 €, 297 € ist zu
   // wenig; auch Monate aus 2026 → beide Beträge sind richtig, auch wenn der Bescheid erst später kommt. Steht der Zeitraum nicht fest (offen), sind beide nur möglich: „bitte prüfen“, nie „passt“.
   // Vor Dezember 2026 kann kein Zeitraum erst im Januar beginnen (Antrag frühestens im letzten Monat davor, § 6a Abs. 7 Satz 2)
+  // Auswahl „Für welche Monate gilt der Bescheid?“ (aus dem Brief vorgeschlagen oder selbst gewählt) → Zeitraum für maxSpanne; leer = nicht bekannt
+  const zeitAus = (w) => ({ 2026: { von: '2026-07-01', bis: '2026-12-31' }, beide: { von: '2026-12-01', bis: '2027-05-31' }, 2027: { von: '2027-01-01', bis: '2027-06-30' } }[w] || null);
   const maxSpanne = (f, Rules) => {
     const alt = Rules.kizMax(2026.5), neu = Rules.kizMax(2027), t = tag(f), m = (d) => { const x = /^(\d{4})-(\d{2})/.exec(String(d || '')); return x ? +x[1] + (+x[2] - 1) / 12 : null; }, z0 = f && f.zeit, von = m(z0 && z0.von), bis = z0 && m(z0.bis) != null ? m(z0.bis) : von == null ? null : von + 5 / 12;
     if (von != null) return von >= 2027 - 1e-6 ? { von: Rules.kizMax(von), bis: Rules.kizMax(von) } : { von: alt, bis: bis >= 2027 - 1e-6 ? neu : alt };
@@ -126,7 +128,7 @@ const BescheidKiZ = (function () {
     }
     // Zeitraum nicht bekannt: Beträge zwischen altem und neuem Höchstbetrag sind möglich, aber nicht sicher richtig
     const kzM = posten.find((p) => p.key === 'kiz');
-    if (kzM && kzM.wirkung === 'passt' && r.maxOffen && euro(r.kizBis) > euro(r.kiz)) Object.assign(kzM, { wirkung: 'pruefen', grund: null, frageRs: 'kizmax', fragen: [`Für welche Monate gilt der Bescheid? Bis Dezember 2026 sind es höchstens ${eur(r.max)} je Kind, ab Januar 2027 ${eur(r.maxBis)}.`] });
+    if (kzM && kzM.wirkung === 'passt' && r.maxOffen && euro(r.kizBis) > euro(r.kiz)) Object.assign(kzM, { wirkung: 'pruefen', erwartetAlt: euro(r.kizBis), grund: null, frageRs: 'kizmax', fragen: [`Für welche Monate gilt der Bescheid? Bis Dezember 2026 sind es höchstens ${eur(r.max)} je Kind, ab Januar 2027 ${eur(r.maxBis)}.`] });
     // Ohne das angerechnete Einkommen aus dem Bescheid (Seite 1 nennt nur den Betrag) ist zu wenig nicht sicher: Die Familienkasse rechnet mit dem
     // Durchschnitt der sechs Monate vor der Bewilligung (§ 6a Abs. 8 BKGG), SoLo mit dem Einkommen von heute. Test [r9-kizseite1]
     const kz = posten.find((p) => p.key === 'kiz');
@@ -155,6 +157,6 @@ const BescheidKiZ = (function () {
   }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }
-  return { rechne, euro, pruefe };
+  return { rechne, euro, pruefe, zeitAus };
 })();
 if (typeof module !== 'undefined') module.exports = BescheidKiZ;
