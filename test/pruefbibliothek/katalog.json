@@ -4683,7 +4683,7 @@
   {
    "id": "af-quelle-gilt",
    "bereich": "Bedienung",
-   "pruefung": "Kein Nachweis = kein Angebot: jeder übernommene Wert (Miete, Heizkosten, Postleitzahl, Pflegegrad, Brutto je Person, Bescheid) mal jede Wechselart (andere Person, andere Wohnung, Karte neu, Frage offen) mal Herkunft der Akte (neu geladen, ohne Merker, altes Format, Weitergabe hin, zurück, ungeöffnet); Gegenprobe ohne Wechsel; Form des Nachweises in der Weitergabe; Einkommen ab dem Folgemonat gekennzeichnet; Gegenseite: fehlende Einnahme aus dem Check hält „Weiter“ immer an, außer bei nachgewiesenem Wechsel; Notschalter schaltet nur das Anbieten ab [quelle-gilt]",
+   "pruefung": "Kein Nachweis = kein Angebot: jeder übernommene Wert (Miete, Heizkosten, Postleitzahl, Pflegegrad, Brutto je Person, Bescheid) mal jede Wechselart (andere Person, andere Wohnung, Karte neu, Frage offen) mal Herkunft der Akte (neu geladen, ohne Merker, altes Format, Weitergabe hin, zurück, ungeöffnet); Gegenprobe ohne Wechsel; Form des Nachweises in der Weitergabe; Einkommen ab dem Folgemonat gekennzeichnet; Gegenseite: fehlende Einnahme aus dem Check hält „Weiter“ immer an, auch nach jedem Wechsel; „Stimmt nicht mehr“ nur für denselben Stand; Notschalter schaltet nur das Anbieten ab [quelle-gilt]",
    "herkunft": "Prüferfunde 28.12.2026 (zwei ernste: alter Wert für die neue Person bei offener Frage und nach der Weitergabe)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4708,6 +4708,25 @@
    "risiko": "hoch",
    "test": [
     "test/test-kette-quelle-gilt.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-wg-themen",
+   "bereich": "Bedienung",
+   "pruefung": "Vorschau der Weitergabe: jede Gesundheitsangabe an jeder Stelle der Akte (Antwort, Merker aus dem Check, gestrichen, „Stimmt nicht mehr“) steht als Thema da oder geht nicht mit; ohne Check kein Merker daraus; Aufenthalt nur mit eigenem Haken; Empfänger ohne Check arbeitet weiter [wg-themen]",
+   "herkunft": "Prüferfund 28.12.2026 (Datenschutz: Schwangerschaft ging mit, Vorschau nannte „Gesundheit“ nicht)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-themen.js"
    ],
    "fassungen": [
     "start"

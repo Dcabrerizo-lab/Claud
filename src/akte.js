@@ -204,7 +204,7 @@ var Akte = (function () {
   // Fehlerart „Vorschlag überlebt den Wechsel“ (Prüfer-Fund 28.12.2026, ernst: Nach „andere Person“ stand der Lohn der früheren Person als „Übernehmen“ da, nach „andere Wohnung“ die alte Miete). Test [quelle-gilt]
   // Zwei Dinge, streng getrennt (Nachprüfung 28.12.2026):
   //  A) ANBIETEN eines Werts, der etwas ausfüllt (quelleGilt): nur mit Nachweis. Abschaltbar: FragenBekannt.SCHALTER.ausCheck.
-  //  B) HINWEISEN, dass im Check etwas steht, das hier fehlt (faktenOffen, hält „Weiter“ an, füllt nichts aus): immer, außer der Wechsel ist nachgewiesen (faktFremd). Fehlt der Nachweis, wird gefragt
+  //  B) HINWEISEN, dass im Check etwas steht, das hier fehlt (faktenOffen, hält „Weiter“ an, füllt nichts aus): immer, bis die Person antwortet
   // A) Angeboten wird nur, was nachweislich zu diesem Menschen und dieser Wohnung gehört. Kein Nachweis = kein Angebot.
   // a.quelleFuer = { v: 2, w: { Name: { w: Prüfzahl des Werts, id, f: wer() der Person, o: wohnort(), m: Monat } oder { w, x: true } = gilt nicht } }. Ein Nachweis entsteht nur
   // (1) wenn die Akte gerade aus diesem Check angelegt wurde (neu, ausCheck), (2) wenn im Check oder Bescheid ausdrücklich etwas anderes eingetragen wurde (andere Prüfzahl oder ein Wert, den es beim letzten Mal noch nicht gab) und keine Frage zum Wechsel offen ist,
@@ -218,8 +218,7 @@ var Akte = (function () {
   function quelleOrt(alt, neu) { if (!alt || alt.ohne || neu.ohne) return neu; var o = {}; ['str', 'nr', 'plz', 'ort'].forEach(function (k) { o[k] = neu[k] || alt[k] || ''; }); return o; } // gerade geleerter Teil: der alte bleibt gemerkt
   var QUELLE_ORT = /^(miete|heiz|plz|brief)$/;
   // werte: { Name: [Kartennummer, Wert] }, leerer Wert = ''. offen: Kennungen der Karten, bei denen die Frage nach der Person offen ist
-  // fakt: { stand: alle Angaben des Checks als Text, l: [[Kartennummer, Angabe]] } für B, siehe faktFremd
-  function quelleMerken(a, werte, tag, offen, fakt) {
+  function quelleMerken(a, werte, tag, offen) {
     var q = a.quelleFuer, n0 = a.quelleNachweis, nach = null, erst = false; if (!q || q.v !== 2) { erst = true; q = a.quelleFuer = { v: 2, w: {} }; if (n0 && n0.v === 1) nach = n0; } delete a.quelleNachweis;
     var pp = a.personen || [], ort = wohnort(a), umzug = umzugOffen(a), neu = !!q.neu, jetzt = String(tag || '').slice(0, 7); delete q.neu;
     Object.keys(werte).forEach(function (n) {
@@ -230,19 +229,7 @@ var Akte = (function () {
       if (z.w !== w) { if (leer) return; if (frage) nicht(); else gilt(jetzt); return; } // geleert: Das Wissen über den letzten Wert bleibt, sonst gälte er beim zweiten Mal als neu
       if (z.x) return; if (z.id === (p || {}).id && passung(z.f, p) === 'gleich' && wer(p)[0].trim()) z.f = wer(p); if (!umzug && !z.xo && !andererOrt(z.o, ort)) z.o = quelleOrt(z.o, ort);
     });
-    if (fakt) faktMerken(a, q, pp, fakt, offen || []);
   }
-  // B) Wer stand auf der Karte, als die Angabe zuletzt im Check gesehen wurde? q.f[Karte + Angabe] = { id, f, s }. s: Prüfzahl des ganzen Checks. Hat jemand danach irgendetwas im Check geändert, kann die Angabe
-  // für die neue Person gemeint sein: Dann gehört sie zur jetzigen Karte und wird wieder gefragt. Im Check gestrichen: Merker weg
-  function faktMerken(a, q, pp, fakt, offen) {
-    var s = quelleWert(fakt.stand), da = {}, alt = q.f || {}; q.f = {}; q.s = s;
-    fakt.l.forEach(function (x) {
-      var n = (x[0] === 0 ? '1:' : '2:') + x[1], p = pp[x[0]], z = alt[n]; if (da[n]) return; da[n] = true; if (z && !p) { q.f[n] = z; return; } if (!p || !p.id || offen.indexOf(p.id) >= 0) { if (z) q.f[n] = z; return; }
-      if (z && z.s !== s && faktWechsel(z, p) && a.dochNicht) delete a.dochNicht[x[1]]; // „Stimmt nicht mehr“ galt für die frühere Person
-      q.f[n] = !z || z.s !== s || !faktWechsel(z, p) ? { id: p.id, f: z && z.id === p.id && passung(z.f, p) === 'gleich' && !wer(p)[0].trim() ? z.f : wer(p), s: s } : z;
-    });
-  }
-  function faktWechsel(z, p) { return !!p && (z.id !== p.id || passung(z.f, p) === 'fremd'); } // nachgewiesen: andere Karte oder bestätigt jemand anderes. „Unklar“ zählt nicht
   function quelleGilt(a, n, i, wert) {
     var p = (a.personen || [])[i], q = a.quelleFuer, z = q && q.v === 2 ? q.w[n] : null; if (!p || !z || z.x || !z.id || z.id !== p.id || z.w !== quelleWert(wert)) return false;
     if (passung(z.f, p) !== 'gleich' || (String(z.f[0] || '').trim() && !wer(p)[0].trim())) return false; return !QUELLE_ORT.test(n) || (!z.xo && !umzugOffen(a) && !andererOrt(z.o, wohnort(a)));
@@ -360,22 +347,23 @@ var Akte = (function () {
   // 2 = Partner, K = ein Kind (J unter 18, G ab 18), E = eine erwachsene Person, 0 = jemand im Haushalt. Nur Tatsachen, die im Check und im Vordruck dasselbe meinen; nie Beträge.
   var GELDVERMOEGEN = ['bargeld', 'konto', 'sparen', 'wertpapiere', 'bausparen', 'altersvorsorge', 'versicherung', 'sonstigesVermoegen'];
   function mehrAls0(v) { return Number(String(v == null ? '' : v).replace(',', '.')) > 0; }
-  function faktenAus(s) {
-    var l = [], b = s.bezug || {}, dazu = function (art, id, wer, soll) { var f = [art, id, wer, soll || 'ja'].join('|'); if (l.indexOf(f) < 0) l.push(f); };
-    var eink = function (art, wer, geld) {
+  // werte (freiwillig): { Angabe: Prüfzahl dessen, was im Check dazu eingetragen ist }, für „Stimmt nicht mehr“ (faktLage)
+  function faktenAus(s, werte) {
+    var l = [], roh = {}, b = s.bezug || {}, dazu = function (art, id, wer, soll, wert) { var f = [art, id, wer, soll || 'ja'].join('|'); if (l.indexOf(f) < 0) l.push(f); (roh[f] = roh[f] || []).push(wert === undefined ? '' : wert); if (werte) werte[f] = quelleWert(roh[f]); };
+    var eink = function (art, wer, geld, betrag) {
       if (art === 'asylblg') dazu('jn', 'asylblg', wer); if (!geld) return;
-      if (art === 'lohn') dazu('arbeit', 'arbeit', wer); if (art === 'selbst') dazu('jn', 'selbstJetzt', wer);
-      var kz = { rente: 'Renten', alg: 'Arbeitslosengeld', kg: 'Krankengeld', eg: 'Elterngeld', unt: 'Unterhalt' }[art]; if (kz) dazu('ein', kz, wer);
+      if (art === 'lohn') dazu('arbeit', 'arbeit', wer, '', betrag); if (art === 'selbst') dazu('jn', 'selbstJetzt', wer, '', betrag);
+      var kz = { rente: 'Renten', alg: 'Arbeitslosengeld', kg: 'Krankengeld', eg: 'Elterngeld', unt: 'Unterhalt' }[art]; if (kz) dazu('ein', kz, wer, '', betrag);
     };
-    (Array.isArray(s.einkommen) ? s.einkommen : []).forEach(function (e) { if (e) eink(e.art, Number(e.p) === 2 ? 2 : 1, mehrAls0(e.b) || mehrAls0(e.n)); });
+    (Array.isArray(s.einkommen) ? s.einkommen : []).forEach(function (e) { if (e) eink(e.art, Number(e.p) === 2 ? 2 : 1, mehrAls0(e.b) || mehrAls0(e.n), [e.b, e.n]); });
     if (b.kindergeld) dazu('ein', 'Kindergeld', 0); if (b.wohngeld) dazu('ein', 'Wohngeld', 0); if (b.kiz) dazu('ein', 'Kinderzuschlag', 0); if (b.sozialamt) dazu('ein', 'Sozialhilfe', 0);
     if (b.grundsicherungsgeld || b.sozialamt) dazu('jn', 'bezug3Jahre', 0);
-    if (mehrAls0(s.unterhalt)) dazu('ein', 'Unterhalt', 'K'); if (mehrAls0(s.waisen)) dazu('ein', 'Renten', 'K'); // im Check ausdrücklich „der Kinder“
-    if (mehrAls0(s.uzBetrag)) dazu('jn', 'zahltUnterhalt', 1);
+    if (mehrAls0(s.unterhalt)) dazu('ein', 'Unterhalt', 'K', '', s.unterhalt); if (mehrAls0(s.waisen)) dazu('ein', 'Renten', 'K', '', s.waisen); // im Check ausdrücklich „der Kinder“
+    if (mehrAls0(s.uzBetrag)) dazu('jn', 'zahltUnterhalt', 1, '', s.uzBetrag);
     if (s.schwanger) dazu('jn', 'schwanger', 0); if (s.ernaehrung) dazu('jn', 'ernaehrung', 0); var bh = s.bhPerson === 'minder' ? 'J' : s.bhPerson === 'erwVor25' ? 'G' : s.bhPerson === 'erwNach25' ? 'E' : 0;
     if (s.bhPerson || (s.gdb && s.gdb !== 'antrag')) dazu('jn', 'behinderung', bh); if (s.mzG) dazu('jn', 'merkzeichenG', bh);
     if (s.emStd === 'unter3') dazu('jn', 'erwerbsfaehig', 'E', 'nein'); if (s.ausbildung) dazu('jn', 'schueler', s.ausbildung === 'ich' ? 1 : 'K');
-    if (mehrAls0(s.autoWert)) dazu('vm', 'auto', 0); if (mehrAls0(s.vermoegen)) dazu('vm', 'geld', 0);
+    if (mehrAls0(s.autoWert)) dazu('vm', 'auto', 0, '', s.autoWert); if (mehrAls0(s.vermoegen)) dazu('vm', 'geld', 0, '', s.vermoegen);
     return l;
   }
   // Für welche Personen wird der Fakt überhaupt gefragt, und was steht in der Akte?
@@ -406,12 +394,14 @@ var Akte = (function () {
     var o = b === 'WEP' ? a.personen[i] : b === 'KI' && er.length === 1 ? er[0] : null; if (!o) return false;
     o.einnahmen = einnahmen(o).filter(function (x) { return x !== 'Keine' && x !== id; }).concat(id); return true;
   }
-  // „Im Check steht …“ zu einer bestimmten Person: nur dann nicht zeigen, wenn dort nachweislich jemand anderes steht und im Check seither nichts geändert wurde. Im Zweifel wird gefragt, sonst speicherte „Weiter“
-  // still „Keine“ Einnahmen (Prüfer-Fund 28.12.2026). Test [quelle-gilt]
-  function faktenVon(a, zwei) { var allein = (a.personen || []).length === 1; return ((a.checkStand || {}).fakten || []).filter(function (f) { var w = f.split('|')[2]; return zwei ? w === '2' : w === '1' || (/^[0E]$/.test(w) && allein); }); }
-  function faktFremd(a, f) { var q = a.quelleFuer || {}; return [false, true].some(function (zwei) { var z = (q.f || {})[(zwei ? '2:' : '1:') + f], p = (a.personen || [])[zwei ? (a.personen || []).map(function (x) { return x.rolle; }).indexOf('partner') : 0]; return !!z && z.s === q.s && faktenVon(a, zwei).indexOf(f) >= 0 && faktWechsel(z, p); }); }
-  function faktenOffen(a, tag) { return ((a.checkStand || {}).fakten || []).filter(function (f) { return !(a.dochNicht || {})[f] && !faktFremd(a, f); }).map(function (f) { return faktStand(a, f, tag); }).filter(function (x) { return !x.ok; }); }
-  function stimmtNicht(a, fakt) { (a.dochNicht = a.dochNicht || {})[fakt] = true; }
+  // „Im Check steht …“ kommt immer, wenn hier etwas fehlt, auch nach einem Wechsel von Person oder Wohnung (Nachprüfung 28.12.2026: Jede Ausnahme verschwieg irgendwann Geld, und „Weiter“ speicherte still „Keine“).
+  // Beantwortet ist es erst mit „Stimmt nicht mehr“, und das gilt nur für genau diesen Stand: dieselben Menschen auf den Karten und derselbe Betrag im Check. Im Zweifel wird noch einmal gefragt. Test [quelle-gilt]
+  // a.dochNicht[Angabe] = Prüfzahl dieses Stands. Bleibt auf diesem Gerät: Die andere Seite fragt neu
+  // s (freiwillig): der Check von jetzt, sonst der Stand beim letzten Öffnen
+  function faktLage(a, f, s) { var fw = {}; if (s) faktenAus(s, fw); else fw = (a.checkStand || {}).faktWert || {}; var w = f.split('|')[2], pp = a.personen || [], l = w === '1' ? pp.slice(0, 1) : w === '2' ? pp.filter(function (p) { return p.rolle === 'partner'; }) : pp; return quelleWert([fw[f] || ''].concat(l.map(function (p) { return [p.id || ''].concat(wer(p)).join('|'); }))); }
+  function nichtMehr(a, f, s) { return !!(a.dochNicht || {})[f] && a.dochNicht[f] === faktLage(a, f, s); }
+  function faktenOffen(a, tag) { return ((a.checkStand || {}).fakten || []).filter(function (f) { return !nichtMehr(a, f); }).map(function (f) { return faktStand(a, f, tag); }).filter(function (x) { return !x.ok; }); }
+  function stimmtNicht(a, fakt) { (a.dochNicht = a.dochNicht || {})[fakt] = faktLage(a, fakt); }
   // Nur beim ersten Öffnen und nur, wenn klar ist, wer gemeint ist; sonst fragt die Seite nach (faktenOffen)
   function faktenEintragen(a, l) {
     var pp = a.personen, zwei = pp.filter(function (p) { return p.rolle === 'partner'; })[0];
@@ -424,8 +414,8 @@ var Akte = (function () {
     });
   }
   function eckwerte(s, p) {
-    return { erwachsene: s.adults === 2 ? 2 : 1, kinder: Math.min(12, Math.max(0, s.kids | 0) + Math.max(0, s.young | 0)), andere: !!s.hhAndere && s.hhAndere !== 'nein', wohnen: s.wohnart === 'eigentum' ? 'eigentum' : mehrAls0(s.miete) ? 'miete' : '',
-      warmwasser: !!s.warmwasser, name: txt(p.name), geb: datum(p.geb), anschrift: [txt(p.strasse), txt(p.ort)].filter(Boolean).join(', '), fakten: faktenAus(s) };
+    var fw = {}, fl = faktenAus(s, fw); return { erwachsene: s.adults === 2 ? 2 : 1, kinder: Math.min(12, Math.max(0, s.kids | 0) + Math.max(0, s.young | 0)), andere: !!s.hhAndere && s.hhAndere !== 'nein', wohnen: s.wohnart === 'eigentum' ? 'eigentum' : mehrAls0(s.miete) ? 'miete' : '',
+      warmwasser: !!s.warmwasser, name: txt(p.name), geb: datum(p.geb), anschrift: [txt(p.strasse), txt(p.ort)].filter(Boolean).join(', '), fakten: fl, faktWert: fw };
   }
   // Stimmt die Akte (noch) mit dem Eckwert überein? Schreibweise zählt nicht
   function eckOk(a, k, tag) {
@@ -839,6 +829,6 @@ var Akte = (function () {
     if (JSON.stringify(m) !== vor) { a.absender = m; aus.geaendert = true; } return aus;
   }
   function absenderAntwort(a, frage, nehmen) { var m = a.absender = a.absender || {}; if (nehmen) m[frage.feld] = frage.neu; else (m.nein = m.nein || {})[frage.feld] = frage.neu; return a; }
-  return { quelleMerken: quelleMerken, quelleGilt: quelleGilt, quelleMonat: quelleMonat, quelleUmzug: quelleUmzug, faktenVon: faktenVon, menschNeu: menschNeu, menschGleich: menschGleich, menschMerken: menschMerken, menschKennt: kennt, besitzWeg: besitzWeg, besitzZurueck: besitzZurueck, passung: passung, ekLage: ekLage, ekPruefen: ekPruefen, ekAntwort: ekAntwort, versichert: versichert, vonAntrag: vonAntrag, GSBESITZ: GSBESITZ, BESITZLISTE: BESITZLISTE, besitzZeilen: besitzZeilen, stand: stand, baujahr: baujahr, kmStand: kmStand, fahrt: fahrt, VERSICHERUNG: VERSICHERUNG, kgnr: kgnr, flaeche: flaeche, absenderWerte: absenderWerte, absenderAbgleich: absenderAbgleich, absenderAntwort: absenderAntwort, WOHNUNG: WOHNUNG, wohnort: wohnort, wohnortText: wohnortText, wohnungBisher: wohnungBisher, umzugOffen: umzugOffen, wohnungGilt: wohnungGilt, wohnungMerken: wohnungMerken, wohnungNeu: wohnungNeu, wohnungBestaetigt: wohnungBestaetigt, wohnungOhneMerker: wohnungOhneMerker, wohnungAngaben: wohnungAngaben, seit: seit, seitSetzen: seitSetzen, seitAlt: seitAlt, kindGeld: kindGeld, KINDERGELD: KINDERGELD, kindergeldFragen: kindergeldFragen, kindergeldAntwort: kindergeldAntwort, elternVon: elternVon, bekommtKindergeld: bekommtKindergeld, faktenAus: faktenAus, faktStand: faktStand, faktenOffen: faktenOffen, stimmtNicht: stimmtNicht, checkHinweise: checkHinweise, elternteilWoanders: elternteilWoanders, eigenesKonto: eigenesKonto, doppelt: doppelt, datumLage: datumLage, plz: plz, wer: wer, privatPassend: privatPassend, kennungen: kennungen, iban: iban, steuer: steuer, rente: rente, privatEintraege: privatEintraege, bestaetige: bestaetige, bestaetigt: bestaetigt, haushaltGeaendert: haushaltGeaendert, ausCheck: ausCheck, folgern: folgern, ausweis: ausweis, FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
+  return { quelleMerken: quelleMerken, quelleGilt: quelleGilt, quelleMonat: quelleMonat, quelleUmzug: quelleUmzug, nichtMehr: nichtMehr, menschNeu: menschNeu, menschGleich: menschGleich, menschMerken: menschMerken, menschKennt: kennt, besitzWeg: besitzWeg, besitzZurueck: besitzZurueck, passung: passung, ekLage: ekLage, ekPruefen: ekPruefen, ekAntwort: ekAntwort, versichert: versichert, vonAntrag: vonAntrag, GSBESITZ: GSBESITZ, BESITZLISTE: BESITZLISTE, besitzZeilen: besitzZeilen, stand: stand, baujahr: baujahr, kmStand: kmStand, fahrt: fahrt, VERSICHERUNG: VERSICHERUNG, kgnr: kgnr, flaeche: flaeche, absenderWerte: absenderWerte, absenderAbgleich: absenderAbgleich, absenderAntwort: absenderAntwort, WOHNUNG: WOHNUNG, wohnort: wohnort, wohnortText: wohnortText, wohnungBisher: wohnungBisher, umzugOffen: umzugOffen, wohnungGilt: wohnungGilt, wohnungMerken: wohnungMerken, wohnungNeu: wohnungNeu, wohnungBestaetigt: wohnungBestaetigt, wohnungOhneMerker: wohnungOhneMerker, wohnungAngaben: wohnungAngaben, seit: seit, seitSetzen: seitSetzen, seitAlt: seitAlt, kindGeld: kindGeld, KINDERGELD: KINDERGELD, kindergeldFragen: kindergeldFragen, kindergeldAntwort: kindergeldAntwort, elternVon: elternVon, bekommtKindergeld: bekommtKindergeld, faktenAus: faktenAus, faktStand: faktStand, faktenOffen: faktenOffen, stimmtNicht: stimmtNicht, checkHinweise: checkHinweise, elternteilWoanders: elternteilWoanders, eigenesKonto: eigenesKonto, doppelt: doppelt, datumLage: datumLage, plz: plz, wer: wer, privatPassend: privatPassend, kennungen: kennungen, iban: iban, steuer: steuer, rente: rente, privatEintraege: privatEintraege, bestaetige: bestaetige, bestaetigt: bestaetigt, haushaltGeaendert: haushaltGeaendert, ausCheck: ausCheck, folgern: folgern, ausweis: ausweis, FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
 })();
 if (typeof module !== 'undefined') module.exports = Akte;

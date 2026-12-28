@@ -1374,7 +1374,7 @@
   "karte.betrag.mind": "au moins env. {a} par mois",
   "cb.kindKrank": "Un enfant est malade en ce moment, et je ne peux donc pas aller travailler",
   "t.kkg.nurKrank": "Les indemnités pour enfant malade (Kinderkrankengeld) sont versées quand un enfant malade de moins de 12 ans doit être gardé à la maison. Si c'est le cas en ce moment, coche-le dans le questionnaire, à la rubrique des enfants.",
-  "gut.h": "Bon à savoir pour toutes les demandes",
+  "gut.h": "Bon à savoir",
   "sc.summary": "{n} champs, dont {m} avec une valeur tirée de ton test",
   "sc.abschreiben": "Tu peux recopier ceci directement",
   "sc.selbst.h": "Tu remplis ceci toi-même (à cocher)",
