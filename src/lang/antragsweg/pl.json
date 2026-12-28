@@ -7803,4 +7803,13 @@
 "Was mehrere Anträge brauchen, fragt SoLo nur einmal. Deshalb sind es zusammen {1} Fragen.":"To, czego potrzebuje kilka wniosków, SoLo pyta tylko raz. Dlatego pytań jest razem: {1}.",
 "Fehlt noch ({1})":"Jeszcze brakuje ({1})",
 "Das machst du von Hand ({1})":"To robisz odręcznie ({1})",
-"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"Odpowiedz na to, czego brakuje. Zależnie od odpowiedzi dojdą kolejne formularze."}
+"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"Odpowiedz na to, czego brakuje. Zależnie od odpowiedzi dojdą kolejne formularze.",
+"{1}: {2} für {3}":"{1}: {2} – {3}",
+"{1}: {2} für dich":"{1}: {2} dla ciebie",
+"Blatt zum Abschreiben: {1}":"Kartka do przepisania: {1}",
+"Blatt zum Abschreiben: {1} für {2}":"Kartka do przepisania: {1} – {2}",
+"Blatt zum Abschreiben: {1} für dich":"Kartka do przepisania: {1} dla ciebie",
+"Erst eine Frage klären: {1}":"Najpierw odpowiedz na jedno pytanie: {1}",
+"Noch nicht vollständig: {1}. Was fehlt, steht unten und auf dem ersten Blatt der Datei.":"Jeszcze niekompletne: {1}. To, czego brakuje, jest podane niżej i na pierwszej stronie pliku.",
+"(erst die offenen Fragen beantworten)":"(najpierw odpowiedz na otwarte pytania)",
+"{1} (erst die offenen Fragen beantworten)":"{1} (najpierw odpowiedz na otwarte pytania)"}

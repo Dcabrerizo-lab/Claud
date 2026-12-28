@@ -7803,4 +7803,13 @@
 "Was mehrere Anträge brauchen, fragt SoLo nur einmal. Deshalb sind es zusammen {1} Fragen.":"Ce este necesar pentru mai multe cereri, SoLo întreabă o singură dată. De aceea sunt în total {1} întrebări.",
 "Fehlt noch ({1})":"Mai lipsește ({1})",
 "Das machst du von Hand ({1})":"Asta faci de mână ({1})",
-"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"Răspunde la ce lipsește. În funcție de răspuns se mai adaugă formulare."}
+"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"Răspunde la ce lipsește. În funcție de răspuns se mai adaugă formulare.",
+"{1}: {2} für {3}":"{1}: {2} pentru {3}",
+"{1}: {2} für dich":"{1}: {2} pentru tine",
+"Blatt zum Abschreiben: {1}":"Foaie de copiat: {1}",
+"Blatt zum Abschreiben: {1} für {2}":"Foaie de copiat: {1} pentru {2}",
+"Blatt zum Abschreiben: {1} für dich":"Foaie de copiat: {1} pentru tine",
+"Erst eine Frage klären: {1}":"Răspunde mai întâi la o întrebare: {1}",
+"Noch nicht vollständig: {1}. Was fehlt, steht unten und auf dem ersten Blatt der Datei.":"Încă incomplet: {1}. Ce lipsește scrie mai jos și pe prima pagină a fișierului.",
+"(erst die offenen Fragen beantworten)":"(răspunde mai întâi la întrebările deschise)",
+"{1} (erst die offenen Fragen beantworten)":"{1} (răspunde mai întâi la întrebările deschise)"}

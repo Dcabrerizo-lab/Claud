@@ -11,7 +11,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), R = path.join(__dirname, '..'), src = (n) => require(path.join(R, 'src', n));
 const LESER = require('./formular-leser.js');
-const MIN = 25, MINLESEN = 4, ZIEL = path.join(R, 'src', 'formular-abhaengig.js');
+const MIN = 25, MINLESEN = 4, MINSTAMM = 80, ZIEL = path.join(R, 'src', 'formular-abhaengig.js');
 const ANTRAEGE = ['hauptantrag', 'kindergeld', 'kinderzuschlag', 'kiz-kurz', 'wohngeld', 'wbs', 'elterngeld', 'bafoeg', 'unterhaltsvorschuss', 'bildung', 'sozialhilfe', 'ausweis', 'landespflegegeld', 'jcmeldung', 'weiterbewilligung', 'anlagen', 'arbeitslosengeld', 'asylbewerberleistungen', 'pflegegrad', 'rundfunk', 'beratungshilfe', 'prozesskostenhilfe'];
 const LAENDER = ['BW', 'BY', 'BE', 'BB', 'HB', 'HH', 'HE', 'MV', 'NI', 'NW', 'RP', 'SL', 'SN', 'ST', 'SH', 'TH'], EIGEN = { wohngeld: ['BY', 'ST', 'NI', 'BW'], wbs: ['BY', 'BE', 'BB', 'BW', 'RP'], ausweis: ['BY', 'BE', 'BB', 'HE', 'NI'], landespflegegeld: ['BY'] };
 // Alles, was Einträge oder Fragen bestimmt. Kommentare und Leerraum zählen nicht mit
@@ -55,9 +55,12 @@ function probe(L, r, e, x, z) {
   try { const v = wuerfle(L, q, L.FP.kontext(f, x), z, x); if (v === undefined) return null; L.FP.antworten(r, f, x, v); const l = L.FP.offen(r, f); if (L.FP.passtNicht(f) || l.some((y) => L.FP.NICHT.test(y.grund || ''))) return null; return { e: f, offen: l, ende: l.some((y) => y.id === 'keinKind') }; } catch (_) { return null; }
 }
 function sammeln(name, sek, von) {
-  const L = laden(), r = antrag(L, name), FP = L.FP, bis = Date.now() + sek * 1000, o = { antrag: r.T.antrag, stand: stand(), haushalte: 0, schritte: 0, feld: {}, lesen: {}, folge: {}, neu: {}, fragen: {}, staende: {}, da: {} };
+  const L = laden(), r = antrag(L, name), FP = L.FP, bis = Date.now() + sek * 1000, o = { antrag: r.T.antrag, stand: stand(), haushalte: 0, schritte: 0, feld: {}, lesen: {}, folge: {}, neu: {}, fragen: {}, staende: {}, da: {}, stamm: {} };
   // Formulare, die es immer gibt, brauchen keine Frage dazu
-  const zaehlen = (e, E) => { const w = e.land + '/' + e.form; o.staende[w] = (o.staende[w] || 0) + 1; new Set(Object.keys(E).map((key) => FP.formTyp(key, E[key]))).forEach((t) => { const d = o.da[t] = o.da[t] || {}; d[w] = (d[w] || 0) + 1; }); };
+  const zaehlen = (e, E) => { const w = e.land + '/' + e.form; o.staende[w] = (o.staende[w] || 0) + 1; new Set(Object.keys(E).map((key) => FP.formTyp(key, E[key]))).forEach((t) => { const d = o.da[t] = o.da[t] || {}; d[w] = (d[w] || 0) + 1; });
+    // Steht in dem Feld immer wörtlich eine Stammangabe der antragstellenden Person oder der Person des Formulars?
+    if (z4++ % 3 === 0) Object.keys(E).forEach((key) => { const F = E[key], w4 = FP.stammwerte(e.a, F.x), t = o.stamm[FP.formTyp(key, F)] = o.stamm[FP.formTyp(key, F)] || {}; Object.keys(F.feld).forEach((k) => { const c = t[FP.tafelFeld(e.a, key, k)] = t[FP.tafelFeld(e.a, key, k)] || { n: 0 }; c.n++; Object.keys(w4).forEach((r4) => { if (w4[r4] === F.feld[k]) c[r4] = (c[r4] || 0) + 1; }); }); }); };
+  let z4 = 0;
   const schritt = (e, E, x, da, m) => { // Stand vorher, Einträge vorher, Frage, offene Knoten vorher, danach
     const kn = FP.knoten(x); o.schritte++; kn.forEach((n) => { o.fragen[n.id] = (o.fragen[n.id] || 0) + 1; });
     let N; try { N = m.ende ? {} : FP.eintraege(r, m.e); } catch (f) { if (/doppelt/.test(f.message)) throw f; return null; } if (m.ende) return null; // kein Antrag mehr möglich: Dann füllt SoLo nichts
@@ -95,23 +98,29 @@ function sammeln(name, sek, von) {
 }
 // ---------- Ausnahmen vom zweiten Kriterium ----------
 // Gelesen, aber ohne Wirkung auf genau diese Angaben. Nur Bekanntes wie Name und Geburtsdatum, jede Ausnahme einzeln begründet und geprüft (test/test-formulare-paket.js, „Ausnahme …“). Das erste Kriterium (nie geändert) gilt trotzdem
-const AUSNAHMEN = [];
+const AUSNAHMEN = [
+  { antrag: 'wohngeld', typ: /^WG:/, feld: /^#$/, frage: /^(?!wohnArt)/, grund: 'Lastenzuschuss statt Mietzuschuss gibt es nur, wenn wg.art „eigentum“ ist (WohngeldAntrag.wohnArt). Das setzt allein die Frage wohnArt; schonDa, ichBin und die Fragen zur Wohnung werden dafür mit gelesen, führen aber höchstens zu „Miete“ oder „noch offen“, beides Mietzuschuss' },
+  { antrag: 'wohngeld', typ: /^WGL:/, feld: /^#$/, frage: /^(?!wohnArt)/, grund: 'Wie oben: Ist wg.art „eigentum“, kann eine andere Antwort nur einen Widerspruch auslösen. Dann ist der Antrag gesperrt' }
+];
 function ausnahme(antrag, typ, k, q) { return AUSNAHMEN.some((x) => x.antrag === antrag && x.typ.test(typ) && x.feld.test(k) && x.frage.test(q)); }
 // ---------- Zusammenfassen ----------
 function zusammen(roh) {
   const alle = {}; roh.forEach((o) => {
-    const t = alle[o.antrag] = alle[o.antrag] || { stand: o.stand, haushalte: 0, schritte: 0, feld: {}, lesen: {}, folge: {}, neu: {}, fragen: {}, staende: {}, da: {} }; if (t.stand !== o.stand) throw new Error('Teile von verschiedenen Ständen: ' + o.antrag); t.haushalte += o.haushalte; t.schritte += o.schritte;
+    const t = alle[o.antrag] = alle[o.antrag] || { stand: o.stand, haushalte: 0, schritte: 0, feld: {}, lesen: {}, folge: {}, neu: {}, fragen: {}, staende: {}, da: {}, stamm: {} }; if (t.stand !== o.stand) throw new Error('Teile von verschiedenen Ständen: ' + o.antrag); t.haushalte += o.haushalte; t.schritte += o.schritte;
     ['feld', 'lesen'].forEach((w) => Object.entries(o[w]).forEach(([typ, f]) => { const a = t[w][typ] = t[w][typ] || {}; Object.entries(f).forEach(([k, c]) => { const b = a[k] = a[k] || {}; Object.entries(c).forEach(([q, d]) => { const g = b[q] = b[q] || [0, 0]; g[0] += d[0]; g[1] += d[1]; if (d[2] && !g[2]) g[2] = d[2]; }); }); }));
-    const plus = (a, b) => Object.entries(b).forEach(([k, v]) => { a[k] = (a[k] || 0) + v; }); plus(t.staende, o.staende); Object.entries(o.da).forEach(([k, d]) => plus(t.da[k] = t.da[k] || {}, d));
+    const plus = (a, b) => Object.entries(b).forEach(([k, v]) => { a[k] = (a[k] || 0) + v; }); plus(t.staende, o.staende); Object.entries(o.da).forEach(([k, d]) => plus(t.da[k] = t.da[k] || {}, d)); Object.entries(o.stamm).forEach(([k, d]) => { const a = t.stamm[k] = t.stamm[k] || {}; Object.entries(d).forEach(([f, c]) => plus(a[f] = a[f] || {}, c)); });
     Object.entries(o.folge).forEach(([q, f]) => { const a = t.folge[q] = t.folge[q] || {}; Object.entries(f).forEach(([z, w]) => { a[z] = (a[z] || 0) | w; }); }); Object.entries(o.neu).forEach(([v, w]) => { t.neu[v] = Object.assign(t.neu[v] || {}, w); });
   });
   const aus = {}; Object.keys(alle).sort().forEach((name) => {
-    const t = alle[name], fragen = {}, muster = [], nr = {}, formulare = {}; Object.values(t.feld).forEach((f) => Object.values(f).forEach((c) => Object.keys(c).forEach((q) => { fragen[q] = 0; }))); Object.keys(fragen).sort().forEach((q, i) => { fragen[q] = i; }); const breite = Math.ceil(Object.keys(fragen).length / 6);
+    const t = alle[name], fragen = {}, muster = [], nr = {}, formulare = {}, stamm = {}; Object.values(t.feld).forEach((f) => Object.values(f).forEach((c) => Object.keys(c).forEach((q) => { fragen[q] = 0; }))); Object.keys(fragen).sort().forEach((q, i) => { fragen[q] = i; }); const breite = Math.ceil(Object.keys(fragen).length / 6);
+    const lege = (b) => { const s = b.map((x) => String.fromCharCode(48 + x)).join(''); if (nr[s] === undefined) { nr[s] = muster.length; muster.push(s); } return nr[s]; };
     Object.keys(t.feld).sort().forEach((typ) => { const F = t.feld[typ], a = formulare[typ] = {}, immer = Object.entries(t.da[typ] || {}).every(([w, x]) => x === t.staende[w]);
       // Zeile einer Person nur als Ganzes: Ändert eine Frage mehrere verschiedene Angaben derselben Zeile, entscheidet sie, wer dort steht. Dann hängt die ganze Zeile an ihr
       const reihe = (k) => { const m = /^([A-Za-z_]*\d+)[_.]?([A-Za-z].*)$/.exec(k); return m ? m[1] : ''; }, wer = {}; Object.keys(F).forEach((k) => { const g = typ === 'blatt' ? '' : reihe(k); if (g) Object.entries(F[k]).forEach(([q, d]) => { if (d[1]) (wer[g + '\0' + q] = wer[g + '\0' + q] || []).push(k); }); });
-      Object.keys(F).sort().forEach((k) => { const b = new Array(breite).fill(0), g = typ === 'blatt' ? '' : reihe(k); Object.entries(F[k]).forEach(([q, d]) => { const y = ((t.lesen[typ] || {})[k] || {})[q] || [0, 0]; if (d[0] >= MIN && !d[1] && y[0] >= MINLESEN && (!y[1] || (k === '#' && immer) || ausnahme(name, typ, k, q)) && !(g && (wer[g + '\0' + q] || []).length > 1)) b[Math.floor(fragen[q] / 6)] |= 1 << (fragen[q] % 6); }); const s = b.map((x) => String.fromCharCode(48 + x)).join(''); if (nr[s] === undefined) { nr[s] = muster.length; muster.push(s); } a[k] = nr[s]; }); });
-    const neu = {}; Object.keys(t.neu).sort().forEach((v) => { neu[v] = Object.keys(t.neu[v]).sort(); }); aus[name] = { fragen, folge: t.folge, neu, formulare, muster };
+      Object.keys(F).sort().forEach((k) => { const b = new Array(breite).fill(0), g = typ === 'blatt' ? '' : reihe(k); Object.entries(F[k]).forEach(([q, d]) => { const y = ((t.lesen[typ] || {})[k] || {})[q] || [0, 0]; if (d[0] >= MIN && !d[1] && y[0] >= MINLESEN && (!y[1] || (k === '#' && immer) || ausnahme(name, typ, k, q)) && !(g && (wer[g + '\0' + q] || []).length > 1)) b[Math.floor(fragen[q] / 6)] |= 1 << (fragen[q] % 6); }); a[k] = lege(b);
+        // Ausnahme „Stammdaten“: nur das erste Kriterium, aber mit mehr Belegen (MINSTAMM); beim Eintragen vergleicht src/formulare-paket.js den Wert mit der eigenen Angabe der Person
+        const c = (t.stamm[typ] || {})[k], w = c && c.n >= MINSTAMM ? Object.keys(c).find((x) => x !== 'n' && c[x] === c.n) : ''; if (w) { const b2 = new Array(breite).fill(0); Object.entries(F[k]).forEach(([q, d]) => { if (d[0] >= MINSTAMM && !d[1]) b2[Math.floor(fragen[q] / 6)] |= 1 << (fragen[q] % 6); }); b.forEach((x, i) => { b2[i] |= x; }); (stamm[typ] = stamm[typ] || {})[k] = [w, lege(b2)]; } }); });
+    const neu = {}; Object.keys(t.neu).sort().forEach((v) => { neu[v] = Object.keys(t.neu[v]).sort(); }); aus[name] = { fragen, folge: t.folge, neu, formulare, stamm, muster };
   });
   return { aus, stand: roh[0].stand, zahl: Object.fromEntries(Object.entries(alle).map(([k, t]) => [k, [t.haushalte, t.schritte]])) };
 }

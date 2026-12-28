@@ -7803,4 +7803,13 @@
 "Was mehrere Anträge brauchen, fragt SoLo nur einmal. Deshalb sind es zusammen {1} Fragen.":"Waxa codsiyo badan u baahan yihiin SoLo hal mar oo keliya ayuu weydiinayaa. Sidaas darteed waa {1} su’aalood oo dhan.",
 "Fehlt noch ({1})":"Weli waa dhiman ({1})",
 "Das machst du von Hand ({1})":"Tan gacanta ayaad ku samaynaysaa ({1})",
-"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"Ka jawaab wixii dhiman. Jawaabta ayay ku xiran tahay in foomam kale lagu daro."}
+"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"Ka jawaab wixii dhiman. Jawaabta ayay ku xiran tahay in foomam kale lagu daro.",
+"{1}: {2} für {3}":"{1}: {2} ee {3}",
+"{1}: {2} für dich":"{1}: {2} adiga",
+"Blatt zum Abschreiben: {1}":"Warqadda laga koobiyo: {1}",
+"Blatt zum Abschreiben: {1} für {2}":"Warqadda laga koobiyo: {1} ee {2}",
+"Blatt zum Abschreiben: {1} für dich":"Warqadda laga koobiyo: {1} adiga",
+"Erst eine Frage klären: {1}":"Marka hore hal su’aal ka jawaab: {1}",
+"Noch nicht vollständig: {1}. Was fehlt, steht unten und auf dem ersten Blatt der Datei.":"Weli ma dhammaystirna: {1}. Wixii dhiman waxay ku qoran yihiin hoosta iyo bogga koowaad ee faylka.",
+"(erst die offenen Fragen beantworten)":"(marka hore ka jawaab su’aalaha furan)",
+"{1} (erst die offenen Fragen beantworten)":"{1} (marka hore ka jawaab su’aalaha furan)"}

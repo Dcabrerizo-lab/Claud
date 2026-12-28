@@ -10,7 +10,7 @@ const AKTE = /^(a|akte|alt|e|k|c|x|w)$/; // die ganze Akte oder ein Behälter: W
 const AUSNAHMEN = {
   unklar: 'src/personen-stand.js, Sperre vor jedem Antrag: Steht auf einer Karte noch derselbe Mensch? Ist das offen, ist der ganze Antrag gesperrt und es wird nichts eingetragen (Test [paket-teil] „offene Personenfrage sperrt alles“)',
   passend: 'src/personen-stand.js und Rechenteile: verwirft Angaben einer anderen Person. Ändert sich dadurch ein Eintrag, zeigt es das Ausprobieren (erstes Kriterium)',
-  aktuell: 'Rechenteile: verwirft Veraltetes am Monatswechsel; die Frage „Stimmt das noch?“ wird mit ausprobiert', gueltige: 'wie passend und aktuell', sauber: 'src/akte-anlagen.js, wie passend'
+  aktuell: 'Rechenteile: verwirft Veraltetes am Monatswechsel; die Frage „Stimmt das noch?“ wird mit ausprobiert', art: 'src/wohngeld-antrag.js: Mietzuschuss oder Lastenzuschuss, also welches Formular. Ob es dieses Formular bleibt, steht unter „#“; ist das offen, wird ohnehin nichts eingetragen (Test „E3“)', gueltige: 'wie passend und aktuell', sauber: 'src/akte-anlagen.js, wie passend'
 };
 let an = null; // { liest: [], legt: [], nr }
 

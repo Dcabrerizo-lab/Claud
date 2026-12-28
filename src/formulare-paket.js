@@ -64,6 +64,15 @@ var FormularePaket = (function () {
   function tafelFeld(a, key, k) {
     if (key !== BLATT) return k; var t = k; (a.personen || []).forEach(function (p, i) { [txt(txt(p.vor) + ' ' + txt(p.nach)), txt(p.vor)].forEach(function (n) { if (n.length > 1) t = t.split(n).join('{' + rolle(a, i) + '}'); }); }); return t.replace(/\d+/g, '#');
   }
+  // Stammdaten: Der Eintrag ist wörtlich das, was die Person über sich selbst eingegeben hat (0 = antragstellende Person, F = Person dieses Formulars).
+  // Die Tabelle nennt solche Felder (stamm). Vor dem Eintragen wird noch einmal verglichen: So kann dort nie die Angabe einer anderen Person stehen
+  function stammwerte(a, x) {
+    var o = {}, leute = [['0', (a.personen || [])[0]]].concat(x.person ? [['F', (a.personen || [])[x.person]]] : []); leute.forEach(function (y) {
+      var p = y[1] || {}, d = function (k, l) { l = l.map(txt); if (l.every(Boolean)) o[y[0] + k] = l.join(''); }; ['nach', 'vor', 'geb', 'geburtsort', 'staat', 'str', 'nr', 'plz', 'ort', 'tel', 'kasse'].forEach(function (f) { d(f, [p[f]]); });
+      var v = function (k, l) { if (l.every(txt)) o[y[0] + k] = l.map(txt); }; v('nach, vor', [p.nach, p.vor]); v('vor nach', [p.vor, p.nach]); v('str nr', [p.str, p.nr]); v('plz ort', [p.plz, p.ort]); v('str nr, plz ort', [p.str, p.nr, p.plz, p.ort]);
+      Object.keys(o).forEach(function (k) { if (Array.isArray(o[k])) o[k] = o[k].length === 4 ? o[k][0] + ' ' + o[k][1] + ', ' + o[k][2] + ' ' + o[k][3] : o[k].join(/, /.test(k) ? ', ' : ' '); });
+    }); return o;
+  }
   function bit(s, n) { var c = s.charCodeAt(Math.floor(n / 6)); return c === c && (((c - 48) >> (n % 6)) & 1) === 1; }
   // Alle Fragen, die offen sind oder durch Antworten noch dazukommen können. t.folge[id|rolle] = { Ziel: Bit 1 = ohne Antwort neu, 2 = Antwort verworfen, 4 = andere Person möglich }
   function erreichbar(r, e, t, l0) {
@@ -88,7 +97,7 @@ var FormularePaket = (function () {
     erg.gesperrt = l.some(function (x) { return NICHT.test(x.grund || ''); }); erg.keinKind = l.some(function (x) { return x.id === 'keinKind'; }); if (erg.gesperrt || erg.keinKind) return erg;
     var basis = eintraegeVon(r, e), t = TAB()[o.T.antrag] || { fragen: {}, folge: {}, formulare: {}, neu: {} }, l1 = l.length ? erreichbar(r, e, t, l) : [];
     // Kann das Feld k noch von einer dieser Fragen abhängen?
-    var frei = function (key, F, k, fragen) { if (!fragen.length) return true; var tf = t.formulare[formTyp(key, F)], s = tf && tf[tafelFeld(e.a, key, k)]; if (s === undefined) return false; var bits = t.muster[s]; return fragen.every(function (n) { var nr = t.fragen[sicht(e.a, F.x, n)]; return nr !== undefined && bit(bits, nr); }); };
+    var frei = function (key, F, k, fragen) { if (!fragen.length) return true; var tf = t.formulare[formTyp(key, F)], s = tf && tf[tafelFeld(e.a, key, k)]; if (s === undefined) return false; var bits = t.muster[s], st = ((t.stamm || {})[formTyp(key, F)] || {})[tafelFeld(e.a, key, k)]; if (st && stammwerte(e.a, F.x)[st[0]] === F.feld[k]) bits = t.muster[st[1]]; return fragen.every(function (n) { var nr = t.fragen[sicht(e.a, F.x, n)]; return nr !== undefined && bit(bits, nr); }); };
     Object.keys(basis).forEach(function (key) {
       var F = basis[key], hand = [], gut = function (k) { return frei(key, F, k, l1); }; if (key === BLATT) { erg.blatt = {}; Object.keys(F.feld).forEach(function (k) { if (gut(k)) erg.blatt[k] = F.feld[k]; }); return; }
       try { hand = r.N.vonHand(e, F.x); } catch (_) { hand = ['unterschrift']; } var fest = gut('#'), klaeren = fest ? [] : l.filter(function (x) { return !frei(key, F, '#', erreichbar(r, e, t, [x])); });
@@ -100,6 +109,6 @@ var FormularePaket = (function () {
   // Nachschlagen dauert Millisekunden; das Versprechen bleibt, damit die Seite vorher „Einen Moment“ zeichnen kann. gilt() false = verworfen
   function langsam(o, gilt, sofort) { return new Promise(function (gut, schlecht) { var los = function () { if (!gilt()) { gut(null); return; } try { gut(rechnen(o)); } catch (f) { schlecht(f); } }; if (sofort) los(); else setTimeout(los, 0); }); }
   return { langsam: langsam, rechnen: rechnen, blattSicher: blattSicher, blattFelder: blattFelder, feldVon: feldVon, inhalt: inhalt, formKey: formKey, elternteil: elternteil, frage: frage, kontext: kontext, offen: offen, passtNicht: passtNicht, antworten: antworten, eintraege: eintraegeVon, KEINE: KEINE, NICHT: NICHT,
-    knoten: knoten, rolle: rolle, sicht: sicht, formTyp: formTyp, tafelFeld: tafelFeld, beantwortet: beantwortet, mitTafel: function (t) { tafel = t; } };
+    knoten: knoten, rolle: rolle, sicht: sicht, formTyp: formTyp, tafelFeld: tafelFeld, stammwerte: stammwerte, beantwortet: beantwortet, mitTafel: function (t) { tafel = t; } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FormularePaket;
