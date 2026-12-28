@@ -7803,4 +7803,6 @@
 "Was mehrere Anträge brauchen, fragt SoLo nur einmal. Deshalb sind es zusammen {1} Fragen.":"Те, що потрібно для кількох заяв, SoLo питає лише один раз. Тому всього запитань: {1}.",
 "Fehlt noch ({1})":"Ще бракує ({1})",
 "Das machst du von Hand ({1})":"Це ти робиш від руки ({1})",
-"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"Дай відповідь на те, чого бракує. Залежно від відповіді додадуться інші формуляри."}
+"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"Дай відповідь на те, чого бракує. Залежно від відповіді додадуться інші формуляри.",
+"{1} selbst":"{1} особисто",
+"Diese Person selbst":"Ця людина особисто"}

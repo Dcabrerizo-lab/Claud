@@ -7803,4 +7803,6 @@
 "Was mehrere Anträge brauchen, fragt SoLo nur einmal. Deshalb sind es zusammen {1} Fragen.":"Birden fazla başvuru için gereken bilgiyi SoLo yalnızca bir kez sorar. Bu yüzden toplam {1} soru var.",
 "Fehlt noch ({1})":"Hâlâ eksik ({1})",
 "Das machst du von Hand ({1})":"Bunu elle yaparsın ({1})",
-"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"Eksik olanları yanıtla. Yanıta göre başka formlar da eklenir."}
+"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"Eksik olanları yanıtla. Yanıta göre başka formlar da eklenir.",
+"{1} selbst":"{1} kendisi",
+"Diese Person selbst":"Bu kişinin kendisi"}

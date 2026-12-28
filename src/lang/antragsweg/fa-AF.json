@@ -7803,4 +7803,6 @@
 "Was mehrere Anträge brauchen, fragt SoLo nur einmal. Deshalb sind es zusammen {1} Fragen.":"آنچه چند درخواست ضرورت دارند، SoLo فقط یک بار می‌پرسد. به همین خاطر در مجموع {1} سؤال است.",
 "Fehlt noch ({1})":"هنوز کم است ({1})",
 "Das machst du von Hand ({1})":"این را با دست انجام می‌دهید ({1})",
-"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"به آنچه کم است جواب بدهید. نظر به جواب، فورمه‌های دیگر اضافه می‌شود."}
+"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"به آنچه کم است جواب بدهید. نظر به جواب، فورمه‌های دیگر اضافه می‌شود.",
+"{1} selbst":"خود {1}",
+"Diese Person selbst":"خود این شخص"}

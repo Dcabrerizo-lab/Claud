@@ -7803,4 +7803,6 @@
 "Was mehrere Anträge brauchen, fragt SoLo nur einmal. Deshalb sind es zusammen {1} Fragen.":"ما تحتاجه عدة طلبات يسأل عنه SoLo مرة واحدة فقط. لذلك عدد الأسئلة معًا {1}.",
 "Fehlt noch ({1})":"ما زال ناقصًا ({1})",
 "Das machst du von Hand ({1})":"هذا تفعله بيدك ({1})",
-"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"أجب عمّا ينقص. وحسب الإجابة تُضاف استمارات أخرى."}
+"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"أجب عمّا ينقص. وحسب الإجابة تُضاف استمارات أخرى.",
+"{1} selbst":"{1} نفسه/نفسها",
+"Diese Person selbst":"هذا الشخص نفسه"}

@@ -7803,4 +7803,6 @@
 "Was mehrere Anträge brauchen, fragt SoLo nur einmal. Deshalb sind es zusammen {1} Fragen.":"To, czego potrzebuje kilka wniosków, SoLo pyta tylko raz. Dlatego pytań jest razem: {1}.",
 "Fehlt noch ({1})":"Jeszcze brakuje ({1})",
 "Das machst du von Hand ({1})":"To robisz odręcznie ({1})",
-"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"Odpowiedz na to, czego brakuje. Zależnie od odpowiedzi dojdą kolejne formularze."}
+"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"Odpowiedz na to, czego brakuje. Zależnie od odpowiedzi dojdą kolejne formularze.",
+"{1} selbst":"{1} osobiście",
+"Diese Person selbst":"Ta osoba osobiście"}

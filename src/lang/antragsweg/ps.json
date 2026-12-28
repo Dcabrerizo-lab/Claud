@@ -7803,4 +7803,6 @@
 "Was mehrere Anträge brauchen, fragt SoLo nur einmal. Deshalb sind es zusammen {1} Fragen.":"هغه څه چې څو غوښتنلیکونه ورته اړتیا لري، SoLo یوازې یو ځل پوښتي. له همدې امله ټولې {1} پوښتنې دي.",
 "Fehlt noch ({1})":"لا کم دي ({1})",
 "Das machst du von Hand ({1})":"دا تاسو په لاس کوئ ({1})",
-"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"هغه څه ته ځواب ورکړئ چې کم دي. د ځواب له مخې نورې فورمې ورزیاتېږي."}
+"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"هغه څه ته ځواب ورکړئ چې کم دي. د ځواب له مخې نورې فورمې ورزیاتېږي.",
+"{1} selbst":"{1} پخپله",
+"Diese Person selbst":"دا کس پخپله"}

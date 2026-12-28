@@ -7803,4 +7803,6 @@
 "Was mehrere Anträge brauchen, fragt SoLo nur einmal. Deshalb sind es zusammen {1} Fragen.":"То, что нужно для нескольких заявлений, SoLo спрашивает только один раз. Поэтому всего вопросов: {1}.",
 "Fehlt noch ({1})":"Ещё не хватает ({1})",
 "Das machst du von Hand ({1})":"Это ты делаешь от руки ({1})",
-"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"Ответь на то, чего не хватает. В зависимости от ответа добавятся другие формуляры."}
+"Beantworte noch, was fehlt. Je nach Antwort kommen weitere Formulare dazu.":"Ответь на то, чего не хватает. В зависимости от ответа добавятся другие формуляры.",
+"{1} selbst":"{1} лично",
+"Diese Person selbst":"Этот человек лично"}
