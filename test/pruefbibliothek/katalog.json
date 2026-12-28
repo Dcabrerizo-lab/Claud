@@ -9970,6 +9970,25 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "rr-formulare-einstieg",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Kasten oben im Ergebnis: ein Hauptknopf „Formulare jetzt ansehen“; „Als Erstes: …“ entfällt nur, wenn es die Überschrift wiederholt, nie wenn es eine andere Leistung nennt [formulare-einstieg]",
+   "herkunft": "CI-Befund 28.12.2026: Ergebnisseite über der Textgrenze",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-formulare-einstieg.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

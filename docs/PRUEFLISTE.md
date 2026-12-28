@@ -1580,6 +1580,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | „Formular ansehen“: „Größer“ verzerrt nicht; Tippen auf einen Punkt oder eine Nummer führt zur Frage und zurück an dieselbe Stelle, auch mit der Zurück-Taste; ohne Netz klarer Satz und „Noch einmal versuchen“ (28.12.2026) | ✓ | `formular-ansicht` |
 | Beratung am PC: „Formulare jetzt ansehen“ im Reiter „Anträge“ öffnet den richtigen Fall, Zurück führt dorthin (28.12.2026) | ✓ | `ap-formulare` |
 | Vorauswahl der Formulare: Grundsicherungsgeld nie neben Kinderzuschlag oder Wohngeld, nichts gesperrt, Hinweis bei Unsicherem (Rechtsprüfung 28.12.2026) | ✓ | `formulare-vorwahl` |
+| Ergebnis: kein doppelter Satz unter dem Hauptknopf, andere Leistung bleibt genannt (28.12.2026) | ✓ | `formulare-einstieg` |
 | Arbeitslosengeld: Meldefristen stehen im Blatt, auch wenn „Für wen?“ oder „gemeldet?“ offen oder veraltet ist (28.12.2026) | ✓ | `algantrag` |
 | Zurück im selben Augenblick wie eine neue Seite geht nur eine Ebene hoch (Fund 28.12.2026) | ✓ | `menue` |
 | Teilweise gefülltes Formular: nur, was feststeht; kein „Nein“ ohne Antwort, keine Zahl, die sich noch ändert; BAföG: jedes Elternteil hat sein eigenes Formblatt 3 (David 28.12.2026, Prüfung E1 bis E4) | ✓ | `paket-teil` |
