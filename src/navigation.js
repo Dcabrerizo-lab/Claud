@@ -85,6 +85,11 @@ var Navigation = (function () {
   // Wer schon weitertippt, rollt oder eine Taste drückt, bestimmt selbst: Danach springt die Seite nicht mehr unter dem Finger weg (Fund 28.12.2026: Nach „Zurück“ ging ein schneller Tipp auf
   // die nächste Kachel ins Leere, weil die Seite 60 ms später noch einmal rollte)
   function halt() { stelle.nr++; }
+  // Führt ein Knopf quer in einen anderen Bereich (Meine Anträge → Antragsmappe unter „Leistungen“), hat der Verlauf dafür keine tiefere Ebene. Die Stelle dann je Seite merken,
+  // einmal einsetzen, beim Weg über Menü oder Logo vergessen (Fund 28.12.2026, Test [erg-rueckweg])
+  var quer = {};
+  function merkeQuer(cur, e) { if (!klick || zurueckLauf || e.pfad === cur.pfad) return; if (!klick.frei) quer = {}; else if (klick.pfad === cur.pfad) quer[cur.pfad] = klick; }
+  function querZurueck(von) { var p = ebene().pfad, s = quer[p]; if (p === von || !s) return; delete quer[p]; stelle(s); }
   function gleich(a, b) { return a && b && a.pfad === b.pfad && a.tiefe === b.tiefe; }
 
   // Stand der App mit dem Verlauf abgleichen. nachVor: nach Vorwärts nicht zurückspringen, nur ersetzen.
@@ -101,6 +106,7 @@ var Navigation = (function () {
     if (!(hs && hs.solo === sitzung)) { k++; st.length = k; st[k] = e; setze('replaceState', e, k); return; }
     if (gleich(e, cur)) { if (location.hash !== adresse(e)) setze('replaceState', e, k); return; }
     if (e.tiefe > cur.tiefe) { if (klick && klick.pfad === cur.pfad) cur.stelle = klick; k++; st.length = k; st[k] = e; setze('pushState', e, k); return; }
+    if (!nachVor) merkeQuer(cur, e);
     if (e.tiefe === cur.tiefe || nachVor || k === 0) { st[k] = e; setze('replaceState', e, k); return; }
     // höher: im Verlauf zurück bis zum Eintrag dieser Ebene (größter Eintrag mit Tiefe <= neue Tiefe)
     var j = k - 1; while (j > 0 && st[j].tiefe > e.tiefe) j--;
@@ -136,10 +142,10 @@ var Navigation = (function () {
     var n = s.i, sp = spaet; spaet = null;
     if (sp && n === sp.j && n < k) { k = n; st[k] = sp.e; setze('replaceState', sp.e, k); abgleich(false); return; }
     if (n < k) {
-      var schritte = k - n, alt = st[n]; k = n; st[n] = { pfad: s.p, tiefe: s.t };
+      var schritte = k - n, alt = st[n], von = ebene().pfad; k = n; st[n] = { pfad: s.p, tiefe: s.t };
       for (var i = 0; i < schritte; i++) if (!eineEbeneHoch()) break;
       if (alt && alt.stelle && ebene().pfad === alt.pfad) { st[n].stelle = alt.stelle; stelle(alt.stelle); }
-      abgleich(false);
+      zurueckLauf = true; try { abgleich(false); } finally { zurueckLauf = false; } querZurueck(von);
     } else if (n > k) {
       k = n; st[n] = { pfad: s.p, tiefe: s.t };
       if (app.vor) try { app.vor(String(s.p).replace(BLATT, '').replace(STUFE, '')); } catch (x) { /* Ebene nicht mehr da */ }
@@ -153,8 +159,8 @@ var Navigation = (function () {
   // Zurück-Knopf, Android-Taste, Rand-Wischen: eine Ebene hoch. false: schon ganz oben (Start)
   function zurueck() {
     if (!app) return false;
-    if (!eineEbeneHoch()) return false;
-    zurueckLauf = true; try { abgleich(false); } finally { zurueckLauf = false; }
+    var von = ebene().pfad; if (!eineEbeneHoch()) return false;
+    zurueckLauf = true; try { abgleich(false); } finally { zurueckLauf = false; } querZurueck(von);
     return true;
   }
 
