@@ -50,9 +50,10 @@ var PersonenStand = (function () {
   }
   // zusatz: Personen außerhalb der Akte merkt sich der Bereich selbst
   function fraglich(a, bereich, zusatz) { var s = (a.personenStand || {})[bereich] || {}; return unklar(a).concat(Object.keys(zusatz || {}).filter(function (id) { return zusatz[id] && !(s.anders || {})[id] && zweifel((s.karten || {})[id], zusatz[id]); })); }
+  // fort: Die Karte der Partnerin oder des Partners ist weg oder durch eine neue ersetzt. Dann gilt für Angaben außerhalb der Karte dasselbe wie bei einem anderen Menschen
   function wechsel(a, bereich, zusatz, auchFraglich) {
     var s = (a.personenStand || {})[bereich], l = alle(a, zusatz), neu = s ? Object.keys(s.anders || {}).filter(function (id) { return l[id]; }) : [], p = partner(a), id = p ? p.id || '' : ''; if (auchFraglich) fraglich(a, bereich, zusatz).forEach(function (x) { if (neu.indexOf(x) < 0) neu.push(x); });
-    return (s && s.partner !== id) || (id && neu.indexOf(id) >= 0) ? { partner: true, karten: neu } : neu.length ? { partner: false, karten: neu } : null;
+    return (s && s.partner !== id) || (id && neu.indexOf(id) >= 0) ? { partner: true, karten: neu, fort: !!(s && s.partner && s.partner !== id) } : neu.length ? { partner: false, karten: neu } : null;
   }
   function merke(a, bereich, zusatz) {
     var ps = a.personenStand = a.personenStand || {}, alt = ps[bereich] || {}, p = partner(a), k = {};
@@ -192,7 +193,7 @@ var PersonenStand = (function () {
       hilfe: function (k) {
         var v = alt(k), n = teile(karte(k).p), id = karte(k).id, m = (k.a.personenStand || {}).karte, frueher = !karte(k).z && !!v && !ohneName(v) && (!m || (m.alt || {})[id]); if (frueher) { var h = 'Vorher: ' + v[0] + '. Jetzt: ' + n[0] + '. Hast du alle Angaben schon geändert? Dann wähle „Nein“.'; return h.length > 140 ? 'Hast du alle Angaben schon geändert? Dann wähle „Nein“.' : h; }
         var t = v && !ohneName(v) ? 'Vorher: ' + v[0] + (v[2] ? ', geboren am ' + v[2] : '') + '. Jetzt: ' + n[0] + (n[2] ? ', geboren am ' + n[2] : '') + '.' : ''; return t.length > 140 ? 'Der Vorname ist anders als bei deinen letzten Antworten.' : t; },
-      wahl: function (k) { return [['ja', kind(k) ? 'Ja, ein anderes Kind' : 'Ja, eine andere Person', 'Dann fragen wir die Angaben dazu neu'], ['nein', 'Nein, ich habe nur etwas berichtigt', 'Alle Antworten bleiben']]; },
+      wahl: function (k) { return [['ja', kind(k) ? 'Ja, ein anderes Kind' : 'Ja, eine andere Person', 'Dann fragen wir die Angaben dazu neu, auch einige zum Haushalt'], ['nein', 'Nein, ich habe nur etwas berichtigt', 'Alle Antworten bleiben']]; },
       lies: function (k) { return entschieden(k.a, karte(k).id) ? 'ja' : undefined; }, setz: function (k, v) { var c = karte(k); entscheide(k.a, c.id, v !== 'ja', c.z); } };
   }
   // Andere Person auf der ersten Karte: Alles, was „zu mir“ meint, gehört zur alten (Verhältnis zum Kind und zu anderen, Wohnen, Arbeit der Eltern). „Zum Partner“ bleibt

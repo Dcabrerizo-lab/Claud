@@ -45,7 +45,7 @@ var AntragLeseblatt = (function () {
   }
   function sammeln(o) { // o: { box, modul, tabelle (oder null), name, stelle }
     var m = o.modul, aus = { name: o.name, gruppen: [], tun: [], stelle: abgabe(o.stelle), abschreiben: !!o.abschreiben };
-    if (o.tabelle) { aus.gruppen = m.uebersicht(o.tabelle).map(function (g) { return { titel: g.titel, zeilen: g.zeilen.filter(function (z) { return !GEHEIM.test(z[0]); }).map(function (z) { return z[2] ? [z[0], [z[1], z[2]].filter(Boolean)] : z; }) }; }); aus.tun = tunVonSchluss(o.box); }
+    if (o.tabelle) { aus.gruppen = m.uebersicht(o.tabelle).map(function (g) { return { titel: g.titel, zeilen: g.zeilen.filter(function (z) { return !GEHEIM.test(z[0]); }).map(function (z) { return z.length > 2 ? [z[0], z.slice(1).filter(Boolean)] : z; }) }; }); aus.tun = tunVonSchluss(o.box); }
     else {
       var liste = [].slice.call(o.box.querySelectorAll('.aw-form li')).map(deutsch).filter(function (t, i, l) { return l.indexOf(t) === i; }), offen = [].slice.call(o.box.querySelectorAll('.aw-offen .aw-luecke')).map(deutsch);
       var x = m.leseDaten(), un = []; m.sichtbar().forEach(function (s) { m.gehe(s); if (m.seite() !== s) return; /* erst klären, wer auf der Karte steht */ var h = o.box.querySelector('h2'), fest = x.unbestaetigt.indexOf(s) < 0, z = s === 'haushalt' ? x.haushalt : seiteLesen(o.box, m, fest); if (!fest && h) un.push(deutsch(h)); if (z.length) aus.gruppen.push({ titel: h ? deutsch(h) : '', zeilen: z }); }); m.gehe('paket'); if (x.geschlecht.length) aus.gruppen.push({ titel: 'Geschlecht', zeilen: x.geschlecht });

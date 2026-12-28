@@ -7,7 +7,7 @@
 // Grundsätze wie src/akte.js: nie raten, offene Frage nie „nein“, nie Unterschrift, ihr Datum oder Einwilligung. Rentennummer des anderen Elternteils nur von Hand.
 var UvgAntrag = (function () {
   'use strict';
-  /* global Akte, AkteAnlagen, AntragBogen, UvgFelder, Gehoert, PersonenStand */
+  /* global Akte, Gleich, AkteAnlagen, AntragBogen, UvgFelder, Gehoert, PersonenStand */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
   var B = typeof AntragBogen !== 'undefined' ? AntragBogen : node ? require('./antrag-bogen.js') : null, UF = typeof UvgFelder !== 'undefined' ? UvgFelder : node ? require('./uvg-felder.js') : null;
   var PS = function () { return typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('./personen-stand.js') : null; }, GE = function () { return typeof Gehoert !== 'undefined' ? Gehoert : node ? require('./gehoert.js') : null; };
@@ -160,6 +160,10 @@ var UvgAntrag = (function () {
       ['vor', 'nach', 'geb'].forEach(function (k, i) { if (t[i] === '?') delete x[k]; /* Name ging bei der Weitergabe nicht mit (src/akte-auszug.js) */ else if (t[i]) x[k] = t[i]; }); kinder(a).forEach(function (y) { if ((y.p.uvg || {}).elternteil === w.elternteil) elternteilWaehlen(a, y.i, 'e' + n); });
     } }, w);
   }
+  // Nennen zwei Angaben sicher verschiedene Menschen? Anderer Vorname oder anderes Geburtsdatum; Fehlendes sagt nichts
+  function andererMensch(x, y) { var GL = typeof Gleich !== 'undefined' ? Gleich : require('./gleich.js'), g = [x, y].map(function (o) { return A().datum((o || {}).geb); }), v = [x, y].map(function (o) { return txt((o || {}).vor); }); return (!!v[0] && !!v[1] && !GL.name(v[0], v[1])) || (!!g[0] && !!g[1] && g[0] !== g[1]); }
+  // Ist offen, ob beim anderen Elternteil jetzt jemand anderes steht? Dann sind Name und übrige Angaben vielleicht von zwei Menschen: nicht vorschlagen (src/fragen-bekannt.js)
+  function elternteilOffen(a, id) { var x = ((a.uvg || {}).eltern || {})[id]; return !!x && GE().wartet(elternteilBezug(a, x, { bereich: 'elternteil', elternteil: id })).length > 0; }
   // Angaben, die zu einer anderen gehören (src/gehoert.js) → [{ id, seite, person | bereich, elternteil, o, … }]. Rein lesend
   function bezuege(a) {
     var l = [], m = a.uvg || null, e = (m || {}).eltern || {}, leute = a.personen || [], pa = leute.filter(function (p, i) { return i && p.rolle === 'partner'; })[0], wer = [pa ? pa.id || 'ohne Kennung' : 'keine', (leute[0] || {}).familienstand];
@@ -383,6 +387,6 @@ var UvgAntrag = (function () {
     { id: 'UVG-BW-2026-01', art: 'UVG', name: 'Antrag auf Leistungen nach dem UVG (EfA-Version)', stand: 'Januar 2026 (Niedersachsen, Göppingen, Esslingen)', pruef: [[351, '5788e3585de7c']], vorbelegt: ['PDFOBJ92', 'PDFOBJ93'], felder: UF.felder(NR, NUR_2026, 'BW') },
     { id: 'UVG-BY-2026-01', art: 'UVG', name: 'Antrag auf Leistungen nach dem UVG (EfA-Version), Rosenheim', stand: 'Januar 2026', pruef: [[332, '43852d1ba45a4']], felder: UF.felder(NR, NUR_2026, 'BY') }
   ];
-  return { FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, GRUPPEN: GRUPPEN, NR: NR, STATUS: STATUS, FEST: FEST, VOM_ELTERNTEIL: VOM_ELTERNTEIL, ORT: ORT, geheim: geheim, HINWEISE: HINWEISE, elternteilWaehlen: elternteilWaehlen, elternteilOk: elternteilOk, bestaetige: bestaetige, bezuege: bezuege, kontext: kontext, aufraeumen: aufraeumen, kinder: kinder, auswahl: auswahl, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt };
+  return { elternteilOffen: elternteilOffen, andererMensch: andererMensch, FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, GRUPPEN: GRUPPEN, NR: NR, STATUS: STATUS, FEST: FEST, VOM_ELTERNTEIL: VOM_ELTERNTEIL, ORT: ORT, geheim: geheim, HINWEISE: HINWEISE, elternteilWaehlen: elternteilWaehlen, elternteilOk: elternteilOk, bestaetige: bestaetige, bezuege: bezuege, kontext: kontext, aufraeumen: aufraeumen, kinder: kinder, auswahl: auswahl, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = UvgAntrag;
