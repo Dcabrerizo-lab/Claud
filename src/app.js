@@ -3725,6 +3725,8 @@
     if (rsAnsicht && beratung) { beratungGemerkt = true; beratungSetzen(false, false); }
     if (!rsAnsicht) Store.get('lotse.beratung', function (v) { if (v === '1') beratungGemerkt = true; });
     blaetterZu(); // Ansicht für Ratsuchende an/aus: nichts aus der vorigen Ansicht offen lassen
+    // Nach einem Neustart ist ein leerer Vorgang offen: zurück in den Fall, der gezeigt wurde (src/vorgaenge.js gezeigt)
+    if (tresor && tresor.bereit && tresor.bereit()) { flush(); var gez = tresor.gezeigt(rsAnsicht); if (!rsAnsicht && gez) vgOeffnen(gez); }
     if (rsAnsicht) rsMeldungenWeg();
     fachPruefen(); rsNeuZeichnen();
     rsHinweisZu(); usZeigen('einst', '', false);

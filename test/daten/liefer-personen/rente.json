@@ -1,0 +1,733 @@
+{
+ "hinweis": "Erfundene Person. Alles, was sie in SoLo eingegeben hat, in der Reihenfolge der Seiten, dazu die Adressen der leeren amtlichen Vordrucke mit einer Prüfzahl aus gedrucktem Text und Feldern (inhalt). Zweitprüfung ohne SoLo: Vordruck laden, aus diesen Eingaben von Hand ableiten, was in jedes Feld gehört, erst danach mit test/daten/liefer-pdf/<Person>.json vergleichen. Gleiches gilt für spätere Anträge: Angaben aus früheren Abschnitten sind bekannt und werden nicht noch einmal gefragt. nr: die wievielte Karte mit derselben Überschrift. Wo nichts eingegeben wurde, darf im Vordruck nichts stehen, außer es folgt zwingend.",
+ "check": {
+  "eingaben": [
+   {
+    "seite": "Dein Check / Lebst du allein oder mit Partner oder Partnerin?",
+    "wer": "",
+    "frage": "Lebst du allein oder mit Partner oder Partnerin?",
+    "antwort": "Allein (mit oder ohne Kinder)"
+   },
+   {
+    "seite": "Dein Check / Trifft etwas davon zu?",
+    "wer": "",
+    "frage": "Trifft etwas davon zu?",
+    "antwort": "Jemand hat einen Pflegegrad oder hat ihn beantragt"
+   },
+   {
+    "seite": "Dein Check / Trifft etwas davon zu?",
+    "wer": "",
+    "frage": "Trifft etwas davon zu?",
+    "antwort": "nicht angetippt: Jemand ist schwanger, oder ein Baby ist da oder kommt bald · Weitere Erwachsene wohnen bei dir (zum Beispiel Kinder ab 18, Verwandte, WG) · Jemand hat eine Behinderung · Jemand kann wegen Krankheit oder Behinderung nur eingeschränkt arbeiten · Jemand braucht wegen einer Krankheit eine teure Ernährung · Jemand ist arbeitslos, bald arbeitslos oder krankgeschrieben · Jemand ist in Ausbildung oder Studium · Jemand hat ein zweites Einkommen (zum Beispiel einen Minijob neben Lohn oder Rente) · Du wohnst im eigenen Haus oder in der eigenen Wohnung · Das Warmwasser kommt aus einem Boiler oder Durchlauferhitzer in der Wohnung · Du zahlst Unterhalt an Menschen außerhalb des Haushalts · Im Haushalt gibt es ein Auto · Du kommst aus einem anderen EU-Land, bist im Asylverfahren oder geduldet · Nichts davon",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Dein Check / In welchem Jahr ist die älteste erwachsene Person im Haushalt geboren?",
+    "frage": "In welchem Jahr ist die älteste erwachsene Person im Haushalt geboren?",
+    "antwort": "1950"
+   },
+   {
+    "seite": "Dein Check / Hat jemand im Haushalt einen Pflegegrad?",
+    "wer": "",
+    "frage": "Hat jemand im Haushalt einen Pflegegrad?",
+    "antwort": "Pflegegrad 2"
+   },
+   {
+    "seite": "Dein Check / Wie hoch ist deine Miete im Monat insgesamt (warm)?",
+    "frage": "Wie hoch ist deine Miete im Monat insgesamt (warm)?",
+    "antwort": "450"
+   },
+   {
+    "seite": "Dein Check / Wie viel davon sind Heizkosten im Monat?",
+    "frage": "Wie viel davon sind Heizkosten im Monat?",
+    "antwort": "60"
+   },
+   {
+    "seite": "Dein Check / Wie ist die Postleitzahl deines Wohnorts?",
+    "frage": "Wie ist die Postleitzahl deines Wohnorts?",
+    "antwort": "90402"
+   },
+   {
+    "seite": "Dein Check / Stimmt dein Wohnort?",
+    "wer": "",
+    "frage": "Stimmt dein Wohnort?",
+    "antwort": "Ja, stimmt"
+   },
+   {
+    "seite": "Dein Check / Was ist das Einkommen im Monat?",
+    "wer": "",
+    "frage": "Was ist das Einkommen im Monat?",
+    "antwort": "Rente oder Pension"
+   },
+   {
+    "seite": "Dein Check / Wie hoch ist die Rente im Monat vor Abzügen (brutto)?",
+    "frage": "Wie hoch ist die Rente im Monat vor Abzügen (brutto)?",
+    "antwort": "900"
+   },
+   {
+    "seite": "Dein Check / Wie viel kommt davon im Monat auf dem Konto an?",
+    "frage": "Wie viel kommt davon im Monat auf dem Konto an?",
+    "antwort": "800"
+   },
+   {
+    "seite": "Dein Check / Wie viel davon ist Betriebsrente, Riester-Rente oder private Rente (netto im Monat)?",
+    "frage": "Wie viel davon ist Betriebsrente, Riester-Rente oder private Rente (netto im Monat)?",
+    "antwort": "0"
+   },
+   {
+    "seite": "Dein Check / Wie viel Erspartes gibt es im Haushalt zusammen?",
+    "frage": "Wie viel Erspartes gibt es im Haushalt zusammen?",
+    "antwort": "3000"
+   },
+   {
+    "seite": "Dein Check / Was bekommt ihr schon?",
+    "wer": "",
+    "frage": "Was bekommt ihr schon?",
+    "antwort": "Nichts davon"
+   }
+  ]
+ },
+ "landespflegegeld": {
+  "eingaben": [
+   {
+    "seite": "Wer lebt bei dir? / Du",
+    "wer": "Du",
+    "frage": "Vorname",
+    "antwort": "Helga"
+   },
+   {
+    "seite": "Wer lebt bei dir? / Du",
+    "wer": "Du",
+    "frage": "Nachname",
+    "antwort": "Winter"
+   },
+   {
+    "seite": "Wer lebt bei dir? / Du",
+    "wer": "Du",
+    "frage": "Geburtsdatum",
+    "antwort": "07.03.1950"
+   },
+   {
+    "seite": "Wer Landespflegegeld bekommt / Für wen möchtest du Landespflegegeld beantragen?",
+    "wer": "Wer Landespflegegeld bekommt",
+    "frage": "Für wen möchtest du Landespflegegeld beantragen?",
+    "antwort": "Für mich"
+   },
+   {
+    "seite": "Wer Landespflegegeld bekommt / Bist du am 31. Dezember 2026 in Bayern gemeldet?",
+    "wer": "Wer Landespflegegeld bekommt",
+    "frage": "Bist du am 31. Dezember 2026 in Bayern gemeldet?",
+    "antwort": "Ja"
+   },
+   {
+    "seite": "Wer Landespflegegeld bekommt / Bist du am 31. Dezember 2026 in Bayern gemeldet?",
+    "frage": "Hat das Landesamt für Pflege dir schon einmal Landespflegegeld bewilligt?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Wer Landespflegegeld bekommt / Bist du am 31. Dezember 2026 in Bayern gemeldet?",
+    "frage": "Welchen Pflegegrad hast du?",
+    "antwort": "Pflegegrad 2"
+   },
+   {
+    "seite": "Wer Landespflegegeld bekommt / Bist du am 31. Dezember 2026 in Bayern gemeldet?",
+    "wer": "Wer Landespflegegeld bekommt",
+    "frage": "Bist du am 31. Dezember 2026 in Bayern gemeldet?",
+    "antwort": "nicht angetippt: Nein · Das steht noch nicht fest",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Wer Landespflegegeld bekommt / Bist du am 31. Dezember 2026 in Bayern gemeldet?",
+    "frage": "Hat das Landesamt für Pflege dir schon einmal Landespflegegeld bewilligt?",
+    "antwort": "nicht angetippt: Ja · Ja, aber der Antrag gilt nicht mehr Er wurde zurückgenommen oder das Landesamt hat die Zahlung beendet.",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Wer Landespflegegeld bekommt / Bist du am 31. Dezember 2026 in Bayern gemeldet?",
+    "frage": "Welchen Pflegegrad hast du?",
+    "antwort": "nicht angetippt: Pflegegrad 3 · Pflegegrad 4 · Pflegegrad 5 · Pflegegrad 1 oder keiner",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Fragen zu dir / Wo wohnst du?",
+    "wer": "Pflegegrad",
+    "frage": "Seit wann hast du diesen Pflegegrad?",
+    "antwort": "01.09.2025"
+   },
+   {
+    "seite": "Fragen zu dir / Wo wohnst du?",
+    "frage": "Straße",
+    "antwort": "Rosengasse"
+   },
+   {
+    "seite": "Fragen zu dir / Wo wohnst du?",
+    "frage": "Hausnummer",
+    "antwort": "12"
+   },
+   {
+    "seite": "Fragen zu dir / Wo wohnst du?",
+    "frage": "Wohnort",
+    "antwort": "Nürnberg"
+   },
+   {
+    "seite": "Fragen zu dir / Wo wohnst du?",
+    "frage": "Postleitzahl",
+    "antwort": "stand schon da: 90402",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Fragen zu dir / Wer den Antrag stellt",
+    "wer": "Wer den Antrag stellt",
+    "frage": "Wer unterschreibt den Antrag für das Landespflegegeld?",
+    "antwort": "Die pflegebedürftige Person selbst"
+   },
+   {
+    "seite": "Fragen zu dir / Wer den Antrag stellt",
+    "wer": "Konto",
+    "frage": "Auf welches Konto soll das Landespflegegeld?",
+    "antwort": "Auf das Konto der pflegebedürftigen Person"
+   },
+   {
+    "seite": "Fragen zu dir / Wer den Antrag stellt",
+    "wer": "Wer den Antrag stellt",
+    "frage": "Wer unterschreibt den Antrag für das Landespflegegeld?",
+    "antwort": "nicht angetippt: Ein Elternteil · Ein Vormund Das Gericht hat statt der Eltern eine andere Person bestimmt. · Jemand mit einer Vollmacht · Die rechtliche Betreuung Das Betreuungsgericht hat diese Person bestimmt.",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Konto und Nummern / Konto",
+    "wer": "Konto",
+    "frage": "IBAN",
+    "antwort": "DE75 5121 0800 1245 1261 99"
+   }
+  ],
+  "vordrucke": [
+   {
+    "name": "Antrag auf Landespflegegeld",
+    "url": "https://www.lfp.bayern.de/wp-content/uploads/2024/01/Antrag_Landespflegegeld.pdf",
+    "inhalt": "c4785c4fcd90d3d8a446e800b7fb4bb557504a27bf75fa87a1bfb6be1ba0e0b5"
+   }
+  ]
+ },
+ "ausweis": {
+  "eingaben": [
+   {
+    "seite": "Für wen ist der Antrag? / Für wen möchtest du eine Behinderung feststellen lassen?",
+    "frage": "Für wen möchtest du eine Behinderung feststellen lassen?",
+    "antwort": "Für mich"
+   },
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "wer": "Zum Antrag",
+    "frage": "Worum geht es bei deinem Antrag?",
+    "antwort": "Zum ersten Mal"
+   },
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "wer": "Was im Alltag schwerfällt",
+    "frage": "Was trifft auf dich zu?",
+    "antwort": "Längere Wege zu Fuß gehen kaum Übliche Wege im Ort sind nicht oder nur mit großen Schwierigkeiten möglich."
+   },
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "frage": "Möchtest du einen Schwerbehindertenausweis, wenn er möglich ist?",
+    "antwort": "Ja, bitte ausstellen"
+   },
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "wer": "Angaben zu dir",
+    "frage": "Staatsangehörigkeit",
+    "antwort": "deutsch"
+   },
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "wer": "Was im Alltag schwerfällt",
+    "frage": "Was trifft auf dich zu?",
+    "antwort": "nicht angetippt: Schon wenige Schritte gehen kaum Nur mit fremder Hilfe oder großer Anstrengung. · Gehen ist nicht möglich Es braucht ständig einen Rollstuhl. · Bus und Bahn nur mit Begleitung Allein ist das Fahren nicht möglich. · Ständig Hilfe im Alltag Zum Beispiel beim Anziehen, Essen, Duschen oder auf der Toilette. · Die Wohnung verlassen geht kaum noch Auch nicht mit Begleitung und Rollstuhl. · Blind Auf beiden Augen. · Verstehen geht auch mit Hörgerät nicht gut genug Die Hörbehinderung ist so stark, dass Gespräche kaum möglich sind. · Gehörlos · Taubblind · Nichts davon",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Gesundheit / Welche Krankheiten oder Einschränkungen soll das Amt berücksichtigen?",
+    "frage": "Woher kommt sie?",
+    "antwort": "Krankheit Auch ein Impfschaden."
+   },
+   {
+    "seite": "Gesundheit / Welche Krankheiten oder Einschränkungen soll das Amt berücksichtigen?",
+    "frage": "Führst du wegen Diabetes ein Blutzucker-Tagebuch?",
+    "antwort": "Es gibt keinen Diabetes Diabetes heißt auch Zuckerkrankheit."
+   },
+   {
+    "seite": "Gesundheit / Welche Krankheiten oder Einschränkungen soll das Amt berücksichtigen?",
+    "frage": "Welche Krankheit oder Einschränkung?",
+    "antwort": "Arthrose in beiden Knien"
+   },
+   {
+    "seite": "Gesundheit / Welche Krankheiten oder Einschränkungen soll das Amt berücksichtigen?",
+    "frage": "Führst du wegen Diabetes ein Blutzucker-Tagebuch?",
+    "antwort": "nicht angetippt: Ja Eine Kopie gehört dann zum Antrag. · Nein, es gibt kein Tagebuch",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Praxen und Krankenhäuser / Hast du eine Hausarztpraxis?",
+    "frage": "Mit Übernachtung?",
+    "antwort": "Mit Übernachtung Das heißt stationär."
+   },
+   {
+    "seite": "Praxen und Krankenhäuser / Hast du eine Hausarztpraxis?",
+    "frage": "Gibt es eine Hausarztpraxis?",
+    "antwort": "Ja"
+   },
+   {
+    "seite": "Praxen und Krankenhäuser / Hast du eine Hausarztpraxis?",
+    "frage": "Hat die Hausarztpraxis Unterlagen darüber?",
+    "antwort": "Ja"
+   },
+   {
+    "seite": "Praxen und Krankenhäuser / Hast du eine Hausarztpraxis?",
+    "frage": "Hat die Hausarztpraxis Unterlagen darüber?",
+    "antwort": "Ja"
+   },
+   {
+    "seite": "Praxen und Krankenhäuser / Hast du eine Hausarztpraxis?",
+    "frage": "Kennst du die Anschrift?",
+    "antwort": "Ja"
+   },
+   {
+    "seite": "Praxen und Krankenhäuser / Hast du eine Hausarztpraxis?",
+    "frage": "Kennst du die Anschrift?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Praxen und Krankenhäuser / Hast du eine Hausarztpraxis?",
+    "frage": "Kennst du die Anschrift?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Praxen und Krankenhäuser / Hast du eine Hausarztpraxis?",
+    "frage": "Hast du eine Hausarztpraxis?: Wie heißt die Praxis, die Hausärztin oder der Hausarzt?",
+    "antwort": "Praxis Dr. Sommer"
+   },
+   {
+    "seite": "Praxen und Krankenhäuser / Hast du eine Hausarztpraxis?",
+    "frage": "Wie heißt die Praxis, die Ärztin oder der Arzt?",
+    "antwort": "Orthopädie am Stadtpark"
+   },
+   {
+    "seite": "Praxen und Krankenhäuser / Hast du eine Hausarztpraxis?",
+    "frage": "Warst du in den letzten 2 Jahren im Krankenhaus oder in einer Reha?",
+    "antwort": "Entfernen"
+   },
+   {
+    "seite": "Praxen und Krankenhäuser / Hast du eine Hausarztpraxis?",
+    "frage": "Hast du eine Hausarztpraxis?: Straße und Hausnummer",
+    "antwort": "Sommerstraße 3"
+   },
+   {
+    "seite": "Praxen und Krankenhäuser / Hast du eine Hausarztpraxis?",
+    "frage": "Hast du eine Hausarztpraxis?: Postleitzahl",
+    "antwort": "90402"
+   },
+   {
+    "seite": "Praxen und Krankenhäuser / Hast du eine Hausarztpraxis?",
+    "frage": "Hast du eine Hausarztpraxis?: Ort",
+    "antwort": "Nürnberg"
+   },
+   {
+    "seite": "Praxen und Krankenhäuser / Hast du eine Hausarztpraxis?",
+    "frage": "Warst du in den letzten 2 Jahren im Krankenhaus oder in einer Reha?",
+    "antwort": "war schon gewählt: Nein, weder Krankenhaus noch Reha",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Praxen und Krankenhäuser / Hast du eine Hausarztpraxis?",
+    "frage": "In welchen anderen Praxen warst du in den letzten 2 Jahren?: Fachgebiet (freiwillig)",
+    "antwort": "leer gelassen",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Praxen und Krankenhäuser / Hast du eine Hausarztpraxis?",
+    "frage": "In welchen anderen Praxen warst du in den letzten 2 Jahren?: Wann war der letzte Besuch? (freiwillig)",
+    "antwort": "leer gelassen",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Pflege und Rente / Hast du einen Pflegegrad oder ihn beantragt?",
+    "frage": "Gibt es einen Pflegegrad oder einen Antrag darauf?",
+    "antwort": "Ja, es gibt einen Pflegegrad"
+   },
+   {
+    "seite": "Pflege und Rente / Hast du einen Pflegegrad oder ihn beantragt?",
+    "frage": "Wurde eine Rente wegen Erwerbsminderung beantragt?",
+    "antwort": "Nein, es gibt keinen Antrag"
+   },
+   {
+    "seite": "Pflege und Rente / Hast du einen Pflegegrad oder ihn beantragt?",
+    "frage": "Welcher Pflegegrad?",
+    "antwort": "Pflegegrad 2"
+   },
+   {
+    "seite": "Pflege und Rente / Hast du einen Pflegegrad oder ihn beantragt?",
+    "frage": "Gibt es einen Pflegegrad oder einen Antrag darauf?",
+    "antwort": "nicht angetippt: Nein, es gibt keinen Antrag · Ja, die Entscheidung steht noch aus · Ja, aber abgelehnt · Pflegegeld kommt vom Sozialamt Oder es ist dort beantragt.",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Pflege und Rente / Hast du einen Pflegegrad oder ihn beantragt?",
+    "frage": "Welcher Pflegegrad?",
+    "antwort": "nicht angetippt: Pflegegrad 1 · Pflegegrad 3 · Pflegegrad 4 · Pflegegrad 5",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Pflege und Rente / Hast du einen Pflegegrad oder ihn beantragt?",
+    "frage": "Wurde eine Rente wegen Erwerbsminderung beantragt?",
+    "antwort": "nicht angetippt: Ja, die Entscheidung steht noch aus · Ja, die Rente ist bewilligt · Ja, aber abgelehnt",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Pflege und Rente / Hast du einen Pflegegrad oder ihn beantragt?",
+    "frage": "Hast du einen Pflegegrad oder ihn beantragt?: Seit wann? (freiwillig)",
+    "antwort": "leer gelassen",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Pflege und Rente / Hast du einen Pflegegrad oder ihn beantragt?",
+    "frage": "Hast du einen Pflegegrad oder ihn beantragt?: Wann wurde er beantragt? (freiwillig)",
+    "antwort": "leer gelassen",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Pflege und Rente / Hast du einen Pflegegrad oder ihn beantragt?",
+    "frage": "Hast du einen Pflegegrad oder ihn beantragt?: Wie heißt die Pflegekasse? (freiwillig)",
+    "antwort": "leer gelassen",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Pflege und Rente / Hast du einen Pflegegrad oder ihn beantragt?",
+    "frage": "Hast du einen Pflegegrad oder ihn beantragt?: Versichertennummer (freiwillig)",
+    "antwort": "leer gelassen",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Wer unterschreibt? / Wer stellt den Antrag und unterschreibt ihn?",
+    "frage": "Wer stellt den Antrag und unterschreibt ihn?",
+    "antwort": "Ich selbst"
+   },
+   {
+    "seite": "Wer unterschreibt? / Wer stellt den Antrag und unterschreibt ihn?",
+    "frage": "Wer stellt den Antrag und unterschreibt ihn?",
+    "antwort": "nicht angetippt: Eine Person mit Vollmacht Eine Vollmacht ist ein unterschriebenes Blatt: „Diese Person darf für mich handeln.“ · Eine rechtliche Betreuung Das Betreuungsgericht hat diese Person bestimmt. Es gibt dazu einen Betreuerausweis.",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Konto und Nummern / Konto",
+    "wer": "Helga",
+    "frage": "Geschlecht",
+    "antwort": "weiblich"
+   }
+  ],
+  "vordrucke": [
+   {
+    "name": "Antrag auf Feststellung einer Behinderung",
+    "url": "https://www.zbfs.bayern.de/imperia/md/content/stmas/zbfs_2022/fb_iii/schwbg-antrag_2026_barrierefrei.pdf",
+    "inhalt": "63da6e063f43bfe5ba395f9d0a6bd92d4b3d8d1d7ef844e2e4e675a2691a11f7"
+   }
+  ]
+ },
+ "wohngeld": {
+  "eingaben": [
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "wer": "Dein Familienstand",
+    "frage": "Wie ist dein Familienstand?",
+    "antwort": "verwitwet"
+   },
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "wer": "Angaben zu dir",
+    "frage": "Geburtsort",
+    "antwort": "Fürth"
+   },
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "wer": "Angaben zu dir",
+    "frage": "Geburtsland",
+    "antwort": "Deutschland"
+   },
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "wer": "Arbeit und Ausbildung",
+    "frage": "Was trifft zurzeit auf dich zu?",
+    "antwort": "In Rente oder Pension"
+   },
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "wer": "Dein Familienstand",
+    "frage": "Wie ist dein Familienstand?",
+    "antwort": "nicht angetippt: ledig nie verheiratet · verheiratet · eingetragene Lebenspartnerschaft · getrennt lebend noch verheiratet, aber dauerhaft getrennt · geschieden · eingetragene Lebenspartnerschaft aufgehoben",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "wer": "Arbeit und Ausbildung",
+    "frage": "Was trifft zurzeit auf dich zu?",
+    "antwort": "nicht angetippt: Angestellt auch Teilzeit oder Minijob · Verbeamtet · Selbständig · In Ausbildung oder im Studium · Arbeitslos · Nichts davon zum Beispiel Schulkind oder Hausfrau, Hausmann",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Einkommen / Welche Einnahmen hast du?",
+    "frage": "Welche Art von Einnahme?",
+    "antwort": "Rente oder Pension"
+   },
+   {
+    "seite": "Einkommen / Welche Einnahmen hast du?",
+    "frage": "Welche Einnahmen hast du?: Wie hoch ist die Einnahme in Euro?",
+    "antwort": "900"
+   },
+   {
+    "seite": "Einkommen / Welche Einnahmen hast du?",
+    "frage": "Für welchen Zeitraum gilt der Betrag?",
+    "antwort": "im Monat"
+   },
+   {
+    "seite": "Einkommen / Welche Einnahmen hast du?",
+    "frage": "Für welchen Zeitraum gilt der Betrag?",
+    "antwort": "nicht angetippt: in der Woche · am Tag · im Jahr",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Deine Wohnung / Wohnst du schon in der Wohnung, für die du Wohngeld möchtest?",
+    "wer": "Deine Wohnung",
+    "frage": "Wohnst du schon in der Wohnung, für die du Wohngeld möchtest?",
+    "antwort": "Ja"
+   },
+   {
+    "seite": "Dein Haushalt / Was davon trifft zu?",
+    "wer": "Dein Haushalt",
+    "frage": "Was davon trifft zu?",
+    "antwort": "Nichts davon"
+   },
+   {
+    "seite": "Dein Haushalt / Was davon trifft zu?",
+    "frage": "Zieht in den nächsten Monaten jemand ein oder aus, oder kommt ein Baby?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Dein Haushalt / Was davon trifft zu?",
+    "frage": "Hat das Gericht für dich oder andere Erwachsene im Haushalt eine Betreuung bestellt?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Dein Haushalt / Was davon trifft zu?",
+    "frage": "Wohnen bei dir noch Menschen, die nicht zu deinem Haushalt gehören?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Dein Haushalt / Was davon trifft zu?",
+    "wer": "Dein Haushalt",
+    "frage": "Was davon trifft zu?",
+    "antwort": "nicht angetippt: Ich habe in den letzten 12 Monaten schon Wohngeld beantragt oder bekommen · Ich habe noch eine zweite Wohnung · Jemand anderes aus dem Haushalt hat noch eine andere Wohnung · Jemand aus dem Haushalt ist in den letzten 12 Monaten gestorben · Das Jobcenter oder Sozialamt hat uns aufgefordert, Wohngeld zu beantragen",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Dein Haushalt / Lebt ein Elternteil getrennt und teilt ihr euch die Betreuung eines Kindes?",
+    "frage": "Bekommt jemand von euch Rente, Kinderzuschlag, Unterhaltsvorschuss oder BAföG, oder ist etwas davon schon beantragt?",
+    "antwort": "Ja"
+   },
+   {
+    "seite": "Dein Haushalt / Lebt ein Elternteil getrennt und teilt ihr euch die Betreuung eines Kindes?",
+    "wer": "Dein Haushalt",
+    "frage": "Lebt ein Elternteil getrennt und teilt ihr euch die Betreuung eines Kindes?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Dein Haushalt / Lebt ein Elternteil getrennt und teilt ihr euch die Betreuung eines Kindes?",
+    "frage": "Geht es bei jemandem von euch um Geld vom Amt zum Leben?",
+    "antwort": "Nein Auch kein Verletztengeld, keine Kriegsopferhilfe und kein Vorschuss auf die Rente in Höhe von Grundsicherungsgeld."
+   },
+   {
+    "seite": "Dein Haushalt / Lebt ein Elternteil getrennt und teilt ihr euch die Betreuung eines Kindes?",
+    "frage": "Kannst du selbst kein Wohngeld bekommen, beantragst es aber für andere im Haushalt?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Hat jemand von euch in den letzten 12 Monaten eine Abfindung oder Entschädigung bekommen?",
+    "frage": "Hat jemand von euch Vermögen, zum Beispiel Erspartes, ein Auto oder eine Lebensversicherung?",
+    "antwort": "Ja, jemand von uns hat Vermögen"
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Hat jemand von euch in den letzten 12 Monaten eine Abfindung oder Entschädigung bekommen?",
+    "wer": "Weitere Fragen zum Geld",
+    "frage": "Hat jemand von euch in den letzten 12 Monaten eine Abfindung oder Entschädigung bekommen?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Hat jemand von euch in den letzten 12 Monaten eine Abfindung oder Entschädigung bekommen?",
+    "frage": "Bekommt jemand von euch in den nächsten 12 Monaten eine Abfindung oder Entschädigung?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Hat jemand von euch in den letzten 12 Monaten eine Abfindung oder Entschädigung bekommen?",
+    "frage": "Bekommt jemand von euch Weihnachtsgeld, Urlaubsgeld oder andere Sonderzahlungen?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Müsste jemand an euch Unterhalt zahlen, zahlt aber nicht oder zu wenig?",
+    "frage": "Ändern sich eure Einnahmen in den nächsten 12 Monaten?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Müsste jemand an euch Unterhalt zahlen, zahlt aber nicht oder zu wenig?",
+    "wer": "Weitere Fragen zum Geld",
+    "frage": "Müsste jemand an euch Unterhalt zahlen, zahlt aber nicht oder zu wenig?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Müsste jemand an euch Unterhalt zahlen, zahlt aber nicht oder zu wenig?",
+    "frage": "Bekommt jemand Kindergeld für ein Kind aus deinem Haushalt?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Müsste jemand an euch Unterhalt zahlen, zahlt aber nicht oder zu wenig?",
+    "frage": "Zahlst du oder jemand anderes aus deinem Haushalt Unterhalt?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Müsste jemand an euch Unterhalt zahlen, zahlt aber nicht oder zu wenig?",
+    "frage": "Ändern sich eure Einnahmen in den nächsten 12 Monaten?",
+    "antwort": "nicht angetippt: Ja, es wird weniger · Ja, es wird mehr",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Gilt das noch für dich: Pflegegrad 2?",
+    "wer": "Weitere Fragen zum Geld",
+    "frage": "Gilt das noch für dich: Pflegegrad 2?",
+    "antwort": "Ja"
+   },
+   {
+    "seite": "Deine Miete / Ist jemand aus deinem Haushalt mit dem Vermieter oder der Vermieterin verwandt?",
+    "wer": "Deine Miete",
+    "frage": "Ist jemand aus deinem Haushalt mit dem Vermieter oder der Vermieterin verwandt?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Deine Miete / Ist jemand aus deinem Haushalt mit dem Vermieter oder der Vermieterin verwandt?",
+    "frage": "Zahlst du zurzeit weniger Miete als vereinbart?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Deine Miete / Ist jemand aus deinem Haushalt mit dem Vermieter oder der Vermieterin verwandt?",
+    "frage": "Ist deine Wohnung eine Sozialwohnung mit einer begrenzten Miete?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Deine Miete / Ist jemand aus deinem Haushalt mit dem Vermieter oder der Vermieterin verwandt?",
+    "frage": "Bekommst du einen Zuschuss zur Miete, oder ist einer beantragt?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Deine Miete / Ist jemand aus deinem Haushalt mit dem Vermieter oder der Vermieterin verwandt?",
+    "frage": "Hat jemand von euch einen Vertrag vom Notar, nach dem er oder sie in einer Wohnung kostenlos wohnen darf?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "wer": "Deine Miete",
+    "frage": "Wie wohnst du in dieser Wohnung?",
+    "antwort": "Zur Miete Der Mietvertrag ist mit dem Vermieter."
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "frage": "Wie viele Quadratmeter hat deine Wohnung?",
+    "antwort": "48"
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "frage": "Wie viel Miete zahlst du im Monat insgesamt?",
+    "antwort": "450"
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "frage": "Heizung",
+    "antwort": "Enthalten, der Betrag ist bekannt"
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "wer": "Heizung",
+    "frage": "Was ist in deiner Miete schon enthalten?: Wie viel Euro im Monat?",
+    "antwort": "60"
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "wer": "Heizung",
+    "frage": "Warmes Wasser",
+    "antwort": "Nicht enthalten"
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "wer": "Warmes Wasser",
+    "frage": "Strom oder Gas im Haushalt",
+    "antwort": "Nicht enthalten"
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "wer": "Strom oder Gas im Haushalt",
+    "frage": "Garage oder Stellplatz",
+    "antwort": "Nicht enthalten"
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "wer": "Garage oder Stellplatz",
+    "frage": "Servicepauschale",
+    "antwort": "Nicht enthalten"
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "wer": "Deine Miete",
+    "frage": "Wie wohnst du in dieser Wohnung?",
+    "antwort": "nicht angetippt: Zur Untermiete Du mietest von jemandem, der selbst Mieter ist. · In einem Heim oder einer besonderen Wohnform · Anders Zum Beispiel Genossenschaftswohnung oder Dauerwohnrecht",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "frage": "Heizung",
+    "antwort": "nicht angetippt: Nicht enthalten · Enthalten, aber ohne eigenen Betrag Im Mietvertrag steht dafür kein eigener Betrag.",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "wer": "Heizung",
+    "frage": "Warmes Wasser",
+    "antwort": "nicht angetippt: Enthalten, der Betrag ist bekannt · Enthalten, aber ohne eigenen Betrag Im Mietvertrag steht dafür kein eigener Betrag.",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "wer": "Warmes Wasser",
+    "frage": "Strom oder Gas im Haushalt",
+    "antwort": "nicht angetippt: Enthalten, der Betrag ist bekannt · Enthalten, aber ohne eigenen Betrag Im Mietvertrag steht dafür kein eigener Betrag.",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "wer": "Strom oder Gas im Haushalt",
+    "frage": "Garage oder Stellplatz",
+    "antwort": "nicht angetippt: Enthalten, der Betrag ist bekannt · Enthalten, aber ohne eigenen Betrag Im Mietvertrag steht dafür kein eigener Betrag.",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Deine Miete / Wie wohnst du in dieser Wohnung?",
+    "wer": "Garage oder Stellplatz",
+    "frage": "Servicepauschale",
+    "antwort": "nicht angetippt: Enthalten, der Betrag ist bekannt · Enthalten, aber ohne eigenen Betrag Im Mietvertrag steht dafür kein eigener Betrag.",
+    "bestaetigt": true
+   }
+  ],
+  "vordrucke": [
+   {
+    "name": "Antrag auf Wohngeld (Mietzuschuss)",
+    "url": "https://www.stmb.bayern.de/assets/stmi/wohnen/wohngeld/35_mz_antrag_bildschirm.pdf",
+    "inhalt": "21078a44fb9ae6ff05c2976135c0d4b15acfce93532228c24fcb44a75679291b"
+   }
+  ]
+ }
+}

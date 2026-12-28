@@ -1,0 +1,1218 @@
+{
+ "hinweis": "Erfundene Person. Alles, was sie in SoLo eingegeben hat, in der Reihenfolge der Seiten, dazu die Adressen der leeren amtlichen Vordrucke mit einer Prüfzahl aus gedrucktem Text und Feldern (inhalt). Zweitprüfung ohne SoLo: Vordruck laden, aus diesen Eingaben von Hand ableiten, was in jedes Feld gehört, erst danach mit test/daten/liefer-pdf/<Person>.json vergleichen. Gleiches gilt für spätere Anträge: Angaben aus früheren Abschnitten sind bekannt und werden nicht noch einmal gefragt. nr: die wievielte Karte mit derselben Überschrift. Wo nichts eingegeben wurde, darf im Vordruck nichts stehen, außer es folgt zwingend.",
+ "check": {
+  "eingaben": [
+   {
+    "seite": "Dein Check / Lebst du allein oder mit Partner oder Partnerin?",
+    "wer": "",
+    "frage": "Lebst du allein oder mit Partner oder Partnerin?",
+    "antwort": "Mit Partner oder Partnerin"
+   },
+   {
+    "seite": "Dein Check / Wie viele Kinder unter 18 leben bei dir?",
+    "wer": "",
+    "frage": "Wie viele Kinder unter 18 leben bei dir?",
+    "antwort": "Eins mehr"
+   },
+   {
+    "seite": "Dein Check / Wie viele davon sind jünger als 6 Jahre?",
+    "wer": "",
+    "frage": "Wie viele davon sind jünger als 6 Jahre?",
+    "antwort": "Eins mehr"
+   },
+   {
+    "seite": "Dein Check / Trifft etwas davon zu?",
+    "wer": "",
+    "frage": "Trifft etwas davon zu?",
+    "antwort": "nicht angetippt: Jemand ist schwanger, oder ein Baby ist da oder kommt bald · Der andere Elternteil zahlt keinen oder zu wenig Unterhalt oder ist gestorben · Ein Kind ist gerade krank, und ich kann deshalb nicht arbeiten gehen · Ein Kind bekommt Unterhalt oder Waisenrente oder hat eigenes Einkommen · Weitere Erwachsene wohnen bei dir (zum Beispiel Kinder ab 18, Verwandte, WG) · Jemand hat einen Pflegegrad oder hat ihn beantragt · Jemand hat eine Behinderung · Jemand kann wegen Krankheit oder Behinderung nur eingeschränkt arbeiten · Jemand braucht wegen einer Krankheit eine teure Ernährung · Jemand ist arbeitslos, bald arbeitslos oder krankgeschrieben · Jemand ist in Ausbildung oder Studium · Jemand hat ein zweites Einkommen (zum Beispiel einen Minijob neben Lohn oder Rente) · Du wohnst im eigenen Haus oder in der eigenen Wohnung · Das Warmwasser kommt aus einem Boiler oder Durchlauferhitzer in der Wohnung · Du zahlst Unterhalt an Menschen außerhalb des Haushalts · Im Haushalt gibt es ein Auto · Du kommst aus einem anderen EU-Land, bist im Asylverfahren oder geduldet · Nichts davon",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Dein Check / In welchem Jahr ist die älteste erwachsene Person im Haushalt geboren?",
+    "frage": "In welchem Jahr ist die älteste erwachsene Person im Haushalt geboren?",
+    "antwort": "1986"
+   },
+   {
+    "seite": "Dein Check / Wie hoch ist deine Miete im Monat insgesamt (warm)?",
+    "frage": "Wie hoch ist deine Miete im Monat insgesamt (warm)?",
+    "antwort": "780"
+   },
+   {
+    "seite": "Dein Check / Wie viel davon sind Heizkosten im Monat?",
+    "frage": "Wie viel davon sind Heizkosten im Monat?",
+    "antwort": "90"
+   },
+   {
+    "seite": "Dein Check / Wie ist die Postleitzahl deines Wohnorts?",
+    "frage": "Wie ist die Postleitzahl deines Wohnorts?",
+    "antwort": "99084"
+   },
+   {
+    "seite": "Dein Check / Stimmt dein Wohnort?",
+    "wer": "",
+    "frage": "Stimmt dein Wohnort?",
+    "antwort": "Ja, stimmt"
+   },
+   {
+    "seite": "Dein Check / Was ist dein Einkommen im Monat?",
+    "wer": "",
+    "frage": "Was ist dein Einkommen im Monat?",
+    "antwort": "Lohn oder Gehalt"
+   },
+   {
+    "seite": "Dein Check / Wie hoch ist der Lohn im Monat vor Abzügen (brutto)?",
+    "frage": "Wie hoch ist der Lohn im Monat vor Abzügen (brutto)?",
+    "antwort": "1100"
+   },
+   {
+    "seite": "Dein Check / Wie viel kommt davon im Monat auf dem Konto an?",
+    "frage": "Wie viel kommt davon im Monat auf dem Konto an?",
+    "antwort": "880"
+   },
+   {
+    "seite": "Dein Check / Was ist das Einkommen deines Partners oder deiner Partnerin im Monat?",
+    "wer": "",
+    "frage": "Was ist das Einkommen deines Partners oder deiner Partnerin im Monat?",
+    "antwort": "Kein Einkommen"
+   },
+   {
+    "seite": "Dein Check / Wie viel Erspartes gibt es im Haushalt zusammen?",
+    "frage": "Wie viel Erspartes gibt es im Haushalt zusammen?",
+    "antwort": "900"
+   },
+   {
+    "seite": "Dein Check / Was bekommt ihr schon?",
+    "wer": "",
+    "frage": "Was bekommt ihr schon?",
+    "antwort": "Nichts davon"
+   }
+  ]
+ },
+ "grundsicherungsgeld": {
+  "eingaben": [
+   {
+    "seite": "Wer gehört zum Haushalt? / Du stellst den Antrag",
+    "wer": "Du stellst den Antrag",
+    "frage": "Vorname",
+    "antwort": "Sina"
+   },
+   {
+    "seite": "Wer gehört zum Haushalt? / Du stellst den Antrag",
+    "wer": "Du stellst den Antrag",
+    "frage": "Nachname",
+    "antwort": "Muster"
+   },
+   {
+    "seite": "Wer gehört zum Haushalt? / Du stellst den Antrag",
+    "wer": "Du stellst den Antrag",
+    "frage": "Geburtsdatum",
+    "antwort": "12.07.1988"
+   },
+   {
+    "seite": "Wer gehört zum Haushalt? / Du stellst den Antrag",
+    "wer": "Partnerin oder Partner",
+    "frage": "Vorname",
+    "antwort": "Paul"
+   },
+   {
+    "seite": "Wer gehört zum Haushalt? / Du stellst den Antrag",
+    "wer": "Partnerin oder Partner",
+    "frage": "Nachname",
+    "antwort": "Muster"
+   },
+   {
+    "seite": "Wer gehört zum Haushalt? / Du stellst den Antrag",
+    "wer": "Partnerin oder Partner",
+    "frage": "Geburtsdatum",
+    "antwort": "03.11.1986"
+   },
+   {
+    "seite": "Wer gehört zum Haushalt? / Du stellst den Antrag",
+    "wer": "Kind",
+    "nr": 1,
+    "frage": "Vorname",
+    "antwort": "Emil"
+   },
+   {
+    "seite": "Wer gehört zum Haushalt? / Du stellst den Antrag",
+    "wer": "Kind",
+    "nr": 1,
+    "frage": "Nachname",
+    "antwort": "Muster"
+   },
+   {
+    "seite": "Wer gehört zum Haushalt? / Du stellst den Antrag",
+    "wer": "Kind",
+    "nr": 1,
+    "frage": "Geburtsdatum",
+    "antwort": "09.09.2016"
+   },
+   {
+    "seite": "Wer gehört zum Haushalt? / Du stellst den Antrag",
+    "wer": "Kind",
+    "nr": 2,
+    "frage": "Vorname",
+    "antwort": "Ida"
+   },
+   {
+    "seite": "Wer gehört zum Haushalt? / Du stellst den Antrag",
+    "wer": "Kind",
+    "nr": 2,
+    "frage": "Nachname",
+    "antwort": "Muster"
+   },
+   {
+    "seite": "Wer gehört zum Haushalt? / Du stellst den Antrag",
+    "wer": "Kind",
+    "nr": 2,
+    "frage": "Geburtsdatum",
+    "antwort": "20.01.2022"
+   },
+   {
+    "seite": "Wo wohnst du? / Hat keinen festen Wohnsitz",
+    "frage": "Straße",
+    "antwort": "Lindenallee"
+   },
+   {
+    "seite": "Wo wohnst du? / Hat keinen festen Wohnsitz",
+    "frage": "Hausnummer",
+    "antwort": "17"
+   },
+   {
+    "seite": "Wo wohnst du? / Hat keinen festen Wohnsitz",
+    "frage": "Postleitzahl",
+    "antwort": "99084"
+   },
+   {
+    "seite": "Wo wohnst du? / Hat keinen festen Wohnsitz",
+    "frage": "Ort",
+    "antwort": "Erfurt"
+   },
+   {
+    "seite": "Wo wohnst du? / Hat keinen festen Wohnsitz",
+    "frage": "Hat keinen festen Wohnsitz",
+    "antwort": "nicht angetippt: Sina",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Wo wohnst du? / Hat keinen festen Wohnsitz",
+    "wer": "Hat keinen festen Wohnsitz",
+    "frage": "Hat eine rechtliche Betreuung, eine Bevollmächtigte oder einen Vormund",
+    "antwort": "nicht angetippt: Sina · Paul · Emil · Ida",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Wo wohnst du? / Hat keinen festen Wohnsitz",
+    "frage": "Telefon (freiwillig)",
+    "antwort": "leer gelassen",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Geburtsort und Staatsangehörigkeit / Sina",
+    "wer": "Sina",
+    "frage": "Geburtsort",
+    "antwort": "Gera"
+   },
+   {
+    "seite": "Geburtsort und Staatsangehörigkeit / Sina",
+    "wer": "Paul",
+    "frage": "Geburtsort",
+    "antwort": "Kassel"
+   },
+   {
+    "seite": "Geburtsort und Staatsangehörigkeit / Sina",
+    "wer": "Emil",
+    "frage": "Geburtsort",
+    "antwort": "Erfurt"
+   },
+   {
+    "seite": "Geburtsort und Staatsangehörigkeit / Sina",
+    "wer": "Ida",
+    "frage": "Geburtsort",
+    "antwort": "Erfurt"
+   },
+   {
+    "seite": "Geburtsort und Staatsangehörigkeit / Sina",
+    "wer": "Sina",
+    "frage": "Staatsangehörigkeit",
+    "antwort": "deutsch"
+   },
+   {
+    "seite": "Geburtsort und Staatsangehörigkeit / Sina",
+    "wer": "Paul",
+    "frage": "Staatsangehörigkeit",
+    "antwort": "deutsch"
+   },
+   {
+    "seite": "Geburtsort und Staatsangehörigkeit / Sina",
+    "wer": "Emil",
+    "frage": "Staatsangehörigkeit",
+    "antwort": "deutsch"
+   },
+   {
+    "seite": "Geburtsort und Staatsangehörigkeit / Sina",
+    "wer": "Ida",
+    "frage": "Staatsangehörigkeit",
+    "antwort": "deutsch"
+   },
+   {
+    "seite": "Geburtsort und Staatsangehörigkeit / Sina",
+    "wer": "Sina",
+    "frage": "Geburtsland",
+    "antwort": "Deutschland"
+   },
+   {
+    "seite": "Geburtsort und Staatsangehörigkeit / Sina",
+    "wer": "Paul",
+    "frage": "Geburtsland",
+    "antwort": "Deutschland"
+   },
+   {
+    "seite": "Geburtsort und Staatsangehörigkeit / Sina",
+    "wer": "Emil",
+    "frage": "Geburtsland",
+    "antwort": "Deutschland"
+   },
+   {
+    "seite": "Geburtsort und Staatsangehörigkeit / Sina",
+    "wer": "Ida",
+    "frage": "Geburtsland",
+    "antwort": "Deutschland"
+   },
+   {
+    "seite": "Geburtsort und Staatsangehörigkeit / Sina",
+    "wer": "Sina",
+    "frage": "Geburtsname, wenn er anders ist als der Nachname",
+    "antwort": "leer gelassen",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Geburtsort und Staatsangehörigkeit / Sina",
+    "wer": "Paul",
+    "frage": "Geburtsname, wenn er anders ist als der Nachname",
+    "antwort": "leer gelassen",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Geburtsort und Staatsangehörigkeit / Sina",
+    "wer": "Emil",
+    "frage": "Geburtsname, wenn er anders ist als der Nachname",
+    "antwort": "leer gelassen",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Geburtsort und Staatsangehörigkeit / Sina",
+    "wer": "Ida",
+    "frage": "Geburtsname, wenn er anders ist als der Nachname",
+    "antwort": "leer gelassen",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Familienstand / Sina",
+    "wer": "Sina",
+    "frage": "Familienstand",
+    "antwort": "verheiratet"
+   },
+   {
+    "seite": "Familienstand / Sina",
+    "wer": "Paul",
+    "frage": "Familienstand",
+    "antwort": "verheiratet"
+   },
+   {
+    "seite": "Familienstand / Sina",
+    "wer": "Emil",
+    "frage": "Dieses Kind ist",
+    "antwort": "Mein leibliches oder adoptiertes Kind"
+   },
+   {
+    "seite": "Familienstand / Sina",
+    "wer": "Ida",
+    "frage": "Dieses Kind ist",
+    "antwort": "Mein leibliches oder adoptiertes Kind"
+   },
+   {
+    "seite": "Familienstand / Sina",
+    "wer": "Sina",
+    "frage": "Familienstand",
+    "antwort": "nicht angetippt: ledig · verwitwet · eingetragene Lebenspartnerschaft · dauernd getrennt lebend · geschieden · Lebenspartnerschaft aufgehoben",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Familienstand / Sina",
+    "wer": "Paul",
+    "frage": "Familienstand",
+    "antwort": "nicht angetippt: ledig · verwitwet · eingetragene Lebenspartnerschaft · dauernd getrennt lebend · geschieden · Lebenspartnerschaft aufgehoben",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Familienstand / Sina",
+    "wer": "Emil",
+    "frage": "Dieses Kind ist",
+    "antwort": "nicht angetippt: Kind meiner Partnerin oder meines Partners · Mein Geschwister- oder Geschwisterkind · Anderes",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Familienstand / Sina",
+    "wer": "Ida",
+    "frage": "Dieses Kind ist",
+    "antwort": "nicht angetippt: Kind meiner Partnerin oder meines Partners · Mein Geschwister- oder Geschwisterkind · Anderes",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Auf wen trifft das zu? / Kann wegen der Gesundheit weniger als 3 Stunden am Tag arbeiten",
+    "frage": "Kann wegen der Gesundheit weniger als 3 Stunden am Tag arbeiten",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Auf wen trifft das zu? / Kann wegen der Gesundheit weniger als 3 Stunden am Tag arbeiten",
+    "wer": "Kann wegen der Gesundheit weniger als 3 Stunden am Tag arbeiten",
+    "frage": "Ist alleinerziehend",
+    "antwort": "nicht angetippt: Sina",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Auf wen trifft das zu? / Kann wegen der Gesundheit weniger als 3 Stunden am Tag arbeiten",
+    "wer": "Ist alleinerziehend",
+    "frage": "Ist schwanger",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Auf wen trifft das zu? / Kann wegen der Gesundheit weniger als 3 Stunden am Tag arbeiten",
+    "wer": "Ist schwanger",
+    "frage": "Lebt regelmäßig abwechselnd auch beim anderen Elternteil",
+    "antwort": "nicht angetippt: Emil · Ida",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Auf wen trifft das zu? / Kann wegen der Gesundheit weniger als 3 Stunden am Tag arbeiten",
+    "wer": "Lebt regelmäßig abwechselnd auch beim anderen Elternteil",
+    "frage": "Ein Elternteil lebt nicht im Haushalt",
+    "antwort": "nicht angetippt: Emil · Ida",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Auf wen trifft das zu? / Kann wegen der Gesundheit weniger als 3 Stunden am Tag arbeiten",
+    "wer": "Ein Elternteil lebt nicht im Haushalt",
+    "frage": "Geht zur Schule, studiert oder macht eine Ausbildung",
+    "antwort": "war schon gewählt: Emil; nicht angetippt: Sina · Paul · Ida",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Auf wen trifft das zu? / Kann wegen der Gesundheit weniger als 3 Stunden am Tag arbeiten",
+    "wer": "Geht zur Schule, studiert oder macht eine Ausbildung",
+    "frage": "Hat andere Leistungen beantragt oder will sie beantragen",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Gesundheit: Auf wen trifft das zu? / Braucht aus medizinischen Gründen teureres Essen",
+    "frage": "Braucht aus medizinischen Gründen teureres Essen",
+    "antwort": "nicht angetippt: Sina · Paul · Emil · Ida",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Gesundheit: Auf wen trifft das zu? / Braucht aus medizinischen Gründen teureres Essen",
+    "wer": "Braucht aus medizinischen Gründen teureres Essen",
+    "frage": "Hat eine Behinderung",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Gesundheit: Auf wen trifft das zu? / Braucht aus medizinischen Gründen teureres Essen",
+    "wer": "Hat eine Behinderung",
+    "frage": "Hat besondere Kosten, die sich nicht vermeiden lassen",
+    "antwort": "nicht angetippt: Sina · Paul · Emil · Ida",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Gesundheit: Auf wen trifft das zu? / Braucht aus medizinischen Gründen teureres Essen",
+    "wer": "Hat besondere Kosten, die sich nicht vermeiden lassen",
+    "frage": "Ist oder kommt bald in ein Krankenhaus, Heim oder eine andere Einrichtung",
+    "antwort": "nicht angetippt: Sina · Paul · Emil · Ida",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Gesundheit: Auf wen trifft das zu? / Braucht aus medizinischen Gründen teureres Essen",
+    "wer": "Ist oder kommt bald in ein Krankenhaus, Heim oder eine andere Einrichtung",
+    "frage": "Wurde schon einmal durch andere verletzt",
+    "antwort": "nicht angetippt: Sina · Paul · Emil · Ida",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Krankenkasse / Ist oder war zuletzt gesetzlich versichert",
+    "wer": "Krankenkasse",
+    "frage": "Krankenkasse von Sina",
+    "antwort": "AOK PLUS"
+   },
+   {
+    "seite": "Krankenkasse / Ist oder war zuletzt gesetzlich versichert",
+    "wer": "Krankenkasse",
+    "frage": "Krankenkasse von Emil",
+    "antwort": "AOK PLUS"
+   },
+   {
+    "seite": "Krankenkasse / Ist oder war zuletzt gesetzlich versichert",
+    "wer": "Krankenkasse",
+    "frage": "Krankenkasse von Ida",
+    "antwort": "AOK PLUS"
+   },
+   {
+    "seite": "Krankenkasse / Ist oder war zuletzt gesetzlich versichert",
+    "wer": "Krankenkasse",
+    "frage": "Krankenkasse von Paul",
+    "antwort": "BARMER"
+   },
+   {
+    "seite": "Krankenkasse / Ist oder war zuletzt gesetzlich versichert",
+    "wer": "Krankenkasse",
+    "frage": "Ist oder war zuletzt gesetzlich versichert",
+    "antwort": "Sina"
+   },
+   {
+    "seite": "Krankenkasse / Ist oder war zuletzt gesetzlich versichert",
+    "wer": "Krankenkasse",
+    "frage": "Ist oder war zuletzt gesetzlich versichert",
+    "antwort": "Paul"
+   },
+   {
+    "seite": "Krankenkasse / Ist oder war zuletzt gesetzlich versichert",
+    "wer": "Krankenkasse",
+    "frage": "Ist oder war zuletzt gesetzlich versichert",
+    "antwort": "Emil"
+   },
+   {
+    "seite": "Krankenkasse / Ist oder war zuletzt gesetzlich versichert",
+    "wer": "Krankenkasse",
+    "frage": "Ist oder war zuletzt gesetzlich versichert",
+    "antwort": "Ida"
+   },
+   {
+    "seite": "Krankenkasse / Ist oder war zuletzt gesetzlich versichert",
+    "wer": "Ist oder war zuletzt gesetzlich versichert",
+    "frage": "Ist privat, freiwillig gesetzlich oder gar nicht versichert",
+    "antwort": "nicht angetippt: Sina · Paul · Emil · Ida",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Arbeit / Wer arbeitet gerade bei einem Arbeitgeber?",
+    "wer": "Arbeit von Sina",
+    "frage": "Arbeitgeber",
+    "antwort": "Bäckerei Korn"
+   },
+   {
+    "seite": "Arbeit / Wer arbeitet gerade bei einem Arbeitgeber?",
+    "wer": "Arbeit von Sina",
+    "frage": "Wann kommt der Lohn?",
+    "antwort": "Im selben Monat"
+   },
+   {
+    "seite": "Arbeit / Wer arbeitet gerade bei einem Arbeitgeber?",
+    "wer": "Arbeit von Sina",
+    "frage": "Straße",
+    "antwort": "Marktstraße"
+   },
+   {
+    "seite": "Arbeit / Wer arbeitet gerade bei einem Arbeitgeber?",
+    "wer": "Arbeit von Sina",
+    "frage": "Hausnummer",
+    "antwort": "5"
+   },
+   {
+    "seite": "Arbeit / Wer arbeitet gerade bei einem Arbeitgeber?",
+    "wer": "Arbeit von Sina",
+    "frage": "Postleitzahl",
+    "antwort": "99089"
+   },
+   {
+    "seite": "Arbeit / Wer arbeitet gerade bei einem Arbeitgeber?",
+    "wer": "Arbeit von Sina",
+    "frage": "Ort",
+    "antwort": "Erfurt"
+   },
+   {
+    "seite": "Arbeit / Wer arbeitet gerade bei einem Arbeitgeber?",
+    "wer": "Arbeit",
+    "frage": "Wer arbeitet gerade bei einem Arbeitgeber?",
+    "antwort": "war schon gewählt: Sina",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Arbeit / Wer arbeitet gerade bei einem Arbeitgeber?",
+    "frage": "Hat noch eine zweite Stelle",
+    "antwort": "nicht angetippt: Sina",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Arbeit / Wer arbeitet gerade bei einem Arbeitgeber?",
+    "wer": "Hat noch eine zweite Stelle",
+    "frage": "Ist selbständig",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Arbeit / Wer arbeitet gerade bei einem Arbeitgeber?",
+    "wer": "Ist selbständig",
+    "frage": "Bekommt Geld für ein Ehrenamt",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Arbeit / Wer arbeitet gerade bei einem Arbeitgeber?",
+    "wer": "Bekommt Geld für ein Ehrenamt",
+    "frage": "Hat Kosten für den Weg zur Arbeit",
+    "antwort": "nicht angetippt: Sina",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Arbeit / Wer arbeitet gerade bei einem Arbeitgeber?",
+    "wer": "Hat Kosten für den Weg zur Arbeit",
+    "frage": "Hat andere Kosten für die Arbeit, die der Arbeitgeber nicht zahlt",
+    "antwort": "nicht angetippt: Sina",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Arbeit / Wer arbeitet gerade bei einem Arbeitgeber?",
+    "wer": "Hat andere Kosten für die Arbeit, die der Arbeitgeber nicht zahlt",
+    "frage": "Hat ein Kind unter 18, das woanders wohnt",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Arbeit / Wer arbeitet gerade bei einem Arbeitgeber?",
+    "wer": "Hat ein Kind unter 18, das woanders wohnt",
+    "frage": "Zahlt Unterhalt",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Arbeit / Wer arbeitet gerade bei einem Arbeitgeber?",
+    "wer": "Zahlt Unterhalt",
+    "frage": "Welche dieser Versicherungen zahlst du?",
+    "antwort": "nicht angetippt: Haftpflicht für ein Auto oder Motorrad · Geförderte Altersvorsorge, zum Beispiel Riester-Rente · Private Versicherung für Kinder unter 18 · Versicherung, die für den Beruf vorgeschrieben ist",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Arbeit / Wer arbeitet gerade bei einem Arbeitgeber?",
+    "frage": "Welche dieser Versicherungen zahlt Paul?",
+    "antwort": "nicht angetippt: Haftpflicht für ein Auto oder Motorrad · Geförderte Altersvorsorge, zum Beispiel Riester-Rente · Private Versicherung für Kinder unter 18 · Versicherung, die für den Beruf vorgeschrieben ist",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Wer bekommt dieses Geld? / Bekommt jemand bei euch im Haushalt Kindergeld für Emil?",
+    "frage": "Bekommt jemand bei euch im Haushalt Kindergeld für Emil?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Wer bekommt dieses Geld? / Bekommt jemand bei euch im Haushalt Kindergeld für Emil?",
+    "frage": "Bekommt jemand bei euch im Haushalt Kindergeld für Ida?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Wer bekommt dieses Geld? / Bekommt jemand bei euch im Haushalt Kindergeld für Emil?",
+    "frage": "Bekommt jemand bei euch im Haushalt Kindergeld für Emil?",
+    "antwort": "nicht angetippt: Ja · Ja, aber jemand außerhalb · Beantragt · Weiß ich nicht",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Wer bekommt dieses Geld? / Bekommt jemand bei euch im Haushalt Kindergeld für Emil?",
+    "frage": "Bekommt jemand bei euch im Haushalt Kindergeld für Ida?",
+    "antwort": "nicht angetippt: Ja · Ja, aber jemand außerhalb · Beantragt · Weiß ich nicht",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Wer bekommt dieses Geld? / Bekommt jemand bei euch im Haushalt Kindergeld für Emil?",
+    "frage": "Kindergeld",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Wer bekommt dieses Geld? / Bekommt jemand bei euch im Haushalt Kindergeld für Emil?",
+    "wer": "Kindergeld",
+    "frage": "Unterhalt",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Wer bekommt dieses Geld? / Bekommt jemand bei euch im Haushalt Kindergeld für Emil?",
+    "wer": "Unterhalt",
+    "frage": "Unterhaltsvorschuss",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Wer bekommt dieses Geld? / Bekommt jemand bei euch im Haushalt Kindergeld für Emil?",
+    "wer": "Unterhaltsvorschuss",
+    "frage": "Wohngeld",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Wer bekommt dieses Geld? / Bekommt jemand bei euch im Haushalt Kindergeld für Emil?",
+    "wer": "Wohngeld",
+    "frage": "Kinderzuschlag",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Wer bekommt dieses Geld? / Bekommt jemand bei euch im Haushalt Kindergeld für Emil?",
+    "wer": "Kinderzuschlag",
+    "frage": "Arbeitslosengeld",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Wer bekommt dieses Geld? / Bekommt jemand bei euch im Haushalt Kindergeld für Emil?",
+    "wer": "Arbeitslosengeld",
+    "frage": "Rente",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Wer bekommt dieses Geld? / Bekommt jemand bei euch im Haushalt Kindergeld für Emil?",
+    "wer": "Rente",
+    "frage": "Elterngeld",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Die letzten Jahre: Auf wen trifft das zu? / Hat in den letzten 3 Jahren Bürgergeld, Grundsicherungsgeld oder Sozialhilfe beantragt oder bekommen",
+    "frage": "Hat in den letzten 3 Jahren Bürgergeld, Grundsicherungsgeld oder Sozialhilfe beantragt oder bekommen",
+    "antwort": "nicht angetippt: Sina · Paul · Emil · Ida",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Die letzten Jahre: Auf wen trifft das zu? / Hat in den letzten 3 Jahren Bürgergeld, Grundsicherungsgeld oder Sozialhilfe beantragt oder bekommen",
+    "wer": "Hat in den letzten 3 Jahren Bürgergeld, Grundsicherungsgeld oder Sozialhilfe beantragt oder bekommen",
+    "frage": "War in den letzten 5 Jahren angestellt",
+    "antwort": "war schon gewählt: Sina",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Die letzten Jahre: Auf wen trifft das zu? / Hat in den letzten 3 Jahren Bürgergeld, Grundsicherungsgeld oder Sozialhilfe beantragt oder bekommen",
+    "wer": "War in den letzten 5 Jahren angestellt",
+    "frage": "Bekommt von einem Arbeitgeber noch Lohn, der nicht gezahlt wurde",
+    "antwort": "nicht angetippt: Sina",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Die letzten Jahre: Auf wen trifft das zu? / Hat in den letzten 3 Jahren Bürgergeld, Grundsicherungsgeld oder Sozialhilfe beantragt oder bekommen",
+    "wer": "Bekommt von einem Arbeitgeber noch Lohn, der nicht gezahlt wurde",
+    "frage": "War in den letzten 5 Jahren selbständig",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Die letzten Jahre: Auf wen trifft das zu? / Hat in den letzten 3 Jahren Bürgergeld, Grundsicherungsgeld oder Sozialhilfe beantragt oder bekommen",
+    "wer": "War in den letzten 5 Jahren selbständig",
+    "frage": "Hat in den letzten 5 Jahren Krankengeld, Arbeitslosengeld, Übergangsgeld oder Elterngeld bekommen",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Die letzten Jahre: Auf wen trifft das zu? / Hat in den letzten 3 Jahren Bürgergeld, Grundsicherungsgeld oder Sozialhilfe beantragt oder bekommen",
+    "wer": "Hat in den letzten 5 Jahren Krankengeld, Arbeitslosengeld, Übergangsgeld oder Elterngeld bekommen",
+    "frage": "Hat in den letzten 5 Jahren Wehrdienst oder einen Freiwilligendienst gemacht",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Die letzten Jahre: Auf wen trifft das zu? / Hat in den letzten 3 Jahren Bürgergeld, Grundsicherungsgeld oder Sozialhilfe beantragt oder bekommen",
+    "wer": "Hat in den letzten 5 Jahren Wehrdienst oder einen Freiwilligendienst gemacht",
+    "frage": "Hat in den letzten 5 Jahren Angehörige gepflegt",
+    "antwort": "nicht angetippt: Sina · Paul",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Die letzten Jahre: Auf wen trifft das zu? / Hat in den letzten 3 Jahren Bürgergeld, Grundsicherungsgeld oder Sozialhilfe beantragt oder bekommen",
+    "wer": "Hat in den letzten 5 Jahren Angehörige gepflegt",
+    "frage": "Hat Ansprüche gegen andere",
+    "antwort": "nicht angetippt: Sina · Paul · Emil · Ida",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Wohnung und Kosten / Wie wohnst du?",
+    "frage": "Was steht im Mietvertrag?",
+    "antwort": "Miete, Nebenkosten und Heizung einzeln"
+   },
+   {
+    "seite": "Wohnung und Kosten / Wie wohnst du?",
+    "frage": "Grundmiete ohne Nebenkosten und Heizung",
+    "antwort": "540"
+   },
+   {
+    "seite": "Wohnung und Kosten / Wie wohnst du?",
+    "frage": "Nebenkosten ohne Heizung",
+    "antwort": "150"
+   },
+   {
+    "seite": "Wohnung und Kosten / Wie wohnst du?",
+    "frage": "Heizkosten",
+    "antwort": "90"
+   },
+   {
+    "seite": "Wohnung und Kosten / Wie wohnst du?",
+    "frage": "Größe der Wohnung in Quadratmetern (wenn du sie weißt)",
+    "antwort": "84"
+   },
+   {
+    "seite": "Wohnung und Kosten / Wie wohnst du?",
+    "frage": "Womit wird geheizt? (wenn du es weißt)",
+    "antwort": "Fernwärme"
+   },
+   {
+    "seite": "Wohnung und Kosten / Wie wohnst du?",
+    "frage": "Woher kommt das warme Wasser?",
+    "antwort": "Über die Heizung im Haus"
+   },
+   {
+    "seite": "Wohnung und Kosten / Wie wohnst du?",
+    "frage": "Gibt es weitere Wohnkosten?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Wohnung und Kosten / Wie wohnst du?",
+    "frage": "Soll das Jobcenter die Miete direkt an deinen Vermieter überweisen?",
+    "antwort": "Nein, an mich"
+   },
+   {
+    "seite": "Wohnung und Kosten / Wie wohnst du?",
+    "wer": "Wohnung und Kosten",
+    "frage": "Wie wohnst du?",
+    "antwort": "war schon gewählt: Zur Miete, im Wohnheim, in einer Unterkunft; nicht angetippt: Im eigenen Haus oder in eigener Wohnung · Ich habe keine Kosten",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Wohnung und Kosten / Wie wohnst du?",
+    "frage": "Womit wird geheizt? (wenn du es weißt)",
+    "antwort": "nicht angetippt: Gas · Öl · Strom · Wärmepumpe · Holz · Kohle · Etwas anderes",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Wohnung und Kosten / Wie wohnst du?",
+    "frage": "Wie viele Personen wohnen in der Wohnung?",
+    "antwort": "stand schon da: 4",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "wer": "Bargeld",
+    "frage": "Konto",
+    "antwort": "Ja"
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "wer": "Unbebautes Grundstück",
+    "frage": "Auto, Motorrad oder Wohnmobil",
+    "antwort": "Ja"
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "wer": "Konto",
+    "frage": "Wem gehört es?",
+    "antwort": "Sina"
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "wer": "Fahrzeug 1",
+    "frage": "Wem gehört es?",
+    "antwort": "Paul Muster"
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "wer": "Fahrzeug 1",
+    "frage": "Marke und Modell",
+    "antwort": "Opel Corsa"
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "wer": "Fahrzeug 1",
+    "frage": "Baujahr (wenn du es weißt)",
+    "antwort": "2011"
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "wer": "Fahrzeug 1",
+    "frage": "Kilometerstand (wenn du ihn weißt)",
+    "antwort": "148000"
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "wer": "Fahrzeug 1",
+    "frage": "Wert in Euro (zum Beispiel aus einem Online-Rechner)",
+    "antwort": "1900"
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "frage": "Welches Konto? Zum Beispiel Girokonto bei der Sparkasse",
+    "antwort": "Girokonto bei der DKB"
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "frage": "Kontostand in Euro",
+    "antwort": "640"
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "frage": "Haus oder Wohnung, in der ihr selbst wohnt",
+    "antwort": "nicht angetippt: Ja",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "wer": "Haus oder Wohnung, in der ihr selbst wohnt",
+    "frage": "Weitere Häuser oder Wohnungen",
+    "antwort": "nicht angetippt: Ja",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "wer": "Weitere Häuser oder Wohnungen",
+    "frage": "Unbebautes Grundstück",
+    "antwort": "nicht angetippt: Ja",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "wer": "Fahrzeug 1",
+    "frage": "In den letzten 10 Jahren etwas verschenkt oder übertragen",
+    "antwort": "nicht angetippt: Ja",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "wer": "In den letzten 10 Jahren etwas verschenkt oder übertragen",
+    "frage": "Bargeld",
+    "antwort": "nicht angetippt: Ja",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "wer": "Konto",
+    "frage": "Wem gehört es?",
+    "antwort": "nicht angetippt: Paul · Emil · Ida",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "frage": "Sparbuch, Sparkonto oder Tagesgeld",
+    "antwort": "nicht angetippt: Ja",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "wer": "Sparbuch, Sparkonto oder Tagesgeld",
+    "frage": "Aktien, Fonds oder Sparbriefe",
+    "antwort": "nicht angetippt: Ja",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "wer": "Aktien, Fonds oder Sparbriefe",
+    "frage": "Bausparvertrag",
+    "antwort": "nicht angetippt: Ja",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "wer": "Bausparvertrag",
+    "frage": "Altersvorsorge",
+    "antwort": "nicht angetippt: Ja",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "wer": "Altersvorsorge",
+    "frage": "Versicherung, die später Geld auszahlt",
+    "antwort": "nicht angetippt: Ja",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "wer": "Versicherung, die später Geld auszahlt",
+    "frage": "Anderes Wertvolles",
+    "antwort": "nicht angetippt: Ja",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Was besitzt ihr zusammen? / Haus oder Wohnung, in der ihr selbst wohnt",
+    "wer": "Anderes Wertvolles",
+    "frage": "Jemand ist oder war selbständig",
+    "antwort": "nicht angetippt: Ja",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Ab wann? / Ab wann brauchst du das Geld?",
+    "frage": "Ab wann brauchst du das Geld?",
+    "antwort": "Ab sofort"
+   },
+   {
+    "seite": "Dein Antrag ist vorbereitet / 8 Formulare",
+    "wer": "8 Formulare",
+    "frage": "IBAN",
+    "antwort": "DE02 1203 0000 0000 2020 51"
+   },
+   {
+    "seite": "Dein Antrag ist vorbereitet / 8 Formulare",
+    "wer": "Sina",
+    "frage": "Steuer-ID (11 Ziffern)",
+    "antwort": "65929970489"
+   },
+   {
+    "seite": "Dein Antrag ist vorbereitet / 8 Formulare",
+    "wer": "Emil",
+    "frage": "Steuer-ID (11 Ziffern)",
+    "antwort": "26954371827"
+   },
+   {
+    "seite": "Dein Antrag ist vorbereitet / 8 Formulare",
+    "wer": "Ida",
+    "frage": "Steuer-ID (11 Ziffern)",
+    "antwort": "47036892816"
+   },
+   {
+    "seite": "Dein Antrag ist vorbereitet / 8 Formulare",
+    "wer": "Sina",
+    "frage": "Rentenversicherungsnummer",
+    "antwort": "99 120788 M 996"
+   },
+   {
+    "seite": "Dein Antrag ist vorbereitet / 8 Formulare",
+    "wer": "Paul",
+    "frage": "Rentenversicherungsnummer",
+    "antwort": "99 031186 M 497"
+   },
+   {
+    "seite": "Dein Antrag ist vorbereitet / 8 Formulare",
+    "wer": "Sina",
+    "frage": "Geschlecht",
+    "antwort": "weiblich"
+   },
+   {
+    "seite": "Dein Antrag ist vorbereitet / 8 Formulare",
+    "wer": "Paul",
+    "frage": "Geschlecht",
+    "antwort": "männlich"
+   },
+   {
+    "seite": "Dein Antrag ist vorbereitet / 8 Formulare",
+    "wer": "Emil",
+    "frage": "Geschlecht",
+    "antwort": "männlich"
+   },
+   {
+    "seite": "Dein Antrag ist vorbereitet / 8 Formulare",
+    "wer": "Ida",
+    "frage": "Geschlecht",
+    "antwort": "weiblich"
+   }
+  ],
+  "vordrucke": [
+   {
+    "name": "Hauptantrag",
+    "url": "https://www.arbeitsagentur.de/datei/antrag-sgb2_ba042689.pdf",
+    "inhalt": "75fa53b3c332b3f902cfbce1aab9994356431531959014c0746a6afbc207ce4f"
+   },
+   {
+    "name": "Anlage WEP",
+    "url": "https://www.arbeitsagentur.de/datei/anlagewep_ba033100.pdf",
+    "inhalt": "677d85476bd9d95578a7ff9a3c14959543dfe5363683a33ed92d1e88a5a309de"
+   },
+   {
+    "name": "Anlage KI",
+    "url": "https://www.arbeitsagentur.de/datei/anlageki_ba033000.pdf",
+    "inhalt": "bfd286467b61060fc5e9217ec58cc29720bcfd1afcabf2a6873c119871f4c759"
+   },
+   {
+    "name": "Anlage KDU",
+    "url": "https://www.arbeitsagentur.de/datei/anlagekdu_ba032980.pdf",
+    "inhalt": "ddc5a9a8c77abf6359953a70f5923144852b2bc610f164fe8d40df8ca797fe5c"
+   },
+   {
+    "name": "Anlage EK",
+    "url": "https://www.arbeitsagentur.de/datei/anlageek_ba032960.pdf",
+    "inhalt": "d63adeadf517c775a5dafb73800d45a990eec709fe16f6aba4e0bedd06f9292a"
+   },
+   {
+    "name": "Anlage VM",
+    "url": "https://www.arbeitsagentur.de/datei/anlagevm_ba033055.pdf",
+    "inhalt": "f3cb35f21775198735966be3022edd6a99f71a2edc65d6a7c315534f3cc3f069"
+   }
+  ]
+ },
+ "kindergeld": {
+  "eingaben": [
+   {
+    "seite": "Dein Familienstand",
+    "wer": "Dein Familienstand",
+    "frage": "Seit wann bist du verheiratet?",
+    "antwort": "15.08.2014"
+   },
+   {
+    "seite": "Dein Familienstand",
+    "wer": "",
+    "frage": "Dein Familienstand",
+    "antwort": "nicht angetippt: Weiß ich nicht",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Emil: Zu diesem Kind / Was gilt beim Kindergeld für Emil?",
+    "wer": "Emil: Zu diesem Kind",
+    "frage": "Was gilt beim Kindergeld für Emil?",
+    "antwort": "Ich möchte Kindergeld beantragen"
+   },
+   {
+    "seite": "Emil: Zu diesem Kind / Was gilt beim Kindergeld für Emil?",
+    "frage": "Was ist Emil für Paul?",
+    "antwort": "Leibliches Kind"
+   },
+   {
+    "seite": "Emil: Zu diesem Kind / Was gilt beim Kindergeld für Emil?",
+    "frage": "Was ist Emil für dich?",
+    "antwort": "Leibliches Kind"
+   },
+   {
+    "seite": "Emil: Zu diesem Kind / Was gilt beim Kindergeld für Emil?",
+    "frage": "Wohnt Emil bei dir?",
+    "antwort": "Ja"
+   },
+   {
+    "seite": "Emil: Zu diesem Kind / Was gilt beim Kindergeld für Emil?",
+    "wer": "Emil: Zu diesem Kind",
+    "frage": "Was gilt beim Kindergeld für Emil?",
+    "antwort": "nicht angetippt: Ich bekomme schon Kindergeld · Eine andere Person bekommt das Kindergeld · Nichts davon",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Emil: Zu diesem Kind / Was gilt beim Kindergeld für Emil?",
+    "frage": "Was ist Emil für dich?",
+    "antwort": "nicht angetippt: Adoptivkind · Stiefkind Kind aus einer anderen Beziehung · Pflegekind · Enkelkind",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Emil: Zu diesem Kind / Was gilt beim Kindergeld für Emil?",
+    "frage": "Was ist Emil für Paul?",
+    "antwort": "nicht angetippt: Adoptivkind · Stiefkind Kind aus einer anderen Beziehung · Pflegekind · Enkelkind · Nichts davon",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Ida: Zu diesem Kind / Was gilt beim Kindergeld für Ida?",
+    "wer": "Ida: Zu diesem Kind",
+    "frage": "Was gilt beim Kindergeld für Ida?",
+    "antwort": "Ich möchte Kindergeld beantragen"
+   },
+   {
+    "seite": "Ida: Zu diesem Kind / Was gilt beim Kindergeld für Ida?",
+    "frage": "Was ist Ida für Paul?",
+    "antwort": "Leibliches Kind"
+   },
+   {
+    "seite": "Ida: Zu diesem Kind / Was gilt beim Kindergeld für Ida?",
+    "frage": "Was ist Ida für dich?",
+    "antwort": "Leibliches Kind"
+   },
+   {
+    "seite": "Ida: Zu diesem Kind / Was gilt beim Kindergeld für Ida?",
+    "frage": "Wohnt Ida bei dir?",
+    "antwort": "Ja"
+   },
+   {
+    "seite": "Ida: Zu diesem Kind / Was gilt beim Kindergeld für Ida?",
+    "wer": "Ida: Zu diesem Kind",
+    "frage": "Was gilt beim Kindergeld für Ida?",
+    "antwort": "nicht angetippt: Ich bekomme schon Kindergeld · Eine andere Person bekommt das Kindergeld · Nichts davon",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Ida: Zu diesem Kind / Was gilt beim Kindergeld für Ida?",
+    "frage": "Was ist Ida für dich?",
+    "antwort": "nicht angetippt: Adoptivkind · Stiefkind Kind aus einer anderen Beziehung · Pflegekind · Enkelkind",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Ida: Zu diesem Kind / Was gilt beim Kindergeld für Ida?",
+    "frage": "Was ist Ida für Paul?",
+    "antwort": "nicht angetippt: Adoptivkind · Stiefkind Kind aus einer anderen Beziehung · Pflegekind · Enkelkind · Nichts davon",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Emil: Arbeit und Geld der Eltern / Hat jemand von euch für Emil schon einmal Kindergeld beantragt oder bekommen?",
+    "wer": "Emil: Arbeit und Geld der Eltern",
+    "frage": "Hat jemand von euch für Emil schon einmal Kindergeld beantragt oder bekommen?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Emil: Arbeit und Geld der Eltern / Hat jemand von euch für Emil schon einmal Kindergeld beantragt oder bekommen?",
+    "frage": "Arbeitet jemand von euch im öffentlichen Dienst, zum Beispiel bei Stadt, Land, Bund oder Bundeswehr?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Emil: Arbeit und Geld der Eltern / Hat jemand von euch für Emil schon einmal Kindergeld beantragt oder bekommen?",
+    "frage": "Hat oder hatte jemand von euch in den letzten 5 Jahren Anspruch auf Geld für Emil von einer Behörde im Ausland oder von der EU?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Emil: Arbeit und Geld der Eltern / Hat jemand von euch in den letzten 5 Jahren außerhalb von Deutschland gearbeitet?",
+    "wer": "Emil: Arbeit und Geld der Eltern",
+    "frage": "Hat jemand von euch in den letzten 5 Jahren außerhalb von Deutschland gearbeitet?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Emil: Arbeit und Geld der Eltern / Hat jemand von euch in den letzten 5 Jahren außerhalb von Deutschland gearbeitet?",
+    "frage": "Hat jemand von euch in den letzten 5 Jahren in Deutschland für einen anderen Staat gearbeitet oder zu den NATO-Streitkräften gehört?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Emil: Arbeit und Geld der Eltern / Hat jemand von euch in den letzten 5 Jahren außerhalb von Deutschland gearbeitet?",
+    "frage": "Hat jemand von euch in den letzten 5 Jahren in Deutschland im Auftrag eines Arbeitgebers mit Sitz im Ausland gearbeitet?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Ida: Arbeit und Geld der Eltern / Hat jemand von euch für Ida schon einmal Kindergeld beantragt oder bekommen?",
+    "wer": "Ida: Arbeit und Geld der Eltern",
+    "frage": "Hat jemand von euch für Ida schon einmal Kindergeld beantragt oder bekommen?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Ida: Arbeit und Geld der Eltern / Hat jemand von euch für Ida schon einmal Kindergeld beantragt oder bekommen?",
+    "frage": "Arbeitet jemand von euch im öffentlichen Dienst, zum Beispiel bei Stadt, Land, Bund oder Bundeswehr?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Ida: Arbeit und Geld der Eltern / Hat jemand von euch für Ida schon einmal Kindergeld beantragt oder bekommen?",
+    "frage": "Hat oder hatte jemand von euch in den letzten 5 Jahren Anspruch auf Geld für Ida von einer Behörde im Ausland oder von der EU?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Ida: Arbeit und Geld der Eltern / Hat jemand von euch in den letzten 5 Jahren außerhalb von Deutschland gearbeitet?",
+    "wer": "Ida: Arbeit und Geld der Eltern",
+    "frage": "Hat jemand von euch in den letzten 5 Jahren außerhalb von Deutschland gearbeitet?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Ida: Arbeit und Geld der Eltern / Hat jemand von euch in den letzten 5 Jahren außerhalb von Deutschland gearbeitet?",
+    "frage": "Hat jemand von euch in den letzten 5 Jahren in Deutschland für einen anderen Staat gearbeitet oder zu den NATO-Streitkräften gehört?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Ida: Arbeit und Geld der Eltern / Hat jemand von euch in den letzten 5 Jahren außerhalb von Deutschland gearbeitet?",
+    "frage": "Hat jemand von euch in den letzten 5 Jahren in Deutschland im Auftrag eines Arbeitgebers mit Sitz im Ausland gearbeitet?",
+    "antwort": "Nein"
+   }
+  ],
+  "vordrucke": [
+   {
+    "name": "Antrag auf Kindergeld (KG 1)",
+    "url": "https://www.arbeitsagentur.de/datei/kg1-antrag-kindergeld_ba036550.pdf",
+    "inhalt": "ccd6f3cb3232865d516d2678accef54d1212006c89a48b8bb188a6740e409dbd"
+   },
+   {
+    "name": "Anlage Kind (KG 1 AnK)",
+    "url": "https://www.arbeitsagentur.de/datei/kg1-anlagekind_ba033765.pdf",
+    "inhalt": "f7561916be04904c1b4be44f0d29973f829d0aeaeb311762aaf7d8b44407280c"
+   }
+  ]
+ }
+}
