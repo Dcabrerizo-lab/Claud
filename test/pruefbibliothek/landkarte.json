@@ -10,10 +10,10 @@
   "start": {
    "name": "Start-Version",
    "ausgeliefert": true,
-   "quelle": "dist/solo-start.html",
+   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-start.html)",
    "funktionen": {
-    "gesamt": 547,
-    "getestet": 547,
+    "gesamt": 545,
+    "getestet": 545,
     "prozent": 100,
     "ausgeblendet": 14,
     "ausnahmen": 1
@@ -45,8 +45,8 @@
      "prozent": 100
     },
     "Einstellungen": {
-     "gesamt": 41,
-     "getestet": 41,
+     "gesamt": 38,
+     "getestet": 38,
      "prozent": 100
     },
     "Mein Ordner": {
@@ -55,8 +55,8 @@
      "prozent": 100
     },
     "Rahmen (Kopf, Leiste, Blätter)": {
-     "gesamt": 51,
-     "getestet": 51,
+     "gesamt": 52,
+     "getestet": 52,
      "prozent": 100
     },
     "Allgemein (src/aenderung-app.js)": {
@@ -70,8 +70,8 @@
      "prozent": 100
     },
     "Allgemein (src/app.js)": {
-     "gesamt": 36,
-     "getestet": 36,
+     "gesamt": 38,
+     "getestet": 38,
      "prozent": 100
     },
     "Allgemein (src/arbeitsplatz.js)": {
@@ -80,8 +80,8 @@
      "prozent": 100
     },
     "Beratung und Weitergabe": {
-     "gesamt": 28,
-     "getestet": 28,
+     "gesamt": 26,
+     "getestet": 26,
      "prozent": 100
     },
     "Allgemein (src/pc-ansicht.js)": {
@@ -116,8 +116,8 @@
    "getestet": 7
   },
   "Bedienelement": {
-   "gesamt": 382,
-   "getestet": 378
+   "gesamt": 380,
+   "getestet": 376
   },
   "Bedienelement (dynamisch)": {
    "gesamt": 98,
@@ -425,11 +425,6 @@
      "ziel": "[vorgaenge]",
      "fassungen": null,
      "datei": "test/test-vorgaenge-app.js"
-    },
-    {
-     "ziel": "[vorgang-pin-dom]",
-     "fassungen": null,
-     "datei": "test/test-vorgang-pin-dom.js"
     },
     {
      "ziel": "[kette-ordner-start]",
@@ -1408,7 +1403,8 @@
    "tests": [
     "test/test-ansicht-ratsuchende.js",
     "test/test-berater-faelle.js",
-    "test/test-fachsprache.js"
+    "test/test-fachsprache.js",
+    "test/test-ohne-pin-dom.js"
    ]
   },
   {
@@ -6031,53 +6027,6 @@
    ]
   },
   {
-   "schluessel": "id:rsZurueck",
-   "art": "Bedienelement",
-   "bereich": "Einstellungen",
-   "fassungen": [
-    "start"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-ansicht-ratsuchende.js",
-    "test/test-ansicht-rs-leck.js",
-    "test/test-rs-leerer-vorgang.js",
-    "test/test-rs-meldungen.js"
-   ]
-  },
-  {
-   "schluessel": "id:rsPin",
-   "art": "Bedienelement",
-   "bereich": "Einstellungen",
-   "fassungen": [
-    "start"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-ansicht-ratsuchende.js",
-    "test/test-ansicht-rs-leck.js",
-    "test/test-rs-leerer-vorgang.js",
-    "test/test-rs-meldungen.js"
-   ]
-  },
-  {
-   "schluessel": "id:rsPinOk",
-   "art": "Bedienelement",
-   "bereich": "Einstellungen",
-   "fassungen": [
-    "start"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-ansicht-ratsuchende.js",
-    "test/test-ansicht-rs-leck.js",
-    "test/test-rs-leerer-vorgang.js"
-   ]
-  },
-  {
    "schluessel": "id:lang",
    "art": "Bedienelement",
    "bereich": "Einstellungen",
@@ -6450,7 +6399,7 @@
     "test/test-ansicht-ratsuchende.js",
     "test/test-ansicht-rs-leck.js",
     "test/test-design-weich.js",
-    "test/test-rechenweg-dom.js"
+    "test/test-ohne-pin-dom.js"
    ]
   },
   {
@@ -6951,6 +6900,23 @@
    ]
   },
   {
+   "schluessel": "id:rsZurueck",
+   "art": "Bedienelement",
+   "bereich": "Rahmen (Kopf, Leiste, Blätter)",
+   "fassungen": [
+    "start"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-ansicht-ratsuchende.js",
+    "test/test-ansicht-rs-leck.js",
+    "test/test-ohne-pin-dom.js",
+    "test/test-pc-knoepfe-browser.js",
+    "test/test-rs-leerer-vorgang.js"
+   ]
+  },
+  {
    "schluessel": "id:jumpBtn",
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
@@ -7345,6 +7311,65 @@
    ]
   },
   {
+   "schluessel": "id:rsHinweis",
+   "art": "Bedienelement (dynamisch)",
+   "bereich": "Allgemein (src/app.js)",
+   "fassungen": [
+    "start"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-ansicht-ratsuchende.js",
+    "test/test-ansicht-rs-leck.js",
+    "test/test-ohne-pin-dom.js",
+    "test/test-rs-leerer-vorgang.js"
+   ]
+  },
+  {
+   "schluessel": "id:rsHinweisT",
+   "art": "Bedienelement (dynamisch)",
+   "bereich": "Allgemein (src/app.js)",
+   "fassungen": [
+    "start"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-ohne-pin-dom.js"
+   ]
+  },
+  {
+   "schluessel": "id:rsHinweisJa",
+   "art": "Bedienelement (dynamisch)",
+   "bereich": "Allgemein (src/app.js)",
+   "fassungen": [
+    "start"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-ansicht-ratsuchende.js",
+    "test/test-ansicht-rs-leck.js",
+    "test/test-ohne-pin-dom.js",
+    "test/test-pc-knoepfe-browser.js",
+    "test/test-rs-leerer-vorgang.js"
+   ]
+  },
+  {
+   "schluessel": "id:rsHinweisAb",
+   "art": "Bedienelement (dynamisch)",
+   "bereich": "Allgemein (src/app.js)",
+   "fassungen": [
+    "start"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-ohne-pin-dom.js"
+   ]
+  },
+  {
    "schluessel": "id:gs-klient-wechseln",
    "art": "Bedienelement (dynamisch)",
    "bereich": "Geld und Schulden",
@@ -7424,21 +7449,7 @@
     "test/test-ansicht-ratsuchende.js",
     "test/test-beratung.js",
     "test/test-frischer-start.js",
-    "test/test-kette-bild-klient.js"
-   ]
-  },
-  {
-   "schluessel": "id:vgGSperrenEins",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Allgemein (src/app.js)",
-   "fassungen": [
-    "start"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-ansicht-rs-leck.js",
-    "test/test-vorgang-pin-dom.js"
+    "test/test-kette-bild-ordner.js"
    ]
   },
   {
@@ -7459,37 +7470,6 @@
    ]
   },
   {
-   "schluessel": "id:vgPinSchalter",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Allgemein (src/app.js)",
-   "fassungen": [
-    "start"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/pruefbibliothek/inhalte-technik.js",
-    "test/test-ansicht-rs-leck.js",
-    "test/test-design-weich.js",
-    "test/test-kette-ordner.js",
-    "test/test-menue-browser.js"
-   ]
-  },
-  {
-   "schluessel": "id:vgPinAendern",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Allgemein (src/app.js)",
-   "fassungen": [
-    "start"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-ansicht-rs-leck.js",
-    "test/test-zufallsreisen.js"
-   ]
-  },
-  {
    "schluessel": "id:vgFotos",
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
@@ -7500,6 +7480,7 @@
    "getestet": true,
    "tests": [
     "test/test-ansicht-rs-leck.js",
+    "test/test-ohne-pin-dom.js",
     "test/test-vorgang-wechsel-dom.js"
    ]
   },
@@ -7518,7 +7499,7 @@
    ]
   },
   {
-   "schluessel": "id:vgPinAbbr",
+   "schluessel": "id:vgAlteWeg",
    "art": "Bedienelement (dynamisch)",
    "bereich": "Allgemein (src/app.js)",
    "fassungen": [
@@ -7527,8 +7508,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-sicherheit.js",
-    "test/test-vorgaenge-app.js"
+    "test/test-ohne-pin-dom.js"
    ]
   },
   {
@@ -7593,6 +7573,19 @@
     "test/test-browser-engines.js",
     "test/test-fall-wege-browser.js",
     "test/test-umfang-start-dom.js"
+   ]
+  },
+  {
+   "schluessel": "id:vgAltNeu",
+   "art": "Bedienelement (dynamisch)",
+   "bereich": "Allgemein (src/app.js)",
+   "fassungen": [
+    "start"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-ohne-pin-dom.js"
    ]
   },
   {
@@ -8143,7 +8136,7 @@
    ]
   },
   {
-   "schluessel": "id:kwPinNeu",
+   "schluessel": "id:kwCodeNeu",
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
@@ -8218,36 +8211,6 @@
     "test/test-kette-klient-modul.js",
     "test/test-klient-dom.js",
     "test/test-weitergabe-werte.js"
-   ]
-  },
-  {
-   "schluessel": "id:kbPin",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Beratung und Weitergabe",
-   "fassungen": [
-    "start"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-kette-bild-klient.js",
-    "test/test-kette-klient-modul.js",
-    "test/test-klient-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:kbPinOk",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Beratung und Weitergabe",
-   "fassungen": [
-    "start"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-kette-bild-klient.js",
-    "test/test-kette-klient-modul.js",
-    "test/test-klient-dom.js"
    ]
   },
   {
@@ -8506,7 +8469,7 @@
    ]
   },
   {
-   "schluessel": "id:kwImpPin",
+   "schluessel": "id:kwImpCode",
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
@@ -8523,7 +8486,7 @@
    ]
   },
   {
-   "schluessel": "id:kwImpPinOk",
+   "schluessel": "id:kwImpCodeOk",
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [

@@ -1,6 +1,6 @@
 // [fristen-modul] Fristen (src/fristen.js) für sich allein in einer kleinen Seite (JSDOM, ohne die ganze App): Arten und Rückfall-Felder der
 // Weitergabe, Reihenfolge, verzögertes Lesen beim Wechsel des Vorgangs (nie Fristen des vorigen), Speicherfehler, Texte „So gerechnet“,
-// „Datum ändern“, Hinweis beim Öffnen, Erinnerungen auf dem Handy (an, aus, verweigert, gesperrter Vorgang, Alles löschen).
+// „Datum ändern“, Hinweis beim Öffnen, Erinnerungen auf dem Handy (an, aus, verweigert, Alles löschen).
 // Qualitätstor Punkt 3, Vollerhebung 18.12.2026 (Issue #392). Das Zusammenspiel mit der App prüfen test-kette-fristen*.js, test-fristen-dom.js.
 // Aufruf: node test/test-kette-fristen-modul.js
 'use strict';
@@ -67,10 +67,9 @@ const wert = (f) => { try { return f(); } catch (e) { return 'Ausnahme ' + e.mes
     ck('vor dem Start: kein Absturz, nichts angenommen', wert(() => [s.FO.hinzu(eig('A', tag(5))), s.FO.entfernen('x'), s.FO.stand(), s.FO.rueckgaengig(), s.FO.neu(), s.FO.sprache(), s.FO.zuruecksetzen(), s.FO.pushPlanen(), s.FO.startHinweis(), s.FO.t('k')].join('|')) === 'false|false||false||||||k', wert(() => s.FO.hinzu(eig('A', tag(5)))));
     let cb = null; const a = modul({ e: [eig('Alt', tag(2), { id: 'alt1' })], plugin: 1, roh: { 'lotse.fristPush': '1' }, laden: (f, mem) => { if (!cb) { cb = 1; f(mem.liste); } else cb = f; } });
     await a.laufen(); let gerufen = 0, standDabei; a.FO.beobachten(() => { gerufen++; standDabei = a.FO.stand(); }); ck('geladen: Frist da', a.FO.stand().titel === 'Alt');
-    const cache = a.roh['lotse.fristPushTage']; a.FO.neuLaden();
+    a.FO.neuLaden();
     ck('Wechsel, neue Liste noch nicht gelesen: Beobachter sofort gerufen, nichts vom vorigen Vorgang', gerufen === 1 && standDabei === null && a.FO.stand() === null && a.FO.offeneTexte().length === 0);
     ck('… nichts annehmen, nichts löschen, kein Hinweis', a.FO.hinzu(eig('Neu', tag(5))) === false && a.FO.entfernen('alt1') === false && wert(() => a.FO.startHinweis()) === undefined && a.gespeichert().length === 1);
-    a.FO.pushPlanen(); await a.laufen(); ck('… Merker der Erinnerungen bleibt', cache && a.roh['lotse.fristPushTage'] === cache, a.roh);
     cb(JSON.stringify({ v: 1, e: [] })); ck('danach: leere Liste des neuen Vorgangs', a.FO.stand() === null && a.FO.hinzu(eig('Neu', tag(5))) === 'neu');
   }
   {
@@ -153,10 +152,10 @@ const wert = (f) => { try { return f(); } catch (e) { return 'Ausnahme ' + e.mes
   const Z = '2090-06-20', Z2 = '2090-08-20';
   {
     const s = modul({ e: [eig('A', Z)], plugin: 1, roh: { 'lotse.fristPush': '1' } }); await s.laufen();
-    ck('an: drei Erinnerungen, Schalter an, Merker gespeichert', s.FO.pushStatus() === '1' && s.log.plan.length === 1 && s.log.plan[0].join() === ids(Z).sort().join() && s.$('friPushBtn').getAttribute('aria-checked') === 'true' && JSON.parse(s.roh['lotse.fristPushTage']).a.join() === Z, [s.log.plan, BALD]);
+    ck('an: drei Erinnerungen, Schalter an, keine Enddaten einzeln gespeichert', s.FO.pushStatus() === '1' && s.log.plan.length === 1 && s.log.plan[0].join() === ids(Z).sort().join() && s.$('friPushBtn').getAttribute('aria-checked') === 'true' && !('lotse.fristPushTage' in s.roh), [s.log.plan, BALD]);
     ck('Schalter sichtbar, Browser-Hinweis verborgen', !s.$('friPushBtn').hidden && s.$('friPushWeb').hidden);
     s.$('friPushMsg').textContent = 'alt'; s.klick(s.$('friPushBtn')); await s.laufen();
-    ck('ausgeschaltet: Merker gelöscht, nichts mehr geplant, Meldung weg', s.FO.pushStatus() === '0' && s.roh['lotse.fristPush'] === '0' && s.roh['lotse.fristPushTage'] === undefined && s.log.plan.length === 1 && s.$('friPushMsg').textContent === '' && s.$('friPushBtn').getAttribute('aria-checked') === 'false', [s.roh, s.log.plan]);
+    ck('ausgeschaltet: nichts mehr geplant, Meldung weg', s.FO.pushStatus() === '0' && s.roh['lotse.fristPush'] === '0' && s.roh['lotse.fristPushTage'] === undefined && s.log.plan.length === 1 && s.$('friPushMsg').textContent === '' && s.$('friPushBtn').getAttribute('aria-checked') === 'false', [s.roh, s.log.plan]);
     s.klick(s.$('friPushBtn')); await warte(5); await s.laufen(); ck('wieder an: Kanal angelegt, geplant, keine Meldung', s.FO.pushStatus() === '1' && s.log.kanal === 1 && s.log.plan.length === 2 && s.$('friPushMsg').textContent === '');
     ck('Tipp auf die Mitteilung öffnet die Liste', s.log.hoerer.length === 1 && (s.log.hoerer[0](), s.log.liste === 1)); s.FO.init(s.ctx); ck('zweiter Start: nicht doppelt angemeldet', s.log.hoerer.length === 1);
     s.FO.pushPlanen(); s.ctx.mitteilung = () => null; await s.laufen(); ck('Plugin inzwischen weg: kein Fehler', !s.fehl.length, s.fehl);
@@ -173,10 +172,9 @@ const wert = (f) => { try { return f(); } catch (e) { return 'Ausnahme ' + e.mes
     const om = modul({ plugin: 1, seite: SEITE.replace('<p id="friPushMsg"></p>', '') }); om.klick(om.$('friPushBtn')); await warte(5); om.klick(om.$('friPushBtn')); await warte(5); ck('ohne Meldungsfeld: schaltet trotzdem, kein Fehler', om.FO.pushStatus() === '0' && !om.fehl.length, om.fehl);
     const oh = modul({ ohneInit: true }); ck('Plugin ohne Rückmeldung beim Antippen: Start klappt', wert(() => { oh.FO.init(Object.assign(oh.ctx, { mitteilung: () => ({}) })); return oh.FO.pushStatus(); }) === null && !oh.fehl.length);
   }
-  for (const [was, gemerkt, soll] of [['gesperrter Vorgang aus dem Merker', JSON.stringify({ z: [Z2, 'kaputt'] }), ids(Z2)], ['Merker fehlt', null, []], ['Merker ist eine Liste', '[1]', []], ['Merker ist null', 'null', []], ['Merker ist Text', '"x"', []], ['Merker unlesbar', '{', []]]) {
-    const s = modul({ e: [eig('A', Z)], plugin: 1, roh: { 'lotse.fristPush': '1', 'lotse.fristPushTage': gemerkt }, ctx: { geraetAlle: () => [{ id: 'a', aktiv: true }, { id: 'z', zu: true }] } }); await s.laufen();
-    ck('Erinnerungen, ' + was, s.log.plan.length === 1 && s.log.plan[0].join() === ids(Z).concat(soll).sort().join(), s.log.plan);
-    ck('… Merker danach ein sauberes Verzeichnis', (JSON.parse(s.roh['lotse.fristPushTage']).a || []).join() === Z, s.roh['lotse.fristPushTage']);
+  for (const [was, liste, soll] of [['anderer Vorgang mit Frist', JSON.stringify({ v: 1, e: [eig('B', Z2, { id: 'b1' })] }), ids(Z2)], ['anderer Vorgang ohne Liste', undefined, []], ['Liste unlesbar', '{', []], ['Liste ist Text', '"x"', []]]) {
+    const s = modul({ e: [eig('A', Z)], plugin: 1, roh: { 'lotse.fristPush': '1', 'lotse.fristPushTage': JSON.stringify({ z: ['2090-09-09'] }) }, ctx: { geraetAlle: () => [{ id: 'a', aktiv: true }, { id: 'z', fristliste: liste }] } }); await s.laufen();
+    ck('Erinnerungen, ' + was + ' (alter Merker zählt nicht)', s.log.plan.length === 1 && s.log.plan[0].join() === ids(Z).concat(soll).sort().join() && !('lotse.fristPushTage' in s.roh), s.log.plan);
   }
   { const s = modul({ e: [eig('A', Z)], plugin: 1, roh: { 'lotse.fristPush': '1' }, ctx: { geraetAlle: () => [] } }); await s.laufen(); ck('keine Vorgangsliste: Fristen des geöffneten werden trotzdem erinnert', s.log.plan.length === 1 && s.log.plan[0].length === 3, s.log.plan); }
   { const s = modul({ roh: { 'lotse.fristPush': 'quatsch' } }); ck('unbekannter Schalterwert: wie nie gefragt', s.FO.pushStatus() === null); const r = modul({ plugin: 1, roh: { 'lotse.fristPush': '0' } }); delete r.ctx.roh.remove; await r.laufen(); ck('Gerätespeicher ohne Löschen: kein Fehler', r.FO.pushStatus() === '0' && !r.fehl.length && wert(() => r.FO.zuruecksetzen()) === undefined, r.fehl); }

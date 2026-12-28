@@ -339,8 +339,8 @@ const PFLEGE = { 'lotse.pflegecheck': JSON.stringify({ antworten: {}, schaetzung
     check('Ordner (leer): Überschrift „Gespeichert“ ausgeblendet', !sichtbar(O('orInhaltH')));
     check('Ordner: „Frist eintragen“ bleibt', sichtbar(O('orFristNeu')));
     check('Ordner: „Von der Beratung bekommen“ bleibt (Weitergabe)', sichtbar(O('kwImport')));
-    // Erlaubte Bedienelemente in der Übersicht: nur Fristen, Anträge, „Als Nächstes“, Frist eintragen, Weitergabe-Empfang, Link zu PIN/Löschen
-    const ERLAUBT = /^(or-fristliste|or-antraege|or-fristen|or-ant-naechst|or-ergebnis|or-pflege|orFristNeu|kwDatei|kwScan)$/; // Link „PIN-Sperre …“ im Ordner entfällt (13.12.2026)
+    // Erlaubte Bedienelemente in der Übersicht: nur Fristen, Anträge, „Als Nächstes“, Frist eintragen, Weitergabe-Empfang
+    const ERLAUBT = /^(or-fristliste|or-antraege|or-fristen|or-ant-naechst|or-ergebnis|or-pflege|orFristNeu|kwDatei|kwScan)$/;
     const knoepfe = () => [...O('ordnerHaupt').querySelectorAll('button, a, summary')].filter((b) => sichtbar(b) && !b.closest('#kwImport, #kwAus') || b.id === 'kwDatei' || b.id === 'kwScan').filter((b) => !ERLAUBT.test(b.id)).map((b) => (b.id || b.className) + ': ' + b.textContent.trim().slice(0, 40));
     check('Ordner (leer): keine Knöpfe zu ausgeblendeten Teilen', knoepfe().length === 0, knoepfe());
     O('or-fristliste').click(); await warte(5);
@@ -428,7 +428,7 @@ const PFLEGE = { 'lotse.pflegecheck': JSON.stringify({ antworten: {}, schaetzung
     await warteBis(() => sichtbar(g.$('setHaushalte')) && sichtbar(g.$('orInhaltH')) && /Klient B/.test(g.$('orInhaltH').textContent));
     check('Gegenprobe zwei Vorgänge: Liste bleibt sichtbar (Wechseln, Löschen)', sichtbar(g.$('setHaushalte')) && g.d.querySelectorAll('#setHaushalte .vg-liste li').length >= 3, g.d.querySelectorAll('#setHaushalte .vg-liste li').length);
     check('Gegenprobe zwei Vorgänge: Überschrift mit Namen', sichtbar(g.$('orInhaltH')) && /Klient B/.test(g.$('orInhaltH').textContent), g.$('orInhaltH').textContent);
-    check('Gegenprobe: Einstellungen „Sicherheit“ mit PIN-Schalter', (g.w.__solo.unterseite('einst', 'sicher'), !!g.$('vgPinSchalter')));
+    check('Gegenprobe: Einstellungen „Sicherheit“ mit automatisch löschen', (g.w.__solo.unterseite('einst', 'sicher'), !!g.$('vgTage')));
     check('Gegenprobe: keine Skriptfehler', g.errors.length === 0, g.errors);
     g.zu();
   }
