@@ -53,7 +53,7 @@ function rechnen(A, G, V, T, nr, zeile, PS) {
   } }; ausfuellen(a, 260);
   alles(a, 'voll'); zeile('Akte ' + J(a)); const voll = kopie(a);
   // Danach ändert sich etwas: Lücke, anderer Wert, Umzug, Auszug, anderer Mensch, neuer Monat
-  const blaetter = (o, weg, aus) => { Object.keys(o).forEach((k) => { if (/^(id|v|zaehler|personenStand|anlagenWer|hiess|gefragt)$/.test(k)) return; const v = o[k]; if (v && typeof v === 'object' && !(Array.isArray(v) && typeof v[0] !== 'object')) blaetter(v, weg.concat(k), aus); else aus.push(weg.concat(k)); }); return aus; }, stellen = blaetter(voll, [], []);
+  const blaetter = (o, weg, aus) => { Object.keys(o).forEach((k) => { if (/^(id|v|zaehler|personenStand|anlagenWer|hiess|gefragt|bgFuer)$/.test(k)) return; const v = o[k]; if (v && typeof v === 'object' && !(Array.isArray(v) && typeof v[0] !== 'object')) blaetter(v, weg.concat(k), aus); else aus.push(weg.concat(k)); }); return aus; }, stellen = blaetter(voll, [], []);
   for (let i = 0; i < 14 && stellen.length; i++) {
     const b = kopie(voll), w = z.aus(stellen); let o = b; w.slice(0, -1).forEach((y) => { o = o[y]; }); const v = o[w[w.length - 1]], n = w[w.length - 1];
     if (z() < 0.4) delete o[n]; else o[n] = v === 'ja' ? 'nein' : v === 'nein' ? 'ja' : Array.isArray(v) ? v.slice(1) : typeof v === 'string' && /^\d\d?\.\d\d?\.\d{4}$/.test(v) ? z.aus([verschoben(tag, 0), verschoben(tag, 1), verschoben(tag, -1), '31.02.2020', '01.01.2019']) : typeof v === 'string' && /^[\d.,]+$/.test(v) ? z.aus(['0', '1', '7.777,77']) : typeof v === 'string' ? z.aus(['', 'Anders']) : v; alles(b, 'anders ' + w.join('.'));

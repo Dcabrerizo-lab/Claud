@@ -9231,6 +9231,44 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-antrag-herkunft",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Jeder Eintrag im Vordruck und auf dem Blatt entspricht der Eingabe: Jede Angabe ist einmalig, daran lässt sich prüfen, dass Name, Geburtstag, Betrag, Datum, Konto und Nummer vom richtigen Menschen und aus der richtigen Frage kommen und Ja/Nein-Kreuze zur Antwort passen",
+   "herkunft": "Mutationstest „Anträge“, Lauf 52167483099 (27.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antrag-herkunft.js#antrag-herkunft"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antrag-breite",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Breite Haushalte: feste Zufallshaushalte je Antrag, dazu Bildschirme mit Klicks, geben Zeile für Zeile dasselbe aus wie zuletzt angesehen; jede Änderung an Person, Betrag, Tag, Kreuz oder Bildschirm fällt auf (zeigt nur, DASS sich etwas ändert)",
+   "herkunft": "Mutationstest „Anträge“, Lauf 52167483099 (27.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antrag-breite.js#antrag-breite"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-keine-doppelfrage",
    "bereich": "Bedienung",
    "pruefung": "Keine Tatsache wird zweimal gefragt: Was in einem Antrag steht (Miete, Wohnfläche, Heizung, früherer Name, Pflegegrad, Behinderung, Geld vom Amt, Kindergeldnummer, Konten und anderer Besitz mit Betrag, Auto, Weg zur Arbeit, Versicherungen …), zeigt SoLo an derselben Frage der anderen Anträge mit Herkunft; es gilt erst nach der Bestätigung, eigene Antworten bleiben, nach Umzug, bei anderer Person oder fehlenden Teilbeträgen kein Vorschlag; jede neue Frage mit gleichem Wortlaut braucht einen gemeinsamen Ort oder eine Ausnahme mit Grund. Anlagen VM, EK und KDU: jede Tabellenzeile bei der richtigen Person, Unvollständiges bleibt unter „selbst eintragen“, Kontonummern und fremde IBAN trägt SoLo nicht ein",
