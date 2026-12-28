@@ -83,13 +83,13 @@ var LeistungenBekannt = (function () {
   var RENTEN = Object.keys(GS).filter(function (x) { return GS[x] === 'rente'; });
 
   function passt(z, f, i, a) { // Fakt gehört zu dieser Frage
-    if (z[3] && z[3].indexOf(f.art) < 0) return false; if (!z[3] && f.art === 'offen' && f.aus === z[0]) return false; if (z[4] !== 'beide' && f.stand !== z[4]) return false; if (f.aus === z[0] && (f.wo === z[1] || f.wo === 'vorab')) return false; if (!z[3] && VORAB[z[0]] === f.art) return false;
+    if (z[3] && z[3].indexOf(f.art) < 0) return false; if (!z[3] && f.art === 'offen' && f.aus === z[0]) return false; if (z[4] !== 'beide' && f.stand !== z[4]) return false; if (f.aus === z[0] && (f.wo === z[1] || f.wo === 'vorab' || f.art === 'pflege')) return false; if (!z[3] && VORAB[z[0]] === f.art) return false;
     return z[2] === 'haus' || f.i === (z[2] === 'ich' ? 0 : i) || (f.i === null && f.stand === 'beantragt' && !z[3] && (i === 0 || (a.personen || []).filter(hier).length === 1));
   }
   function soll(z, f) { return z[6] ? z[6](f) : null; }
-  function dagegen(z, f, v) {
+  function dagegen(z, f, v, i) {
     var art = z[5]; if (art === 'fehlt') { var s = soll(z, f); return Array.isArray(v) && v.length > 0 && !!s && v.indexOf(s) < 0; } if (art === 'daNein') return Array.isArray(v) && (v[0] || {}).da === 'nein'; if (art === 'leer') return Array.isArray(v) && !v.length; if (art === 'pflegeKein') return Array.isArray(v) && (v[0] || {}).stand === 'kein';
-    if (Array.isArray(v)) return v.length > 0 && !!art.nein && v.indexOf(z[1]) < 0; // Sammelfrage „Was davon trifft zu?“: beantwortet, aber nicht angekreuzt
+    if (Array.isArray(v)) return v.length > 0 && !!art.nein && v.indexOf(z[2] === 'person' ? String(i) : z[1]) < 0; // Sammelfrage „Was davon trifft zu?“: beantwortet, aber nicht angekreuzt (z. B. WBS „Wer hat einen Pflegegrad?“: Stelle der Person)
     return typeof v === 'string' && !!art[v];
   }
   function text(z, f) {
@@ -106,7 +106,7 @@ var LeistungenBekannt = (function () {
     var a = e.a, aus = [], z0 = ZIELE.filter(function (z) { return z[0] === antrag; }); if (!z0.length && antrag !== 'sozialhilfe') return aus; var w = wissen(a, e.tag); if (!w.length) return aus; var leute = a.personen || [], k = function (b, i, x) { return { a: b, privat: e.privat || { personen: {} }, tag: e.tag, land: e.land, form: e.form, x: x || { person: i }, i: i == null ? null : i, p: i == null ? null : b.personen[i], name: '', namen: function () { return ''; }, eintrag: {} }; };
     var pruefe = function (z, i, id, da, leeren) {
       var l = w.filter(function (f) { return passt(z, f, i, a); }); if (!l.length) return; var q = frage(id); if (!q || !q.lies || !q.setz) return; var v; try { if (q.wenn && !q.wenn(k(a, i))) return; v = q.lies(k(a, i)); } catch (_) { return; }
-      l = l.filter(function (f) { return da ? da(f, v) : dagegen(z, f, v); }); if (!l.length) return; var p = i == null ? null : leute[i], fest = l.some(function (f) { return f.aus === antrag; }); if (!fest && FB().istWeg(a, key(z, p), marke(l))) return;
+      l = l.filter(function (f) { return da ? da(f, v) : dagegen(z, f, v, i); }); if (!l.length) return; var p = i == null ? null : leute[i], fest = l.some(function (f) { return f.aus === antrag; }); if (!fest && FB().istWeg(a, key(z, p), marke(l))) return;
       // Fragt der Antrag das hier überhaupt? Antwort auf einer Kopie leeren, dann muss die Frage offen sein; von dort kommt auch die Seite
       // Zweiter Versuch ohne die Einnahmen der Akte: Manche Anträge setzen eine leere Antwort daraus selbst, das eingetragene „Nein“ geht dort aber vor
       var x = null, blank, LEER = q.art === 'liste' ? [[], [{}]] : q.art === 'mehr' ? [[]] : [undefined];
@@ -117,7 +117,7 @@ var LeistungenBekannt = (function () {
       if (!x) return; var f1 = l.filter(function (f) { return f.aus === antrag; })[0] || l[0], y = Object.assign({}, x, { id: x.seite + '_' + x.id === id ? x.id : id, grund: 'widerspruch', bekannt: { text: text(z, f1), fest: fest, key: key(z, p), marke: marke(l), leer: blank, frage: id } }); delete y.weiter; aus.push(y);
     };
     z0.forEach(function (z) { if (z[2] === 'haus' && !/^(bildung)$/.test(antrag)) { pruefe(z, null, z[1]); return; } leute.forEach(function (p, i) { if (!hier(p) || (z[2] === 'kind' && p.rolle !== 'kind') || (z[2] === 'ich' && i) || (antrag === 'bildung' && p.rolle !== 'kind')) return; pruefe(z, i, z[1]); }); });
-    if (antrag === 'sozialhilfe') leute.forEach(function (p, i) { var g = (p.gs || {}).geld || {}; if (!hier(p) || !RENTEN.every(function (x) { return (g[x] || {}).da === 'nein' || x === 'landwirt'; })) return; pruefe(['sozialhilfe', 'alle:rente', 'person', ['rente'], 'bekommt', 'fehlt', null], i, 'alle:rente', function () { return true; }, function (b) { RENTEN.forEach(function (x) { delete b.personen[i].gs.geld[x]; }); }); });
+    if (antrag === 'sozialhilfe') leute.forEach(function (p, i) { var g = (p.gs || {}).geld || {}; if (!hier(p) || !RENTEN.every(function (x) { return (g[x] || {}).da === 'nein' || (x === 'landwirt' && (g[x] || {}).da !== 'ja'); })) return; pruefe(['sozialhilfe', 'alle:rente', 'person', ['rente'], 'bekommt', 'fehlt', null], i, 'alle:rente', function () { return true; }, function (b) { RENTEN.forEach(function (x) { delete b.personen[i].gs.geld[x]; }); }); });
     return aus;
   }
   // Leere Frage: Was ist nach den anderen Angaben die Antwort? Gleiches Format wie src/fragen-bekannt.js RECHNEN
