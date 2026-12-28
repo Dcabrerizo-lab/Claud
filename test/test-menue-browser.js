@@ -28,7 +28,7 @@ let n = 0, fehler = 0; const ck = (name, ok, info) => { n++; if (!ok) { fehler++
         return { k: r('mnKnopf'), o: r('mnLogo'), n: r('appnav'), kopf: r('mnKopf'), wort: document.getElementById('mnWort').textContent, zeilen, b: innerWidth, quer: document.documentElement.scrollWidth }; });
       const wo = l + ' ' + w + ' px' + (gross ? ' 200 %' : '');
       ck(wo + ': Kopfzeile passt, Knopf und Logo mindestens 44 px, überdecken sich nicht', [m.k, m.o].every((x) => x[0] >= -0.5 && x[1] <= m.b + 0.5 && x[2] >= 44 && x[3] >= 44) && (m.k[1] <= m.o[0] + 0.5 || m.o[1] <= m.k[0] + 0.5) && !!m.wort && m.quer <= m.b + 1, m);
-      ck(wo + ': Menü ' + (RTL.includes(l) ? 'rechts' : 'links') + ', unter der Kopfzeile, sechs Punkte, nichts abgeschnitten', (RTL.includes(l) ? Math.abs(m.n[1] - m.b) < 1.5 : Math.abs(m.n[0]) < 1.5) && Math.abs(m.n[4] - m.kopf[5]) <= 1.5 && m.zeilen.length === 6 && m.zeilen.every((z) => z.t && z.breit && z.h >= 44), m);
+      ck(wo + ': Menü ' + (RTL.includes(l) ? 'rechts' : 'links') + ', unter der Kopfzeile, sieben Punkte, nichts abgeschnitten', (RTL.includes(l) ? Math.abs(m.n[1] - m.b) < 1.5 : Math.abs(m.n[0]) < 1.5) && Math.abs(m.n[4] - m.kopf[5]) <= 1.5 && m.zeilen.length === 7 && m.zeilen.every((z) => z.t && z.breit && z.h >= 44), m);
       await p.keyboard.press('Escape');
     }
     ck(w + ' px: keine Skriptfehler (Sprachen)', !p.fehler.length, p.fehler); await p.context().close();

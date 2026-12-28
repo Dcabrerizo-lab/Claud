@@ -43,8 +43,8 @@ const hier = (p) => p.waitForFunction(() => { const a = document.getElementById(
     for (const [name, id, sel] of [['Antrag', 'hlu', '#c-hlu .karte-antrag .btn'], ['Pflege-Erklärung', 'pflege', '#c-pflege .pi-link'], ['Höherstufung', 'pflege', '#c-pflege .pa-karte-knopf .btn'], ['Ergebnisblatt', 'wbs', '#ebOpen']]) {
       await p.evaluate((i) => { const a = document.getElementById('c-' + i), g = a.closest('details'); if (innerWidth < 1000) { if (g) g.open = true; a.querySelector('details.karte').open = true; return; } const k = document.getElementById('pcE-' + i), d = k.closest('details'); if (d) d.open = true; k.click(); }, id);
       await p.waitForTimeout(400); // testguete: ok der vorige Rückweg stellt die Seite bis zu 300 ms lang her (src/navigation.js stelle)
-      await p.locator(sel).first().scrollIntoViewIfNeeded(); await p.locator(sel).first().waitFor({ state: 'visible' }); const vor = await lage(p, sel); await p.locator(sel).first().click();
-      await p.waitForFunction(() => { const a = document.getElementById('app'); return a.getAttribute('data-ansicht') !== 'leistungen' || a.classList.contains('pm'); }); await p.goBack(); await hier(p);
+      await p.locator(sel).first().scrollIntoViewIfNeeded(); await p.locator(sel).first().waitFor({ state: 'visible' }); const vor = await lage(p, sel), eintrag = await p.evaluate(() => JSON.stringify(window.history.state)); await p.locator(sel).first().click();
+      await p.waitForFunction(() => { const a = document.getElementById('app'); return a.getAttribute('data-ansicht') !== 'leistungen' || a.classList.contains('pm'); }); await p.waitForFunction((x) => JSON.stringify(window.history.state) !== x, eintrag); /* „Zurück“ erst, wenn SoLo den Schritt vermerkt hat (gleich nach dem Öffnen) */ await p.goBack(); await hier(p);
       const gut = await p.waitForFunction(([x, t]) => { const k = document.querySelector(x); return k && k.getClientRects().length && Math.abs(k.getBoundingClientRect().top - t) < 40; }, [sel, vor.top], { timeout: 4000 }).then(() => true, () => false), nach = await lage(p, sel);
       ck('[erg-rueckweg] ' + T + name + ': dieselbe Zeile offen, Knopf an derselben Stelle', gut && nach.sicht && nach.auf, { vor, nach });
     }
@@ -93,8 +93,24 @@ const hier = (p) => p.waitForFunction(() => { const a = document.getElementById(
     if (wie === 'Browser') await p.goBack(); else await p.evaluate(() => window.__fvZurueck());
     const da = await p.waitForFunction((y) => window.Navigation.pfad() === 'ordner/antraege' && Math.abs(scrollY - y) < 5, vor, { timeout: 4000 }).then(() => true, () => false);
     ck('[erg-rueckweg] Meine Anträge → Antragsmappe → Zurück (' + wie + '): gleiche Stelle', vor > 100 && da, { vor, nach: await p.evaluate(() => scrollY) });
-    await p.evaluate(() => document.querySelector('#appnav [data-ansicht="start"]').click()); await auf(); await p.evaluate(() => new Promise((ok) => setTimeout(ok, 500)));
-    ck('[erg-rueckweg] Gegenprobe (' + wie + '): über das Menü beginnt Meine Anträge oben', await p.evaluate(() => scrollY) < 100); await s.ctx.close();
+    // sofort weitergetippt: Das Nachstellen der Stelle (0,3 s) darf danach nicht mehr eingreifen
+    await k.click(); await p.waitForFunction(() => document.getElementById('app').classList.contains('pm'));
+    const oben = await p.evaluate((w) => new Promise((ok) => { const kl = (x) => document.querySelector(x).click(); if (w === 'Browser') window.history.back(); else window.__fvZurueck();
+      const los = () => { if (window.Navigation.pfad() !== 'ordner/antraege') { setTimeout(los, 5); return; } kl('#appnav [data-ansicht="start"]'); kl('#appnav [data-ansicht="ordner"]'); kl('#or-antraege'); setTimeout(() => ok([window.Navigation.pfad(), scrollY]), 700); }; los(); }), wie);
+    ck('[erg-rueckweg] Gegenprobe (' + wie + '): über das Menü beginnt Meine Anträge oben', oben[0] === 'ordner/antraege' && oben[1] < 100, oben); await s.ctx.close();
+  }
+  { // Im Fall am PC: „Alle Fragen des Checks öffnen“ → „Pflegegrad selbst einschätzen“ → Zurück: Fragebogen wieder offen, derselbe Knopf (Fund 28.12.2026). Gegenprobe: über den Reiter kommt das Ergebnis
+    const s = await S.sitzung(b, 'start', { breite: 1366, hoehe: 768 }), p = s.page; await LAGEN.fall.bauen(s, S); await LAGEN.fall.danach(s);
+    const offen = (x) => p.waitForFunction((y) => document.getElementById('app').getAttribute('data-ansicht') === 'leistungen' && document.getElementById('app').classList.contains('pc-fragen') === y, x, { timeout: 4000 }).then(() => true, () => false);
+    await p.click('#apR-ergebnis'); await p.click('#pcAngaben'); await offen(true); await p.locator('#paStart').scrollIntoViewIfNeeded(); const vor = await lage(p, '#paStart'); await p.click('#paStart');
+    await p.waitForFunction(() => document.getElementById('app').getAttribute('data-ansicht') === 'pflege'); await p.goBack(); const da = await offen(true) && await p.waitForFunction((t) => Math.abs(document.getElementById('paStart').getBoundingClientRect().top - t) < 40, vor.top, { timeout: 4000 }).then(() => true, () => false);
+    ck('[erg-rueckweg] Fall am PC: Zurück aus dem Pflege-Check in den offenen Fragebogen, gleiche Stelle', da, { vor, nach: await lage(p, '#paStart') });
+    await p.click('#apR-antraege'); await p.click('#apR-ergebnis'); ck('[erg-rueckweg] Gegenprobe: über den Reiter kommt das Ergebnis, nicht der Fragebogen', await offen(false) && await p.locator('#pcErg').isVisible()); await s.ctx.close();
+  }
+  for (const wie of ['Browser', 'Knopf']) { // Schlussseite eines Antrags → Blatt → Zurück: gleiche Stelle; nach „Weiter“ beginnt die Seite davor oben (Fund 28.12.2026)
+    const s = await S.sitzung(b, 'start', { breite: 390, hoehe: 700 }), p = s.page; await LAGEN['ende-uvg'].bauen(s, S); await LAGEN['ende-uvg'].danach(s); const k = p.locator('#aw button:has-text("Lese-Blatt in deiner Sprache")').first(), h2 = () => p.evaluate(() => document.querySelector('#aw h2').textContent);
+    await k.scrollIntoViewIfNeeded(); await k.evaluate((e) => e.scrollIntoView({ block: 'center' })); const vor = await p.evaluate(() => scrollY), h = await h2(); await k.click(); await p.waitForFunction((x) => document.querySelector('#aw h2').textContent !== x, h); if (wie === 'Browser') await p.goBack(); else await p.evaluate(() => window.__fvZurueck());
+    ck('[erg-rueckweg] im Antrag, Blatt → Zurück (' + wie + '): gleiche Stelle', vor > 100 && await p.waitForFunction(([x, y]) => document.querySelector('#aw h2').textContent === x && Math.abs(scrollY - y) < 40, [h, vor], { timeout: 4000 }).then(() => true, () => false), { vor, nach: await p.evaluate(() => scrollY), h: await h2() }); await s.ctx.close();
   }
   await b.close(); console.log(fehler ? fehler + ' FEHLER' : 'OK: ' + n + ' Prüfungen der Ergebniszeilen'); process.exit(fehler ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

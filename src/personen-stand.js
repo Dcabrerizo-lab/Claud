@@ -125,7 +125,7 @@ var PersonenStand = (function () {
   function gefolgert(o) { if (!o || !o._auto) return; Object.keys(o._auto).forEach(function (k) { [o, o.jn].forEach(function (z) { if (z && z[k] === o._auto[k]) delete z[k]; }); }); delete o._auto; }
   function abdruck(a) {
     var c = {}; Object.keys(a).forEach(function (k) { if (!AUTO.test(k)) c[k] = a[k]; }); c = kopie(c); [c, c.vermoegen].concat(c.personen || []).forEach(gefolgert); var l = alleHier(c); Object.keys(l).forEach(function (id) { ohneBlick(l[id]); ['vor', 'nach', 'geb', 'hiess', 'ekFuer', 'mensch'].forEach(function (k) { delete l[id][k]; }); });
-    Object.keys(c).forEach(function (k) { var o = c[k]; if (o && typeof o === 'object' && !Array.isArray(o)) { delete o.stand; delete o.standFuer; } }); // „bestätigt am, für wen“ je Antrag: ein Datum, keine Angabe
+    Object.keys(c).forEach(function (k) { var o = c[k]; if (o && typeof o === 'object' && !Array.isArray(o)) { if (/^\d{4}-\d{2}-\d{2}$/.test(o.stand)) delete o.stand; delete o.standFuer; } }); // „bestätigt am, für wen“ je Antrag: ein Datum, keine Angabe
     var leer = function (o) { if (!o || typeof o !== 'object') return o; if (Array.isArray(o)) { o.forEach(leer); return o; } Object.keys(o).sort().forEach(function (k) { var v = o[k]; delete o[k]; if (v && typeof v === 'object') { leer(v); if (!Object.keys(v).length) return; } if (v !== '' && v != null) o[k] = v; }); return o; }; return JSON.stringify(leer(c)); // Leeres zählt nicht, Reihenfolge auch nicht
   }
   function gueltig(a) { var h = a.vorWechsel; return !!h && typeof h.davor === 'string' && !!h.personen && h.nach === abdruck(a); }

@@ -23,6 +23,7 @@
  "bw.keine": "niciunul",
  "bw.gesp": "deblochează mai întâi",
  "bw.st.neu": "Nou",
+ "bw.st.arbeit": "În lucru",
  "bw.st.gesp": "Blocat",
  "bw.plus": "+{n}",
  "bw.f.heute": "azi",
@@ -63,5 +64,6 @@
  "bw.m.pflege": "Îngrijire",
  "bw.m.bescheid": "Decizie",
  "bw.nurFristen": "Doar cazurile cu termen deschis",
+ "bw.ohneFrist": "Niciun caz nu are un termen deschis.",
  "bw.alle": "Afișați toate cazurile"
 }

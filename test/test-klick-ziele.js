@@ -52,10 +52,16 @@ const hochVon = (k) => k.replace(/ [:@].*$/, '').replace(/\/[^/]*$/, '');
 const passtSeite = (muster, seite) => new RegExp('^(?:' + muster + ')$', 'u').test(muster.includes('@') ? seite : seite.replace(/ @\w+/, ''));
 const zielVon = (e, d, seite) => { if (e.ziel && e.ziel.includes('$antrag')) return e.ziel.replace('$antrag', (/ :(\w+)/.exec(seite) || [])[1] || '-');  const m = e.ziel && e.ziel.includes('$1') && [kurz(d), '[' + d.kn + ']'].map((x) => e.r.exec(x)).find((x) => x); return m ? e.ziel.replace('$1', m.slice(1).find((x) => x) || '') : e.ziel; };
 
+// Ein einzelner Knopf auf einer Seite. Im Fall (@Reiter) sind die Fragen des Checks dieselben wie ohne Fall
+const einzelKey = (seite, d) => seite.replace(/ :(\w+).*$/, ' :$1').replace(/^(leistungen\/sf-\w+) @\w+/, '$1') + '|' + name(d);
+// Begründete Ausnahmen („ausnahmen“ in der Tabelle): derselbe Knopf je Zeile einer Datenliste oder an anderer Stelle einzeln geprüft
+const ausnahme = (seite, d) => (TABELLE.ausnahmen || []).find((a) => new RegExp(a.seite).test(seite) && new RegExp(a.knopf).test(typeof d === 'string' ? d : name(d)));
+const antwort = (seite, d) => (/ :/.test(seite) ? /^af(-id)?=/.test(d.kn) || / af-id=/.test(d.kn) : /leistungen\/sf-/.test(seite) && /^(i|k)=/.test(d.kn));
+const LAGE_NAMEN = /^(Ich|Mama|Oma|Fall (Mira|Okan|Lena))$/; // Vorgänge der Lagen (test/klick-lagen.js)
 let bau = Promise.resolve(); // Lagen nacheinander herstellen (eine Test-Lizenz für alle), dann zugleich prüfen
 async function lauf(browser, lage, breite) {
-  const t0 = Date.now(), wo = lage + ' ' + breite, funde = [], liste = [], zahl = { klicks: 0, seiten: 0, zurueck: 0, starts: 0, offen: 0, aussen: 0, feld: 0, gleich: 0, nicht: 0, weg: 0, ohneStelle: 0 }, benutzt = new Set(); // testguete: ok nur Laufzeit
-  const s = await S.sitzung(browser, 'start', { breite, hoehe: breite < 1024 ? 800 : 768 }), { page } = s;
+  const t0 = Date.now(), wo = lage + ' ' + breite, funde = [], liste = [], zahl = { klicks: 0, seiten: 0, zurueck: 0, starts: 0, offen: 0, antworten: 0, antwortBleibt: 0, antwortZurueck: 0, aussen: 0, feld: 0, gleich: 0, nicht: 0, weg: 0, ohneStelle: 0 }, benutzt = new Set(); // testguete: ok nur Laufzeit
+  const s = await S.sitzung(browser, 'start', { breite, hoehe: breite < 1024 ? 800 : 768 }), { page } = s; let fragen = 0; page.on('dialog', () => { fragen++; }); // Rückfrage des Browsers („wirklich zurücksetzen?“) ist eine Wirkung; abgelehnt wird sie in seiten.js
   await s.ctx.addInitScript(() => {
     // Stelle im Moment des Klicks: Verdeckt eine feste Leiste den Knopf, rollt Playwright vor dem Klick noch einmal nach
     window.addEventListener('click', (ev) => { const z = document.querySelector('[data-fv="1"]'); if (z && (ev.target === z || z.contains(ev.target))) window.__kzStelle = { y0: Math.round(window.scrollY), top0: z.getBoundingClientRect().top, hoch0: document.documentElement.scrollHeight }; }, true);
@@ -80,14 +86,30 @@ async function lauf(browser, lage, breite) {
   };
   const stelleMerken = async (d) => Object.assign(d, { y0: null, top0: null, hoch0: null }, await page.evaluate(() => window.__kzStelle).catch(() => null)); // null = nicht gemessen
   const klick = async (d) => {
+    fragen = 0;
     if (!(await page.evaluate(KLICK.finde, d))) return '';
-    const l = page.locator('[data-fv="1"]').first(); await l.scrollIntoViewIfNeeded({ timeout: 800 }).catch(() => {}); d.schon = await l.evaluate((x) => x.getAttribute('aria-pressed') === 'true' || !!x.checked).catch(() => false); await page.evaluate(() => { window.__kzStelle = null; });
+    const l = page.locator('[data-fv="1"]').first(); await l.scrollIntoViewIfNeeded({ timeout: 800 }).catch(() => {}); d.schon = await l.evaluate((x) => x.getAttribute('aria-pressed') === 'true' || !!x.checked).catch(() => false); await page.evaluate((id) => { window.__kzStelle = null; if (id === 'loeschJa') window.__SOLO_FRISCH__ = true; }, d.id); // Löschen wie in der echten App: danach ist ein leerer Vorgang offen (src/vorgaenge.js sitzung)
     try { await l.click({ timeout: 1200 }); await stelleMerken(d); return 'ja'; } catch (e) { if (!(await l.count())) { await stelleMerken(d); return 'ja'; } try { await l.evaluate((x) => x.click()); await stelleMerken(d); return 'verdeckt'; } catch (x) { return ''; } }
   };
+  // Eine Antwort: ausgewählt, weiter geht es zu einer anderen Seite, „Zurück“ führt wieder her und die Antwort steht noch da. Welche Folgefrage fachlich richtig ist, prüfen die Tests der Fragen (test-fragen-…, test-schritte.js)
+  const gewaehlt = async (d) => (await page.evaluate(KLICK.finde, d)) ? page.locator('[data-fv="1"]').first().evaluate((x) => { const a = ['aria-pressed', 'aria-checked', 'aria-selected'].map((y) => x.getAttribute(y)).find((y) => y !== null); return a ? a === 'true' : 'checked' in x && /checkbox|radio/.test(x.type) ? x.checked : null; }) : null; // null: kein Merkmal
+  const genau = (o) => o.seite + '|' + o.h.slice(0, 3).join('|');
+  const antwortPruefen = async (x, d, o) => {
+    zahl.antworten++; let hier = null, dort = o;
+    if (o.seite === x.key) { // im Antrag: erst wählen, dann „Weiter“
+      const w = await gewaehlt(d); if (w === false && !d.schon) { fund('Antwort', x.key, d, 'ausgewählt', 'nicht ausgewählt'); return; } hier = await O();
+      const k = page.locator('#aw .aw-weiter, #sfWeiter').locator('visible=true').first(); if (d.schon || !(await k.count()) || !(await k.isEnabled())) return; await k.click({ timeout: 1200 }).catch(() => {}); await ruhe(); dort = await O(); if (genau(dort) === genau(hier)) { zahl.antwortBleibt++; return; } // auf der Seite fehlt noch etwas anderes
+    }
+    if (/sf-(ergebnis|uebersicht)/.test(dort.seite)) return; // Von dort führt „Zurück“ nach der festen Regel zur Übersicht
+    await page.evaluate(() => { if (window.__fvZurueck) window.__fvZurueck(); }); await ruhe(); const r = await O(); zahl.antwortZurueck++;
+    if (hier ? genau(r) !== genau(hier) : r.seite !== x.key) { fund('Antwort: Zurück', x.key, d, hier ? genau(hier) : x.key, 'von ' + dort.seite + ' nach ' + genau(r)); return; }
+    if (!d.schon && (await gewaehlt(d)) === false) fund('Antwort: Zurück', x.key, d, 'Antwort steht noch da', 'nicht mehr ausgewählt');
+  };
   const seiten = new Map(), reihe = [], gesehen = new Map(), bekannt = new Map(), weg0 = L.nur ? new RegExp(L.nur) : null;
-  const merke = async (weg, o, von) => { const els = await page.evaluate(KLICK.elemente); const x = { key: o.seite, weg, els, o, von, ueber: weg.length ? kurz(weg[weg.length - 1]) : '' }; /* ueber: Knopf, der hierher führte */ seiten.set(o.seite, x); if (!weg.length || !weg0 || weg0.test(o.seite)) reihe.push(x); bekannt.set(o.seite, new Set(els.map(kurz))); return x; };
+  const holen = async (seite) => (await page.evaluate(KLICK.elemente)).map((d) => (d.global && / :/.test(seite) && !/^(#(mn|nav|ap|pc)|\[ansicht=)/.test(kurz(d)) ? Object.assign(d, { global: false }) : d)); // Ein Antrag liegt außerhalb der Ansichten: Seine Knöpfe gehören zu dieser Seite, nicht zu jeder
+  const merke = async (weg, o, von) => { const els = await holen(o.seite); const x = { key: o.seite, weg, els, o, von, ueber: weg.length ? kurz(weg[weg.length - 1]) : '' }; /* ueber: Knopf, der hierher führte */ seiten.set(o.seite, x); if (!weg.length || !weg0 || weg0.test(o.seite)) reihe.push(x); bekannt.set(o.seite, new Set(els.map(name))); return x; };
   // Dieselbe Seite zeigt nach dem Klick neue Knöpfe (aufgeklappt, gewählt, nächster Schritt): auch die kommen dran, jeder einmal
-  const mehr = async (x, d) => { const da = bekannt.get(x.key), els = (await page.evaluate(KLICK.elemente)).filter((e) => !e.global && !da.has(kurz(e))); els.forEach((e) => da.add(kurz(e))); if (els.length && x.weg.length < (L.tiefe ? L.tiefe + 1 : TIEFE)) reihe.push({ key: x.key, weg: [...x.weg, d], els, o: x.o, von: x.von }); };
+  const mehr = async (x, d) => { const da = bekannt.get(x.key), els = (await holen(x.key)).filter((e) => !e.global && !da.has(name(e))); els.forEach((e) => da.add(name(e))); if (els.length && x.weg.length < (L.tiefe ? L.tiefe + 1 : TIEFE)) reihe.push({ key: x.key, weg: [...x.weg, d], els, o: x.o, von: x.von }); };
   const hin = async (x) => { await neu(); for (const d of x.weg) { if (!(await klick(d))) return false; await ruhe(); } return (await O()).seite === x.key; };
   await neu(); await merke([], await O());
   for (let i = 0; i < reihe.length; i++) {
@@ -95,9 +117,11 @@ async function lauf(browser, lage, breite) {
     // Kennung eines Knopfs: Seite (ohne Antragsseite) und Knopf, bei Listen der Eintrag der Tabelle. Zähler „gesehen“ zählt nur echte Klicks
     const kenn = (d, e) => (d.global ? 'global|' : x.key.replace(/ :.*$/, (m) => m.replace(/\/.*/, '')) + '|') + (e && e.gruppe ? '=' + e.nr : kurz(d));
     const istFeld = (d, e) => !(L.voll === true || (L.voll && new RegExp(L.voll).test(x.key + ' · ' + kurz(d)))) && e && /^(macht|waehlt)$/.test(e.art) && !d.global && (e.nr < 0 || /^(leistungen|briefe\/|pflege)/.test(x.key)) && !/mappe| :/.test(x.key);
+    // Jeder verschiedene Knopf einmal (David 28.12.2026): auch jeder Eintrag einer Liste, jede Antwort, jeder von mehreren gleich benannten. Antworten im Check in den Lagen „voll“, im Antrag in „ende-…“, sonst nur zwei Vertreter
+    const einzeln = (d) => !d.global && !ausnahme(x.key, d) && (/ :/.test(x.key) ? /^ende-/.test(lage) : !/leistungen\/sf-/.test(x.key) || L.voll === true) && !gesehen.has('1|' + einzelKey(x.key, d));
     // warum nicht geklickt: '' = klicken. „gleich“ = derselbe Knopf wurde in dieser Lage schon oft genug wirklich geklickt; „feld“ = nur in den Lagen „voll“
-    const lass = (d, e) => (d.extern ? 'extern' : istFeld(d, e) ? 'feld' : e && e.art === 'nicht' ? 'nicht' : (gesehen.get(kenn(d, e)) || 0) >= (d.global ? 3 : 2) ? 'gleich' : '');
-    const zeig = (d, e, status) => { const z = { seite: x.key, knopf: name(d), kenn: kenn(d, e), status, kl: d.kl, art: d.art, href: d.href, global: d.global }; if (SAMMELN) liste.push(z); return z; };
+    const lass = (d, e) => (d.extern ? 'extern' : istFeld(d, e) ? 'feld' : e && e.art === 'nicht' ? 'nicht' : (gesehen.get(kenn(d, e)) || 0) >= (d.global ? 3 : 2) && !einzeln(d) ? 'gleich' : '');
+    const zeig = (d, e, status) => { const z = { seite: x.key, knopf: name(d), kenn: kenn(d, e), einzel: einzelKey(x.key, d), status, kl: d.kl, art: d.art, href: d.href, global: d.global }; if (SAMMELN) liste.push(z); return z; };
     if (x.weg.length && x.els.every((d) => { const e = regel(d, x.key, lage); return e && /^(feld|gleich|nicht)$/.test(lass(d, e)); })) { x.els.forEach((d) => { const e = regel(d, x.key, lage), w = lass(d, e); zahl[w]++; zeig(d, e, w); }); continue; } // nichts Neues: Seite nicht noch einmal aufbauen
     if (Date.now() - t0 > ZEIT) { zahl.offen += x.els.length; x.els.forEach((d) => zeig(d, regel(d, x.key, lage), 'offen')); continue; } // testguete: ok nur Laufzeit
     if (!(await hin(x))) { fund('weg', x.key, x.weg[x.weg.length - 1], 'zweimal derselbe Weg führt zur selben Seite', (await O()).seite); continue; }
@@ -111,12 +135,12 @@ async function lauf(browser, lage, breite) {
       if (d.extern) { zahl.aussen++; if (e && !(e.art === 'datei' ? !d.href : e.art === 'aussen' && new RegExp(e.ziel, 'i').test(d.href))) fund('außen', x.key, d, e.art + ' ' + (e.ziel || ''), d.href); zeile.nach = 'außen ' + d.href; continue; }
       if (warum) { zahl[warum]++; continue; }
       if (NUR && !NUR.test(x.key) && i > 0) continue;
-      const vor = await O(); let ging = await klick(d);
+      const vor = await O(), einzelnWar = einzeln(d); let ging = await klick(d);
       if (!ging) { if (await hin(x)) { basis = await page.evaluate(spur); ging = await klick(d); } if (!ging) { zeile.status = 'weg'; zahl.weg++; continue; } }
-      zahl.klicks++; zeile.status = 'geklickt'; gesehen.set(zeile.kenn, (gesehen.get(zeile.kenn) || 0) + 1); const tk = Date.now(); await ruhe(); const o = await O(), nach = await page.evaluate(spur); // testguete: ok nur Laufzeit
+      zahl.klicks++; zeile.status = 'geklickt'; gesehen.set(zeile.kenn, (gesehen.get(zeile.kenn) || 0) + 1); gesehen.set('1|' + einzelKey(x.key, d), 1); const tk = Date.now(); await ruhe(); const o = await O(), nach = await page.evaluate(spur); // testguete: ok nur Laufzeit
       if (s.fehler.length) { fund('Skriptfehler', x.key, d, 'kein Fehler', s.fehler.splice(0).join(' ')); }
       if (ging === 'verdeckt') fund('verdeckt', x.key, d, 'frei anklickbar', 'etwas liegt darüber');
-      const gleich = nach.text === basis.text && nach.z === basis.z && nach.kl === basis.kl && nach.aus === basis.aus && nach.feld === basis.feld && Math.abs(nach.y - vor.y) < 40;
+      const gleich = nach.text === basis.text && nach.z === basis.z && nach.kl === basis.kl && nach.aus === basis.aus && nach.feld === basis.feld && Math.abs(nach.y - vor.y) < 40 && !fragen;
       zeile.nach = o.seite + (o.seite === x.key ? gleich ? ' (nichts)' : ' (ändert sich)' : '') + ' | ' + o.h.slice(0, 4).join(' / ') + (nach.aus !== basis.aus ? ' | ' + nach.aus : '') + (nach.feld !== basis.feld ? ' | Feld ' + nach.feld : ''); zeile.vorgang = o.vorgang; if (process.env.KZ_LOG) console.log(Math.round((Date.now() - t0) / 1000) + ' s (' + (Date.now() - tk) + ' ms) ' + x.key + ' › ' + name(d) + ' → ' + zeile.nach.slice(0, 160)); // testguete: ok nur Laufzeit
       if (e) {
         const ziel = zielVon(e, d, x.key);
@@ -133,10 +157,11 @@ async function lauf(browser, lage, breite) {
         else if (e.h && !o.h.some((t) => new RegExp(e.h, 'iu').test(t))) fund('Überschrift', x.key, d, e.h, o.h.slice(0, 6).join(' / '));
         if (gleich && o.seite === x.key && !e.wirkungslos && !d.schon /* schon gewählt */) fund('ohne Wirkung', x.key, d, 'etwas passiert', 'nichts');
         if (e.aus && nach.aus === basis.aus) fund('ohne Wirkung', x.key, d, e.aus, 'nichts gespeichert, gedruckt, geteilt oder kopiert');
-        if (!e.vorgang && o.vorgang !== vor.vorgang) fund('Vorgang', x.key, d, 'Vorgang „' + vor.vorgang + '“ bleibt offen', '„' + o.vorgang + '“');
+        if (e.leer ? o.vorgang !== vor.vorgang && LAGE_NAMEN.test(o.vorgang) : !e.vorgang && o.vorgang !== vor.vorgang) fund('Vorgang', x.key, d, e.leer ? 'nach dem Löschen kein anderer Vorgang offen' : 'Vorgang „' + vor.vorgang + '“ bleibt offen', '„' + o.vorgang + '“');
         const alt = texte.get(d.text); if (d.text && alt && alt.ziel !== o.seite && !e.gruppe && !alt.gruppe) fund('gleiche Beschriftung', x.key, d, alt.ziel, o.seite); if (d.text && !alt) texte.set(d.text, { ziel: o.seite, gruppe: e.gruppe });
       }
       if (o.seite === x.key) await mehr(x, d);
+      if (e && antwort(x.key, d) && einzelnWar) { await antwortPruefen(x, d, o); const da = await O().catch(() => null); if (da && da.seite === x.key) { basis = await page.evaluate(spur); continue; } if (!(await hin(x))) { fund('weg', x.key, d, 'Seite wieder erreichbar', (await O()).seite); break; } basis = await page.evaluate(spur); continue; }
       else {
         if (!seiten.has(o.seite) && x.weg.length < (L.tiefe || TIEFE)) await merke([...x.weg, d], o, x.key);
         // Zurück: woher ich kam, gleiche Stelle, gleicher Vorgang. Hauptbereiche des Menüs (Start, Mein Ordner …) sind keine Ebene tiefer
@@ -183,14 +208,16 @@ async function suche(browser) {
 
 // ---------- Gesamtauswertung aller Teile: Kein Knopf darf nirgends geklickt worden sein ----------
 function auswerten(ordner) {
-  const m = new Map(), lagen = new Set(), zahl = {};
+  const m = new Map(), einz = new Map(), lagen = new Set(), zahl = {};
   fs.readdirSync(ordner, { recursive: true }).filter((f) => /\.json$/.test(f)).forEach((f) => JSON.parse(fs.readFileSync(path.join(ordner, f), 'utf8')).liste.forEach((z) => {
-    lagen.add(z.lage + ' ' + z.breite); zahl[z.status] = (zahl[z.status] || 0) + 1; const pc = z.breite < 1024 ? 'Handy' : 'PC', k = pc + '|' + z.kenn, x = m.get(k) || { pc, z, st: new Set(), wo: new Set() }; x.st.add(z.status); x.wo.add(z.lage); m.set(k, x);
+    lagen.add(z.lage + ' ' + z.breite); if (!z.global || z.status !== 'gleich') { const e = (z.breite < 1024 ? 'Handy' : 'PC') + '|' + (z.global ? 'überall' : z.einzel.split('|')[0]) + '|' + z.knopf, y = einz.get(e) || { pc: z.breite < 1024 ? 'Handy' : 'PC', z, st: new Set(), wo: new Set() }; y.st.add(z.status); y.wo.add(z.lage); einz.set(e, y); } zahl[z.status] = (zahl[z.status] || 0) + 1; const pc = z.breite < 1024 ? 'Handy' : 'PC', k = pc + '|' + z.kenn, x = m.get(k) || { pc, z, st: new Set(), wo: new Set() }; x.st.add(z.status); x.wo.add(z.lage); m.set(k, x);
   }));
   const soll = []; Object.keys(LAGEN).forEach((l) => (LAGEN[l].breiten || [390, 1366]).forEach((b) => { if (!lagen.has(l + ' ' + b)) soll.push(l + ' ' + b); }));
-  const nie = [...m.values()].filter((x) => !x.st.has('geklickt') && !x.st.has('extern') && !x.st.has('nicht'));
-  console.log('[klick-ziele] gesamt: ' + lagen.size + ' Lagen, ' + m.size + ' verschiedene Knöpfe (Handy und PC getrennt), ' + (zahl.geklickt || 0) + ' Klicks, nirgends geklickt: ' + nie.length);
-  soll.forEach((l) => console.log('FAIL [klick-ziele] Lage fehlt: ' + l)); nie.forEach((x) => console.log('FAIL [klick-ziele] nirgends geklickt · ' + x.pc + ' · ' + x.z.seite + ' · ' + x.z.knopf + ' · ' + [...x.st].join('/') + '  (' + [...x.wo].slice(0, 4).join(', ') + ')'));
+  const l = [...einz.values()], da = (x, w) => x.st.has(w), aus = new Map(), nie = [];
+  l.filter((x) => !da(x, 'geklickt') && !da(x, 'extern')).forEach((x) => { const a = ausnahme(x.z.seite, x.z.knopf); if (a) aus.set(a.grund, (aus.get(a.grund) || 0) + 1); else nie.push(x); });
+  for (const pc of ['Handy', 'PC']) { const t = l.filter((x) => x.pc === pc), kl = t.filter((x) => da(x, 'geklickt')).length, ex = t.filter((x) => !da(x, 'geklickt') && da(x, 'extern')).length, n = nie.filter((x) => x.pc === pc).length; console.log('[klick-ziele] ' + pc + ': ' + t.length + ' verschiedene Knöpfe / ' + kl + ' geklickt / ' + (t.length - kl) + ' nie geklickt (davon ' + ex + ' Links nach außen, nur Adresse verglichen; ' + (t.length - kl - ex - n) + ' mit begründeter Ausnahme; ' + n + ' ohne Grund)'); }
+  aus.forEach((n, g) => console.log('[klick-ziele] Ausnahme, ' + n + ' Knöpfe: ' + g)); console.log('[klick-ziele] gesamt: ' + lagen.size + ' Lagen, ' + (zahl.geklickt || 0) + ' Klicks');
+  soll.forEach((x) => console.log('FAIL [klick-ziele] Lage fehlt: ' + x)); nie.forEach((x) => console.log('FAIL [klick-ziele] nie geklickt · ' + x.pc + ' · ' + x.z.seite + ' · ' + x.z.knopf + ' · ' + [...x.st].join('/') + '  (' + [...x.wo].slice(0, 4).join(', ') + ')'));
   return soll.length || nie.length ? 1 : 0;
 }
 
@@ -203,7 +230,7 @@ function auswerten(ordner) {
   const browser = await S.starte(), alle = [], aus = [];
   const eine = async ([x, b]) => {
     const r = await lauf(browser, x, b); alle.push(...r.funde); aus.push(...r.liste.map((y) => Object.assign({ lage: x, breite: b }, y)));
-    console.log('[klick-ziele] ' + x + ' ' + b + ' px: ' + r.zahl.klicks + ' Klicks auf ' + r.zahl.seiten + ' Seiten, ' + r.zahl.zurueck + '-mal zurück, ' + r.zahl.aussen + ' Links nach außen verglichen, ' + r.zahl.starts + ' Neustarts, ' + r.dauer + ' s · nicht geklickt: ' + r.zahl.gleich + ' gleiche, ' + r.zahl.feld + ' Formularfelder, ' + r.zahl.weg + ' verschwunden' + (r.zahl.ohneStelle ? ' · Stelle nicht messbar: ' + r.zahl.ohneStelle : '') + (r.zahl.offen ? ' · OFFEN (Zeit): ' + r.zahl.offen : ''));
+    console.log('[klick-ziele] ' + x + ' ' + b + ' px: ' + r.zahl.klicks + ' Klicks auf ' + r.zahl.seiten + ' Seiten, ' + r.zahl.zurueck + '-mal zurück, ' + r.zahl.aussen + ' Links nach außen verglichen, ' + r.zahl.starts + ' Neustarts, ' + r.zahl.antworten + ' Antworten (' + r.zahl.antwortZurueck + '-mal weiter und zurück), ' + r.dauer + ' s · nicht geklickt: ' + r.zahl.gleich + ' gleiche, ' + r.zahl.feld + ' Formularfelder, ' + r.zahl.weg + ' verschwunden' + (r.zahl.ohneStelle ? ' · Stelle nicht messbar: ' + r.zahl.ohneStelle : '') + (r.zahl.offen ? ' · OFFEN (Zeit): ' + r.zahl.offen : ''));
     if (r.zahl.offen) alle.push({ art: 'Zeit', seite: '', knopf: '', soll: 'alle Knöpfe geklickt', ist: r.zahl.offen + ' offen', wo: x + ' ' + b });
     if (SAMMELN) fs.writeFileSync(SAMMELN, JSON.stringify({ liste: aus, funde: alle }, null, 1));
   };

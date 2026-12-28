@@ -134,7 +134,14 @@ var Arbeitsplatz = (function () {
     gespraechZu = function () { aus = true; gespraechZu = null; clearTimeout(uhr); if (obs) obs.disconnect(); if (ende) ende(); k.removeEventListener('input', bald); k.removeEventListener('change', bald); };
     S.laden(l, function (ok) { if (aus) return; if (!ok) { w.classList.add('pc-zs-ohne'); return; } ende = S.anzeigen(k, l, function () { return S.eigene([(platz || {}).akte || {}]); }); obs = new MutationObserver(bald); obs.observe(k, { childList: true, subtree: true, characterData: true, attributes: true }); k.addEventListener('input', bald); k.addEventListener('change', bald); male(); });
   }
+  // „← Zurück“ oben in Fristen, Pflege und Briefe führt in den Fall: zum Reiter, aus dem man kam, sonst zu „Angaben“; nie hinaus auf die Fallliste (28.12.2026, Test [ap-zurueck])
+  var vorher = null; // { fall, von, r }
+  function hoch() {
+    if (!an() || $('app').classList.contains('pm')) return false; var s = sicht(), p = window.Navigation.pfad(), v = vorher; if (!(s === 'fristen' || (s === 'pflege' && p === 'pflegestart') || (s === 'briefe' && p === 'briefe'))) return false;
+    var z = v && v.fall === ctx.fall().id && v.r === s ? v.von : 'angaben'; waehlen(z); vorher = null; return true;
+  }
   function waehlen(r) {
+    var jetzt = sicht(); if (jetzt === 'antragsliste') jetzt = 'antraege'; vorher = jetzt && jetzt !== 'abschluss' && jetzt !== r ? { fall: ctx.fall().id, von: jetzt, r: r } : null;
     if (ctx.blattZu && $('app').classList.contains('pm')) ctx.blattZu(); zu(); warSicht = ''; if (r === 'angaben' || r === 'antraege') { tab = r; eigenerOrdner = false; ctx.gehe('flaeche'); } else { eigenerOrdner = r === 'ordner'; ctx.gehe(r); } planen();
   }
 
@@ -278,6 +285,6 @@ var Arbeitsplatz = (function () {
   function neu() { if (!ctx) return; tab = 'angaben'; thema = ''; spaeter = {}; entfernt = null; eigenerOrdner = false; leeren(); planen(); }
   // Reiter „Ordner und Weitergabe“ für das, was gleich in „Mein Ordner“ erscheint (Kasten „Von Ratsuchenden bekommen“, src/weitergabe.js). Gilt nur, solange man dort ist; ein: false nach dem Öffnen des eingelesenen Falls
   function ordner(ein) { if (!ctx) return; eigenerOrdner = einlesen = ein !== false; planen(); }
-  return { init: init, an: an, kopfNeu: function () { kopfStand = ''; planen(); }, ordner: ordner, jetzt: zeichnen, zeichnen: planen, neu: neu, THEMEN: THEMEN, ZU: ZU, themaVon: themaVon, abgleich: abgleich, haushaltAkte: haushaltAkte, haushaltText: haushaltText, mieteAkte: mieteAkte, fristText: fristText };
+  return { hoch: hoch, init: init, an: an, kopfNeu: function () { kopfStand = ''; planen(); }, ordner: ordner, jetzt: zeichnen, zeichnen: planen, neu: neu, THEMEN: THEMEN, ZU: ZU, themaVon: themaVon, abgleich: abgleich, haushaltAkte: haushaltAkte, haushaltText: haushaltText, mieteAkte: mieteAkte, fristText: fristText };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Arbeitsplatz;
