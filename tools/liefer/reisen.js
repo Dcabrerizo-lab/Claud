@@ -22,6 +22,12 @@ async function antraege(m, p) {
     await konto(m, p); const d = await FO.ausfuellen(m); if (!d.length) continue; FO.vergleiche(m, d, [], m.getippt.map((x) => x.wert).concat(m.geklickt), (p.darf || []).concat(p.darfAntrag && p.darfAntrag[id] || [])); FO.pruefeSoll(m, p.id, id, d);
   }
 }
+// Beratung am PC: Lizenz einlesen, Beratungsmodus an, Fall anlegen
+async function beratung(m) { await start(m); await menue(m, /^Einstellungen/); await m.klick(/^Über die App/); await m.klick(/Lizenz einlesen/); await m.tippe(/Lizenz-Code/, m.o.lizenz); await m.klick('Lizenz einlesen'); if (!m.soll(await m.bis((s) => s.knoepfe.some((k) => /^Beratungsmodus/.test(k.name)), 15000), 'Die Lizenz wird nicht angenommen: ' + m.s.text.slice(-300))) throw new Error('Weg endet'); await m.klick(/^Beratungsmodus/); await m.klick('SoLo Start'); }
+async function fall(m, name) { await m.klick('SoLo Start'); await m.klick(/^(\+ )?Neuer Fall/); await m.tippe('Name oder Kennung', name); await m.klick('Anlegen'); m.soll(m.s.knoepfe.some((k) => k.name.includes(name) && /^Fall öffnen/.test(k.name)), 'Neuer Fall „' + name + '“ steht nicht in der Liste'); }
+const REITER = ['Angaben', 'Ergebnis', 'Anträge', 'Pflege', 'Briefe und Bescheide', 'Fristen', 'Ordner und Weitergabe'];
+async function fallAuf(m, name) { await m.klick('SoLo Start'); await m.klick(new RegExp('^Fall öffnen: .*' + name)); }
+async function zurBeratung(m, wann) { await menue(m, /^Einstellungen/); await m.klick('Zurück zur Beratungsansicht'); m.soll(m.s.knoepfe.some((k) => /^Für Fachkräfte/.test(k.name)), wann + ': „Zurück zur Beratungsansicht“ geht nicht: ' + (m.s.zeilen.find((z) => /Zurück geht es nur/.test(z)) || m.s.text.slice(-300))); }
 const REISEN = {
   allein: { name: 'Alleinerziehende: Check bis zur fertigen PDF', lauf: (m) => antraege(m, P.ALLEIN) },
   paar: { name: 'Paar mit zwei Kindern: Check bis zur fertigen PDF', lauf: (m) => antraege(m, P.PAAR) },
@@ -56,6 +62,17 @@ const REISEN = {
     await antrag(m, /^Kindergeld/); await runde(m, p.antrag, { bis: (s) => s.felder.some((f) => f.name === 'Straße') }); await m.tippe('Straße', 'Musterweg'); await m.tippe('Postleitzahl', '91054'); wo[0] = ['Antrag', () => m.s.felder.map((f) => f.wert).join('|')];
     const probe = async (name, wert) => { const vor = wert(), text = m.s.text; m.soll(vor, name + ': nichts zu vergleichen', 'unklar'); for (const n of ['English', 'العربية', 'Deutsch']) { await sprache(n); m.s = await m.lies(); m.soll(m.s.sprache.slice(0, 2) === LAGE[n][0], name + ', ' + n + ': Seite meldet Sprache „' + m.s.sprache + '“'); m.soll((m.s.richtung === 'rtl') === (LAGE[n][1] === 'rtl'), name + ', ' + n + ': Schreibrichtung „' + m.s.richtung + '“'); m.soll(wert() === vor, name + ', ' + n + ': vorher „' + vor.slice(0, 160) + '“, jetzt „' + wert().slice(0, 160) + '“'); if (n !== 'Deutsch') m.soll(m.s.text !== text, name + ', ' + n + ': Text ist noch deutsch'); else m.soll(m.s.text === text, name + ': zurück auf Deutsch sieht anders aus als vorher', 'klein'); } };
     await probe(...wo[0]); await m.klick('SoLo Start'); await menue(m, /^Mein Ordner/); await m.klick(/^Mein letztes Ergebnis/); await probe('Ergebnis', () => zahlen(m.s) || (m.s.text.match(/\d+/g) || []).join(' '));
+  } },
+  // Zwei Fälle: Jeder behält seine Angaben, nichts vom anderen ist auf irgendeinem Reiter zu sehen
+  beratung: { name: 'Beratung: zwei Fälle, Wechsel, Klientenansicht', lizenz: true, async lauf(m) {
+    const A = 'Mira Beispiel', B = 'Helga Winter', FREMD = { [A]: /Helga|Winter|Rosengasse|Fürth|90402/, [B]: /Mira|Mira Beispiel|Leo\b|Musterweg|Kraus|Erlangen|91054/ }, erg = {}; await beratung(m);
+    const schau = async (n) => { for (const r of REITER) { await m.klick(r); const t = m.s.text + ' ' + m.s.felder.map((f) => f.wert).join(' '); m.soll(!FREMD[n].test(t), 'Fall ' + n + ', ' + r + ': Hier steht etwas vom anderen Fall: „' + (new RegExp('.{0,60}(' + FREMD[n].source + ').{0,60}').exec(t) || [''])[0] + '“'); } };
+    for (const [n, p] of [[A, P.ALLEIN], [B, P.RENTE]]) { await fall(m, n); await m.klick(new RegExp('^Fall öffnen: .*' + n)); if (n === B) await schau(n); if (!m.s.knoepfe.some((k) => k.name === 'Leistungs-Check starten')) await m.klick('Angaben'); await m.klick('Leistungs-Check starten'); await m.klick('Schritt für Schritt', { wennDa: true }); await runde(m, p.check, { bis: (s) => s.titel.includes('Ergebnis') && zahl(s) }); erg[n] = zahl(m.s); if (n === A) { await m.klick('Anträge'); await m.klick('Beantworten: Kindergeld'); await runde(m, p.antrag, { bis: (s) => s.knoepfe.some((k) => /^Personen fertig/.test(k.name)) }); m.soll(/Leo/.test(m.s.text), 'Fall ' + n + ': das eingetragene Kind steht nicht unter „Angaben“'); } }
+    await schau(B); await fallAuf(m, A); await m.klick('Ergebnis'); m.soll(zahl(m.s) === erg[A], 'Nach dem Wechsel zurück: Ergebnis von ' + A + ' „' + zahl(m.s) + '“, vorher „' + erg[A] + '“'); await schau(A); await fallAuf(m, B); await m.klick('Ergebnis'); m.soll(zahl(m.s) === erg[B], 'Nach dem Wechsel: Ergebnis von ' + B + ' „' + zahl(m.s) + '“, vorher „' + erg[B] + '“');
+  } },
+  // Ein Fall, keine PIN: Klientenansicht und zurück, auch wenn SoLo dazwischen geschlossen wurde
+  rueckweg: { name: 'Beratung: Klientenansicht und zurück', lizenz: true, async lauf(m) {
+    await beratung(m); await fall(m, 'Mira Beispiel'); for (const zu of [false, true]) { await fallAuf(m, 'Mira'); await m.klick('Mit Klient ansehen'); m.soll(!/Beratungsmodus|Alle Fälle|Fachkräfte|Lizenz einlesen/.test(m.s.text), 'Klientenansicht zeigt etwas für Fachkräfte'); if (zu) { await m.neuOeffnen(); await start(m); } await zurBeratung(m, zu ? 'Klientenansicht, SoLo geschlossen und neu geöffnet' : 'Klientenansicht'); }
   } },
   // Pause: Fenster zu, neu öffnen, „Weitermachen“ führt genau dorthin zurück, mit allem Eingegebenen (David 27.12.2026: Weitermachen führte in einen leeren Ordner)
   pause: { name: 'Pause und Weitermachen', async lauf(m) {

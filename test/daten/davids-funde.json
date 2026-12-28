@@ -36,6 +36,15 @@
    "fehlerart": "Eigene Eingabe still ersetzt",
    "beleg": "CLAUDE.md, Abschnitt Prozessketten",
    "nachgestellt": "offen"
+  },
+  {
+   "id": "rueckweg-gesperrt",
+   "datum": "2026-12-28",
+   "gemeldet": "Liefer-Test, Reise „rueckweg“",
+   "was": "Beratung mit einem Fall ohne PIN: „Mit Klient ansehen“, SoLo schließen und neu öffnen, dann ist „Zurück zur Beratungsansicht“ gesperrt und verlangt eine PIN, die es nicht gibt",
+   "fehlerart": "Sackgasse",
+   "beleg": "test/daten/liefer-fehler.json, Eintrag rueckweg-gesperrt",
+   "nachgestellt": "rueckweg"
   }
  ]
 }

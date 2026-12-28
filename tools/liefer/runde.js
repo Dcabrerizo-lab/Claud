@@ -9,7 +9,7 @@ const kern = (s) => JSON.stringify([s.titel, s.zeilen.length > 60 ? s.zeilen.sli
 function fragen(s) { return [...new Set(s.zeilen.filter((z) => /\?$/.test(z)).concat(s.titel, s.felder.map((f) => (f.gruppe ? f.gruppe + ' ' : '') + f.name)))].map(glatt); }
 const muster0 = (k) => new RegExp('^' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$');
 // Fragen, auf die es hier eine Antwort gibt: Gruppen von Knöpfen und Feldnamen; sonst die Frage der Seite
-const FREI = /freiwillig|wenn er anders ist/;
+const FREI = /freiwillig|wenn er anders ist|^Notiz zum Fall|sonst leer/;
 function offene(s) {
   const gr = {}; s.knoepfe.filter((x) => x.gruppe && x.art === 'button').concat(s.felder.filter((x) => x.gruppe && /^(radio|checkbox)$/.test(x.art))).forEach((x) => { const k = x.gruppe + '\n' + x.ueber; (gr[k] = gr[k] || []).push(x); });
   const f = s.felder.filter((x) => !/^(radio|checkbox)$/.test(x.art)), l = Object.keys(gr).map((k) => ({ f: gr[k][0].gruppe, gruppe: gr[k][0].gruppe, kopf: gr[k][0].ueber, wahl: gr[k], leer: !gr[k].some((x) => x.an === 'true' || x.wert === true) })).concat(f.map((x) => ({ f: x.name, feld: x, kopf: x.kopf, nr: f.filter((y) => y.name === x.name && y.kopf === x.kopf).indexOf(x), leer: !x.wert && !FREI.test(x.name) })));
