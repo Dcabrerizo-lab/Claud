@@ -115,7 +115,7 @@ var Design = (function () {
       if (h.mappe) mappeOeffnen();
       if (h.antrag) AntragswegApp.wieder(); // mitten im Antrag in die Einstellungen (z. B. Sprache): wieder auf dieselbe Seite
       if (h.afh && afh()) afh().oeffnen(h.afh.id);
-      setTimeout(function () { try { window.scrollTo(0, h.y); } catch (e) { /* ohne Bildlauf */ } }, 60);
+      setTimeout(function () { if (window.Navigation) window.Navigation.stelle({ y: h.y }); }, 60); // dieselbe Lösung wie jedes „Zurück“
     });
   }
 
