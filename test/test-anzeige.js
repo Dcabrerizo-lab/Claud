@@ -108,7 +108,10 @@ for (let i = 0; i < N; i++) {
     const dl = I18N[lang];
     const fall = { lang, e: JSON.stringify(e).slice(0, 400) };
     // Reihenfolge und Vollständigkeit: erst alles Zutreffende, dann die „nein“ im aufklappbaren Bereich (unpassende Leistungen für besondere Lagen zuletzt); Landesleistungen außerhalb des Landes gar nicht
-    const erwartet = w.__solo.reihe(out.results, out.wege || null);
+    // Seit 28.12.2026 je Stufe eine Liste (wahrscheinlich, möglich, schon vorhanden), darin die Reihenfolge der Rechnung; danach die unpassenden
+    const alleReihe = w.__solo.reihe(out.results, out.wege || null), stufeVon = Object.fromEntries(out.results.map((r) => [r.id, r.level]));
+    const genannt = (id) => Number(!!d.querySelector('#gr-genannt > #c-' + id)); // oben genannte mögliche Hilfen stehen vor den übrigen, sonst gleiche Reihenfolge
+    const erwartet = ['ja', 'vielleicht', 'na'].flatMap((l) => out.results.filter((r) => r.level === l && !(r.id === 'rundfunk' && r.an)).map((r) => r.id).sort((x, y) => genannt(y) - genannt(x))).concat(alleReihe.filter((id) => stufeVon[id] === 'nein'));
     const ist = [...d.querySelectorAll('#cards article.card')].map((a) => a.getAttribute('data-id'));
     if (ist.join() !== erwartet.join()) melde('Karten fehlen oder Reihenfolge falsch', { ...fall, ist: ist.join(), erwartet: erwartet.join() });
     // Unabhängig von der App-Funktion: jede Leistung genau einmal, alle passenden vor allen unpassenden
@@ -137,6 +140,9 @@ for (let i = 0; i < N; i++) {
         // Kindergeld: fester Betrag für alle Kinder (259 € je Kind) in der Kopfzeile (UX-Prüfung 21.11.2026)
         // Kinder wie im Check (Rules.haushaltZahlen = derive: „Baby ist da“ zählt als Kind; Prüfrunde 5 F3, vorher Rohwert e.kids)
         else if (r.id === 'kindergeld' && r.level === 'ja' && r.tx[0][0] === 'kindergeld.ja' && kinderHH(e) > 0) teile.push(text(lang, 'karte.betrag.fest', { a: { eur: r.tx[0][1].kg.eur * kinderHH(e) } }));
+        // Pflegegeld nach Pflegegrad und Blindengeld ohne Abzug: der Betrag aus dem Kartentext steht auch in der Zeile (28.12.2026)
+        else if (r.level === 'ja' && r.id === 'pflege' && r.tx[0][0] === 'pflege.pg2') teile.push(text(lang, 'karte.betrag.fest', { a: r.tx[0][1].geld }));
+        else if (r.level === 'ja' && r.id === 'blindengeld' && r.tx[0][0] === 'blindengeld.blind' && !r.tx.some((x) => x[0] === 'blindengeld.pflege')) teile.push(text(lang, 'karte.betrag.fest', { a: r.tx[0][1].betrag }));
         const zl = Rules.zustLand(r.id, e.bundesland);
         if (zl) teile.push(zl); else if (Object.prototype.hasOwnProperty.call(I18N.de, 'zu.' + r.id)) teile.push(text(lang, 'zu.' + r.id));
         if (teile.length) h2 = teile.join(' · ');
@@ -189,11 +195,47 @@ for (let i = 0; i < N; i++) {
     const tog = [...d.querySelectorAll('#together li')].map((li) => norm(li.textContent));
     // Zwei Wege (Grundsicherungsgeld oder Wohngeld/Kinderzuschlag; Grundsicherung im Alter oder Wohngeld) stehen als Rahmen #wege über den Karten
     if (!!out.wege !== !!d.getElementById('wege')) melde('Rahmen „Entweder oder“ passt nicht zur Rechnung', { ...fall, soll: !!out.wege });
-    // Mit voraussichtlichem Weg (aVor, bUeblich) stehen dessen Karten oben bei den übrigen; im Rahmen nur der andere Weg (UX-Benchmark 1.12.2026)
+    // [erg-inhalt] Zuklappen und kürzen, nie weglassen (David 28.12.2026): Jede Leistung steht in der Liste ihrer Stufe, höchstens eine Gruppe davor zugeklappt
     const wVor = out.wege ? (out.wege.lage === 'aVor' ? 'a' : out.wege.lage === 'bUeblich' ? 'b' : '') : '';
-    const imRahmen = out.wege ? (wVor ? out.wege[wVor === 'a' ? 'b' : 'a'] : out.wege.a.concat(out.wege.b)) : [];
-    if (imRahmen.some((id) => !d.querySelector('#wege #c-' + id))) melde('Karte eines Wegs steht nicht im Rahmen', { ...fall, wege: out.wege });
-    if (wVor && out.wege[wVor].some((id) => d.querySelector('#wege #c-' + id))) melde('Karte des voraussichtlichen Wegs steht im Rahmen statt oben', { ...fall, wege: out.wege });
+    const LISTE = { ja: '#h-gr-ja + .erg-liste', vielleicht: ':is(#gr-genannt, #gr-vielleicht > .erg-liste)', na: '#gr-na > .erg-liste' }, je = { ja: 0, vielleicht: 0, na: 0 };
+    for (const r of out.results) {
+      if (!(r.level in LISTE) || gekoppelt(r)) continue; je[r.level]++;
+      const a = d.getElementById('c-' + r.id); if (!a || !a.matches('#cards ' + LISTE[r.level] + ' > article')) { melde('[erg-inhalt] Leistung steht nicht in der Liste ihrer Stufe', { ...fall, id: r.id, stufe: r.level }); continue; }
+      const zeile = norm(a.querySelector('summary').textContent); if (!zeile.replace(/\u00ad/g, '').includes(norm(r.name))) melde('[erg-inhalt] Name fehlt in der Zeile', { ...fall, id: r.id });
+      if (norm(a.querySelector('.karte-stelle') ? a.querySelector('.karte-stelle').textContent : '') === '') melde('[erg-inhalt] Stelle fehlt', { ...fall, id: r.id });
+      const hinten = out.wege && (out.wege.a.includes(r.id) ? 'b' : out.wege.b.includes(r.id) ? 'a' : ''), oder = a.querySelector('.weg-oder-z');
+      if (!!oder !== !!(hinten && wVor !== (hinten === 'b' ? 'a' : 'b'))) melde('[erg-inhalt] „oder …“ an der falschen Zeile', { ...fall, id: r.id, wege: out.wege });
+    }
+    const titel = { ja: d.querySelector('#h-gr-ja > span'), vielleicht: d.querySelector('#h-gr-vielleicht > span') || d.querySelector('#gr-vielleicht > summary'), na: d.querySelector('#gr-na > summary') };
+    for (const l of Object.keys(je)) if (je[l] ? !titel[l] || norm(titel[l].textContent) !== norm(text(lang, 'lvl.' + l)) + ' (' + je[l] + ')' : titel[l]) melde('[erg-inhalt] Zahl über der Liste passt nicht', { ...fall, stufe: l, soll: je[l], ist: titel[l] && titel[l].textContent });
+    if (d.querySelector('#achtung details .wege-lage, details #together, details > #naechst, #wege details .weg-nicht')) melde('[erg-inhalt] Ernster Hinweis ist zugeklappt', fall);
+    if (!je.ja && je.vielleicht && (!d.getElementById('gr-vielleicht') || !d.getElementById('gr-vielleicht').open)) melde('[erg-inhalt] Nur mögliche Hilfen, aber die Liste ist zu', fall);
+    const obenId = d.querySelector('#naechst [data-antrag]'), obenK = obenId && obenId.getAttribute('data-antrag') && d.getElementById('c-' + obenId.getAttribute('data-antrag'));
+    if (obenK && obenK.closest('details.erg-gruppe:not([open])')) melde('[erg-inhalt] Empfohlene Hilfe steckt in der zugeklappten Liste', { ...fall, id: obenK.id });
+    // Was oben beim Namen steht (Überschrift und Satz im Kasten, ernste Hinweise, die zwei Wege), ist darunter sichtbar, auch wenn Angaben fehlen
+    const obenT = [...d.querySelectorAll('#naechst h3, #naechst > p, #together li, #wege h4, #wege .wege-lage')].map((x) => norm(x.textContent)).join(' '), zuV = (id) => !!d.querySelector('#gr-vielleicht:not([open]) #c-' + id), weit = d.querySelector('#gr-genannt') && d.querySelector('#gr-vielleicht > summary');
+    for (const r of out.results) if (r.level === 'vielleicht' && !gekoppelt(r) && zuV(r.id) && ((lang === 'de' && obenT.includes(norm(r.name))) || (out.wege && out.wege.a.concat(out.wege.b).includes(r.id)))) melde('[erg-inhalt] Oben genannte Hilfe steckt in der zugeklappten Liste', { ...fall, id: r.id });
+    // „Am meisten bringt dir“ nie mit einem kleineren Betrag als an einer Zeile darunter (nur Deutsch: Zahlen lesen; „mindestens“ ist keine Obergrenze)
+    const eur = (x) => Math.max(0, ...(x.match(/\d[\d.]*(?=\s*€)/g) || []).map((y) => Number(y.replace(/\./g, '')))), hMeist = d.querySelector('#naechst.mit-meist h3');
+    if (lang === 'de' && hMeist && !/mindestens/.test(hMeist.textContent)) for (const x of d.querySelectorAll('.erg-h + .erg-liste .h2-b, #gr-vielleicht .h2-b')) if (eur(x.textContent) > eur(hMeist.textContent)) melde('[erg-inhalt] „Am meisten“ nennt weniger als eine Zeile darunter', { ...fall, oben: hMeist.textContent, zeile: x.closest('article').id + ' ' + x.textContent });
+    if (weit && norm(weit.textContent) !== norm(text(lang, 'f.pickWeitere', { n: je.vielleicht - d.querySelectorAll('#gr-genannt > article').length }))) melde('[erg-inhalt] Zahl bei „Weitere Hilfen“ passt nicht', { ...fall, ist: weit.textContent });
+    // Zugeklappte Zeilen zeigen nur den Betrag: „im Monat“ steht dann einmal über jeder Liste mit Beträgen
+    for (const li of d.querySelectorAll('#h-gr-ja + .erg-liste, #gr-genannt, #gr-vielleicht > .erg-liste')) if (li.querySelector('.h2-b') && !(li.querySelector('.erg-mon-z') || (li.previousElementSibling && li.previousElementSibling.querySelector('.erg-mon')))) melde('[erg-inhalt] „im Monat“ fehlt über der Liste', { ...fall, liste: li.id || li.parentElement.id });
+    // Offener Unterhalt entscheidet über den Unterhaltsvorschuss: steht auch oben, mit Knopf
+    if (out.results.some((r) => r.level === 'vielleicht' && r.tx.some((x) => x[0] === 'fehlt.unterhalt')) && !(d.getElementById('naechst') && norm(d.getElementById('naechst').textContent).includes(norm(text(lang, 'erg.f.unterhalt'))))) melde('[erg-inhalt] Offener Unterhalt fehlt oben', fall);
+    if (je.ja + je.vielleicht && d.querySelectorAll('#cards #mappeMake').length !== 1) melde('[erg-inhalt] „Antrag vorbereiten“ fehlt oder doppelt', fall);
+    if (out.wege) {
+      const wg = norm(d.getElementById('wege').textContent), w0 = out.wege, wn = (s) => (w0.rente ? text(lang, s === 'a' ? 'weg.rA' : w0.em ? 'weg.rBem' : 'weg.rB') : text(lang, s === 'b' ? 'weg.b' : w0.a.includes('kiz') ? (w0.a.includes('wohngeld') ? 'weg.a' : 'weg.aKiz') : 'weg.a0'));
+      const muss = [wn('a'), wn('b'), text(lang, 'weg.mehr'), text(lang, 'weg.abgelehnt')].concat(w0.rente ? [] : [text(lang, w0.lage === 'wahl' ? 'weg.dringendWahl' : 'weg.dringend')], w0.aBetrag && w0.bBetrag ? [text(lang, 'weg.nichtZaehlen')] : [], wVor ? [text(lang, 'weg.pill')] : []);
+      [w0.aBetrag, w0.bBetrag].forEach((b) => { if (b) muss.push(Fmt.euro((b.mind && !b.bis && b.lo.eur > 0 ? b.lo : b.hi).eur /* „mindestens“ nennt die untere Zahl */, lang, dl['meta.dir'] === 'rtl')); });
+      muss.forEach((x) => { if (!wg.includes(norm(x))) melde('[erg-inhalt] Kasten „Entweder – oder“ unvollständig', { ...fall, fehlt: x, wege: w0 }); });
+    }
+    if (i % 12 < 2 && je.ja + je.vielleicht) { // Ergebnisblatt zum Mitgeben: alle Leistungen und alle ernsten Hinweise
+      d.getElementById('ebOpen').click(); const eb = norm(d.getElementById('ebSeite').textContent).replace(/\u00ad/g, '');
+      for (const r of out.results) if ((r.level === 'ja' || r.level === 'vielleicht') && !gekoppelt(r) && !eb.includes(norm(r.name))) melde('[erg-inhalt] Ergebnisblatt: Leistung fehlt', { ...fall, id: r.id });
+      tog.concat(out.wege ? [norm(text(lang, 'weg.nichtZaehlen'))] : []).forEach((x) => { if (!eb.includes(x.replace(/\u00ad/g, ''))) melde('[erg-inhalt] Ergebnisblatt: Hinweis fehlt', { ...fall, hinweis: x }); });
+      d.getElementById('ergBlatt').hidden = true; d.getElementById('app').classList.remove('pm');
+    }
     const wegZ = out.wege ? (out.wege.rente ? 'z.gsaWg' : 'z.ggVsWg') : '';
     const KARTE = { 'z.wgKiz': ['wohngeld', 'kiz'], 'z.kgZuerst': ['kiz', 'kindergeld'], 'z.ggBezug': ['wohngeld', 'kiz', 'but'] }, ALLE = ['z.stichtag', 'z.verfahren', 'z.grenzen'];
     const sollTog = out.zusammen.filter((z) => z[0] !== wegZ && !KARTE[z[0]] && !ALLE.includes(z[0])).map((z) => norm(text(lang, z[0], z[1]) || '?' + z[0]));

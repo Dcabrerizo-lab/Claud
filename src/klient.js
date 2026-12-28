@@ -848,7 +848,8 @@ Klient.fotosAufraeumen = (function () {
         if (s.textContent && s.textContent.replace(/\u00ad/g, '') !== o.textContent.replace(/\s+/g, ' ').trim().replace(/\u00ad/g, '')) o.appendChild(s); // ohne weiche Trennstellen (src/trennung.js) vergleichen
         return;
       }
-      if (passt(o, opt.auf) && o.tagName === d.tagName) { o.classList.add('zs-behaelter'); verzahnen(o, d, opt); return; }
+      // Ergebnislisten (.erg-liste, .erg-gruppe): Zeile für Zeile nebeneinander
+      if ((passt(o, opt.auf) || passt(o, '.erg-liste, .erg-gruppe')) && o.tagName === d.tagName) { o.classList.add('zs-behaelter'); verzahnen(o, d, opt); return; }
       zeileBauen(o, d, opt);
     });
   }

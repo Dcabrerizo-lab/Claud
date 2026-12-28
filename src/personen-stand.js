@@ -114,7 +114,7 @@ var PersonenStand = (function () {
   // Er gilt nur, solange seitdem nichts eingetragen wurde (Prüftext gleich). Die erste Angabe für die neue Person löscht ihn. So kann nichts Altes und Neues zusammenkommen: Zurück geht nur der ganze Stand oder nichts.
   // Zurück: Auf der Karte stehen wieder genau der alte Name und das alte Geburtsdatum, oder jemand wählt „Nein, ich habe nur etwas berichtigt“. Sind mehrere Karten gewechselt, bleiben die anderen gewechselt.
   // Konto und Nummern liegen getrennt: privatAufheben(), privatZurueck()
-  var innen = false, tief = 0, AUTO = /^(personenStand|anlagenWer|gefragt|gesehen|fragenEntwurf|vorWechsel|menschNr|erzeugt|familienstandPruefen|quelleFuer)$/; // merkt sich SoLo selbst, keine Angabe der Person (quelleFuer: woher ein Wert aus Check oder Bescheid stammt)
+  var innen = false, tief = 0, AUTO = /^(personenStand|anlagenWer|gefragt|gesehen|fragenEntwurf|vorWechsel|menschNr|erzeugt|familienstandPruefen|quelleFuer|quelleNachweis)$/; // merkt sich SoLo selbst, keine Angabe der Person (quelleFuer: woher ein Wert aus Check oder Bescheid stammt)
   function fuerMensch(p) { return [glatt(txt(txt(p.vor) + ' ' + txt(p.nach))), A().datum(p.geb)]; }
   function draussen(a) { return a.eg && a.eg.aussen ? { aussen: a.eg.aussen } : {}; }
   function alleHier(a) { return alle(a, draussen(a)); }
@@ -145,12 +145,16 @@ var PersonenStand = (function () {
   function pruefeZurueck(a) {
     if (!gueltig(a)) { delete a.vorWechsel; return; } var l = alleHier(a), h = a.vorWechsel.personen; Object.keys(h).forEach(function (id) { if (a.vorWechsel && h[id].alt && l[id] && JSON.stringify(h[id].alt) === JSON.stringify(fuerMensch(l[id]))) { zurueckholen(a, id); h = (a.vorWechsel || {}).personen || {}; } });
   }
+  // Woher ein Wert aus Check oder Bescheid stammt (src/akte.js, quelleMerken): Was seit dem Wechsel im Check anders ist, wurde vielleicht für die andere Person eingetragen und gilt für die zurückgekehrte nicht
+  function herkunftZurueck(alt, neu) {
+    if (!alt || !neu || !alt.w || !neu.w || alt.v !== neu.v) return alt || neu; var o = kopie(alt); Object.keys(neu.w).forEach(function (n) { var x = o.w[n], y = neu.w[n]; if (!x || x.w !== y.w) o.w[n] = { w: y.w, x: true }; }); return o;
+  }
   function zurueckholen(a, id) {
-    var h = a.vorWechsel, jetzt = alleHier(a), name = {}, nr = +a.menschNr || 0, b; try { b = JSON.parse(h.davor); } catch (e) { delete a.vorWechsel; return; }
+    var h = a.vorWechsel, herkunft = a.quelleFuer, jetzt = alleHier(a), name = {}, nr = +a.menschNr || 0, b; try { b = JSON.parse(h.davor); } catch (e) { delete a.vorWechsel; return; }
     Object.keys(jetzt).forEach(function (x) { name[x] = { vor: jetzt[x].vor, nach: jetzt[x].nach, geb: jetzt[x].geb }; }); var leute = {}; (a.personen || []).forEach(function (p) { if (p.id) leute[p.id] = p; }); if (a.eg && a.eg.aussen) leute.aussen = a.eg.aussen;
     // dieselben Objekte weiterbenutzen: Das Namensfeld auf dem Bildschirm schreibt noch hinein
     var behalten = function (id, q) { var p = leute[id]; if (!p || !q) return q; Object.keys(p).forEach(function (k) { delete p[k]; }); return Object.assign(p, q); }; b.personen = (b.personen || []).map(function (q) { return behalten(q.id, q); }); if (b.eg && b.eg.aussen) b.eg.aussen = behalten('aussen', b.eg.aussen);
-    Object.keys(a).forEach(function (k) { delete a[k]; }); Object.assign(a, b); delete a.vorWechsel; if (nr > (+a.menschNr || 0)) a.menschNr = nr; // Kennungen nie zweimal vergeben: Inzwischen Eingetragenes bliebe sonst gültig
+    Object.keys(a).forEach(function (k) { delete a[k]; }); Object.assign(a, b); delete a.vorWechsel; if (herkunft || a.quelleFuer) a.quelleFuer = herkunftZurueck(a.quelleFuer, herkunft); if (nr > (+a.menschNr || 0)) a.menschNr = nr; // Kennungen nie zweimal vergeben: Inzwischen Eingetragenes bliebe sonst gültig
     var l = alleHier(a); Object.keys(name).forEach(function (x) { if (l[x]) ['vor', 'nach', 'geb'].forEach(function (k) { if (name[x][k] === undefined) delete l[x][k]; else l[x][k] = name[x][k]; }); });
     var rest = {}; Object.keys(h.personen).forEach(function (x) { if (x !== id && l[x]) rest[x] = h.personen[x]; }); if (!Object.keys(rest).length) return;
     innen = true; try { A().menschMerken(a); Object.keys(rest).forEach(function (x) { if (rest[x].ja) entscheide(a, x, false, x === 'aussen' ? draussen(a) : null); }); if (rest.aussen) sofort(a); } finally { innen = false; } a.vorWechsel = { davor: h.davor, personen: rest, nach: '' }; a.vorWechsel.nach = abdruck(a);

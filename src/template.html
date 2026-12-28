@@ -413,18 +413,38 @@
   .card.auf > details.karte[open] > summary { padding-bottom: 8px; }
   .card.auf .body, .card.auf .zust { margin-bottom: 10px; }
   /* Zwei Wege / Entweder oder: kurzer Tipp (details.mehr.tipp), darin die beiden Wege */
-  /* Entweder-oder: Rahmen mit den zwei Wegen über den Karten (wegeHtml in app.js), „oder“ dazwischen; der voraussichtliche Weg mit grünem Rand */
-  .wege { border: 2px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; background: var(--bg); }
-  .wege > h3 { margin: 0; font-size: var(--fs-m); }
+  /* Ein Kasten für alles Ernste (beachtenHtml in app.js, 28.12.2026): Hinweise und Entweder-oder, Balken links statt Überschrift */
+  .achtung { background: var(--surface); border: 1px solid var(--line); border-inline-start: 4px solid var(--warn); border-radius: 12px; padding: 12px 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; overflow-wrap: anywhere; }
+  #cards .achtung .together { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; } .achtung .together ul { padding: 0; list-style: none; }
+  .wege { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; } .wege > h4 { margin: 0; font-size: 1em; font-weight: 530; }
   .wege-lage { margin: 0; }
-  .weg-gruppe { display: grid; gap: 8px; }
-  .weg-gruppe.weg-vor { border: 2px solid var(--ok); border-radius: 12px; padding: 8px; }
-  .weg-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-  .weg-kopf h4 { margin: 0; font-size: 1em; }
-  .weg-betrag { margin: 0; flex-basis: 100%; font-weight: 530; color: var(--ink); }
-  .weg-oder { margin: 0; text-align: center; font-weight: 530; color: var(--muted); }
-  .weg-oder span { display: inline-block; padding: 2px 12px; border: 1px solid var(--line); border-radius: var(--r-tag); background: var(--surface); }
+  .weg-summen { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; } .weg-summen b { font-weight: 530; } .weg-pill { color: var(--ok); }
   .weg-nicht { margin: 0; }
+  /* Ergebnis als Listen je Stufe (kartenHtml): eine Zeile je Leistung mit Name und Betrag, antippen zeigt die ganze Karte. Am PC (pc-liste-an) steht die Liste links (src/pc.css) */
+  .erg-h { margin: 8px 0 -6px; font-size: var(--fs-m); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 10px; }
+  .erg-mon, .erg-mon-z { font-weight: 400; font-size: var(--fs-s); color: var(--muted); } .erg-mon-z { margin: 0; text-align: end; }
+  .genau-oben { margin: 0; } .genau-oben .linkbtn { padding-block: 12px; margin-block: -12px; }
+  .app:not(.pc-liste-an) :is(#cards > .erg-liste, .zs-rechts > .erg-liste, details.erg-gruppe) { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 0 16px; }
+  .app:not(.pc-liste-an) #cards.results { gap: 12px; }
+  .app:not(.pc-liste-an) #gr-genannt:has(+ details.erg-gruppe) { border-end-start-radius: 0; border-end-end-radius: 0; } .app:not(.pc-liste-an) #gr-genannt + details.erg-gruppe { margin-top: -13px; border-start-start-radius: 0; border-start-end-radius: 0; } /* ein Kasten: genannte Hilfen, darunter „Weitere Hilfen (n)“ */
+  details.erg-gruppe { border: 0; padding: 0; } details.erg-gruppe > summary { padding: 12px 0; min-height: 48px; font-weight: 600; color: var(--ink); cursor: pointer; }
+  .app:not(.pc-liste-an) #cards .erg-liste article.card { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; margin: 0; }
+  .app:not(.pc-liste-an) #cards .erg-liste article.card { border-top: 1px solid var(--line); } .app:not(.pc-liste-an) #cards > .erg-liste > :is(article.card:first-child, .zs-zeile:first-child > .zs-zelle > article.card) { border-top: 0; }
+  .app:not(.pc-liste-an) .erg-liste details.karte > summary { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 12px 0; padding-inline-end: 22px; min-height: 48px; }
+  .app:not(.pc-liste-an) .erg-liste details.karte > summary header { display: block; flex: 1 1 6.5em; min-width: 0; }
+  .app:not(.pc-liste-an) .erg-liste details.karte > summary header h3 { margin: 0; font-size: 1em; font-weight: 500; }
+  .app:not(.pc-liste-an) .erg-liste details.karte > summary .pill { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; padding: 0; border: 0; } /* Stufe steht über der Liste, hier nur zum Vorlesen */
+  .app:not(.pc-liste-an) .erg-liste details.karte > summary .head2 { margin: 0; flex: 0 1 auto; margin-inline-start: auto; text-align: end; color: var(--ink); font-weight: 530; }
+  .app:not(.pc-liste-an) .erg-liste details.karte:not([open]) > summary .head2:not(.h2-fest) :is(.h2-r, .h2-m) { display: none; }
+  .app:not(.pc-liste-an) .erg-liste details.karte:not([open]) > summary .head2.h2-vor { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0 10px; } .app:not(.pc-liste-an) .erg-liste details.karte:not([open]) > summary .h2-vor .h2-g { flex: 1 1 auto; text-align: start; font-weight: 400; color: var(--muted); }
+  .app:not(.pc-liste-an) .erg-liste details.karte > summary .head2.h2-fest, .app:not(.pc-liste-an) .erg-liste details.karte[open] > summary .head2 { flex-basis: 100%; margin: 0; text-align: start; font-weight: 400; color: var(--muted); }
+  .weg-oder-z { font-size: var(--fs-s); color: var(--muted); }
+  #app .erg-liste .karte-mehr { position: absolute; inset-inline-end: 2px; top: 50%; } #app .erg-liste .karte-mehr::after, #app .erg-liste details.karte[open] .karte-mehr::after { content: none; } #app .erg-liste details[open] > summary .karte-mehr { top: 24px; }
+  #app .erg-liste .karte-mehr::before { transform: translateY(-50%) rotate(-45deg); } #app .erg-liste details.karte[open] .karte-mehr::before { transform: translateY(-50%) rotate(45deg); } #app[dir="rtl"] .erg-liste details.karte:not([open]) .karte-mehr::before { transform: translateY(-50%) rotate(135deg); } #app[dir="rtl"] .erg-liste .zs-rechts details.karte:not([open]) .karte-mehr::before { transform: translateY(-50%) rotate(-45deg); }
+  .app:not(.pc-liste-an) .erg-liste .card.auf > details.karte > :not(summary) { margin-inline: 0; } .app:not(.pc-liste-an) .erg-liste .card.auf > :is(.karte-fuss, .pa-karte-knopf) { margin-inline: 0; }
+  .erg-liste details.karte:not([open]) ~ :is(.karte-fuss, .pa-karte-knopf) { display: none; } /* erst mit der Zeile auf */
+  .erg-genau .sf-genau { margin: 0; }
+  @media print { html .app.pc-liste-an.pc-liste-an #cards :is(.pc-aus, .erg-h) { display: block; } html .app.pc-liste-an.pc-liste-an #cards #gr-vielleicht > summary { display: block; } #pcErg, .erg-genau, .genau-oben { display: none; } }
   .wege details.mehr { margin: 0; }
   .wege details.mehr ul { margin: 0 0 6px; padding-inline-start: 20px; display: grid; gap: 6px; }
   .dazu-h { margin: 10px 0 0; font-size: var(--fs-m); }
@@ -440,17 +460,16 @@
   .naechst { border: 2px solid var(--accent); border-radius: 14px; padding: 12px 16px; background: var(--accent-soft); display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; overflow-wrap: anywhere; } /* minmax(0): lange Wörter dürfen den Kasten bei großer Schrift nicht verbreitern (iPhone 320 px, 27.12.2026) */
   #cards summary, #wege summary, #beratung summary { overflow-wrap: anywhere; } /* lange deutsche Amtswörter in Klammern (Arabisch, große Schrift) */
   .naechst h3 { margin: 0; font-size: var(--fs-m); }
-  .naechst p { margin: 0; }
-  .naechst .btns { margin-top: 4px; }
-  .naechst .btn { width: 100%; }
+  .naechst p { margin: 0; } .naechst .naechst-fehlt { font-size: var(--fs-s); } #app .naechst .linkbtn { color: inherit; padding-block: 12px; margin-block: -6px; }
+  .naechst .btns { margin-top: 4px; }  .naechst .btn { width: 100%; }
   .card.auf > .karte-fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: -14px 18px 2px; }
   .karte-angeben { flex-basis: 100%; margin: 0 0 4px; }
   .app.sf-erg .sf { max-width: none; } /* Ergebnis am PC: „← Zurück“ am linken Rand wie die Karten (Ü7) */
   .de-zeigen { font-size: var(--fs-xs); }
   .wege-fuss { margin: 0; }
   /* Deutsche Zweitfassung (src/denetz.js) im Ergebnis eingeklappt: je Karte „Auf Deutsch zeigen“ (ux.md Nr. 13); Rechtshinweis bleibt sichtbar */
-  #cards .card:not(.de-auf) .de-netz, #cards .wege:not(.de-auf) > .de-netz, #cards .wege:not(.de-auf) > details .de-netz, #cards .wege:not(.de-auf) .weg-kopf .de-netz { display: none; }
-  #cards .card:not(:has(.de-netz)) .de-zeigen, #cards .wege:not(:has(> .de-netz, > details .de-netz, .weg-kopf .de-netz)) > .wege-fuss { display: none; }
+  #cards .card:not(.de-auf) .de-netz, #cards .wege:not(.de-auf) .de-netz { display: none; }
+  #cards .card:not(:has(.de-netz)) .de-zeigen, #cards .wege:not(:has(.de-netz)) > .wege-fuss { display: none; }
   .erg-fest { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 4; margin: 0; padding: 10px 0 8px; background: linear-gradient(to bottom, transparent, var(--bg) 14px); }
   #cards:has(> .naechst .btn) > .erg-fest { position: static; background: none; } /* Hauptknopf steht im Kasten oben: unten klebt kein zweiter */
   .erg-druck { margin: 0; }
@@ -727,7 +746,7 @@
   }
   .schreiben-aus { display: grid; gap: 8px; margin-top: 8px; }
   .schreiben-hinweis { margin: 0; }
-  .neinbox { border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; display: grid; gap: 12px; }
+  .neinbox { border: 1px dashed var(--line); border-radius: 10px; padding: 2px 14px; display: grid; gap: 12px; }
   .neinbox > summary { color: var(--muted); }
   .neinbox[open] > summary { margin-bottom: 8px; }
   .spezbox { border-top: 1px dashed var(--line); padding-top: 10px; display: grid; gap: 12px; }
@@ -1415,7 +1434,7 @@
   .pa-mark { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink); }
   .pa-mark span { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: .75em; color: var(--muted); white-space: nowrap; }
   .pa table { width: 100%; border-collapse: collapse; } .pa td, .pa th { padding: 6px 4px; border-top: 1px solid var(--line); text-align: left; } .pa .z { text-align: right; }
-  .pa-karte-knopf { margin-top: 10px; }
+  .pa-karte-knopf { margin-top: 10px; } .card.auf > .pa-karte-knopf { margin: 0 18px 16px; } /* Rand wie der übrige Inhalt der Karte (Fund 27.12.2026: Knopf ragte bis an den Kartenrand) */
   /* Erklärseite Pflege */
   .pi { max-width: 720px; display: grid; gap: 14px; }
   .pi h2 { font-size: 1.4rem; margin: 0; }
@@ -2178,7 +2197,6 @@
   html.design-weich .start-raster > .sk:not(.sk-haupt):not(.sk-frist) { border: 1px solid var(--line); }
   html.design-weich .app .zeile-sym, html.design-weich .app :is(.weg-sym, .kachel-sym, .sk:not(.sk-haupt) .sk-sym), html.design-weich .pc-weg-s { background: var(--marke); color: var(--marke-hell); } html.design-weich .app .su-zeile .zeile-sym { background: none; color: var(--accent); } html.design-weich .app .loesch-zeile .zeile-sym { background: var(--bad-bg); color: var(--bad); } html.design-weich .app :is(.weg-sym, .kachel-sym) { border-radius: 12px; }
   html.design-weich :is(.card, .together, .zeile, .box) { box-shadow: none; } html.design-weich :is(.card, .together) { border: 1px solid var(--line); }
-  html.design-weich .wege { background: var(--surface); border: 1px solid var(--line); }
   html.design-weich .naechst { border: 0; background: var(--marke); background: var(--naechst-bg, var(--marke)); color: var(--on-c); } html.design-weich .naechst :is(p, .muted, .small) { color: var(--on-c); } html.design-weich .naechst :is(h3, a, .linkbtn) { color: var(--marke-hell); }
   html.design-weich .naechst .btn { background: var(--marke-hell); color: var(--marke-ink); border-color: var(--marke-hell); }
 /*VAR-STIL*/
@@ -2801,6 +2819,7 @@
           <p class="kb-open"><button type="button" class="btn ghost" id="kbOpen" data-t="kb.btn" hidden></button></p>
         </div>
         <p class="legende" id="legende" data-t="legende"></p>
+        <p class="genau-oben" id="genauOben" hidden></p>
         <nav id="overview" class="overview" hidden></nav>
         <nav id="pcErg" class="pc-erg" hidden></nav>
         <div id="cards" class="results"></div>

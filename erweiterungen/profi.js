@@ -171,7 +171,7 @@ const Profi = (function () {
       weg.hidden = !r.gueltig && r.grund === 'keine';
     };
     const lies = async (text) => { meldung = null; const r = await einlesen(text, true); if (!r.gueltig) meldung = statusText(r); else code.value = ''; zeige(); };
-    ein.addEventListener('click', () => lies(code.value));
+    ein.addEventListener('click', () => { if (!code.value.trim()) code.focus(); lies(code.value); }); // leeres Feld: hineinspringen, sonst tat der Knopf sichtbar nichts (Test [klick-ziele])
     datei.addEventListener('change', async () => { const f = datei.files && datei.files[0]; if (f) await lies(await f.text()); datei.value = ''; });
     weg.addEventListener('click', () => { entfernen(); meldung = tx('pl.entfernt'); zeige(); });
     beiAenderung(() => { if (!meldung) zeige(); });

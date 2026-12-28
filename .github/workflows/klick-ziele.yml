@@ -1,0 +1,69 @@
+name: Klick-Ziele
+
+# Auftrag David 27.12.2026 („dass jeder Klick dich dahin bringt, wo er soll“): test/test-klick-ziele.js klickt in jeder Lage (test/klick-lagen.js) jeden Knopf
+# am Handy und am PC an und vergleicht das Ziel mit der Zieltabelle test/daten/klick-ziele.json. Neuer Knopf ohne Eintrag = rot.
+# Eigener Ablauf in Teilen, weil ein Lauf am Stück über eine Stunde dauert.
+on:
+  pull_request:
+    paths: ['src/**', 'erweiterungen/**', 'scripts/build*.js', 'test/test-klick-ziele.js', 'test/klick-lagen.js', 'test/daten/klick-ziele.json', 'tools/freigabe/klick-abdeckung.js', 'test/pruefbibliothek/seiten.js', '.github/workflows/klick-ziele.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: klick-ziele-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  klick:
+    name: Klick-Ziele ${{ matrix.teil }}/12
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Playwright-Version für den Browser-Zwischenspeicher
+        id: pw
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
+      - name: Browser aus dem Zwischenspeicher
+        id: pwcache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium
+      - name: Browser installieren (bis zu 3 Versuche, je höchstens 10 Minuten, wartet auf apt)
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install --with-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Web-Version bauen
+        run: node scripts/build.js
+      - name: Jeder Klick ans richtige Ziel (Teil ${{ matrix.teil }}/12)
+        run: node test/test-klick-ziele.js --teil ${{ matrix.teil }}/12 --zugleich 3 --zeit 2900 --sammeln "$RUNNER_TEMP/klick-${{ matrix.teil }}.json"
+      - name: Liste aller Klicks
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: klick-ziele-${{ matrix.teil }}
+          path: ${{ runner.temp }}/klick-${{ matrix.teil }}.json
+          retention-days: 7
+
+  # Kein Knopf darf in allen Lagen ausgelassen worden sein (Zeit, gleiche Knöpfe, Formularfelder)
+  gesamt:
+    name: Klick-Ziele gesamt
+    needs: klick
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: actions/download-artifact@v7
+        with: { pattern: 'klick-ziele-*', path: klick-aus }
+      - run: node test/test-klick-ziele.js --auswerten klick-aus

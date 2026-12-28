@@ -55,6 +55,16 @@ SAAT.forEach((saat, r) => {
     ck(t + 'zwei gewechselt, eine zurück: die andere bleibt gewechselt', J(kern(f)) === J(kern(g)) && !!f.vorWechsel, [Object.keys((f.vorWechsel || {}).personen || {})]); gleichSicht(t + 'zwei gewechselt, eine zurück', f, g); wer(f, id2).vor = wer(v, id2).vor; alle(f); ck(t + 'dann auch die zweite zurück: alles wie am Anfang', J(kern(f)) === J(kern(v)) && !f.vorWechsel);
   }));
 });
+// Werte aus dem Check: nach dem Fehltipp für die zurückgekehrte Person wieder angeboten, für die andere nie; was inzwischen im Check für die andere eingetragen wurde, gilt für die zurückgekehrte nicht
+if (TEIL === 1) [0, 1].forEach((i) => ['ja', 'sicher'].forEach((wie) => {
+  const C = { adults: 2, kids: 0, plz: '91054', miete: 1010, ek1Art: 'lohn', ek1Brutto: 2500, ek2Art: 'lohn', ek2Brutto: 811 }, feld = 'ek' + (i + 1), BETRAG = i ? '811,00' : '2.500,00', mit = (c) => FB.quellen({ check: c, brief: null }), a = A.kennungen({ v: 1, zaehler: 0, autos: [], vermoegen: {}, personen: [p('ich', 'Rosa', '04.05.1988', { str: 'Weg', nr: '4', plz: '91054', ort: 'Erlangen', arbeit: 'ja' }), p('partner', 'Emil', '03.03.1986', { arbeit: 'ja' })] }), alt = kopie(a.personen[i]);
+  const bietet = (x) => J(FB.vorschlaege({ a: kopie(x), privat: null, tag: TAG, land: 'BY', i, p: x.personen[i], x: { person: i }, name: '', namen: () => '', eintrag: {} }, 'wohngeld', 'brutto').map((y) => y.wert)), zeichne = (x) => { A.menschMerken(x); FB.merken(x, TAG); }, t = 'Lohn aus dem Check, Person ' + (i + 1) + ', ' + wie + ': ';
+  mit(C); A.ausCheck(a, C, { name: 'Rosa Beispiel', geb: '04.05.1988', strasse: 'Weg 4', ort: '91054 Erlangen' }, null, TAG); PS.aufraeumen(a, []); zeichne(a); ck(t + 'vorher angeboten', bietet(a).includes(BETRAG), bietet(a));
+  Object.assign(a.personen[i], wie === 'ja' ? { vor: 'Xaver' } : { vor: 'Xaver', nach: 'Anders', geb: '17.11.2003' }); zeichne(a); if (wie === 'ja') PS.entscheide(a, a.personen[i].id, false); zeichne(a);
+  ck(t + 'für die andere Person nie', !bietet(Object.assign(kopie(a), { personen: kopie(a).personen.map((q) => Object.assign(q, { arbeit: 'ja' })) })).includes(BETRAG)); const b = kopie(a), zurueck = (x) => { Object.assign(x.personen[i], { vor: alt.vor, nach: alt.nach, geb: alt.geb }); zeichne(x); PS.aufraeumen(x, []); zeichne(x); };
+  zurueck(b); ck(t + 'alter Name: wieder angeboten', bietet(b).includes(BETRAG) && b.personen[i].arbeit === 'ja' && !b.vorWechsel, bietet(b));
+  const c = kopie(a), D = Object.assign({}, C, { [feld + 'Brutto']: 3333 }); mit(D); zeichne(c); zurueck(c); ck(t + 'inzwischen für die andere Person im Check eingetragen: nicht für die zurückgekehrte', !/3\.333|2\.500|811/.test(bietet(c)), [bietet(c), (c.quelleFuer || {}).w]); FB.quellen(null);
+}));
 // 5. Konto und Nummern (eigener Speicher): privatAufheben beim Schreiben, privatZurueck nach jedem Schreiben der Akte, wie in src/antragsweg-app.js
 const IBAN = 'DE89370400440532013000', STEUER = '86095742719', NEU = '02476291358', NR = /DE89|86095742719|15070649C103/;
 const zeigt = (a, pr) => { const x = kopie(pr); delete x.vorWechsel; return J([A.privatPassend(kopie(a), x), Z.privatAuszug(kopie(pr), kopie(a)), a.personen.map((_, i) => ['HA', 'WEP', 'KI', 'EK', 'VM'].map((f) => A.privatEintraege(a, kopie(x), f, i, TAG)))]); };

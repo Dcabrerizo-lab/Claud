@@ -37,9 +37,10 @@ const LISTE_LAUF = { regeln: { job: 'regeln', schritt: 'Regeltests', befehl: 'to
   'oberflaeche-schwer': { wf: 'schwer.yml', job: 'pb-oberflaeche', schritt: 'Jede Seite in 320 px', befehl: 'tools/tests.js oberflaeche-schwer', gruppe: 'browser' },
   // Qualitätstor Punkte 7 und 8 (13.12.2026): eigene Workflows, nicht im Pflicht-Check
   'browser-engines': { wf: 'browser-engines.yml', job: 'engines', schritt: 'Seiten und Abläufe in', befehl: 'tools/tests.js browser-engines', gruppe: 'browser' },
-  layout: { wf: 'layout-waechter.yml', job: 'layout', schritt: 'Jede Seite × Breite', befehl: 'tools/tests.js layout', gruppe: 'browser' } };
+  layout: { wf: 'layout-waechter.yml', job: 'layout', schritt: 'Jede Seite × Breite', befehl: 'tools/tests.js layout', gruppe: 'browser' },
+  'klick-ziele': { wf: 'klick-ziele.yml', job: 'klick', schritt: 'Jeder Klick ans richtige Ziel', befehl: 'test/test-klick-ziele.js', gruppe: 'browser' } };
 // Gruppe einer Testdatei (für Bericht und Katalog): Browsertests der Prüfbibliothek Oberfläche brauchen Playwright
-const gruppe = (datei) => (/^test\/(pruefbibliothek\/oberflaeche-(seiten|listen|schwer)|test-browser-engines|test-layout-waechter)\.js$/.test(datei.split(path.sep).join('/')) ? 'browser' : 'node');
+const gruppe = (datei) => (/^test\/(pruefbibliothek\/oberflaeche-(seiten|listen|schwer)|test-browser-engines|test-layout-waechter|test-klick-ziele)\.js$/.test(datei.split(path.sep).join('/')) ? 'browser' : 'node');
 const NPM_LAUF = { 'test:erweiterungen': { job: 'regeln', schritt: 'Erweiterungen', befehl: 'npm run test:erweiterungen' },
   'e2e:basis': { job: 'browser', schritt: 'Test e2e:basis', befehl: 'skript: e2e:basis' }, 'e2e:zufall': { job: 'browser', schritt: 'Test e2e:zufall', befehl: 'skript: e2e:zufall' },
   'test:app': { job: 'browser', schritt: 'Test test:app', befehl: 'skript: test:app' } };
