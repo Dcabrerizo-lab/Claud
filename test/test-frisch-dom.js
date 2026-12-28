@@ -173,7 +173,6 @@ setTimeout(async () => {
 
     // ---------- Sicherheit: Untertitel nennt Löschen ----------
     check('sicher: Kachel nennt „Daten löschen“', $('stSicher').textContent.indexOf(I18N.de['set.sicher.loeschen']) >= 0, $('stSicher').textContent);
-    check('sicher: PIN-Text ohne Missverständnis', !/Ohne PIN sieht niemand/.test(html) && I18N.de['vg.pin.unter'].indexOf('Mit PIN') === 0);
 
     check('keine Skriptfehler', errors.length === 0, errors);
     // Mit Heizkosten: Miete ohne Heizung = Warmmiete minus Heizung (neue App, damit die Felder leer sind)

@@ -157,7 +157,7 @@ var UvgAntrag = (function () {
   function elternteilBezug(a, x, w) {
     return Object.assign({ id: 'gleich:elternteil', seite: 'uvgAnderer', o: x, fest: [], text: [x.vor, x.nach, A().datum(x.geb)], felder: ['mensch'], da: function () { return !!(txt(x.vor) || txt(x.nach)); }, weg: function () {
       var e = a.uvg.eltern, n = 1, t = ((x.zu || {}).mensch || {}).t || []; while (e['e' + n]) n++; var neu = e['e' + n] = { vor: x.vor, nach: x.nach, geb: x.geb }; ['lage', 'vor', 'nach', 'geb'].forEach(function (k) { if (neu[k] === undefined) delete neu[k]; }); if (x.lage) neu.lage = x.lage;
-      ['vor', 'nach', 'geb'].forEach(function (k, i) { if (t[i]) x[k] = t[i]; }); kinder(a).forEach(function (y) { if ((y.p.uvg || {}).elternteil === w.elternteil) elternteilWaehlen(a, y.i, 'e' + n); });
+      ['vor', 'nach', 'geb'].forEach(function (k, i) { if (t[i] === '?') delete x[k]; /* Name ging bei der Weitergabe nicht mit (src/akte-auszug.js) */ else if (t[i]) x[k] = t[i]; }); kinder(a).forEach(function (y) { if ((y.p.uvg || {}).elternteil === w.elternteil) elternteilWaehlen(a, y.i, 'e' + n); });
     } }, w);
   }
   // Angaben, die zu einer anderen gehören (src/gehoert.js) → [{ id, seite, person | bereich, elternteil, o, … }]. Rein lesend

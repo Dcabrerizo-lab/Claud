@@ -31,7 +31,7 @@ const check = (n, c, x) => { if (!c) { fails++; console.log('FAIL', n, x || '');
 const fire = (el, type) => el.dispatchEvent(new w.Event(type, { bubbles: true }));
 const setLang = (c) => { const s = $('lang'); s.value = c; fire(s, 'change'); };
 const LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
-const NEU = ['nav.ordner', 'vg.liste.h', 'vg.plus', 'vg.plusWeiter', 'vg.anlegen', 'vg.neu.t', 'vg.bearbeiten', 'vg.fertig', 'vg.zuSicher', 'akt.antrag', 'ordner.ergebnis', 'ordner.mappe', 'ordner.mappe.n', 'ordner.ausziehen', 'ordner.ausziehen.n', 'ordner.pflege', 'ordner.pfaendung', 'set.sicher.h', 'set.sicher.t', 'set.an', 'set.aus', 'set.thema', 'set.thema.auto', 'set.thema.hell', 'set.thema.dunkel', 'set.loeschen.h', 'l.eins', 'l.alle', 'l.ja', 'set.fach.h', 'set.beratung.label', 'set.beratung.t', 'recht.label',
+const NEU = ['nav.ordner', 'vg.liste.h', 'vg.plus', 'vg.plusWeiter', 'vg.anlegen', 'vg.neu.t', 'vg.bearbeiten', 'vg.fertig', 'akt.antrag', 'ordner.ergebnis', 'ordner.mappe', 'ordner.mappe.n', 'ordner.ausziehen', 'ordner.ausziehen.n', 'ordner.pflege', 'ordner.pfaendung', 'set.sicher.h', 'set.an', 'set.aus', 'set.thema', 'set.thema.auto', 'set.thema.hell', 'set.thema.dunkel', 'set.loeschen.h', 'l.eins', 'l.alle', 'l.ja', 'set.fach.h', 'set.beratung.label', 'set.beratung.t', 'recht.label',
   'akt.drucken', 'akt.ergDrucken', 'eb.h', 'eb.intro', 'eb.kuerzel', 'eb.titel', 'eb.datum', 'eb.kuerzelZeile', 'eb.col.leistung', 'eb.col.einstufung', 'eb.col.betrag', 'eb.col.stelle', 'eb.col.schritt', 'eb.hinweis'];
 
 // ---------- Hilfsfunktionen in fmt.js ----------
@@ -60,7 +60,7 @@ d.querySelector('#appnav [data-ansicht="einst"]').click();
 const zeilenE = [...d.querySelectorAll('#einstListe .zeile')];
 check('Einstellungen ohne Profi-Lizenz: vier sichtbare Zeilen, „Für Fachkräfte“ ausgeblendet ([ansicht-rs])', zeilenE.filter((z) => !z.closest('[hidden]')).map((z) => z.getAttribute('data-seite')).join() === 'anzeige,erinnern,sicher,about');
 check('Einstellungen: fünf Zeilen (Anzeige und Sprache, Erinnerungen, Sicherheit und Daten, Für Fachkräfte, Über die App), Leiste markiert Einstellungen', zeilenE.map((z) => z.getAttribute('data-seite')).join() === 'anzeige,erinnern,sicher,fach,about' && zeilenE.map((z) => z.querySelector('b').textContent).join('|') === [I18N.de['set.anzeige.h'], I18N.de['set.erinnern.h'], I18N.de['set.sicher.h'], I18N.de['set.fach.h'], I18N.de['set.about.h']].join('|') && navAkt() === 'einst');
-check('Einstellungen: jede Zeile mit einer Zeile Status (Sprache, PIN, Beratungsmodus, Version)', /Deutsch/.test($('stAnzeige').textContent) && $('stSicher').textContent === I18N.de['set.sicher.t'] + ' · ' + I18N.de['set.sicher.loeschen'] && $('stFach').textContent === 'Beratungsmodus: Aus' && /^Version \d/.test($('stAbout').textContent));
+check('Einstellungen: jede Zeile mit einer Zeile Status (Sprache, Sicherheit, Beratungsmodus, Version)', /Deutsch/.test($('stAnzeige').textContent) && $('stSicher').textContent.endsWith(I18N.de['set.sicher.loeschen']) && $('stFach').textContent === 'Beratungsmodus: Aus' && /^Version \d/.test($('stAbout').textContent));
 check('Einstellungen: kein Kopftext, keine Reiter, kein Kurzer Check, kein „Alle Angaben löschen“ ganz unten', w.getComputedStyle(d.querySelector('header.top')).position === 'absolute' && !$('tab-info') && !d.querySelector('#v-einst [role="tablist"]') && !$('einfachBtn').closest('#v-einst'));
 check('Unterseiten zu Beginn zu, Liste sichtbar', !$('einstListe').hidden && [...d.querySelectorAll('#v-einst .unterseite')].every((u) => u.hidden));
 zeilenE[0].click();
@@ -90,7 +90,7 @@ $('vgAlle').click();
 check('Löschen-Rückfrage (alles) nennt, was weg ist', !!$('loeschFrage') && $('loeschFrage').textContent.includes(I18N.de['l.alleWas']));
 $('loeschNein').click();
 check('„So rechnet der Check“: je Leistung ein Aufklapper statt einer langen Tabelle', d.querySelectorAll('#es-about .regel-liste details').length > 10 && !d.querySelector('#es-about .rules table'));
-check('„Mehr dazu“ sagt, worum es geht (PIN)', /PIN/.test(d.querySelector('#setSicher .set-mehr summary').textContent));
+check('„Mehr dazu“ unter Sicherheit hat eine Überschrift', d.querySelector('#setSicher .set-mehr summary').textContent.trim().length > 8);
 d.querySelector('#appnav [data-ansicht="einst"]').click();
 check('Leiste „Einstellungen“ führt aus der Unterseite zur Liste', !$('einstListe').hidden && $('es-sicher').hidden);
 // Testlizenz einlesen: „Über die App“ → „Für Fachkräfte: Lizenz einlesen“
@@ -190,10 +190,11 @@ $('miete').value = '700'; fire($('miete'), 'input'); fire($('miete'), 'change');
 d.querySelector('#appnav [data-ansicht="ordner"]').click();
 const orZ = () => [...d.querySelectorAll('#ordnerKarten .zeile')].map((b) => b.id);
 check('Mein Ordner: Leiste markiert Mein Ordner, kein Kopftext', navAkt() === 'ordner' && !$('v-ordner').hidden && w.getComputedStyle(d.querySelector('header.top')).position === 'absolute');
-// Neuer Aufbau (30.11.2026): ein Vorgang -> nichts zu wählen, „+ Weiteren Vorgang anlegen“ unten; Inhalte unter „Gespeichert“; PIN-Link ganz unten
+// Neuer Aufbau (30.11.2026): ein Vorgang -> nichts zu wählen, „+ Weiteren Vorgang anlegen“ unten; Inhalte unter „Gespeichert“
 check('[navigation] Mein Ordner: ein Vorgang – ohne Kopfzeile „Geöffnet“ und ohne „Wechseln“, Vorgänge-Liste ausgeblendet', !$('ordnerKopf') && $('setHaushalte').hidden && !$('vgZuSicher') && !$('ordnerIntro'));
-// „Meine Anträge“ (src/antraege.js, 01.12.2026) statt der Zeile „Antragsmappe“: gewählte Leistungen gelten als „Vorbereitet“
-check('Mein Ordner: letztes Ergebnis mit Zähler und „Meine Anträge“ mit Stand', orZ().join() === 'or-fristliste,or-antraege,or-ergebnis' && /wahrscheinlich|möglich/.test($('or-ergebnis').textContent) && new RegExp('Vorbereitet: ' + nGew).test(($('or-antraege') || {}).textContent || '') && !$('or-mappe'), orZ().join());
+// „Meine Anträge“ (src/antraege.js, 01.12.2026) statt der Zeile „Antragsmappe“: nur gewählte Leistungen zählen noch nicht als „Vorbereitet“ (David 28.12.2026), erst nach dem Kopieren, Drucken oder Teilen der Schreiben
+const nVorb = +(/Vorbereitet: (\d+)/.exec(($('or-antraege') || {}).textContent || '') || [0, 0])[1]; // die Mappe wurde oben gedruckt: Anträge mit Schreiben zählen
+check('Mein Ordner: letztes Ergebnis mit Zähler und „Meine Anträge“ mit Stand', orZ().join() === 'or-fristliste,or-antraege,or-ergebnis' && /wahrscheinlich|möglich/.test($('or-ergebnis').textContent) && nVorb > 0 && nVorb <= nGew && !$('or-mappe'), [orZ().join(), ($('or-antraege') || {}).textContent, nGew]);
 check('Mein Ordner: Zeile „Fristen“ sagt „Keine offene Frist“, kein leerer Bereich (Pflege, Pfändung ohne Angaben)', !$('or-fristen') && /Keine offene Frist/.test($('or-fristliste').textContent) && !$('or-pflege') && !$('or-pfaendung'));
 check('Mein Ordner: „Frist eintragen“ immer erreichbar (ohne Platzhalter-Karte), öffnet die eigene Frist', !!$('orFristNeu') && $('orFristNeu').textContent === I18N.de['or.fristNeu'] && (($('orFristNeu').click(), !$('ordnerFristen').hidden && !!d.querySelector('#friListe .fri-eigen[open]'))));
 d.querySelector('#appnav [data-ansicht="ordner"]').click();
@@ -202,7 +203,7 @@ check('Sprung zum Ergebnis: Leistungen offen, Leiste markiert Mein Ordner (Herku
 d.querySelector('#appnav [data-ansicht="ordner"]').click();
 check('Mein Ordner: kein Feld „Alle Haushalte und Vorgänge“, ein Vorgang: nur „+ Neuen Vorgang anlegen“ (einheitlich, Vertriebsreife-Prüfung 13.12.2026)', !$('or-alle') && !$('ordnerAlle') && !!$('vgH') && $('vgPlus').textContent === I18N.de['vg.plus'] && !$('vgBearb'));
 d.querySelector('#appnav [data-ansicht="einst"]').click(); zeilenE[2].click(); // Link im Ordner entfällt (13.12.2026): Einstellungen → Sicherheit und Daten
-check('„PIN-Sperre und automatisch löschen“ unter Einstellungen → Sicherheit und Daten', !$('v-einst').hidden && !$('es-sicher').hidden && !!$('vgTage'));
+check('„Automatisch löschen“ unter Einstellungen → Sicherheit und Daten', !$('v-einst').hidden && !$('es-sicher').hidden && !!$('vgTage'));
 d.querySelector('#appnav [data-ansicht="ordner"]').click();
 setLang('ar');
 check('Arabisch: Leiste und Ordner übersetzt, rechts nach links', $('app').getAttribute('dir') === 'rtl' && d.querySelector('#appnav [data-ansicht="ordner"]').textContent === I18N.ar['nav.ordner'] && $('or-ergebnis').querySelector('b').textContent === I18N.ar['ordner.ergebnis']);

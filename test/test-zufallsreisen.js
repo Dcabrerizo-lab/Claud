@@ -1,7 +1,7 @@
 // Zufallsreisen mit Prüfregeln (Qualitätstor Punkt 9, Auftrag David 13.12.2026): Ein Programm bedient die fertige Web-Version (dist) in
 // JSDOM in zufälliger, aber reproduzierbarer Reihenfolge – Knöpfe, Kacheln, Felder, Auswahlen, Sprache mitten im Ablauf (auch Arabisch),
-// Zurück, untere Leiste, Vorgang anlegen/wechseln/kopieren/löschen (mit Rückgängig), Beratungsmodus, App-PIN (an, sperren, entsperren,
-// aus), Einfache Sprache, große Schrift, Neustart der App – in allen drei Fassungen (Voll, Start, Pflege & Rente).
+// Zurück, untere Leiste, Vorgang anlegen/wechseln/kopieren/löschen (mit Rückgängig), Beratungsmodus,
+// Einfache Sprache, große Schrift, Neustart der App – in allen drei Fassungen (Voll, Start, Pflege & Rente).
 // Nach JEDEM Schritt gelten die Prüfregeln:
 //   R1 keine Skriptfehler
 //   R2 keine Daten verloren: jeder Vorgang behält seine Miete (Merkwert), außer der Nutzer ändert sie selbst oder löscht den Vorgang
@@ -9,7 +9,7 @@
 //   R4 keine fremdsprachigen Reste: kein Textschlüssel („kw.code“), kein {platzhalter}/NaN/undefined, in einer anderen Sprache als
 //      Deutsch kein ganzer deutscher Text, wo es eine Übersetzung gibt (Amtsbegriffe stehen nur als Teil eines Satzes, nie als
 //      ganzer Text, und bleiben so erlaubt; Stellen mit lang="de", z. B. Briefe an Ämter, sind ausgenommen); Arabisch: dir=rtl
-//   R5 überall ein Weg zurück: untere Leiste bedienbar, oder ein offenes Blatt hat einen Knopf, oder Sperrbildschirm mit PIN-Feld
+//   R5 überall ein Weg zurück: untere Leiste bedienbar, oder ein offenes Blatt hat einen Knopf
 //   R6 keine leere Seite: genau eine Ansicht sichtbar und mit Inhalt
 // Der Startwert steht in der Ausgabe; ein Fund lässt sich nachstellen mit: node test/test-zufallsreisen.js <fassung> <startwert> [schritte]
 // Umfang: ZUFALLSREISEN_SEEDS (Standard 3 je Fassung), ZUFALLSREISEN_SCHRITTE (Standard 200); sonntags mehr (schwer.yml).
@@ -28,14 +28,13 @@ const arg = process.argv.slice(2);
 const NUR = arg[0] && FASSUNGEN[arg[0]] ? [arg[0]] : Object.keys(FASSUNGEN);
 const SEEDS = arg[1] ? [Number(arg[1])] : Array.from({ length: Number(process.env.ZUFALLSREISEN_SEEDS) || 3 }, (_, i) => (Number(process.env.ZUFALLSREISEN_SEED) || 20261213) + i * 7919);
 const SCHRITTE = Number(arg[2]) || Number(process.env.ZUFALLSREISEN_SCHRITTE) || 200;
-const PIN = '482910';
 const WERTE = ['0', '1', '450', '603', '1200', '1.234,56', '99999', '', 'abc', '-50', '12.5.2026', '780 €', '3500', '600,5', '12345'];
-// Nicht zufällig anklicken: Druck, Teilen, Kopieren, Mail, Dateiwahl, Scan, Links nach draußen. Vorgänge, PIN, Löschen, Weitergabe-Import,
+// Nicht zufällig anklicken: Druck, Teilen, Kopieren, Mail, Dateiwahl, Scan, Links nach draußen. Vorgänge, Löschen, Weitergabe-Import,
 // Sprache, Beratungsmodus, Einfache Sprache und große Schrift bedient die Reise gezielt (eigene Schritte mit strenger Prüfung).
 const VERBOTEN = [
   'a[target="_blank"]', 'a[href^="mailto:"]', 'a[href]:not([href^="#"])', 'input[type=file]', '[id$="-copy"]', '[id*="Print"]', '[id*="Druck"]', '[id*="druck"]', '[id*="Share"]', '[id*="Teilen"]',
   '[id*="Mail"]', '#es-teilen', '#mappeCopy', '#sc-take', '#sc-file', '#sc-claude', '#sc-local', '#undoBtn', '[id^="loesch"]', '#loeschListe *', '#lang', '#langTop',
-  '#beratungBtn', '#einfacheSpracheBtn', '#bigBtn', '[id^="vg"]', '#setHaushalte *', '#vgSperre *', '[id^="kw"]', '.vg-weg', '.loesch-ja', '#miete', '#appnav *'
+  '#beratungBtn', '#einfacheSpracheBtn', '#bigBtn', '[id^="vg"]', '#setHaushalte *', '[id^="kw"]', '.vg-weg', '.loesch-ja', '#miete', '#appnav *'
 ].join(', ');
 // Platzhalter/kaputte Anzeige wie test/e2e-zufall.js
 const KAPUTT = /\bNaN\b|\bundefined\b|\bInfinity\b|\[object Object\]|\{[a-zA-Z]\w*\}/;
@@ -70,7 +69,6 @@ function seite(html, mem) {
 }
 
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
-const bis = async (fn, ms) => { const ende = Date.now() + (ms || 8000); while (Date.now() < ende) { try { if (fn()) return true; } catch (e) { /* weiter */ } await warte(30); } return false; };
 const versteckt = (el) => !!el.closest('[hidden], [inert]');
 
 async function reise(f, seed, L) {
@@ -91,9 +89,9 @@ async function reise(f, seed, L) {
   };
   const leerMiete = () => { const m = S.w.__solo.state().miete; return m == null ? '' : String(m); };
   const LEER = leerMiete();
-  // ----- Modell: erwartete Miete je Vorgang (Kennung aus dem Speicher; mit App-PIN ändert die Reise keine Vorgänge) -----
+  // ----- Modell: erwartete Miete je Vorgang (Kennung aus dem Speicher) -----
   const erwartet = {};
-  let pinAn = false, merk = 1300, stash = null;
+  let merk = 1300, stash = null;
   const ablage = () => { try { const m = JSON.parse(mem['lotse.vorgaenge'] || 'null'); return m && m.klar ? m.klar : null; } catch (e) { return null; } };
   const mieteAus = (daten) => { try { const st = daten && daten['lotse.state'] ? JSON.parse(daten['lotse.state']) : null; return st && st.s && st.s.miete != null ? String(st.s.miete) : LEER; } catch (e) { return '?'; } };
   let aktivId = null;
@@ -106,9 +104,8 @@ async function reise(f, seed, L) {
     const d = S.d;
     // R1
     if (S.errors.length) { fund('R1 Skriptfehler', S.errors.splice(0).slice(0, 2).join(' | ')); }
-    const sperre = $('vgSperre'), gesperrt = !!(sperre && !sperre.hidden);
     // R5 Weg zurück
-    if (gesperrt) { if (!$('vgPinEin')) fund('R5 Sackgasse', 'Sperrbildschirm ohne PIN-Feld'); } else {
+    {
       const nav = $('appnav');
       const navOk = nav && !versteckt(nav) && [...nav.querySelectorAll('button, a')].some((b) => !b.disabled && !versteckt(b));
       const blatt = [...d.querySelectorAll('[role=dialog]:not([hidden]), dialog[open]')].filter((x) => !versteckt(x));
@@ -125,7 +122,7 @@ async function reise(f, seed, L) {
     // R4 Sprache und kaputte Anzeige
     const lang = d.documentElement.lang || 'de';
     if (lang === 'ar' && d.documentElement.dir !== 'rtl') fund('R4 Arabisch', 'Seite nicht von rechts nach links');
-    const knoten = textKnoten(gesperrt ? sperre : d.body);
+    const knoten = textKnoten(d.body);
     for (const n of knoten) {
       const t = n.nodeValue.trim();
       if (!t) continue;
@@ -146,8 +143,7 @@ async function reise(f, seed, L) {
       }
     }
     // R2/R3 Daten
-    if (gesperrt) return;
-    const a = !pinAn ? ablage() : null;
+    const a = ablage();
     if (a) {
       if (a.aktiv !== aktivId && !['vg', 'neuladen'].includes(art)) fund('R2 Vorgang gewechselt', 'ohne Wechsel durch den Nutzer (' + quelle + ')');
       aktivId = a.aktiv;
@@ -189,14 +185,6 @@ async function reise(f, seed, L) {
   const zeilen = () => [...S.d.querySelectorAll('#setHaushalte .vg-liste > li:not(.vg-plus-li)')];
   async function schritt() {
     const r = rnd();
-    const gesperrt = $('vgSperre') && !$('vgSperre').hidden;
-    if (gesperrt) { // Sperrbildschirm: PIN eingeben (selten zuerst eine falsche)
-      const falsch = rnd() < 0.15;
-      $('vgPinEin').value = falsch ? '000111' : PIN; submit($('vgPinEin').form);
-      await bis(() => falsch ? $('vgSperreMsg').textContent !== '' && !$('vgSperreMsg').textContent.includes('…') : $('vgSperre').hidden, 15000);
-      await warte(80);
-      return ['pin', falsch ? 'PIN falsch' : 'PIN entsperren'];
-    }
     if (r < 0.36) {
       const els = zielElemente('button, summary, [role=button], input[type=radio], input[type=checkbox]');
       if (!els.length) return ['neutral', 'nichts zu klicken'];
@@ -239,32 +227,9 @@ async function reise(f, seed, L) {
     if (r < 0.86) { // Neustart: App geht in den Hintergrund, später neu geöffnet
       S.w.dispatchEvent(new S.w.Event('pagehide')); await warte(300);
       S.w.close(); S = seite(L.html, mem); await warte(80);
-      if ($('vgSperre') && !$('vgSperre').hidden) { $('vgPinEin').value = PIN; submit($('vgPinEin').form); await bis(() => $('vgSperre').hidden, 15000); await warte(80); }
       return ['neuladen', 'Neustart der App'];
     }
-    if (r < 0.88) return pinSchritt();
-    if (pinAn) return ['neutral', 'Vorgänge nur ohne App-PIN'];
     return vgSchritt();
-  }
-
-  async function pinSchritt() {
-    ordnerZeigen();
-    if (!pinAn) {
-      if (rnd() < 0.5) return ['neutral', 'PIN: nicht eingeschaltet'];
-      klick($('vgPinSchalter')); if (!$('vgPin1')) return ['neutral', 'PIN: kein Feld'];
-      $('vgPin1').value = PIN; $('vgPin2').value = PIN; submit($('vgPinForm'));
-      const ok = await bis(() => !$('vgPinForm') && $('vgPinSchalter') && $('vgPinSchalter').getAttribute('aria-checked') === 'true', 15000);
-      await warte(50); pinAn = ok; return ['pin', 'App-PIN an' + (ok ? '' : ' (fehlgeschlagen)')];
-    }
-    if (rnd() < 0.6) { // jetzt sperren
-      const ae = $('vgPinAendern'), sp = ae && ae.previousElementSibling; if (!sp) return ['neutral', 'PIN: kein Sperrknopf'];
-      klick(sp); await bis(() => $('vgSperre') && !$('vgSperre').hidden, 8000); await warte(50);
-      return ['pin', 'Jetzt sperren'];
-    }
-    klick($('vgPinSchalter')); if (!$('vgPin0')) return ['neutral', 'PIN aus: kein Feld'];
-    $('vgPin0').value = PIN; submit($('vgPinForm'));
-    const ok = await bis(() => !$('vgPinForm') && $('vgPinSchalter') && $('vgPinSchalter').getAttribute('aria-checked') === 'false', 15000);
-    await warte(50); if (ok) pinAn = false; return ['pin', 'App-PIN aus'];
   }
 
   async function vgSchritt() {
@@ -313,7 +278,7 @@ async function reise(f, seed, L) {
     let art = 'neutral', was = '?';
     try { [art, was] = await schritt(); } catch (e) { fund('R1 Ausnahme im Ablauf', e.message); }
     log.push(was);
-    if (process.env.ZUFALLSREISEN_LOG) console.log('   ' + s + ' ' + art + ' ' + was + ' | Vorgänge ' + Object.keys(erwartet).length + ' Miete ' + leerMiete() + (pinAn ? ' PIN' : ''));
+    if (process.env.ZUFALLSREISEN_LOG) console.log('   ' + s + ' ' + art + ' ' + was + ' | Vorgänge ' + Object.keys(erwartet).length + ' Miete ' + leerMiete());
     if (art === 'bearbeiten') await speichern();
     pruefen(art, was);
   }

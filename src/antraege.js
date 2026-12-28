@@ -1,6 +1,6 @@
 // „Meine Anträge“ in „Mein Ordner“ (Benchmark 01.12.2026, Paket ordner; Vorbild borger.dk „Mit Overblik“, Hamburg Wohngeld-App, BundID-Statusmonitor).
 // Je Leistung aus der Antragsmappe ein Fortschritt: vorbereitet → abgeschickt → Bescheid da → ggf. Widerspruch. Den Stand setzt NUR der Nutzer.
-// Speicher: lotse.antraege in Vorgaenge.DATEN (je Vorgang, mit PIN verschlüsselt, mitkopiert, mitgelöscht). Texte: src/lang/antraege/<Sprache>.json
+// Speicher: lotse.antraege in Vorgaenge.DATEN (je Vorgang, verschlüsselt, mitkopiert, mitgelöscht). Texte: src/lang/antraege/<Sprache>.json
 // (Schlüssel „ant.*“), Einfache Sprache: src/lang/einfach/antraege.json. Nicht in „SoLo Pflege & Rente“ (scripts/build.js: ohne 'antraege').
 // Alte Stände (vor diesem Modul): ohne eigenen Eintrag gilt eine gewählte Leistung als „vorbereitet“, mit Haken „Abschicken“ der Mappe als
 // „abgeschickt“ (ohne Datum). Es wird nichts umgeschrieben (Migration beim Lesen).
@@ -145,13 +145,15 @@ var Antraege = (function () {
   }
   function name(id) { try { return ctx.name ? ctx.name(id) : id; } catch (x) { return id; } }
 
+  // Wirklich vorbereitet (David 28.12.2026): Stand selbst gesetzt, oder SoLo hat ein Formular, ein Blatt oder einen Brief dazu erzeugt (ctx.erstellt). Test [vorbereitet-echt]
+  function fertig(x) { if (x.eigen || x.e.s !== 'vor') return true; try { return !!(ctx.erstellt && ctx.erstellt(x.id)); } catch (e) { return false; } }
   // Kurzstand für die Zeile „Meine Anträge“ in „Mein Ordner“: { n, text, warn } oder null (keine Anträge)
   function stand() {
     var l = liste(); if (!l.length) return null;
-    var z = {}; l.forEach(function (x) { z[x.e.s] = (z[x.e.s] || 0) + 1; });
+    var z = {}; l.forEach(function (x) { if (fertig(x)) z[x.e.s] = (z[x.e.s] || 0) + 1; }); // nur Ausgewähltes zählt nicht als „Vorbereitet“; text ist dann leer
     var h = heute(), warn = l.some(function (x) { var u = untaetigAb(x.id, x.e); return !!(u && h >= u.tag); });
     var teile = STATUS.filter(function (s) { return z[s]; }).map(function (s) { return t('ant.zaehl', { s: t('ant.s.' + s), n: z[s] }); });
-    return { n: l.length, text: teile.join(' · '), warn: warn };
+    return { n: l.length, text: teile.join(' · ') || t('ant.gewaehlt', { n: l.length }), warn: warn }; // noch nichts vorbereitet: „1 ausgewählt“ statt einer leeren Zeile
   }
   // Für die Karte „Als Nächstes“ (nur, wenn es keine offene Frist gibt): lange keine Antwort vor „noch abschicken“
   function naechstes() {
@@ -160,8 +162,8 @@ var Antraege = (function () {
     var lang = l.filter(function (x) { var u = untaetigAb(x.id, x.e); return !!(u && h >= u.tag); })[0];
     if (lang) { var b = lang.e.s === 'wid' ? lang.e.wid : lang.e.ab; return { titel: t('ant.n.nachfragen', { name: name(lang.id) }), datum: t('ant.st.warten', { n: diff(b, h) }), warn: true }; }
     var begonnen = false; try { begonnen = !!(ctx.mappeBegonnen && ctx.mappeBegonnen()); } catch (x) { begonnen = false; }
-    var vor = begonnen && l.filter(function (x) { return x.e.s === 'vor'; })[0];
-    if (vor) return { titel: t('ant.n.abschicken', { name: name(vor.id) }), datum: '', warn: false };
+    var offen = begonnen ? l.filter(function (x) { return x.e.s === 'vor'; }) : [], vor = offen.filter(fertig)[0] || offen[0]; // nur ausgewählt: erst ausfüllen
+    if (vor) return { titel: t(fertig(vor) ? 'ant.n.abschicken' : 'ant.n.ausfuellen', { name: name(vor.id) }), datum: '', warn: false };
     return null;
   }
 
@@ -201,12 +203,12 @@ var Antraege = (function () {
     if (!sichern()) { if (alt) daten.a[id] = alt; else delete daten.a[id]; return false; }
     return true;
   }
-  function schritteEl(e) {
+  function schritteEl(e, nurGewaehlt) {
     var ol = el('ol', 'ant-schritte'); ol.setAttribute('aria-label', t('ant.schritte'));
     var i = STATUS.indexOf(e.s);
     STATUS.forEach(function (s, j) {
       var li = el('li', j < i ? 'fertig' : j === i ? 'jetzt' : (s === 'wid' ? 'kann' : '')); li.appendChild(el('span', 'ant-punkt', j < i ? '✓' : String(j + 1))).setAttribute('aria-hidden', 'true');
-      li.appendChild(el('span', 'ant-st', t('ant.s.' + s)));
+      li.appendChild(el('span', 'ant-st', t(nurGewaehlt && s === 'vor' ? 'ant.s.gew' : 'ant.s.' + s)));
       if (j === i) li.setAttribute('aria-current', 'step');
       ol.appendChild(li);
     });
@@ -215,10 +217,10 @@ var Antraege = (function () {
   function eintragEl(x, h) {
     var id = x.id, e = x.e, art = el('article', 'ant-e'); art.id = 'ant-' + id;
     art.appendChild(el('h3', 'ant-titel', name(id)));
-    art.appendChild(schritteEl(e));
+    var gew = !fertig(x); art.appendChild(schritteEl(e, gew)); // gleiche Quelle wie im Ordner (stand()): nur ausgewählt ist nicht vorbereitet
     var basis = e.s === 'ab' ? e.ab : e.s === 'wid' ? e.wid : e.s === 'bescheid' ? e.bescheid : null;
     var st = el('p', 'ant-stand');
-    if (e.s === 'vor') st.textContent = t('ant.st.vor');
+    if (e.s === 'vor') st.textContent = t(gew ? 'ant.st.gew' : 'ant.st.vor');
     else if (e.s === 'bescheid' && !basis && (e.antr || []).some(function (a) { return a.dieser && a.ergebnis === 'bewilligt'; })) st.textContent = t('ant.s.bescheid'); // läuft schon: nicht nach dem Datum für eine Widerspruchsfrist fragen
     else st.textContent = basis ? t('ant.st.' + e.s, { datum: datumText(basis) }) : t('ant.st.' + e.s + '.ohne');
     art.appendChild(st);
@@ -386,7 +388,7 @@ var Antraege = (function () {
     rechtsweg: rechtsweg, untaetigAb: untaetigAb, normiere: normiere, ausFormular: ausFormular, brief: brief, STATUS: STATUS, RECHTSWEG: RECHTSWEG,
     // Oberfläche
     speicherOrt: speicherOrt, init: init, neuLaden: neuLaden, render: render, stand: stand, naechstes: naechstes,
-    liste: function () { return liste().map(function (x) { return { id: x.id, s: x.e.s, ab: x.e.ab || '' }; }); },
+    liste: function () { return liste().map(function (x) { return { id: x.id, s: x.e.s, ab: x.e.ab || '', fertig: fertig(x) }; }); },
     sprache: function () { if (bereit()) { render(); if (A()) A().render(); } },
     daten: function () { return bereit() ? daten : null; }, aendern: aendern, heute: heute, melde: function (text, rueck) { meldung($('antMsg'), text, rueck); },
     fuelltAus: function (id) { return !!(ctx.ausfuellen && ctx.ausfuellen(id)); },

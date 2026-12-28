@@ -44,7 +44,7 @@ const ZUSATZ = [
   { seite: '+ Berater: Fälle (50)', hash: 'start', lizenz: true, speicher: faelleSpeicher(50), nur: ['start'] },
   { seite: '+ Berater: Mein Ordner (50)', hash: 'start', lizenz: true, speicher: faelleSpeicher(50), klick: ['#appnav [data-ansicht="ordner"]'], nur: ['start'] }
 ];
-// 50 Fälle (Namen, Fristen in -2 … 70 Tagen, Anträge mit Status), Speicherform wie src/vorgaenge.js ohne PIN (geöffneter Fall zusätzlich klar)
+// 50 Fälle (Namen, Fristen in -2 … 70 Tagen, Anträge mit Status), Speicherform wie src/vorgaenge.js (geöffneter Fall zusätzlich klar)
 function faelleSpeicher(n) {
   const NAMEN = ['Familie Yilmaz', 'Herr Petrov', 'Frau Haddad', 'M. Nowak', 'Familie Okafor', 'Frau Schulz', 'Herr Demir', 'A. Rahimi', 'Familie Kovač', 'Frau Ionescu'];
   const FR = [3, 9, null, 21, null, 6, 40, null, 14, -2], ST = ['wid', 'bescheid', null, 'ab', null, 'vor'];

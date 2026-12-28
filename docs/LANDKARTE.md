@@ -2,7 +2,7 @@
 
 Automatisch erzeugt von `node tools/landkarte.js --schreiben` (Stand 2026-12-28). Nicht von Hand ändern. Abläufe von Hand in `docs/ABLAEUFE.md`.
 
-Ziel (Qualitätstor Punkt 1, Vorgabe David 13.12.2026): **jede Funktion und jeder Ablauf mit Test, 100 %**. Eine Funktion gilt als getestet, wenn ihre id bzw. ihr Schlüssel in einer Testdatei steht, die wirklich läuft (510 Dateien: Testlisten, npm-Skripte, Workflows, Prüfbibliothek und ihre Hilfsdateien). Das heißt: Ein Test spricht die Funktion gezielt an. Ob er sie richtig prüft, misst die Mutationsquote (`fallbibliothek-mutation.yml`).
+Ziel (Qualitätstor Punkt 1, Vorgabe David 13.12.2026): **jede Funktion und jeder Ablauf mit Test, 100 %**. Eine Funktion gilt als getestet, wenn ihre id bzw. ihr Schlüssel in einer Testdatei steht, die wirklich läuft (513 Dateien: Testlisten, npm-Skripte, Workflows, Prüfbibliothek und ihre Hilfsdateien). Das heißt: Ein Test spricht die Funktion gezielt an. Ob er sie richtig prüft, misst die Mutationsquote (`fallbibliothek-mutation.yml`).
 
 ## Kurz
 
@@ -10,7 +10,7 @@ Pflicht (Qualitätstor, Schwelle 100 %) nur für die ausgelieferte Fassung: **St
 
 | Fassung | ausgeliefert | Funktionen | davon mit Test | Abdeckung Funktionen | Abläufe | davon mit Test am Stück | Abdeckung Abläufe |
 |---|---|---|---|---|---|---|---|
-| Start-Version | ja (Pflicht) | 547 | 547 | **100 %** | 31 | 31 | **100 %** |
+| Start-Version | ja (Pflicht) | 545 | 545 | **100 %** | 31 | 31 | **100 %** |
 
 Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pflege & Rente: dieselben und die ausgeblendeten Startkacheln) zählen dort nicht.
 
@@ -21,7 +21,7 @@ Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pfle
 | Ansicht | 13 | 13 | 100 % |
 | Unterseite | 8 | 8 | 100 % |
 | Startkachel | 7 | 7 | 100 % |
-| Bedienelement | 382 | 378 | 99 % |
+| Bedienelement | 380 | 376 | 98.9 % |
 | Bedienelement (dynamisch) | 98 | 94 | 95.9 % |
 | Briefart | 9 | 9 | 100 % |
 | Leistung (Karte) | 32 | 32 | 100 % |
@@ -33,17 +33,17 @@ Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pfle
 |---|---|
 | Allgemein (src/aenderung-app.js) | 100 % (2/2) |
 | Allgemein (src/antragsweg.js) | 100 % (1/1) |
-| Allgemein (src/app.js) | 100 % (36/36) |
+| Allgemein (src/app.js) | 100 % (38/38) |
 | Allgemein (src/arbeitsplatz.js) | 100 % (4/4) |
 | Allgemein (src/pc-ansicht.js) | 100 % (2/2) |
 | Allgemein (src/stat-beratung.js) | 100 % (6/6) |
-| Beratung und Weitergabe | 100 % (28/28) |
+| Beratung und Weitergabe | 100 % (26/26) |
 | Brief prüfen | 100 % (224/224) |
-| Einstellungen | 100 % (41/41) |
+| Einstellungen | 100 % (38/38) |
 | Leistungs-Check | 100 % (120/120) |
 | Mein Ordner | 100 % (19/19) |
 | Pflege | 100 % (4/4) |
-| Rahmen (Kopf, Leiste, Blätter) | 100 % (51/51) |
+| Rahmen (Kopf, Leiste, Blätter) | 100 % (52/52) |
 | Start | 100 % (8/8) |
 | Suche | 100 % (1/1) |
 
@@ -75,7 +75,7 @@ Funktionen ohne eigenen Nutzerablauf, begründet in `tools/landkarte.js` (AUSNAH
 | A09 | Pflegegrad bis Widerspruch | privat | ✅ | `[kette-pflege]` |
 | A10 | Pflege-Einschätzung und Höherstufung | privat | ✅ | `test/e2e-pflege.js`; `[kette-pflege]` |
 | A11 | Pflege-Startkachel | privat | ✅ | `[pflege-ergebnis]`; `test/test-pflege-start.js` (start) |
-| A13 | Vorgänge verwalten | privat, berater | ✅ | `[vorgaenge]`; `[vorgang-pin-dom]`; `[kette-ordner-start]` (start) |
+| A13 | Vorgänge verwalten | privat, berater | ✅ | `[vorgaenge]`; `[kette-ordner-start]` (start) |
 | A14 | Profi-Lizenz und Gesprächsansicht | berater | ✅ | `test/test-gespraech-dom.js`; `[kette-profi]` |
 | A15 | Für Klient zusammenstellen | berater | ✅ | `test/test-klient-dom.js` |
 | A20 | Suche | privat | ✅ | `test/test-suche.js` |

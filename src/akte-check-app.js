@@ -7,7 +7,7 @@
 //  karte(ziel)             über dem Ergebnis: die Seite, wenn fällig, sonst klein „Im Antrag stehen andere Angaben – ansehen“
 //  nachAntwort()           der Antrag hat gespeichert
 // Beide Richtungen: Bei einem Widerspruch wählt die Person den richtigen Wert. Stimmt der Antrag, ändert sich der Check. Stimmt der Check, ändert sich der Antrag oder die Frage im Antrag geht auf, wenn der Check gröber ist.
-// Merker je Vorgang: lotse.akte-check (src/vorgaenge.js DATEN: verschlüsselt, PIN, mit dem Vorgang kopiert und gelöscht; nie in der Weitergabe) = { v, begonnen (war der Check da schon begonnen?), gesehen: { feld: kennung } der zuletzt gezeigten Liste, entschieden: { feld: kennung }, formular: { feld: kennung } (vor dem Erstellen „So lassen“), bescheid: { feld: kennung } (Bescheid-Prüfung: „Verglichen, der Check stimmt“, src/bescheid-abgleich.js) }
+// Merker je Vorgang: lotse.akte-check (src/vorgaenge.js DATEN: verschlüsselt, mit dem Vorgang kopiert und gelöscht; nie in der Weitergabe) = { v, begonnen (war der Check da schon begonnen?), gesehen: { feld: kennung } der zuletzt gezeigten Liste, entschieden: { feld: kennung }, formular: { feld: kennung } (vor dem Erstellen „So lassen“), bescheid: { feld: kennung } (Bescheid-Prüfung: „Verglichen, der Check stimmt“, src/bescheid-abgleich.js) }
 // ctx (src/app.js): { an(), vorgang(), laden(key, cb), schreiben(key, text) → false wenn nicht gespeichert, check() → { state, begonnen, fragen: beantwortete Fragen }, setze(werte, fragen, plzNeu, zurueck), aendern(frage), frage(frage) öffnet die Frage im Antrag, tag(), neu() }
 /* global AkteCheck, AntragSprache, PersonenStand, Rahmen */
 /* exported AkteCheckApp */
@@ -120,7 +120,9 @@ var AkteCheckApp = (function () {
     else { k.className = 'ac-klein-satz'; k.appendChild(el('span', '', 'Im Antrag stehen andere Angaben. ')); k.appendChild(knopf('ac-link ac-ansehen', 'Ansehen', function () { if (an() && ctx.vorgang() === v) zeige(true); })); }
     ziel.insertBefore(k, ziel.firstChild);
   }
-  return { init: function (c) { ctx = c; }, stand: stand, seite: function (box, fertig, fokus, weit) { return seite(box, fertig, fokus, null, weit); }, neueSprache: neueSprache, vorFormular: vorFormular, karte: karte, satz: satz, nachAntwort: nachAntwort, KEY: KEY,
+  // Antrag verlassen, egal wie (Später, Zurück, Menü, Adresse): Das Ergebnis dahinter kennt die neuen Angaben noch nicht. Neu zeichnen, wenn es etwas zu fragen gibt oder eine Frage weg muss (Prüferfund 28.12.2026)
+  function nachAntrag() { if (ctx && ctx.neu && an() && (document.getElementById('acKarte') || stand().liste.length)) ctx.neu(); }
+  return { init: function (c) { ctx = c; }, nachAntrag: nachAntrag, stand: stand, seite: function (box, fertig, fokus, weit) { return seite(box, fertig, fokus, null, weit); }, neueSprache: neueSprache, vorFormular: vorFormular, karte: karte, satz: satz, nachAntwort: nachAntwort, KEY: KEY,
     beiAenderung: function (fn) { hoerer.push(fn); return function () { hoerer = hoerer.filter(function (f) { return f !== fn; }); }; } };
 })();
 if (typeof module !== 'undefined') module.exports = AkteCheckApp;

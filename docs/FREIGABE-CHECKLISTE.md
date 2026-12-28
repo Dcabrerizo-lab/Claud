@@ -55,7 +55,7 @@ Auf jedem Gerät abhaken:
 | Kein Knopf „Vorlesen“ mehr (entfernt in 1.11.1) | ☐ |
 | Brief fotografieren: Dokument-Scanner öffnet (Android ohne Play-Dienste: Kamera), 2 Seiten in einem Durchgang, Text wird erkannt, Abbruch ohne Fehlermeldung, kein Bild in der Galerie (Gerätetest durch David, `docs/DOKUMENT-SCANNER.md`) | ☐ |
 | Erinnerung an eine Frist kommt als Mitteilung | ☐ |
-| PIN-Sperre an, App schließen und öffnen: PIN wird verlangt | ☐ |
+| App schließen und öffnen: Angaben sind da, nirgends wird eine PIN verlangt | ☐ |
 | Update über die alte Version installiert: Daten noch da | ☐ |
 
 ## Schritt 3: Test mit 3–5 Nutzern (Punkt 17)
@@ -81,6 +81,7 @@ Notieren: Wo hat die Person gezögert, falsch getippt oder gefragt? Welche Wört
 | Store-Texte aktuell (docs/STORE-START.md), „Neuigkeiten“ geschrieben | ☐ |
 | Bildschirmfotos zeigen die aktuelle Version | ☐ |
 | Datenschutzerklärung online und gleich wie in der App | ☐ |
+| **Datenschutzerklärung ohne PIN** (28.12.2026, Entscheidung David): Der neue Text soll erst mit der Veröffentlichung 2027 online stehen, nicht vorher. Achtung: Die Seiten in `docs/` sind die öffentliche Website (GitHub Pages, siehe `docs/DAVID-START-CHECKLISTE.md`); ein Zusammenführen nach `main` stellt sie sofort online. Vorher festlegen, wie der alte Text bis dahin stehen bleibt. Neue Sätze: Anwaltsliste E27 | ☐ |
 | Play Console: Angaben zur Datensicherheit stimmen (docs/PLAY-DATENSICHERHEIT.md) | ☐ |
 | Apple: Datenschutz-Angaben („Nutzungsdaten“) und Altersfreigabe stimmen | ☐ |
 | Kontakt-E-Mail und Impressum im Store eingetragen | ☐ |

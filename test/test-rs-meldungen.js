@@ -1,5 +1,5 @@
 // Ansicht für Ratsuchende einschalten: Keine noch offene Meldung, Rückfrage oder Eingabe zu einem anderen Fall bleibt stehen, und kein Knopf holt ihn zurück [rs-meldungen]
-// (Prüfer-Fund 28.12.2026, ernst: „Rückgängig“ nach dem Löschen nannte den Namen des anderen Falls und holte ihn zurück; danach war der Rückweg gesperrt.)
+// (Prüfer-Fund 28.12.2026, ernst: „Rückgängig“ nach dem Löschen nannte den Namen des anderen Falls und holte ihn zurück.)
 // Aufruf (nach node scripts/build.js): node test/test-rs-meldungen.js
 'use strict';
 const K = require('./kette-hilfe.js'), TL = require('./profi-testlizenz.js');
@@ -13,7 +13,7 @@ async function start() {
 }
 const loeschKnopf = (s, name) => [...K.zeile(s, name).querySelectorAll('button')].filter((b) => /löschen/i.test(b.textContent)).pop();
 const loesche = async (s) => { K.nav(s, 'ordner'); await K.warte(40); K.bearbeiten(s); await K.warte(20); loeschKnopf(s, 'Klient Zyxwq').click(); await K.warte(20); s.$('loeschJa').click(); await K.warte(60); };
-const oben = (s, id) => { s.$('rsAnBtn').click(); return K.bis(() => s.mem['lotse.rsAnsicht'] === '1', id || 4000); };
+const oben = (s, id) => { s.$('rsAnBtn').click(); if (s.$('rsHinweisJa')) s.$('rsHinweisJa').click(); return K.bis(() => s.mem['lotse.rsAnsicht'] === '1', id || 4000); };
 (async () => {
   LIZ = await TL.testLizenzen();
   // ---------- anderen Fall löschen, „Rückgängig“ noch offen ----------
@@ -24,9 +24,9 @@ const oben = (s, id) => { s.$('rsAnBtn').click(); return K.bis(() => s.mem['lots
     s.$('undoBtn').click(); await K.warte(80); const l = JSON.parse(s.mem['lotse.vorgaenge']).klar.liste; ck(was + ': „Rückgängig“ holt nichts zurück', l.length === 1 && !FREMD.test(JSON.stringify(l)), l.length);
     K.nav(s, 'einst'); await K.warte(20); s.$('rsZurueck').click(); await K.warte(60); ck(was + ': Rückweg geht', s.mem['lotse.rsAnsicht'] === '0'); ck(was + ': keine Skriptfehler', !s.errors.length, s.errors); s.w.close();
   }
-  // ---------- zwei Fälle mit PIN: alles, was offen stehen kann ----------
-  const s = await start(); s.$('rsAnBtn').click(); await K.warte(60); s.$('vgPin1').value = s.$('vgPin2').value = '482915'; K.submit(s, s.$('vgPinForm')); await K.bis(() => s.mem['lotse.rsAnsicht'] === '1', 30000);
-  const zurueck = async () => { K.nav(s, 'einst'); await K.warte(20); if (s.$('rsPinForm').hidden) s.$('rsZurueck').click(); s.$('rsPin').value = '482915'; K.submit(s, s.$('rsPinForm')); await K.bis(() => s.mem['lotse.rsAnsicht'] === '0', 30000); await K.warte(60); }; await zurueck();
+  // ---------- zwei Fälle: alles, was offen stehen kann ----------
+  const s = await start();
+  const zurueck = async () => { K.nav(s, 'einst'); await K.warte(20); s.$('rsZurueck').click(); await K.bis(() => s.mem['lotse.rsAnsicht'] === '0', 4000); await K.warte(60); };
   const ordner = async () => { K.nav(s, 'ordner'); await K.warte(30); };
   const LAGEN = [
     ['Löschen-Rückfrage offen', async () => { await ordner(); K.bearbeiten(s); await K.warte(20); loeschKnopf(s, 'Klient Zyxwq').click(); await K.warte(20); }, () => !!s.$('loeschFrage') && FREMD.test(s.$('loeschFrage').textContent)],

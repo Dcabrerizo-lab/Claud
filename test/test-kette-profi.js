@@ -9,7 +9,6 @@
 // mit Hinweis „leer“, wieder gewählt → an; „ganzer Vorgang“ → ausgeblendet und aus; zurück → sichtbar und an). Aufruf: node test/test-kette-profi.js
 'use strict';
 const K = require('./kette-hilfe.js');
-process.env.SOLO_EINZELPIN = '1'; // alter Weg: einzeln gesperrte Vorgänge lassen sich weiter öffnen (seit 26.12.2026 nicht mehr neu sperren)
 const I18N = require('../dist/i18n-start.js');
 const { testLizenzen, alsCode } = require('./profi-testlizenz.js');
 const ZUSATZ = require('../src/lang/zusatz/de.json');
@@ -84,7 +83,6 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
   s.d.querySelector('#setHaushalte button.vg-zeile[data-vg-name="Familie K"]').click();
   ck('Wechsel bei offenem Blatt: Blatt geschlossen und leer, App wieder normal', s.$('klientBlatt').hidden && s.$('kbSeite').textContent === '' && !s.$('app').classList.contains('pm'));
   ck('Kopf zeigt jetzt „Familie K“', s.$('vgAktiv').textContent.includes('Familie K'));
-  // Sperre des geöffneten Vorgangs: Kopf zeigt nie einen gesperrten Vorgang, Blatt zu
   await ergebnis(s); // Beispiel öffnet einen neuen Vorgang ohne Namen
   K.nav(s, 'ordner'); K.bearbeiten(s);
   { const li = s.d.querySelector('#setHaushalte .vg-offen'); K.knopf(li, DE['vg.umbenennen']).click(); li.querySelector('.vg-umb input').value = 'Fall M'; K.submit(s, li.querySelector('.vg-umb')); }
@@ -95,30 +93,8 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
   K.nav(s, 'start'); s.$('goLeistungen').click();
   s.$('kbOpen').click();
   ck('Blatt für „Fall M“ offen', !s.$('klientBlatt').hidden);
-  K.nav(s, 'ordner'); K.bearbeiten(s, true);
-  K.knopf(K.zeile(s, 'Fall M'), DE['vgp.sperren']).click();
-  s.$('vgGPin').value = '482913'; s.$('vgGPin2').value = '482913';
-  K.submit(s, s.$('vgGForm'));
-  await K.bis(() => !s.$('vgGForm'), 15000);
-  ck('Sperre bei offenem Blatt: Blatt zu und leer', s.$('klientBlatt').hidden && s.$('kbSeite').textContent === '');
-  ck('Sperre: Kopf zeigt einen anderen Vorgang', !!s.$('vgAktiv') && !s.$('vgAktiv').hidden && !s.$('vgAktiv').textContent.includes('Fall M'), s.$('vgAktiv').textContent);
-  await K.warte(30); // Kopf des PC-Arbeitsplatzes wird gesammelt neu gezeichnet (setTimeout 0, vor dem nächsten Bild)
-  { const sb = K.sichtbar(s.d.body); ck('Sperre: gesperrter Name nirgends sichtbar', !sb.includes('Fall M'), sb.slice(Math.max(0, sb.indexOf('Fall M') - 200), sb.indexOf('Fall M') + 50)); }
-  // Blatt danach: gesperrter Vorgang ohne Namen in der Auswahl
-  await ergebnis(s);
-  s.$('kbOpen').click();
-  ck('Blatt nach der Sperre: gesperrter Vorgang ohne Namen in der Auswahl', !s.$('klientBlatt').textContent.includes('Fall M') && s.$('klientBlatt').textContent.includes('Familie K'));
-  // Gegenprobe Schutz: anderen (nicht geöffneten) Vorgang bei offenem Blatt sperren → Blatt zu (keine veraltete Auswahl mit seinem Namen)
-  K.nav(s, 'ordner'); K.bearbeiten(s, true);
-  K.knopf(K.zeile(s, 'Familie K'), DE['vgp.sperren']).click();
-  s.$('vgGPin').value = '482913'; s.$('vgGPin2').value = '482913';
-  K.submit(s, s.$('vgGForm'));
-  await K.bis(() => !s.$('vgGForm'), 15000);
-  ck('anderen Vorgang bei offenem Blatt gesperrt: Blatt zu, Name nicht mehr im Blatt', s.$('klientBlatt').hidden && !s.$('klientBlatt').textContent.includes('Familie K'));
-  await ergebnis(s);
-  s.$('kbOpen').click();
   s.$('kbClose').click();
-  ck('Blatt schließen: leer, PIN/Code vergessen', s.$('kbSeite').textContent === '' && s.$('kwBox').textContent === '');
+  ck('Blatt schließen: leer, Code vergessen', s.$('kbSeite').textContent === '' && s.$('kwBox').textContent === '');
 
   // ---------- Gesprächsansicht zweisprachig ----------
   for (const [l, breite] of [['ar', 390], ['fr', 1280], ['ar', 1280]]) {

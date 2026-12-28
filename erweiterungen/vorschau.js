@@ -3499,7 +3499,7 @@ Ergebnis: Pflegegrad 2`;
   // Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag: Felder (Beträge aus dem Bescheid, eigene Angaben, Datum, Ankunftstag, Stelle, Zeichen, Art des
   // Briefs), Zeilen (Personen, Einkommen, Kinder), Merker an den Feldern (erkannt, aus dem Brief, bestätigt, aus dem Check, eigen, Elterngeld) und die
   // Antworten, die die Rechnung ändern (Miet-Frage, Art des Bescheids, Widerspruchsbescheid, Rückforderung, Mehrbedarf, Angaben aus dem Check, andere
-  // Person). Abbild { v: 1, bs, ga, wg, kz, pf, nk, n } unter lotse.pruefung im Vorgang (src/vorgaenge.js DATEN: mit PIN verschlüsselt, kopiert und gelöscht mit
+  // Person). Abbild { v: 1, bs, ga, wg, kz, pf, nk, n } unter lotse.pruefung im Vorgang (src/vorgaenge.js DATEN: verschlüsselt, kopiert und gelöscht mit
   // dem Vorgang; weitergegeben nur mit eigenem Haken, src/weitergabe.js pruefungAuszug). NICHT gespeichert: eingelesener Brieftext, Fotos, Herkunftszeilen aus dem Brief, Ergebnisse, das fertige Schreiben
   // (entsteht nach dem Laden per Klick neu; gemerkte Schreiben stehen in lotse.schreiben). Seit Schritt 2 (21.12.2026)
   // auch Pflege-Gutachten (pf; pfBild: Art, was gelesen wurde, Karten, Personen) und Nebenkosten (nk).

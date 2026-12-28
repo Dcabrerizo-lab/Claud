@@ -1,5 +1,5 @@
 // Fristen in der echten Oberfläche (dist, JSDOM): Karte in „Mein Ordner“, Unterseite mit Worten und Rechenweg, Hinweis beim Öffnen
-// höchstens einmal am Tag (Merker lotse.fristTag nur JJJJ-MM-TT), Erledigt/Später/Ansehen, Schalter, PIN, „Frist merken“ nur auf Knopfdruck, XSS.
+// höchstens einmal am Tag (Merker lotse.fristTag nur JJJJ-MM-TT), Erledigt/Später/Ansehen, Schalter, „Frist merken“ nur auf Knopfdruck, XSS.
 'use strict';
 const FASSUNG_DATEI = 'solo-start.html';
 const { JSDOM } = require('jsdom');
@@ -223,30 +223,25 @@ const E = {
     ck('[fristen-dom] Befund 4: „Nur diesen Vorgang löschen“ nennt die Fristen', /Fristen/.test(s.$('clear2').textContent), s.$('clear2').textContent);
   }
 
-  // 8. Mit PIN, zwei Vorgänge: kein Hinweis vor dem Entsperren, kein Klartext; Frist im anderen Vorgang → nur „Ansehen“
+  // 8. Zwei Vorgänge: Hinweis über alle Vorgänge; Frist im anderen Vorgang → nur „Ansehen“
   {
     const m8 = { 'lotse.ack': '1', 'lotse.fristTag': GESTERN };
     const roh = { get: (k, cb) => cb(k in m8 ? m8[k] : null), set: (k, v, f, ok) => { m8[k] = String(v); if (ok) ok(); }, remove: (k) => { delete m8[k]; } };
-    const t = V.tresor(roh, { iter: 2000 });
+    const t = V.tresor(roh, {});
     t.set('lotse.state', JSON.stringify({ s: { adults: 1, kids: 0, bezug: {} }, p: {}, e: false }));
     t.umbenennen(t.aktiv().id, 'Eigen');
     t.neu('Oma');
     t.set('lotse.fristliste', liste([Object.assign({}, E.bald, { titel: '' }), { id: 'b9', art: 'eigen', titel: 'Geheimtitel', basis: { fest: tagIn(2) }, neu: 9 }]));
     const omaId = t.aktiv().id;
     t.oeffnen(t.liste()[0].id);
-    await t.fertig(); await t.pinSetzen('258013'); await t.fertig();
-    ck('[fristen-dom] PIN: Fristen nicht im Klartext gespeichert', !Object.values(m8).some((v) => /Geheimtitel|Vermieter|"art"/.test(v)) && !m8['lotse.fristliste']);
+    await t.fertig(); 
     s = seite(m8); await warte(50);
-    ck('[fristen-dom] Gesperrt: kein Hinweis, Merker noch von gestern', !s.$('friStart') && m8['lotse.fristTag'] === GESTERN);
-    s.$('vgPinEin').value = '258013';
-    s.$('vgPinEin').form.dispatchEvent(new s.w.Event('submit', { bubbles: true, cancelable: true }));
     for (let i = 0; i < 100 && !s.$('friStart'); i++) await warte(50);
     st = s.$('friStart');
-    ck('[fristen-dom] Nach dem Entsperren: Hinweis über alle Vorgänge mit Vorgangsname', st && /Geheimtitel/.test(st.textContent) && /Vorgang: Oma/.test(st.textContent), st && st.textContent);
+    ck('[fristen-dom] Hinweis über alle Vorgänge mit Vorgangsname', st && /Geheimtitel/.test(st.textContent) && /Vorgang: Oma/.test(st.textContent), st && st.textContent);
     ck('[fristen-dom] Frist in anderem Vorgang: nur „Ansehen“', st && knopf(st, 'Ansehen') && !knopf(st, 'Erledigt') && !knopf(st, 'Später erinnern'));
     ck('[fristen-dom] „und 1 weitere“', st && /und 1 weitere/.test(st.textContent));
-    // „Oma“ nur als eigenes Wort: Base64-Geheimtext enthält die drei Zeichen zufällig (~1:1000 Läufe), Klartext im JSON stünde in Anführungszeichen
-    ck('[fristen-dom] Mit PIN: Merker nur Datum, sonst nichts im Klartext', m8['lotse.fristTag'] === HEUTE && !Object.values(m8).some((v) => /Geheimtitel|(?<![A-Za-z0-9+/=])Oma(?![A-Za-z0-9+/=])/.test(v)));
+    ck('[fristen-dom] Merker nur Datum', m8['lotse.fristTag'] === HEUTE);
     s.klick(knopf(st, 'Ansehen'));
     await warte(30);
     ck('[fristen-dom] Ansehen: öffnet den Vorgang und die Liste', !s.$('ordnerFristen').hidden && /Geheimtitel/.test(s.$('friListe').textContent) && !s.$('friStart'));

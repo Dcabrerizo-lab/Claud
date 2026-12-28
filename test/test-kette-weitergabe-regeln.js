@@ -1,5 +1,5 @@
-// [kette-weitergabe-regeln] Strenge Prüfung empfangener Daten (src/weitergabe.js pruefen/tiefOk) an den Grenzen und gleichverteilte Ziffern-PIN
-// (pinVorschlag ohne Modulo-Verzerrung). Qualitätstor Punkt 3, Mutationstest Abläufe (Überlebende weitergabe.js:129, :220–228).
+// [kette-weitergabe-regeln] Strenge Prüfung empfangener Daten (src/weitergabe.js pruefen/tiefOk) an den Grenzen.
+// Qualitätstor Punkt 3, Mutationstest Abläufe (Überlebende weitergabe.js:129, :220–228).
 // Grenzen: Tiefe 8, Liste 2000 Einträge (MAX_LISTE), 300 Schlüssel je Objekt, Text 5000 Zeichen (Widersprüche 20 000), nur endliche Zahlen,
 // harmlose Schlüssel, Texte ohne Steuerzeichen. Fehlerart „fremde Datei mit Übergröße/Schadform wird angenommen“. Aufruf: node test/test-kette-weitergabe-regeln.js
 'use strict';
@@ -59,17 +59,5 @@ ck('Widerspruch 20 001 Zeichen abgelehnt', !schr('a'.repeat(20001)));
   ck('fremdStellen: Angaben im Check (p) einmal, s je Text', zaehl(W.fremdStellen(vg({ 'lotse.state': { s: { a: AR, b: AR }, p: { name: AR, ort: AR } } })), 'p') === 1 && zaehl(W.fremdStellen(vg({ 'lotse.state': { s: { a: AR, b: AR }, p: {} } })), 'state') === 2);
 }
 
-// pinVorschlag: Werte ab der größten Vielfachen von 1 000 000 unter 2^32 werden verworfen (sonst Verzerrung), dann der nächste Zufallswert
-{
-  const max = Math.floor(4294967296 / 1000000) * 1000000;
-  const echt = globalThis.crypto;
-  const folge = [max, 4294967295, 123456789];
-  Object.defineProperty(globalThis, 'crypto', { value: { getRandomValues: (a) => { a[0] = folge.shift(); return a; }, subtle: echt.subtle }, configurable: true });
-  const p = W.pinVorschlag();
-  Object.defineProperty(globalThis, 'crypto', { value: echt, configurable: true });
-  ck('pinVorschlag verwirft Werte ab der Grenze und nimmt den nächsten (123456789 → „456789“)', p === '456789' && folge.length === 0, [p, folge.length]);
-  const q = W.pinVorschlag();
-  ck('pinVorschlag: 6 Ziffern', /^\d{6}$/.test(q), q);
-}
 console.log((fehler ? 'FEHLER: ' : 'OK: ') + '[kette-weitergabe-regeln] ' + (n - fehler) + ' von ' + n + ' Prüfungen bestanden');
 process.exit(fehler ? 1 : 0);

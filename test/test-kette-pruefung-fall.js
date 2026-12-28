@@ -2,12 +2,11 @@
 // Fehlerarten: „Daten verloren beim Wechsel“ (früher: Fallwechsel löschte alle Eingaben), „Daten anderer Vorgänge sichtbar“ (Fall B zeigt Werte aus A),
 // „ungeprüfter Wert gilt als bestätigt“ (nach dem Laden ohne „Werte stimmen“), „Weitergabe enthält mehr als gewählt“ (lotse.pruefung geht ohne eigenen Haken nie mit).
 // Auftrag an den Test: „Finde Fehler“. Prozesskette: Fall A mit Bescheid und Miet-Antworten → Fall B (leer) → zurück zu A: alles da, gleiches Ergebnis,
-// gleiches Schreiben. Dazu: unbestätigte Werte bleiben unbestätigt, gesperrter Vorgang mit PIN, Neuladen der App, „Angaben löschen“, Fall löschen und
+// gleiches Schreiben. Dazu: unbestätigte Werte bleiben unbestätigt, Neuladen der App, „Angaben löschen“, Fall löschen und
 // „Rückgängig“, Kopie, Privatansicht ohne Lizenz (keine Bewertung, [ansicht-rs]), kaputter Stand, Weitergabe ohne diese Angaben.
 // Aufruf: UMFANG=start node scripts/build.js && node test/test-kette-pruefung-fall.js
 'use strict';
 const K = require('./kette-hilfe.js'), T = require('./profi-testlizenz.js'), R = require('../src/rules.js'), W = require('../src/weitergabe.js');
-process.env.SOLO_EINZELPIN = '1'; // alter Weg: einzeln gesperrte Vorgänge lassen sich weiter öffnen (seit 26.12.2026 nicht mehr neu sperren)
 const I18N = require('../dist/i18n-start.js'), DE = I18N.de;
 const { ck, ende } = K.pruefer('pruefung-fall');
 const J = JSON.stringify;
@@ -132,20 +131,7 @@ const datenVon = (mem, name) => { const k = klar(mem), v = k && k.liste.find((x)
   ck('[pruefung-fall] Neustart der App: Fall A wieder mit allen Eingaben, Antworten und gleichem Ergebnis', J(B.werte()) === J(werte1) && gedrueckt(B, 'bs-mf-brief-nein') && B.erg() === erg1, [B.werte(), B.erg().slice(0, 200)]);
   ck('[pruefung-fall] Neustart: gleiches Schreiben', B.wid() === w1);
 
-  // ---------- Gesperrter Vorgang (eigene PIN) ----------
-  K.nav(B.s, 'ordner'); await K.warte(20); K.bearbeiten(B.s, true);
-  K.knopf(K.zeile(B.s, 'Fall A'), DE['vgp.sperren']).click();
-  B.s.$('vgGPin').value = '482913'; B.s.$('vgGPin2').value = '482913'; if (B.s.$('vgGKurz')) B.s.$('vgGKurz').value = '';
-  K.submit(B.s, B.s.$('vgGForm')); await K.bis(() => !B.s.$('vgGForm'), 40000); await K.warte(200);
-  const roh = J(B.mem);
-  ck('[pruefung-fall] gesperrt: Fall A zu, Eingaben vom Bildschirm weg', B.werte().slice(0, 8).every((v) => v === ''), B.werte());
-  ck('[pruefung-fall] gesperrt: Eingaben nicht im Klartext im Speicher', !roh.includes('0012345') && !/"bs-mf-grenze"|475/.test(String(B.mem['lotse.pruefung'] || '')));
-  const g = B.s.d.querySelector('#setHaushalte .vg-gesperrt button.vg-zeile');
-  if (g) g.click(); await K.bis(() => !!B.s.$('vgGPin'), 3000);
-  if (B.s.$('vgGPin')) { B.s.$('vgGPin').value = '482913'; K.submit(B.s, B.s.$('vgGForm')); }
-  await K.bis(() => B.s.$('bs-bg').value === werte1[7], 40000); B.jc();
-  ck('[pruefung-fall] mit PIN geöffnet: alle Eingaben und gleiches Ergebnis', J(B.werte()) === J(werte1) && B.erg() === erg1, B.werte());
-  ck('keine Skriptfehler (Neustart, Sperre)', B.s.errors.length === 0, B.s.errors.slice(0, 2));
+  ck('keine Skriptfehler (Neustart)', B.s.errors.length === 0, B.s.errors.slice(0, 2));
   B.s.w.close();
 
   // ---------- Privatansicht ohne Lizenz: keine Bewertung [ansicht-rs] ----------
