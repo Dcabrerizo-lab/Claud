@@ -1781,6 +1781,44 @@
    "stufe": 1
   },
   {
+   "id": "be-themen-links",
+   "bereich": "Bedienung",
+   "pruefung": "Themen links im Antrag: kein Name doppelt; ein Tippen vor „Weiter“ öffnet das Thema oder sagt, was fehlt, und keine Antwort der offenen Seite geht verloren. Ohne Vornamen steht „von dem Kind“ da. Alle Anträge, auch später wieder geöffnet",
+   "herkunft": "Klick-Ziele-Lauf 28.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-themen-links.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-liste-angefangen",
+   "bereich": "Bedienung",
+   "pruefung": "Eine angefangene Zeile in einer Listenfrage geht nie still verloren: „Weiter“ hält auf und sagt, was fehlt, „Entfernen“ steht da; nach Später, Zurück und Neustart ist das Angefangene noch da und der Antrag gilt als offen. Alle Listenfragen aller Anträge",
+   "herkunft": "Fund 28.12.2026 (Elterngeld, zweiter Zeitraum)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-liste-angefangen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "be-stelle",
    "bereich": "Bedienung",
    "pruefung": "Nichts verlieren: Rückweg aus den Einstellungen auf dieselbe Seite im Antrag; Rückfrage, bevor gefundene Beträge vom Kontoauszug verworfen werden; Bescheid prüfen: Einlese-Knöpfe als eine Zeile, sobald das Formular offen ist",

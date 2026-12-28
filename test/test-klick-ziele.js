@@ -35,7 +35,7 @@ function ort() {
 function spur() {
   const z = [...document.querySelectorAll('[aria-expanded],[aria-pressed],[aria-checked],[aria-current],[aria-selected],details,input,select,textarea')].map((e) => [e.getAttribute('aria-expanded'), e.getAttribute('aria-pressed'), e.getAttribute('aria-checked'), e.getAttribute('aria-current'), e.getAttribute('aria-selected'), e.open, e.checked, e.value].join()).join('|');
   const f = document.activeElement; // vorn: der angesprungene Abschnitt (Fokus), er muss im Bild sein
-  return { text: document.body.innerText.replace(/\s+/g, ' '), z, kl: document.documentElement.className + document.getElementById('app').className, y: Math.round(window.scrollY), feld: f && /^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName) ? f.id || f.name : '', aus: JSON.stringify(window.__aus || {}) };
+  return { text: document.body.innerText.replace(/\s+/g, ' '), z, kl: document.documentElement.className + document.getElementById('app').className, y: Math.round(window.scrollY), feld: f && /^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName) ? f.id || f.name : '', aus: JSON.stringify(window.__aus || {}), meldung: [...document.querySelectorAll('#aw .aw-meldung[role="alert"]')].some((e) => e.getClientRects().length && e.textContent.trim()) };
 }
 
 // ---------- Tabelle ----------
@@ -53,7 +53,7 @@ const passtSeite = (muster, seite) => new RegExp('^(?:' + muster + ')$', 'u').te
 const zielVon = (e, d, seite) => { if (e.ziel && e.ziel.includes('$antrag')) return e.ziel.replace('$antrag', (/ :(\w+)/.exec(seite) || [])[1] || '-');  const m = e.ziel && e.ziel.includes('$1') && [kurz(d), '[' + d.kn + ']'].map((x) => e.r.exec(x)).find((x) => x); return m ? e.ziel.replace('$1', m.slice(1).find((x) => x) || '') : e.ziel; };
 
 // Ein einzelner Knopf auf einer Seite. Im Fall (@Reiter) sind die Fragen des Checks dieselben wie ohne Fall
-const einzelKey = (seite, d) => seite.replace(/ :(\w+).*$/, ' :$1').replace(/^(leistungen\/sf-\w+) @\w+/, '$1') + '|' + name(d);
+const einzelKey = (seite, d) => seite.replace(/^.* :(\w+).*$/, ':$1').replace(/^(leistungen\/sf-\w+) @\w+/, '$1') + '|' + name(d);
 // Begründete Ausnahmen („ausnahmen“ in der Tabelle): derselbe Knopf je Zeile einer Datenliste oder an anderer Stelle einzeln geprüft
 const ausnahme = (seite, d) => (TABELLE.ausnahmen || []).find((a) => new RegExp(a.seite).test(seite) && new RegExp(a.knopf).test(typeof d === 'string' ? d : name(d)));
 const antwort = (seite, d) => (/ :/.test(seite) ? /^af(-id)?=/.test(d.kn) || / af-id=/.test(d.kn) : /leistungen\/sf-/.test(seite) && /^(i|k)=/.test(d.kn));
@@ -93,24 +93,27 @@ async function lauf(browser, lage, breite) {
   };
   // Eine Antwort: ausgewählt, weiter geht es zu einer anderen Seite, „Zurück“ führt wieder her und die Antwort steht noch da. Welche Folgefrage fachlich richtig ist, prüfen die Tests der Fragen (test-fragen-…, test-schritte.js)
   const gewaehlt = async (d) => (await page.evaluate(KLICK.finde, d)) ? page.locator('[data-fv="1"]').first().evaluate((x) => { const a = ['aria-pressed', 'aria-checked', 'aria-selected'].map((y) => x.getAttribute(y)).find((y) => y !== null); return a ? a === 'true' : 'checked' in x && /checkbox|radio/.test(x.type) ? x.checked : null; }) : null; // null: kein Merkmal
-  const genau = (o) => o.seite + '|' + o.h.slice(0, 3).join('|');
+  const genau = (o) => o.seite + '|' + o.h.filter((t) => !/^Fertig: \d+$/.test(t)).slice(0, 3).join('|');
   const antwortPruefen = async (x, d, o) => {
     zahl.antworten++; let hier = null, dort = o;
     if (o.seite === x.key) { // im Antrag: erst wählen, dann „Weiter“
-      const w = await gewaehlt(d); if (w === false && !d.schon) { fund('Antwort', x.key, d, 'ausgewählt', 'nicht ausgewählt'); return; } hier = await O();
+      const w = await gewaehlt(d); if (w === false && !d.schon && !(TABELLE.antwortAnders || []).some((a) => new RegExp(a.knopf).test(name(d)))) { if (process.env.KZ_LOG) console.log('  gewählt: ' + await page.evaluate(() => [...document.querySelectorAll('#aw [aria-pressed="true"]')].map((e) => (e.getAttribute('data-af-id') || '').split('#')[1] + '|' + e.className).join(' ')) + ' · ' + await page.evaluate(() => document.querySelectorAll('[data-fv="1"]').length)); fund('Antwort', x.key, d, 'ausgewählt', 'nicht ausgewählt'); return; } hier = await O();
       const k = page.locator('#aw .aw-weiter, #sfWeiter').locator('visible=true').first(); if (d.schon || !(await k.count()) || !(await k.isEnabled())) return; await k.click({ timeout: 1200 }).catch(() => {}); await ruhe(); dort = await O(); if (genau(dort) === genau(hier)) { zahl.antwortBleibt++; return; } // auf der Seite fehlt noch etwas anderes
     }
     if (/sf-(ergebnis|uebersicht)/.test(dort.seite)) return; // Von dort führt „Zurück“ nach der festen Regel zur Übersicht
     await page.evaluate(() => { if (window.__fvZurueck) window.__fvZurueck(); }); await ruhe(); const r = await O(); zahl.antwortZurueck++;
     if (hier ? genau(r) !== genau(hier) : r.seite !== x.key) { fund('Antwort: Zurück', x.key, d, hier ? genau(hier) : x.key, 'von ' + dort.seite + ' nach ' + genau(r)); return; }
-    if (!d.schon && (await gewaehlt(d)) === false) fund('Antwort: Zurück', x.key, d, 'Antwort steht noch da', 'nicht mehr ausgewählt');
+    if (!d.schon && (await gewaehlt(d)) === false && !(TABELLE.antwortAnders || []).some((a) => new RegExp(a.knopf).test(name(d)))) fund('Antwort: Zurück', x.key, d, 'Antwort steht noch da', 'nicht mehr ausgewählt');
   };
   const seiten = new Map(), reihe = [], gesehen = new Map(), bekannt = new Map(), weg0 = L.nur ? new RegExp(L.nur) : null;
   const holen = async (seite) => (await page.evaluate(KLICK.elemente)).map((d) => (d.global && / :/.test(seite) && !/^(#(mn|nav|ap|pc)|\[ansicht=)/.test(kurz(d)) ? Object.assign(d, { global: false }) : d)); // Ein Antrag liegt außerhalb der Ansichten: Seine Knöpfe gehören zu dieser Seite, nicht zu jeder
-  const merke = async (weg, o, von) => { const els = await holen(o.seite); const x = { key: o.seite, weg, els, o, von, ueber: weg.length ? kurz(weg[weg.length - 1]) : '' }; /* ueber: Knopf, der hierher führte */ seiten.set(o.seite, x); if (!weg.length || !weg0 || weg0.test(o.seite)) reihe.push(x); bekannt.set(o.seite, new Set(els.map(name))); return x; };
+  // Seiten in einem Antrag klicken die Lagen „ende-…“ ganz durch; sonst nur die erste, auf der man landet (sonst ginge jede Lage durch alle 20 Anträge)
+  const nurKurz = (seite, von) => !/^ende-/.test(lage) && / :/.test(seite) && / :/.test(von || '');
+  const merke = async (weg, o, von, tief = 0) => { const els = await holen(o.seite); const x = { key: o.seite, tief, weg, els, o, von, ueber: weg.length ? kurz(weg[weg.length - 1]) : '' }; /* ueber: Knopf, der hierher führte */ seiten.set(o.seite, x); if (!weg.length || ((!weg0 || weg0.test(o.seite)) && !nurKurz(o.seite, von))) reihe.push(x); bekannt.set(o.seite, new Set(els.map(name))); return x; };
   // Dieselbe Seite zeigt nach dem Klick neue Knöpfe (aufgeklappt, gewählt, nächster Schritt): auch die kommen dran, jeder einmal
-  const mehr = async (x, d) => { const da = bekannt.get(x.key), els = (await holen(x.key)).filter((e) => !e.global && !da.has(name(e))); els.forEach((e) => da.add(name(e))); if (els.length && x.weg.length < (L.tiefe ? L.tiefe + 1 : TIEFE)) reihe.push({ key: x.key, weg: [...x.weg, d], els, o: x.o, von: x.von }); };
-  const hin = async (x) => { await neu(); for (const d of x.weg) { if (!(await klick(d))) return false; await ruhe(); } return (await O()).seite === x.key; };
+  let bisher = []; // Antworten, die auf dieser Seite seit dem letzten Aufbau schon gewählt sind: Manche Knöpfe gibt es nur mit ihnen zusammen
+  const mehr = async (x, d) => { const da = bekannt.get(x.key), els = (await holen(x.key)).filter((e) => !e.global && !da.has(name(e))); els.forEach((e) => da.add(name(e))); if (els.length && !(/ :/.test(x.key) && !/^ende-/.test(lage)) && x.tief < (L.tiefe ? L.tiefe + 1 : TIEFE)) reihe.push({ key: x.key, tief: x.tief + 1, weg: [...x.weg, ...bisher, d], els, o: x.o, von: x.von }); };
+  const hin = async (x) => { bisher = []; await neu(); for (const d of x.weg) { if (!(await klick(d))) return false; await ruhe(); } return (await O()).seite === x.key; };
   await neu(); await merke([], await O());
   for (let i = 0; i < reihe.length; i++) {
     const x = reihe[i]; zahl.seiten++;
@@ -126,7 +129,7 @@ async function lauf(browser, lage, breite) {
     if (Date.now() - t0 > ZEIT) { zahl.offen += x.els.length; x.els.forEach((d) => zeig(d, regel(d, x.key, lage), 'offen')); continue; } // testguete: ok nur Laufzeit
     if (!(await hin(x))) { fund('weg', x.key, x.weg[x.weg.length - 1], 'zweimal derselbe Weg führt zur selben Seite', (await O()).seite); continue; }
     let basis = await page.evaluate(spur);
-    const texte = new Map();
+    const texte = new Map(); let verstellt = false; // Antworten der Seite schon durchprobiert: vor dem nächsten anderen Knopf neu aufbauen, sonst führt derselbe Weg woandershin
     for (const d of x.els) {
       if (Date.now() - t0 > ZEIT) { zahl.offen++; zeig(d, regel(d, x.key, lage), 'offen'); continue; } // testguete: ok nur Laufzeit
       const e = regel(d, x.key, lage); if (e) benutzt.add(e.nr);
@@ -135,12 +138,13 @@ async function lauf(browser, lage, breite) {
       if (d.extern) { zahl.aussen++; if (e && !(e.art === 'datei' ? !d.href : e.art === 'aussen' && new RegExp(e.ziel, 'i').test(d.href))) fund('außen', x.key, d, e.art + ' ' + (e.ziel || ''), d.href); zeile.nach = 'außen ' + d.href; continue; }
       if (warum) { zahl[warum]++; continue; }
       if (NUR && !NUR.test(x.key) && i > 0) continue;
+      if (verstellt && !antwort(x.key, d)) { verstellt = false; if (!(await hin(x))) { fund('weg', x.key, d, 'Seite wieder erreichbar', (await O()).seite); break; } basis = await page.evaluate(spur); }
       const vor = await O(), einzelnWar = einzeln(d); let ging = await klick(d);
       if (!ging) { if (await hin(x)) { basis = await page.evaluate(spur); ging = await klick(d); } if (!ging) { zeile.status = 'weg'; zahl.weg++; continue; } }
       zahl.klicks++; zeile.status = 'geklickt'; gesehen.set(zeile.kenn, (gesehen.get(zeile.kenn) || 0) + 1); gesehen.set('1|' + einzelKey(x.key, d), 1); const tk = Date.now(); await ruhe(); const o = await O(), nach = await page.evaluate(spur); // testguete: ok nur Laufzeit
       if (s.fehler.length) { fund('Skriptfehler', x.key, d, 'kein Fehler', s.fehler.splice(0).join(' ')); }
       if (ging === 'verdeckt') fund('verdeckt', x.key, d, 'frei anklickbar', 'etwas liegt darüber');
-      const gleich = nach.text === basis.text && nach.z === basis.z && nach.kl === basis.kl && nach.aus === basis.aus && nach.feld === basis.feld && Math.abs(nach.y - vor.y) < 40 && !fragen;
+      const gleich = nach.text === basis.text && nach.z === basis.z && nach.kl === basis.kl && nach.aus === basis.aus && nach.feld === basis.feld && Math.abs(nach.y - vor.y) < 40 && !fragen && !nach.meldung && !(nach.feld && / felder=/.test(d.kn || '')); // Hinweis „Eine Angabe fehlt noch“ steht schon da; „Jetzt angeben“: Das Feld ist schon angesprungen
       zeile.nach = o.seite + (o.seite === x.key ? gleich ? ' (nichts)' : ' (ändert sich)' : '') + ' | ' + o.h.slice(0, 4).join(' / ') + (nach.aus !== basis.aus ? ' | ' + nach.aus : '') + (nach.feld !== basis.feld ? ' | Feld ' + nach.feld : ''); zeile.vorgang = o.vorgang; if (process.env.KZ_LOG) console.log(Math.round((Date.now() - t0) / 1000) + ' s (' + (Date.now() - tk) + ' ms) ' + x.key + ' › ' + name(d) + ' → ' + zeile.nach.slice(0, 160)); // testguete: ok nur Laufzeit
       if (e) {
         const ziel = zielVon(e, d, x.key);
@@ -153,7 +157,7 @@ async function lauf(browser, lage, breite) {
         }
         if (e.genau && !new RegExp(e.genau).test(x.ueber) && o.seite === x.von && !passtSeite(ziel + '|leistungen', o.seite)) fund('Zurück (Knopf)', x.key, d, 'vorige Frage: ' + ziel, o.seite);
         if (e.oben && !new RegExp(e.oben, 'u').test(o.vorn)) fund('Stelle', x.key, d, e.oben, o.vorn);
-        if (e.h === '$') { const soll = d.text.replace(/\u00ad/g, '').replace(/^(ändern|ansehen|Erklärung:) /, '').replace(/ ›$/, '').replace(/\s*\(\d+\)$/, ''), teil = soll.split(': '); if (!o.h.some((t) => t.includes(soll.slice(0, 40)) || (teil[1] && t.includes(teil[1])))) fund('Überschrift', x.key, d, soll, o.h.slice(0, 6).join(' / ')); }
+        if (e.h === '$') { const soll = d.text.replace(/\u00ad/g, '').replace(/^(ändern|ansehen|Erklärung:|Ändern:) /, '').replace(/ ›$/, '').replace(/\s*\(\d+\)$/, ''), teil = soll.split(': '); if (!o.h.some((t) => t.includes(soll.slice(0, 40)) || (teil[1] && t.includes(teil[1])))) fund('Überschrift', x.key, d, soll, o.h.slice(0, 6).join(' / ')); }
         else if (e.h && !o.h.some((t) => new RegExp(e.h, 'iu').test(t))) fund('Überschrift', x.key, d, e.h, o.h.slice(0, 6).join(' / '));
         if (gleich && o.seite === x.key && !e.wirkungslos && !d.schon /* schon gewählt */) fund('ohne Wirkung', x.key, d, 'etwas passiert', 'nichts');
         if (e.aus && nach.aus === basis.aus) fund('ohne Wirkung', x.key, d, e.aus, 'nichts gespeichert, gedruckt, geteilt oder kopiert');
@@ -161,9 +165,9 @@ async function lauf(browser, lage, breite) {
         const alt = texte.get(d.text); if (d.text && alt && alt.ziel !== o.seite && !e.gruppe && !alt.gruppe) fund('gleiche Beschriftung', x.key, d, alt.ziel, o.seite); if (d.text && !alt) texte.set(d.text, { ziel: o.seite, gruppe: e.gruppe });
       }
       if (o.seite === x.key) await mehr(x, d);
-      if (e && antwort(x.key, d) && einzelnWar) { await antwortPruefen(x, d, o); const da = await O().catch(() => null); if (da && da.seite === x.key) { basis = await page.evaluate(spur); continue; } if (!(await hin(x))) { fund('weg', x.key, d, 'Seite wieder erreichbar', (await O()).seite); break; } basis = await page.evaluate(spur); continue; }
+      if (e && antwort(x.key, d) && einzelnWar) { await antwortPruefen(x, d, o); if (o.seite === x.key) bisher.push(d); const da = await O().catch(() => null); if (da && da.seite === x.key) { basis = await page.evaluate(spur); verstellt = true; continue; } if (!(await hin(x))) { fund('weg', x.key, d, 'Seite wieder erreichbar', (await O()).seite); break; } basis = await page.evaluate(spur); continue; }
       else {
-        if (!seiten.has(o.seite) && x.weg.length < (L.tiefe || TIEFE)) await merke([...x.weg, d], o, x.key);
+        if (!seiten.has(o.seite) && x.tief < (L.tiefe || TIEFE)) await merke([...x.weg, ...bisher, d], o, x.key, x.tief + 1);
         // Zurück: woher ich kam, gleiche Stelle, gleicher Vorgang. Hauptbereiche des Menüs (Start, Mein Ordner …) sind keine Ebene tiefer
         if (e && e.zurueck !== false && e.art === 'geht' && !d.global) {
           const wie = ['Knopf', 'Taste', 'Browser'][zahl.zurueck++ % 3], kn = page.locator('[data-nav-zurueck]').locator('visible=true').first();
@@ -173,7 +177,8 @@ async function lauf(browser, lage, breite) {
           else if (r.vorgang !== (e.vorgang ? o : vor).vorgang) /* „Fall öffnen“ wechselt den Vorgang gewollt: Er bleibt danach offen */ fund('Zurück (' + wie + ')', x.key, d, 'Vorgang „' + vor.vorgang + '“', '„' + r.vorgang + '“');
           else { const y0 = d.y0; if (y0 === null) zahl.ohneStelle++; if (r.seite === x.key && y0 > 0 && Math.abs(r.y - y0) > 60) { // gleiche Rollhöhe oder derselbe Knopf an derselben Stelle des Bildschirms
             const k = await page.evaluate(KLICK.finde, d) ? await page.locator('[data-fv="1"]').first().evaluate((e) => Math.round(e.getBoundingClientRect().top)) : null;
-            if (k === null || Math.abs(k - d.top0) > 60) fund('Zurück (' + wie + ')', x.key, d, 'gleiche Stelle ' + y0 + ' (Knopf bei ' + Math.round(d.top0) + ', Seite ' + d.hoch0 + ' hoch)', 'Stelle ' + r.y + ' (Knopf bei ' + k + ', Seite ' + await page.evaluate(() => document.documentElement.scrollHeight) + ' hoch)'); } }
+            const hoch = await page.evaluate(() => [document.documentElement.scrollHeight, innerHeight]), kuerzer = Math.abs(hoch[0] - d.hoch0) > 60 && k !== null && k >= 0 && k < hoch[1]; // Seite zeigt inzwischen anderes (z. B. bestätigt) und ist kürzer: Der Knopf muss zu sehen sein
+            if (!kuerzer && (k === null || Math.abs(k - d.top0) > 60)) fund('Zurück (' + wie + ')', x.key, d, 'gleiche Stelle ' + y0 + ' (Knopf bei ' + Math.round(d.top0) + ', Seite ' + d.hoch0 + ' hoch)', 'Stelle ' + r.y + ' (Knopf bei ' + k + ', Seite ' + await page.evaluate(() => document.documentElement.scrollHeight) + ' hoch)'); } }
         }
       }
       const jetzt = await page.evaluate(spur).catch(() => null);

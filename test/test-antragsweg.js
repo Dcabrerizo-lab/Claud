@@ -101,6 +101,19 @@ ck('Paket: kein Schlüssel statt Text', !/zu:[a-z]|undefined|null/.test(w.textCo
     ck('danach nennt das Paket die Lücke', titel() === 'Fast fertig' && /Eine Angabe fehlt noch/.test(w.textContent) && $('.aw-luecke').textContent === 'Wo wohnst du?', titel()); klick($('.aw-weiter')); for (let k = 0; k < 30; k++) await Promise.resolve(); ck('und die Formulare lassen sich speichern', geholt > 0, w.textContent.slice(-300)); }
   { const ak = JSON.parse(JSON.stringify(akte)); ak.wohnen = ''; W.oeffnen(w, ctx(ak), 'wohnen'); weiter(); ck('Wohnform fehlt: kein Überspringen (sonst fehlt die Anlage Miete ohne Hinweis)', titel() === 'Wohnung und Kosten' && !knopf('Weiß ich gerade nicht, ich trage es später selbst ein')); }
   W.zuruecksetzen(); ck('Zurücksetzen: keine Angaben mehr sichtbar', w.textContent === '');
-  console.log(fails ? fails + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (antragsweg)' : 'Antragsweg: alle ' + n + ' Prüfungen bestanden');
+  { // [einstieg] Fund 28.12.2026: Mitten im Antrag eingestiegen, „Zurück“ führt dorthin, woher man kam (false: die App schließt das Blatt), nicht auf eine nie geöffnete Seite davor
+  const a = A.leer(); Object.assign(a.personen[0] = a.personen[0] || { rolle: 'ich', jn: {} }, { vor: 'Mira', nach: 'Beispiel', geb: '04.05.1990' }); A.kennungen(a); A.bestaetige(a, 'haushalt', TAG); W.oeffnen(w, ctx(a)); const s0 = W.seite();
+  ck('Einstieg: nicht auf der ersten Seite', s0 !== 'haushalt', s0); ck('Einstieg: „Zurück“ verlässt den Antrag', W.zurueck() === false && W.seite() === s0, W.seite()); klick(knopf('Später')); const s1 = W.seite(); ck('danach eine Seite weiter: „Zurück“ geht erst zum Einstieg', s1 !== s0 && W.zurueck() === true && W.seite() === s0, [s1, W.seite()]); ck('dann hinaus', W.zurueck() === false);
+}
+{ // [besitz-angefangen] Fund 28.12.2026: angefangenes Konto (nur Name, nur Betrag, Betrag falsch geschrieben) zählt nie still als beantwortet
+  const bauen = (z) => { const a = A.leer(); a.personen = [{ rolle: 'ich', jn: {}, vor: 'Mira', nach: 'Beispiel', geb: '04.05.1990' }]; A.kennungen(a); const voll = (y) => Object.assign({ wem: a.personen[0].id, fuer: A.wer(a.personen[0]) }, y); A.VMJN.forEach((q) => { a.vermoegen[q[0]] = 'nein'; }); a.vermoegen.konto = 'ja'; a.besitz = { konto: [voll({ art: 'Girokonto', wert: '100' }), voll(z)] }; W.oeffnen(w, ctx(a), 'vermoegen'); return a; };
+  for (const [wie, z, feld] of [['nur der Name', { art: 'Tagesgeld' }, 'wert'], ['nur der Betrag', { wert: '250' }, 'art'], ['Betrag falsch geschrieben', { art: 'Tagesgeld', wert: 'viel' }, '']]) {
+    const a = bauen(z); weiter(); ck(wie + ': „Weiter“ bleibt stehen und sagt es', W.seite() === 'vermoegen' && /fehl/.test($('.aw-meldung').textContent), [W.seite(), $('.aw-meldung').textContent]); ck(wie + ': Eingabe bleibt, „Entfernen“ steht da', JSON.stringify(a.besitz.konto[1]).includes(Object.values(z)[0]) && !!knopf('Entfernen'));
+    if (feld) { const e = alle('[data-aw-besitz="konto"]')[1].querySelector('[data-aw="' + feld + '"]'); ck(wie + ': das fehlende Feld ist markiert', e.getAttribute('aria-invalid') === 'true'); }
+    klick(knopf('Weiß ich gerade nicht, ich trage es später selbst ein')); ck(wie + ': bewusst weiter geht, der Besitz steht in der Liste „selbst eintragen“', W.seite() !== 'vermoegen' && JSON.stringify(A.vonHand(a, 'VM', 0, TAG)).includes('zu:konto') && a.besitz.konto.length === 2, W.seite());
+  }
+  bauen({}); weiter(); ck('ganz leere zweite Zeile hält nicht auf', W.seite() !== 'vermoegen', [W.seite(), ($('.aw-meldung') || {}).textContent]); bauen({ art: 'Tagesgeld', wert: '250' }); weiter(); ck('vollständige Zeilen halten nicht auf', W.seite() !== 'vermoegen', W.seite());
+}
+console.log(fails ? fails + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (antragsweg)' : 'Antragsweg: alle ' + n + ' Prüfungen bestanden');
   process.exit(fails ? 1 : 0);
 })();

@@ -80,7 +80,7 @@ var FormularePaket = (function () {
     ['nach', 'vor', 'geb', 'str', 'nr', 'plz', 'ort', 'tel'].forEach(function (f) { d(f, [p[f]]); }); d('nach, vor', [p.nach, p.vor]); d('str nr', [p.str, p.nr]); d('plz ort', [p.plz, p.ort]); d('str nr, plz ort', [p.str, p.nr, p.plz, p.ort], function (l) { return l[0] + ' ' + l[1] + ', ' + l[2] + ' ' + l[3]; }); return o;
   }
 
-  // o: { T, N, e, tabellen, blatt, unbestaetigt: noch nicht bestätigt, wer im Haushalt lebt }
+  // o: { T, N, e, tabellen, blatt, unbestaetigt: noch nicht bestätigt, wer im Haushalt lebt, oder eine Listenzeile ist nur angefangen }
   // → { gesperrt: true, wenn erst etwas zu klären ist, voll: alles beantwortet, formulare: [{ key, x, liste, weg: [Kennung], unsicher, klaeren: [offene Frage], hand: [Kürzel] }], offen: [{ x }], blatt: { Kennung: Wert }, spaeter: [{ x }] Anlagen, die erst dazukommen, wenn alles beantwortet ist }
   function rechnen(o) {
     var r = { T: o.T, N: o.N || V().fuer(o.T), tabellen: o.tabellen || [], blatt: !!o.blatt }, e = mit(o.e), l = offen(r, e), erg = { gesperrt: false, voll: !l.length && !o.unbestaetigt, formulare: [], offen: l.map(function (x) { return { x: x }; }), spaeter: [] };

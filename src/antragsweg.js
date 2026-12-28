@@ -9,7 +9,7 @@ var Antragsweg = (function () {
   var A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
   var P = function () { return typeof PdfAusfuellen !== 'undefined' ? PdfAusfuellen : node ? require('./pdf-ausfuellen.js') : null; };
   var BS = function () { return typeof BelegeSeite !== 'undefined' ? BelegeSeite : node ? require('./belege-seite.js') : null; };
-  var c = null, box = null, seite = '', lauf = 0, privat = null; // privat: Konto, Nummern, Geschlecht – eigener Speicherplatz (ctx.privat, ctx.speichernPrivat), nie in akte
+  var c = null, box = null, einstieg = '', seite = '', lauf = 0, privat = null; // privat: Konto, Nummern, Geschlecht – eigener Speicherplatz (ctx.privat, ctx.speichernPrivat), nie in akte
 
   // ---------- Texte (Deutsch; Übersetzung folgt mit der Einbindung in die App) ----------
   var SEITEN = [
@@ -351,7 +351,12 @@ var Antragsweg = (function () {
     return x.seite === 'miete' || x.seite === 'heizung' ? 'wohnen' : x.seite;
   }
   // Offen: Angaben, die fehlen, und Seiten, die noch niemand bestätigt hat (Akte.bestaetigt)
-  function offen() { return A().fehlende(c.akte, tag(), privat); }
+  function offen() { return A().fehlende(c.akte, tag(), privat).concat(besitzAngefangen()); }
+  // Angefangenes Konto, Erspartes … (nur der Betrag, nur der Name oder „Wem gehört es?“ offen): nie still als beantwortet zählen. „Weiter“ sagt es, „ich trage es später selbst ein“ geht weiter (Fund 28.12.2026)
+  function besitzAngefangen() {
+    var a = c.akte, da = {}, da1 = function (v) { return !!String(v == null ? '' : v).trim(); }; sichtbar().forEach(function (s) { da[s[0]] = true; }); if (!da.vermoegen) return [];
+    return Object.keys(BESITZ).filter(function (art) { var l = (a.besitz || {})[art]; if (!Array.isArray(l) || (a.vermoegen || {})[art] !== 'ja') return false; var z = A().besitzZeilen(a, art, tag()); return l.some(function (x, i) { return x && (da1(x.art) || da1(x.wert)) && (!z[i].p || !z[i].wert || (BESITZ[art][1] && !da1(x.art))); }); }).map(function (art) { return { id: 'besitz:' + art, seite: 'vermoegen' }; });
+  }
   function ungesehen() { return sichtbar().map(function (s) { return s[0]; }).filter(function (s) { return !A().bestaetigt(c.akte, s, tag()) || (s === 'haushalt' && A().haushaltWeniger(c.akte).length > 0); }); }
   function offenAuf(s) { return offen().filter(function (x) { return seiteVon(x) === s; }); }
   function sichtbar() { return SEITEN.filter(function (s) { return !S[s[0]].da || S[s[0]].da(); }); }
@@ -395,6 +400,7 @@ var Antragsweg = (function () {
       if (x.grund && x.grund !== 'umzug') ziel = box.querySelector('[data-aw-frage="' + x.id + '"] button');
       if (x.fakt) ziel = [].slice.call(box.querySelectorAll('[data-aw-fakt]')).filter(function (y) { return y.getAttribute('data-aw-fakt') === x.fakt; }).map(function (y) { return y.querySelector('button'); })[0] || ziel;
       if (!ziel && x.id === 'autos') ziel = [].slice.call(box.querySelectorAll('[data-aw-besitz="auto"] input')).filter(function (y) { return !/^(baujahr|km)$/.test(y.getAttribute('data-aw')) && !y.value.trim(); })[0] || box.querySelector('[data-aw-besitz="auto"] [data-aw="wert"]');
+      if (/^besitz:/.test(x.id)) [].slice.call(box.querySelectorAll('[data-aw-besitz="' + x.id.slice(7) + '"]')).forEach(function (k) { var i = [].slice.call(k.querySelectorAll('input')), w = k.querySelector('.aw-wahl'); if (ziel || !i.some(function (y) { return y.value.trim(); })) return; ziel = i.filter(function (y) { return !y.value.trim(); })[0] || (w && !w.querySelector('[aria-pressed="true"]') ? w.querySelector('button') : null); });
       if (ziel) { if (ziel.tagName === 'INPUT') ziel.setAttribute('aria-invalid', 'true'); var e = ziel.closest('.aw-feld, .aw-wahl, .aw-wer, .aw-check, .aw-bekannt'); if (e) e.classList.add('fehlt'); erstes = erstes || ziel; } 
     });
     if (o.some(function (x) { return x.grund; })) { m.textContent = o.some(function (x) { return x.id === 'personGewechselt'; }) ? 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.' : o.some(function (x) { return x.id === 'umgezogen'; }) ? 'Sag zuerst, ob das eine andere Wohnung ist.' : o.some(function (x) { return x.bekannt; }) ? 'In einem anderen Antrag steht etwas anderes. Tippe an, auf wen es zutrifft, oder „Meine Antwort hier stimmt“.' : o.some(function (x) { return x.fakt; }) ? 'Im Check steht etwas anderes. Tippe an, auf wen es zutrifft, oder „Stimmt nicht mehr“.' : o.some(function (x) { return x.grund && x.id === 'Kindergeld'; }) ? 'Tippe bei „Kindergeld“ an, wer es bekommt. Bekommt es jemand außerhalb, wähle das oben aus.' : o.some(function (x) { return x.grund && x.id === 'andereLeistung'; }) ? 'Kindergeld ist beantragt. Tippe bei „andere Leistungen“ an, wer es beantragt hat.' : o.some(function (x) { return x.grund && x.id === 'konto'; }) ? 'Du hast eine IBAN eingetragen. Dann gehört auch das Konto zum Vermögen. Ist es das Konto von jemand anderem, trage oben den Namen ein.' : 'Zwei Antworten passen nicht zusammen. Schau die markierte Stelle noch einmal an.'; if (erstes) erstes.focus(); return; }
@@ -502,10 +508,11 @@ var Antragsweg = (function () {
       }); }, Promise.resolve()).then(function () { if (!eine || !stapel.length || !gilt()) return null; return P().zusammen(r[0], stapel).then(function (b) { return gilt() ? ctx.pdf.ausgeben(b, fehlt.length || luecken ? 'Antrag-unvollstaendig.pdf' : 'Antrag-komplett.pdf') : null; }); });
     }).then(function () { if (gilt() && c.erzeugt && gemacht.length) c.erzeugt(null, gemacht, { a: stand, privat: geheim, tag: t }); if (gilt()) m.textContent = (fertig ? fertig + (fertig === 1 ? ' Formular' : ' Formulare') + (eine ? ' in einer Datei gespeichert.' : ' gespeichert.') : '') + (fehlt.length ? ' Nicht geklappt: ' + fehlt.join(', ') + '.' : ''); }, function () { if (gilt()) m.textContent = 'Das hat nicht geklappt. Versuch es noch einmal.'; });
   }
-  function oeffnen(ziel, ctx, s) { c = ctx; box = ziel; lauf++; privat = c.privat ? JSON.parse(JSON.stringify(c.privat)) : null; if (!c.akte.personen || !c.akte.personen.length) Object.assign(c.akte, A().leer()); A().kennungen(c.akte); if (c.check && !(AN() && AN().hauptOffene(c.akte).length)) A().ausCheck(c.akte, c.check.state, c.check.person, c.check.teile, tag()); A().wohnungOhneMerker(c.akte); weg = null; if (AN()) AN().hauptAufraeumen(c.akte); seite = s || naechste(); zeichnen('h'); }
+  function oeffnen(ziel, ctx, s) { c = ctx; box = ziel; lauf++; privat = c.privat ? JSON.parse(JSON.stringify(c.privat)) : null; if (!c.akte.personen || !c.akte.personen.length) Object.assign(c.akte, A().leer()); A().kennungen(c.akte); if (c.check && !(AN() && AN().hauptOffene(c.akte).length)) A().ausCheck(c.akte, c.check.state, c.check.person, c.check.teile, tag()); A().wohnungOhneMerker(c.akte); weg = null; if (AN()) AN().hauptAufraeumen(c.akte); einstieg = seite = s || naechste(); zeichnen('h'); }
   // Eine Seite zurück; false auf der ersten Seite und auf dem Paket (dann schließt die App das Blatt)
   function zurueck() {
     if (!c || !box || seite === 'paket') return false;
+    if (seite === einstieg) return false; // hier kam die Person herein: „Zurück“ führt dorthin, woher sie kam, nicht auf eine Seite davor, die sie nie offen hatte (Fund 28.12.2026)
     var l = sichtbar().map(function (s) { return s[0]; }), i = l.indexOf(seite); if (i < 1) return false;
     seite = l[i - 1]; zeichnen('h'); return true;
   }

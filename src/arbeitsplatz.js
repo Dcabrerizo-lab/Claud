@@ -100,7 +100,8 @@ var Arbeitsplatz = (function () {
   function zeichnen() {
     var app = $('app'); if (!ctx || !app || !$('apKopf')) return;
     if (an() && ctx.fall().id !== tabFall) { if (tabFall && tab !== 'angaben') { tab = 'angaben'; warSicht = ''; } tabFall = ctx.fall().id; } // Der nächste Fall beginnt bei „Angaben“, nicht beim Reiter des vorigen (Fund 27.12.2026, Test [ap-reiter-fall])
-    var s = an() ? sicht() : ''; if (einlesen && ctx.ansicht() === 'start') einlesen = eigenerOrdner = false; /* erst auf der Fallliste: Sonst führte „Zurück“ aus Ergebnis oder Briefen in den Reiter „Angaben“ statt in den Ordner (Fund 28.12.2026, Test [klick-ziele]) */ if (!s) { leeren(); return; }
+    var s = an() ? sicht() : ''; if (einlesen && ctx.ansicht() === 'start') einlesen = eigenerOrdner = false; /* erst auf der Fallliste: Sonst führte „Zurück“ aus Ergebnis oder Briefen in den Reiter „Angaben“ statt in den Ordner (Fund 28.12.2026, Test [klick-ziele]) */ if (!s) { vorher = null; leeren(); return; }
+    if (vorher) { if (s === vorher.r) vorher.da = true; else if (vorher.da) vorher = null; } // woanders hingegangen: gilt nicht mehr
     var f = ctx.fall(), flaeche = s === 'angaben' || s === 'antraege', b = $('apFlaeche'); if (platzFall && platzFall !== f.id) { zu(); thema = ''; spaeter = {}; }
     if (sprachFall && sprachFall !== f.id && spricht() && ctx.gespraech.lang() !== 'de') { sprachFall = f.id; ctx.gespraech.setze('de'); planen(); return; } sprachFall = f.id; // Gesprächssprache gehört zum Fall: Der nächste beginnt deutsch
     var gl = spricht() + ctx.gespraech.lang(); if (warLang !== gl) { warLang = gl; if (warSicht) { zu(); warSicht = ''; } } // Gesprächssprache gewechselt: Fläche neu, Angefangenes bleibt als Entwurf
@@ -134,11 +135,12 @@ var Arbeitsplatz = (function () {
     gespraechZu = function () { aus = true; gespraechZu = null; clearTimeout(uhr); if (obs) obs.disconnect(); if (ende) ende(); k.removeEventListener('input', bald); k.removeEventListener('change', bald); };
     S.laden(l, function (ok) { if (aus) return; if (!ok) { w.classList.add('pc-zs-ohne'); return; } ende = S.anzeigen(k, l, function () { return S.eigene([(platz || {}).akte || {}]); }); obs = new MutationObserver(bald); obs.observe(k, { childList: true, subtree: true, characterData: true, attributes: true }); k.addEventListener('input', bald); k.addEventListener('change', bald); male(); });
   }
-  // „← Zurück“ oben in Fristen, Pflege und Briefe führt in den Fall: zum Reiter, aus dem man kam, sonst zu „Angaben“; nie hinaus auf die Fallliste (28.12.2026, Test [ap-zurueck])
-  var vorher = null; // { fall, von, r }
+  // „← Zurück“ oben in Fristen, Pflege und Briefe führt in den Fall: zum Reiter, aus dem man kam. Wer anders dorthin kam (Karte im Ordner, Kurzzugriff auf der Fallliste), geht den normalen Weg zurück (28.12.2026, Test [ap-zurueck])
+  var vorher = null; // { fall, von, r, da: dort angekommen }
   function hoch() {
     if (!an() || $('app').classList.contains('pm')) return false; var s = sicht(), p = window.Navigation.pfad(), v = vorher; if (!(s === 'fristen' || (s === 'pflege' && p === 'pflegestart') || (s === 'briefe' && p === 'briefe'))) return false;
-    var z = v && v.fall === ctx.fall().id && v.r === s ? v.von : 'angaben'; waehlen(z); vorher = null; return true;
+    if (!v || v.fall !== ctx.fall().id || v.r !== s) return false;
+    waehlen(v.von); vorher = /^(fristen|pflege|briefe)$/.test(v.von) ? { fall: v.fall, von: 'angaben', r: v.von } : null; return true; // kein Kreis: Das nächste „Zurück“ führt zu „Angaben“
   }
   function waehlen(r) {
     var jetzt = sicht(); if (jetzt === 'antragsliste') jetzt = 'antraege'; vorher = jetzt && jetzt !== 'abschluss' && jetzt !== r ? { fall: ctx.fall().id, von: jetzt, r: r } : null;

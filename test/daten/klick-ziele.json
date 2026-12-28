@@ -1,6 +1,13 @@
 {
  "hinweis": "Zieltabelle zu test/test-klick-ziele.js: Welches Ziel verspricht die Beschriftung? k = Kennung (RegExp: #id, [Datenmerkmal], t:Textschlüssel, .Klasse oder „Text“), text/auf/lage = nur bei dieser Beschriftung, Seite, Lage. art: geht (andere Seite), zurueck, bleibt/macht/klappt/waehlt (Wirkung auf der Seite), datei, aussen (Adresse), nicht (nicht klicken, mit Grund). ziel = Seite (RegExp, $1 aus k), h = Überschrift am Ziel ($ = Beschriftung). Erwartung immer aus Beschriftung und docs/, nie aus dem heutigen Verhalten abschreiben.",
  "ziele": [
+  {"k": "„(Wirklich entfernen\\?|Weiß ich gerade nicht).*“|„(Wirklich löschen\\?|Rückgängig|Lieber selbst eintippen|Gesehen|Verstanden, weiter|Fertig)“|\\[beleg-wer=\\d+\\]", "auf": " :", "art": "macht", "ziel": ".* :$antrag(/.*)?", "warum": "Bestätigen, zurücknehmen, auswählen: bleibt im selben Antrag"},
+  {"k": "„Im Check ansehen: .*“", "auf": " :", "art": "geht", "ziel": "leistungen(/.*)?", "warum": "nennt den Check"},
+  {"k": "„Ändern: Wer zu dir gehört“|„Wer bei dir lebt, ändern“", "auf": " :", "art": "geht", "ziel": ".* :$antrag/.*", "h": "Wer (gehört zum|lebt|bei dir lebt|zu dir gehört)", "warum": "Haushalt im selben Antrag"},
+  {"k": "„Ändern: .*“", "auf": " :", "art": "geht", "ziel": ".* :$antrag/.*", "h": "$", "warum": "genau dieses Thema im selben Antrag"},
+  {"k": "„Etwas ändern“", "auf": " :rundfunk/", "art": "macht", "ziel": ".* :$antrag/.*", "warum": "öffnet die früheren Antworten zum Ändern"},
+  {"k": "„Nur dieses Formular speichern“", "auf": " :", "art": "macht", "warum": "Der Vordruck kommt vom Amt aus dem Internet; der Test läuft ohne Netz, dann steht dort der Hinweis dazu. Das Speichern selbst prüfen die Vordruck-Tests"},
+  {"k": ".aw-thema", "text": "Stimmt das noch\\?", "auf": " :", "art": "geht", "ziel": ".* :$antrag/.*", "h": "^Stimmen diese Angaben", "wirkungslos": true, "zurueck": false, "warum": "Kurzname der Rückfrage „Stimmen diese Angaben noch?“"},
   {"k": "#mnKnopf", "art": "macht"},
   {"k": "#mnLogo", "art": "geht", "ziel": "start", "wirkungslos": true},
   {"k": "\\[ansicht=start\\]", "art": "geht", "ziel": "start", "wirkungslos": true},
@@ -36,7 +43,7 @@
   {"k": "\\[seite=(\\w+)\\]", "auf": "^einst", "art": "geht", "ziel": "einst/$1"},
   {"k": "#(bigBtn|einfacheSpracheBtn|deNetzBtn|friHinweisBtn|bwKzBtn|beratungBtn|zsBtn)", "art": "waehlt"},
   {"k": "#(clear2|vgAlle|vgFotos)", "art": "macht"},
-  {"k": "t:spaeter.btn", "text": "Später weitermachen", "auf": " :", "art": "geht", "ziel": "[^ ]+( @\\w+)?( :\\w+/Diese Angaben auch für den Check n?.*)?", "zurueck": false, "warum": "schließt den Antrag dort, wo er geöffnet wurde; vorher höchstens die Frage nach dem Check"},
+  {"k": "t:spaeter.btn", "text": "Später weitermachen", "auf": " :", "art": "geht", "ziel": "[^ ]+( @\\w+)?( \\[mappe\\])?( :\\w+/(Diese Angaben auch für den Check n?|Bitte im Check ansehen).*)?", "zurueck": false, "warum": "schließt den Antrag dort, wo er geöffnet wurde; vorher höchstens die Frage nach dem Check"},
   {"k": "#spaeterBtn|t:spaeter.btn", "text": "Später weitermachen", "art": "geht", "ziel": "start", "zurueck": false},
   {"k": "#sfWeg(Schritt|Alles)", "art": "geht", "ziel": "leistungen(/.*)?", "wirkungslos": true, "zurueck": false},
   {"k": "#einfachBtn", "art": "geht", "ziel": "leistungen", "h": "In welchem Jahr", "zurueck": false},
@@ -55,6 +62,7 @@
   {"k": ".aw-luecke", "text": "Der Antrag", "lage": "ende-gsa", "art": "geht", "ziel": "[^ ]+ :.*", "h": "Der Antrag|Stimmen diese Angaben noch"},
   {"k": ".aw-luecke", "art": "geht", "ziel": "[^ ]+ :.*", "h": "$"},
   {"k": "„Konto und Nummern auch eintragen lassen“", "art": "geht", "ziel": "[^ ]+ :\\w+/konto", "h": "Konto und Nummern"},
+  {"k": "„(Ja, stimmt so|(Kind|Person) ergänzen)“", "auf": ":", "art": "macht", "warum": "Rückfrage im Haushalt: Im Check stehen mehr Personen (src/akte.js haushaltWeniger)"},
   {"k": "„Freiwillige Angaben ergänzen \\(\\d+\\)“", "art": "geht", "ziel": "[^ ]+ :.*"},
   {"k": "„Meine Angaben ansehen und ändern“", "art": "geht", "ziel": "[^ ]+ :\\w+/angaben.*", "h": "Meine Angaben"},
   {"k": "„Formulare? ausfüllen und speichern“", "art": "geht", "ziel": "[^ ]+ :\\w+/holen", "h": "Formulare vom Amt holen"},
@@ -66,7 +74,8 @@
   {"k": "„Ja, das stimmt so“", "art": "geht", "ziel": "[^ ]+ :\\w+/schluss.*", "h": "Fehlt noch|Dein Antrag ist vorbereitet|Fast fertig"},
   {"k": "#apZurueck", "text": "← Alle Fälle", "art": "geht", "ziel": "start", "h": "Fälle", "zurueck": false},
   {"k": "#apKlient|#rsAnBand|#rsAnBtn", "lage": "fall|berater3", "art": "macht", "warum": "mehrere Fälle: erst der Hinweis „Gerät nicht aus der Hand geben“ auf derselben Seite"},
-  {"k": "#apKlient|#rsAnBand|#rsAnBtn", "lage": "berater1|berater0", "art": "geht", "ziel": "start", "zurueck": false, "vorgang": true},
+  {"k": "#apKlient|#rsAnBand|#rsAnBtn", "lage": "berater1", "art": "geht", "ziel": "leistungen", "zurueck": false, "vorgang": true, "warum": "der Fall hat ein Ergebnis: Der Klient sieht es sofort (Test [rs-rueckweg], 28.12.2026)"},
+  {"k": "#apKlient|#rsAnBand|#rsAnBtn", "lage": "berater0", "art": "geht", "ziel": "start", "zurueck": false, "vorgang": true},
   {"k": "#apR-angaben", "text": "Angaben", "art": "geht", "ziel": "ordner @angaben", "wirkungslos": true, "zurueck": false},
   {"k": "#apR-ergebnis", "text": "Ergebnis", "art": "geht", "ziel": "leistungen(/.*)? @ergebnis", "wirkungslos": true, "zurueck": false},
   {"k": "#apR-antraege", "text": "Anträge", "art": "geht", "ziel": "ordner @antraege", "h": "^Anträge", "wirkungslos": true, "zurueck": false},
@@ -130,7 +139,7 @@
   {"k": "„Antrag speichern“", "auf": " :", "art": "macht", "warum": "die PDF-Bausteine kommen aus dem Netz, das im Test aus ist: dann steht dort eine Meldung"},
   {"k": "„(Konto und Nummern löschen|männlich|weiblich|divers|keine Angabe|In Deutschland geboren und deutsch|Übernehmen: .*|Alle wie .*|Ändern|Vom Papier.*|Foto.*)“", "auf": " :", "art": "macht"},
   {"k": "\\[aw-id=.*", "art": "waehlt"},
-  {"k": ".ac-los", "text": "Übernehmen", "art": "geht", "ziel": "[^ ]+( :.*)?", "zurueck": false},
+  {"k": ".ac-los", "text": "Übernehmen", "art": "geht", "ziel": "[^ ]+( \\[mappe\\])?( :.*)?", "zurueck": false},
   {"k": "#ac\\d-.*", "art": "macht", "wirkungslos": true},
   {"k": ".aw-zur-mappe|„Zur Antragsmappe“", "art": "geht", "ziel": "leistungen(/.*)? \\[mappe\\]", "h": "Antragsmappe"},
   {"k": "\\[aw-start=(\\w+)\\]", "text": "Antrag ausfüllen lassen", "art": "geht", "ziel": "leistungen(/.*)? :$1(/.*)?", "gruppe": true},
@@ -194,7 +203,8 @@
   {"k": "„(Umbenennen|Neuen Vorgang anlegen|Behalten)“", "art": "macht"},
   {"k": "#loeschJa", "text": "Löschen", "auf": "^leistungen", "art": "macht", "ziel": "leistungen", "leer": true, "warum": "David 27.12.2026: nach dem Löschen nie von selbst einen anderen alten Vorgang zeigen, ein leerer ist offen"},
   {"k": "#loeschJa", "art": "macht", "leer": true, "warum": "David 27.12.2026: nach dem Löschen nie von selbst einen anderen alten Vorgang zeigen"},
-  {"k": "#(loeschNein|vgNeu|rsHinweis(Ja|Ab))", "art": "macht", "vorgang": true},
+  {"k": "#rsHinweisJa|#rsZurueck", "art": "geht", "ziel": "leistungen", "zurueck": false, "vorgang": true, "warum": "Ansicht für Ratsuchende an und aus: im gezeigten Fall, beim Ergebnis (Test [rs-rueckweg], 28.12.2026)"},
+  {"k": "#(loeschNein|vgNeu|rsHinweisAb)", "art": "macht", "vorgang": true},
   {"k": "#antS-.*", "art": "waehlt", "wirkungslos": true},
   {"k": "„Ansehen“", "auf": "^ordner/fristen", "art": "macht", "vorgang": true, "warum": "Frist eines anderen eigenen Vorgangs: öffnet diesen Vorgang, sein Name steht an der Frist"},
   {"k": "„(Stand ändern|Aus der Liste nehmen|Merken|Nichts davon)“", "auf": "^ordner", "art": "macht"},
@@ -217,10 +227,10 @@
   {"k": "#stT-\\w+", "art": "macht", "wirkungslos": true},
   {"k": "„Pflegegrad selbst einschätzen“", "art": "geht", "ziel": "pflege/q\\d+"},
   {"k": "„(Weiter|Übernehmen)“", "auf": "^leistungen", "art": "macht"},
-  {"k": ".ac-spaeter", "text": "Später", "art": "geht", "ziel": "[^ ]+( @\\w+)?", "zurueck": false},
+  {"k": ".ac-spaeter", "text": "Später", "art": "geht", "ziel": "[^ ]+( \\[mappe\\])?( @\\w+)?", "zurueck": false},
   {"k": "„Drucken oder teilen“|#(kbDruck|kbTeilen|ebDruck|ebTeilen|stDruck|stCsv|stDatei|sbThemenAus)", "art": "macht", "aus": "drucken, teilen oder speichern"},
   {"k": "„Amtliches Formular öffnen“|„Formular .*“", "art": "aussen", "ziel": "^https://"},
-  {"k": "#(kbVorschau|kwCodeNeu|stSchalterZeigen|stEinlesen|stReset|sbNeuBtn|sbThemenEin|rsZurueck)", "art": "macht", "vorgang": true},
+  {"k": "#(kbVorschau|kwCodeNeu|stSchalterZeigen|stEinlesen|stReset|sbNeuBtn|sbThemenEin)", "art": "macht", "vorgang": true},
   {"k": "#rsAnB(and|tn)", "lage": "klient", "art": "geht", "ziel": "start", "zurueck": false},
   {"k": "„(Lieber \\d+ einzelne Dateien.*|Alles in einer Datei zum Drucken)“", "art": "macht"},
   {"k": "„Leistungs-Check starten“", "art": "geht", "ziel": "leistungen", "h": "Alle Fragen|Haushalt"},
@@ -253,11 +263,12 @@
   {"seite": "^(start|ordner)", "knopf": "^„(Umbenennen|Kopie zum Ausprobieren|Löschen|Fall öffnen): |^\\[vg-name=", "grund": "dieselbe Zeile für jeden Vorgang: je Lage an zwei Vorgängen geklickt, die Namen sind nur Daten"},
   {"seite": "suFenster", "knopf": "^\\[ziel=", "grund": "Vorschläge und Treffer der Suche: jeder Treffer einzeln angetippt im Teil „Suche“"}
  ],
+ "antwortAnders": [
+  {"knopf": "#status:ohne\\]", "grund": "„Ich habe kein Papier“ wird aus Datenschutz nie gespeichert, gewählt steht „Weiß ich nicht“ (Test [asl-papier])"},
+  {"knopf": "#kind:neu\\]", "grund": "legt das Kind an und wählt es aus"}
+ ],
  "bekannt": [
-  {"art": "Zurück \\(.*", "seite": ":wahl", "knopf": "Erst den Check machen", "ist": "nach start", "grund": "Zurück aus dem Check führt zur Startseite statt in die Auswahl der Anträge: ein Tipp mehr, nichts verloren; src/antragsweg-app.js wird gerade umgebaut, gemeldet 28.12.2026"},
-  {"art": "Zurück \\(.*", "seite": "ordner/antraege", "knopf": "Antrag ausfüllen lassen|aw-alle=ggeld", "ist": ":ggeld/", "grund": "angefangener Antrag Grundsicherungsgeld öffnet bei der offenen Frage, „Zurück“ führt eine Antragsseite zurück statt zu „Meine Anträge“; src/antragsweg.js, gemeldet 28.12.2026"},
-  {"art": "gleiche Beschriftung", "seite": ":wbs/", "knopf": "Deine jetzige Wohnung", "grund": "zwei Themen „Deine jetzige Wohnung“ in der Liste links; src/fragen/wbs.js, gemeldet 28.12.2026"},
-  {"art": "gleiche Beschriftung", "seite": "schluss:weiterbewilligung", "knopf": "Arbeit und Ausbildung", "grund": "zwei Zeilen „Arbeit und Ausbildung“ für zwei Personen oder Seiten ohne Unterscheidung; src/antragsfragen.js, gemeldet 28.12.2026"},
-  {"art": "gleiche Beschriftung", "seite": ":gsa/", "knopf": "Der Antrag", "grund": "zwei Zeilen „Der Antrag“: die eine fragt „Stimmen diese Angaben noch?“; src/antragsfragen.js, gemeldet 28.12.2026"}
+  {"art": "Zurück \\(.*", "seite": "ordner/antraege", "knopf": "Zur Antragsmappe", "ist": "Knopf bei null", "grund": "„Stand ändern“ war aufgeklappt und ist nach dem Rückweg wieder zu: Liste kürzer, nichts Gespeichertes verloren; Liste für später, 28.12.2026"},
+  {"art": "gleiche Beschriftung", "seite": "schluss:weiterbewilligung", "knopf": "Arbeit und Ausbildung", "grund": "zwei Zeilen „Arbeit und Ausbildung“ für zwei Personen oder Seiten ohne Unterscheidung; src/antragsfragen.js, gemeldet 28.12.2026"}
  ]
 }

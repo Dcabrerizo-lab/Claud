@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-28",
- "testdateien": 512,
+ "testdateien": 522,
  "ausgeliefert": [
   "start"
  ],
@@ -5912,7 +5912,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-fall-wege-browser.js"
+    "test/test-fall-wege-browser.js",
+    "test/test-umfang-start-dom.js"
    ]
   },
   {
@@ -7056,11 +7057,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/app-test.js",
     "test/e2e-briefe.js",
     "test/test-alle-fristen-browser.js",
     "test/test-beratung.js",
-    "test/test-design-weich.js",
-    "test/test-umfang-start-dom.js"
+    "test/test-design-weich.js"
    ]
   },
   {
@@ -7575,8 +7576,8 @@
     "test/test-bausteine-dom.js",
     "test/test-beratung.js",
     "test/test-browser-engines.js",
-    "test/test-umfang-start-dom.js",
-    "tools/bildvergleich.js"
+    "test/test-fall-wege-browser.js",
+    "test/test-umfang-start-dom.js"
    ]
   },
   {
@@ -8019,6 +8020,7 @@
    "getestet": true,
    "tests": [
     "test/test-berater-faelle.js",
+    "test/test-fall-wege-browser.js",
     "test/test-pc-knoepfe-browser.js",
     "test/test-stat-beratung-dom.js"
    ]

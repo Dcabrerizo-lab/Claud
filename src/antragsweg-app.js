@@ -553,6 +553,7 @@ var AntragswegApp = (function () {
   function oeffnen(id) {
     if (!offen()) startId = id || 'ggeld'; id = Object.prototype.hasOwnProperty.call(AUCH, id) ? AUCH[id] : id; var neu = id === 'wahl' || id === 'formulare' || Object.prototype.hasOwnProperty.call(ANTRAEGE, id || 'ggeld') ? id || 'ggeld' : '';
     if (!neu || !ctx || !ctx.vorgang() || offen()) return;
+    drinnen();
     ausWahl = neu === 'wahl'; antragId = ausWahl || neu === 'formulare' ? '' : neu; antrag = ausWahl ? null : neu === 'formulare' ? PAKET : ANTRAEGE[neu];
     lauf++; holSeite = false; neben = null; wartend = false; vgId = ctx.vorgang(); if (daVon !== vgId) { da = {}; daVon = vgId; }
     var m = $('mappe'), app = $('app'); von = document.activeElement;
@@ -585,12 +586,26 @@ var AntragswegApp = (function () {
       box.appendChild(el('p', 'aw-klein', 'Das passt zu deinen Angaben im Check:')); liste(passt, box);
       if (rest.length) { var d = el('details', 'aw-mehr'); d.appendChild(el('summary', '', 'Andere Anträge (' + rest.length + ')')); liste(rest, d); box.appendChild(d); if (ziel && d.contains(ziel)) d.open = true; }
     } else {
-      if (ctx.zumCheck) { var p = el('p', 'aw-klein', 'Weißt du noch nicht, was dir zusteht? '); p.appendChild(knopf('aw-link aw-zum-check', 'Erst den Check machen', ctx.zumCheck)); box.appendChild(p); }
+      if (ctx.zumCheck) { var p = el('p', 'aw-klein', 'Weißt du noch nicht, was dir zusteht? '); p.appendChild(knopf('aw-link aw-zum-check', 'Erst den Check machen', function () { hinaus(ctx.zumCheck, 'aw-zum-check'); })); box.appendChild(p); }
       liste(rest, box);
     }
-    var m = ctx.mappe && ctx.mappe(); if (m) box.appendChild(knopf('aw-link aw-zur-mappe', 'Zur Antragsmappe mit Unterlagen und Briefen', m));
+    var m = ctx.mappe && ctx.mappe(); if (m) box.appendChild(knopf('aw-link aw-zur-mappe', 'Zur Antragsmappe mit Unterlagen und Briefen', function () { hinaus(m, 'aw-zur-mappe'); }));
     (ziel || h).focus({ preventScroll: !ziel });
   }
+  // Aus der Auswahl in die Antragsmappe oder in den Check: „Zurück“ von dort führt wieder in die Auswahl (Fund 28.12.2026, Test [auswahl-rueckweg]). Menü, Logo und „Später weitermachen“
+  // sind kein Zurück. Im Check gilt es nur, solange dort noch nichts angetippt wurde. Nur im Arbeitsspeicher, nur für denselben Vorgang
+  var draussen = null;
+  function hinaus(gehen, cls) {
+    drinnen(); var vg = vgId, m = $('mappe'), r = { klicks: 0, frei: true }; gehen(); if (offen()) return;
+    var inMappe = !!(m && !m.hidden), ort = location.hash, zurueckDa = function () {
+      if (draussen !== r || (inMappe ? !m.hidden : location.hash === ort)) return; var gut = r.frei && (inMappe || r.klicks < 2) && !offen() && ctx.vorgang() === vg; drinnen(); if (!gut) return;
+      oeffnen('wahl'); var b = box && box.querySelector('.' + cls); if (b) b.focus();
+    };
+    r.klick = function (ev) { r.klicks++; r.frei = !(ev.target && ev.target.closest && ev.target.closest('#appnav, #mnLogo, .spaeter-k, .ac-spaeter')); };
+    draussen = r; document.addEventListener('click', r.klick, true);
+    if (inMappe) { r.sieht = new MutationObserver(zurueckDa); r.sieht.observe(m, { attributes: true, attributeFilter: ['hidden'] }); } else { r.ort = zurueckDa; window.addEventListener('hashchange', zurueckDa); }
+  }
+  function drinnen() { var r = draussen; draussen = null; if (!r) return; document.removeEventListener('click', r.klick, true); if (r.sieht) r.sieht.disconnect(); if (r.ort) window.removeEventListener('hashchange', r.ort); }
   function offen() { return !!(sek && !sek.hidden); }
   function zu() { FragenBekannt.quellen(null); checkSeite = false; absenderHolen(); formularPruefen(); anzeige.forEach(function (f) { f(); }); anzeige = []; if (wache) wache.disconnect(); lauf++; BelegeSeite.abbrechen(); holSeite = false; neben = null; liestGerade = false; wartend = false; ausWahl = false; danach = ''; vgId = null; offeneAkte = null; oeffnung++; if (antrag) antrag.modul().zuruecksetzen(); if (platzAn) { platzAn = false; Antragsfragen.zuruecksetzen(); } if (sek) { sek.hidden = true; sek.textContent = ''; } box = null; }
   var checkSeite = false; // Ende des Antrags: „Diese Angaben auch für den Check nutzen?“ (src/akte-check-app.js), nur wenn sich etwas geändert hat
