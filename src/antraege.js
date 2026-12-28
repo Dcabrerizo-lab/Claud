@@ -1,6 +1,6 @@
 // „Meine Anträge“ in „Mein Ordner“ (Benchmark 01.12.2026, Paket ordner; Vorbild borger.dk „Mit Overblik“, Hamburg Wohngeld-App, BundID-Statusmonitor).
 // Je Leistung aus der Antragsmappe ein Fortschritt: vorbereitet → abgeschickt → Bescheid da → ggf. Widerspruch. Den Stand setzt NUR der Nutzer.
-// Speicher: lotse.antraege in Vorgaenge.DATEN (je Vorgang, mit PIN verschlüsselt, mitkopiert, mitgelöscht). Texte: src/lang/antraege/<Sprache>.json
+// Speicher: lotse.antraege in Vorgaenge.DATEN (je Vorgang, verschlüsselt, mitkopiert, mitgelöscht). Texte: src/lang/antraege/<Sprache>.json
 // (Schlüssel „ant.*“), Einfache Sprache: src/lang/einfach/antraege.json. Nicht in „SoLo Pflege & Rente“ (scripts/build.js: ohne 'antraege').
 // Alte Stände (vor diesem Modul): ohne eigenen Eintrag gilt eine gewählte Leistung als „vorbereitet“, mit Haken „Abschicken“ der Mappe als
 // „abgeschickt“ (ohne Datum). Es wird nichts umgeschrieben (Migration beim Lesen).

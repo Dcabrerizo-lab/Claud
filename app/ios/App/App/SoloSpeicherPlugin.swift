@@ -240,7 +240,7 @@ public class SoloSpeicherPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
-/// Abdeckung beim Wechsel in den Hintergrund (Vorschau im App-Wechsler), wenn die App-PIN an ist.
+/// Abdeckung beim Wechsel in den Hintergrund (Vorschau im App-Wechsler), wenn „Bildschirmfotos erlauben“ aus ist.
 /// JavaScript: Capacitor.Plugins.SoloSchutz.setzen({ an: true|false }); SceneDelegate liest SoloSchutzPlugin.aktiv.
 /// iOS erlaubt kein Sperren von Bildschirmfotos; die Abdeckung gilt nur für die Vorschau.
 @objc(SoloSchutzPlugin)

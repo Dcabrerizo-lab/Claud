@@ -32,7 +32,7 @@ check('toleranz je Wortlänge', Suche.toleranz(3) === 0 && Suche.toleranz(5) ===
 [['Mietzuschuss', 'l-wohngeld'], ['Hartz 4', 'l-ggeld'], ['Hartz IV', 'l-ggeld'], ['hartz4', 'l-ggeld'], ['Bürgergeld', 'l-ggeld'], ['Stütze', 'l-ggeld'],
   ['Sozialhilfe', 'l-gsa'], ['gelber Brief', 'g-mahn'], ['Konto gesperrt', 'g-konto'], ['Strom abgestellt', 'g-strom'], ['Kündigung Wohnung', 'g-miete'],
   ['Klassenfahrt', 'l-but'], ['Pflegestufe', 'p-schaetzen'], ['Schwerbehindertenausweis', 'l-ausweis'], ['GEZ', 'l-rundfunk'], ['Rente zu niedrig', 'l-gsa'],
-  ['Unterhalt fehlt', 'l-uvg'], ['Inkasso', 'g-inkasso'], ['Haushaltsplan', 'g-haushalt'], ['Tarife vergleichen', 'g-tarif'], ['PIN', 'e-sicher'], ['Fristen', 'o-fristen'],
+  ['Unterhalt fehlt', 'l-uvg'], ['Inkasso', 'g-inkasso'], ['Haushaltsplan', 'g-haushalt'], ['Tarife vergleichen', 'g-tarif'], ['Fristen', 'o-fristen'],
   ['Musterschreiben', 'g-schreiben'], ['Privatinsolvenz', 'g-ablauf'], ['Kaution', 'a-vorher'], ['Antragsmappe', 'mappe'], ['Jobcenter', 'b-jc']].forEach(([q, id]) => {
   check('Deutsch: „' + q + '“ → ' + id, unter('de', q, id, 2), Suche.suche(idx.de, q).slice(0, 3));
 });
@@ -143,7 +143,7 @@ async function zurueck(d) { const v = d.getElementById('v-' + d.defaultView.__so
   // Navigation zu Zielen und zurück
   const ziele = [['gelber Brief', 'g-mahn', 'sparen'], ['Konto gesperrt', 'g-konto', 'sparen'], ['Musterschreiben', 'g-schreiben', 'sparen'], ['Tarife vergleichen', 'g-tarif', 'sparen'],
     ['Haushaltsplan', 'g-haushalt', 'haushalt'], ['Nebenkostenabrechnung', 'b-vm', 'briefe'], ['Jobcenter', 'b-jc', 'briefe'], ['Pflegestufe', 'p-schaetzen', 'pflege'],
-    ['Welche Unterstützung', 'p-hilfe', 'pflegestart'], ['Kaution', 'a-vorher', 'ausziehen'], ['PIN', 'e-sicher', 'einst'], ['Fristen', 'o-fristen', 'ordner'],
+    ['Welche Unterstützung', 'p-hilfe', 'pflegestart'], ['Kaution', 'a-vorher', 'ausziehen'], ['Fristen', 'o-fristen', 'ordner'],
     ['Lohnpfändung', 'g-lohn', 'pfaendung'], ['Schuldenliste', 'g-liste', 'schulden'], ['Klassenfahrt', 'l-but', 'leistungen'], ['Antragsmappe', 'mappe', 'leistungen'], ['Pflegegutachten prüfen', 'p-gutachten', 'briefe']];
   // Start-Version: „Geld und Schulden“ und „Ich ziehe aus“ sind nicht im Paket (David 13.12.2026). Gegenprobe: kein Treffer führt dorthin.
   const AUS_START = ['sparen', 'haushalt', 'ausziehen', 'pfaendung', 'schulden'];

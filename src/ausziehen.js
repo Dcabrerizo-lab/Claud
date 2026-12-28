@@ -141,7 +141,7 @@ var Ausziehen = (function () {
   }
   function quelleText(p) { return (p.q || []).map(function (id) { return Q[id][0]; }).join('; '); }
 
-  // ---------- Speicherung: kleine Schnittstelle, später an Vorgänge bzw. PIN anzubinden (Ausziehen.speicherOrt) ----------
+  // ---------- Speicherung: kleine Schnittstelle, an die Vorgänge angebunden (Ausziehen.speicherOrt) ----------
   var SCHLUESSEL = 'lotse.ausziehen';
   var ctx = null, daten = null, ansicht = '';
   function leer() { return { v: 1, ab: {}, notiz: {} }; }

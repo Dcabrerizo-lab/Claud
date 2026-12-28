@@ -6,7 +6,7 @@
 // - Check: Zwischenstände beim Tippen zählen nicht, „möglich, weil Angaben fehlen“ zählt nicht, je Vorgang und Sitzung einmal
 // - CSV: UTF-8 mit BOM, Semikolon, Spalten Monat;Kategorie;Merkmal;Wert, „unter 3“, Formel-Injektion entschärft
 // - Zusammenzählen mehrerer Dateien; böse Dateien (kaputt, fremd, zu groß, Prototyp-Schlüssel, unbekannte Codes, Kommazahlen …) abgelehnt
-// - Tresor (src/vorgaenge.js): Löschen eines Vorgangs, Rückgängig ändern die Zähler nicht; „Alles löschen“ löscht sie; mit PIN verschlüsselt
+// - Tresor (src/vorgaenge.js): Löschen eines Vorgangs, Rückgängig ändern die Zähler nicht; „Alles löschen“ löscht sie
 'use strict';
 const S = require('../src/statistik.js');
 const V = require('../src/vorgaenge.js');
@@ -213,18 +213,9 @@ function roh() { const mem = {}; return { mem, get: (k, cb) => cb(k in mem ? mem
   // neu laden: bleibt
   const T2 = V.tresor(R, { iter: 1000 }); await T2.fertig();
   ck('nach Neustart noch da', T2.stat() && T2.stat().m['2026-12']['beratung|neu'] === 2);
-  // PIN: verschlüsselt
-  ck('PIN setzen', await T2.pinSetzen('204816') === true);
-  await T2.fertig();
-  ck('mit PIN: Zähler nicht im Klartext gespeichert', !JSON.stringify(R.mem).includes('beratung|neu') && !JSON.stringify(R.mem).includes('"stat"'));
-  const T3 = V.tresor(R, { iter: 1000 });
-  ck('gesperrt: keine Statistik lesbar, kein Schreiben', T3.stat() === null && T3.statSetzen(S.leer(true)) === false);
-  await T3.entsperren('204816');
-  ck('entsperrt: Zähler wieder da', T3.stat() && T3.stat().m['2026-12']['beratung|neu'] === 2);
-  // automatisches Löschen der Vorgänge lässt die Statistik
   // Alles löschen
-  await T3.allesLoeschen(); await T3.fertig();
-  ck('„Alles löschen“ löscht die Statistik', T3.stat() === null && !JSON.stringify(R.mem).includes('beratung'));
+  await T2.allesLoeschen(); await T2.fertig();
+  ck('„Alles löschen“ löscht die Statistik', T2.stat() === null && !JSON.stringify(R.mem).includes('beratung'));
 
   // [stat-text-1412] Fable-Rechtsprüfung 14.12.2026 (F6): keine absolute Zusage „niemand erkennbar“ / „nichts zurückrechnen“ (Unterdrückung kleiner
   // Werte senkt das Risiko, schließt Rückschlüsse über Summen anderer Merkmale aber nicht aus); Deutsch, Einfache Sprache, Datenschutzseiten.

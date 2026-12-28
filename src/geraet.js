@@ -1,4 +1,4 @@
-// Geräteschlüssel: alle gespeicherten Angaben liegen verschlüsselt auf dem Gerät, auch ohne PIN (Benchmark Sicherheit, Dezember 2026,
+// Geräteschlüssel: alle gespeicherten Angaben liegen verschlüsselt auf dem Gerät (Benchmark Sicherheit, Dezember 2026,
 // technik.md Punkt 7; Art. 25 DSGVO „Datenschutz durch Voreinstellungen“, Gesundheitsangaben wie Pflegegrad und GdB nach Art. 9 DSGVO).
 // Läuft in der App und in Node (Tests). Nur WebCrypto (AES-GCM, 256 Bit), keine eigene Kryptografie.
 //
@@ -10,7 +10,7 @@
 //  - Browser: WebCrypto-Schlüssel, nicht exportierbar (extractable = false), in IndexedDB. Die Seite kann damit ver- und entschlüsseln,
 //    aber niemand kann den Schlüssel selbst auslesen oder kopieren (auch kein Skript der Seite).
 // Ohne IndexedDB/WebCrypto (sehr alte Browser, Testumgebung jsdom) bleibt alles wie bisher (Klartext); die App zeigt das in
-// „Sicherheit und Daten“ an. Die PIN (src/vorgaenge.js) verschlüsselt zusätzlich mit einem eigenen Schlüssel aus der PIN.
+// „Sicherheit und Daten“ an.
 //
 // Format eines gespeicherten Werts: 'SOLOG1:' + base64( IV 12 Byte + Geheimtext mit Prüfsumme ). Der Name des Eintrags ist als
 // „additionalData“ mitgeschützt: ein Wert lässt sich nicht unbemerkt unter einen anderen Namen kopieren.

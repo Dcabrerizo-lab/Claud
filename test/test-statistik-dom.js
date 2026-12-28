@@ -120,8 +120,8 @@ const fach = async (A) => { A.w.__solo.unterseite('einst', 'fach'); await warte(
     // Weitergabe ein (SoLo-Datei von Ratsuchenden)
     const code = W.codeVorschlag();
     const datei = W.datei(await W.packen({ s: 1, typ: 'vorgang', von: 'rs', l: 'ar', name: 'Erika', daten: { 'lotse.state': JSON.stringify({ s: { adults: 1 } }) } }, code));
-    A.$('kwImport').open = true; dateien(A, A.$('kwDateiEin'), [[datei, 'x.solo']]); await bis(() => A.$('kwImpPin'));
-    A.$('kwImpPin').value = code; fire(A, A.$('kwImpPin').form, 'submit'); await bis(() => A.$('kwImpSpeichern'));
+    A.$('kwImport').open = true; dateien(A, A.$('kwDateiEin'), [[datei, 'x.solo']]); await bis(() => A.$('kwImpCode'));
+    A.$('kwImpCode').value = code; fire(A, A.$('kwImpCode').form, 'submit'); await bis(() => A.$('kwImpSpeichern'));
     A.$('kwImpSpeichern').click(); await bis(() => A.$('kwImpOk'));
     check('Kette: Datei von Ratsuchenden = Beratung empfangen, Weitergabe ein, Sprache des Absenders', zahl(A, 'beratung|empfangen') === 1 && zahl(A, 'weitergabe|datei-ein') === 1 && zahl(A, 'sprache|ar') === 1, A.w.__solo.statRoh().m);
     // Vorgang löschen ändert nichts

@@ -1,6 +1,6 @@
 // Frischer Start [frischer-start] (Vorgabe David 27.12.2026): Wer SoLo neu öffnet, sieht nie alte Angaben oder ein altes Ergebnis. „Zurück“ und Neuladen
 // derselben Sitzung behalten alles. Es geht nichts verloren: Der vorige Vorgang bleibt gespeichert (src/vorgaenge.js sitzungBeginnen).
-// Teil 1: Tresor mit nachgebildetem Speicher (auch Abbruch mitten im Speichern, Speicher voll, PIN, zwei Fenster). Teil 2: alle drei Fassungen im echten Browser,
+// Teil 1: Tresor mit nachgebildetem Speicher (auch Abbruch mitten im Speichern, Speicher voll, zwei Fenster). Teil 2: alle drei Fassungen im echten Browser,
 // Handy und PC, privat und Beratung. Aufruf: node test/test-frischer-start.js
 /* global document, window, localStorage, location */
 'use strict';
@@ -40,9 +40,6 @@ async function tresorTeil() {
   // Große Schrift bleibt, Name zählt als Vorgang
   mem = {}; neueSitzung(); t = auf(mem); t.set('lotse.state', ST(620, { big: true })); await t.fertig(); neueSitzung(); t = auf(mem); ck('große Schrift bleibt, sonst leer', JSON.parse(lies(t)).big === true && !Object.keys(JSON.parse(lies(t)).s).length && !!t.vorher(), lies(t));
   mem = {}; neueSitzung(); t = auf(mem); t.neu('Familie M.'); await t.fertig(); neueSitzung(); t = auf(mem); ck('benannter Vorgang ist nach dem Öffnen nicht geöffnet', t.aktiv().name === '', t.aktiv());
-  // Prüfer-Funde 27.12.2026: jeder Schreibweg direkt nach dem Öffnen (falsche PIN eines alten gesperrten Vorgangs, Sperren) zieht richtig nach
-  mem = {}; neueSitzung(); t = auf(mem); t.neu('B'); t.set('lotse.state', ST(9)); await t.fertig(); const gb = t.aktiv().id; await t.gSperren(gb, '739154', ''); await t.fertig(); t.set('lotse.state', ST(620)); await t.fertig(); neueSitzung(); t = auf(mem);
-  ck('gesperrter Vorgang daneben: leer geöffnet', lies(t) == null, lies(t)); await t.gOeffnen(gb, '111119').catch(() => {}); t = auf(mem); ck('falsche PIN nach dem Öffnen, dann neu laden: weiter leer, nichts doppelt', lies(t) == null && alle(t).join() === ST(620), [lies(t), alle(t)]);
   // Speicher voll: Löschen oder Anlegen direkt nach dem Öffnen nimmt dem vorigen Vorgang nichts
   for (const tu of ['neu', 'loeschen', 'oeffnen', 'kopie']) {
     mem = {}; neueSitzung(); t = auf(mem); t.neu('X'); t.set('lotse.state', ST(7)); await t.fertig(); const x7 = t.aktiv().id; t.neu('Y'); t.set('lotse.state', ST(620)); await t.fertig(); neueSitzung();
@@ -55,10 +52,6 @@ async function tresorTeil() {
   // Nicht lesbarer Stand ist keine Leere; Browser holt sessionStorage beim Neustart zurück (Navigation nicht „reload“)
   mem = {}; neueSitzung(); t = auf(mem); t.set('lotse.pflegecheck', '{kaputt'); await t.fertig(); neueSitzung(); t = auf(mem); ck('nicht lesbarer Stand bleibt als Vorgang erhalten', t.liste().length === 2 && !!t.vorher(), t.liste());
   mem = {}; neueSitzung(); t = auf(mem); t.set('lotse.state', ST(620)); await t.fertig(); const perf = globalThis.performance.getEntriesByType; globalThis.performance.getEntriesByType = () => [{ type: 'back_forward' }]; t = auf(mem); ck('Browser stellt die Sitzung wieder her: trotzdem leer', lies(t) == null && !!t.vorher(), lies(t)); globalThis.performance.getEntriesByType = perf;
-  // PIN
-  mem = {}; neueSitzung(); t = auf(mem); t.set('lotse.state', ST(620)); await t.fertig(); await t.pinSetzen('739154'); t = auf(mem); await t.entsperren('739154'); ck('PIN, automatisch gesperrt und entsperrt: Angaben noch da', lies(t) === ST(620));
-  neueSitzung(); t = auf(mem); await t.entsperren('739154'); ck('PIN, neu geöffnet: leer', lies(t) == null && !!t.vorher()); t.set('lotse.state', ST(5)); await t.fertig(); neueSitzung(); t = auf(mem); await t.entsperren('739154'); ck('PIN: beide gespeichert', [620, 5].every((x) => alle(t).includes(ST(x))), alle(t));
-  ck('PIN: nichts im Klartext', !JSON.stringify(mem).includes('miete'));
   await t.allesLoeschen(); neueSitzung(); t = auf(mem); ck('Alles löschen: nichts mehr da, kein Weitermachen', !alle(t).length && t.vorher() === '' && t.liste().length === 1);
   if (altD) Object.defineProperty(globalThis, 'document', altD); else delete globalThis.document; if (altS) Object.defineProperty(globalThis, 'sessionStorage', altS); else delete globalThis.sessionStorage;
 }
@@ -67,7 +60,7 @@ async function browserTeil() {
   const { chromium } = require('playwright'), http = require('http'), TL = await require('./profi-testlizenz.js').testLizenzen();
   let html = ''; const srv = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(q.url === '/' ? html : ''); }); await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   const url = 'http://127.0.0.1:' + srv.address().port + '/', b = await chromium.launch({ executablePath: process.env.CHROME_PFAD || undefined });
-  for (const [f, w, h, rolle] of [['solo-start', 390, 844, 'privat'], ['solo-start', 1280, 850, 'privat'], ['solo-start', 1280, 850, 'Beratung'], ['solo-start', 390, 844, 'PIN']]) {
+  for (const [f, w, h, rolle] of [['solo-start', 390, 844, 'privat'], ['solo-start', 1280, 850, 'privat'], ['solo-start', 1280, 850, 'Beratung']]) {
     const wo = f + ' ' + w + ' px ' + rolle + ': '; html = TL.html(fs.readFileSync(path.join(__dirname, '..', 'dist', f + '.html'), 'utf8'));
     const c = await b.newContext({ viewport: { width: w, height: h }, locale: 'de-DE', bypassCSP: true }), err = []; let p;
     await c.addInitScript(() => { window.__SOLO_TEST__ = true; window.__SOLO_FRISCH__ = true; if (!localStorage.getItem('lotse.ack')) { localStorage.setItem('lotse.ack', '1'); localStorage.setItem('lotse.checkWeg', 'alles'); } });
@@ -75,15 +68,14 @@ async function browserTeil() {
     const auf = async () => { p = await c.newPage(); p.on('pageerror', (e) => err.push(e.message)); await p.goto(url); await bereit(); }, zu = async () => { await p.evaluate(() => window.__solo.fertig()); await p.close(); };
     const miete = () => p.evaluate(() => document.getElementById('miete').value), knopf = () => p.evaluate(() => { const e = document.getElementById('startWeiter'); return !e.hidden; });
     const setze = (m) => p.evaluate((x) => { window.__solo.set({ adults: 1, miete: x, plz: '91054', bezug: {} }); window.__solo.speichern(); return window.__solo.fertig(); }, m);
-    const pin = async () => { if (rolle !== 'PIN') return; await p.waitForSelector('#vgSperre input'); await p.fill('#vgSperre input', '739154'); await p.press('#vgSperre input', 'Enter'); await p.waitForFunction(() => document.getElementById('vgSperre').hidden, null, { timeout: 60000 }); };
     await auf(); ck(wo + 'erster Start: kein Knopf „Weitermachen“', !(await knopf()));
     if (rolle === 'Beratung') { await p.evaluate((x) => { document.getElementById('plCode').value = x; document.getElementById('plEinlesen').click(); }, Buffer.from(TL.gueltig).toString('base64url')); await p.waitForFunction(() => window.SoloProfi && window.SoloProfi.frei()); await p.evaluate(() => { const k = document.getElementById('beratungBtn'); if (k.getAttribute('aria-checked') !== 'true') k.click(); }); }
-    await setze(620); if (rolle === 'PIN') await p.evaluate(() => window.__solo.pinSetzen('739154'));
+    await setze(620);
     await p.evaluate(() => { location.hash = '#leistungen'; }); await p.waitForFunction(() => document.getElementById('app').getAttribute('data-ansicht') === 'leistungen'); await p.goBack(); await p.waitForFunction(() => document.getElementById('app').getAttribute('data-ansicht') !== 'leistungen'); ck(wo + 'Zurück: Eingaben bleiben', await miete() === '620');
-    await p.reload(); await bereit(); await pin(); ck(wo + 'Neuladen: Eingaben bleiben', await miete() === '620', await miete());
+    await p.reload(); await bereit(); ck(wo + 'Neuladen: Eingaben bleiben', await miete() === '620', await miete());
     // testguete: ok Frist „in 3 Tagen“ muss zur echten Uhr des Browsers passen
     if (rolle === 'privat') await p.evaluate(() => { /* testguete: ok wie oben */ const d = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10); window.SoloMehr.speicher.set('lotse.fristliste', JSON.stringify({ v: 1, e: [{ id: 'f1', art: 'eigen', titel: 'Unterlagen Jobcenter', basis: { fest: d }, neu: 1, quelle: 'hand' }] })); return window.__solo.fertig(); });
-    await zu(); await auf(); await pin();
+    await zu(); await auf();
     const st = await p.evaluate(() => ({ karten: document.querySelectorAll('#cards .card').length, leistung: document.getElementById('naechst') && document.getElementById('naechst').textContent.trim(), ansicht: document.getElementById('app').getAttribute('data-ansicht'), n: window.__solo.vgListe().length }));
     ck(wo + 'neu geöffnet: Startseite, keine Angaben, kein Ergebnis', await miete() === '' && st.karten === 0 && !st.leistung && /^(start|sen)$/.test(st.ansicht), [await miete(), st]);
     if (rolle === 'Beratung') { ck(wo + 'Fallliste statt Knopf', !(await knopf()) && await p.isVisible('#bwStart')); } else {

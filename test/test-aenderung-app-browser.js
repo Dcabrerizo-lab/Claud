@@ -5,7 +5,7 @@
 //  - Prüfung 4a3a2214: [aend-schritt] ein Schritt zurück ergibt den vorigen Zustand (H1/H2)
 //  - Prüfung 64c1e7e0: [aend-gegen] Widerspruch nie raten (G1) [aend-vor] „Abgeschickt“ zurückgenommen (G2) [aend-datum] altes Datum nie vorbelegt (G3)
 //  - Prüfung 10774294: [aend-widerspruch] [aend-korrigieren] [aend-hin-zurueck] [aend-damals] [aend-brief-anschrift] [aend-bis]
-//  - Vorgang wechseln, löschen, sperren (PIN), Weitergabe: nichts vom anderen Vorgang, Merker gehen nie mit; Zurück führt zu „Meine Anträge“
+//  - Vorgang wechseln, löschen, Weitergabe: nichts vom anderen Vorgang, Merker gehen nie mit; Zurück führt zu „Meine Anträge“
 //  - [aend-sprache] jeder deutsche Text, der in diesem Lauf in der Ansicht stand, hat in allen 12 Sprachen eine ganze Übersetzung; Arabisch: Karte, Seite, Eintrag und Meldung übersetzt, Brief deutsch, Antworten wirken
 //  - Darstellung 360/390/1280 px, Schrift 200 %, Arabisch; mit BILDER=<Ordner> Bildschirmfotos
 'use strict';
@@ -154,10 +154,9 @@ const mit = (o) => Object.assign({}, CHECK, o);
   // ----- Löschen -----
   await anlegen('Fall C'); await check(CHECK); await stand('wohngeld', 'ab'); await check(mit({ miete: 700 })); await p.evaluate(() => window.__solo.loeschen && window.__solo.loeschen()); await p.waitForFunction(() => window.__solo.aktiv() !== 'Fall C').catch(() => {}); await ruhe().catch(() => 0);
   ck('nach dem Löschen nichts mehr da', !(await vis('.aend-karte')) && await p.evaluate(() => { const d = window.Antraege.daten(); return !d || !d.a.wohngeld; }), await p.evaluate(() => window.Antraege.daten()));
-  // ----- Sperre mit PIN -----
-  await oeffne('Fall A'); await check(mit({ miete: 725 })); await seite(); await p.evaluate(() => window.__solo.pinSetzen('482913')); await ruhe(); await p.evaluate(() => window.__solo.sperren());
-  await p.waitForFunction(() => !document.querySelector('.aend-e')).catch(() => {}); ck('gesperrt: nichts von der Änderung auf der Seite', !(await vis('.aend-karte, .aend-e, .aend-grund')) && !/725 €/.test(await p.evaluate(() => { const c = document.body.cloneNode(true); c.querySelectorAll('script,style').forEach((e) => e.remove()); return c.textContent; })), await T('#aendInhalt'));
-  ck('gesperrt: gemerkter Stand nicht lesbar abgelegt', await p.evaluate(() => !/"merk"|umgezogen/.test(JSON.stringify(Object.assign({}, localStorage)))));
+  // ----- Gespeichert wird verschlüsselt -----
+  await oeffne('Fall A'); await check(mit({ miete: 725 })); await seite(); await ruhe();
+  ck('gemerkter Stand nicht lesbar abgelegt', await p.evaluate(() => { const x = JSON.stringify(Object.assign({}, localStorage)); return x.includes('SOLOG1:') && !/"merk"|umgezogen/.test(x); }));
   // ===== Prüfung 10774294: je Fund die ganze Fehlerart =====
   await p.evaluate(() => { localStorage.clear(); localStorage.setItem('lotse.ack', '1'); }); const uhr = (t) => p.clock.setFixedTime(new Date(t + 'T12:00:00')); await uhr('2026-03-01'); await start();
   const lohn = (b, n) => mit({ brutto: b, netto: n, ek1Brutto: b, ek1Netto: n }), HOCH = lohn(3200, 2200), MITTE = lohn(2600, 1850), da2 = async () => { await antraege(); return vis('#aendAntraege'); }, eintrag = async (id) => (await daten()).a[id], fall = async (name, a) => { await uhr('2026-03-01'); await anlegen(name); await check(a || CHECK); };
@@ -252,9 +251,9 @@ const mit = (o) => Object.assign({}, CHECK, o);
   for (const schritt of [false, true]) { const wo = schritt ? 'Schritt für Schritt' : 'alle Fragen'; await p.evaluate((x) => (x ? sessionStorage.setItem('schritt', '1') : sessionStorage.removeItem('schritt')), schritt); await start(); await p.waitForSelector('#aendStart.aend-klaeren', { timeout: 8000 }).catch(() => {}); ck('[aend-naht] neu geladen (' + wo + '): genau eine Karte, ohne Seitenwechsel', (await p.locator('[id="aendStart"]').count()) === 1 && (await vis('#aendStart.aend-klaeren')) === 1, await T('#aendStart'));
     await p.click('#aendStart'); ck('[aend-naht] Klärung (' + wo + ') ist im Bild und hat den Fokus', await p.evaluate(() => { const h = document.querySelector('#aendInhalt .aend-klaerung h2'), r = h && h.getBoundingClientRect(); return !!h && h.getClientRects().length > 0 && r.top >= 0 && r.top < innerHeight && document.activeElement === h; }), await T('#aendInhalt')); if (!schritt) await masse('Klärung', 'klaeren-seite-handy'); }
   await p.evaluate(() => sessionStorage.removeItem('schritt')); await p.click('.aend-klaerung .ac-spaeter'); await ruhe(); await start(); await p.waitForSelector('#aendStart', { timeout: 8000 }).catch(() => {}); ck('[aend-naht] nach „Später“ und Neustart: genau eine, die richtige Karte', (await p.locator('[id="aendStart"]').count()) === 1 && !/erst klären/.test(await T('#aendStart')), await T('#aendStart'));
-  // Vorgangswechsel und Entsperren auf der Startseite, ohne die Seite zu wechseln
+  // Vorgangswechsel auf der Startseite, ohne die Seite zu wechseln
   const erster = await p.evaluate(() => window.__solo.aktiv()); await anlegen('Leerer Fall'); await nav('start'); ck('[aend-naht] anderer Vorgang: keine Karte', !(await p.locator('[id="aendStart"]').count())); await p.evaluate((n) => window.__solo.vgOeffnen(window.__solo.vgListe().find((v) => v.name === n).id), erster); await da(erster); await p.waitForSelector('#aendStart', { timeout: 8000 }).catch(() => {}); const ansicht = await p.evaluate(() => document.getElementById('app').getAttribute('data-ansicht')); if (ansicht !== 'start') await nav('start'); ck('[aend-naht] zurück im ersten Vorgang: eine Karte', (await p.locator('[id="aendStart"]').count()) === 1, ansicht);
-  await p.evaluate(() => window.__solo.pinSetzen('482913')); await ruhe(); await start().catch(() => {}); await p.waitForSelector('#vgSperre input', { timeout: 8000 }).catch(() => {}); ck('[aend-naht] gesperrt: keine Karte', !(await vis('#aendStart'))); if (await p.locator('#vgSperre input').count()) { await p.fill('#vgSperre input', '482913'); await p.press('#vgSperre input', 'Enter'); await p.waitForSelector('#aendStart', { timeout: 10000 }).catch(() => {}); } ck('[aend-naht] nach dem Entsperren: eine Karte, ohne Seitenwechsel', (await vis('#aendStart')) === 1 && (await p.locator('[id="aendStart"]').count()) === 1, await p.evaluate(() => document.getElementById('app').getAttribute('data-ansicht')));
+  await ruhe(); await start().catch(() => {}); await p.waitForSelector('#aendStart', { timeout: 10000 }).catch(() => {}); ck('[aend-naht] neu geöffnet: höchstens eine Karte', (await p.locator('[id="aendStart"]').count()) <= 1);
   ck('keine Skriptfehler', !err.length, err);
   await b.close(); srv.close(); console.log(fehler ? fehler + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (aend-app)' : 'Das ändert sich für dich (App): alle ' + n + ' Prüfungen bestanden'); process.exit(fehler ? 1 : 0);
 })().catch((e) => { console.log('FAIL [aend-app] Abbruch: ' + e.stack); process.exit(1); });
