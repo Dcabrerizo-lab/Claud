@@ -35,7 +35,7 @@ jobs:
           - { name: pc, browser: chromium, breite: '1366', reise: 'pause,zahlen,person,update,zurueck,pin,sprache' }
           - { name: pc-antraege, browser: chromium, breite: '1366', reise: 'allein,paar,rente' }
           - { name: pc-gross, browser: chromium, breite: '1920,1366@125', reise: 'allein,zahlen,person' }
-          - { name: beratung, browser: chromium, breite: '1366', reise: 'beratung,rueckweg', lizenz: ja }
+          - { name: beratung, browser: chromium, breite: '1366', reise: 'beratung,rueckweg,weitergabe', lizenz: ja }
           - { name: webkit, browser: webkit, breite: '390,1366', reise: 'allein,pause,zahlen,person,update,pin,sprache' }
           - { name: webkit-web, browser: webkit, breite: '390', reise: 'allein', mehr: '--web' }
           - { name: firefox, browser: firefox, breite: '1366', reise: 'allein,pause,zahlen,person,update,pin,sprache' }
