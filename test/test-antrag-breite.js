@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process'), ROOT = path.join(__dirname, '..'), DATEI = path.join(__dirname, 'daten/antrag-breite.json');
 const args = process.argv.slice(2), NEU = args.includes('--neu'), gi = args.indexOf('--gegen'), GEGEN = gi < 0 ? '' : args[gi + 1] && !/^--/.test(args[gi + 1]) ? args[gi + 1] : 'HEAD', teil = args.map((x) => /^(\d+)\/(\d+)$/.exec(x)).find(Boolean), NUR = (args.find((x, i) => /^[a-z][a-z,-]+$/.test(x) && !(gi >= 0 && i === gi + 1)) || '').split(',').filter(Boolean);
-const quellen = [require('./breite-antraege.js'), require('./breite-schirme.js'), require('./breite-pdf.js')], einheiten = (ort) => [].concat(...quellen.map((q) => q.einheiten((p) => require(path.join(ort, 'src', p)))));
+const quellen = [require('./breite-antraege.js'), require('./breite-schirme.js'), require('./breite-pdf.js'), require('./breite-akte.js')], einheiten = (ort) => [].concat(...quellen.map((q) => q.einheiten((p) => require(path.join(ort, 'src', p)))));
 (async () => {
   const alle = einheiten(ROOT), dran = alle.filter((u, i) => (!NUR.length || NUR.includes(u.name)) && (!teil || i % +teil[2] === +teil[1] - 1)), soll = fs.existsSync(DATEI) ? JSON.parse(fs.readFileSync(DATEI, 'utf8')) : {};
   if (NUR.some((x) => !alle.some((u) => u.name === x))) { console.log('Unbekannt: ' + NUR.join() + ' (gibt es: ' + alle.map((u) => u.name).join(', ') + ')'); process.exit(2); }

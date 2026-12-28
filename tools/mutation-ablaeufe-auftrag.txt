@@ -2,3 +2,6 @@
 2026-12-27: erste Messung Satz „Anträge“ (Prüfkonzept Abgabe)
 2026-12-27: zweite Messung nach den Prüfer-Funden (Teile statt langer Test)
 2026-12-27: Messung auf dem Stand mit den Korrekturen der Nachprüfung
+2026-12-28: breite Haushalte und Herkunft in den Anträgen, App-Tests für antragsweg-app.js in den Abläufen, neuer Startwert
+2026-12-28: dazu Haushaltsakte in seltenen Lagen
+2026-12-28: Rand-Werte überall, Fragen-Bildschirm mit allen Anträgen

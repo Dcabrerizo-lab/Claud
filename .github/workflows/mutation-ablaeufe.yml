@@ -3,9 +3,9 @@ name: Mutationstest Abläufe
 run-name: Mutationstest Abläufe (${{ inputs.anzahl || '128' }} + ${{ inputs.anzahl_antraege || '200' }})
 
 # Qualitätstor (CLAUDE.md) Punkt 3 und 9, Auftrag David 13.12.2026:
-#  - mutation: (4 Teile, je ein Viertel der Probe) tools/mutation-ablaeufe.js baut kleine Fehler in den Code der Abläufe (Weitergabe, Klient-Blatt, Vorschau/Bescheid-Prüfung,
+#  - mutation: (8 Teile) tools/mutation-ablaeufe.js baut kleine Fehler in den Code der Abläufe (Weitergabe, Klient-Blatt, Vorschau/Bescheid-Prüfung,
 #    Widerspruch, Fristen, Vorgänge) und prüft, ob die Ablauf-Tests sie finden. Bewertet wird die GESAMTquote eines Laufs über alle Teile
-#    (Job „Gesamtquote“, Entscheidung David 14.12.2026; Probe 128 Fehler = 4 Teile × 32, vorher 64 und je Teil bewertet). Issue
+#    (Job „Gesamtquote“, Entscheidung David 14.12.2026; Probe 128 Fehler = 8 Teile × 16, vorher 64 und je Teil bewertet). Issue
 #    „pruefung-mutation-ablaeufe“, wenn die Gesamtquote unter 90 % liegt (Liste der überlebenden Fehler mit Datei:Zeile im Issue und im Artefakt).
 #  - zufallsreisen-gross: test/test-zufallsreisen.js mit vielen Startwerten und Schritten (bei jeder Änderung laufen 3 × 200 je Fassung in ci.yml).
 #  - grundregeln-gross: test/test-grundregeln.js mit 300 Zufallsfällen je Teil.
@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       anzahl:
-        description: 'Zahl der eingebauten Fehler je Lauf (Stichprobe über alle 4 Teile, 0 = alle)'
+        description: 'Zahl der eingebauten Fehler je Lauf (Stichprobe über alle Teile, 0 = alle)'
         default: '128'
       anzahl_antraege:
         description: 'Zahl der eingebauten Fehler im Satz „Anträge“ (Stichprobe über 8 Teile)'
@@ -36,22 +36,38 @@ concurrency:
 
 jobs:
   mutation:
-    name: Mutationstest Abläufe ${{ matrix.teil }}/4
+    name: Mutationstest Abläufe ${{ matrix.teil }}/8
     runs-on: ubuntu-latest
-    timeout-minutes: 340   # 32 Fehler je Teil; unentdeckte in vorschau.js brauchen mit den Nachtests bis zu 17 min je Fehler
+    timeout-minutes: 340   # 16 Fehler je Teil; unentdeckte in vorschau.js brauchen mit den Nachtests bis zu 17 min je Fehler
     strategy:
       fail-fast: false
       matrix:
-        teil: [1, 2, 3, 4]
+        teil: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - run: cd app && npm ci
+      - name: Playwright-Version für den Browser-Zwischenspeicher
+        id: pw
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
+      - name: Browser aus dem Zwischenspeicher
+        id: pwcache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium
+      - name: Browser installieren (bis zu 3 Versuche, je höchstens 10 Minuten, wartet auf apt)
+        if: steps.pwcache.outputs.cache-hit != 'true'
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install --with-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Systempakete für den Browser (bei Treffer im Zwischenspeicher)
+        if: steps.pwcache.outputs.cache-hit == 'true'
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
       - name: Eingebaute Fehler in den Abläufen
         id: lauf
         env:
-          SHARD: ${{ matrix.teil }}/4
+          SHARD: ${{ matrix.teil }}/8
           MUT_ANZAHL: ${{ inputs.anzahl || '128' }}
           MUT_MINDEST: '0'   # ein Teil allein entscheidet nicht; die Gesamtquote prüft der Job „Gesamtquote“
           MUT_SEED: ${{ github.run_number }}
@@ -90,7 +106,7 @@ jobs:
       - name: Gesamtquote (mindestens 90 % über alle Teile)
         env:
           MUT_GESAMT: teile
-          MUT_TEILE: '4'
+          MUT_TEILE: '8'
           MUT_BERICHT: mutation-ablaeufe-gesamt.md
         run: node tools/mutation-ablaeufe.js
       - name: Zusammenfassung

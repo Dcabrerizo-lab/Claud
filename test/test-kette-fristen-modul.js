@@ -113,6 +113,11 @@ const wert = (f) => { try { return f(); } catch (e) { return 'Ausnahme ' + e.mes
     ck('Erledigtes zurückholen: wieder offen, Fokus auf der Überschrift', !!s.$('fri-e1') && s.d.activeElement.id === 'friH', s.d.activeElement.id); ck('keine Skriptfehler', !s.fehl.length, s.fehl);
     ck('ohne Handy-Erinnerungen: kein Hinweis darauf', !s.d.querySelector('.fri-push-webhinweis') && !!modul({ plugin: 'weg' }).d.querySelector('.fri-push-webhinweis') && !modul({ plugin: 1 }).d.querySelector('.fri-push-webhinweis'));
   }
+  // Tag, an dem der Bescheid ankam: zählt nur, wenn er nach dem gesetzlich angenommenen Tag liegt (4. Tag, bei Landesbehörden 3. Tag). Briefdatum 01.12.2026
+  for (const [post, an, soll] of [[undefined, '2026-12-05', null], [undefined, '2026-12-06', '2026-12-06'], [3, '2026-12-04', null], [3, '2026-12-05', '2026-12-05'], [undefined, '2026-12-01', null], [undefined, '', null]]) {
+    const s = modul({ e: [ver({ id: 'e1', art: 'wid', basis: Object.assign({ datum: '2026-12-01', zugang: an ? undefined : '2026-12-09' }, post ? { post } : null) })] }); s.klick(s.knopf(s.$('fri-e1'), 'fri.aendern')); const f = s.$('fri-e1').querySelector('form'), l = f.querySelectorAll('input');
+    if (l.length < 2) { ck('Zugang ' + post + ' ' + an + ': Feld „bekommen am“ da', !an, l.length); continue; } l[1].value = an; f.dispatchEvent(new s.w.Event('submit', { cancelable: true })); const e = s.gespeichert()[0]; ck('angekommen ' + (an || 'leer') + (post ? ', Landesbehörde' : '') + ': gespeichert wird ' + soll, (e.basis.zugang || null) === soll, e.basis);
+  }
   // ---------- 7. Frist aus einem Brief: Stelle nur, wenn sie bekannt ist ----------
   for (const [stelle, soll] of [['jc', 'jc'], ['fk', 'fk'], ['andere', null], ['quatsch', null], [undefined, null]]) {
     const s = modul(); s.w.BriefLesen = { fristMitZeile: () => ({ frist: 'zwei Wochen', zeile: 'innerhalb von zwei Wochen' }), lies: () => ({ datum: '2026-12-10' }) };
