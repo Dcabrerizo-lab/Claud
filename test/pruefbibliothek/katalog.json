@@ -4681,6 +4681,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-haushalt-weniger",
+   "bereich": "Bedienung",
+   "pruefung": "Check nennt mehr Erwachsene oder Kinder als Karten im Antrag: beide Haushaltsseiten fragen einmal nach, „Weiter“ hält an, nichts wird selbst eingetragen, „Ja, stimmt so“ nur für diese Zahlen; Gegenproben, 13 Sprachen, Weitergabe [haushalt-weniger]",
+   "herkunft": "Fund 28.12.2026 (Partnerin erst später im Check ergänzt: Person und Einnahme fehlten im Antrag ohne Hinweis)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-haushalt-weniger.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-wg-themen",
    "bereich": "Bedienung",
    "pruefung": "Vorschau der Weitergabe: jede Gesundheitsangabe an jeder Stelle der Akte (Antwort, Merker aus dem Check, gestrichen, „Stimmt nicht mehr“) steht als Thema da oder geht nicht mit; ohne Check kein Merker daraus; Aufenthalt nur mit eigenem Haken; Empfänger ohne Check arbeitet weiter [wg-themen]",
