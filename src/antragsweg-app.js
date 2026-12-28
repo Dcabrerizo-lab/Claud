@@ -181,7 +181,12 @@ var AntragswegApp = (function () {
   }
   // „Mit den letzten Angaben weitermachen“ führt in den Antrag, in dem zuletzt geantwortet wurde (src/spaeter.js, Test [spaeter-tippen]). Bloßes Öffnen zählt nicht
   function benutzt() { if (offen() && antragId && gilt() && window.Spaeter && window.Spaeter.antrag) window.Spaeter.antrag(antragId); }
-  function schreibe(key, o) { if (!gilt()) return; if (key === PRIVAT) { var sz = salzVon(); if (sz && (!o || o.salz !== sz)) o = Object.assign({}, o || { personen: {} }, { salz: sz }); } var ok = ctx.schreiben(key, o == null ? null : JSON.stringify(o)); stand(ok); }
+  // Nummern, die nach „Ja, eine andere Person“ aufgehoben sind (src/personen-stand.js, privatAufheben), bekommt kein Bildschirm zu sehen
+  function liesPrivat() { var p = lies(PRIVAT, privatOk); if (p) delete p.vorWechsel; return p; }
+  function nummernZurueck(a) {
+    var p = lies(PRIVAT, privatOk); if (!p || !p.vorWechsel || !PersonenStand.privatZurueck(a, p)) return; ctx.schreiben(PRIVAT, JSON.stringify(p)); delete p.vorWechsel; [Antragsfragen, Antragsweg].forEach(function (M) { M.privatNeu(kopie(p)); });
+  }
+  function schreibe(key, o) { if (!gilt()) return; if (key === PRIVAT) { if (o && offeneAkte) o = PersonenStand.privatAufheben(offeneAkte, lies(PRIVAT, privatOk), kopie(o)); var sz = salzVon(); if (sz && (!o || o.salz !== sz)) o = Object.assign({}, o || { personen: {} }, { salz: sz }); } var ok = ctx.schreiben(key, o == null ? null : JSON.stringify(o)); if (key === AKTE && o) nummernZurueck(o); stand(ok); }
   // Ehrlich sagen, ob wirklich gespeichert ist (Speicher voll oder gesperrt): erst nach dem Schreiben, nur der neueste Lauf
   var standNr = 0, wartend = false; // wartend: Werte vom Papier sind gelesen, aber noch nicht übernommen
   // Werte vom Papier sind noch nicht übernommen und jemand will weg: einmal stehen bleiben und es sagen, erst das zweite Mal geht. Für Zurück (Knopf, Taste, Browser), „Aufhören“, die Leiste (src/pc-ansicht.js) und den Kopf im Fall (src/arbeitsplatz.js)
@@ -268,16 +273,16 @@ var AntragswegApp = (function () {
   function nebenbei(tun) { try { tun(); } catch (e) { setTimeout(function () { throw e; }, 0); } }
   function platz(kasten, ids, fertig, nurLesen) {
     if (!ctx || !ctx.vorgang() || offen()) return null; lauf++; holSeite = false; neben = null; vgId = ctx.vorgang(); platzAn = true; box = kasten;
-    ids = ids.map(function (x) { return AUCH[x] || x; }).filter(function (x, i, l) { return tabelleKann(x) && l.indexOf(x) === i; }); var akte = lies(AKTE, akteOk) || Akte.leer(), privat = lies(PRIVAT, privatOk), meine = ++oeffnung, v0 = vgId, meins = function () { return meine === oeffnung && v0 === vgId && gilt(); }, ch = ctx.check(); offeneAkte = akte;
+    ids = ids.map(function (x) { return AUCH[x] || x; }).filter(function (x, i, l) { return tabelleKann(x) && l.indexOf(x) === i; }); var akte = lies(AKTE, akteOk) || Akte.leer(), privat = liesPrivat(), meine = ++oeffnung, v0 = vgId, meins = function () { return meine === oeffnung && v0 === vgId && gilt(); }, ch = ctx.check(); offeneAkte = akte;
     var k = { akte: akte, speichern: function (a) { if (!meins() || nurLesen) return; schreibe(AKTE, a); nebenbei(function () { AkteCheckApp.nachAntwort(); }); if (typeof StatBeratung !== 'undefined') nebenbei(function () { ids.forEach(function (x) { StatBeratung.benutzt('antrag', x); }); }); }, privat: privat, speichernPrivat: function (p) { if (!meins() || nurLesen) return; k.privat = kopie(p); schreibe(PRIVAT, p); }, tag: heute, vorgang: ctx.vorgang, kopf: true, eingebettet: function () { if (meins()) fertig(); },
       check: ch ? { state: ch.state, person: ch.person, teile: typeof Formulare !== 'undefined' ? Formulare : null } : null, pdf: {} };
     fragenKontext(k, akte, ids); Antragsfragen.oeffnen(kasten, k);
     return { akte: akte, ids: ids, meins: meins, speichern: function () { k.speichern(akte); }, tabelle: function (id) { return ANTRAEGE[AUCH[id] || id].tabelle(); },
-      konto: function () { var alle = akte.personen.map(function (p, i) { return i; }); konto({ konto: true, steuer: alle, geschlecht: alle }, function (p) { k.privat = p; if (meins()) fertig(); }); }, kontoDa: function () { var p = lies(PRIVAT, privatOk) || {}; return !!Akte.iban(p.iban); } };
+      konto: function () { var alle = akte.personen.map(function (p, i) { return i; }); konto({ konto: true, steuer: alle, geschlecht: alle }, function (p) { k.privat = p; if (meins()) fertig(); }); }, kontoDa: function () { var p = liesPrivat() || {}; return !!Akte.iban(p.iban); } };
   }
   function starten() {
     if (antragId && typeof StatBeratung !== 'undefined') StatBeratung.benutzt('antrag', antragId); // Vorschlag für die Themen (src/stat-beratung.js)
-    var akte = lies(AKTE, akteOk) || Akte.leer(), privat = lies(PRIVAT, privatOk), k = null, ch = ctx.check(); offeneAkte = akte; laufSeite = absSeite = neuSeite = null;
+    var akte = lies(AKTE, akteOk) || Akte.leer(), privat = liesPrivat(), k = null, ch = ctx.check(); offeneAkte = akte; laufSeite = absSeite = neuSeite = null;
     // Jedes Öffnen bekommt seine eigene Nummer: Ein Rückruf von vorher (Speichern, Vordruck, fertige Datei) darf nach Schließen oder Vorgangswechsel nichts mehr schreiben oder ausgeben
     var meine = ++oeffnung, v0 = vgId, meins = function () { return meine === oeffnung && v0 === vgId && gilt(); };
     k = {
@@ -321,8 +326,8 @@ var AntragswegApp = (function () {
   }
   // Seite „Konto und Nummern“ (src/antrag-konto.js) im selben Blatt; danach zeichnet der Fragen-Bildschirm seine Seite neu
   function konto(brauch, weiter) {
-    var p = lies(PRIVAT, privatOk); holSeite = false; lauf++;
-    neben = function (neu) { neben = null; lauf++; if (gilt()) weiter(neu === undefined ? lies(PRIVAT, privatOk) : neu); };
+    var p = liesPrivat(); holSeite = false; lauf++;
+    neben = function (neu) { neben = null; lauf++; if (gilt()) weiter(neu === undefined ? liesPrivat() : neu); };
     AntragKonto.zeigen(box, { akte: offeneAkte, privat: p, brauch: brauch, speichern: function (x) { schreibe(PRIVAT, x); benutzt(); }, antwort: function (p, gleich, frage) { PersonenStand.entscheide(offeneAkte, p.id, gleich, null, frage); schreibe(AKTE, offeneAkte); benutzt(); }, fertig: function (x) { if (neben) neben(x); } });
   }
   // Seite „Vom Papier übernehmen“ (src/belege-seite.js) im selben Blatt; weiter(tun, n): tun() schreibt die bestätigten Werte, null = nichts übernommen. Spätes Lesen nach Schließen oder Vorgangswechsel gilt nicht mehr
@@ -417,7 +422,7 @@ var AntragswegApp = (function () {
   }
   // Nach jeder Seite und beim Schließen: Welche Formulare passen nicht mehr? Verglichen wird der gespeicherte Stand; „Meine Anträge“ liest nur das Ergebnis (src/antragsweg-lader.js veraltet)
   function formularPruefen() {
-    if (!offeneAkte || !gilt() || !offeneAkte.erzeugt) return; var a = lies(AKTE, akteOk), pr = lies(PRIVAT, privatOk), neu = false, sz = salzVon(); if (!a || !a.erzeugt) return;
+    if (!offeneAkte || !gilt() || !offeneAkte.erzeugt) return; var a = lies(AKTE, akteOk), pr = liesPrivat(), neu = false, sz = salzVon(); if (!a || !a.erzeugt) return;
     Object.keys(a.erzeugt).forEach(function (id) { var alt = false; if (!Object.prototype.hasOwnProperty.call(ANTRAEGE, id)) return; try { if (standOffen(id, a, pr)) return; alt = FormularStand.veraltet(a, id, heute(), function (tag) { return formTeile(id, a, pr, tag); }, sz); } catch (e) { return; } if (alt !== !!a.erzeugt[id].alt) { neu = true; if (alt) a.erzeugt[id].alt = true; else delete a.erzeugt[id].alt; } });
     if (neu) { offeneAkte.erzeugt = a.erzeugt; schreibe(AKTE, a); }
   }
