@@ -7759,6 +7759,7 @@
 "Du hast angegeben, dass du eine feste Wohnung hast.":"Указано, что у тебя есть постоянное жильё.",
 "Hast du alle Angaben schon geändert? Dann wähle „Nein“.":"Все данные уже изменены? Тогда выбери «Нет».",
 "Vorher: {1}. Jetzt: {2}. Hast du alle Angaben schon geändert? Dann wähle „Nein“.":"Раньше: {1}. Теперь: {2}. Все данные уже изменены? Тогда выбери «Нет».",
+"aus einem früheren Monat":"за один из прошлых месяцев",
 "Lade die leeren Formulare herunter und wähle alle auf einmal aus. Danach füllt SoLo sie aus.":"Скачай пустые формуляры и выбери все сразу. Затем SoLo их заполнит.",
 "Ohne amtliche Formulare weiter":"Продолжить без официальных формуляров",
 "Nicht erkannt: {1}":"Не распознано: {1}",
@@ -7814,6 +7815,5 @@
 "(erst die offenen Fragen beantworten)":"(сначала ответь на открытые вопросы)",
 "{1} (erst die offenen Fragen beantworten)":"{1} (сначала ответь на открытые вопросы)",
 "Solange etwas fehlt, trägt SoLo nur deinen Namen, dein Geburtsdatum, deine Anschrift und deine Telefonnummer ein. Ist alles beantwortet, füllt SoLo den ganzen Antrag aus.":"Пока чего-то не хватает, SoLo вписывает только твоё имя, дату рождения, адрес и номер телефона. Когда есть ответы на всё, SoLo заполняет заявление целиком.",
-"aus einem früheren Monat":"за один из прошлых месяцев",
 "{1} selbst":"{1} лично",
 "Diese Person selbst":"Этот человек лично"}

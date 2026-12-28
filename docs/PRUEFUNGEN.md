@@ -748,7 +748,7 @@ Qualitätstor Punkt 3 (13.12.2026, Bewertung geändert durch David am 14.12.2026
 
 ## Klick-Ziele
 
-Auftrag David 27.12.2026: Jeder Klick führt dorthin, wo er soll. `test/test-klick-ziele.js` (Marke `[klick-ziele]`), Ablauf `klick-ziele.yml` (zwölf Teile, bei Änderungen an der Oberfläche).
+Auftrag David 27.12.2026: Jeder Klick führt dorthin, wo er soll. `test/test-klick-ziele.js` (Marke `[klick-ziele]`), Ablauf `klick-ziele.yml` (zwanzig Teile, bei Änderungen an der Oberfläche). Jeder verschiedene Knopf mindestens einmal, am Handy und am PC (David 28.12.2026); jede Antwort im Antrag und im Check: ausgewählt, weiter, „Zurück“ mit behaltener Antwort. Die Auswertung nennt „verschiedene Knöpfe / geklickt / nie geklickt“ und ist rot, wenn etwas ohne begründete Ausnahme (`ausnahmen` in der Tabelle) ungeklickt bleibt.
 
 | Datei | Inhalt |
 |---|---|

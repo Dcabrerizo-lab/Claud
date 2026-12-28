@@ -7759,6 +7759,7 @@
 "Du hast angegeben, dass du eine feste Wohnung hast.":"Tu as indiqué que tu as un logement fixe.",
 "Hast du alle Angaben schon geändert? Dann wähle „Nein“.":"Tu as déjà changé toutes les informations ? Alors choisis « Non ».",
 "Vorher: {1}. Jetzt: {2}. Hast du alle Angaben schon geändert? Dann wähle „Nein“.":"Avant : {1}. Maintenant : {2}. Tu as déjà changé toutes les informations ? Alors choisis « Non ».",
+"aus einem früheren Monat":"d’un mois précédent",
 "Lade die leeren Formulare herunter und wähle alle auf einmal aus. Danach füllt SoLo sie aus.":"Télécharge les formulaires vides et choisis-les tous en une fois. Ensuite, SoLo les remplit.",
 "Ohne amtliche Formulare weiter":"Continuer sans les formulaires officiels",
 "Nicht erkannt: {1}":"Non reconnu : {1}",
@@ -7814,6 +7815,5 @@
 "(erst die offenen Fragen beantworten)":"(réponds d’abord aux questions ouvertes)",
 "{1} (erst die offenen Fragen beantworten)":"{1} (réponds d’abord aux questions ouvertes)",
 "Solange etwas fehlt, trägt SoLo nur deinen Namen, dein Geburtsdatum, deine Anschrift und deine Telefonnummer ein. Ist alles beantwortet, füllt SoLo den ganzen Antrag aus.":"Tant qu’il manque quelque chose, SoLo inscrit seulement ton nom, ta date de naissance, ton adresse et ton numéro de téléphone. Quand tu as répondu à tout, SoLo remplit toute la demande.",
-"aus einem früheren Monat":"d’un mois précédent",
 "{1} selbst":"{1} en personne",
 "Diese Person selbst":"Cette personne elle-même"}

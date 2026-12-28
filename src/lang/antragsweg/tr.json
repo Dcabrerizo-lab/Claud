@@ -7759,6 +7759,7 @@
 "Du hast angegeben, dass du eine feste Wohnung hast.":"Sabit bir konutun olduğunu belirttin.",
 "Hast du alle Angaben schon geändert? Dann wähle „Nein“.":"Tüm bilgileri zaten değiştirdin mi? O zaman “Hayır”ı seç.",
 "Vorher: {1}. Jetzt: {2}. Hast du alle Angaben schon geändert? Dann wähle „Nein“.":"Önce: {1}. Şimdi: {2}. Tüm bilgileri zaten değiştirdin mi? O zaman “Hayır”ı seç.",
+"aus einem früheren Monat":"önceki bir aydan",
 "Lade die leeren Formulare herunter und wähle alle auf einmal aus. Danach füllt SoLo sie aus.":"Boş formları indir ve hepsini tek seferde seç. Sonra SoLo onları doldurur.",
 "Ohne amtliche Formulare weiter":"Resmî formlar olmadan devam et",
 "Nicht erkannt: {1}":"Tanınmadı: {1}",
@@ -7814,6 +7815,5 @@
 "(erst die offenen Fragen beantworten)":"(önce açık soruları yanıtla)",
 "{1} (erst die offenen Fragen beantworten)":"{1} (önce açık soruları yanıtla)",
 "Solange etwas fehlt, trägt SoLo nur deinen Namen, dein Geburtsdatum, deine Anschrift und deine Telefonnummer ein. Ist alles beantwortet, füllt SoLo den ganzen Antrag aus.":"Bir şey eksik olduğu sürece SoLo yalnızca adını, doğum tarihini, adresini ve telefon numaranı yazar. Her şey yanıtlanınca SoLo başvurunun tamamını doldurur.",
-"aus einem früheren Monat":"önceki bir aydan",
 "{1} selbst":"{1} kendisi",
 "Diese Person selbst":"Bu kişinin kendisi"}

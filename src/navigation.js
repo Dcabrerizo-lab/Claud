@@ -40,8 +40,7 @@ var Navigation = (function () {
   }
 
   // ---------- Ebenen und Verlauf ----------
-  var app = null, st = [], k = 0, sitzung = '', warte = null, spaet = null, geplant = false, stumm = false, zurueckLauf = false, tiefer = -1e9; // tiefer: wann zuletzt ein Eintrag dazukam
-  function jetzt() { return typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now(); }
+  var app = null, st = [], k = 0, sitzung = '', warte = null, neuUm = 0, spaet = null, geplant = false, stumm = false, zurueckLauf = false;
   function zustand(e, i) { return { solo: sitzung, i: i, t: e.tiefe, p: e.pfad }; }
   function adresse(e) { return '#' + String(e.pfad).split('/')[0]; }
   function setze(art, e, i) { try { history[art](zustand(e, i), '', adresse(e)); } catch (x) { /* ohne Verlauf (z. B. file: in alten WebViews) */ } }
@@ -68,7 +67,17 @@ var Navigation = (function () {
     if (!e.isConnected) e = !b ? null : a.n < 0 ? b : b.querySelectorAll(KNOPF)[a.n]; // Seite inzwischen neu gezeichnet
     return e && e.getClientRects().length ? e : null;
   }
-  function merkeKlick(ev) { try { klick = { pfad: ebene().pfad, y: rollen(), anker: ankerVon(ev.target), vg: vorgang(), frei: !(ev.target && ev.target.closest && ev.target.closest(KEINZURUECK)) }; } catch (x) { klick = null; } }
+  // Jeder neue Klick beendet das Nachstellen der Stelle: Sonst rollte SoLo die nächste Seite, wenn jemand gleich weitertippt (Fund 28.12.2026)
+  function merkeKlick(ev) { stelle.nr++; try { klick = { pfad: ebene().pfad, y: rollen(), anker: ankerVon(ev.target), vg: vorgang(), frei: !(ev.target && ev.target.closest && ev.target.closest(KEINZURUECK)) }; merkeBlatt(ev.target); } catch (x) { klick = null; } }
+  // Seiten in einem offenen Antrag sind keine eigene Ebene: Stelle je Seite merken. Nach „Weiter“ beginnt die Seite beim Zurückgehen wie bisher oben (Fund 28.12.2026, Test [erg-rueckweg])
+  var blatt = {}, blattVor = '';
+  function blattSeite() { var b = document.getElementById('aw'), h = b && !b.hidden && b.querySelector('h2'), A = window.AntragswegApp; return h && A && A.offenId ? A.offenId() + '|' + h.textContent : ''; }
+  function merkeBlatt(z) { var s = blattSeite(), k = s && z && z.closest && z.closest(KNOPF); if (!k || !k.closest('#aw') || k.closest('[data-nav-zurueck]')) return; var F = window.Antragsfragen, schluss = F && F.seite && /^schluss/.test(String(F.seite() || '')); if (k.classList.contains('aw-weiter') && !schluss) delete blatt[s]; else blatt[s] = klick; }
+  function blattZurueck(von) { if (von !== ebene().pfad) { blatt = {}; return; } var alt = blattVor, bis = Date.now() + 800;
+    (function warte() { // manche Seiten zeichnen sich erst nach dem Laden der Vordrucke
+      var s = blattSeite(), k = blatt[s]; if (s === alt && Date.now() < bis) { setTimeout(warte, 30); return; } if (k && s !== alt) { delete blatt[s]; stelle(k); }
+    })();
+  }
   // s = { y, anker, vg }. Mehrmals, weil sich Listen am PC erst danach zeichnen; aber nur, solange niemand sonst gerollt hat (Person, Rollbalken, Sprung der App). Nach der ersten Runde
   // (fest = false) zählt zweierlei noch nicht als fremdes Rollen: ein Sprung ganz nach oben (die App rollt oft selbst an den Anfang) und eine Seite, die sich gerade erst aufbaut: Dann hat sich
   // auch der Platz des Knopfs auf der Seite verschoben (ort). Steht er noch, wo er war, hat jemand gerollt
@@ -76,6 +85,7 @@ var Navigation = (function () {
     if (!s || (s.vg !== undefined && s.vg !== vorgang())) return; var zeiten = [0, 60, 100, 150], ist = -1, ort = null, fest = false, lauf = ++stelle.nr, pfad = ebene().pfad;
     (function los() {
       if (lauf !== stelle.nr || ebene().pfad !== pfad || (window.Menue && window.Menue.offen())) return; // Menü schon offen: nicht dazwischenfunken
+      if (s.anker && s.anker.el.isConnected && window.PcAnsicht && window.PcAnsicht.fragenFuer) window.PcAnsicht.fragenFuer(s.anker.el);
       var e = ankerDa(s.anker), da = e ? rollen() + e.getBoundingClientRect().top : null, z = e ? da - s.anker.top : s.y, f = document.activeElement;
       if (ist >= 0 && Math.abs(rollen() - ist) > 2 && (fest || (rollen() > 2 && da !== null && ort !== null && Math.abs(da - ort) <= 2))) return;
       try { if (Math.abs(rollen() - z) > 2) window.scrollTo(0, z); if (e && (!f || f === document.body || !f.getClientRects().length)) e.focus({ preventScroll: true }); } catch (x) { return; }
@@ -90,7 +100,7 @@ var Navigation = (function () {
   // einmal einsetzen, beim Weg über Menü oder Logo vergessen (Fund 28.12.2026, Test [erg-rueckweg])
   var quer = {};
   function merkeQuer(cur, e) { if (!klick || zurueckLauf || e.pfad === cur.pfad) return; if (!klick.frei) quer = {}; else if (klick.pfad === cur.pfad) quer[cur.pfad] = klick; }
-  function querZurueck(von) { var p = ebene().pfad, s = quer[p]; if (p === von || !s) return; delete quer[p]; stelle(s); }
+  function querZurueck(von) { blattZurueck(von); var p = ebene().pfad, s = quer[p]; if (p === von || !s) return; delete quer[p]; stelle(s); }
   function gleich(a, b) { return a && b && a.pfad === b.pfad && a.tiefe === b.tiefe; }
 
   // Stand der App mit dem Verlauf abgleichen. nachVor: nach Vorwärts nicht zurückspringen, nur ersetzen.
@@ -106,7 +116,7 @@ var Navigation = (function () {
     if (!(hs && hs.solo === sitzung) && app.folgtAdresse && app.folgtAdresse()) return;
     if (!(hs && hs.solo === sitzung)) { k++; st.length = k; st[k] = e; setze('replaceState', e, k); return; }
     if (gleich(e, cur)) { if (location.hash !== adresse(e)) setze('replaceState', e, k); return; }
-    if (e.tiefe > cur.tiefe) { if (klick && klick.pfad === cur.pfad) cur.stelle = klick; k++; st.length = k; st[k] = e; setze('pushState', e, k); tiefer = jetzt(); return; }
+    if (e.tiefe > cur.tiefe) { if (klick && klick.pfad === cur.pfad) cur.stelle = klick; k++; st.length = k; st[k] = e; neuUm = Date.now(); setze('pushState', e, k); return; }
     if (!nachVor) merkeQuer(cur, e);
     if (e.tiefe === cur.tiefe || nachVor || k === 0) { st[k] = e; setze('replaceState', e, k); return; }
     // höher: im Verlauf zurück bis zum Eintrag dieser Ebene (größter Eintrag mit Tiefe <= neue Tiefe)
@@ -143,13 +153,13 @@ var Navigation = (function () {
     var n = s.i, sp = spaet; spaet = null;
     if (sp && n === sp.j && n < k) { k = n; st[k] = sp.e; setze('replaceState', sp.e, k); abgleich(false); return; }
     if (n < k) {
-      var schritte = k - n, alt = st[n], von = ebene().pfad; k = n; st[n] = { pfad: s.p, tiefe: s.t };
-      // „Zurück“ genau in dem Augenblick, in dem die neue Seite ihren Eintrag bekommt: Der Browser rechnet noch vom alten Eintrag aus und springt zwei weit. Gemeint war eine Ebene
-      // (Fund 28.12.2026: aus der Sprachwahl bis in den Antrag, das nächste Zurück warf aus dem Antrag; Test [zurueck-gleichzeitig])
-      if (schritte > 1 && jetzt() - tiefer < 400) schritte = 1;
+      // „Zurück“ gedrückt, bevor der letzte Schritt im Verlauf stand (langsames Handy): Der Browser zählt vom Eintrag davor und landet eins zu weit. Die Person hat einmal gedrückt, also nur eine Ebene
+      // (Fund 28.12.2026: aus der Sprachwahl bis in die Antragsauswahl statt in den Antrag, Test [nav-ruecksprung]). Ein Sprung über den Verlauf des Browsers kommt nie so kurz nach dem Tipp
+      var schritte = k - n > 1 && Date.now() - neuUm < 400 ? k - n - 1 : k - n, alt = st[n], jetzt = ebene(), von = jetzt.pfad, offen = klick && klick.frei && klick.pfad === st[k].pfad && jetzt.tiefe > st[k].tiefe ? klick : null; /* offen: Schritt noch gar nicht vermerkt */
+      k = n; st[n] = { pfad: s.p, tiefe: s.t };
       for (var i = 0; i < schritte; i++) if (!eineEbeneHoch()) break;
       if (alt && alt.stelle && ebene().pfad === alt.pfad) { st[n].stelle = alt.stelle; stelle(alt.stelle); }
-      zurueckLauf = true; try { abgleich(false); } finally { zurueckLauf = false; } querZurueck(von);
+      zurueckLauf = true; try { abgleich(false); } finally { zurueckLauf = false; } querZurueck(von); if (offen && ebene().pfad === offen.pfad) stelle(offen);
     } else if (n > k) {
       k = n; st[n] = { pfad: s.p, tiefe: s.t };
       if (app.vor) try { app.vor(String(s.p).replace(BLATT, '').replace(STUFE, '')); } catch (x) { /* Ebene nicht mehr da */ }
@@ -157,7 +167,7 @@ var Navigation = (function () {
     }
   }
   // Erst das offene Menü (src/menue.js), dann offene Blätter und Dialoge schließen, dann eine Ebene hoch (ohne Zwischenabgleich; der folgt danach)
-  function eineEbeneHoch() { if (typeof window !== 'undefined' && window.Menue && window.Menue.zu()) return true; stumm = true; try { return !!((app.schliessen && app.schliessen()) || (typeof window !== 'undefined' && window.Design && window.Design.hoch && window.Design.hoch()) || (stufen() && window.Stufen.hoch()) || app.hoch()); } finally { stumm = false; } }
+  function eineEbeneHoch() { blattVor = blattSeite(); if (typeof window !== 'undefined' && window.Menue && window.Menue.zu()) return true; stumm = true; try { return !!((app.schliessen && app.schliessen()) || (typeof window !== 'undefined' && window.Design && window.Design.hoch && window.Design.hoch()) || (stufen() && window.Stufen.hoch()) || (typeof window !== 'undefined' && window.Arbeitsplatz && window.Arbeitsplatz.hoch && window.Arbeitsplatz.hoch()) || app.hoch()); } finally { stumm = false; } }
   // Die App meldet einen Wechsel der Ansicht: sofort abgleichen (Adresse stimmt gleich), außer mitten in „eine Ebene hoch“
   function melde() { abgleich(false); }
   // Zurück-Knopf, Android-Taste, Rand-Wischen: eine Ebene hoch. false: schon ganz oben (Start)
@@ -211,7 +221,7 @@ var Navigation = (function () {
   }
 
   return {
-    kopfHtml: kopfHtml, kopf: kopf, vorlage: vorlage, init: init, zurueck: zurueck, melde: melde, planen: planen, abgleich: abgleich, stelle: stelle, anker: ankerVon, letzter: function () { return klick; }, // zuletzt angetippter Knopf mit seiner Stelle (für src/schritte.js)
+    kopfHtml: kopfHtml, kopf: kopf, vorlage: vorlage, init: init, zurueck: zurueck, melde: melde, planen: planen, abgleich: abgleich, stelle: stelle, vorgang: vorgang, anker: ankerVon, letzter: function () { return klick; }, // zuletzt angetippter Knopf mit seiner Stelle (für src/schritte.js)
    
     tiefe: function () { return st[k] ? st[k].tiefe : 0; },
     pfad: function () { return app ? String(app.ebene().pfad) : ''; }, // wo man gerade ist, z. B. briefe/jc (src/spaeter.js)

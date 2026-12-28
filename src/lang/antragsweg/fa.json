@@ -7759,6 +7759,7 @@
 "Du hast angegeben, dass du eine feste Wohnung hast.":"نوشته‌اید که خانه ثابتی دارید.",
 "Hast du alle Angaben schon geändert? Dann wähle „Nein“.":"آیا همه اطلاعات را از قبل تغییر داده‌اید؟ پس «نه» را انتخاب کنید.",
 "Vorher: {1}. Jetzt: {2}. Hast du alle Angaben schon geändert? Dann wähle „Nein“.":"قبلاً: {1}. اکنون: {2}. آیا همه اطلاعات را از قبل تغییر داده‌اید؟ پس «نه» را انتخاب کنید.",
+"aus einem früheren Monat":"از یکی از ماه‌های قبل",
 "Lade die leeren Formulare herunter und wähle alle auf einmal aus. Danach füllt SoLo sie aus.":"فرم‌های خالی را دانلود کنید و همه را یک‌باره انتخاب کنید. بعد SoLo آن‌ها را پر می‌کند.",
 "Ohne amtliche Formulare weiter":"ادامه بدون فرم‌های رسمی",
 "Nicht erkannt: {1}":"شناخته نشد: {1}",
@@ -7814,6 +7815,5 @@
 "(erst die offenen Fragen beantworten)":"(اول به پرسش‌های باز پاسخ دهید)",
 "{1} (erst die offenen Fragen beantworten)":"{1} (اول به پرسش‌های باز پاسخ دهید)",
 "Solange etwas fehlt, trägt SoLo nur deinen Namen, dein Geburtsdatum, deine Anschrift und deine Telefonnummer ein. Ist alles beantwortet, füllt SoLo den ganzen Antrag aus.":"تا وقتی چیزی کم است، SoLo فقط نام، تاریخ تولد، نشانی و شماره تلفن شما را می‌نویسد. وقتی به همه پرسش‌ها پاسخ دهید، SoLo تمام درخواست را پر می‌کند.",
-"aus einem früheren Monat":"از یکی از ماه‌های قبل",
 "{1} selbst":"خود {1}",
 "Diese Person selbst":"خود این شخص"}

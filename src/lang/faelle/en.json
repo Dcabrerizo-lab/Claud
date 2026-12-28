@@ -23,6 +23,7 @@
  "bw.keine": "none",
  "bw.gesp": "unlock first",
  "bw.st.neu": "New",
+ "bw.st.arbeit": "In progress",
  "bw.st.gesp": "Locked",
  "bw.plus": "+{n}",
  "bw.f.heute": "today",
@@ -63,5 +64,6 @@
  "bw.m.pflege": "Care",
  "bw.m.bescheid": "Decision",
  "bw.nurFristen": "Only cases with an open deadline",
+ "bw.ohneFrist": "No case has an open deadline.",
  "bw.alle": "Show all cases"
 }

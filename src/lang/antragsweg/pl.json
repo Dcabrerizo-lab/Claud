@@ -7759,6 +7759,7 @@
 "Du hast angegeben, dass du eine feste Wohnung hast.":"Podano, że masz stałe mieszkanie.",
 "Hast du alle Angaben schon geändert? Dann wähle „Nein“.":"Wszystkie dane są już zmienione? Wybierz „Nie”.",
 "Vorher: {1}. Jetzt: {2}. Hast du alle Angaben schon geändert? Dann wähle „Nein“.":"Wcześniej: {1}. Teraz: {2}. Wszystkie dane są już zmienione? Wybierz „Nie”.",
+"aus einem früheren Monat":"z wcześniejszego miesiąca",
 "Lade die leeren Formulare herunter und wähle alle auf einmal aus. Danach füllt SoLo sie aus.":"Pobierz puste formularze i wybierz wszystkie naraz. Potem SoLo je wypełni.",
 "Ohne amtliche Formulare weiter":"Dalej bez urzędowych formularzy",
 "Nicht erkannt: {1}":"Nie rozpoznano: {1}",
@@ -7814,6 +7815,5 @@
 "(erst die offenen Fragen beantworten)":"(najpierw odpowiedz na otwarte pytania)",
 "{1} (erst die offenen Fragen beantworten)":"{1} (najpierw odpowiedz na otwarte pytania)",
 "Solange etwas fehlt, trägt SoLo nur deinen Namen, dein Geburtsdatum, deine Anschrift und deine Telefonnummer ein. Ist alles beantwortet, füllt SoLo den ganzen Antrag aus.":"Dopóki czegoś brakuje, SoLo wpisuje tylko twoje imię i nazwisko, datę urodzenia, adres i numer telefonu. Gdy na wszystko odpowiesz, SoLo wypełni cały wniosek.",
-"aus einem früheren Monat":"z wcześniejszego miesiąca",
 "{1} selbst":"{1} osobiście",
 "Diese Person selbst":"Ta osoba osobiście"}

@@ -7759,6 +7759,7 @@
 "Du hast angegeben, dass du eine feste Wohnung hast.":"You stated that you have a fixed home.",
 "Hast du alle Angaben schon geändert? Dann wähle „Nein“.":"Have you already changed all the details? Then choose “No”.",
 "Vorher: {1}. Jetzt: {2}. Hast du alle Angaben schon geändert? Dann wähle „Nein“.":"Before: {1}. Now: {2}. Have you already changed all the details? Then choose “No”.",
+"aus einem früheren Monat":"from an earlier month",
 "Lade die leeren Formulare herunter und wähle alle auf einmal aus. Danach füllt SoLo sie aus.":"Download the empty forms and select them all at once. SoLo then fills them in.",
 "Ohne amtliche Formulare weiter":"Continue without official forms",
 "Nicht erkannt: {1}":"Not recognised: {1}",
@@ -7814,6 +7815,5 @@
 "(erst die offenen Fragen beantworten)":"(answer the open questions first)",
 "{1} (erst die offenen Fragen beantworten)":"{1} (answer the open questions first)",
 "Solange etwas fehlt, trägt SoLo nur deinen Namen, dein Geburtsdatum, deine Anschrift und deine Telefonnummer ein. Ist alles beantwortet, füllt SoLo den ganzen Antrag aus.":"As long as something is missing, SoLo only enters your name, date of birth, address and phone number. Once everything is answered, SoLo fills in the whole application.",
-"aus einem früheren Monat":"from an earlier month",
 "{1} selbst":"{1} themself",
 "Diese Person selbst":"This person themself"}

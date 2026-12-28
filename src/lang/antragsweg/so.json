@@ -7759,6 +7759,7 @@
 "Du hast angegeben, dass du eine feste Wohnung hast.":"Waxaad sheegtay inaad leedahay guri joogto ah.",
 "Hast du alle Angaben schon geändert? Dann wähle „Nein“.":"Horay ma u beddeshay dhammaan xogta? Markaa dooro “Maya”.",
 "Vorher: {1}. Jetzt: {2}. Hast du alle Angaben schon geändert? Dann wähle „Nein“.":"Hore: {1}. Hadda: {2}. Horay ma u beddeshay dhammaan xogta? Markaa dooro “Maya”.",
+"aus einem früheren Monat":"bil hore",
 "Lade die leeren Formulare herunter und wähle alle auf einmal aus. Danach füllt SoLo sie aus.":"Soo deji foomamka madhan oo dhammaantood hal mar dooro. Kadib SoLo ayaa buuxinaya.",
 "Ohne amtliche Formulare weiter":"Sii wad iyada oo aan foomam rasmi ah jirin",
 "Nicht erkannt: {1}":"Lama aqoonsan: {1}",
@@ -7814,6 +7815,5 @@
 "(erst die offenen Fragen beantworten)":"(marka hore ka jawaab su’aalaha furan)",
 "{1} (erst die offenen Fragen beantworten)":"{1} (marka hore ka jawaab su’aalaha furan)",
 "Solange etwas fehlt, trägt SoLo nur deinen Namen, dein Geburtsdatum, deine Anschrift und deine Telefonnummer ein. Ist alles beantwortet, füllt SoLo den ganzen Antrag aus.":"Inta wax ka maqan yihiin, SoLo wuxuu qoraa oo keliya magacaaga, taariikhda dhalashadaada, cinwaankaaga iyo lambarka taleefankaaga. Marka wax walba laga jawaabo, SoLo wuxuu buuxiyaa codsiga oo dhan.",
-"aus einem früheren Monat":"bil hore",
 "{1} selbst":"{1} qudhiisa/qudheeda",
 "Diese Person selbst":"Qofkan qudhiisa"}

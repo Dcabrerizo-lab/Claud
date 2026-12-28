@@ -23,6 +23,7 @@
  "bw.keine": "aucun",
  "bw.gesp": "déverrouiller d’abord",
  "bw.st.neu": "Nouveau",
+ "bw.st.arbeit": "En cours",
  "bw.st.gesp": "Verrouillé",
  "bw.plus": "+{n}",
  "bw.f.heute": "aujourd’hui",
@@ -63,5 +64,6 @@
  "bw.m.pflege": "Soins",
  "bw.m.bescheid": "Décision",
  "bw.nurFristen": "Uniquement les cas avec un délai en cours",
+ "bw.ohneFrist": "Aucun cas n’a de délai en cours.",
  "bw.alle": "Afficher tous les cas"
 }
