@@ -39,6 +39,8 @@ jobs:
           - { name: webkit-web, browser: webkit, breite: '390', reise: 'allein', mehr: '--web' }
           - { name: firefox, browser: firefox, breite: '1366', reise: 'allein,pause,zahlen,person,update' }
           - { name: selbstprobe, browser: chromium, breite: '390', selbst: ja }
+          - { name: selbstprobe-fehler-1, browser: chromium, selbst: '1/2' }
+          - { name: selbstprobe-fehler-2, browser: chromium, selbst: '2/2' }
     name: Liefer-Test ${{ matrix.lauf.name }}
     steps:
       - uses: actions/checkout@v7
@@ -62,8 +64,11 @@ jobs:
       - name: Selbstprobe
         if: matrix.lauf.selbst == 'ja'
         run: node tools/liefer-test.js "$RUNNER_TEMP/vorher.html" --erwarte test/daten/liefer-selbstprobe.json --reise pause,zahlen,person --breite 390 --ordner liefer
+      - name: Selbstprobe an eingebauten Fehlern
+        if: matrix.lauf.selbst && matrix.lauf.selbst != 'ja'
+        run: node tools/liefer/selbstprobe.js --vorher "$RUNNER_TEMP/vorher.html" --teil ${{ matrix.lauf.selbst }} --ordner liefer
       - name: Reisen
-        if: matrix.lauf.selbst != 'ja'
+        if: ${{ !matrix.lauf.selbst }}
         run: node tools/liefer-test.js "$RUNNER_TEMP/SoLo.html" --vorher "$RUNNER_TEMP/vorher.html" --browser ${{ matrix.lauf.browser }} --breite ${{ matrix.lauf.breite }} --reise ${{ matrix.lauf.reise }} ${{ matrix.lauf.mehr }} --ordner liefer
       - name: Bericht
         if: always()

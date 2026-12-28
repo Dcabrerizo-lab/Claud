@@ -1,0 +1,9 @@
+{
+ "hinweis": "Selbstprobe des Liefer-Tests, zweiter Teil: absichtlich eingebaute Fehler. Jede Reise braucht mindestens einen Eintrag; sie muss an ihm rot werden, sonst zählt sie nicht. tools/liefer/selbstprobe.js baut den Fehler in eine Kopie des Quelltexts ein, baut die Datei und lässt nur diese Reise laufen. nur: Anträge (LIEFER_NUR). muster: Text des ernsten Fundes.",
+ "fehler": [
+  { "id": "kind-geburtstag", "reise": "allein", "nur": "kindergeld", "datei": "src/kindergeld-antrag.js", "alt": "t('frueher', p.geburtsname); t('geb', K.datumLage(p.geb, 'vor', tag))", "neu": "t('frueher', p.geburtsname); t('geb', K.datumLage(ich.geb, 'vor', tag))", "muster": "Anlage-Kind.*Geburtsdatum des Kindes", "was": "In der Anlage Kind steht der Geburtstag der Mutter" },
+  { "id": "zweites-kind", "reise": "paar", "nur": "kindergeld", "datei": "src/kindergeld-antrag.js", "alt": "var p = l[nr].p, k = p.kg, reihe", "neu": "var p = l[0].p, k = p.kg, reihe", "muster": "fuer-Ida.*Vorname des Kindes = Ida", "was": "In der Anlage des zweiten Kindes stehen die Angaben des ersten" },
+  { "id": "kreuz-vertauscht", "reise": "rente", "nur": "wohngeld", "datei": "src/wohngeld-antrag.js", "alt": "x(k + (v === 'ja' ? 'j' : 'n')); }, g = function (v, p)", "neu": "x(k + (v === 'ja' ? 'n' : 'j')); }, g = function (v, p)", "muster": "Wohngeld.*da, aber nicht erwartet: ja ", "was": "Ja und Nein im Wohngeldantrag vertauscht" },
+  { "id": "alte-angaben-weg", "reise": "update", "datei": "src/antragsweg-app.js", "alt": "var AKTE = 'lotse.akte',", "neu": "var AKTE = 'lotse.akte2',", "muster": "Neue Datei", "was": "Die neue Datei findet die Antworten im Antrag aus der alten nicht" }
+ ]
+}
