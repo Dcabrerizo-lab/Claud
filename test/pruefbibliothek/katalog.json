@@ -1196,7 +1196,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-anzeige.js"
+    "test/test-anzeige.js#anzeige-rechnung"
    ],
    "fassungen": [
     "start"
@@ -4499,6 +4499,44 @@
    "risiko": "hoch",
    "test": [
     "test/test-kinderzahl.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-erg-inhalt",
+   "bereich": "Bedienung",
+   "pruefung": "Ergebnisseite mit Zeilen: 240 Zufallshaushalte in 13 Sprachen, jede Leistung genau einmal in der Liste ihrer Stufe, Betrag, Stelle, Hinweis, Entweder-oder, Knopf und Zahl vollständig, ernste Hinweise nie zugeklappt, Ergebnisblatt mit denselben Hinweisen [erg-inhalt]",
+   "herkunft": "Auftrag David 28.12.2026 (Ergebnisseite: alles berücksichtigen, übersichtlich, keine Fehler)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-anzeige.js#erg-inhalt"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-erg-zeilen",
+   "bereich": "Bedienung",
+   "pruefung": "Ergebnisseite im Browser: Zeile mit Tastatur und Vorlesen [erg-zeile], Rückweg zur selben Zeile an derselben Stelle [erg-rueckweg], „Genauer rechnen“ oben, wenn die Einstufung unsicher ist [genau-oben], Drucken aufgeklappt",
+   "herkunft": "Auftrag David 28.12.2026 (Ergebnisseite: alles berücksichtigen, übersichtlich, keine Fehler)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-ergebnis-zeilen.js"
    ],
    "fassungen": [
     "start"

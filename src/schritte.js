@@ -620,13 +620,29 @@ var Schritte = (function () {
   }
 
   function renderErgebnis() {
-    var ot = kurz ? offeneTief() : [];
-    // Erstes Ergebnis nach dem kurzen Kern: „Genauer rechnen“ stellt die übrigen Fragen (die Karten zeigen ohne sie schon die vorsichtige Seite)
-    box.innerHTML = '<div class="pa-kopf sf-kopf"><div class="pa-zeile nav-kopf">' + zurKnopf() + '</div></div>' +
-      (ot.length ? '<div class="sf-genau"><p>' + esc(ot.length === 1 ? t('sf.genau.t1') : t('sf.genau.t', { n: ot.length })) + '</p>' + knopf('btn ghost', esc(t('sf.genau.btn')), ' id="sfGenau"') + '</div>' : '');
+    box.innerHTML = '<div class="pa-kopf sf-kopf"><div class="pa-zeile nav-kopf">' + zurKnopf() + '</div></div>';
     box.querySelector('#sfZurueck').addEventListener('click', function () { geheZu('uebersicht'); });
-    var g = box.querySelector('#sfGenau');
-    if (g) g.addEventListener('click', function () { tief = true; var o = offeneTief()[0]; geheZu(o ? o.id : 'ergebnis'); });
+  }
+  // Erstes Ergebnis nach dem kurzen Kern: „Genauer rechnen“ stellt die übrigen Fragen (die Karten zeigen ohne sie schon die vorsichtige Seite). Der Kasten steht unter
+  // den Listen (#ergGenau, src/app.js kartenHtml). Kann eine offene Frage die Einstufung einer Hilfe ändern, steht der Satz auch oben (#genauOben, 28.12.2026)
+  function genauZeigen() {
+    var z = document.getElementById('ergGenau'), o = document.getElementById('genauOben'), ot = kurz && weg === 'schritt' && pos === 'ergebnis' ? offeneTief() : [];
+    var satz = esc(ot.length === 1 ? t('sf.genau.t1') : t('sf.genau.t', { n: ot.length })), oben = ot.length > 0 && unsicher(ot);
+    var los = function () { tief = true; var f = offeneTief()[0]; geheZu(f ? f.id : 'ergebnis'); };
+    if (z) {
+      z.hidden = !ot.length; z.innerHTML = ot.length ? '<div class="sf-genau"><p>' + satz + '</p>' + knopf('btn ghost', esc(t('sf.genau.btn')), ' id="sfGenau"') + '</div>' : '';
+      if (ot.length) z.querySelector('#sfGenau').addEventListener('click', los);
+    }
+    if (o) {
+      o.hidden = !oben; o.innerHTML = oben ? satz + ' ' + knopf('linkbtn', esc(t('sf.genau.btn')), ' id="sfGenauOben"') : '';
+      if (oben) o.querySelector('#sfGenauOben').addEventListener('click', los);
+    }
+  }
+  // Ändert eine Antwort auf eine der offenen Fragen die Stufe einer Hilfe oder den voraussichtlichen Weg?
+  function unsicher(fragen) {
+    if (!ctx.bewerte) return false;
+    var s = S(), st = JSON.stringify(s), stufen = function (x) { var e = ctx.bewerte(x); return JSON.stringify([e.results.map(function (r) { return [r.id, r.level]; }), e.wege && e.wege.lage]); };
+    try { var basis = stufen(s); return fragen.some(function (f) { return opts(f, s).some(function (a) { var c = JSON.parse(st); c[f.id] = a[0]; return stufen(c) !== basis; }); }); } catch (e) { return false; }
   }
 
   // Zeichnen und Klassen an der App setzen: sf-an = Formular ausblenden, sf-erg = Ergebnis zeigen
@@ -643,7 +659,7 @@ var Schritte = (function () {
     else if (!Object.keys(ja).length) liste().forEach(function (f) { ja[f.id] = true; }); // Angaben aus dem Formular (oder Beispiel): alle gezeigten Fragen gelten als beantwortet
     if (wahl) renderWahl();
     else if (!schritt) {
-      box.innerHTML = ''; leisteEinsetzen();
+      box.innerHTML = ''; leisteEinsetzen(); genauZeigen();
       if (ctx.nachRender) ctx.nachRender();
       if (fokus) { var fk = ctx.formKopf(); if (fk) { fk.setAttribute('tabindex', '-1'); fk.focus({ preventScroll: true }); } }
       return;
@@ -655,7 +671,7 @@ var Schritte = (function () {
       else renderFrage(fr(pos));
       app.classList.toggle('sf-frage', (pos !== 'uebersicht' || !!nurB) && pos !== 'ergebnis');
     }
-    leisteEinsetzen();
+    leisteEinsetzen(); genauZeigen();
     // Frageseite: oben nur „Zurück“ und Fortschritt (UX-Audit A, Aufgabe 1). Wegwahl, Kurzer Check und „Angaben löschen“ stehen auf
     // der Startwahl, in „Deine Angaben“ und im Ergebnis; auf der Frage bleibt die Leiste im Dokument, aber verborgen.
     // Ergebnis (UX-Benchmark 1.12.2026, Nr. 3): keine Werkzeugleiste über dem Ergebnis; sie steht eine Seite zurück in „Deine Angaben“
@@ -741,7 +757,7 @@ var Schritte = (function () {
       zurUeb = false; geheZu(ziel); return true;
     },
     kannAngeben: function (ids) { return weg === 'schritt' && !(ctx.kurzAn && ctx.kurzAn()) && liste().some(function (f) { return ids.indexOf(f.id) >= 0; }); },
-    kurz: function () { return kurz; },
+    kurz: function () { return kurz; }, genauZeigen: function () { if (ctx) genauZeigen(); },
     // Zurück-Taste (Android): einen Schritt zurück; false, wenn es im Ablauf nichts zurückzugehen gibt
     zurueck: function () {
       if (weg !== 'schritt' || (ctx.kurzAn && ctx.kurzAn())) return false;

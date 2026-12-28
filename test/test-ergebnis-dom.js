@@ -88,7 +88,7 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
   if (o2.wege && (o2.wege.lage === 'aVor' || o2.wege.lage === 'bUeblich')) {
     const vor = o2.wege.lage === 'aVor' ? o2.wege.a : o2.wege.b, anders = o2.wege.lage === 'aVor' ? o2.wege.b : o2.wege.a;
     check('Karten des voraussichtlichen Wegs oben, nicht im Rahmen', vor.every((id) => $('c-' + id) && !$('c-' + id).closest('#wege')));
-    check('Anderer Weg in der Karte „Entweder – oder“ nach den Karten', anders.every((id) => !!d.querySelector('#wege #c-' + id)) && /^Entweder – oder: /.test($('h-wege').textContent), $('h-wege').textContent);
+    check('Anderer Weg: Zeile mit „oder …“, Kasten „Entweder – oder“ vor den Listen', anders.every((id) => !!d.querySelector('#c-' + id + ' .weg-oder-z')) && vor.every((id) => !d.querySelector('#c-' + id + ' .weg-oder-z')) && !!($('wege').compareDocumentPosition(d.querySelector('.erg-liste')) & w.Node.DOCUMENT_POSITION_FOLLOWING) && /^Entweder – oder: /.test($('h-wege').textContent), $('h-wege').textContent);
     check('Nächster Schritt nennt den Antrag', /^Als Erstes: /.test($('naechst').querySelector('p').textContent) && woerter($('naechst').textContent) <= 60, $('naechst').textContent);
     check('Kopfsatz nennt jetzt den Betrag des voraussichtlichen Wegs', /\d[\s\u202f]*€/.test(kopfSatz(d)), kopfSatz(d));
   } else check('Fall hat einen voraussichtlichen Weg', false, JSON.stringify(o2.wege));
@@ -226,7 +226,7 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
       ({ w, d, errors } = fall4(name, st)); await warte(40);
       const n = d.getElementById('naechst'), h = n && n.querySelector('h3'), knoepfe = n ? n.querySelectorAll('button') : [], T = '[erg-kasten] ' + name + ': ', alles = d.getElementById('v-leistungen').textContent;
       check(T + 'Satz steht genau einmal, als Überschrift des Kastens', !!h && /^Am meisten bringt dir: /.test(h.textContent) && alles.split('Am meisten bringt dir').length === 2 && d.getElementById('resSatz').hidden && !d.getElementById('resSatz').textContent, h && h.textContent);
-      check(T + 'Kasten ist das Erste über den Karten, Hinweise darunter', d.getElementById('cards').firstElementChild === n && (!d.getElementById('together') || n.nextElementSibling === d.getElementById('together')));
+      check(T + 'Kasten ist das Erste über den Karten, Hinweise darunter', d.getElementById('cards').firstElementChild === n && (!d.getElementById('together') || n.nextElementSibling === d.getElementById('achtung') && d.getElementById('achtung').contains(d.getElementById('together'))));
       check(T + 'genau ein Hauptknopf', knoepfe.length === 1 && knoepfe[0].textContent === L[name === 'fehlt' ? 'erg.angeben' : 'akt.antrag'], [...knoepfe].map((x) => x.textContent).join('|'));
       check(T + 'höchstens 60 Wörter', woerter(n.textContent) <= 60, woerter(n.textContent));
       const we = w.__solo.eval().wege, b = we && (we.lage === 'aVor' ? we.aBetrag : we.lage === 'bUeblich' ? we.bBetrag : null);

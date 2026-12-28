@@ -10,7 +10,7 @@
 /* exported PcAnsicht */
 var PcAnsicht = (function () {
   'use strict';
-  var ctx = null, breit = null, planung = null, gewaehlt = '', letzter = { start: '', schritte: '', erg: '', seiten: '' }, alleFragen = false, selbstAuf = '', vorher = '', fall = '', zahlen = { stand: '', n: {} };
+  var ctx = null, breit = null, planung = null, gewaehlt = '', auf = {}, letzter = { start: '', schritte: '', erg: '', seiten: '' }, alleFragen = false, selbstAuf = '', vorher = '', fall = '', zahlen = { stand: '', n: {} };
   function $(id) { return document.getElementById(id); }
   function t(k, p) { return ctx.t(k, p); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -21,7 +21,7 @@ var PcAnsicht = (function () {
   function leeren(id, was) { var b = $(id); letzter[was] = ''; if (b && (b.firstChild || !b.hidden)) { b.textContent = ''; b.hidden = true; } }
   function planen() { if (!planung) planung = setTimeout(function () { planung = null; zeichnen(); }, 0); }
   function zeichnen() {
-    if (!ctx || !$('pcStart')) return; var ein = an(), a = ctx.ansicht(), app = $('app'), b = false; if (a !== 'leistungen' || fall !== ctx.vorgang()) { alleFragen = false; fall = ctx.vorgang(); } klasse(document.documentElement, 'pc-rs', ein);
+    if (!ctx || !$('pcStart')) return; var ein = an(), a = ctx.ansicht(), app = $('app'), b = false; if (a !== 'leistungen' || fall !== ctx.vorgang()) { if (fall !== ctx.vorgang()) { vorher = ''; gewaehlt = ''; auf = {}; } alleFragen = false; fall = ctx.vorgang(); } klasse(document.documentElement, 'pc-rs', ein);
     if (ein && a === 'start') start(); else leeren('pcStart', 'start');
     seitenliste(app, a); b = beraterErg(app, a); var zs = !b && zweisprachig(app, a); klasse(app, 'pc-fragen', (b || zs) && alleFragen); klasse(app, 'pc-zs-erg', zs && !alleFragen);
     if (ein && a === 'leistungen' && app.classList.contains('sf-frage')) schritte(); else if ((b || zs) && alleFragen) zurueckLeiste(); else if (zs) fragenLeiste(); else leeren('pcSchritte', 'schritte');
@@ -94,13 +94,21 @@ var PcAnsicht = (function () {
 
   // ---------- Ergebnis: Liste links, Karte rechts ----------
   function karte(id) { return $('c-' + id); }
-  function frei() { klasse($('app'), 'pc-liste-an', false); gewaehlt = ''; [].forEach.call(document.querySelectorAll('.pc-aus'), function (e) { e.classList.remove('pc-aus'); }); }
+  function frei() { klasse($('app'), 'pc-liste-an', false); if (gewaehlt) vorher = gewaehlt; gewaehlt = ''; // Rückkehr zeigt wieder dieselbe Karte
+ [].forEach.call(document.querySelectorAll('.pc-aus'), function (e) { e.classList.remove('pc-aus'); }); [].forEach.call(document.querySelectorAll('#cards details[data-pc]'), function (g) { g.removeAttribute('data-pc'); g.open = false; }); }
   function ergebnis(ber) {
-    var l = ctx.ergebnis().filter(function (x) { return !!karte(x.id); }); if (!l.length) { leeren('pcErg', 'erg'); frei(); return; } if (!l.some(function (x) { return x.id === gewaehlt; })) gewaehlt = l[0].id; klasse($('app'), 'pc-liste-an', true); anwenden(l);
-    var o = ber ? fehlend() : null, vl = ber && ctx.vorlaeufig ? ctx.vorlaeufig() : [], wgS = ber && ctx.wgGenau ? ctx.wgGenau(null) : null, b = neu('pcErg', 'erg', [l, gewaehlt, !!ber, o, vl, wgS, $('cards').textContent.length]); if (!b) return; b.setAttribute('aria-label', t('pc.liste')); var ul = el('ul', 'pc-hilfen');
-    l.forEach(function (x) { var li = el('li'), k = knopf('pc-hilfe', null, function () { waehlen(x.id, true); }, 'pcE-' + x.id), n = el('span', 'pc-hilfe-t'); if (x.id === gewaehlt) k.setAttribute('aria-current', 'true'); n.appendChild(el('b', '', x.name)); n.appendChild(el('span', x.stufe === 'ja' ? 'pc-gut' : 'pc-offen', x.stufeText)); k.appendChild(n); var hb = karte(x.id).querySelector('.head2'), bt = hb ? hb.textContent.split(' · ')[0].trim() : ''; if (/€/.test(bt) && bt.length < 32) k.appendChild(el('span', 'pc-hilfe-b', bt)); // Betrag wie auf der Karte
-      li.appendChild(k); ul.appendChild(li); });
-    ul.addEventListener('keydown', function (e) { var k = [].slice.call(ul.querySelectorAll('button')), i = k.indexOf(document.activeElement), j = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : -1; if (i < 0 || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return; e.preventDefault(); if (k[j]) k[j].focus(); }); b.appendChild(ul);
+    var l = ctx.ergebnis().filter(function (x) { return !!karte(x.id); }); if (!l.length) { leeren('pcErg', 'erg'); frei(); return; } if (!l.some(function (x) { return x.id === gewaehlt; })) gewaehlt = l.some(function (x) { return x.id === vorher; }) ? vorher : l[0].id; klasse($('app'), 'pc-liste-an', true); anwenden(l);
+    var o = ber ? fehlend() : null, vl = ber && ctx.vorlaeufig ? ctx.vorlaeufig() : [], wgS = ber && ctx.wgGenau ? ctx.wgGenau(null) : null, b = neu('pcErg', 'erg', [l, gewaehlt, !!ber, o, vl, wgS, $('cards').textContent.length]); if (!b) return; b.setAttribute('aria-label', t('pc.liste'));
+    // Gruppen wie am Handy: „Wahrscheinlich“ offen, „Möglich“ zum Aufklappen (offen, wenn dort die gewählte Hilfe steht oder nichts wahrscheinlich ist). „Schon vorhanden“ bleibt rechts zugeklappt
+    ['ja', 'vielleicht'].forEach(function (s) {
+      var a = l.filter(function (x) { return x.stufe === s; }), ul = el('ul', 'pc-hilfen'), titel, d; if (!a.length) return; titel = a[0].stufeText + ' (' + a.length + ')'; ul.setAttribute('aria-label', titel);
+      if (s === 'ja') { b.appendChild(el('h3', 'pc-gr', titel)); b.appendChild(ul); }
+      else { d = el('details', 'pc-grd'); d.id = 'pcG-' + s; d.appendChild(el('summary', 'pc-gr', titel)); d.appendChild(ul); d.open = !!auf[s] || (auf[s] == null && $('gr-' + s) && $('gr-' + s).hasAttribute('data-std')) || a.some(function (x) { return x.id === gewaehlt; }); d.querySelector('summary').addEventListener('click', function () { auf[s] = !d.open; }); b.appendChild(d); }
+      a.forEach(function (x) { zeile(x, ul); });
+    });
+    function zeile(x, ul) { var li = el('li'), k = knopf('pc-hilfe', null, function () { waehlen(x.id, true); }, 'pcE-' + x.id), n = el('span', 'pc-hilfe-t'); if (x.id === gewaehlt) k.setAttribute('aria-current', 'true'); n.appendChild(el('b', '', x.name)); k.appendChild(n); var hb = karte(x.id).querySelector('.head2'), hf = hb && hb.classList.contains('h2-fest') ? hb.textContent.trim() : '', wo = karte(x.id).querySelector('.weg-oder-z'), bz = hb && hb.querySelector('.h2-b'), bt = bz ? bz.textContent.trim() : ''; if (wo) n.appendChild(el('span', '', wo.textContent)); if (hf) n.appendChild(el('span', 'pc-offen', hf)); if (bt) k.appendChild(el('span', 'pc-hilfe-b', bt)); // Betrag wie auf der Karte
+      li.appendChild(k); ul.appendChild(li); }
+    b.onkeydown = function (e) { var k = [].slice.call(b.querySelectorAll('.pc-hilfe')).filter(function (x) { return !x.closest('details:not([open])'); }), i = k.indexOf(document.activeElement), j = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : -1; if (i < 0 || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return; e.preventDefault(); if (k[j]) k[j].focus(); };
     if (ber) { // Fachkraft: Texte deutsch wie im übrigen Arbeitsplatz
       if (o) { var fp = el('div', 'pc-fehlt'); fp.id = 'pcFehlt'; fp.appendChild(el('b', '', 'Fehlt noch:')); fp.lang = 'de'; o.felder.forEach(function (f) { var fk = knopf('pc-link', t('erg.f.' + f), function () { springe(o.id, [f]); }, 'pcF-' + f); fk.lang = ctx.lang().replace(/-e$/, ''); fp.appendChild(fk); }); b.appendChild(fp); }
       if (vl.length) { // Vermögen offen: vorläufige Beträge, deutlich getrennt von den Karten
@@ -132,7 +140,8 @@ var PcAnsicht = (function () {
   }
   function anwenden(l) {
     l.forEach(function (x) { var c = karte(x.id); klasse(c, 'pc-aus', x.id !== gewaehlt); if (x.id === gewaehlt) { var d = c.querySelector('details.karte'); if (d && !d.open) { selbstAuf = x.id; d.open = true; } var m = $('mappeKnopf'); if (m) klasse(m, 'pc-aus', !!c.querySelector('.karte-antrag .btn')); } }); // ein Knopf „Antrag vorbereiten“ reicht
-    [].forEach.call(document.querySelectorAll('#cards .weg-gruppe'), function (g) { var k = g.querySelectorAll('article.card'); klasse(g, 'pc-aus', k.length > 0 && [].every.call(k, function (c) { return c.classList.contains('pc-aus'); })); });
+    // Die Zeilen stehen in Listen je Stufe (src/app.js kartenHtml): Hier ist die Liste links, rechts nur die gewählte Karte. Zugeklappte Gruppen gehen dafür auf (data-pc: nicht der Nutzer)
+    [].forEach.call(document.querySelectorAll('#cards #gr-vielleicht'), function (g) { if (!g.open) { g.setAttribute('data-pc', ''); g.open = true; } });
   }
   function waehlen(id, fokus) { if (!karte(id)) return; gewaehlt = id; ergebnis(beraterErg($('app'), ctx.ansicht())); if (fokus) { var s = karte(id).querySelector('summary'); if (s) { try { s.focus({ preventScroll: true }); karte(id).scrollIntoView({ block: 'nearest' }); } catch (e) { s.focus(); } } } }
   // Suche nach einer Leistung oder der Antragsmappe: Die Liste (und im Fall der Arbeitsplatz) steht erst nach dem nächsten Zeichnen, bis dahin ist die Karte noch nicht gewählt. Sonst blieb
