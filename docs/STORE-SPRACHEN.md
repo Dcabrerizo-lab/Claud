@@ -61,7 +61,7 @@ Wichtig: SoLo ist eine Orientierung, keine Rechtsberatung. Über deinen Anspruch
 
 Quellen: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ist keine App einer Behörde.
 ```
-(2.280 Zeichen)
+(2.272 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -129,7 +129,7 @@ Important: SoLo gives guidance, not legal advice. The office in charge decides o
 
 Sources: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo is not a government app.
 ```
-(2.375 Zeichen)
+(2.364 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -197,7 +197,7 @@ Tüm eyaletler. SoLo birçok yardım için yetkili kurumu posta koduna göre adr
 
 Kaynaklar: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo bir devlet kurumunun uygulaması değildir.
 ```
-(2.276 Zeichen)
+(2.268 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -265,7 +265,7 @@ Wohngeld,Kindergeld,Bürgergeld,Almanya,sosyal yardım,çocuk parası,kira yard�
 
 المصادر: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ليس تطبيقًا لجهة حكومية.
 ```
-(2.031 Zeichen)
+(2.022 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -333,7 +333,7 @@ SoLo пишет неформальные заявления на немецко�
 
 Источники: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo — не приложение государственного органа.
 ```
-(2.405 Zeichen)
+(2.393 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -401,7 +401,7 @@ SoLo пише неформальні заяви німецькою. Так дл�
 
 Джерела: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo — не застосунок державного органу.
 ```
-(2.378 Zeichen)
+(2.366 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -469,7 +469,7 @@ Ważne: SoLo daje orientację, nie jest poradą prawną. O twoim prawie decyduje
 
 Źródła: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo nie jest aplikacją urzędu.
 ```
-(2.482 Zeichen)
+(2.473 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -537,7 +537,7 @@ Important: SoLo oferă orientare, nu consultanță juridică. Despre dreptul tă
 
 Surse: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo nu este o aplicație a unei autorități.
 ```
-(2.535 Zeichen)
+(2.528 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -605,7 +605,7 @@ Important : SoLo est une orientation, pas un conseil juridique. C’est le servi
 
 Sources : gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo n’est pas une application d’une administration.
 ```
-(2.675 Zeichen)
+(2.658 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -673,7 +673,7 @@ SoLo درخواست‌های غیررسمی به آلمانی می‌نویسد.
 
 منابع: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo اپلیکیشن یک اداره دولتی نیست.
 ```
-(2.163 Zeichen)
+(2.156 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -741,7 +741,7 @@ SoLo درخواست‌های غیررسمی به آلمانی می‌نویسد.
 
 منابع: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo برنامه یک اداره دولتی نیست.
 ```
-(2.166 Zeichen)
+(2.159 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -809,7 +809,7 @@ SoLo په آلماني ژبه غیر رسمي غوښتنلیکونه لیکي. �
 
 سرچینې: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo د کومې دولتي ادارې اپلیکیشن نه دی.
 ```
-(2.189 Zeichen)
+(2.178 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -877,7 +877,7 @@ Muhiim: SoLo waa hage, ma aha talo sharci. Xafiiska mas'uulka ah ayaa go'aamiya 
 
 Ilaha: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ma aha app hay'ad dowladeed.
 ```
-(2.677 Zeichen)
+(2.670 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 

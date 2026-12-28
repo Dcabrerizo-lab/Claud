@@ -92,7 +92,7 @@ Wichtig: SoLo ist eine Orientierung, keine Rechtsberatung. Über deinen Anspruch
 
 Quellen: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ist keine App einer Behörde.
 ```
-(3.674 Zeichen)
+(3.642 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
