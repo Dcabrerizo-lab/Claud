@@ -126,7 +126,7 @@ var LeistungenBekannt = (function () {
     var f = wissen(k.a, k.tag).filter(function (y) { return passt(z, y, i, k.a); })[0], s = f && soll(z, f); return leer(s) ? [] : [{ wert: SAMMEL[antrag + ':' + id] ? [s = id] : s, dazu: !!SAMMEL[antrag + ':' + id], aus: f.aus, teile: f.art === 'pflege' || !NAME[f.art] || f.art === 'offen' ? '' : NAME[f.art] }];
   }
   // Hauptantrag beim Jobcenter (src/akte.js widersprueche, Karte in src/antragsweg.js): Steht in einem anderen Antrag eine Leistung, die hier bei niemandem angetippt ist?
-  // H = { blatt, jnFragen, einnahmen, kindergeldFragen } aus src/akte.js → [{ id, seite, was, wer: [Stelle], beantwortet, bekannt }]. Geld für ein Kind unter 15 steht bei einem Elternteil
+  // H = { blatt, jnFragen, einnahmen, kindergeldFragen } aus src/akte.js → [{ id, seite, wer: [Stelle, bei der die Antwort steht], von: Stelle, deren Angabe bekannt ist | null, beantwortet, bekannt }]. Geld für ein Kind unter 15 steht bei einem Elternteil
   var HA = { rente: 'Renten', kiz: 'Kinderzuschlag', uvg: 'Unterhaltsvorschuss', bafoeg: 'BAfoeG', bab: 'BAB', abg: 'Ausbildungsgeld', uebergang: 'Übergangsgeld', wohngeld: 'Wohngeld', sozialhilfe: 'Sozialhilfe', alg: 'Arbeitslosengeld', krankengeld: 'Krankengeld', elterngeld: 'Elterngeld', unterhalt: 'Unterhalt' };
   function hauptantrag(a, tag, H) {
     var pp = a.personen || [], bl = pp.map(function (p, i) { return H.blatt(p, i, tag); }), er = pp.map(function (_, i) { return i; }).filter(function (i) { return /^(HA|WEP)$/.test(bl[i] || ''); }), w = wissen(a, tag).filter(function (f) { return f.aus !== '*' && (f.i === null || bl[f.i]); }), aus = [];
@@ -134,7 +134,7 @@ var LeistungenBekannt = (function () {
       var gefragt = function (i) { return H.jnFragen(pp[i], bl[i], tag).some(function (q) { return q[0] === id; }); }; l.forEach(function (f) { var wer = f.i !== null && gefragt(f.i) ? [f.i] : f.i === null || ersatz ? er.filter(gefragt) : []; melden(id, seite, f, wer, function (i) { return (pp[i].jn || {})[id]; }); }); };
     var melden = function (id, seite, f, wer, wert) {
       if (!wer.length || wer.some(function (i) { return wert(i) === 'ja'; }) || aus.some(function (x) { return x.id === id && x.wer.join() === wer.join(); })) return; var key = ['abgleich:hauptantrag', id, wer.map(function (i) { return pp[i].id || ''; }).join('+')].join(':'), m = marke([f]); if (FB().istWeg(a, key, m)) return;
-      aus.push({ id: id, seite: seite, wer: wer, beantwortet: wer.every(function (i) { return wert(i) === 'nein'; }), bekannt: { text: text(['hauptantrag'], f), kurz: kurz(f), key: key, marke: m } });
+      aus.push({ id: id, seite: seite, wer: wer, von: f.i, beantwortet: wer.every(function (i) { return wert(i) === 'nein'; }), bekannt: { text: text(['hauptantrag'], f), kurz: kurz(f), key: key, marke: m } });
     };
     w.forEach(function (f) { var x = HA[f.art]; if (!x || f.stand !== 'bekommt') return; melden(x, 'einnahmen', f, f.i !== null && er.indexOf(f.i) >= 0 ? [f.i] : er, function (i) { var l = H.einnahmen(pp[i]); return l.indexOf(x) >= 0 ? 'ja' : l.length ? 'nein' : ''; }); });
     jn('asylblg', 'aufenthalt', w.filter(function (f) { return f.art === 'asylblg' && f.stand === 'bekommt'; })); jn('bezug3Jahre', 'frueher', w.filter(function (f) { return /^(ggeld|sozialhilfe)$/.test(f.art) && f.stand === 'bekommt'; }), true);

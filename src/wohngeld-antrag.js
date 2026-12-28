@@ -171,10 +171,10 @@ var WohngeldAntrag = (function () {
   function heim(a) { return (a.wg || {}).ichBin === 'heim' && wohnArt(a) === 'miete'; } // Fragen 23 bis 29 gelten im Heim nicht
 
   // Bayern Nr. 19: Pflegegrad und Grad der Behinderung aus einem anderen Antrag (src/leistungen-bekannt.js) nur nach „Stimmt das noch?“. a.wg.frei[Kennung] = { da: ja|nein, wert }; ändert sich die Angabe, wird neu gefragt
-  function freiWert(p) { var L = typeof LeistungenBekannt !== 'undefined' ? LeistungenBekannt : typeof require === 'function' ? require('./leistungen-bekannt.js') : null; return L ? L.freibetrag(p) : null; }
+  function freiWert(p) { if (!p) return null; var L = typeof LeistungenBekannt !== 'undefined' ? LeistungenBekannt : typeof require === 'function' ? require('./leistungen-bekannt.js') : null; return L ? L.freibetrag(p) : null; }
   function freiKennung(f) { return f.pg + '|' + f.gdb; }
-  function freiAntwort(a, p) { var f = freiWert(p), o = ((a.wg || {}).frei || {})[p.id] || {}; return f && o.wert === freiKennung(f) ? jn(o.da) : ''; }
-  function freiSetzen(a, p, v) { var w = a.wg = a.wg || {}, f = freiWert(p); w.frei = w.frei || {}; if (jn(v) && f) w.frei[p.id] = { da: v, wert: freiKennung(f) }; else delete w.frei[p.id]; }
+  function freiAntwort(a, p) { if (!p) return ''; var f = freiWert(p), o = ((a.wg || {}).frei || {})[p.id] || {}; return f && o.wert === freiKennung(f) ? jn(o.da) : ''; }
+  function freiSetzen(a, p, v) { if (!p) return; var w = a.wg = a.wg || {}, f = freiWert(p); w.frei = w.frei || {}; if (jn(v) && f) w.frei[p.id] = { da: v, wert: freiKennung(f) }; else delete w.frei[p.id]; }
 
   // ---------- Was noch fehlt: [{ id, seite, person? }] ----------
   function fehlende(a, tag, land) {

@@ -219,7 +219,7 @@ var Antragsweg = (function () {
     });
     // Leistung aus einem anderen Antrag, die hier bei niemandem steht (Akte.ausAnderen). Was unten schon „Übernehmen“ anbietet, nicht doppelt
     A().ausAnderen(a, tag()).filter(function (x) { return x.seite === seite && !(x.seite === 'einnahmen' && x.wer.some(function (i) { return geldFehlt(i).some(function (y) { return y.wert.indexOf(x.id) >= 0; }); })); }).forEach(function (x) {
-      var k = el('div', 'aw-karte aw-check'), r2 = el('div', 'aw-reihe'); k.setAttribute('data-aw-fakt', x.bekannt.key); k.appendChild(el('p', '', x.id === 'kindergeld' ? x.bekannt.text : x.bekannt.kurz)); if (x.id !== 'kindergeld') k.appendChild(el('p', 'aw-klein', 'Tippe unten an, auf wen das zutrifft.')); k.appendChild(r2);
+      var k = el('div', 'aw-karte aw-check'), r2 = el('div', 'aw-reihe'); k.setAttribute('data-aw-fakt', x.bekannt.key); if (x.von !== null && a.personen.length > 1) k.appendChild(el('h3', '', rufname(x.von))); k.appendChild(el('p', '', x.id === 'kindergeld' ? x.bekannt.text : x.bekannt.kurz)); if (x.id !== 'kindergeld') k.appendChild(el('p', 'aw-klein', 'Tippe unten an, auf wen das zutrifft.')); k.appendChild(r2);
       r2.appendChild(knopf('aw-chip', x.beantwortet ? 'Meine Antwort hier stimmt' : 'Stimmt nicht mehr', function () { LB().bestaetigt(a, x.bekannt); sichern(); zeichnen('h'); })); b.appendChild(k);
     });
   }
