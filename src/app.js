@@ -1462,7 +1462,8 @@
   function zeile2Html(r) {
     var o = zeile2Teile(r), z = function (x) { return esc(beratung ? x : Fmt.ohnePara(x)); }, m = esc(imMonat()), b = o.betrag ? z(o.betrag) : '';
     if (b && m && b.indexOf(m) >= 0) b = b.replace(m, '<span class="h2-m">' + m + '</span>');
-    return '<p class="head2' + (o.fest ? ' h2-fest' : '') + '">' + (o.grund ? '<span class="h2-r">' + z(o.grund) + (o.betrag || o.stelle ? ' · ' : '') + '</span>' : '') + (b ? '<span class="h2-b">' + b + '</span>' : '') +
+    // Vorbehalt (h2-g, z. B. „Einkommen eher zu niedrig“) steht schon in der zugeklappten Zeile, sonst läse man den Betrag ohne ihn (28.12.2026, Test [erg-zeile])
+    return '<p class="head2' + (o.fest ? ' h2-fest' : o.grund ? ' h2-vor' : '') + '">' + (o.grund ? '<span class="h2-g">' + z(o.grund) + '</span>' + (o.betrag || o.stelle ? '<span class="h2-r"> · </span>' : '') : '') + (b ? '<span class="h2-b">' + b + '</span>' : '') +
       (o.stelle ? '<span class="h2-r">' + (b ? ' · ' : '') + z(o.stelle) + '</span>' : '') + '</p>';
   }
   // Alles, was für ein genaueres Ergebnis fehlt, auf einmal nennen (ohne die fehlt.*-Zeilen der Karte doppelt)
@@ -1605,11 +1606,20 @@
     wegOder = wegOderZeilen(wege);
     var stufe = function (l) { return k.passt.filter(function (r) { return r.level === l; }); }, ja = stufe('ja');
     // „Möglich“ steht offen, wenn nichts wahrscheinlich ist oder der Kasten oben eine mögliche Hilfe nennt (sonst fände man sie nicht)
-    var zuerst = (/data-antrag="([^"]*)"/.exec(naechster) || [])[1], moegl = stufe('vielleicht');
-    var listen = gruppeHtml('ja', ja) + gruppeHtml('vielleicht', moegl, !ja.length || moegl.some(function (r) { return r.id === zuerst; })) + gruppeHtml('na', stufe('na'));
+    var oben = obenGenannt(results, wege, naechster), moegl = stufe('vielleicht');
+    var listen = gruppeHtml('ja', ja) + gruppeHtml('vielleicht', moegl, !ja.length || moegl.some(function (r) { return oben.indexOf(r.id) >= 0; })) + gruppeHtml('na', stufe('na'));
     wegOder = {};
     // „Genauer rechnen“ steht unter den Listen (#ergGenau, gefüllt von Schritte.genauZeigen)
     return naechster + beachtenHtml(wege) + listen + '<div id="ergGenau" class="erg-genau" hidden></div>' + (fest ? '' : knopf) + reste + (fest ? knopf : '');
+  }
+  // Hilfen, die oben beim Namen genannt sind: Knopf und Überschrift im Kasten „Nächster Schritt“, die zwei Wege und die ernsten Hinweise. Sie stehen darunter immer sichtbar (Test [erg-inhalt])
+  var HINWEIS_NENNT = { 'z.uvgZuerst': ['uvg', 'kiz'], 'z.hluWg': ['hlu', 'wohngeld'], 'z.zuk.alg': ['alg1', 'ggeld', 'wohngeld', 'kiz'], 'z.zuk.kg': ['krankengeld', 'ggeld', 'wohngeld', 'kiz'], 'z.zuk.eg': ['elterngeld', 'ggeld', 'wohngeld', 'kiz'] };
+  function obenGenannt(results, wege, naechster) {
+    var ids = [(/data-antrag="([^"]*)"/.exec(naechster) || [])[1]], top = meistSatz({ results: results, wege: wege }) ? meistTop({ results: results, wege: wege }) : null;
+    if (top && top.id) ids.push(top.id);
+    if (wege) ids = ids.concat(wege.a, wege.b);
+    beachten.forEach(function (z) { ids = ids.concat(HINWEIS_NENNT[z[0]] || []); });
+    return ids;
   }
   // Eine Liste je Stufe. „Wahrscheinlich“ ist immer offen; die anderen sind zugeklappt, „Möglich“ steht offen, wenn nichts wahrscheinlich ist
   function gruppeHtml(l, liste, auf) {
@@ -1632,12 +1642,16 @@
   // „Nächster Schritt“ (≤ 60 Wörter, UX-Benchmark Nr. 3): fehlen Angaben für eine passende Karte, zuerst diese angeben; sonst der Antrag
   // für die Leistung mit dem höchsten geschätzten Betrag (oder die erste wahrscheinliche mit Antrag) und wo man ihn stellt.
   function naechsterHtml(results, wege) {
-    var k = kartenReihe(results), felder = [], ids = [], meist = meistSatz({ results: results, wege: wege });
-    k.passt.forEach(function (r) { if (r.level !== 'ja' && r.level !== 'vielleicht') return; var ff = fehltFelder(r).filter(function (f) { return f !== 'unterhalt'; }); /* nur für den Unterhaltsvorschuss nötig: steht an seiner Karte, hält den nächsten Schritt nicht auf */ ff.forEach(function (f) { if (felder.indexOf(f) < 0) felder.push(f); }); if (ff.length) ids.push(r.id); });
-    var box = function (txt, knopfHtml) { return '<section class="naechst' + (meist ? ' mit-meist' : '') + '" id="naechst" aria-labelledby="h-naechst"><h3 id="h-naechst">' + esc(meist || t('erg.next.h')) + '</h3>' + (txt ? '<p>' + txt + '</p>' : '') + knopfHtml + '</section>'; };
+    var k = kartenReihe(results), felder = [], ids = [], uh = '', meist = meistSatz({ results: results, wege: wege });
+    k.passt.forEach(function (r) { if (r.level !== 'ja' && r.level !== 'vielleicht') return; var ff = fehltFelder(r).filter(function (f) { if (f === 'unterhalt') uh = r.id; return f !== 'unterhalt'; }); ff.forEach(function (f) { if (felder.indexOf(f) < 0) felder.push(f); }); if (ff.length) ids.push(r.id); });
+    // Unterhalt offen: Die Antwort entscheidet, ob Unterhaltsvorschuss passt (uvg in src/rules.js), und senkt andere Beträge. Darum steht das auch oben, als kleine Zeile unter dem
+    // Hauptknopf: Der nächste Schritt wartet nicht darauf. Fehlt noch mehr, steht der Unterhalt mit in derselben Liste (Test [erg-inhalt])
+    var unterhalt = function () { return uh && !felder.length ? '<p class="naechst-fehlt" id="naechstUnterhalt">' + esc(fehltText(['unterhalt'])) + '.' + (angebenGeht(['unterhalt']) ? ' <button type="button" class="linkbtn" data-angeben="' + esc(uh) + '" data-felder="unterhalt">' + esc(t('erg.angeben')) + '</button>' : '') + '</p>' : ''; };
+    var box = function (txt, knopfHtml) { return '<section class="naechst' + (meist ? ' mit-meist' : '') + '" id="naechst" aria-labelledby="h-naechst"><h3 id="h-naechst">' + esc(meist || t('erg.next.h')) + '</h3>' + (txt ? '<p>' + txt + '</p>' : '') + knopfHtml + unterhalt() + '</section>'; };
     var antrag = function (id) { return '<p class="btns"><button type="button" class="btn" id="mappeMake" data-antrag="' + esc(id) + '">' + esc(t('akt.antrag')) + '</button></p>'; }; // leere id: Mappe mit offener Wahl des Wegs
     if (felder.length) {
-      felder = ['einkommen', 'miete', 'vermoegen'].filter(function (f) { return felder.indexOf(f) >= 0; });
+      if (uh) felder.push('unterhalt');
+      felder = ['einkommen', 'miete', 'vermoegen', 'unterhalt'].filter(function (f) { return felder.indexOf(f) >= 0; });
       return box(esc(t('erg.next.fehlt', { liste: felder.map(function (f) { return t('erg.f.' + f); }).join(', ') })),
         angebenGeht(felder) ? '<p class="btns"><button type="button" class="btn" data-angeben="' + esc(ids[0]) + '" data-felder="' + esc(felder.join(' ')) + '">' + esc(t('erg.angeben')) + '</button></p>' : '');
     }
@@ -1650,7 +1664,7 @@
     if (wege && wege.ohneSumme && vor) r = g(wege[vor][0]); // Betrag des Wegs offen (Rules.hoechstens): der Weg bleibt der nächste Schritt, Test [unterhalt-bis]
     if ((top && top.beide) || (wege && wege.ohneSumme && !vor)) return box(esc(t('erg.next.antrag', { was: wegName(wege, 'a') + ' ' + t('weg.oder') + ' ' + wegName(wege, 'b') })), antrag(''));
     if (!r || !antragMoeglich(r)) r = k.passt.filter(function (x) { return x.level === 'ja' && antragMoeglich(x) && !(wege && !vor && wege.a.concat(wege.b).indexOf(x.id) >= 0); })[0] || null;
-    if (!r) return meist ? box('', '') : '';
+    if (!r) return meist || uh ? box('', '') : '';
     // Unterhaltsvorschuss zuerst oder gleichzeitig mit dem Kinderzuschlag (Hinweis z.uvgZuerst, § 6a Abs. 3 Satz 4 BKGG): der nächste Schritt
     // darf dem Hinweis darüber nicht widersprechen (Reifeprüfung 13.12.2026)
     var uvg = g('uvg'), mitKiz = r.id === 'kiz' || !!(top && top.seite && (top.seite === 'a' ? wege.a : wege.b).indexOf('kiz') >= 0 && r.id === (top.seite === 'a' ? wege.a : wege.b)[0]);
@@ -1745,9 +1759,11 @@
     return kand[0];
   }
   function meistSatz(out) {
-    var top = meistTop(out);
-    // Steht an einer Zeile ein höherer fester Betrag (Pflegegeld nach Pflegegrad), wäre „Am meisten“ daneben falsch: dann der Kasten „Nächster Schritt“ ohne diesen Satz
-    if (top && !out.results.every(function (r) { var f = r.level === 'ja' && r.id !== top.id ? festMonat(r) : null; return !f || f.eur <= top.b.hi.eur; })) return '';
+    var top = meistTop(out), w = out.wege;
+    // Steht irgendwo auf der Seite ein höherer Betrag, wäre „Am meisten“ daneben falsch: dann der Kasten „Nächster Schritt“ ohne diesen Satz. Das gilt für feste Beträge (Pflegegeld nach
+    // Pflegegrad), für mögliche Hilfen und für einen Weg, dessen Vergleich offen ist (Fund 28.12.2026: Kindergeld 1.295 € genannt, Kinderzuschlag bis 1.490 € darunter). Test [erg-inhalt]
+    if (top && !out.results.every(function (r) { if (r.id === top.id || (r.level !== 'ja' && r.level !== 'vielleicht')) return true; var f = festMonat(r), b = betragVon(r); return Math.max(f ? f.eur : 0, b ? b.hi.eur : 0) <= top.b.hi.eur; })) return '';
+    if (top && !top.seite && !top.beide && w && [w.aBetrag, w.bBetrag].some(function (b) { return b && b.hi.eur > top.b.hi.eur; })) return '';
     return top ? t(faelleAn() ? 'bw.res.meist' : 'res.meist', { was: top.was, betrag: wegBetrag(top.b) }) : '';
   }
   function kopfErgebnis(ja, passend, out) {

@@ -669,7 +669,9 @@ var Schritte = (function () {
   // den Listen (#ergGenau, src/app.js kartenHtml). Kann eine offene Frage die Einstufung einer Hilfe ändern, steht der Satz auch oben (#genauOben, 28.12.2026)
   function genauZeigen() {
     var z = document.getElementById('ergGenau'), o = document.getElementById('genauOben'), ot = kurz && weg === 'schritt' && pos === 'ergebnis' ? offeneTief() : [];
-    var satz = esc(ot.length === 1 ? t('sf.genau.t1') : t('sf.genau.t', { n: ot.length })), oben = ot.length > 0 && unsicher(ot);
+    var satz = esc(ot.length === 1 ? t('sf.genau.t1') : t('sf.genau.t', { n: ot.length })), schon = document.getElementById('naechstUnterhalt');
+    // Steht der offene Unterhalt schon im Kasten „Nächster Schritt“, nennt ihn die Zeile oben nicht noch einmal
+    var rest = schon ? ot.filter(function (f) { return f.id !== 'unterhalt'; }) : ot, oben = rest.length > 0 && unsicher(rest);
     var los = function () { tief = true; var f = offeneTief()[0]; spur = f ? ['ergebnis'] : []; geheZu(f ? f.id : 'ergebnis'); };
     if (z) {
       z.hidden = !ot.length; z.innerHTML = ot.length ? '<div class="sf-genau"><p>' + satz + '</p>' + knopf('btn ghost', esc(t('sf.genau.btn')), ' id="sfGenau"') + '</div>' : '';

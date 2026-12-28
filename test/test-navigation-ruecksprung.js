@@ -23,5 +23,14 @@ const WEGE = { ordner: (s) => leiste(s, 'ordner'), leistungen: (s) => s.$('goLei
   { const mem = { 'lotse.ack': '1' }, s = await neu(mem); WEGE.briefe(s); await warte(5); const tiefe = s.w.Navigation.tiefe(); let p = s.pops; s.w.history.back(); await bis(() => s.pops > p, 3000); await warte(40); ck('Browser-Zurück und Wischen: eine Ebene hoch', tiefe === 1 && wo(s) === 'start', [tiefe, wo(s)]); p = s.pops; s.w.history.forward(); await bis(() => s.pops > p, 3000); await warte(40); ck('Vorwärts öffnet die Ansicht wieder', passt(s, 'briefe'), wo(s));
     ck('Android-Taste: eine Ebene hoch', s.w.Navigation.zurueck() === true && wo(s) === 'start'); await bis(() => !s.w.Navigation.stand().warte, 3000); await warte(40); ck('danach Adresse #start, ganz oben', s.w.location.hash === '#start' && s.w.Navigation.zurueck() === false);
     const h = s.hash; s.w.location.hash = '#briefe'; await bis(() => s.hash > h, 3000); await warte(40); ck('Direktlink #briefe: App folgt', passt(s, 'briefe'), [wo(s), s.w.location.hash]); s.w.close(); }
+  // Nach „Zurück“ rückt die Seite an die alte Stelle, aber nie mehr unter dem Finger weg (Fund 28.12.2026, Firefox: Tipp auf die nächste Kachel ging ins Leere). Rollen und Lage nachgestellt, JSDOM kennt beides nicht
+  for (const [name, tun, soll] of [['niemand tippt', null, 300], ['App springt selbst nach oben', (s, r) => r(0), 300], ['jemand rollt', (s, r) => r(188), 188],
+    ...['pointerdown', 'touchstart', 'wheel', 'keydown'].map((e) => [e, (s, r) => { r(0); s.d.getElementById('goPflege').dispatchEvent(new s.w.Event(e, { bubbles: true })); }, 0])]) {
+    const s = await neu(); let y = 300; Object.defineProperty(s.w, 'scrollY', { get: () => y, configurable: true }); s.w.scrollTo = (a, b) => { y = typeof a === 'object' ? a.top || 0 : b; };
+    s.w.Element.prototype.getClientRects = function () { return [1]; }; const top = s.w.Element.prototype.getBoundingClientRect; s.w.Element.prototype.getBoundingClientRect = function () { return Object.assign({}, top.call(this), { top: 500 - y, bottom: 540 - y }); };
+    const N = s.w.Navigation; N.stelle({ y: 300, anker: { el: s.d.getElementById('goBriefe'), id: 'goBriefe', n: -1, top: 200 }, vg: undefined }); ck('Stelle nach Zurück, ' + name + ': sofort da', y === 300, y);
+    await warte(20); if (tun) tun(s, (z) => { y = z; }); await warte(400); // länger als alle Runden (0, 60, 160, 310 ms)
+    ck('Stelle nach Zurück, ' + name + ': danach ' + soll, y === soll, y); s.w.close();
+  }
   ende();
 })().catch((e) => { ck('Abbruch', false, e.stack); ende(); });
