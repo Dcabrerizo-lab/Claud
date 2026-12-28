@@ -114,15 +114,18 @@ var PersonenStand = (function () {
   // Er gilt nur, solange seitdem nichts eingetragen wurde (Prüftext gleich). Die erste Angabe für die neue Person löscht ihn. So kann nichts Altes und Neues zusammenkommen: Zurück geht nur der ganze Stand oder nichts.
   // Zurück: Auf der Karte stehen wieder genau der alte Name und das alte Geburtsdatum, oder jemand wählt „Nein, ich habe nur etwas berichtigt“. Sind mehrere Karten gewechselt, bleiben die anderen gewechselt.
   // Konto und Nummern liegen getrennt: privatAufheben(), privatZurueck()
-  var innen = false, tief = 0, AUTO = /^(personenStand|anlagenWer|gefragt|gesehen|fragenEntwurf|vorWechsel|menschNr|erzeugt|familienstandPruefen|quelleFuer|quelleNachweis)$/; // merkt sich SoLo selbst, keine Angabe der Person (quelleFuer: woher ein Wert aus Check oder Bescheid stammt)
+  var innen = false, tief = 0, AUTO = /^(personenStand|anlagenWer|gefragt|gesehen|fragenEntwurf|vorWechsel|menschNr|erzeugt|familienstandPruefen|quelleFuer|quelleNachweis|absender|wohnungFuer)$/; // merkt sich SoLo selbst, keine Angabe der Person (quelleFuer: woher ein Wert aus Check oder Bescheid stammt)
   function fuerMensch(p) { return [glatt(txt(txt(p.vor) + ' ' + txt(p.nach))), A().datum(p.geb)]; }
   function draussen(a) { return a.eg && a.eg.aussen ? { aussen: a.eg.aussen } : {}; }
   function alleHier(a) { return alle(a, draussen(a)); }
   // Manche Anträge zeigen ein Kind, das woanders lebt, vorübergehend als 'kindAussen' (src/fragen/verzeichnis.js, mitDemBlick); gemerkt wird immer 'kind'
   function ohneBlick(p) { if (p.rolle === 'kindAussen') p.rolle = 'kind'; }
   function text(a) { var c = kopie(a); (c.personen || []).forEach(ohneBlick); return JSON.stringify(c); }
+  // Was SoLo selbst folgert (src/akte.js, annahme: Merker _auto), ist kein Eintrag, solange es unverändert dasteht
+  function gefolgert(o) { if (!o || !o._auto) return; Object.keys(o._auto).forEach(function (k) { [o, o.jn].forEach(function (z) { if (z && z[k] === o._auto[k]) delete z[k]; }); }); delete o._auto; }
   function abdruck(a) {
-    var c = {}; Object.keys(a).forEach(function (k) { if (!AUTO.test(k)) c[k] = a[k]; }); c = kopie(c); var l = alleHier(c); Object.keys(l).forEach(function (id) { ohneBlick(l[id]); ['vor', 'nach', 'geb', 'hiess', 'ekFuer', 'mensch'].forEach(function (k) { delete l[id][k]; }); });
+    var c = {}; Object.keys(a).forEach(function (k) { if (!AUTO.test(k)) c[k] = a[k]; }); c = kopie(c); [c, c.vermoegen].concat(c.personen || []).forEach(gefolgert); var l = alleHier(c); Object.keys(l).forEach(function (id) { ohneBlick(l[id]); ['vor', 'nach', 'geb', 'hiess', 'ekFuer', 'mensch'].forEach(function (k) { delete l[id][k]; }); });
+    Object.keys(c).forEach(function (k) { var o = c[k]; if (o && typeof o === 'object' && !Array.isArray(o)) { delete o.stand; delete o.standFuer; } }); // „bestätigt am, für wen“ je Antrag: ein Datum, keine Angabe
     var leer = function (o) { if (!o || typeof o !== 'object') return o; if (Array.isArray(o)) { o.forEach(leer); return o; } Object.keys(o).sort().forEach(function (k) { var v = o[k]; delete o[k]; if (v && typeof v === 'object') { leer(v); if (!Object.keys(v).length) return; } if (v !== '' && v != null) o[k] = v; }); return o; }; return JSON.stringify(leer(c)); // Leeres zählt nicht, Reihenfolge auch nicht
   }
   function gueltig(a) { var h = a.vorWechsel; return !!h && typeof h.davor === 'string' && !!h.personen && h.nach === abdruck(a); }
@@ -133,12 +136,16 @@ var PersonenStand = (function () {
   // Vor dem Leeren: Stand merken. Ist schon einer gemerkt und seitdem nichts eingetragen, bleibt der ältere
   function aufheben(a, ids) {
     if (innen || !ids.length) return; if (a.vorWechsel && !tief && !gueltig(a)) delete a.vorWechsel; var l = alleHier(a), h = a.vorWechsel, k = karten(a), eg = ((a.personenStand || {}).eg || {}).karten || {};
-    if (!h) h = a.vorWechsel = { davor: text(a), personen: {}, nach: '' };
+    if (!h) h = a.vorWechsel = { davor: text(a), personen: {}, nach: '', seit: heute() };
     ids.forEach(function (id) {
       var p = l[id]; if (!p || h.personen[id]) return; var m = Array.isArray(p.hiess) && p.hiess.length ? p.hiess[p.hiess.length - 1] : null, v = id === 'aussen' ? eg.aussen : k[id], alt = m ? [glatt(m[0]), m[1]] : Array.isArray(v) && !ohneName(v) ? fuerMensch({ vor: v[0], nach: v[1], geb: v[2] }) : null;
       h.personen[id] = { alt: alt && alt[0] && JSON.stringify(alt) !== JSON.stringify(fuerMensch(p)) ? alt : null }; // Vater und Sohn mit denselben Angaben: kein Zurück über den Namen
     }); h.nach = abdruck(a);
   }
+  // Vor jedem Speichern und nach jedem Lesen der Akte (src/antragsweg-app.js, src/akte-check-app.js): Ist die Person zurück, steht ihr ganzer Stand auch im Speicher (Prüfer-Fund 28.12.2026: nur auf dem
+  // Bildschirm, die Weitergabe enthielt eine leere Karte). Ist weitergemacht oder der Wechsel über 30 Tage her, ist der alte Stand gleich aus dem Speicher weg
+  var TAGE = 30; function heute() { return new Date().toISOString().slice(0, 10); }
+  function zumSpeichern(a) { var h = a && a.vorWechsel; if (!h) return a; if (!/^\d{4}-\d{2}-\d{2}$/.test(h.seit) || Math.abs(Date.parse(heute()) - Date.parse(h.seit)) > TAGE * 864e5) delete a.vorWechsel; else if (!innen && !tief) pruefeZurueck(a); return a; }
   function vergiss(a, id) { var h = a.vorWechsel; if (!h || !h.personen || !h.personen[id]) return; delete h.personen[id]; if (!Object.keys(h.personen).length) delete a.vorWechsel; }
   // Für die Frage „Ist das eine andere Person?“: Hier wurde gerade „Ja“ gewählt, und es ist noch nichts weiter eingetragen
   function entschieden(a, id) { return !!((((a.vorWechsel || {}).personen || {})[id]) || {}).ja && gueltig(a); }
@@ -157,7 +164,7 @@ var PersonenStand = (function () {
     Object.keys(a).forEach(function (k) { delete a[k]; }); Object.assign(a, b); delete a.vorWechsel; if (herkunft || a.quelleFuer) a.quelleFuer = herkunftZurueck(a.quelleFuer, herkunft); if (nr > (+a.menschNr || 0)) a.menschNr = nr; // Kennungen nie zweimal vergeben: Inzwischen Eingetragenes bliebe sonst gültig
     var l = alleHier(a); Object.keys(name).forEach(function (x) { if (l[x]) ['vor', 'nach', 'geb'].forEach(function (k) { if (name[x][k] === undefined) delete l[x][k]; else l[x][k] = name[x][k]; }); });
     var rest = {}; Object.keys(h.personen).forEach(function (x) { if (x !== id && l[x]) rest[x] = h.personen[x]; }); if (!Object.keys(rest).length) return;
-    innen = true; try { A().menschMerken(a); Object.keys(rest).forEach(function (x) { if (rest[x].ja) entscheide(a, x, false, x === 'aussen' ? draussen(a) : null); }); if (rest.aussen) sofort(a); } finally { innen = false; } a.vorWechsel = { davor: h.davor, personen: rest, nach: '' }; a.vorWechsel.nach = abdruck(a);
+    innen = true; try { A().menschMerken(a); Object.keys(rest).forEach(function (x) { if (rest[x].ja) entscheide(a, x, false, x === 'aussen' ? draussen(a) : null); }); if (rest.aussen) sofort(a); } finally { innen = false; } a.vorWechsel = { davor: h.davor, personen: rest, nach: '', seit: h.seit }; a.vorWechsel.nach = abdruck(a);
   }
   // Konto und Nummern (lotse.akte-privat): neu = was gespeichert werden soll, bisher = was gespeichert ist. Nimmt ein Wechsel etwas heraus, bleibt es in neu.vorWechsel, bis feststeht, wem es gehört. Kein Bildschirm bekommt es (src/antragsweg-app.js nimmt es beim Lesen heraus).
   // Steht für die neue Person schon etwas da, ist weitergemacht: Dann ist beides weg
@@ -212,6 +219,6 @@ var PersonenStand = (function () {
   // „Kein fester Wohnsitz“: Die gespeicherte Anschrift gehört zu früher, sie steht in keinem Antrag und geht nicht mit. Auf dem Gerät bleibt sie, „feste Wohnung“ bringt sie zurück
   function ohneFest(p) { return ((p || {}).jn || {}).keinWohnsitz === 'ja'; }
   function anschrift(p) { return !ohneFest(p) && txt(p.str) && txt(p.nr) && !plzFehlt(p) && txt(p.ort) ? txt(p.str) + (hausNr(p.nr) ? ' ' + hausNr(p.nr) : '') + ', ' + txt(p.plz) + ' ' + txt(p.ort) + (fremd(p.wohnland) ? ', ' + fremd(p.wohnland) : '') : ''; }
-  return { aufheben: aufheben, vorAntwort: vorAntwort, entschieden: entschieden, mitStand: mitStand, privatAufheben: privatAufheben, privatZurueck: privatZurueck, unklar: unklar, kartenMerken: kartenMerken, frage: frage, offene: offene, antworte: antworte, entscheide: entscheide, andererMensch: andererMensch, partner: partner, wechsel: wechsel, aufraeumen: aufraeumen, passend: passend, kopie: kopie, FAMILIE: FAMILIE, zuMirWeg: zuMirWeg, seit: seit, seitFehlt: seitFehlt, fremd: fremd, hausNr: hausNr, plzFehlt: plzFehlt, ohneFest: ohneFest, anschrift: anschrift };
+  return { zumSpeichern: zumSpeichern, aufheben: aufheben, vorAntwort: vorAntwort, entschieden: entschieden, mitStand: mitStand, privatAufheben: privatAufheben, privatZurueck: privatZurueck, unklar: unklar, kartenMerken: kartenMerken, frage: frage, offene: offene, antworte: antworte, entscheide: entscheide, andererMensch: andererMensch, partner: partner, wechsel: wechsel, aufraeumen: aufraeumen, passend: passend, kopie: kopie, FAMILIE: FAMILIE, zuMirWeg: zuMirWeg, seit: seit, seitFehlt: seitFehlt, fremd: fremd, hausNr: hausNr, plzFehlt: plzFehlt, ohneFest: ohneFest, anschrift: anschrift };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PersonenStand;

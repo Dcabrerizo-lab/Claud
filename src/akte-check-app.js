@@ -9,7 +9,7 @@
 // Beide Richtungen: Bei einem Widerspruch wählt die Person den richtigen Wert. Stimmt der Antrag, ändert sich der Check. Stimmt der Check, ändert sich der Antrag oder die Frage im Antrag geht auf, wenn der Check gröber ist.
 // Merker je Vorgang: lotse.akte-check (src/vorgaenge.js DATEN: verschlüsselt, PIN, mit dem Vorgang kopiert und gelöscht; nie in der Weitergabe) = { v, begonnen (war der Check da schon begonnen?), gesehen: { feld: kennung } der zuletzt gezeigten Liste, entschieden: { feld: kennung }, formular: { feld: kennung } (vor dem Erstellen „So lassen“), bescheid: { feld: kennung } (Bescheid-Prüfung: „Verglichen, der Check stimmt“, src/bescheid-abgleich.js) }
 // ctx (src/app.js): { an(), vorgang(), laden(key, cb), schreiben(key, text) → false wenn nicht gespeichert, check() → { state, begonnen, fragen: beantwortete Fragen }, setze(werte, fragen, plzNeu, zurueck), aendern(frage), frage(frage) öffnet die Frage im Antrag, tag(), neu() }
-/* global AkteCheck, AntragSprache, Rahmen */
+/* global AkteCheck, AntragSprache, PersonenStand, Rahmen */
 /* exported AkteCheckApp */
 var AkteCheckApp = (function () {
   'use strict';
@@ -19,7 +19,9 @@ var AkteCheckApp = (function () {
   // Drei Gruppen auf der Seite
   var GRUPPEN = [['Wer hier lebt', ['erwachsene', 'kinder', 'andere', 'gebJahr', 'schwanger', 'ausbildung']], ['Wohnung', ['plz', 'wohnart', 'miete', 'warmwasser']], ['Geld', ['einkommen1', 'einkommen2', 'arbeit1', 'arbeit2', 'unterhalt']]];
   function an() { return !!ctx && !!ctx.an() && !!ctx.vorgang(); }
-  function lies(key) { var o = null; ctx.laden(key, function (v) { try { o = v ? JSON.parse(v) : null; } catch (e) { o = null; } }); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; }
+  function lies(key) { var o = null; ctx.laden(key, function (v) { try { o = v ? JSON.parse(v) : null; } catch (e) { o = null; } }); return o && typeof o === 'object' && !Array.isArray(o) ? (key === 'lotse.akte' ? fertig0(o) : o) : null; }
+  // Wie in src/antragsweg-app.js: Nach einem Fehltipp steht der alte Stand wieder ganz im Speicher, Aufgehobenes geht nicht durch eine Übernahme von hier verloren
+  function fertig0(a) { return typeof PersonenStand !== 'undefined' ? PersonenStand.zumSpeichern(a) : a; }
   function merker() { var m = lies(KEY); return m && m.v === 1 ? m : { v: 1, gesehen: {}, entschieden: {} }; }
   function fragenZu(f) { return FRAGEN[f] || [f]; }
   function lage(alle) {
@@ -97,10 +99,10 @@ var AkteCheckApp = (function () {
       // „Check stimmt“ bei einem Widerspruch: den Antrag ändern, soweit der Check genau genug ist; sonst danach die Frage im Antrag öffnen. Solange er nicht geändert ist, bleibt der Unterschied offen
       var altText = JSON.stringify(y.a), akteNeu = y.a, frage = null, ohneStreit = y.l.filter(function (e) { return !(e.art === 'widerspruch' && ant[e.feld] === 'check'); });
       streit.forEach(function (e) { if (ant[e.feld] !== 'check') return; var g = AkteCheck.inAkte(akteNeu, e, y.c.state, ctx.tag()); if (g.akte) akteNeu = g.akte; if (g.frage && !frage) { frage = g.frage; frage.feld = e.feld; } });
-      var akteAnders = akteNeu !== y.a, r = AkteCheck.anwenden(y.c.state, y.l, ant), neu = {}, ent = AkteCheck.entscheide(y.m.entschieden, ohneStreit, ant), fr = [], geloest = passt ? y.l.filter(function (e) { return ant[e.feld] === 'akte' && /^arbeit/.test(e.feld); }) : ohneStreit; Object.keys(r.check).forEach(function (k) { if (JSON.stringify(r.check[k]) !== JSON.stringify(y.c.state[k])) neu[k] = r.check[k]; });
+      var akteAnders = akteNeu !== y.a; if (akteAnders) akteNeu = fertig0(akteNeu); var r = AkteCheck.anwenden(y.c.state, y.l, ant), neu = {}, ent = AkteCheck.entscheide(y.m.entschieden, ohneStreit, ant), fr = [], geloest = passt ? y.l.filter(function (e) { return ant[e.feld] === 'akte' && /^arbeit/.test(e.feld); }) : ohneStreit; Object.keys(r.check).forEach(function (k) { if (JSON.stringify(r.check[k]) !== JSON.stringify(y.c.state[k])) neu[k] = r.check[k]; });
       Object.keys(ant).forEach(function (f) { if (r.uebernommen.indexOf(f) >= 0) fr = fr.concat(fragenZu(f)); });
       if (!merken(ent, geloest) || (akteAnders && ctx.schreiben('lotse.akte', JSON.stringify(akteNeu)) === false)) { m.textContent = 'Das ließ sich nicht speichern. Versuch es noch einmal.'; return; }
-      offen = null; if (r.uebernommen.length || akteAnders) ctx.setze(neu, fr, r.plzNeu, passt || frage ? null : function () { var j = akteAnders && lies('lotse.akte'); if (j) ctx.schreiben('lotse.akte', JSON.stringify(j) === JSON.stringify(akteNeu) ? altText : JSON.stringify(AkteCheck.zuruecknehmen(j, y.a, akteNeu))); merken(y.m.entschieden, y.l); melden(); }); // Rückgängig: Entscheidungen zurück, die Seite springt nicht gleich wieder auf
+      offen = null; if (r.uebernommen.length || akteAnders) ctx.setze(neu, fr, r.plzNeu, passt || frage ? null : function () { var j = akteAnders && lies('lotse.akte'); if (j) ctx.schreiben('lotse.akte', JSON.stringify(j) === JSON.stringify(akteNeu) ? altText : JSON.stringify(fertig0(AkteCheck.zuruecknehmen(j, y.a, akteNeu)))); merken(y.m.entschieden, y.l); melden(); }); // Rückgängig: Entscheidungen zurück, die Seite springt nicht gleich wieder auf
       var z = lese(); if (z && !passt) merken(ent, z.l.filter(function (e) { return !(e.art === 'widerspruch' && ant[e.feld] === 'check'); })); // was sonst noch übrig ist, wurde gerade gezeigt
       schluss({ akte: akteAnders, frage: frage }); if (passt) return; if (frage) ctx.frage(frage); else if (r.nachfragen.length) ctx.aendern(r.nachfragen[0]);
     };

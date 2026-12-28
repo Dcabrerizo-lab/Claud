@@ -167,7 +167,7 @@ var AntragswegApp = (function () {
   function lies(key, ok) {
     var v = null, o = null; ctx.laden(key, function (x) { v = x; });
     try { o = v ? JSON.parse(v) : null; } catch (e) { o = null; }
-    if (o && ok(o)) return o;
+    if (o && ok(o)) return key === AKTE ? PersonenStand.zumSpeichern(o) : o;
     if (v) ctx.defekt(key, v); // nicht lesbar: sichern statt überschreiben
     return null;
   }
@@ -187,7 +187,7 @@ var AntragswegApp = (function () {
     var t = null; ctx.laden(PRIVAT, function (x) { t = x; }); if (!t || t.indexOf('"vorWechsel"') < 0) return; // erst ansehen: lies() sichert Unlesbares jedes Mal neu
     var p = lies(PRIVAT, privatOk); if (!p || !p.vorWechsel || !PersonenStand.privatZurueck(a, p)) return; ctx.schreiben(PRIVAT, JSON.stringify(p)); delete p.vorWechsel; [Antragsfragen, Antragsweg].forEach(function (M) { M.privatNeu(kopie(p)); });
   }
-  function schreibe(key, o) { if (!gilt()) return; if (key === PRIVAT) { if (o && offeneAkte) { var h = !!offeneAkte.vorWechsel; o = PersonenStand.privatAufheben(offeneAkte, lies(PRIVAT, privatOk), kopie(o)); if (h && !offeneAkte.vorWechsel) ctx.schreiben(AKTE, JSON.stringify(offeneAkte)); /* neue Nummer für die neue Person: Aufgehobenes ist weg */ } var sz = salzVon(); if (sz && (!o || o.salz !== sz)) o = Object.assign({}, o || { personen: {} }, { salz: sz }); } var ok = ctx.schreiben(key, o == null ? null : JSON.stringify(o)); if (key === AKTE && o) nummernZurueck(o); stand(ok); }
+  function schreibe(key, o) { if (!gilt()) return; if (key === PRIVAT) { if (o && offeneAkte) { var h = !!offeneAkte.vorWechsel; o = PersonenStand.privatAufheben(offeneAkte, lies(PRIVAT, privatOk), kopie(o)); if (h && !offeneAkte.vorWechsel) ctx.schreiben(AKTE, JSON.stringify(PersonenStand.zumSpeichern(offeneAkte))); /* neue Nummer für die neue Person: Aufgehobenes ist weg */ } var sz = salzVon(); if (sz && (!o || o.salz !== sz)) o = Object.assign({}, o || { personen: {} }, { salz: sz }); } if (key === AKTE && o) PersonenStand.zumSpeichern(o); var ok = ctx.schreiben(key, o == null ? null : JSON.stringify(o)); if (key === AKTE && o) nummernZurueck(o); stand(ok); }
   // Ehrlich sagen, ob wirklich gespeichert ist (Speicher voll oder gesperrt): erst nach dem Schreiben, nur der neueste Lauf
   var standNr = 0, wartend = false; // wartend: Werte vom Papier sind gelesen, aber noch nicht übernommen
   // Werte vom Papier sind noch nicht übernommen und jemand will weg: einmal stehen bleiben und es sagen, erst das zweite Mal geht. Für Zurück (Knopf, Taste, Browser), „Aufhören“, die Leiste (src/pc-ansicht.js) und den Kopf im Fall (src/arbeitsplatz.js)
