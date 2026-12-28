@@ -10,7 +10,7 @@
 /* exported PcAnsicht */
 var PcAnsicht = (function () {
   'use strict';
-  var ctx = null, breit = null, planung = null, gewaehlt = '', auf = {}, letzter = { start: '', schritte: '', erg: '', seiten: '' }, alleFragen = false, selbstAuf = '', vorher = '', fall = '', zahlen = { stand: '', n: {} };
+  var ctx = null, breit = null, planung = null, gewaehlt = '', auf = {}, letzter = { start: '', schritte: '', erg: '', seiten: '' }, alleFragen = false, kannFragen = false, selbstAuf = '', vorher = '', fall = '', zahlen = { stand: '', n: {} };
   function $(id) { return document.getElementById(id); }
   function t(k, p) { return ctx.t(k, p); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -23,7 +23,7 @@ var PcAnsicht = (function () {
   function zeichnen() {
     if (!ctx || !$('pcStart')) return; var ein = an(), a = ctx.ansicht(), app = $('app'), b = false; if (a !== 'leistungen' || fall !== ctx.vorgang()) { if (fall !== ctx.vorgang()) { vorher = ''; gewaehlt = ''; auf = {}; } alleFragen = false; fall = ctx.vorgang(); } klasse(document.documentElement, 'pc-rs', ein);
     if (ein && a === 'start') start(); else leeren('pcStart', 'start');
-    seitenliste(app, a); b = beraterErg(app, a); var zs = !b && zweisprachig(app, a); klasse(app, 'pc-fragen', (b || zs) && alleFragen); klasse(app, 'pc-zs-erg', zs && !alleFragen);
+    seitenliste(app, a); b = beraterErg(app, a); var zs = !b && zweisprachig(app, a); kannFragen = b || zs; klasse(app, 'pc-fragen', (b || zs) && alleFragen); klasse(app, 'pc-zs-erg', zs && !alleFragen);
     if (ein && a === 'leistungen' && app.classList.contains('sf-frage')) schritte(); else if ((b || zs) && alleFragen) zurueckLeiste(); else if (zs) fragenLeiste(); else leeren('pcSchritte', 'schritte');
     if ((ein && a === 'leistungen' && app.classList.contains('sf-erg')) || (b && !alleFragen)) ergebnis(b); else { leeren('pcErg', 'erg'); frei(); }
   }
@@ -157,6 +157,8 @@ var PcAnsicht = (function () {
       var k = [].filter.call(document.querySelectorAll('#mappeMake, #cards .karte-antrag .btn'), function (e) { return e.getClientRects().length > 0; })[0]; ziel(k, 'center');
     })();
   }
+  // „Zurück“ zu einem Knopf im Fragebogen („Alle Fragen des Checks öffnen“): Der Fragebogen geht wieder auf, sonst stünde dort das Ergebnis (Fund 28.12.2026, Test [erg-rueckweg])
+  function fragenFuer(e) { if (kannFragen && !alleFragen && ctx.ansicht() === 'leistungen' && window.Schritte.weg() !== 'schritt' && e && e.closest('#form')) fragenAuf(true); }
   function ziel(e, wo) { if (!e) return; try { e.scrollIntoView({ block: wo }); e.focus({ preventScroll: true }); } catch (x) { e.focus(); } }
   // Öffnet die App selbst eine Karte (Suche, „Jetzt angeben“, Link), wird sie auch gewählt
   function aufgeklappt(e) { var d = e.target, c; if (!$('pcErg') || $('pcErg').hidden || !d.open || !d.classList || !d.classList.contains('karte')) return; c = d.closest('article'); if (c && c.id === 'c-' + selbstAuf) { selbstAuf = ''; return; } /* von hier aufgeklappt, meldet sich verspätet: ändert die Wahl nicht */ if (c && c.classList.contains('pc-aus')) waehlen(c.id.slice(2), false); }
@@ -168,15 +170,15 @@ var PcAnsicht = (function () {
       // „Jetzt angeben“ an einer Karte im Arbeitsplatz: Das Feld steht im Fragebogen, der erst aufgehen muss
       $('cards').addEventListener('click', function (e) { var k = e.target.closest && e.target.closest('[data-angeben]'); if (!k || alleFragen || !(zweisprachig(app, ctx.ansicht()) || (!$('pcErg').hidden && beraterErg(app, ctx.ansicht()))) || window.Schritte.weg() !== 'alles') return; e.preventDefault(); e.stopPropagation(); springe(k.getAttribute('data-angeben'), k.getAttribute('data-felder').split(' ')); }, true); }
     // Einstellungen aus dem Menü: Rückweg merken (src/design.js)
-    $('appnav').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-ansicht="einst"], #navSprache') && window.Design && window.Design.merken) window.Design.merken(); }, true); // vor dem Schließen offener Blätter
+    $('appnav').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-ansicht="einst"], #navSprache') && window.Design && window.Design.merken) window.Design.merken(); if (e.target.closest && e.target.closest('#navFristen') && window.Design && window.Design.merkenFristen) window.Design.merkenFristen(); }, true); // vor dem Schließen offener Blätter
     ['ordnerKarten', 'briefKacheln', 'checkBox', 'puInhalt', 'v-einst', 'v-ordner'].forEach(function (id) { if ($(id)) new M(planen).observe($(id), { childList: true, attributes: true, subtree: /^v-/.test(id), attributeFilter: ['hidden'] }); });
     // Blatt offen (Antrag, Mappe, Ausfüllhilfe) und ein Bereich der Leiste angetippt: erst das Blatt schließen
     // Getippte Zahl im Check: beim Wechsel über die Leiste übernehmen; Ungültiges bleibt einmal mit Hinweis stehen (auch am Handy)
-    $('appnav').addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('[data-ansicht]') || ctx.ansicht() !== 'leistungen' || app.classList.contains('pm') || !window.Schritte || !window.Schritte.darfWeg || window.Schritte.weg() !== 'schritt') return; if (!window.Schritte.darfWeg()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-    $('appnav').addEventListener('click', function (e) { if (app.classList.contains('pm') && e.target.closest && e.target.closest('[data-ansicht]')) { if ((window.AntragswegApp && window.AntragswegApp.bleibt && window.AntragswegApp.bleibt()) || (window.Kontoauszug && window.Kontoauszug.bleibt && window.Kontoauszug.bleibt())) { e.preventDefault(); e.stopImmediatePropagation(); return; } ctx.blattZu(); } }, true);
+    $('appnav').addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('[data-ansicht], #navFristen') || ctx.ansicht() !== 'leistungen' || app.classList.contains('pm') || !window.Schritte || !window.Schritte.darfWeg || window.Schritte.weg() !== 'schritt') return; if (!window.Schritte.darfWeg()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    $('appnav').addEventListener('click', function (e) { if (app.classList.contains('pm') && e.target.closest && e.target.closest('[data-ansicht], #navFristen')) { if ((window.AntragswegApp && window.AntragswegApp.bleibt && window.AntragswegApp.bleibt()) || (window.Kontoauszug && window.Kontoauszug.bleibt && window.Kontoauszug.bleibt())) { e.preventDefault(); e.stopImmediatePropagation(); return; } ctx.blattZu(); } }, true);
     if ($('startWeiter')) new M(planen).observe($('startWeiter'), { attributes: true, attributeFilter: ['hidden'] }); // Knopf „Mit den letzten Angaben weitermachen“
     weit(); if (breit && breit.addEventListener) breit.addEventListener('change', planen); planen();
   }
-  return { init: init, zeichnen: planen, waehlen: waehlen, oeffne: oeffne };
+  return { init: init, zeichnen: planen, waehlen: waehlen, oeffne: oeffne, fragenFuer: fragenFuer };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PcAnsicht;
