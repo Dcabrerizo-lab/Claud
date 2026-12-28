@@ -80,7 +80,7 @@
   "yanlış karar"
  ],
  "b-af": [
-  "form",
+  "Formu ve kurumu bul", "form",
   "form doldurma",
   "başvuru formu"
  ],
@@ -169,5 +169,6 @@
   "SoLo dosyası",
   "danışmadan dosya"
  ],
- "l-hlu": ["sosyal yardım", "erken emeklilik", "süreli emekli maaşı", "geçim"]
+ "l-hlu": ["sosyal yardım", "erken emeklilik", "süreli emekli maaşı", "geçim"],
+ "o-fristen": ["Tüm süreler"]
 }

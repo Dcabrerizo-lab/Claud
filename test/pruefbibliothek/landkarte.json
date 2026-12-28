@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-28",
- "testdateien": 494,
+ "testdateien": 495,
  "ausgeliefert": [
   "start"
  ],
@@ -1120,8 +1120,8 @@
     "test/a11y.js",
     "test/e2e-briefe.js",
     "test/pruefbibliothek/oberflaeche-listen.js",
-    "test/test-ansicht-rs-leck.js",
-    "test/test-antraege.js"
+    "test/test-alle-fristen-browser.js",
+    "test/test-ansicht-rs-leck.js"
    ]
   },
   {
@@ -7070,6 +7070,7 @@
    "getestet": true,
    "tests": [
     "test/e2e-briefe.js",
+    "test/test-alle-fristen-browser.js",
     "test/test-beratung.js",
     "test/test-design-weich.js",
     "test/test-umfang-start-dom.js"
@@ -7120,6 +7121,7 @@
    "tests": [
     "test/test-design-weich.js",
     "test/test-menue-browser.js",
+    "test/test-navigation-ruecksprung.js",
     "test/test-umfang-start-dom.js"
    ]
   },
@@ -7506,8 +7508,8 @@
     "test/a11y.js",
     "test/pruefbibliothek/oberflaeche-listen.js",
     "test/pruefbibliothek/seiten.js",
-    "test/test-berater-faelle.js",
-    "test/test-beratung.js"
+    "test/test-alle-fristen-browser.js",
+    "test/test-berater-faelle.js"
    ]
   },
   {

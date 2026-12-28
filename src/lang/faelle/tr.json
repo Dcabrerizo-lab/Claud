@@ -63,5 +63,6 @@
  "bw.m.pflege": "Bakım",
  "bw.m.bescheid": "Karar",
  "bw.nurFristen": "Yalnızca açık süresi olan dosyalar",
+ "bw.ohneFrist": "Hiçbir dosyada açık süre yok.",
  "bw.alle": "Tüm dosyaları göster"
 }

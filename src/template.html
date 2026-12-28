@@ -2163,11 +2163,11 @@
   html.design-weich #appnav > .mn-trenn { display: block; flex: none; width: auto; margin: auto 14px 8px; border: 0; border-top: 1px solid var(--line); }
   html.design-weich #appnav > .nav-sprache > .mn-wert { margin-inline-start: auto; color: var(--muted); }
   html.schrift-gross.design-weich #appnav > .nav-sprache { flex-wrap: wrap; } html.schrift-gross.design-weich #appnav > .nav-sprache > .mn-wert { flex: 1 0 calc(100% - 38px); margin-inline-start: 38px; } /* große Schrift: gewählte Sprache in eigener Zeile, kein Umbruch mitten im Wort */
-  html.design-weich #appnav > :is(.nav-fristen, .nav-stat), html.design-weich #appnav > .dw-marke { display: none; }
+  html.design-weich #appnav > .nav-stat, html.design-weich #appnav > .dw-marke { display: none; }
   /* Beratungsmodus am PC: Fälle, Fristen, Statistik statt Start und Mein Ordner (die stehen im Fall als Reiter) */
   @media (min-width: 64em) {
     html.design-weich.ber-an #appnav > [data-ansicht="ordner"], html.design-weich.ber-an #appnav > [data-ansicht="start"] > span:not(.nav-ber) { display: none; }
-    html.design-weich.ber-an #appnav > .nav-fristen, html.design-weich.ber-an.bw-stat-an #appnav > .nav-stat { display: flex; }
+    html.design-weich.ber-an.bw-stat-an #appnav > .nav-stat { display: flex; }
     html.design-weich.ber-an #appnav > [data-ansicht="start"] > .nav-ber { display: block !important; }
     html.design-weich.ber-an.bw-nur-fristen #appnav > [data-ansicht="start"], html.design-weich.ber-an.st-seite #appnav > [data-ansicht="einst"] { background: none; font-weight: 430; }
   }
@@ -3282,9 +3282,9 @@
     <span id="mnWortQ" data-t="mn.menue" hidden></span><span id="mnStartQ" data-t="nav.start" hidden></span><!-- Quelle der Kopfzeile (src/menue.js) -->
     <button type="button" data-ansicht="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span data-t="nav.start"></span><span class="nav-ber" data-t="bw.h"></span></button>
     <button type="button" data-ansicht="ordner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/></svg><span data-t="nav.ordner"></span></button>
-    <!-- Stil 4 (src/design.js): Suche in der Leiste, Marke links (PC). Beratungsmodus am PC (Skizze A): „Fristen“ (Fallliste nur mit Frist) und
-         „Statistik“ (nur wenn eingeschaltet); beide nur mit html.ber-an sichtbar (CSS), ohne Lizenz nie -->
-    <button type="button" class="nav-fristen" id="navFristen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-t="fri.h"></span></button>
+    <!-- Stil 4 (src/design.js): Suche in der Leiste, Marke links (PC). „Alle Fristen“ (David 28.12.2026): Beratung → Fallliste nur mit Frist, sonst Mein Ordner → Fristen (Ansicht für
+         Ratsuchende: nur der gezeigte Fall). „Statistik“ nur mit html.ber-an und eingeschaltet (CSS), ohne Lizenz nie -->
+    <button type="button" class="nav-fristen" id="navFristen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-t="mn.fristen"></span></button>
     <button type="button" class="nav-suche" id="navSuche" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span data-t="su.suchen"></span></button>
     <button type="button" class="nav-stat" id="navStat" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-t="bw.kz.stat"></span></button>
     <hr class="mn-trenn">

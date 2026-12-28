@@ -9,7 +9,8 @@
   {"k": "#navSprache", "art": "geht", "ziel": "einst/anzeige", "h": "Anzeige und Sprache", "wirkungslos": true},
   {"k": "#navHilfe|#hilfe(Knopf|Start)", "art": "geht", "ziel": "\\[hilfeFenster\\]", "h": "Hilfe"},
   {"k": "#navEinst|\\[ansicht=einst\\]", "art": "geht", "ziel": "einst", "h": "Einstellungen", "wirkungslos": true},
-  {"k": "#navFristen", "art": "geht", "ziel": "start", "h": "Fälle", "wirkungslos": true, "warum": "zeigt die Fallliste nur mit Fristen (src/design.js). Vorschlag an David: „Alle Fristen“, weil der Reiter im Fall ebenso heißt"},
+  {"k": "#navFristen", "text": "Alle Fristen", "lage": "berater\\d|fall", "art": "geht", "ziel": "start", "h": "Fälle", "wirkungslos": true, "warum": "Beratung: Fallliste nur mit Frist (David 28.12.2026)"},
+  {"k": "#navFristen", "text": "Alle Fristen", "art": "geht", "ziel": "ordner/fristen", "h": "Fristen", "wirkungslos": true, "warum": "David 28.12.2026: alle eigenen Fristen; in der Ansicht für Ratsuchende nur der gezeigte Fall (Test [alle-fristen])"},
   {"k": "#navStat", "art": "geht", "ziel": "einst/fach", "h": "Statistik"},
   {"k": "#sfZurueck", "text": "← Zurück", "auf": "/sf-ergebnis", "art": "zurueck", "ziel": "leistungen/sf-uebersicht", "warum": "Feste Regel (docs/SEITEN-AUFBAU.md, 28.12.2026): vom Ergebnis zur Übersicht „Deine Angaben“"},
   {"k": "#sfZurueck", "text": "← Zurück", "auf": "/sf-", "art": "zurueck", "ziel": "leistungen/sf-(?!uebersicht).*", "genau": "^\\[aendern=|^\\[angeben=|^#pcS-|^#pcAngaben", "warum": "Feste Regel (docs/SEITEN-AUFBAU.md, 28.12.2026): nacheinander beantwortet → vorige Frage; Übersicht → letzte Frage; „ändern“, „Jetzt angeben“ oder Seitenliste → genau die Seite, von der man kam"},
@@ -250,7 +251,6 @@
  "bekannt": [
   {"art": "Zurück \\(.*", "seite": "ordner/antraege", "knopf": "Antrag ausfüllen lassen|aw-alle=ggeld", "ist": ":ggeld/", "grund": "angefangener Antrag Grundsicherungsgeld öffnet bei der offenen Frage, „Zurück“ führt eine Antragsseite zurück statt zu „Meine Anträge“; src/antragsweg.js, gemeldet 28.12.2026"},
   {"art": "gleiche Beschriftung", "seite": ":wbs/", "knopf": "Deine jetzige Wohnung", "grund": "zwei Themen „Deine jetzige Wohnung“ in der Liste links; src/fragen/wbs.js, gemeldet 28.12.2026"},
-  {"art": "gleiche Beschriftung", "seite": "", "knopf": "(navFristen|apR-fristen)", "grund": "Menü „Fristen“ = alle Fälle mit Frist, Reiter „Fristen“ = dieser Fall. Vorschlag „Alle Fristen“ liegt bei David, 28.12.2026"},
   {"art": "gleiche Beschriftung", "seite": "schluss:weiterbewilligung", "knopf": "Arbeit und Ausbildung", "grund": "zwei Zeilen „Arbeit und Ausbildung“ für zwei Personen oder Seiten ohne Unterscheidung; src/antragsfragen.js, gemeldet 28.12.2026"},
   {"art": "gleiche Beschriftung", "seite": ":gsa/", "knopf": "Der Antrag", "grund": "zwei Zeilen „Der Antrag“: die eine fragt „Stimmen diese Angaben noch?“; src/antragsfragen.js, gemeldet 28.12.2026"}
  ]

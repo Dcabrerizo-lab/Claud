@@ -1723,6 +1723,25 @@
    "stufe": 1
   },
   {
+   "id": "be-alle-fristen",
+   "bereich": "Bedienung",
+   "pruefung": "„Alle Fristen“ im Menü (Handy und PC): eigene Vorgänge bzw. in der Beratung die Fallliste nur mit Frist; ohne Frist ein klarer Satz; Zurück an die vorige Stelle, nie in einen anderen Vorgang; Ansicht für Ratsuchende: nie Name, Titel oder Datum eines anderen Falls",
+   "herkunft": "Entscheidung David 28.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-alle-fristen-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "be-stelle",
    "bereich": "Bedienung",
    "pruefung": "Nichts verlieren: Rückweg aus den Einstellungen auf dieselbe Seite im Antrag; Rückfrage, bevor gefundene Beträge vom Kontoauszug verworfen werden; Bescheid prüfen: Einlese-Knöpfe als eine Zeile, sobald das Formular offen ist",

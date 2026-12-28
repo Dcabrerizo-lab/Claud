@@ -65,5 +65,6 @@
  "bw.m.pflege": "Pflege",
  "bw.m.bescheid": "Bescheid",
  "bw.nurFristen": "Nur Fälle mit offener Frist",
+ "bw.ohneFrist": "Kein Fall hat eine offene Frist.",
  "bw.alle": "Alle Fälle zeigen"
 }

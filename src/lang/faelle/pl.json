@@ -63,5 +63,6 @@
  "bw.m.pflege": "Opieka",
  "bw.m.bescheid": "Decyzja",
  "bw.nurFristen": "Tylko sprawy z otwartym terminem",
+ "bw.ohneFrist": "Żadna sprawa nie ma otwartego terminu.",
  "bw.alle": "Pokaż wszystkie sprawy"
 }

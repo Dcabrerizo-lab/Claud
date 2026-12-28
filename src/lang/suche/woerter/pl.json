@@ -79,7 +79,7 @@
   "Widerspruch"
  ],
  "b-af": [
-  "formularz",
+  "Znajdź formularz i urząd", "formularz",
   "wypełnić formularz"
  ],
  "g-konto": [
@@ -166,5 +166,6 @@
   "plik SoLo",
   "plik z poradni"
  ],
- "l-hlu": ["pomoc społeczna", "wcześniejsza emerytura", "renta czasowa", "utrzymanie"]
+ "l-hlu": ["pomoc społeczna", "wcześniejsza emerytura", "renta czasowa", "utrzymanie"],
+ "o-fristen": ["Wszystkie terminy"]
 }

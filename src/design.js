@@ -7,7 +7,8 @@
 // Startseite: Kacheln = bestehende Startknöpfe (#goLeistungen, #goBriefe, #goPflege) plus
 // „Nächste Frist“ (#dwFrist, nur mit offener Frist) und „Antrag ausfüllen“ (#dwAntrag). Keine Regeln, keine Daten, nichts wird gespeichert.
 // Ohne Profi-Lizenz zeigt dieser Teil nichts für Berater.
-// Beratungsmodus am PC: Menü mit „Fälle“ (Start), „Fristen“ (#navFristen: Fallliste nur mit Frist, src/faelle.js),
+// „Alle Fristen“ im Menü (#navFristen, David 28.12.2026): in der Beratung die Fallliste nur mit Frist (src/faelle.js), sonst Mein Ordner → Fristen; „Zurück“ führt dorthin, woher man kam.
+// Beratungsmodus am PC: Menü mit „Fälle“ (Start),
 // „Suche“, „Statistik“ (#navStat, nur wenn eingeschaltet: html.bw-stat-an) und Einstellungen unten. Nur sichtbar mit html.ber-an.
 // Einstellungen stehen im Menü (src/menue.js, David 26.12.2026).
 // „← Zurück“ oben in den Einstellungen (#dwEinstZurueck) führt genau zur vorigen Stelle: Ansicht über die Adresse (die Seiten behalten ihren
@@ -89,15 +90,20 @@ var Design = (function () {
   }
   var gerade = false; // im selben Klick schon gemerkt: „Sprache“ im Menü klickt „Einstellungen“ mit, da ist der offene Antrag schon geschlossen (Prüfer 26.12.2026)
   function merken() {
-    var a = ansicht(); if (a === 'einst' || (gerade && herkunft)) return; // schon in den Einstellungen: Rückweg bleibt
+    if (ansicht() === 'einst' || (gerade && herkunft)) return; // schon in den Einstellungen: Rückweg bleibt
+    herkunft = hier('einst');
+  }
+  // Wo bin ich gerade? ziel: Ansicht, aus der „Zurück“ hierher führen soll; vg: nur im selben Vorgang
+  function hier(ziel) {
+    var a = ansicht();
     var v = $('v-' + a), u = v && v.querySelector('.unterseite[data-seite]:not([hidden])'), af = $('afh');
     var afhOffen = sichtbar(af), mappeOffen = sichtbar($('mappe'));
-    herkunft = { a: a, us: u ? u.getAttribute('data-seite') : null, mappe: mappeOffen || (afhOffen && !!$('mappeMake') && mappeUnterAfh), antrag: typeof AntragswegApp !== 'undefined' && AntragswegApp && AntragswegApp.offen() ? AntragswegApp.merken() : '', afh: afhOffen ? { id: afhAktiv() } : null, y: window.scrollY || 0 };
+    return { ziel: ziel, vg: window.Navigation && window.Navigation.vorgang ? window.Navigation.vorgang() : '', a: a, us: u ? u.getAttribute('data-seite') : null, mappe: mappeOffen || (afhOffen && !!$('mappeMake') && mappeUnterAfh), antrag: typeof AntragswegApp !== 'undefined' && AntragswegApp && AntragswegApp.offen() ? AntragswegApp.merken() : '', afh: afhOffen ? { id: afhAktiv() } : null, y: window.scrollY || 0 };
   }
   var mappeUnterAfh = false;
   function zurueckZeigen() {
     var z = $('dwEinstZurueckZeile'); if (!z) return;
-    z.hidden = !(herkunft && ansicht() === 'einst' && document.documentElement.classList.contains('design-weich'));
+    z.hidden = !(herkunft && herkunft.ziel === 'einst' && ansicht() === 'einst' && document.documentElement.classList.contains('design-weich'));
   }
   function unterseiteOeffnen(a, us) {
     var v = $('v-' + a); if (!v) return;
@@ -120,7 +126,21 @@ var Design = (function () {
   }
 
   // Zurück-Taste und Browser-Zurück in den Einstellungen: derselbe Rückweg wie „← Zurück“ (nicht auf „Start“ statt in den angefangenen Antrag). Offene Unterseite: erst eine Ebene hoch
-  function hoch() { var v = $('v-einst'); if (!herkunft || ansicht() !== 'einst' || !v || [].some.call(v.querySelectorAll('.unterseite[data-seite]'), sichtbar)) return false; zurueck(); return true; }
+  function hoch() {
+    var f = herkunft && herkunft.ziel === 'ordner' ? herkunft : null; if (f) { // „Alle Fristen“ aus dem Menü
+      if (ansicht() !== 'ordner' || !sichtbar($('ordnerFristen')) || f.vg !== window.Navigation.vorgang()) { herkunft = null; return false; } // weitergegangen oder anderer Vorgang geöffnet: normaler Weg
+      if (f.a !== 'ordner') { zurueck(); return true; }
+      herkunft = null; if (f.us && f.us !== 'fristen') setTimeout(function () { unterseiteOeffnen('ordner', f.us); }, 0); return false; // aus „Mein Ordner“: eine Ebene hoch, dann die Unterseite von vorher
+    }
+    var v = $('v-einst'); if (!herkunft || ansicht() !== 'einst' || !v || [].some.call(v.querySelectorAll('.unterseite[data-seite]'), sichtbar)) return false; zurueck(); return true;
+  }
+  // Fristen des geöffneten Vorgangs und der übrigen eigenen; in der Ansicht für Ratsuchende nur der gezeigte Fall (src/fristen.js andereOffene, rsSicht)
+  var vorFristen = null; // im selben Klick gemerkt, bevor ein offener Antrag geschlossen ist (src/pc-ansicht.js)
+  function alleFristen() {
+    var app = $('app'); if (ansicht() === 'ordner' && !app.classList.contains('pm') && sichtbar($('ordnerFristen'))) return; // schon da
+    var h = vorFristen || hier('ordner'), k = document.querySelector('#appnav [data-ansicht="ordner"]'); if (!k) return; k.click(); // schließt ein offenes Blatt und fragt bei ungespeicherten Zahlen nach
+    nachAnsicht('ordner', function () { if (app.classList.contains('pm')) return; unterseiteOeffnen('ordner', 'fristen'); herkunft = h; });
+  }
   function zeigen() { ['navSuche', 'navFristen', 'navStat'].forEach(function (id) { var e = $(id); if (e) e.hidden = false; }); }
   function init() {
     zeigen();
@@ -148,7 +168,7 @@ var Design = (function () {
     var st = document.querySelector('#appnav [data-ansicht="start"]');
     if (st) st.addEventListener('click', function () { if (typeof Faelle !== 'undefined' && Faelle.nurFristen && Faelle.nurFristen()) Faelle.nurFristen(false); setTimeout(leiste, 0); });
     var nfr = $('navFristen');
-    if (nfr) nfr.addEventListener('click', function () { startNav(); if (typeof Faelle !== 'undefined' && Faelle.nurFristen) Faelle.nurFristen(true); setTimeout(leiste, 0); }); // erst „Fälle“ (setzt den Filter zurück), dann den Filter
+    if (nfr) nfr.addEventListener('click', function () { if (!document.documentElement.classList.contains('ber-an')) { alleFristen(); return; } startNav(); if (typeof Faelle !== 'undefined' && Faelle.nurFristen) Faelle.nurFristen(true); setTimeout(leiste, 0); }); // erst „Fälle“ (setzt den Filter zurück), dann den Filter
     var nst = $('navStat');
     if (nst) nst.addEventListener('click', function () { startNav(); setTimeout(function () { var k = $('bwSt-stat'); if (k) k.click(); setTimeout(leiste, 50); }, 0); });
     // Startseite gezeigt, Sprache gewechselt: Frist neu (die Texte mit data-t setzt die App selbst)
@@ -156,7 +176,7 @@ var Design = (function () {
     if (app && typeof MutationObserver === 'function') {
       new MutationObserver(function () {
         kacheln(); frist(); leiste();
-        if (herkunft && ansicht() !== 'einst') herkunft = null; // Einstellungen anders verlassen (Leiste, Suche): Rückweg verfällt
+        if (herkunft && ansicht() !== herkunft.ziel) herkunft = null; // Einstellungen anders verlassen (Leiste, Suche): Rückweg verfällt
         zurueckZeigen();
       })
         .observe(app, { attributes: true, attributeFilter: ['data-ansicht', 'lang'] });
@@ -169,6 +189,6 @@ var Design = (function () {
   document.documentElement.classList.add('design-weich');
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
 
-  return { frist: frist, leiste: leiste, hoch: hoch, merken: function () { merken(); gerade = true; setTimeout(function () { gerade = false; zurueckZeigen(); }, 0); } };
+  return { merkenFristen: function () { vorFristen = hier('ordner'); setTimeout(function () { vorFristen = null; }, 0); }, frist: frist, leiste: leiste, hoch: hoch, merken: function () { merken(); gerade = true; setTimeout(function () { gerade = false; zurueckZeigen(); }, 0); } };
 })();
 if (typeof module !== 'undefined') module.exports = Design;

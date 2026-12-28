@@ -176,7 +176,8 @@ var Faelle = (function () {
         box.appendChild(fl);
       }
       var treffer = q ? basis.filter(function (z) { return nameVon(z).toLocaleLowerCase().indexOf(q) >= 0; }) : basis;
-      if (!treffer.length) { var ni = el('p', 'bw-nichts', t('bw.such.nichts', { q: suche.trim() })); ni.id = 'bwNichts'; box.appendChild(ni); }
+      if (!basis.length) { var of = el('p', 'bw-nichts', t('bw.ohneFrist')); of.id = 'bwOhneFrist'; box.appendChild(of); }
+      else if (!treffer.length) { var ni = el('p', 'bw-nichts', t('bw.such.nichts', { q: suche.trim() })); ni.id = 'bwNichts'; box.appendChild(ni); }
       else {
         var zeig = zeigeAlle ? treffer : treffer.slice(0, MAX);
         box.appendChild(tabelle(zeig));

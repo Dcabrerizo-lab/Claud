@@ -212,7 +212,7 @@ var Navigation = (function () {
   }
 
   return {
-    kopfHtml: kopfHtml, kopf: kopf, vorlage: vorlage, init: init, zurueck: zurueck, melde: melde, planen: planen, abgleich: abgleich, stelle: stelle, anker: ankerVon, letzter: function () { return klick; }, // zuletzt angetippter Knopf mit seiner Stelle (für src/schritte.js)
+    kopfHtml: kopfHtml, kopf: kopf, vorlage: vorlage, init: init, zurueck: zurueck, melde: melde, planen: planen, abgleich: abgleich, stelle: stelle, vorgang: vorgang, anker: ankerVon, letzter: function () { return klick; }, // zuletzt angetippter Knopf mit seiner Stelle (für src/schritte.js)
    
     tiefe: function () { return st[k] ? st[k].tiefe : 0; },
     pfad: function () { return app ? String(app.ebene().pfad) : ''; }, // wo man gerade ist, z. B. briefe/jc (src/spaeter.js)
