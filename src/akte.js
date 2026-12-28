@@ -766,7 +766,9 @@ var Akte = (function () {
   function bestaetige(a, seite, tag) { wohnungMerken(a); (a.gesehen = a.gesehen || {})[seite] = grundlage(a, seite, tag); if (a.checkNeu) a.checkNeu = a.checkNeu.filter(function (k) { return eckSeite(a, k, tag) !== seite; }); }
   function bestaetigt(a, seite, tag) { return !!a.gesehen && a.gesehen[seite] === grundlage(a, seite, tag); }
   // Besitz einer entfernten Person: a.besitz über die Kennung, a.autos über den Namen (dort steht nur Text). → das Entfernte, für „Rückgängig“ (besitzZurueck)
+  function stapel() { return typeof PersonenStand !== 'undefined' ? PersonenStand : typeof require === 'function' ? require('./personen-stand.js') : null; }
   function besitzWeg(a, p) {
+    var davor = JSON.parse(JSON.stringify(a)); davor.personen = davor.personen.filter(function (y) { return !p.id || y.id !== p.id; });
     // Name in jeder Reihenfolge und mit Zusatz („Demir, Emre“, „Partner Emre Demir“); nur die Rolle („meine Partnerin“) zählt bei der Partnerin oder dem Partner
     var ROLLE = /^(mein|meine|meinem|meiner|unser|unsere|unserem|unserer|herr|frau|mann|partner|partnerin|ehemann|ehefrau|lebensgefährte|lebensgefährtin|sohn|tochter|kind)$/, worte = function (v) { return txt(v).toLowerCase().split(/[\s,;()]+/).filter(Boolean); }, kern = function (v) { return worte(v).filter(function (w) { return !ROLLE.test(w); }).sort().join(' '); };
     var weg = { besitz: {}, autos: [] }, voll = kern(txt(p.vor) + ' ' + txt(p.nach)), vor = kern(p.vor), rest = (a.personen || []).filter(function (y) { return y !== p && y.id !== p.id; }), bleibt = rest.some(function (y) { return vor && kern(y.vor) === vor; }), gleich = rest.some(function (y) { return kern(txt(y.vor) + ' ' + txt(y.nach)) === voll; });
@@ -774,9 +776,10 @@ var Akte = (function () {
     if (Array.isArray(a.autos)) { weg.autos = a.autos.filter(function (z) { var t = (z || {}).wem, w = kern(t); return w ? (voll && w === voll && !gleich) || (vor && w === vor && !bleibt) : p.rolle === 'partner' && worte(t).some(function (x) { return /partner|ehe|lebensgef|^(mann|frau)$/.test(x); }); }); a.autos = a.autos.filter(function (z) { return weg.autos.indexOf(z) < 0; }); }
     // Auch der gemerkte Name auf der Karte (src/personen-stand.js) bleibt nicht liegen; eine offene Frage „Ist das eine andere Person?“ kommt mit „Rückgängig“ zurück
     weg.id = p.id; weg.stand = {}; Object.keys(a.personenStand || {}).forEach(function (b) { var s = a.personenStand[b], k = s.karten || {}; if (!p.id || !k[p.id]) return; weg.stand[b] = { karte: k[p.id], anders: !!(s.anders || {})[p.id] }; delete k[p.id]; if (s.anders) delete s.anders[p.id]; });
+    if (stapel() && p.id) weg.geraeumt = stapel().entfernt(a, p.id, davor); // Antworten außerhalb der Karte
     return weg;
   }
-  function besitzZurueck(a, weg) { if (!weg) return; Object.keys(weg.stand || {}).forEach(function (b) { var s = (a.personenStand || {})[b]; if (!s) return; (s.karten = s.karten || {})[weg.id] = weg.stand[b].karte; if (weg.stand[b].anders) (s.anders = s.anders || {})[weg.id] = true; }); Object.keys(weg.besitz).forEach(function (art) { a.besitz = a.besitz || {}; a.besitz[art] = (a.besitz[art] || []).concat(weg.besitz[art]); }); a.autos = (a.autos || []).concat(weg.autos); }
+  function besitzZurueck(a, weg) { if (!weg) return; if (weg.geraeumt) stapel().zurueckLegen(a, weg.geraeumt); Object.keys(weg.stand || {}).forEach(function (b) { var s = (a.personenStand || {})[b]; if (!s) return; (s.karten = s.karten || {})[weg.id] = weg.stand[b].karte; if (weg.stand[b].anders) (s.anders = s.anders || {})[weg.id] = true; }); Object.keys(weg.besitz).forEach(function (art) { a.besitz = a.besitz || {}; a.besitz[art] = (a.besitz[art] || []).concat(weg.besitz[art]); }); a.autos = (a.autos || []).concat(weg.autos); }
   // Weg zur Arbeit und Versicherungen gehören zu dem Menschen, der beim Eintragen auf der Karte stand (p.ekFuer); sonst gelten sie nicht mehr
   // → gleich | fremd | unklar; bei „unklar“ bleibt alles gespeichert, steht aber in keinem Vordruck, bis die Person antwortet (ekAntwort)
   function ekLage(p) { return p.fahrt || p.versicherungen ? passung(p.ekFuer, p) : 'gleich'; }

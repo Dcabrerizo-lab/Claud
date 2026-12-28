@@ -9917,7 +9917,7 @@
   {
    "id": "af-person-felder",
    "bereich": "Bedienung",
-   "pruefung": "Nach „Ja, eine andere Person“ bleiben auf der Karte nur Rolle, neuer Name, neues Geburtsdatum und die Anschrift des Haushalts (nicht die einer Person, die woanders lebt). Jedes Feld aus dem Code bekommt eine Spur, danach steht nichts davon in Vordruck, Blatt, Brief, Vorschlag oder Weitergabe, und das Ergebnis ist gleich, egal was die alte Person geantwortet hatte. Geburtsort und Staatsangehörigkeit werden neu gefragt; auch Aufenthalt, Einreise, EU und Verpflichtungserklärung bleiben nicht stehen",
+   "pruefung": "Nach „Ja, eine andere Person“ bleiben auf der Karte nur Rolle, neuer Name, neues Geburtsdatum und die Anschrift des Haushalts (nicht die einer Person, die woanders lebt). Jedes Feld aus dem Code bekommt eine Spur, danach steht nichts davon in Vordruck, Blatt, Brief, Vorschlag oder Weitergabe, und das Ergebnis ist gleich, egal was die alte Person geantwortet hatte. Geburtsort und Staatsangehörigkeit werden neu gefragt; auch Aufenthalt, Einreise, EU und Verpflichtungserklärung bleiben nicht stehen. Ebenso Angaben zu Menschen außerhalb der Karte (WBS, Wohngeld), auch nicht nach „Stimmt das noch? Ja“, und alles zum früheren anderen Elternteil im Unterhaltsvorschuss",
    "herkunft": "Prüferfund 28.12.2026: Geburtsname, Geburtsort, Geburtsland und Staatsangehörigkeit der alten Person blieben stehen",
    "art": "automatisch",
    "risiko": "hoch",

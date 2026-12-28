@@ -7,7 +7,7 @@
 // Neue Frage: test/test-keine-doppelfrage.js verlangt entweder einen Ort hier oder eine Ausnahme mit Grund.
 var FragenBekannt = (function () {
   'use strict';
-  /* global Akte, FragenGemeinsam, FragenArbeitslosengeld, FragenAsylbewerberleistungen, FragenAusweis, FragenBafoeg, FragenBildung, FragenElterngeld, FragenKindergeld, FragenKinderzuschlag, FragenLandespflegegeld, FragenPflegegrad, FragenSozialhilfe, FragenUnterhaltsvorschuss, FragenWbs, FragenWohngeld, FragenAnlagen, WohngeldAntrag, WbsAntrag, SozialhilfeAntrag, Gehoert, Gleich, PersonenStand, LeistungenBekannt */
+  /* global Akte, FragenGemeinsam, FragenArbeitslosengeld, FragenAsylbewerberleistungen, FragenAusweis, FragenBafoeg, FragenBildung, FragenElterngeld, FragenKindergeld, FragenKinderzuschlag, FragenLandespflegegeld, FragenPflegegrad, FragenSozialhilfe, FragenUnterhaltsvorschuss, FragenWbs, FragenWohngeld, FragenAnlagen, WohngeldAntrag, WbsAntrag, SozialhilfeAntrag, Gehoert, Gleich, PersonenStand, LeistungenBekannt, UvgAntrag */
   var node = typeof module !== 'undefined' && typeof require === 'function';
   var TAB = {
     '*': function () { return typeof FragenGemeinsam !== 'undefined' ? FragenGemeinsam : node ? require('./fragen/gemeinsam.js') : null; }, arbeitslosengeld: function () { return typeof FragenArbeitslosengeld !== 'undefined' ? FragenArbeitslosengeld : node ? require('./fragen/arbeitslosengeld.js') : null; },
@@ -218,8 +218,12 @@ var FragenBekannt = (function () {
   ['heizung', 'warmwasser', 'strom', 'garage', 'service'].forEach(function (x) { RECHNEN['wohngeld:enthalten:' + x] = RECHNEN['wohngeld:enthalten']; }); // fünf Kürzel, eine Frage
 
   // ---------- Der andere Elternteil desselben Kindes: Name, Geburtsdatum, Staatsangehörigkeit. Nie die Anschrift und keine Angabe, wenn der Wohnort geheim bleiben soll ----------
+  var UV = function () { return typeof UvgAntrag !== 'undefined' ? UvgAntrag : node ? require('./uvg-antrag.js') : null; };
   function elternteilVon(p, a, ohne) {
-    var l = [], g = (p.kg || {}).anderer || {}, e = ((a.uvg || {}).eltern || {})[(p.uvg || {}).elternteil] || {}; if (ohne !== 'kindergeld' && /^(angaben|verstorben)$/.test(g.lage) && /^(leiblich|adoptiv)$/.test((p.kg || {}).zuMir)) l.push([g, 'kindergeld']); if (ohne !== 'unterhaltsvorschuss' && (p.uvg || {}).eigen === 'ja') l.push([e, 'unterhaltsvorschuss']);
+    var l = [], g = (p.kg || {}).anderer || {}, e = ((a.uvg || {}).eltern || {})[(p.uvg || {}).elternteil] || {}; if (ohne !== 'kindergeld' && /^(angaben|verstorben)$/.test(g.lage) && /^(leiblich|adoptiv)$/.test((p.kg || {}).zuMir)) l.push([g, 'kindergeld']);
+    // Offen, ob es noch derselbe Mensch ist, oder die Anträge nennen zwei verschiedene: nichts vorschlagen, sonst entstünde eine gemischte Person (Fund 28.12.2026)
+    var U = UV(), id = (p.uvg || {}).elternteil; if (U && id && (U.elternteilOffen(a, id) || (l.length && U.andererMensch(g, e)))) return null;
+    if (ohne !== 'unterhaltsvorschuss' && (p.uvg || {}).eigen === 'ja') l.push([e, 'unterhaltsvorschuss']);
     return l.filter(function (x) { return txt(x[0].vor) || txt(x[0].nach); })[0] || null;
   }
   function etFeld(id) { return function (k) { var kind = pp(k.a).filter(function (p) { return (k.x || {}).elternteil && (p.uvg || {}).elternteil === k.x.elternteil; })[0], e = kind && elternteilVon(kind, k.a, 'unterhaltsvorschuss'); return e && txt(e[0][id]) ? [w1(txt(e[0][id]), e[1])] : []; }; }

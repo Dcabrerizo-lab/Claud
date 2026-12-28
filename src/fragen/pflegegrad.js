@@ -55,7 +55,7 @@ var FragenPflegegrad = (function () {
     antrag: { art: 'mehr', text: 'Für wen möchtest du einen Pflegegrad beantragen?', hilfe: 'Du kannst mehrere Personen auswählen. Jede bekommt ein eigenes Schreiben.',
       wahl: function (k) { return (k.a.personen || []).map(function (p, i) { return [String(i), i ? k.namen(i) : 'Für mich']; }); },
       lies: function (k) { return (k.a.personen || []).map(function (p, i) { return (p.pg || {}).antrag === 'ja' ? String(i) : ''; }).filter(Boolean); },
-      setz: function (k, v) { (k.a.personen || []).forEach(function (p, i) { var an = v.indexOf(String(i)) >= 0; if (an || p.pg) (p.pg = p.pg || {}).antrag = an ? 'ja' : 'nein'; }); },
+      setz: function (k, v) { (k.a.personen || []).forEach(function (p, i) { var an = v.indexOf(String(i)) >= 0; (p.pg = p.pg || {}).antrag = an ? 'ja' : 'nein'; }); }, nie: function (k, v) { return !((k.a.personen[+v] || {}).pg || {}).antrag; },
       zufall: function (k, z) { var l = k.a.personen.map(function (p, i) { return String(i); }).filter(function () { return z() < 0.6; }); return l.length ? l : ['0']; } },
     anschrift: { art: 'liste', max: 1, text: function (k) { return k.a.personen.length > 1 ? 'Wo wohnt ihr?' : 'Wo wohnst du?'; }, hilfe: 'Die Antwort der Pflegekasse kommt an diese Anschrift.', felder: FESTE,
       lies: function (k) { var ich = k.a.personen[0], o = ich.jn && ich.jn.keinWohnsitz === 'ja' ? { fest: 'nein' } : Object.assign({ fest: txt(ich.str) || (ich.jn || {}).keinWohnsitz === 'nein' ? 'ja' : undefined }, ich); return [auszug(o, FESTE)]; },

@@ -162,8 +162,8 @@ var Antraege = (function () {
     var lang = l.filter(function (x) { var u = untaetigAb(x.id, x.e); return !!(u && h >= u.tag); })[0];
     if (lang) { var b = lang.e.s === 'wid' ? lang.e.wid : lang.e.ab; return { titel: t('ant.n.nachfragen', { name: name(lang.id) }), datum: t('ant.st.warten', { n: diff(b, h) }), warn: true }; }
     var begonnen = false; try { begonnen = !!(ctx.mappeBegonnen && ctx.mappeBegonnen()); } catch (x) { begonnen = false; }
-    var vor = begonnen && l.filter(function (x) { return x.e.s === 'vor'; })[0];
-    if (vor) return { titel: t('ant.n.abschicken', { name: name(vor.id) }), datum: '', warn: false };
+    var offen = begonnen ? l.filter(function (x) { return x.e.s === 'vor'; }) : [], vor = offen.filter(fertig)[0] || offen[0]; // nur ausgewählt: erst ausfüllen
+    if (vor) return { titel: t(fertig(vor) ? 'ant.n.abschicken' : 'ant.n.ausfuellen', { name: name(vor.id) }), datum: '', warn: false };
     return null;
   }
 
@@ -203,12 +203,12 @@ var Antraege = (function () {
     if (!sichern()) { if (alt) daten.a[id] = alt; else delete daten.a[id]; return false; }
     return true;
   }
-  function schritteEl(e) {
+  function schritteEl(e, nurGewaehlt) {
     var ol = el('ol', 'ant-schritte'); ol.setAttribute('aria-label', t('ant.schritte'));
     var i = STATUS.indexOf(e.s);
     STATUS.forEach(function (s, j) {
       var li = el('li', j < i ? 'fertig' : j === i ? 'jetzt' : (s === 'wid' ? 'kann' : '')); li.appendChild(el('span', 'ant-punkt', j < i ? '✓' : String(j + 1))).setAttribute('aria-hidden', 'true');
-      li.appendChild(el('span', 'ant-st', t('ant.s.' + s)));
+      li.appendChild(el('span', 'ant-st', t(nurGewaehlt && s === 'vor' ? 'ant.s.gew' : 'ant.s.' + s)));
       if (j === i) li.setAttribute('aria-current', 'step');
       ol.appendChild(li);
     });
@@ -217,10 +217,10 @@ var Antraege = (function () {
   function eintragEl(x, h) {
     var id = x.id, e = x.e, art = el('article', 'ant-e'); art.id = 'ant-' + id;
     art.appendChild(el('h3', 'ant-titel', name(id)));
-    art.appendChild(schritteEl(e));
+    var gew = !fertig(x); art.appendChild(schritteEl(e, gew)); // gleiche Quelle wie im Ordner (stand()): nur ausgewählt ist nicht vorbereitet
     var basis = e.s === 'ab' ? e.ab : e.s === 'wid' ? e.wid : e.s === 'bescheid' ? e.bescheid : null;
     var st = el('p', 'ant-stand');
-    if (e.s === 'vor') st.textContent = t('ant.st.vor');
+    if (e.s === 'vor') st.textContent = t(gew ? 'ant.st.gew' : 'ant.st.vor');
     else if (e.s === 'bescheid' && !basis && (e.antr || []).some(function (a) { return a.dieser && a.ergebnis === 'bewilligt'; })) st.textContent = t('ant.s.bescheid'); // läuft schon: nicht nach dem Datum für eine Widerspruchsfrist fragen
     else st.textContent = basis ? t('ant.st.' + e.s, { datum: datumText(basis) }) : t('ant.st.' + e.s + '.ohne');
     art.appendChild(st);

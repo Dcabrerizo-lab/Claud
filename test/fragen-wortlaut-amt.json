@@ -199,6 +199,7 @@
   "gemeinsame": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"6","sinn":"weitere gemeinsame Kinder mit dem anderen Elternteil","geprueft":"2026-12-25","summe":"a952727d61"},
   "weitere": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"3.7","sinn":"Kinder des anderen Elternteils mit jemand anderem, soweit bekannt","geprueft":"2026-12-25","summe":"4e6dd3055a"},
   "gleich:betreuung": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"c1e162f60b"},
+  "gleich:elternteil": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder Geburtsdatum des anderen Elternteils","sinn":"wirklich eine andere Person oder nur etwas berichtigt","geprueft":"2026-12-28","summe":"9a3cc45009"},
   "gleich:firma": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"aac0554024"},
   "gleich:jobcenter": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"636ad26404"},
   "gleich:amt": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"ad401d30a8"},

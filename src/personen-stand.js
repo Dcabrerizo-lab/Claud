@@ -50,9 +50,10 @@ var PersonenStand = (function () {
   }
   // zusatz: Personen außerhalb der Akte merkt sich der Bereich selbst
   function fraglich(a, bereich, zusatz) { var s = (a.personenStand || {})[bereich] || {}; return unklar(a).concat(Object.keys(zusatz || {}).filter(function (id) { return zusatz[id] && !(s.anders || {})[id] && zweifel((s.karten || {})[id], zusatz[id]); })); }
+  // fort: Die Karte der Partnerin oder des Partners ist weg oder durch eine neue ersetzt. Dann gilt für Angaben außerhalb der Karte dasselbe wie bei einem anderen Menschen
   function wechsel(a, bereich, zusatz, auchFraglich) {
-    var s = (a.personenStand || {})[bereich], l = alle(a, zusatz), neu = s ? Object.keys(s.anders || {}).filter(function (id) { return l[id]; }) : [], p = partner(a), id = p ? p.id || '' : ''; if (auchFraglich) fraglich(a, bereich, zusatz).forEach(function (x) { if (neu.indexOf(x) < 0) neu.push(x); });
-    return (s && s.partner !== id) || (id && neu.indexOf(id) >= 0) ? { partner: true, karten: neu } : neu.length ? { partner: false, karten: neu } : null;
+    var s = (a.personenStand || {})[bereich], l = alle(a, zusatz), neu = s ? Object.keys(s.anders || {}).filter(function (id) { return l[id]; }).concat(s.weg || []) : [], p = partner(a), id = p ? p.id || '' : ''; if (auchFraglich) fraglich(a, bereich, zusatz).forEach(function (x) { if (neu.indexOf(x) < 0) neu.push(x); });
+    return (s && s.partner !== id) || (id && neu.indexOf(id) >= 0) ? { partner: true, karten: neu, fort: !!(s && s.partner && s.partner !== id) } : neu.length ? { partner: false, karten: neu } : null;
   }
   function merke(a, bereich, zusatz) {
     var ps = a.personenStand = a.personenStand || {}, alt = ps[bereich] || {}, p = partner(a), k = {};
@@ -86,6 +87,18 @@ var PersonenStand = (function () {
   function anders(a, id) { Object.keys(a.personenStand || {}).forEach(function (b) { var s = a.personenStand[b]; (s.anders = s.anders || {})[id] = true; }); }
   // „Ein anderer Mensch“ steht fest, auch wenn anderer() es nicht vermutet (Vater und Sohn mit gleichem Namen); sofort räumen, sonst löschte es später neu Beantwortetes
   function andererMensch(a, id) { anders(a, id); sofort(a); kartenMerken(a); }
+  // Karte entfernt: räumt wie ein anderer Mensch auf der Karte, sonst holte „Stimmt das noch? Ja“ ihre Angaben zurück (28.12.2026). s.weg gilt nur für dieses Aufräumen. → was geräumt wurde, für „Rückgängig“ (zurueckLegen)
+  function entfernt(a, id, davor) {
+    var ps = a.personenStand || {}; Object.keys(ps).forEach(function (b) { if (b !== 'karte' && id) ps[b].weg = [id]; }); sofort(a); if (AN()) AN().aufraeumen(a);
+    Object.keys(a.personenStand || {}).forEach(function (b) { delete a.personenStand[b].weg; }); return { davor: davor, nach: kopie(a) };
+  }
+  // Nur, was das Aufräumen geändert hat und seitdem niemand neu beantwortet hat, kommt zurück. Personen über ihre Kennung; Besitz und Autos: src/akte.js, besitzZurueck
+  function zurueckLegen(a, w) {
+    var J = JSON.stringify, objekt = function (o) { return !!o && typeof o === 'object' && !Array.isArray(o); }, nachIds = function (l) { var o = {}; (l || []).forEach(function (p) { if (p.id) o[p.id] = p; }); return o; };
+    var legen = function (jetzt, davor, nach) { Object.keys(Object.assign({}, davor, nach)).forEach(function (k) { if (J(davor[k]) === J(nach[k])) return; if (objekt(davor[k]) && objekt(nach[k]) && objekt(jetzt[k])) legen(jetzt[k], davor[k], nach[k]); else if (J(jetzt[k]) === J(nach[k])) { if (davor[k] === undefined) delete jetzt[k]; else jetzt[k] = davor[k]; } }); };
+    var x = kopie(w.davor), y = kopie(w.nach), je = nachIds(a.personen), vor = nachIds(x.personen), nach = nachIds(y.personen); [x, y].forEach(function (o) { ['personen', 'besitz', 'autos'].forEach(function (k) { delete o[k]; }); });
+    legen(a, x, y); Object.keys(vor).forEach(function (id) { if (je[id] && nach[id]) legen(je[id], vor[id], nach[id]); });
+  }
   function sofort(a) {
     var node = typeof require === 'function', m = { kg: function () { return typeof KindergeldAntrag !== 'undefined' ? KindergeldAntrag : node ? require('./kindergeld-antrag.js') : null; }, kiz: function () { return typeof KinderzuschlagAntrag !== 'undefined' ? KinderzuschlagAntrag : node ? require('./kinderzuschlag-antrag.js') : null; },
       kizk: function () { return typeof KizKurzAntrag !== 'undefined' ? KizKurzAntrag : node ? require('./kizkurz-antrag.js') : null; }, eg: function () { return typeof ElterngeldAntrag !== 'undefined' ? ElterngeldAntrag : node ? require('./elterngeld-antrag.js') : null; },
@@ -192,7 +205,7 @@ var PersonenStand = (function () {
       hilfe: function (k) {
         var v = alt(k), n = teile(karte(k).p), id = karte(k).id, m = (k.a.personenStand || {}).karte, frueher = !karte(k).z && !!v && !ohneName(v) && (!m || (m.alt || {})[id]); if (frueher) { var h = 'Vorher: ' + v[0] + '. Jetzt: ' + n[0] + '. Hast du alle Angaben schon geändert? Dann wähle „Nein“.'; return h.length > 140 ? 'Hast du alle Angaben schon geändert? Dann wähle „Nein“.' : h; }
         var t = v && !ohneName(v) ? 'Vorher: ' + v[0] + (v[2] ? ', geboren am ' + v[2] : '') + '. Jetzt: ' + n[0] + (n[2] ? ', geboren am ' + n[2] : '') + '.' : ''; return t.length > 140 ? 'Der Vorname ist anders als bei deinen letzten Antworten.' : t; },
-      wahl: function (k) { return [['ja', kind(k) ? 'Ja, ein anderes Kind' : 'Ja, eine andere Person', 'Dann fragen wir die Angaben dazu neu'], ['nein', 'Nein, ich habe nur etwas berichtigt', 'Alle Antworten bleiben']]; },
+      wahl: function (k) { return [['ja', kind(k) ? 'Ja, ein anderes Kind' : 'Ja, eine andere Person', 'Dann fragen wir die Angaben dazu neu, auch einige zum Haushalt'], ['nein', 'Nein, ich habe nur etwas berichtigt', 'Alle Antworten bleiben']]; },
       lies: function (k) { return entschieden(k.a, karte(k).id) ? 'ja' : undefined; }, setz: function (k, v) { var c = karte(k); entscheide(k.a, c.id, v !== 'ja', c.z); } };
   }
   // Andere Person auf der ersten Karte: Alles, was „zu mir“ meint, gehört zur alten (Verhältnis zum Kind und zu anderen, Wohnen, Arbeit der Eltern). „Zum Partner“ bleibt
@@ -219,6 +232,6 @@ var PersonenStand = (function () {
   // „Kein fester Wohnsitz“: Die gespeicherte Anschrift gehört zu früher, sie steht in keinem Antrag und geht nicht mit. Auf dem Gerät bleibt sie, „feste Wohnung“ bringt sie zurück
   function ohneFest(p) { return ((p || {}).jn || {}).keinWohnsitz === 'ja'; }
   function anschrift(p) { return !ohneFest(p) && txt(p.str) && txt(p.nr) && !plzFehlt(p) && txt(p.ort) ? txt(p.str) + (hausNr(p.nr) ? ' ' + hausNr(p.nr) : '') + ', ' + txt(p.plz) + ' ' + txt(p.ort) + (fremd(p.wohnland) ? ', ' + fremd(p.wohnland) : '') : ''; }
-  return { zumSpeichern: zumSpeichern, aufheben: aufheben, vorAntwort: vorAntwort, entschieden: entschieden, mitStand: mitStand, privatAufheben: privatAufheben, privatZurueck: privatZurueck, unklar: unklar, kartenMerken: kartenMerken, frage: frage, offene: offene, antworte: antworte, entscheide: entscheide, andererMensch: andererMensch, partner: partner, wechsel: wechsel, aufraeumen: aufraeumen, passend: passend, kopie: kopie, FAMILIE: FAMILIE, zuMirWeg: zuMirWeg, seit: seit, seitFehlt: seitFehlt, fremd: fremd, hausNr: hausNr, plzFehlt: plzFehlt, ohneFest: ohneFest, anschrift: anschrift };
+  return { entfernt: entfernt, zurueckLegen: zurueckLegen, zumSpeichern: zumSpeichern, aufheben: aufheben, vorAntwort: vorAntwort, entschieden: entschieden, mitStand: mitStand, privatAufheben: privatAufheben, privatZurueck: privatZurueck, unklar: unklar, kartenMerken: kartenMerken, frage: frage, offene: offene, antworte: antworte, entscheide: entscheide, andererMensch: andererMensch, partner: partner, wechsel: wechsel, aufraeumen: aufraeumen, passend: passend, kopie: kopie, FAMILIE: FAMILIE, zuMirWeg: zuMirWeg, seit: seit, seitFehlt: seitFehlt, fremd: fremd, hausNr: hausNr, plzFehlt: plzFehlt, ohneFest: ohneFest, anschrift: anschrift };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PersonenStand;
