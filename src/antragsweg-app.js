@@ -220,7 +220,7 @@ var AntragswegApp = (function () {
   }
   function geruest() {
     var s = blatt(); s.textContent = '';
-    var k = Navigation.kopf(document, ctx.t, { id: 'awClose' }); k.classList.add('no-print'); s.appendChild(k); var auf = knopf('aw-auf linkbtn spaeter-k', ctx.t('spaeter.btn'), beenden); auf.setAttribute('data-t', 'spaeter.btn'); k.appendChild(auf); // oben rechts wie überall (src/spaeter.js)
+    var k = Navigation.kopf(document, ctx.t, { id: 'awClose' }); k.classList.add('no-print'); s.appendChild(k); var auf = knopf('aw-auf linkbtn spaeter-k', ctx.t('spaeter.btn'), spaeter); auf.setAttribute('data-t', 'spaeter.btn'); k.appendChild(auf); // oben rechts wie überall (src/spaeter.js)
     var hin = ctx.lang() !== 'de' ? s.appendChild(el('p', 'small aw-nurde', ctx.t('ant.nurDe'))) : null;
     box = el('div', 'aw'); box.lang = 'de'; box.dir = 'ltr'; s.appendChild(box); // deutsch gezeichnet, Anzeige: uebersetzen()
     var ende = el('p', 'aw-ende'); ende.lang = 'de'; ende.dir = 'ltr'; vorabKnopf(ende); var st = el('span', 'small aw-stand'); st.setAttribute('role', 'status'); ende.appendChild(st); s.appendChild(ende); stand(true);
@@ -517,7 +517,7 @@ var AntragswegApp = (function () {
   function offen() { return !!(sek && !sek.hidden); }
   function zu() { FragenBekannt.quellen(null); checkSeite = false; absenderHolen(); formularPruefen(); anzeige.forEach(function (f) { f(); }); anzeige = []; if (wache) wache.disconnect(); lauf++; BelegeSeite.abbrechen(); holSeite = false; neben = null; liestGerade = false; wartend = false; ausWahl = false; danach = ''; vgId = null; offeneAkte = null; oeffnung++; if (antrag) antrag.modul().zuruecksetzen(); if (platzAn) { platzAn = false; Antragsfragen.zuruecksetzen(); } if (sek) { sek.hidden = true; sek.textContent = ''; } box = null; }
   var checkSeite = false; // Ende des Antrags: „Diese Angaben auch für den Check nutzen?“ (src/akte-check-app.js), nur wenn sich etwas geändert hat
-  // Von der Person beendet („Aufhören“, Zurück auf der ersten Seite): vorher einmal die Seite für den Check
+  // Von der Person beendet (Zurück auf der ersten Seite): vorher einmal die Seite für den Check
   function beenden() {
     if (!offen() || bleibt()) return;
     if (!checkSeite && antrag && gilt() && AkteCheckApp.stand().faellig) {
@@ -526,6 +526,8 @@ var AntragswegApp = (function () {
     }
     schliessen();
   }
+  // „Später weitermachen“: sofort zu, gespeichert ist schon alles. Ob Angaben auch für den Check gelten, fragt SoLo später über dem Ergebnis (src/akte-check-app.js), nicht beim Aufhören
+  function spaeter() { if (!offen() || bleibt()) return; schliessen(); if (ctx.spaeter) ctx.spaeter(); }
   function schliessen() {
     if (!offen()) return;
     zu(); if (ctx.geschlossen) ctx.geschlossen(); var m = $('mappe'), app = $('app');

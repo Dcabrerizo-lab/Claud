@@ -30,7 +30,7 @@ module.exports = {
   check: { voll: true, bauen: (s, S) => auf(s, S, { speicher: daten() }) },
   antrag: { voll: '„Ansehen“|#kwAusT', bauen: async (s, S) => { // Wohngeld angefangen: Haushalt bestätigt, erste Frage beantwortet, dann „Später weitermachen“
     const z = await auf(s, S, { speicher: daten({ 'lotse.akte': JSON.stringify(AKTE) }) }), p = s.page; await los(s, '#dwAntrag, #pc-dwAntrag'); await los(s, '[data-aw-wahl="wohngeld"]'); await los(s, '#aw .aw-weiter'); await p.waitForTimeout(400); // testguete: ok Lage herstellen, danach wird der Zustand geprüft
-    await los(s, '#aw .aw-chip'); await los(s, '#aw .spaeter-k'); await los(s, '#aw .ac-spaeter', 800).catch(() => {}); await p.waitForFunction(() => !document.getElementById('app').classList.contains('pm')); await p.evaluate(() => window.__solo.fertig()); return z; } },
+    await los(s, '#aw .aw-chip'); await los(s, '#aw .spaeter-k'); await p.waitForFunction(() => !document.getElementById('app').classList.contains('pm')); await p.evaluate(() => window.__solo.fertig()); return z; } },
   brief: { voll: '^briefe/jc · (#bs-erk-ok|t:bp.erk.zu|„Frist merken“)|#kwAusT', bauen: async (s, S) => { // Bescheid eingelesen, Frist gemerkt
     const z = await auf(s, S, { hash: 'briefe', speicher: daten() }), p = s.page; await los(s, '#elPaste');
     await p.fill('#elText', 'Jobcenter Musterstadt\nDatum: ' + deutsch(tag(-5)) + '\nBescheid über Grundsicherungsgeld nach dem SGB II\nRegelbedarf 563,00\nKosten der Unterkunft und Heizung 540,00\nZahlbetrag 1.103,00\nGegen diesen Bescheid kann innerhalb eines Monats Widerspruch erhoben werden.');
