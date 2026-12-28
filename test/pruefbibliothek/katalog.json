@@ -9801,6 +9801,25 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "sp-diese-person",
+   "bereich": "Sprachen",
+   "pruefung": "Person ohne Vornamen: In allen Fragen, Hilfen und Antworten aller Anträge „von dieser Person“, nie „von diese Person“ oder groß mitten im Satz; jeder dieser Sätze ist in allen 12 Sprachen ganz übersetzt. Gegenprobe: ohne Beugung wären über 20 Sätze falsch [diese-person]",
+   "herkunft": "Fund 28.12.2026 beim Ansehen des Formulars: „Wie bist du mit diese Person verwandt?“",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-diese-person.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

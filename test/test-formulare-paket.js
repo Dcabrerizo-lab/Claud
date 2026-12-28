@@ -38,7 +38,7 @@ for (const [name, faelle] of Object.entries(TAB)) {
   if (nur.length && !nur.includes(name)) continue;
   for (const fall of faelle) {
     const r = rechnung(name), falsch = {}, land = name === 'sozialhilfe' ? (fall === 'H' ? 'NI' : 'BY') : fall, form = name === 'sozialhilfe' ? fall : '', t0 = Date.now(); let geprueft = 0, da = 0, roh = 0, unsicher = 0; // testguete: ok Zeitgrenze
-    for (let s = 1; s < N0 * 25 && geprueft < N0 && Date.now() - t0 < SEK * 1000; s++) { // testguete: ok Zeitgrenze
+    for (let s = 1; geprueft < N0 && (s < N0 * 25 && Date.now() - t0 < SEK * 1000 || !geprueft && s < 5000 && Date.now() - t0 < 90000); s++) { // Seltene Fälle weitersuchen, bis wenigstens ein Haushalt geprüft ist. testguete: ok Zeitgrenze
       const z = zufall(S0 * 104729 + s * 7368787), a = global.Akte.kennungen(haus(z)), e = { a, privat: z() < 0.7 ? H.privat(a) : { personen: {} }, tag: H.TAG, land, form }; if (name === 'bafoeg') a.personen[0].baf = { will: 'bafoeg' }; if (name === 'elterngeld' && z() < 0.85) { const b = a.personen.find((p) => p.rolle === 'kind') || a.personen[a.personen.push({ rolle: 'kind', vor: 'Eva', jn: {} }) - 1]; b.geb = '03.09.2026'; b.beziehung = 'leiblich'; global.Akte.kennungen(a); } if (name === 'jcmeldung') a.vaem = { stand: H.TAG, jc: z.aus(['koeln', 'stuttgart']) };
       if (!beantworte(r, e, z, z.zahl(0, 60))) continue; if (z() < 0.15) e.tag = '2027-01-08'; // neuer Monat: „Stimmt das noch?“ ist offen
       const vorher = JSON.stringify(e.privat), t = FP.rechnen(Object.assign({ e }, r)); if (!ck(name + ' ' + fall + ': Rechnen ändert den Haushalt nicht', JSON.stringify(e.privat) === vorher)) break; if (t.gesperrt || t.keinKind || !FP.offen(r, e).length) continue;

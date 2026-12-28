@@ -41,7 +41,9 @@ var FormularePaket = (function () {
   function zeilenKeys(l) { var n = {}; return (l || []).map(function (z) { var k = txt(z.gruppe) + '|' + txt(z.name); n[k] = (n[k] || 0) + 1; return k + '|' + n[k]; }); }
   function blattFelder(l) { var o = {}, k = zeilenKeys(l); (l || []).forEach(function (z, i) { if (txt(z.wert)) o[k[i]] = txt(z.wert); }); return o; }
   // Zeilen, die noch nicht feststehen, leeren. fest: { Kennung: Wert } aus dem Ergebnis
-  function blattSicher(l, fest) { var k = zeilenKeys(l); return (l || []).map(function (z, i) { return !txt(z.wert) || fest[k[i]] === txt(z.wert) ? z : Object.assign({}, z, { wert: '', fehlt: true }); }); }
+  // Hinweise von SoLo selbst (Meldefristen, „kein amtliches Formular“) sind keine Angaben und bleiben immer stehen
+  var HINWEIS = /^(Zu diesem Blatt|Was du zuerst tust)$/;
+  function blattSicher(l, fest) { var k = zeilenKeys(l); return (l || []).map(function (z, i) { return HINWEIS.test(z.gruppe || '') || !txt(z.wert) || fest[k[i]] === txt(z.wert) ? z : Object.assign({}, z, { wert: '', fehlt: true }); }); }
   // Alle Formulare mit ihren Einträgen: { 'KG1/0': { x, liste, feld: { Kennung: Inhalt } } }
   function eintraegeVon(r, e) {
     var o = {}; if (r.T.lauf) r.T.lauf(e.a, e.tag, e.land); if (r.blatt) o[BLATT] = { x: { vordruck: '' }, liste: [], feld: blattFelder(r.N.blatt(e)) }; r.N.formulare(e).forEach(function (x) { if (!x.vordruck) return; var key = formKey(x), l = r.N.eintraege(e, x), f = {}; if (o[key]) throw new Error('Formular doppelt: ' + key); l.forEach(function (q) { f[feldVon(q)] = inhalt(q); }); o[key] = { x: x, liste: l, feld: f }; }); return o;
@@ -92,7 +94,7 @@ var FormularePaket = (function () {
   }
   // Dauert Millisekunden; das Versprechen bleibt, damit die Seite vorher „Einen Moment“ zeichnen kann. gilt() false = verworfen
   function langsam(o, gilt, sofort) { return new Promise(function (gut, schlecht) { var los = function () { if (!gilt()) { gut(null); return; } try { gut(rechnen(o)); } catch (f) { schlecht(f); } }; if (sofort) los(); else setTimeout(los, 0); }); }
-  return { langsam: langsam, rechnen: rechnen, blattSicher: blattSicher, blattFelder: blattFelder, feldVon: feldVon, inhalt: inhalt, formKey: formKey, elternteil: elternteil, frage: frage, kontext: kontext, offen: offen, passtNicht: passtNicht, antworten: antworten, eintraege: eintraegeVon, KEINE: KEINE, NICHT: NICHT,
+  return { langsam: langsam, rechnen: rechnen, blattSicher: blattSicher, HINWEIS: HINWEIS, blattFelder: blattFelder, feldVon: feldVon, inhalt: inhalt, formKey: formKey, elternteil: elternteil, frage: frage, kontext: kontext, offen: offen, passtNicht: passtNicht, antworten: antworten, eintraege: eintraegeVon, KEINE: KEINE, NICHT: NICHT,
 stammwerte: stammwerte, FEST: FEST, KLAEREN: KLAEREN };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FormularePaket;
