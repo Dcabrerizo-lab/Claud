@@ -78,5 +78,12 @@ for (const [name, vari] of [['SoLo Start', build.variante('solo', 'start')]]) {
   ok(T('Ausnahmen noch nötig (sonst aus der Liste streichen)'), veraltet.length === 0, veraltet);
 }
 
+// Kein Schlüssel zweimal in einer Datei: Der spätere gewinnt still, dann steht am Knopf ein fremder Text (Fund 28.12.2026: „Öffnen“ hieß „Gespeichert als neuer Vorgang …“)
+{
+  const fs2 = require('fs'), path2 = require('path'), doppelt = [], wurzel = path2.join(__dirname, '..', 'src', 'lang');
+  (function gehe(o) { fs2.readdirSync(o, { withFileTypes: true }).forEach((e) => { const d = path2.join(o, e.name); if (e.isDirectory()) { if (e.name !== 'pflege') gehe(d); return; } /* pflege: verschachtelte Texte, Nummern kommen je Modul wieder */ if (!/\.json$/.test(e.name)) return; const da = new Set(); for (const m of fs2.readFileSync(d, 'utf8').matchAll(/^ {0,4}"((?:[^"\\]|\\.)+)":/gm)) { if (da.has(m[1])) doppelt.push(path2.relative(wurzel, d) + ': ' + m[1]); da.add(m[1]); } }); })(wurzel);
+  ok('kein Textschlüssel doppelt in einer Sprachdatei', doppelt.length === 0, doppelt);
+}
+
 console.log(f ? `\n${f} von ${n} Prüfungen fehlgeschlagen` : `[sprachen-je-app] Sprachvollständigkeit je App: alle ${n} Prüfungen bestanden`);
 process.exit(f ? 1 : 0);

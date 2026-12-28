@@ -1,6 +1,6 @@
 # SoLo in Beratungsstellen – Datenschutz-Informationen für Träger und Datenschutzbeauftragte
 
-> **Entwurf – Prüfung durch Anwalt (E15/E21/E22, `docs/PRUEFUNG-ANWALT.md`) ausstehend.** Stand: 12.12.2026, SoLo 1.11.1.
+> **Entwurf – Prüfung durch Anwalt (E15/E21/E22, `docs/PRUEFUNG-ANWALT.md`) ausstehend.** Stand: 28.12.2026, nächste Fassung nach SoLo 1.11.1.
 > Rechtliche Einordnungen in diesem Blatt sind Einschätzungen des Anbieters, keine Rechtsberatung. Bitte vor der Weitergabe an Träger nicht verändern, ohne dass die Prüfung vorliegt.
 
 Dieses Blatt richtet sich an Träger, die SoLo (Android, iPhone/iPad, Web) in der Sozialberatung einsetzen wollen, auch mit Profi-Lizenz. Es beschreibt, was die App technisch tut. Belege stehen jeweils in Klammern (Quelltext im Repo).

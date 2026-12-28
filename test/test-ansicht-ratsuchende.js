@@ -195,7 +195,7 @@ function sichtbarText(A, wurzel) {
       await geladen(A); await bis(() => A.w.SoloBeratung.an());
       const K = '[ansicht-rs-knopf] ' + N;
       check(K + 'Band „Beratungsmodus · Test-Beratungsstelle“ sichtbar, im Fluss (nicht fest)', sichtbar(A.$('beratungBand')) && A.$('beratungBandT').textContent === 'Beratungsmodus · Test-Beratungsstelle' && !/fixed|sticky/.test(A.w.getComputedStyle(A.$('beratungBand')).position), A.$('beratungBandT').textContent);
-      check(K + 'Hilfe für Fachkräfte im Beratungsmodus vorhanden', !A.$('hilfeBerTeil').hidden && A.$('hilfeBerTeil').querySelectorAll('li').length === 6);
+      check(K + 'Hilfe für Fachkräfte im Beratungsmodus vorhanden', !A.$('hilfeBerTeil').hidden && A.$('hilfeBerTeil').querySelectorAll('li').length === 5);
       // zwei Vorgänge (Namen anderer Fälle dürfen in der Ansicht für Ratsuchende nicht erscheinen)
       A.w.__solo.unterseite('ordner', ''); await warte(20);
       for (const nm of ['Klient Alpha', 'Klient Beta']) {

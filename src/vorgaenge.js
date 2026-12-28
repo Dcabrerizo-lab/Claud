@@ -71,7 +71,6 @@ const Vorgaenge = (function () {
     weg.forEach(function (id) { loeschen(c, id, jetzt); });
     return weg.length;
   }
-  function spaetestens(c, tage) { return tage > 0 ? Math.max.apply(null, c.liste.map(function (v) { return ablauf(v, tage); })) : 0; }
   // ----- Tresor: verbindet die Vorgänge mit dem Gerätespeicher -----
   // roh: { get(key, cb), set(key, val, fehler, ok), remove(key) }
   // opt: { jetzt(), fehler(), bereit(), alteFassung() }

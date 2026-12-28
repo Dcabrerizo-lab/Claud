@@ -14,7 +14,6 @@ function speicher(start) {
   const mem = Object.assign({}, start);
   return { mem, roh: { get: (k, cb) => cb(k in mem ? mem[k] : null), set: (k, v, f, ok) => { mem[k] = String(v); if (ok) ok(); }, remove: (k) => { delete mem[k]; } } };
 }
-const holen = (t, k) => { let v; t.get(k, (x) => { v = x; }); return v; };
 
 (async () => {
   // Parameter unverändert

@@ -146,7 +146,6 @@ async function beratung(ref, lic, name, state) {
 
 // Klient-Blatt aus einem anderen Vorgang: Auswahl im Blatt → Inhalt dieses Vorgangs
 async function anderer(ref, lic) {
-  const DEU = require('../dist/i18n-start.js').de;
   const mem = { 'lotse.ack': '1' };
   const A = H.starte('solo-start.html', { mem, lizenz: lic, crypto: TL.webcrypto }); await warte(80);
   const { $ } = A;
