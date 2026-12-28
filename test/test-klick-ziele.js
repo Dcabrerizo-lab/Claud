@@ -60,6 +60,7 @@ const antwort = (seite, d) => (/ :/.test(seite) ? /^af(-id)?=/.test(d.kn) || / a
 const LAGE_NAMEN = /^(Ich|Mama|Oma|Fall (Mira|Okan|Lena))$/; // Vorgänge der Lagen (test/klick-lagen.js)
 let bau = Promise.resolve(); // Lagen nacheinander herstellen (eine Test-Lizenz für alle), dann zugleich prüfen
 async function lauf(browser, lage, breite) {
+  const wie = LAGEN[lage].wie || lage; // Name der Lage in der Zieltabelle
   const t0 = Date.now(), wo = lage + ' ' + breite, funde = [], liste = [], zahl = { klicks: 0, seiten: 0, zurueck: 0, starts: 0, offen: 0, antworten: 0, antwortBleibt: 0, antwortZurueck: 0, aussen: 0, feld: 0, gleich: 0, nicht: 0, weg: 0, ohneStelle: 0 }, benutzt = new Set(); // testguete: ok nur Laufzeit
   const s = await S.sitzung(browser, 'start', { breite, hoehe: breite < 1024 ? 800 : 768 }), { page } = s; let fragen = 0; page.on('dialog', () => { fragen++; }); // Rückfrage des Browsers („wirklich zurücksetzen?“) ist eine Wirkung; abgelehnt wird sie in seiten.js
   await s.ctx.addInitScript(() => {
@@ -105,11 +106,13 @@ async function lauf(browser, lage, breite) {
     if (hier ? genau(r) !== genau(hier) : r.seite !== x.key) { fund('Antwort: Zurück', x.key, d, hier ? genau(hier) : x.key, 'von ' + dort.seite + ' nach ' + genau(r)); return; }
     if (!d.schon && (await gewaehlt(d)) === false && !(TABELLE.antwortAnders || []).some((a) => new RegExp(a.knopf).test(name(d)))) fund('Antwort: Zurück', x.key, d, 'Antwort steht noch da', 'nicht mehr ausgewählt');
   };
-  const seiten = new Map(), reihe = [], gesehen = new Map(), bekannt = new Map(), weg0 = L.nur ? new RegExp(L.nur) : null;
+  const seiten = new Map(), reihe = [], gesehen = new Map(), bekannt = new Map(), weg0 = L.nur ? new RegExp(L.nur) : null, erste = new Map(); // erste: Seiten, die direkt von der ersten abgehen
+  // Hälfte einer Lage (test/klick-lagen.js haelfte): feste Zuordnung nach dem Namen der Seite, in beiden Läufen gleich; der Startwert verteilt die großen Seiten (Ergebnis, Anträge, Briefe, Ordner) gleichmäßig
+  const andere = (seite, weg) => { if (L.haelfte === undefined) return false; if (weg.length === 1) erste.set(seite, [...seite].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 4485) % 2); return erste.has(seite) && erste.get(seite) !== L.haelfte; };
   const holen = async (seite) => (await page.evaluate(KLICK.elemente)).map((d) => (d.global && / :/.test(seite) && !/^(#(mn|nav|ap|pc)|\[ansicht=)/.test(kurz(d)) ? Object.assign(d, { global: false }) : d)); // Ein Antrag liegt außerhalb der Ansichten: Seine Knöpfe gehören zu dieser Seite, nicht zu jeder
   // Seiten in einem Antrag klicken die Lagen „ende-…“ ganz durch; sonst nur die erste, auf der man landet (sonst ginge jede Lage durch alle 20 Anträge)
   const nurKurz = (seite, von) => !/^ende-/.test(lage) && / :/.test(seite) && / :/.test(von || '');
-  const merke = async (weg, o, von, tief = 0) => { const els = await holen(o.seite); const x = { key: o.seite, tief, weg, els, o, von, ueber: weg.length ? kurz(weg[weg.length - 1]) : '' }; /* ueber: Knopf, der hierher führte */ seiten.set(o.seite, x); if (!weg.length || ((!weg0 || weg0.test(o.seite)) && !nurKurz(o.seite, von))) reihe.push(x); bekannt.set(o.seite, new Set(els.map(name))); return x; };
+  const merke = async (weg, o, von, tief = 0) => { const els = await holen(o.seite); const x = { key: o.seite, tief, weg, els, o, von, ueber: weg.length ? kurz(weg[weg.length - 1]) : '' }; /* ueber: Knopf, der hierher führte */ seiten.set(o.seite, x); if (process.env.KZ_SEITEN) console.log('   Seite ' + weg.length + ' ' + o.seite + (andere(o.seite, weg) ? ' (andere Hälfte)' : '')); if (!weg.length || (!andere(o.seite, weg) && (!weg0 || weg0.test(o.seite)) && !nurKurz(o.seite, von))) reihe.push(x); bekannt.set(o.seite, new Set(els.map(name))); return x; };
   // Dieselbe Seite zeigt nach dem Klick neue Knöpfe (aufgeklappt, gewählt, nächster Schritt): auch die kommen dran, jeder einmal
   let bisher = []; // Antworten, die auf dieser Seite seit dem letzten Aufbau schon gewählt sind: Manche Knöpfe gibt es nur mit ihnen zusammen
   const mehr = async (x, d) => { const da = bekannt.get(x.key), els = (await holen(x.key)).filter((e) => !e.global && !da.has(name(e))); els.forEach((e) => da.add(name(e))); if (els.length && !(/ :/.test(x.key) && !/^ende-/.test(lage)) && x.tief < (L.tiefe ? L.tiefe + 1 : TIEFE)) reihe.push({ key: x.key, tief: x.tief + 1, weg: [...x.weg, ...bisher, d], els, o: x.o, von: x.von }); };
@@ -125,14 +128,14 @@ async function lauf(browser, lage, breite) {
     // warum nicht geklickt: '' = klicken. „gleich“ = derselbe Knopf wurde in dieser Lage schon oft genug wirklich geklickt; „feld“ = nur in den Lagen „voll“
     const lass = (d, e) => (d.extern ? 'extern' : istFeld(d, e) ? 'feld' : e && e.art === 'nicht' ? 'nicht' : (gesehen.get(kenn(d, e)) || 0) >= (d.global ? 3 : 2) && !einzeln(d) ? 'gleich' : '');
     const zeig = (d, e, status) => { const z = { seite: x.key, knopf: name(d), kenn: kenn(d, e), einzel: einzelKey(x.key, d), status, kl: d.kl, art: d.art, href: d.href, global: d.global }; if (SAMMELN) liste.push(z); return z; };
-    if (x.weg.length && x.els.every((d) => { const e = regel(d, x.key, lage); return e && /^(feld|gleich|nicht)$/.test(lass(d, e)); })) { x.els.forEach((d) => { const e = regel(d, x.key, lage), w = lass(d, e); zahl[w]++; zeig(d, e, w); }); continue; } // nichts Neues: Seite nicht noch einmal aufbauen
-    if (Date.now() - t0 > ZEIT) { zahl.offen += x.els.length; x.els.forEach((d) => zeig(d, regel(d, x.key, lage), 'offen')); continue; } // testguete: ok nur Laufzeit
+    if (x.weg.length && x.els.every((d) => { const e = regel(d, x.key, wie); return e && /^(feld|gleich|nicht)$/.test(lass(d, e)); })) { x.els.forEach((d) => { const e = regel(d, x.key, wie), w = lass(d, e); zahl[w]++; zeig(d, e, w); }); continue; } // nichts Neues: Seite nicht noch einmal aufbauen
+    if (Date.now() - t0 > ZEIT) { zahl.offen += x.els.length; x.els.forEach((d) => zeig(d, regel(d, x.key, wie), 'offen')); continue; } // testguete: ok nur Laufzeit
     if (!(await hin(x))) { fund('weg', x.key, x.weg[x.weg.length - 1], 'zweimal derselbe Weg führt zur selben Seite', (await O()).seite); continue; }
     let basis = await page.evaluate(spur);
     const texte = new Map(); let verstellt = false; // Antworten der Seite schon durchprobiert: vor dem nächsten anderen Knopf neu aufbauen, sonst führt derselbe Weg woandershin
     for (const d of x.els) {
-      if (Date.now() - t0 > ZEIT) { zahl.offen++; zeig(d, regel(d, x.key, lage), 'offen'); continue; } // testguete: ok nur Laufzeit
-      const e = regel(d, x.key, lage); if (e) benutzt.add(e.nr);
+      if (Date.now() - t0 > ZEIT) { zahl.offen++; zeig(d, regel(d, x.key, wie), 'offen'); continue; } // testguete: ok nur Laufzeit
+      const e = regel(d, x.key, wie); if (e) benutzt.add(e.nr);
       const warum = lass(d, e), zeile = zeig(d, e, warum || 'offen');
       if (!e) fund('ohne Eintrag', x.key, d, 'Eintrag in test/daten/klick-ziele.json', d.href || '');
       if (d.extern) { zahl.aussen++; if (e && !(e.art === 'datei' ? !d.href : e.art === 'aussen' && new RegExp(e.ziel, 'i').test(d.href))) fund('außen', x.key, d, e.art + ' ' + (e.ziel || ''), d.href); zeile.nach = 'außen ' + d.href; continue; }

@@ -49,4 +49,6 @@ module.exports = {
 // Die einzelnen Fragen des Checks sehen in jeder Lage gleich aus: durchgeklickt in „leer“, „check“ und „berater0“, sonst nur hin und zurück.
 // Hilfe und die reinen Einstellungsseiten sind überall gleich: ganz durchgeklickt ohne Angaben, ohne Fall und im Fall; sonst nur hin und zurück
 ['check', 'antrag', 'brief', 'vorgaenge', 'berater1', 'berater3', 'klient', 'fall'].forEach((l) => { module.exports[l].nur = '^(?!' + (l === 'fall' ? '-' : '\\[hilfeFenster|einst/(anzeige|erinnern|about)') + (l === 'check' ? '' : '|leistungen/sf-(?!uebersicht|ergebnis)') + ')'; });
+// Der Fall am PC dauert zu lange für einen Lauf (28.12.2026: 185 Knöpfe blieben ungeklickt), darum zwei Hälften. Aufgeteilt werden nur die Seiten, die direkt von der ersten abgehen; alles darunter klickt die Hälfte, die hinkommt. So geht keine Seite verloren
+{ const F = module.exports.fall; [0, 1].forEach((h) => { module.exports['fall-' + (h + 1)] = Object.assign({}, F, { breiten: [1366], wie: 'fall', haelfte: h }); }); F.breiten = [390]; }
 ANTRAEGE.forEach((id) => { module.exports['ende-' + id] = { bauen: module.exports.antrag.bauen, danach: bisSchluss(id), tiefe: 1, nur: ':', breiten: [390, 1366] }; });
