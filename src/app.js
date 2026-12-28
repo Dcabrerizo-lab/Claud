@@ -458,6 +458,8 @@
       say(esc(t('plz.stimmt')));
       src(); altBlock(); plzFelder(r.bl && r.bl === state.bundesland && String(r.stufe) === String(state.mietstufe) && state.plzOrt !== 'nein'); aend.hidden = !$('stufeField').hidden; return;
     }
+    // Andere Postleitzahl mit mehreren Orten: Die Mietenstufe des alten Orts gilt nicht mehr (sonst rechnete das Wohngeld mit der falschen Stufe). Test [plz-ort-bleibt]
+    if (apply && !r.candidates.concat(r.alternatives || []).some(function (c) { return c.label + '|' + c.kreis + '|' + c.stufe === state.plzPick; })) { state.mietstufe = ''; $('mietstufe').value = ''; }
     if (r.candidates.every(function (c) { return !c.stufe; })) { say(esc(t('plz.unknown'))); return; }
     say(esc(t('plz.ask')));
     var sel = document.createElement('select'); sel.id = 'plzPick'; sel.setAttribute('aria-label', t('plz.ask'));
@@ -1171,7 +1173,7 @@
       $(k).addEventListener('change', function () { clearTimeout(soonTimer); state[k] = parseAmount($(k).value); touched(); });
       $(k).addEventListener('blur', function () { $(k).value = state[k] === '' ? '' : String(state[k]).replace('.', ','); });
     });
-    $('plz').addEventListener('input', function () { state.plz = $('plz').value.replace(/\D/g, '').slice(0, 5); state.plzPick = ''; state.plzOrt = ''; plzUpdate(true); touched(); });
+    $('plz').addEventListener('input', function () { var pz = $('plz').value.replace(/\D/g, '').slice(0, 5); if (pz === String(state.plz || '')) return; /* gleiche Postleitzahl: Ort bleibt */ state.plz = pz; state.plzPick = ''; state.plzOrt = ''; plzUpdate(true); touched(); });
     SELECTS.forEach(function (k) { $(k).addEventListener('change', function () { state[k] = $(k).value; touched(); }); });
     CHECKS.forEach(function (k) { $(k).addEventListener('change', function () { state[k] = $(k).checked; touched(); }); });
     BEZUG.forEach(function (k) { $('b-' + k).addEventListener('change', function () { state.bezug[k] = $('b-' + k).checked; touched(); }); });
@@ -3739,10 +3741,18 @@
   // danach ist die Ansicht sofort an (rsNachPin). Der Rückweg geht bei mehreren Vorgängen nie ohne PIN (auch wenn ein Vorgang während der Ansicht
   // dazukäme). Bei genau einem Vorgang gibt es keine fremden Daten: ohne PIN möglich (Text rs.an.t sagt das ehrlich). Test [ansicht-rs-pin].
   var rsNachPin = false;
-  function vgAnzahlGeraet() { return tresor && tresor.bereit && tresor.bereit() && tresorRoh ? tresorRoh.liste.call(tresor).length : 0; }
+  // Zählt Vorgänge mit Inhalt. Nachweislich ganz leere zählen nicht: Beim Öffnen beginnt SoLo mit einem leeren Vorgang (27.12.2026), dadurch verlangte der Rückweg bei nur
+  // einem Fall eine PIN, die es nicht gab (Sackgasse, Liefer-Test 28.12.2026, Test [rs-leerer-vorgang]). Im Zweifel zählt ein Vorgang mit. ohneAktiven: nur die anderen
+  function vgAnzahlGeraet(ohneAktiven) {
+    if (!(tresor && tresor.bereit && tresor.bereit() && tresorRoh)) return 0;
+    if (saveTimer) flush(); var a = tresor.aktiv(), l = tresor.nichtLeer();
+    if (a && l.indexOf(a.id) < 0 && vgPruefEingabe()) l.push(a.id); // noch nicht gespeicherte Eingaben (Brief, Prüfung, Einlesen)
+    return ohneAktiven ? l.filter(function (id) { return !a || id !== a.id; }).length : l.length;
+  }
   function rsEinschalten() {
     if (!lizenzFrei()) return;
-    if (vgAnzahlGeraet() > 1 && !tresor.pinAn()) {
+    // Einschalten: PIN, sobald außer dem geöffneten noch ein Vorgang mit Inhalt da ist (auch wenn der geöffnete leer ist: dann sind die Daten des anderen fremd)
+    if (vgAnzahlGeraet(true) > 0 && !tresor.pinAn()) {
       rsNachPin = Date.now();
       zeigeAnsicht('einst', false); usZeigen('einst', 'sicher', true);
       var sw = $('vgPinSchalter'), of = $('vgPinForm');
