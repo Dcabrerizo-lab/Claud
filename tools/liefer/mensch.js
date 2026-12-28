@@ -34,7 +34,8 @@ class Mensch {
     this.ctx = await this.typ.launchPersistentContext(this.o.profil, { executablePath: this.o.exe || undefined, viewport: v, deviceScaleFactor: zoom, locale: 'de-DE', timezoneId: 'Europe/Berlin', acceptDownloads: true, hasTouch: breite < 600 && this.typ.name() !== 'firefox' });
     if (this.o.netz) await this.o.netz(this.ctx);
     this.p = this.ctx.pages()[0] || await this.ctx.newPage(); this.p.setDefaultTimeout(6000);
-    this.p.on('pageerror', (e) => this.fund('ernst', 'Skriptfehler: ' + e.message)); this.p.on('dialog', (d) => { this.fund('ernst', 'Fenster des Browsers: ' + d.message()); d.dismiss().catch(() => {}); });
+    // Safari-Technik und Datei vom Gerät: pdf.js darf seinen Helfer nicht aus der Datei laden und rechnet ohne ihn weiter. Über http kommt die Meldung nicht (Lauf 52223310325, webkit-web); ob die Formulare stimmen, prüft das Zurücklesen
+    this.p.on('pageerror', (e) => this.fund(!this.o.web && /^Cross-origin script load denied/.test(e.message) && this.typ.name() === 'webkit' ? 'klein' : 'ernst', 'Skriptfehler: ' + e.message)); this.p.on('dialog', (d) => { this.fund('ernst', 'Fenster des Browsers: ' + d.message()); d.dismiss().catch(() => {}); });
     this.p.on('download', (d) => { const z = path.join(this.o.ablage, this.dateien.length + '-' + d.suggestedFilename()); this.dateien.push({ name: d.suggestedFilename(), pfad: z, fertig: d.saveAs(z).then(() => true, () => false) }); });
     await this.p.goto(this.o.web || 'file://' + path.resolve(this.o.datei)); await this.ruhe(); await this.pruefe('Datei geöffnet'); return this;
   }
