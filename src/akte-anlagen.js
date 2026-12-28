@@ -214,12 +214,12 @@ var AkteAnlagen = (function () {
   }
   function gesperrt(a, i) { var p = a.personen[i]; return !!p && ((!!PS() && PS().unklar(a).indexOf(p.id) >= 0) || fremd((a.anlagenWer || {})[p.id], K().wer(p))); }
   // Antwort auf „Ist das noch dieselbe Person?“: ja = neuer Stand, Antworten bleiben; nein = Antworten zu ihr löschen
-  // Anderer Mensch auf der Karte: Alles zum alten löschen, wie es die Frage verspricht (Familienstand, Arbeit, Geld, Ja/Nein-Antworten, Angaben für andere Anträge). Es bleiben nur, wer die Person ist, ihre Rolle und die Anschrift
-  // (sie gehört zum Haushalt). Besitz steht für alle zusammen: Ja/Nein neu fragen, nur das Auto des alten Menschen fällt weg
-  var BLEIBT = /^(id|rolle|vor|nach|geb|geburtsname|geburtsort|geburtsland|staat|str|nr|plz|ort|wohnland|lebtWoanders)$/;
+  // Anderer Mensch auf der Karte: Alles zum alten löschen, wie es die Frage verspricht (Familienstand, Arbeit, Geld, Ja/Nein-Antworten, Angaben für andere Anträge). Es bleiben nur der neue Name, das neue Geburtsdatum, die Rolle und die Anschrift des Haushalts
+  // (lebt die Person woanders, war es ihre eigene: weg). Geburtsname, Geburtsort, Geburtsland und Staatsangehörigkeit gehören zum alten Menschen und werden neu gefragt (Fund 28.12.2026, test/test-person-felder.js). Besitz steht für alle zusammen: Ja/Nein neu fragen, nur das Auto des alten Menschen fällt weg
+  var BLEIBT = /^(id|rolle|vor|nach|geb|lebtWoanders)$/, ANSCHRIFT = /^(str|nr|plz|ort|wohnland)$/;
   function karteLeeren(a, p) {
     var klein = function (v) { return txt(v).toLowerCase(); }, namen = [((a.anlagenWer || {})[p.id] || [])[0]], ps = a.personenStand || {}, ohneFest = jn((p.jn || {}).keinWohnsitz); Object.keys(ps).forEach(function (b) { var k = (ps[b].karten || {})[p.id]; if (k) namen.push(k[0] + ' ' + k[1]); }); namen = namen.map(klein).filter(Boolean);
-    var geheim = (p.uvg || {}).geheim === 'ja'; Object.keys(p).forEach(function (k) { if (!BLEIBT.test(k)) delete p[k]; }); p.jn = {}; if (geheim) p.uvg = { geheim: 'ja', zu: { geheim: { f: ['alt'], t: [] } } }; Object.keys(a.erzeugt || {}).forEach(function (x) { a.erzeugt[x].alt = true; }); // gespeicherte Formulare nennen den alten Menschen (src/antragsweg-app.js prüft jedes nach). „Ort geheim halten“ bleibt, bis es jemand selbst ändert (src/uvg-antrag.js)
+    var geheim = (p.uvg || {}).geheim === 'ja', woanders = p.lebtWoanders === true || (p.kg || {}).beiMir === 'nein'; Object.keys(p).forEach(function (k) { if (!BLEIBT.test(k) && (woanders || !ANSCHRIFT.test(k))) delete p[k]; }); p.jn = {}; if (geheim) p.uvg = { geheim: 'ja', zu: { geheim: { f: ['alt'], t: [] } } }; Object.keys(a.erzeugt || {}).forEach(function (x) { a.erzeugt[x].alt = true; }); // gespeicherte Formulare nennen den alten Menschen (src/antragsweg-app.js prüft jedes nach). „Ort geheim halten“ bleibt, bis es jemand selbst ändert (src/uvg-antrag.js)
     if (ohneFest && p === a.personen[0]) p.jn.keinWohnsitz = ohneFest;
     if (p === a.personen[0]) delete a.bgNr; // die Nummer gehörte zur Bedarfsgemeinschaft des alten Menschen: neu fragen
     if (p.rolle === 'andere') return; if (a.vermoegen) a.vermoegen = {}; if (Array.isArray(a.autos)) a.autos = a.autos.filter(function (x) { return !(x && namen.indexOf(klein(x.wem)) >= 0); });

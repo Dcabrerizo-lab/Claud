@@ -670,7 +670,10 @@ var Weitergabe = (function () {
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function knopf(cls, txt, id, fn) { var b = el('button', cls, txt); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); return b; }
   function tt(k, p) { return ui.t(k, p); }
-  function meldung(k, p) { var m = $('kwImpMsg'); if (m) m.textContent = k ? tt(k, p) : ''; }
+  // Texte, die in der Beratung etwas anderes sagen müssen („Den Code hat dir deine Beratung gesagt“ stimmt dort nicht): eigene Fassung mit „.rs“ (Prüferfund 28.12.2026, Test [fachkraft-sie])
+  var FASSUNG = /^kw\.imp\.(altT|codeT|vorschau|haken|sprache|keinScan|offen|weggelassen)$/;
+  function tb(k, p) { return tt(FASSUNG.test(k) && ui.beratung && ui.beratung() ? k + '.rs' : k, p); }
+  function meldung(k, p) { var m = $('kwImpMsg'); if (m) m.textContent = k ? tb(k, p) : ''; }
   var IMP_FEHLER = { format: 'kw.imp.f.format', zuGross: 'kw.imp.f.zuGross', kaputt: 'kw.imp.f.format', schema: 'kw.imp.f.format', technik: 'kw.f.technik', neuer: 'kw.imp.f.neuer', codeFalsch: 'kw.imp.altFalsch' };
   function box() { var b = $('kwImpBox'); if (b) { b.textContent = ''; b.hidden = false; } return b; }
   function boxWeg() { var b = $('kwImpBox'); if (b) { b.textContent = ''; b.hidden = true; } code = null; inhalt = null; lauf++; }
@@ -698,7 +701,7 @@ var Weitergabe = (function () {
     var zeig = knopf('linkbtn kw-codezeigen', tt('kw.imp.zeigen'), 'kwImpCodeZeigen', function () {
       var an = i.type === 'password'; i.type = an ? 'text' : 'password'; zeig.setAttribute('aria-pressed', an ? 'true' : 'false'); });
     zeig.setAttribute('aria-pressed', 'false');
-    f.appendChild(el('p', 'small', tt(mitCode ? 'kw.imp.codeT' : 'kw.imp.altT'))); f.appendChild(l); f.appendChild(fe); f.appendChild(i);
+    f.appendChild(el('p', 'small', tb(mitCode ? 'kw.imp.codeT' : 'kw.imp.altT'))); f.appendChild(l); f.appendChild(fe); f.appendChild(i);
     if (!mitCode) f.appendChild(zeig); // der Code steht ohnehin lesbar im Feld
     var reihe = el('div', 'btns'); reihe.appendChild(ok);
     reihe.appendChild(knopf('linkbtn', tt('kw.imp.abbrechen'), 'kwImpAbbr', function () { boxWeg(); meldung(''); }));
@@ -748,7 +751,7 @@ var Weitergabe = (function () {
   var LATEIN = ['de', 'en', 'tr', 'pl', 'ro', 'fr', 'so'];
   // Hinweis „ausgefüllt auf …“ und „enthält Text in einer anderen Sprache: …“ (Vorschau und gespeicherter Vorgang). o: { l, von }, fremd: fremdStellen
   function fremdHinweis(b, o, fremd, id) {
-    if (o.l && o.l !== 'de') { var sp = el('p', 'small kw-imp-sprache', tt('kw.imp.sprache', { sprache: tt('kw.sp.' + o.l) })); sp.id = id + 'Sprache'; b.appendChild(sp); }
+    if (o.l && o.l !== 'de') { var sp = el('p', 'small kw-imp-sprache', tb('kw.imp.sprache', { sprache: tt('kw.sp.' + o.l) })); sp.id = id + 'Sprache'; b.appendChild(sp); }
     var w = null;
     if (fremd && fremd.length) {
       w = el('p', 'warn kw-imp-fremd'); w.appendChild(el('b', null, tt('kw.imp.fremd.h') + ' '));
@@ -784,14 +787,14 @@ var Weitergabe = (function () {
   }
   // Hinweis „Einige Angaben waren so nicht möglich …“ mit den Bereichen zum Prüfen (Namen wie in der Übersicht des Checks)
   // „Mindestens eine Angabe wurde weggelassen“: nie welche. v = JSON-Text der Akte
-  function wegHinweis(b, v, id) { var j = jsonOder(v); if (!j || !j.weggelassen) return; var w = el('p', 'small kw-imp-weg', tt('kw.imp.weggelassen')); w.id = id; w.setAttribute('role', 'note'); b.appendChild(w); }
+  function wegHinweis(b, v, id) { var j = jsonOder(v); if (!j || !j.weggelassen) return; var w = el('p', 'small kw-imp-weg', tb('kw.imp.weggelassen')); w.id = id; w.setAttribute('role', 'note'); b.appendChild(w); }
   function gekapptHinweis(b, teile, id) {
     if (!teile.length) return;
     var w = el('p', 'warn', tt('kw.imp.gekappt', { teile: teile.map(function (x) { return tt('sf.b.' + x); }).join(', ') })); w.id = id; w.setAttribute('role', 'note'); b.appendChild(w);
   }
   function vorschau() {
     var b = box(), o = inhalt;
-    b.appendChild(el('h3', null, tt('kw.imp.vorschau')));
+    b.appendChild(el('h3', null, tb('kw.imp.vorschau')));
     var rs = o.typ === 'vorgang' && o.von === 'rs';
     b.appendChild(el('p', 'small', rs ? tt('kw.imp.typ.rs', { datum: tagText(o.datum) }) : tt(o.typ === 'vorgang' ? 'kw.imp.typ.vorgang' : 'kw.imp.typ.auswahl')));
     // Von Ratsuchenden (2-W1): Sprache, in der ausgefüllt wurde (nur Hinweis), und Stellen mit Text in anderer Schrift – nie der Text selbst
@@ -800,8 +803,8 @@ var Weitergabe = (function () {
     if (o.typ === 'vorgang') wegHinweis(b, o.daten['lotse.akte'], 'kwImpWeg');
     // Alte Datei ohne Verschlüsselung (vor dem Weitergabe-Code): Inhalt war unterwegs lesbar und könnte verändert sein. Warnung vor dem
     // Übernehmen (Vertriebsreife-Prüfung 12.12.2026, Fund 5). Übernommen werden trotzdem nur geprüfte Datenfelder (pruefen).
-    if (code && geheimArt(code) === null) { var wn = el('p', 'warn kw-offen', tt('kw.imp.offen')); wn.id = 'kwImpOffen'; wn.setAttribute('role', 'note'); b.appendChild(wn); }
-    var f = el('fieldset', 'kb-gruppe'); f.id = 'kwImpTeile'; f.appendChild(el('legend', null, tt('kw.imp.haken')));
+    if (code && geheimArt(code) === null) { var wn = el('p', 'warn kw-offen', tb('kw.imp.offen')); wn.id = 'kwImpOffen'; wn.setAttribute('role', 'note'); b.appendChild(wn); }
+    var f = el('fieldset', 'kb-gruppe'); f.id = 'kwImpTeile'; f.appendChild(el('legend', null, tb('kw.imp.haken')));
     teileVon(o).forEach(function (x) {
       if (x.aus) { var na = el('p', 'small muted kw-imp-aus', x.text); na.setAttribute('data-kwimp-aus', x.ids.join(' ')); f.appendChild(na); return; } // ohne Haken: wird nicht übernommen
       var lab = el('label', 'check'), cb = el('input');

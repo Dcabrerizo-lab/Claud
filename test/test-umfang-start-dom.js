@@ -96,7 +96,8 @@ function app(html, store, hash) {
 const warte = (ms) => new Promise((r) => setTimeout(r, (ms || 5) * 6));
 // Wartet, bis die Bedingung erfüllt ist (höchstens ms). Feste Pausen von 5–10 ms reichen unter Last nicht (Mutationstest 6.12.2026).
 const warteBis = async (fn, ms = 3000) => { const ende = Date.now() + ms; while (Date.now() < ende) { try { if (fn()) return true; } catch (e) { /* noch nicht da */ } await new Promise((r) => setTimeout(r, 20)); } return false; };
-const sichtbar = (el) => !!el && !el.hidden && !el.closest('[hidden], .umfang-aus, .var-aus');
+// .or-klient: ohne Beratungsmodus per CSS weg (src/template.html, html:not(.ber-an)); jsdom rechnet das nicht, die Regel selbst wird unten geprüft
+const sichtbar = (el) => !!el && !el.hidden && !el.closest('[hidden], .umfang-aus, .var-aus') && !(el.closest('.or-klient') && !el.ownerDocument.documentElement.classList.contains('ber-an'));
 // Wege in die ausgeblendeten Bereiche: Knöpfe/Links mit diesen Namen oder Kennungen
 const WEG_TEXT = /Geld und Schulden|Schulden-Liste|Haushaltsplan|Haushaltsbuch|Pfändung|P-Konto|ziehe aus|Spartipp|Sparen im Alltag|Geld sparen|Krisen-Check/i;
 const WEG_ID = /^(goGeld|goAusziehen|an-pfaendung|or-haushalt|or-schulden|or-pfaendung|or-ausziehen|sl-|hb-|gs-|az-)/;
@@ -342,6 +343,7 @@ const PFLEGE = { 'lotse.pflegecheck': JSON.stringify({ antworten: {}, schaetzung
     // Erlaubte Bedienelemente in der Übersicht: nur Fristen, Anträge, „Als Nächstes“, Frist eintragen, Weitergabe-Empfang
     const ERLAUBT = /^(or-fristliste|or-antraege|or-fristen|or-ant-naechst|or-ergebnis|or-pflege|orFristNeu|kwDatei|kwScan)$/;
     const knoepfe = () => [...O('ordnerHaupt').querySelectorAll('button, a, summary')].filter((b) => sichtbar(b) && !b.closest('#kwImport, #kwAus') || b.id === 'kwDatei' || b.id === 'kwScan').filter((b) => !ERLAUBT.test(b.id)).map((b) => (b.id || b.className) + ': ' + b.textContent.trim().slice(0, 40));
+    check('„Für Klient zusammenstellen“: ohne Beratungsmodus ausgeblendet', !O('orKlient') || (!!O('orKlient').closest('.or-klient') && !OD.documentElement.classList.contains('ber-an') && [...OD.querySelectorAll('style')].some((x) => /html:not\(\.ber-an\) \.or-klient\s*\{\s*display:\s*none/.test(x.textContent))));
     check('Ordner (leer): keine Knöpfe zu ausgeblendeten Teilen', knoepfe().length === 0, knoepfe());
     O('or-fristliste').click(); await warte(5);
     check('Zeile Fristen öffnet die Unterseite Fristen', sichtbar(O('ordnerFristen')) && !sichtbar(O('ordnerHaupt')));

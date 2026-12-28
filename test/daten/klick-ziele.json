@@ -90,7 +90,7 @@
   {"k": "#apN-\\w+|#apAndererOk", "text": "Aufnehmen.*", "art": "macht"},
   {"k": "#apE-\\w+", "art": "macht"},
   {"k": "#(bwNeu|bwAlle|bwNeuAbbr)", "art": "macht"},
-  {"k": "#bwNeuOk", "art": "macht", "vorgang": true},
+  {"k": "#bwNeuOk", "art": "geht", "ziel": "ordner( @angaben)?", "vorgang": true, "zurueck": false},
   {"k": "#bwRs", "text": "Von Ratsuchenden bekommen", "art": "geht", "ziel": "ordner( @ordner)?", "h": "Von Ratsuchenden bekommen"},
   {"k": "„Fall öffnen: .*“", "art": "geht", "ziel": "ordner( @angaben)?", "vorgang": true, "gruppe": true},
   {"k": "#bwWz-check", "text": "Leistungs-Check", "art": "geht", "ziel": "leistungen"},

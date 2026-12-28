@@ -16,7 +16,7 @@
 // Sortierung: nächste Frist zuerst (abgelaufene ganz oben), dann Fristen ohne Datum, dann Fälle ohne Frist nach letzter Änderung (neueste zuerst).
 var Faelle = (function () {
   'use strict';
-  var ctx = null, MAX = 20, zeigeAlle = false, suche = '', formAuf = false, meldung = '', nurFr = false;
+  var ctx = null, MAX = 20, zeigeAlle = false, suche = '', formAuf = false, nurFr = false;
   var TAG = 86400000;
   var STUFE = ['vor', 'ab', 'bescheid', 'wid'];
   function t(k, p) { return ctx.t(k, p); }
@@ -121,7 +121,7 @@ var Faelle = (function () {
 
   function zeichnen() {
     var box = document.getElementById('bwStart'); if (!box || !ctx) return;
-    if (!ctx.an()) { if (box.firstChild || !box.hidden) { box.textContent = ''; box.hidden = true; } formAuf = false; suche = ''; zeigeAlle = false; meldung = ''; nurFr = false; return; }
+    if (!ctx.an()) { if (box.firstChild || !box.hidden) { box.textContent = ''; box.hidden = true; } formAuf = false; suche = ''; zeigeAlle = false; nurFr = false; return; }
     var fokusId = document.activeElement && box.contains(document.activeElement) ? document.activeElement.id : '';
     var sel = fokusId === 'bwSuche' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
     box.textContent = ''; box.hidden = false;
@@ -131,7 +131,7 @@ var Faelle = (function () {
     var top = el('div', 'bw-top');
     var std = new Date().getHours();
     top.appendChild(el('p', 'bw-gruss', t(std < 11 ? 'bw.gruss.morgen' : std < 18 ? 'bw.gruss.tag' : 'bw.gruss.abend')));
-    var nb = knopf('bw-btn prim', null, function () { formAuf = !formAuf; meldung = ''; zeichnen(); var f = document.getElementById(formAuf ? 'bwNeuName' : 'bwNeu'); if (f) f.focus(); });
+    var nb = knopf('bw-btn prim', null, function () { formAuf = !formAuf; zeichnen(); var f = document.getElementById(formAuf ? 'bwNeuName' : 'bwNeu'); if (f) f.focus(); });
     nb.id = 'bwNeu'; nb.setAttribute('aria-expanded', String(formAuf)); nb.appendChild(ico(ICO.plus)); nb.appendChild(el('span', null, t('bw.neu'))); top.appendChild(nb);
     box.appendChild(top);
     var kpi = el('ul', 'bw-kpi'); kpi.id = 'bwKpi';
@@ -158,7 +158,6 @@ var Faelle = (function () {
       akt.appendChild(lab);
     }
     box.appendChild(akt);
-    var msg = el('p', 'msg bw-msg', meldung); msg.id = 'bwMsg'; msg.setAttribute('role', 'status'); box.appendChild(msg);
     // Übersicht
     if (!alle.length) {
       var leer = el('div', 'bw-leer'); leer.id = 'bwLeer';
@@ -218,8 +217,7 @@ var Faelle = (function () {
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var name = ctx.anlegen(i); if (!name) return; // Fehler steht am Feld (Bausteine.feldFehler)
-      formAuf = false; suche = ''; meldung = t('vg.geoeffnet', { name: name }) + (ctx.abbruchText ? ctx.abbruchText() : '');
-      zeichnen(); var m = document.getElementById('bwH'); if (m) { m.setAttribute('tabindex', '-1'); m.focus({ preventScroll: true }); }
+      formAuf = false; suche = ''; ctx.angelegt(name); // sofort in den neuen Fall, nicht zurück in die Liste (David 28.12.2026). Test [bw-faelle-neu]
     });
     return f;
   }
@@ -279,7 +277,7 @@ var Faelle = (function () {
   function nurFristen(x) { if (x === undefined) return nurFr; nurFr = !!x; zeigeAlle = false; if (ctx) zeichnen(); return nurFr; }
   function init(c) { ctx = c; }
   // Beim Verlassen der App-Sitzung (Sperren, Ansicht für Ratsuchende): Suche und Formular vergessen
-  function zuruecksetzen() { suche = ''; formAuf = false; zeigeAlle = false; meldung = ''; nurFr = false; }
+  function zuruecksetzen() { suche = ''; formAuf = false; zeigeAlle = false; nurFr = false; }
   return { init: init, zeichnen: zeichnen, zuruecksetzen: zuruecksetzen, nurFristen: nurFristen, kuerzel: kuerzel, anzeige: anzeige, MAX: MAX, _intern: { widerspruchDa: widerspruchDa, naechsteFrist: naechsteFrist, status: status, tageBis: tageBis, tagStr: tagStr, mitAngaben: mitAngaben } };
 })();
 if (typeof module !== 'undefined') module.exports = Faelle;

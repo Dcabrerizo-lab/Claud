@@ -80,7 +80,7 @@ function seite(o) {
   w.Antraege.speicherOrt({ laden: (cb) => cb(mem['lotse.antraege'] || null), schreiben: (x, cb) => { mem['lotse.antraege'] = x; cb(null); } });
   w.Antraege.uhr(o.heute || '2026-12-01');
   w.Antraege.init({ t, datum, neu: () => { st.neu++; }, gewaehlt: () => st.gew, altAbgeschickt: () => !!st.haken['mappe|abschicken'],
-    mappeBegonnen: () => Object.keys(st.haken).length > 0, name: (id) => o.name || NAMES[id] || id, nameDe: (id) => NAMES[id] || id,
+    erstellt: (id) => (o.erstellt || []).includes(id), mappeBegonnen: () => Object.keys(st.haken).length > 0, name: (id) => o.name || NAMES[id] || id, nameDe: (id) => NAMES[id] || id,
     empfaenger: () => ['Landratsamt Muster', '____________________'], absender: () => ({ zeilen: ['Maria Muster'], ort: 'Musterstadt' }),
     textAusgeben: (text, titel) => { st.aus = { text, titel }; }, mappe: (id) => { st.mappe = id; } });
   const $ = (id) => w.document.getElementById(id);
@@ -93,7 +93,9 @@ function seite(o) {
   // ----- B) Meine Anträge -----
   {
     const s = seite();
-    ck('[ant] Kurzstand: gewählte Leistungen gelten als „Vorbereitet“', s.w.Antraege.stand().text === 'Vorbereitet: 2' && s.w.Antraege.stand().n === 2);
+    ck('[vorbereitet-echt] Kurzstand: nur gewählt zählt nicht als „Vorbereitet“, dort steht „2 ausgewählt“', s.w.Antraege.stand().text === '2 ausgewählt' && s.w.Antraege.stand().n === 2 && s.w.Antraege.liste().every((x) => x.fertig === false), s.w.Antraege.stand());
+    { const e = seite({ erstellt: ['wohngeld'] }); ck('[vorbereitet-echt] Formular oder Schreiben erzeugt: genau dieser Antrag zählt', e.w.Antraege.stand().text === 'Vorbereitet: 1' && e.w.Antraege.liste().find((x) => x.id === 'wohngeld').fertig === true, e.w.Antraege.stand()); }
+    { const e = seite({ mem: { 'lotse.antraege': JSON.stringify({ v: 1, a: { ggeld: { s: 'ab', ab: '2026-11-01' } } }) } }); ck('[vorbereitet-echt] abgeschickt zählt weiter, nur Gewähltes daneben nicht', e.w.Antraege.stand().text === 'Abgeschickt: 1', e.w.Antraege.stand()); }
     ck('[ant] „Als Nächstes“: ohne begonnene Mappe nichts', s.w.Antraege.naechstes() === null);
     s.w.Antraege.render();
     const arts = s.d.querySelectorAll('#antListe .ant-e');

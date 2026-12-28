@@ -31,7 +31,7 @@
 +     "Die App erinnert dich am Di., 15.12.2026 wieder."
 + [["f2",null],["k2",null],["a2",null],["g1","2026-12-15"],["s1","2026-12-16"],["z1",null],["w1",null],["w2",null],["k1",null],["m1",null],["a1",null],["o1",null],["e1",null],["f1",null],["x1",null]]
 === rs 3: Mein Ordner
-@@ 1 -4 +69
+@@ 1 -4 +72
 - div#friStart.fri-start.vorbei role="status" data-art="meldung"
 -   p
 -     "Die App erinnert dich am Di., 15.12.2026 wieder."
@@ -83,6 +83,9 @@
 +         "Frist eintragen"
 +     div#ordnerUnten
 +       div#setHaushalte.vg-gruppe.vg-unten [versteckt]
++     div.btns.or-klient
++       button#orKlient.btn.ghost data-t="kb.btn"
++         "Für Klient zusammenstellen"
 +     details#kwAus.kw-aus.kw-import [zu]
 +       summary data-t="kw.aus.h"
 +         "An meine Beratungsstelle geben"
@@ -137,7 +140,7 @@
 +           "Klage gegen den Widerspruchsbescheid (Pflegekasse)"
 +         p.fri-bis
 +           b
-@@ 16 -52 +378
+@@ 16 -55 +378
 -           span.or-naechst-alle.zeile-st
 -             "Alle Fristen (14)"
 -         span.zeile-pfeil
@@ -170,6 +173,9 @@
 -         "Frist eintragen"
 -     div#ordnerUnten
 -       div#setHaushalte.vg-gruppe.vg-unten [versteckt]
+-     div.btns.or-klient
+-       button#orKlient.btn.ghost data-t="kb.btn"
+-         "Für Klient zusammenstellen"
 -     details#kwAus.kw-aus.kw-import [zu]
 -       summary data-t="kw.aus.h"
 -         "An meine Beratungsstelle geben"
@@ -4771,7 +4777,7 @@
 +   button#vgNochmal.btn.klein
 +     "Erneut versuchen"
 === ber 1: Mein Ordner als Beratung
-@@ 1 -9 +64
+@@ 1 -9 +67
 - p#friMsg.fri-rueck-box.msg role="status"
 -   "Als erledigt markiert."
 -   button.linkbtn
@@ -4828,12 +4834,15 @@
 +                 b
 +                   "Neuen Vorgang anlegen"
 +         p#vgMsg.msg role="status"
++     div.btns.or-klient
++       button#orKlient.btn.ghost data-t="kb.btn"
++         "Für Klient zusammenstellen"
 +     details#kwAus.kw-aus.kw-import [versteckt]
 +     details#kwImport.kw-import [zu]
 +       summary data-t="kw.imp.h.rs"
 +         "Von Ratsuchenden bekommen"
 +       p.small data-t="kw.imp.t.rs"
-+         "Hat dir eine ratsuchende Person ihren Vorgang als SoLo-Datei oder QR-Code gegeben? Hier öffnen. Es entsteht ein neuer Vorgang, nichts wird überschrieben."
++         "Hat Ihnen eine ratsuchende Person ihren Vorgang als SoLo-Datei oder QR-Code gegeben? Hier öffnen. Es entsteht ein neuer Vorgang, nichts wird überschrieben."
 +       div.btns
 +         button#kwDatei.btn.ghost data-t="kw.imp.datei"
 +           "SoLo-Datei öffnen"
@@ -4964,7 +4973,7 @@
 -             button#vgAngebotNein.btn.ghost
 -               "Nein, behalten"
 === ber 4: Hinweis beim Öffnen über alle Vorgänge
-@@ 1 -115 +12
+@@ 1 -118 +12
 - section#v-ordner.ansicht
 -   div#ordnerHaupt
 -     h2#h-ordner.ans-h tabindex="-1" data-t="nav.ordner"
@@ -5063,12 +5072,15 @@
 -       button#orFristNeu.btn.ghost
 -         "Frist eintragen"
 -     div#ordnerUnten
+-     div.btns.or-klient
+-       button#orKlient.btn.ghost data-t="kb.btn"
+-         "Für Klient zusammenstellen"
 -     details#kwAus.kw-aus.kw-import [versteckt]
 -     details#kwImport.kw-import [zu]
 -       summary data-t="kw.imp.h.rs"
 -         "Von Ratsuchenden bekommen"
 -       p.small data-t="kw.imp.t.rs"
--         "Hat dir eine ratsuchende Person ihren Vorgang als SoLo-Datei oder QR-Code gegeben? Hier öffnen. Es entsteht ein neuer Vorgang, nichts wird überschrieben."
+-         "Hat Ihnen eine ratsuchende Person ihren Vorgang als SoLo-Datei oder QR-Code gegeben? Hier öffnen. Es entsteht ein neuer Vorgang, nichts wird überschrieben."
 -       div.btns
 -         button#kwDatei.btn.ghost data-t="kw.imp.datei"
 -           "SoLo-Datei öffnen"
