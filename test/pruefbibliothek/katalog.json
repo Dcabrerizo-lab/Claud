@@ -9269,6 +9269,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-antragsweg-app-breit",
+   "bereich": "Bedienung",
+   "pruefung": "Antragsweg in der gebauten App: Absender im Brief „Heute schon Bescheid geben“ ganz oder leer, Brief nur wo er nicht schadet, richtige Datei je Land und Wohnart; Papier, Netz und Speichern nach einem Vorgangswechsel schreiben nichts in den anderen Vorgang; 36 feste Zufallsfolgen über Auswahl, Formulare holen, Zurück, Sprache, Wechsel",
+   "herkunft": "Mutationstest „Abläufe“, Lauf 52188906327 (28.12.2026): src/antragsweg-app.js 2 von 13",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-antragsweg-app.js#antragsweg-app-breit"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-keine-doppelfrage",
    "bereich": "Bedienung",
    "pruefung": "Keine Tatsache wird zweimal gefragt: Was in einem Antrag steht (Miete, Wohnfläche, Heizung, früherer Name, Pflegegrad, Behinderung, Geld vom Amt, Kindergeldnummer, Konten und anderer Besitz mit Betrag, Auto, Weg zur Arbeit, Versicherungen …), zeigt SoLo an derselben Frage der anderen Anträge mit Herkunft; es gilt erst nach der Bestätigung, eigene Antworten bleiben, nach Umzug, bei anderer Person oder fehlenden Teilbeträgen kein Vorschlag; jede neue Frage mit gleichem Wortlaut braucht einen gemeinsamen Ort oder eine Ausnahme mit Grund. Anlagen VM, EK und KDU: jede Tabellenzeile bei der richtigen Person, Unvollständiges bleibt unter „selbst eintragen“, Kontonummern und fremde IBAN trägt SoLo nicht ein",
