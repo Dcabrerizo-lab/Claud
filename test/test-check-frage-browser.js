@@ -25,5 +25,9 @@ let n = 0, rot = 0; const ck = (t, ok, x) => { n++; if (!ok) { rot++; console.lo
     if (jahr === '1990') ck(t + 'keine Frage', !s.zahl && !s.faellig, s); else ck(t + 'die Frage steht sichtbar und genau einmal da', s.zahl === 1 && s.sichtbar && s.seite && /Check nutzen|Stimmt das noch/.test(s.text), s);
     ck(t + 'keine Skriptfehler', !err.length, err); await c.close();
   }
+  // Nur geöffnet und gleich zurück, nichts geändert, nur Ergänzungen offen: keine Zwischenseite (Fund 28.12.2026: 75 Zurück-Wege blieben im Antrag hängen). Danach steht die Frage weiter über dem Ergebnis. Lage „antrag“ wie in test/klick-lagen.js
+  { const S = require('./pruefbibliothek/seiten.js'), s = await S.sitzung(b, 'start', { breite: 390, hoehe: 844 }), p = s.page; await require('./klick-lagen.js').antrag.bauen(s, S); const lage = await p.evaluate(() => window.AkteCheckApp.stand()); ck('Gegenprobe: Frage ist fällig, nur Ergänzungen', lage.faellig && lage.liste.every((e) => e.art === 'leer'), lage.liste.map((e) => e.art));
+    for (const id of ['kindergeld', 'ggeld']) { await p.evaluate((x) => window.AntragswegApp.oeffnen(x), id); await p.locator('#aw .aw h2').first().waitFor(); await p.click('#awClose'); ck(id + ' geöffnet und gleich zurück: Antrag ist zu', await p.waitForFunction(() => { const a = document.getElementById('aw'); return !a || a.hidden; }, null, { timeout: 3000 }).then(() => true, () => false)); }
+    ck('die Frage bleibt fällig', await p.evaluate(() => window.AkteCheckApp.stand().faellig)); await s.ctx.close(); }
   await b.close(); srv.close(); console.log(rot ? rot + ' von ' + n + ' FEHLGESCHLAGEN (check-frage-da)' : 'Frage zum Check nach dem Antrag: alle ' + n + ' Prüfungen bestanden'); process.exit(rot ? 1 : 0);
 })().catch((e) => { console.log('FAIL [check-frage-da] ' + e.stack); process.exit(1); });

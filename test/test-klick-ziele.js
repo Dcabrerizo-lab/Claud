@@ -157,7 +157,7 @@ async function lauf(browser, lage, breite) {
         }
         if (e.genau && !new RegExp(e.genau).test(x.ueber) && o.seite === x.von && !passtSeite(ziel + '|leistungen', o.seite)) fund('Zurück (Knopf)', x.key, d, 'vorige Frage: ' + ziel, o.seite);
         if (e.oben && !new RegExp(e.oben, 'u').test(o.vorn)) fund('Stelle', x.key, d, e.oben, o.vorn);
-        if (e.h === '$') { const soll = d.text.replace(/\u00ad/g, '').replace(/^(ändern|ansehen|Erklärung:|Ändern:) /, '').replace(/ ›$/, '').replace(/\s*\(\d+\)$/, ''), teil = soll.split(': '); if (!o.h.some((t) => t.includes(soll.slice(0, 40)) || (teil[1] && t.includes(teil[1])))) fund('Überschrift', x.key, d, soll, o.h.slice(0, 6).join(' / ')); }
+        if (e.h === '$' && !(o.seite === x.key && nach.meldung && e.k === '.aw-thema') /* Thema braucht erst eine Antwort hier: Die Seite sagt, was fehlt */) { const soll = d.text.replace(/\u00ad/g, '').replace(/: Alle$/, '').replace(/^(ändern|ansehen|Erklärung:|Ändern:) /, '').replace(/ ›$/, '').replace(/\s*\(\d+\)$/, ''), teil = soll.split(': '); if (!o.h.some((t) => t.includes(soll.slice(0, 40)) || (teil[1] && t.includes(teil[1])))) fund('Überschrift', x.key, d, soll, o.h.slice(0, 6).join(' / ')); }
         else if (e.h && !o.h.some((t) => new RegExp(e.h, 'iu').test(t))) fund('Überschrift', x.key, d, e.h, o.h.slice(0, 6).join(' / '));
         if (gleich && o.seite === x.key && !e.wirkungslos && !d.schon /* schon gewählt */) fund('ohne Wirkung', x.key, d, 'etwas passiert', 'nichts');
         if (e.aus && nach.aus === basis.aus) fund('ohne Wirkung', x.key, d, e.aus, 'nichts gespeichert, gedruckt, geteilt oder kopiert');
