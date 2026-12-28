@@ -61,11 +61,16 @@ jobs:
           if [ "$code" = false ]; then echo "Nur Markdown/Quellen geändert: teure Jobs werden übersprungen, Pflicht-Check meldet success." | tee -a "$GITHUB_STEP_SUMMARY"; fi
 
   regeln:
-    name: Tests a (Lint, Regeln, Erweiterungen)
+    # 2 Teile seit 28.12.2026: Ein langsamer Rechner brauchte für alle Regeltests über 29 Minuten und lief in die Grenze von 30 (Lauf 52277758256)
+    name: Tests a (Regeln ${{ matrix.teil }}/2, Lint, Erweiterungen)
     needs: aenderungen
     if: needs.aenderungen.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [1, 2]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -94,14 +99,21 @@ jobs:
         if: steps.pwcache.outputs.cache-hit == 'true'
         run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
       - name: Lint (nicht deklarierte Namen, unbenutzte Variablen)
+        if: matrix.teil == 1
         run: npm run lint
       # „npm test“ ist aufgeteilt: Regeltests hier (3 gleichzeitig), Oberflächentests im Job „Tests a2“ (4 Teile parallel).
       # Dieselben Testlisten (test/listen/*.txt); rot, sobald ein Test rot ist, abstürzt oder beendet wird (Tabelle im Log).
+      - name: Decken die Teile genau die Liste ab?
+        run: |
+          (node tools/tests.js regeln --teil 1/2 --zeigen | tail -n +2; node tools/tests.js regeln --teil 2/2 --zeigen | tail -n +2) | sort > "$RUNNER_TEMP/teile.txt"
+          node tools/tests.js regeln --zeigen | sort > "$RUNNER_TEMP/alle.txt"
+          diff "$RUNNER_TEMP/teile.txt" "$RUNNER_TEMP/alle.txt" || { echo "::error::Teile der Regeltests decken die Liste nicht genau ab"; exit 1; }
       - name: Web-Version bauen
         run: npm run build:web
-      - name: Regeltests (3 gleichzeitig)
-        run: node tools/tests.js regeln -j 3
+      - name: Regeltests Teil ${{ matrix.teil }}/2 (3 gleichzeitig)
+        run: node tools/tests.js regeln --teil ${{ matrix.teil }}/2 -j 3
       - name: Erweiterungen (Prüfpaket, mit Browsertest der Vorschau)
+        if: matrix.teil == 1
         run: npm run test:erweiterungen
 
   # Oberflächentests (JSDOM, vorher 6–7 Minuten nacheinander in Teil a) in 4 Teilen auf getrennten Rechnern, je 2 gleichzeitig

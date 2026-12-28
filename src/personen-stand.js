@@ -44,7 +44,8 @@ var PersonenStand = (function () {
   function fort(v, p) { var w = teile(p); return !v ? w : zweifel(v, p) ? v : w.map(function (t, i) { return t || (ohneName(v) ? '' : v[i]) || ''; }); }
   function kartenMerken(a) {
     var alt = karten(a), ps = a.personenStand = a.personenStand || {}, an = (ps.karte || {}).anders || {}, k = {}, neu = !(ps.karte || {}).karten;
-    (a.personen || []).forEach(function (p) { if (p.id) k[p.id] = fort(an[p.id] ? null : alt[p.id], p); }); ps.karte = { karten: k };
+    (a.personen || []).forEach(function (p) { if (p.id) k[p.id] = fort(an[p.id] ? null : alt[p.id], p); }); var alt1 = {}, war = (ps.karte || {}).alt || {}; ps.karte = { karten: k };
+    unklar(a).forEach(function (id) { if (neu || war[id]) alt1[id] = true; }); if (Object.keys(alt1).length) ps.karte.alt = alt1; // vor dem gemeinsamen Merker überschrieben: Vielleicht ist die Karte schon neu ausgefüllt (Hinweis in frage())
     if (neu) Object.keys(ps).forEach(function (b) { if (b !== 'karte' && (ps[b] || {}).karten) Object.keys(k).forEach(function (id) { delete ps[b].karten[id]; }); }); // die Namen stehen nur noch an einer Stelle
   }
   // zusatz: Personen außerhalb der Akte merkt sich der Bereich selbst
@@ -79,7 +80,7 @@ var PersonenStand = (function () {
   function antworte(a, id, ja, zusatz, frage) {
     var p = (a.personen || []).filter(function (x) { return x.id === id; })[0], ps = a.personenStand = a.personenStand || {};
     if (!p) { Object.keys(ps).forEach(function (b) { if (b === 'karte' || fraglich(a, b, zusatz).indexOf(id) < 0) return; var s = ps[b]; if (ja) (s.anders = s.anders || {})[id] = true; else s.karten[id] = teile(alle(a, zusatz)[id]); }); return; }
-    if (!(ps.karte || {}).karten) kartenMerken(a); if (ja) anders(a, id); else { ps.karte.karten[id] = teile(p); if (ps.karte.anders) delete ps.karte.anders[id]; }
+    if (!(ps.karte || {}).karten) kartenMerken(a); if (ja) anders(a, id); else { ps.karte.karten[id] = teile(p); if (ps.karte.anders) delete ps.karte.anders[id]; if (ps.karte.alt) delete ps.karte.alt[id]; }
     if (ja) A().menschNeu(a, p); else A().menschGleich(p, frage); // gilt auch für Konto, Nummern, Arbeitsweg und Besitz
   }
   function anders(a, id) { Object.keys(a.personenStand || {}).forEach(function (b) { var s = a.personenStand[b]; (s.anders = s.anders || {})[id] = true; }); }
@@ -104,7 +105,9 @@ var PersonenStand = (function () {
     var karte = function (k) { var x = k.x || {}, aussen = x.wer === 'B' && x.person == null; return { id: aussen ? 'aussen' : (k.p || {}).id, p: (aussen ? (k.a.eg || {}).aussen : k.p) || {}, z: aussen ? { aussen: (k.a.eg || {}).aussen } : null }; };
     var alt = function (k) { var c = karte(k), t = null; if (!c.z) return unklar(k.a).indexOf(c.id) >= 0 ? karten(k.a)[c.id] : null; Object.keys(k.a.personenStand || {}).forEach(function (b) { if (!t && fraglich(k.a, b, c.z).indexOf(c.id) >= 0) t = k.a.personenStand[b].karten[c.id]; }); return t; }, kind = function (k) { return karte(k).p.rolle === 'kind'; };
     return { art: 'wahl', zurueckAnders: true, text: function (k) { return kind(k) ? 'Ist das ein anderes Kind als vorher?' : 'Ist das eine andere Person als vorher?'; },
-      hilfe: function (k) { var v = alt(k), n = teile(karte(k).p), t = v && !ohneName(v) ? 'Vorher: ' + v[0] + (v[2] ? ', geboren am ' + v[2] : '') + '. Jetzt: ' + n[0] + (n[2] ? ', geboren am ' + n[2] : '') + '.' : ''; return t.length > 140 ? 'Der Vorname ist anders als bei deinen letzten Antworten.' : t; },
+      hilfe: function (k) {
+        var v = alt(k), n = teile(karte(k).p), id = karte(k).id, m = (k.a.personenStand || {}).karte, frueher = !karte(k).z && !!v && !ohneName(v) && (!m || (m.alt || {})[id]); if (frueher) { var h = 'Vorher: ' + v[0] + '. Jetzt: ' + n[0] + '. Hast du alle Angaben schon geändert? Dann wähle „Nein“.'; return h.length > 140 ? 'Hast du alle Angaben schon geändert? Dann wähle „Nein“.' : h; }
+        var t = v && !ohneName(v) ? 'Vorher: ' + v[0] + (v[2] ? ', geboren am ' + v[2] : '') + '. Jetzt: ' + n[0] + (n[2] ? ', geboren am ' + n[2] : '') + '.' : ''; return t.length > 140 ? 'Der Vorname ist anders als bei deinen letzten Antworten.' : t; },
       wahl: function (k) { return [['ja', kind(k) ? 'Ja, ein anderes Kind' : 'Ja, eine andere Person', 'Dann fragen wir die Angaben dazu neu'], ['nein', 'Nein, ich habe nur etwas berichtigt', 'Alle Antworten bleiben']]; },
       lies: function () { return undefined; }, setz: function (k, v) { var c = karte(k); entscheide(k.a, c.id, v !== 'ja', c.z); } };
   }

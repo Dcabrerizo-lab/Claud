@@ -149,6 +149,11 @@ node test/test-ohne-wohnung.js
 node test/test-andere-person.js
 node test/test-antrag-referenz.js
 node test/test-antrag-genau.js
+node test/test-antrag-herkunft.js
+node test/test-antrag-breite.js 1/4
+node test/test-antrag-breite.js 2/4
+node test/test-antrag-breite.js 3/4
+node test/test-antrag-breite.js 4/4
 node test/test-antragsweg-umzug-zufall.js
 node test/test-wohngeld-antrag.js
 node test/test-lastenzuschuss.js
