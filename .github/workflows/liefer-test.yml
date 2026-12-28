@@ -12,7 +12,7 @@ on:
   schedule:
     - cron: '37 2 * * 0' # sonntags vor dem Bericht der Prüfbibliothek
   push:
-    branches: ['main', 'claude/liefer-tor', 'claude/sammel-formulare']
+    branches: ['main', 'claude/sammel-formulare'] # auf dem Arbeitszweig nur von Hand (David 28.12.2026: ein vollständiger Lauf auf dem Sammelzweig)
     paths: ['src/**', 'erweiterungen/**', 'scripts/**', 'tools/liefer*', 'tools/liefer/**', 'test/daten/liefer-*', 'test/daten/liefer-pdf/**', '.github/workflows/liefer-test.yml']
 
 permissions:
