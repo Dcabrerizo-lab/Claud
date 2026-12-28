@@ -4664,7 +4664,7 @@
   {
    "id": "af-quelle-gilt",
    "bereich": "Bedienung",
-   "pruefung": "Kein Nachweis = kein Angebot: jeder übernommene Wert (Miete, Heizkosten, Postleitzahl, Pflegegrad, Brutto je Person, Bescheid) mal jede Wechselart (andere Person, andere Wohnung, Karte neu, Frage offen) mal Herkunft der Akte (neu geladen, ohne Merker, altes Format, Weitergabe hin, zurück, ungeöffnet); Gegenprobe ohne Wechsel; Form des Nachweises in der Weitergabe; Einkommen ab dem Folgemonat gekennzeichnet [quelle-gilt]",
+   "pruefung": "Kein Nachweis = kein Angebot: jeder übernommene Wert (Miete, Heizkosten, Postleitzahl, Pflegegrad, Brutto je Person, Bescheid) mal jede Wechselart (andere Person, andere Wohnung, Karte neu, Frage offen) mal Herkunft der Akte (neu geladen, ohne Merker, altes Format, Weitergabe hin, zurück, ungeöffnet); Gegenprobe ohne Wechsel; Form des Nachweises in der Weitergabe; Einkommen ab dem Folgemonat gekennzeichnet; Gegenseite: fehlende Einnahme aus dem Check hält „Weiter“ immer an, außer bei nachgewiesenem Wechsel; Notschalter schaltet nur das Anbieten ab [quelle-gilt]",
    "herkunft": "Prüferfunde 28.12.2026 (zwei ernste: alter Wert für die neue Person bei offener Frage und nach der Weitergabe)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4683,7 +4683,7 @@
   {
    "id": "af-quelle-kette",
    "bereich": "Bedienung",
-   "pruefung": "In der gebauten App mit zwei Fällen: Nummer aus dem Bescheid und Miete aus dem Check nur im eigenen Fall, nicht nach Schließen, Umzug, Personenwechsel, Neuladen oder in einer Akte ohne Nachweis [quelle-kette]",
+   "pruefung": "In der gebauten App mit zwei Fällen: Nummer aus dem Bescheid und Miete aus dem Check nur im eigenen Fall, nicht nach Schließen, Umzug, Personenwechsel, Neuladen oder in einer Akte ohne Nachweis; im Check nachträglich ergänzte Rente wird im Antrag genannt und hält an [quelle-kette]",
    "herkunft": "Prüferfunde 28.12.2026 (zwei ernste: alter Wert für die neue Person bei offener Frage und nach der Weitergabe)",
    "art": "automatisch",
    "risiko": "hoch",
