@@ -153,7 +153,7 @@ public class MainActivity extends BridgeActivity {
      * Teilen an SoLo (SEND mit einer content://-Datei) wird darum in VIEW mit derselben Adresse umgewandelt; das Leserecht für
      * die Datei bleibt dasselbe. Wird SoLo aus „Zuletzt verwendet“ neu gestartet, liefert Android den alten Intent noch einmal:
      * dann keine alte Datei erneut öffnen (das Leserecht ist meist abgelaufen). Gelesen und geprüft wird nur in JavaScript
-     * über den vorhandenen Weg mit PIN-Abfrage (src/weitergabe.js nativInit), hier wird nichts gelesen.
+     * über den vorhandenen Weg mit Code-Abfrage (src/weitergabe.js nativInit), hier wird nichts gelesen.
      */
     static void soloDateiAusIntent(Intent intent) {
         if (intent == null) return;

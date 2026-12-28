@@ -78,7 +78,7 @@ Pflege
 Leistungen je Pflegegrad, Hilfen für pflegende Angehörige und eine Einschätzung des Pflegegrads.
 
 Mein Ordner
-Die Fristen-Übersicht zeigt, was bis wann zu tun ist, auf Wunsch mit Erinnerung. Meine Anträge zeigt den Stand je Antrag. Eine PIN schützt deine Angaben.
+Die Fristen-Übersicht zeigt, was bis wann zu tun ist, auf Wunsch mit Erinnerung. Meine Anträge zeigt den Stand je Antrag.
 
 Für alle gemacht
 Deutsch, Englisch, Türkisch, Arabisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Französisch, Dari, Farsi, Paschtu und Somali, dazu Einfache Sprache. Amtsbegriffe bleiben deutsch. Große Schrift, heller und dunkler Modus.

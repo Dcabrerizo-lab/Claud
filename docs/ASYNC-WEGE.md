@@ -57,7 +57,6 @@ Nicht im Wechsel-Test, weil der Weg in SoLo Start (Web) nicht erreichbar ist, ab
 | Kopieren in die Zwischenablage | src/app.js, erweiterungen/vorschau.js, erweiterungen/kostensenkung.js | nur Meldung „kopiert“ |
 | Frist aus einer Kostensenkungsaufforderung merken | erweiterungen/kostensenkung.js | `FristenOrdner.hinzu` arbeitet sofort im geöffneten Vorgang; danach nur die Meldung |
 | Erinnerungen (Benachrichtigungen) planen | src/fristen.js | gerätweit für alle Vorgänge, kein Inhalt im Vorgang |
-| PIN-Sperre, gesperrte Vorgänge öffnen/sperren/aufheben | src/vorgaenge.js, src/app.js | der Vorgang, dessen PIN eingegeben wurde, wird als Ganzes geöffnet (vgNeuLaden); kein Teilergebnis in einem anderen Vorgang |
 | Verschlüsselter Speicher der App | src/geraet.js | Schreibkette je Schlüssel, geschrieben wird der Stand zum Zeitpunkt des Speicherns |
 | Speichern nach Eingabe (300 ms) | src/app.js `save`/`flush` | `flush` vor jedem Wechsel |
 | Schreiben für die Weitergabe merken (300 ms) | src/app.js `schreibenMerken` | liest die Felder beim Auslösen; der Wechsel leert sie vorher (PruefpaketLeeren) |
@@ -73,7 +72,6 @@ Nicht im Wechsel-Test, weil der Weg in SoLo Start (Web) nicht erreichbar ist, ab
 | Antragsweg in der App-Sprache: Sprachdatei nachladen | src/antrag-sprache.js | die Datei enthält keine Angaben; nach dem Laden wird nur der gerade offene Kasten übersetzt, nach einem Wechsel ist er geleert |
 | Lese-Blatt: Sprache wählen, drucken oder als PDF | src/antrag-leseblatt.js | Laden: nur die neueste Wahl zählt (`nr`), und nur, wenn das Blatt noch im Dokument steht (der Wechsel entfernt es); PDF: vor der Ausgabe prüft src/antragsweg-app.js `oeffnung` und `gilt()`, sonst wird es verworfen |
 | Ausfüllhilfe und Kontoauszug nachladen (Programmteil beim ersten Öffnen) | src/ausfuellhilfe-lader.js, src/kontoauszug-lader.js | lädt nur Code; der Inhalt entsteht beim Öffnen aus dem dann geöffneten Vorgang |
-| Schlüssel aus der PIN ableiten | src/krypto.js | Teil der PIN-Sperre (siehe oben) |
 | Ältere Browser: Ergänzungen (Promise, FileReader, Zeitgeber) | src/ergaenzung-alt.js | nur Ersatz fehlender Browser-Funktionen |
 | Ich ziehe aus (Notizen speichern), Schuldenliste (Datei teilen) | src/ausziehen.js, src/schulden.js | nicht in SoLo Start (Umfang „start“ ohne „Geld und Schulden“ und „Ich ziehe aus“) |
 

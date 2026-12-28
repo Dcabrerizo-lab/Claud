@@ -11,7 +11,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 /**
  * Schutz vor Bildschirmfotos und vor der Vorschau im App-Wechsler (FLAG_SECURE).
  * JavaScript: Capacitor.Plugins.SoloSchutz.setzen({ an: true|false }).
- * Die App schaltet den Schutz ein, wenn die App-PIN an ist und „Bildschirmfotos erlauben“ aus ist (src/app.js, schutzAnwenden).
+ * Die App schaltet den Schutz ein, wenn „Bildschirmfotos erlauben“ aus ist (src/app.js, schutzAnwenden).
  */
 @CapacitorPlugin(name = "SoloSchutz")
 public class SoloSchutzPlugin extends Plugin {

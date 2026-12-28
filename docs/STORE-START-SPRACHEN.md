@@ -54,7 +54,7 @@ Care
 Benefits for each care level, help for family carers and an estimate of the care level.
 
 My folder
-The deadline overview shows what to do by when, with a reminder if you like. My applications shows the status of each application. A PIN protects your information.
+The deadline overview shows what to do by when, with a reminder if you like. My applications shows the status of each application.
 
 Made for everyone
 German, English, Turkish, Arabic, Russian, Ukrainian, Polish, Romanian, French, Dari, Farsi, Pashto and Somali, plus plain German. Official terms stay in German. Translations may contain errors. Large text, light and dark mode.
@@ -142,7 +142,7 @@ Bakım
 Bakım derecesine göre yardımlar, bakım yapan yakınlar için destek ve bakım derecesinin tahmini.
 
 Klasörüm
-Süre listesi neyin ne zamana kadar yapılacağını gösterir, istersen hatırlatmayla. Başvurularım her başvurunun durumunu gösterir. Bir PIN bilgilerini korur.
+Süre listesi neyin ne zamana kadar yapılacağını gösterir, istersen hatırlatmayla. Başvurularım her başvurunun durumunu gösterir.
 
 Herkes için
 Almanca, İngilizce, Türkçe, Arapça, Rusça, Ukraynaca, Lehçe, Rumence, Fransızca, Darice, Farsça, Peştuca ve Somalice, ayrıca Kolay Almanca. Resmi terimler Almanca kalır. Çeviriler hata içerebilir. Büyük yazı, açık ve koyu mod.
@@ -230,7 +230,7 @@ SoLo – المساعدات في ألمانيا
 المساعدات حسب درجة الرعاية، ودعم الأقارب الذين يقدمون الرعاية، وتقدير درجة الرعاية.
 
 ملفي
-تُظهر قائمة المواعيد ما يجب فعله وحتى متى، مع تذكير إن أردت. ويُظهر قسم طلباتي حالة كل طلب. رمز PIN يحمي بياناتك.
+تُظهر قائمة المواعيد ما يجب فعله وحتى متى، مع تذكير إن أردت. ويُظهر قسم طلباتي حالة كل طلب.
 
 للجميع
 الألمانية والإنجليزية والتركية والعربية والروسية والأوكرانية والبولندية والرومانية والفرنسية والدارية والفارسية والبشتو والصومالية، إضافة إلى الألمانية المبسطة. تبقى المصطلحات الرسمية بالألمانية. قد تحتوي الترجمات على أخطاء. خط كبير، ووضع فاتح وداكن.
@@ -318,7 +318,7 @@ SoLo – соцвыплаты в Германии
 Выплаты по степеням ухода, помощь ухаживающим родственникам и оценка степени ухода.
 
 Моя папка
-Обзор сроков показывает, что и до какого числа сделать, по желанию с напоминанием. «Мои заявления» показывает статус каждого заявления. PIN-код защищает твои данные.
+Обзор сроков показывает, что и до какого числа сделать, по желанию с напоминанием. «Мои заявления» показывает статус каждого заявления.
 
 Для всех
 Немецкий, английский, турецкий, арабский, русский, украинский, польский, румынский, французский, дари, фарси, пушту и сомали, а также простой немецкий. Официальные термины остаются на немецком. В переводах возможны ошибки. Крупный шрифт, светлая и тёмная тема.
@@ -406,7 +406,7 @@ SoLo – соцвиплати в Німеччині
 Виплати за ступенями догляду, допомога родичам, які доглядають, і оцінка ступеня догляду.
 
 Моя папка
-Огляд строків показує, що й до якого числа зробити, за бажанням з нагадуванням. «Мої заяви» показує стан кожної заяви. PIN-код захищає твої дані.
+Огляд строків показує, що й до якого числа зробити, за бажанням з нагадуванням. «Мої заяви» показує стан кожної заяви.
 
 Для всіх
 Німецька, англійська, турецька, арабська, російська, українська, польська, румунська, французька, дарі, фарсі, пушту й сомалі, а також проста німецька. Офіційні терміни залишаються німецькою. У перекладах можливі помилки. Великий шрифт, світла й темна тема.
@@ -494,7 +494,7 @@ Opieka
 Świadczenia według stopnia opieki, pomoc dla opiekujących się bliskich i ocena stopnia opieki.
 
 Mój folder
-Przegląd terminów pokazuje, co trzeba zrobić i do kiedy, na życzenie z przypomnieniem. Moje wnioski pokazują stan każdego wniosku. PIN chroni twoje dane.
+Przegląd terminów pokazuje, co trzeba zrobić i do kiedy, na życzenie z przypomnieniem. Moje wnioski pokazują stan każdego wniosku.
 
 Dla wszystkich
 Niemiecki, angielski, turecki, arabski, rosyjski, ukraiński, polski, rumuński, francuski, dari, farsi, paszto i somalijski, a także prosty niemiecki. Terminy urzędowe zostają po niemiecku. Tłumaczenia mogą zawierać błędy. Duża czcionka, tryb jasny i ciemny.
@@ -582,7 +582,7 @@ Decizie de la Jobcenter, oficiul social (Sozialamt), oficiul pentru ajutorul de 
 Prestații pe grade de îngrijire, ajutor pentru rudele care îngrijesc și o estimare a gradului de îngrijire.
 
 Dosarul meu
-Lista termenelor îți arată ce ai de făcut și până când, cu memento dacă vrei. Cererile mele îți arată stadiul fiecărei cereri. Un PIN îți protejează datele.
+Lista termenelor îți arată ce ai de făcut și până când, cu memento dacă vrei. Cererile mele îți arată stadiul fiecărei cereri.
 
 Pentru toată lumea
 Germană, engleză, turcă, arabă, rusă, ucraineană, poloneză, română, franceză, dari, farsi, paștună și somaleză, plus germană simplă. Termenii oficiali rămân în germană. Traducerile pot conține greșeli. Scris mare, mod luminos și întunecat.
@@ -670,7 +670,7 @@ Soins
 Aides selon le degré de dépendance, soutien aux proches aidants et estimation du degré de dépendance.
 
 Mon dossier
-La liste des délais montre ce qu’il faut faire et pour quand, avec un rappel si tu le souhaites. Mes demandes montre où en est chaque demande. Un code PIN protège tes données.
+La liste des délais montre ce qu’il faut faire et pour quand, avec un rappel si tu le souhaites. Mes demandes montre où en est chaque demande.
 
 Pour tout le monde
 Allemand, anglais, turc, arabe, russe, ukrainien, polonais, roumain, français, dari, farsi, pachto et somali, plus l’allemand simplifié. Les termes officiels restent en allemand. Les traductions peuvent contenir des erreurs. Grande taille de texte, mode clair et sombre.
@@ -760,7 +760,7 @@ SoLo – کمک‌های اجتماعی آلمان
 کمک‌ها بر اساس درجه مراقبت، حمایت از بستگانی که مراقبت می‌کنند و تخمین درجه مراقبت.
 
 پوشهٔ من
-فهرست مهلت‌ها نشان می‌دهد چه کاری را تا چه زمانی باید انجام دهید، در صورت تمایل با یادآوری. بخش درخواست‌های من وضعیت هر درخواست را نشان می‌دهد. یک PIN از داده‌های شما محافظت می‌کند.
+فهرست مهلت‌ها نشان می‌دهد چه کاری را تا چه زمانی باید انجام دهید، در صورت تمایل با یادآوری. بخش درخواست‌های من وضعیت هر درخواست را نشان می‌دهد.
 
 برای همه
 آلمانی، انگلیسی، ترکی، عربی، روسی، اوکراینی، لهستانی، رومانیایی، فرانسوی، دری، فارسی، پشتو و سومالیایی، به‌علاوه آلمانی ساده. اصطلاحات رسمی به آلمانی می‌مانند. ترجمه‌ها ممکن است اشتباه داشته باشند. نوشته بزرگ، حالت روشن و تیره.
@@ -850,7 +850,7 @@ SoLo – کمک‌های اجتماعی آلمان
 کمک‌ها بر اساس درجه مراقبت، حمایت از بستگانی که مراقبت می‌کنند و تخمین درجه مراقبت.
 
 پوشهٔ من
-فهرست مهلت‌ها نشان می‌دهد چه کاری را تا چه زمانی باید انجام دهید، در صورت تمایل با یادآوری. بخش درخواست‌های من وضعیت هر درخواست را نشان می‌دهد. یک PIN از داده‌های شما محافظت می‌کند.
+فهرست مهلت‌ها نشان می‌دهد چه کاری را تا چه زمانی باید انجام دهید، در صورت تمایل با یادآوری. بخش درخواست‌های من وضعیت هر درخواست را نشان می‌دهد.
 
 برای همه
 آلمانی، انگلیسی، ترکی، عربی، روسی، اوکراینی، لهستانی، رومانیایی، فرانسوی، دری، فارسی، پشتو و سومالیایی، به‌علاوه آلمانی ساده. اصطلاحات رسمی به آلمانی می‌مانند. ترجمه‌ها ممکن است اشتباه داشته باشند. نوشته بزرگ، حالت روشن و تیره.
@@ -940,7 +940,7 @@ SoLo – په آلمان کې مرستې
 د پاملرنې د درجې له مخې مرستې، د پاملرنه کوونکو خپلوانو لپاره ملاتړ او د پاملرنې د درجې اټکل.
 
 زما فولډر
-د مودو لیست ښيي چې څه تر کومې نېټې پورې باید وشي، که وغواړئ له یادونې سره. زما غوښتنلیکونه د هر غوښتنلیک حالت ښيي. PIN ستاسو معلومات ساتي.
+د مودو لیست ښيي چې څه تر کومې نېټې پورې باید وشي، که وغواړئ له یادونې سره. زما غوښتنلیکونه د هر غوښتنلیک حالت ښيي.
 
 د ټولو لپاره
 آلماني، انګلیسي، ترکي، عربي، روسي، اوکرایني، پولنډي، رومانیایي، فرانسوي، دري، فارسي، پښتو او سومالي، او ساده آلماني. اداري اصطلاحات آلماني پاتې کېږي. ژباړې ښايي تېروتنې ولري. لوی متن، روښانه او تیاره حالت.
@@ -1030,7 +1030,7 @@ Daryeel
 Gargaarka heer kasta oo daryeel, taageerada qaraabada daryeelka bixisa iyo qiyaasta heerka daryeelka.
 
 Galkayga
-Liiska muddooyinka wuxuu muujiyaa waxa la samaynayo iyo ilaa goorta, haddii aad rabto xasuusin. Codsiyadayda wuxuu muujiyaa xaaladda codsi kasta. PIN ayaa ilaaliya xogtaada.
+Liiska muddooyinka wuxuu muujiyaa waxa la samaynayo iyo ilaa goorta, haddii aad rabto xasuusin. Codsiyadayda wuxuu muujiyaa xaaladda codsi kasta.
 
 Qof walba
 Jarmal, Ingiriis, Turki, Carabi, Ruush, Yukreeni, Boolish, Romaaniyaan, Faransiis, Dari, Faarsi, Bashtuu iyo Soomaali, iyo Jarmal fudud. Ereyada rasmiga ah waxay ku harayaan Jarmal. Turjumaaduhu khaladaad ayay yeelan karaan. Qoraal weyn, hab iftiin iyo mugdi.
