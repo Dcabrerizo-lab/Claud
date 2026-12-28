@@ -530,7 +530,7 @@ var AntragswegApp = (function () {
   function spaeter() { if (!offen() || bleibt()) return; schliessen(); if (ctx.spaeter) ctx.spaeter(); }
   function schliessen() {
     if (!offen()) return;
-    zu(); if (ctx.geschlossen) ctx.geschlossen(); var m = $('mappe'), app = $('app');
+    zu(); if (ctx.geschlossen) ctx.geschlossen(); AkteCheckApp.nachAntrag(); var m = $('mappe'), app = $('app');
     if (mappeWar && m) { m.hidden = false; var b = m.querySelector('[data-aw-start="' + startId + '"]'); if (b) b.focus(); } else if (app && (!m || m.hidden)) app.classList.remove('pm');
     if (!mappeWar) { var z = von && von.isConnected && von !== document.body ? von : document.querySelector('#ant-' + startId + ' .ant-ausfuellen'); if (z) z.focus(); } // Fokus dorthin zurück, wo der Weg begann
     von = null; mappeWar = false; 
@@ -552,6 +552,7 @@ var AntragswegApp = (function () {
   function zuruecksetzen(vordruckeBehalten) {
     var war = offen(), app = $('app'), m = $('mappe'); mappeWar = false; zu(); if (!vordruckeBehalten) { da = {}; daVon = null; gemerkt = null; }
     if (war && app && (!m || m.hidden)) app.classList.remove('pm');
+    if (war && vordruckeBehalten) AkteCheckApp.nachAntrag(); // nur die Ansicht wechselt: derselbe Vorgang
   }
 
   // ---------- Seite „Formulare vom Amt holen“ ----------

@@ -153,7 +153,7 @@ var Antraege = (function () {
     var z = {}; l.forEach(function (x) { if (fertig(x)) z[x.e.s] = (z[x.e.s] || 0) + 1; }); // nur Ausgewähltes zählt nicht als „Vorbereitet“; text ist dann leer
     var h = heute(), warn = l.some(function (x) { var u = untaetigAb(x.id, x.e); return !!(u && h >= u.tag); });
     var teile = STATUS.filter(function (s) { return z[s]; }).map(function (s) { return t('ant.zaehl', { s: t('ant.s.' + s), n: z[s] }); });
-    return { n: l.length, text: teile.join(' · '), warn: warn };
+    return { n: l.length, text: teile.join(' · ') || t('ant.gewaehlt', { n: l.length }), warn: warn }; // noch nichts vorbereitet: „1 ausgewählt“ statt einer leeren Zeile
   }
   // Für die Karte „Als Nächstes“ (nur, wenn es keine offene Frist gibt): lange keine Antwort vor „noch abschicken“
   function naechstes() {

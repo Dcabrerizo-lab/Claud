@@ -118,7 +118,9 @@ var AkteCheckApp = (function () {
     else { k.className = 'ac-klein-satz'; k.appendChild(el('span', '', 'Im Antrag stehen andere Angaben. ')); k.appendChild(knopf('ac-link ac-ansehen', 'Ansehen', function () { if (an() && ctx.vorgang() === v) zeige(true); })); }
     ziel.insertBefore(k, ziel.firstChild);
   }
-  return { init: function (c) { ctx = c; }, stand: stand, seite: function (box, fertig, fokus, weit) { return seite(box, fertig, fokus, null, weit); }, neueSprache: neueSprache, vorFormular: vorFormular, karte: karte, satz: satz, nachAntwort: nachAntwort, KEY: KEY,
+  // Antrag verlassen, egal wie (Später, Zurück, Menü, Adresse): Das Ergebnis dahinter kennt die neuen Angaben noch nicht. Neu zeichnen, wenn es etwas zu fragen gibt oder eine Frage weg muss (Prüferfund 28.12.2026)
+  function nachAntrag() { if (ctx && ctx.neu && an() && (document.getElementById('acKarte') || stand().liste.length)) ctx.neu(); }
+  return { init: function (c) { ctx = c; }, nachAntrag: nachAntrag, stand: stand, seite: function (box, fertig, fokus, weit) { return seite(box, fertig, fokus, null, weit); }, neueSprache: neueSprache, vorFormular: vorFormular, karte: karte, satz: satz, nachAntwort: nachAntwort, KEY: KEY,
     beiAenderung: function (fn) { hoerer.push(fn); return function () { hoerer = hoerer.filter(function (f) { return f !== fn; }); }; } };
 })();
 if (typeof module !== 'undefined') module.exports = AkteCheckApp;
