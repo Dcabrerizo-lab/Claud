@@ -4298,7 +4298,7 @@
   {
    "id": "be-rs-rueckweg",
    "bereich": "Bedienung",
-   "pruefung": "„Mit Klient ansehen“: bei mehreren Fällen vorher ein Hinweis ohne Namen, danach nur der gezeigte Fall; Rückweg „Zurück zur Beratungsansicht“ auf jeder Seite ganz unten, nie gesperrt, auch nach Neustart, führt zuerst in den gezeigten Fall; ohne Lizenz nie sichtbar",
+   "pruefung": "„Mit Klient ansehen“: bei mehreren Fällen vorher ein Hinweis ohne Namen, danach nur der gezeigte Fall; Rückweg „Zurück zur Beratungsansicht“ auf jeder Seite ganz unten, nie gesperrt, auch nach Neustart, führt immer in den gezeigten Fall, nie in einen leeren ohne Namen; ohne Lizenz nie sichtbar",
    "herkunft": "Entscheidung David 28.12.2026 („Kein PIN, komplett aus der Software raus“)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -9572,8 +9572,8 @@
   {
    "id": "af-angaben-abgleich",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Fehlerart „Antrag widerspricht Angaben, die SoLo schon kennt“: jedes Paar aus bekannter Leistung und Frage in allen Anträgen und im Hauptantrag. Leer: Vorschlag. „Nein“ trotz bekannter Angabe: Rückfrage, bis dahin nicht im Formular. Nur vorbereitet ist nicht beantragt, anderer Mensch auf der Karte: nichts bekannt",
-   "herkunft": "Unabhängige Zweitprüfung 28.12.2026, Funde E1 und E2 (Wohngeld Bayern Nr. 12 und 18)",
+   "pruefung": "Fehlerart „Antrag widerspricht Angaben, die SoLo schon kennt“: jedes Paar aus bekannter Leistung und Frage in allen Anträgen und im Hauptantrag. Leer: Vorschlag. „Nein“ trotz bekannter Angabe: Rückfrage, bis dahin nicht im Formular. Eigene Anträge (Meine Anträge, erzeugtes Formular, gedruckter Brief, Check) gegen jede Frage, in beiden Reihenfolgen, bei Person, Partner und Kind; nur Erzeugtes wird gefragt, nie behauptet. Anderer Mensch auf der Karte: nichts bekannt",
+   "herkunft": "Unabhängige Zweitprüfung 28.12.2026, Funde E1 und E2 (Wohngeld Bayern Nr. 12 und 18); Liefer-Test „widerspruch“ 28.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [

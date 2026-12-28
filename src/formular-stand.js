@@ -12,9 +12,9 @@ var FormularStand = (function () {
   }
   var blatt = function (k) { return k === 'blatt' || k === 'brief'; }, hat = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
   // namen: die eben erzeugten Formulare. Andere, früher erzeugte bleiben, wie sie sind (sie können weiter veraltet sein)
-  function merken(a, id, tag, m, namen, salz) {
+  function merken(a, id, tag, m, namen, salz, ich) { // ich: wer den Antrag stellt (Kennung und laufende Nummer des Menschen), für src/leistungen-bekannt.js
     a.erzeugt = a.erzeugt || {}; var r = a.erzeugt[id] = a.erzeugt[id] || { f: {} }; namen.forEach(function (k) { if (hat(m, k)) r.f[k] = [tag, zahl(salz + '|' + m[k])]; });
-    Object.keys(r.f).forEach(function (k) { if (!hat(m, k)) delete r.f[k]; }); r.o = Object.keys(m).filter(function (k) { return !blatt(k) && !hat(r.f, k); }); if (!Object.keys(r.f).length) delete a.erzeugt[id]; return a;
+    Object.keys(r.f).forEach(function (k) { if (!hat(m, k)) delete r.f[k]; }); r.o = Object.keys(m).filter(function (k) { return !blatt(k) && !hat(r.f, k); }); if (ich && ich.id) r.wer = ich.id + '#' + (ich.mensch || ''); if (!Object.keys(r.f).length) delete a.erzeugt[id]; return a;
   }
   // Im neuen Monat ruhen Angaben bis „Stimmt noch“. Das allein ist keine Änderung: Es genügt, wenn das Formular mit den Regeln von damals oder von heute noch gleich aussieht
   function veraltet(a, id, heute, teile, salz) {

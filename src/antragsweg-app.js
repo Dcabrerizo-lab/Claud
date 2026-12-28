@@ -330,8 +330,8 @@ var AntragswegApp = (function () {
   }
   // Was schon im Check steht, als Vorschlag für die Anträge (src/fragen-bekannt.js).
   function ausDemCheck(ch) {
-    var pr = null; ctx.laden('lotse.pruefung', function (x) { try { pr = x ? JSON.parse(x) : null; } catch (e) { pr = null; } });
-    FragenBekannt.quellen({ check: ch ? ch.state : null, brief: FragenBekannt.briefJobcenter(pr, heute()) }); return ch ? { state: ch.state, person: ch.person, teile: typeof Formulare !== 'undefined' ? Formulare : null } : null;
+    var pr = null, an = null; ctx.laden('lotse.antraege', function (x) { try { an = x ? JSON.parse(x) : null; } catch (e) { an = null; } }); ctx.laden('lotse.pruefung', function (x) { try { pr = x ? JSON.parse(x) : null; } catch (e) { pr = null; } });
+    FragenBekannt.quellen({ check: ch ? ch.state : null, brief: FragenBekannt.briefJobcenter(pr, heute()), antraege: istObj(an) && istObj(an.a) ? an : null }); return ch ? { state: ch.state, person: ch.person, teile: typeof Formulare !== 'undefined' ? Formulare : null } : null;
   }
   // ---------- Arbeitsplatz am PC (src/arbeitsplatz.js): dieselbe Akte, dieselben Fragen und derselbe Speicher wie im Blatt, nur eingebettet ----------
   // Öffnet sich das Blatt oder wechselt der Vorgang, zählt oeffnung weiter: Dieser Zugang kann danach nichts mehr schreiben.
@@ -486,7 +486,7 @@ var AntragswegApp = (function () {
   // Eben erzeugt: Formulare (Liste aus formulare()) oder „blatt“/„brief“ (gedruckt); e: genau der Stand, der eingetragen wurde
   function erzeugtMerken(T, was, e) {
     var id = T && T.antrag === 'ggeld' ? 'ggeld' : T ? Object.keys(ANTRAEGE).filter(function (x) { return ANTRAEGE[x].fragen && ANTRAEGE[x].tabelle().antrag === T.antrag; })[0] : antragId; if (!id || !offeneAkte || !gilt()) return;
-    var sz = salzNeu(); if (!sz) return; try { var m = formTeile(id, e.a, e.privat, e.tag); FormularStand.merken(offeneAkte, id, e.tag, m, typeof was === 'string' ? [was] : was.map(function (x) { return x.vordruck + ':' + ((e.a.personen[x.person || 0] || {}).id || ''); }), sz); } catch (f) { return; } schreibe(AKTE, offeneAkte); formularStand();
+    var sz = salzNeu(); if (!sz) return; try { var m = formTeile(id, e.a, e.privat, e.tag); FormularStand.merken(offeneAkte, id, e.tag, m, typeof was === 'string' ? [was] : was.map(function (x) { return x.vordruck + ':' + ((e.a.personen[x.person || 0] || {}).id || ''); }), sz, e.a.personen[0]); } catch (f) { return; } schreibe(AKTE, offeneAkte); formularStand();
   }
   // Nach einem Umzug fehlt der Stand ganz (ohne grund): Dann passen die Formulare wirklich nicht mehr
   // „Stimmt das noch?“ ist noch offen: Die Angaben ruhen, erst nach der Bestätigung lässt sich vergleichen. Bis dahin bleibt das letzte Ergebnis
@@ -508,7 +508,7 @@ var AntragswegApp = (function () {
   // Für „Meine Anträge“ und den Arbeitsplatz am PC
   function veraltet(id) { var a = ctx && ctx.vorgang() ? lies(AKTE, akteOk) : null; return !!(((a || {}).erzeugt || {})[AUCH[id] || id] || {}).alt; }
   // Brief gedruckt: Der Antrag ohne Formular fragt dann, ob er schon abgeschickt ist, und reicht nur die Angaben nach (der Satz nennt die Kinder aus diesem Druck)
-  function vorabMerken() { var an = antrag.paket ? ANTRAEGE[AUCH[startId] || startId] : antrag; if (!offeneAkte || !an.fragen || !gilt()) return; AntragFertig.vorabSetzen(an.tabelle().antrag, offeneAkte, 0, { gedruckt: heute() }, heute()); schreibe(AKTE, offeneAkte); benutzt(); }
+  function vorabMerken() { var an = antrag.paket ? ANTRAEGE[AUCH[startId] || startId] : antrag; if (!offeneAkte || !gilt()) return; if (!an.fragen) { var i0 = offeneAkte.personen[0] || {}, o = {}; if (!i0.id) return; o[i0.id] = { gedruckt: heute() }; if (i0.mensch) o[i0.id].mensch = i0.mensch; offeneAkte.vorab = offeneAkte.vorab || {}; offeneAkte.vorab.hauptantrag = o; schreibe(AKTE, offeneAkte); benutzt(); return; } AntragFertig.vorabSetzen(an.tabelle().antrag, offeneAkte, 0, { gedruckt: heute() }, heute()); schreibe(AKTE, offeneAkte); benutzt(); }
   function vorabZeigen() {
     var r = vorabDaten(), w = antrag.modul(), s = w.seite(); if (!r || !gilt() || neben || holSeite || box.querySelector('.aw-weiter:disabled')) return; // SoLo füllt gerade aus
     neben = function () { neben = null; lauf++; if (antrag.fragen && w.nochmal()) return; geruest(); starten(); if (s && s !== w.seite()) w.gehe(s); };
@@ -591,7 +591,7 @@ var AntragswegApp = (function () {
     (ziel || h).focus({ preventScroll: !ziel });
   }
   function offen() { return !!(sek && !sek.hidden); }
-  function zu() { FragenBekannt.quellen(null); checkSeite = false; absenderHolen(); formularPruefen(); anzeige.forEach(function (f) { f(); }); anzeige = []; if (wache) wache.disconnect(); lauf++; BelegeSeite.abbrechen(); holSeite = false; neben = null; liestGerade = false; wartend = false; ausWahl = false; danach = ''; vgId = null; offeneAkte = null; oeffnung++; if (antrag) antrag.modul().zuruecksetzen(); if (platzAn) { platzAn = false; Antragsfragen.zuruecksetzen(); } if (sek) { sek.hidden = true; sek.textContent = ''; } box = null; }
+  function zu() { checkSeite = false; absenderHolen(); formularPruefen(); FragenBekannt.quellen(null); /* erst danach: „Meine Anträge“ und Check gehören zum Vergleich */ anzeige.forEach(function (f) { f(); }); anzeige = []; if (wache) wache.disconnect(); lauf++; BelegeSeite.abbrechen(); holSeite = false; neben = null; liestGerade = false; wartend = false; ausWahl = false; danach = ''; vgId = null; offeneAkte = null; oeffnung++; if (antrag) antrag.modul().zuruecksetzen(); if (platzAn) { platzAn = false; Antragsfragen.zuruecksetzen(); } if (sek) { sek.hidden = true; sek.textContent = ''; } box = null; }
   var checkSeite = false; // Ende des Antrags: „Diese Angaben auch für den Check nutzen?“ (src/akte-check-app.js), nur wenn sich etwas geändert hat
   // Von der Person beendet (Zurück auf der ersten Seite): vorher einmal die Seite für den Check
   function beenden() {

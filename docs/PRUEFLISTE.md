@@ -1692,7 +1692,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Antragsweg in der App: Papier, Formulare aus dem Netz und Speichern nach einem Wechsel nie im anderen Vorgang; Absender im kurzen Brief ganz oder leer; richtige Datei je Land | ✓ | `antragsweg-app-breit` |
 | Anträge: Konto und Nummern nur auf dem Blatt der eigenen Person; Kreuze nur, wenn die Angabe sicher ist; die Zahl 0 ist keine Angabe | ✓ | `antrag-genau` |
 | Anträge: Hat das Amt ein Formular geändert, sagt SoLo das, trägt nichts ein und führt weiter (Antrag ohne Formular oder leeres Formular); die übrigen Formulare entstehen trotzdem | ✓ | `antragsweg-app-breit` |
-| Anträge: Kein Antrag widerspricht einer Angabe, die SoLo schon kennt (Rente, Unterhaltsvorschuss, Wohngeld, Pflegegrad …); „beantragt“ nur, was beim Amt liegt; Widerspruch wird geklärt, bevor er ins Formular kommt | ✓ | `angaben-abgleich` |
+| Anträge: Kein Antrag widerspricht einer Angabe, die SoLo schon kennt (Rente, Unterhaltsvorschuss, Wohngeld, Pflegegrad …); auch eigene Anträge aus „Meine Anträge“, erzeugte Formulare, gedruckte Briefe und der Check, bei Partner und Kindern; „beantragt“ nur, was beim Amt liegt, nur Erzeugtes wird gefragt; Widerspruch wird geklärt, bevor er ins Formular kommt | ✓ | `angaben-abgleich` |
 | Weitergabe: Ist „andere Person?“ noch offen, geht der alte Name nicht mit; der Empfänger wird trotzdem gefragt | ✓ | `wg-altname` |
 | Beratung am PC: „← Zurück“ in Fristen, Pflege und Briefen eines Falls führt in den Fall zurück, nie auf die Fallliste (28.12.2026) | ✓ | `ap-zurueck` |
 | Beratung: „Mein Ordner“ hat „Für Klient zusammenstellen“; ohne Lizenz und in der Ansicht für Ratsuchende nicht (28.12.2026) | ✓ | `ap-geben` |
