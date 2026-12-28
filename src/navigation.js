@@ -158,7 +158,7 @@ var Navigation = (function () {
     }
   }
   // Erst das offene Menü (src/menue.js), dann offene Blätter und Dialoge schließen, dann eine Ebene hoch (ohne Zwischenabgleich; der folgt danach)
-  function eineEbeneHoch() { if (typeof window !== 'undefined' && window.Menue && window.Menue.zu()) return true; stumm = true; try { return !!((app.schliessen && app.schliessen()) || (typeof window !== 'undefined' && window.Design && window.Design.hoch && window.Design.hoch()) || (stufen() && window.Stufen.hoch()) || app.hoch()); } finally { stumm = false; } }
+  function eineEbeneHoch() { if (typeof window !== 'undefined' && window.Menue && window.Menue.zu()) return true; stumm = true; try { return !!((app.schliessen && app.schliessen()) || (typeof window !== 'undefined' && window.Design && window.Design.hoch && window.Design.hoch()) || (stufen() && window.Stufen.hoch()) || (typeof window !== 'undefined' && window.Arbeitsplatz && window.Arbeitsplatz.hoch && window.Arbeitsplatz.hoch()) || app.hoch()); } finally { stumm = false; } }
   // Die App meldet einen Wechsel der Ansicht: sofort abgleichen (Adresse stimmt gleich), außer mitten in „eine Ebene hoch“
   function melde() { abgleich(false); }
   // Zurück-Knopf, Android-Taste, Rand-Wischen: eine Ebene hoch. false: schon ganz oben (Start)
