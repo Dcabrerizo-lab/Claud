@@ -211,6 +211,14 @@ for (let i = 0; i < N; i++) {
     if (!je.ja && je.vielleicht && !d.getElementById('gr-vielleicht').open) melde('[erg-inhalt] Nur mögliche Hilfen, aber die Liste ist zu', fall);
     const obenId = d.querySelector('#naechst [data-antrag]'), obenK = obenId && obenId.getAttribute('data-antrag') && d.getElementById('c-' + obenId.getAttribute('data-antrag'));
     if (obenK && obenK.closest('details.erg-gruppe:not([open])')) melde('[erg-inhalt] Empfohlene Hilfe steckt in der zugeklappten Liste', { ...fall, id: obenK.id });
+    // Was oben beim Namen steht (Überschrift und Satz im Kasten, ernste Hinweise, die zwei Wege), ist darunter sichtbar, auch wenn Angaben fehlen
+    const obenT = [...d.querySelectorAll('#naechst h3, #naechst > p, #together li, #wege h4, #wege .wege-lage')].map((x) => norm(x.textContent)).join(' '), grV = d.getElementById('gr-vielleicht');
+    for (const r of out.results) if (r.level === 'vielleicht' && !gekoppelt(r) && !grV.open && ((lang === 'de' && obenT.includes(norm(r.name))) || (out.wege && out.wege.a.concat(out.wege.b).includes(r.id)))) melde('[erg-inhalt] Oben genannte Hilfe steckt in der zugeklappten Liste', { ...fall, id: r.id });
+    // „Am meisten bringt dir“ nie mit einem kleineren Betrag als an einer Zeile darunter (nur Deutsch: Zahlen lesen; „mindestens“ ist keine Obergrenze)
+    const eur = (x) => Math.max(0, ...(x.match(/\d[\d.]*(?=\s*€)/g) || []).map((y) => Number(y.replace(/\./g, '')))), hMeist = d.querySelector('#naechst.mit-meist h3');
+    if (lang === 'de' && hMeist && !/mindestens/.test(hMeist.textContent)) for (const x of d.querySelectorAll('.erg-h + .erg-liste .h2-b, #gr-vielleicht .h2-b')) if (eur(x.textContent) > eur(hMeist.textContent)) melde('[erg-inhalt] „Am meisten“ nennt weniger als eine Zeile darunter', { ...fall, oben: hMeist.textContent, zeile: x.closest('article').id + ' ' + x.textContent });
+    // Offener Unterhalt entscheidet über den Unterhaltsvorschuss: steht auch oben, mit Knopf
+    if (out.results.some((r) => r.level === 'vielleicht' && r.tx.some((x) => x[0] === 'fehlt.unterhalt')) && !(d.getElementById('naechst') && norm(d.getElementById('naechst').textContent).includes(norm(text(lang, 'erg.f.unterhalt'))))) melde('[erg-inhalt] Offener Unterhalt fehlt oben', fall);
     if (je.ja + je.vielleicht && d.querySelectorAll('#cards #mappeMake').length !== 1) melde('[erg-inhalt] „Antrag vorbereiten“ fehlt oder doppelt', fall);
     if (out.wege) {
       const wg = norm(d.getElementById('wege').textContent), w0 = out.wege, wn = (s) => (w0.rente ? text(lang, s === 'a' ? 'weg.rA' : w0.em ? 'weg.rBem' : 'weg.rB') : text(lang, s === 'b' ? 'weg.b' : w0.a.includes('kiz') ? (w0.a.includes('wohngeld') ? 'weg.a' : 'weg.aKiz') : 'weg.a0'));

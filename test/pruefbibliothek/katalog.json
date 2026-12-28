@@ -1251,7 +1251,7 @@
   {
    "id": "nv-ruecksprung",
    "bereich": "Bedienung",
-   "pruefung": "Schnell weitertippen, während der Browser noch zurückgeht (popstate verzögert, auch über 1,5 s): kein Rücksprung auf Start; echtes Zurück, Vorwärts, Android-Taste und Direktlink unverändert",
+   "pruefung": "Schnell weitertippen, während der Browser noch zurückgeht (popstate verzögert, auch über 1,5 s): kein Rücksprung auf Start; echtes Zurück, Vorwärts, Android-Taste und Direktlink unverändert; nach „Zurück“ rückt die Seite an die alte Stelle, aber nie mehr, sobald jemand tippt, rollt oder eine Taste drückt",
    "herkunft": "Fund 25.12.2026 (alter Fehler)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -4569,7 +4569,7 @@
   {
    "id": "be-erg-inhalt",
    "bereich": "Bedienung",
-   "pruefung": "Ergebnisseite mit Zeilen: 240 Zufallshaushalte in 13 Sprachen, jede Leistung genau einmal in der Liste ihrer Stufe, Betrag, Stelle, Hinweis, Entweder-oder, Knopf und Zahl vollständig, ernste Hinweise nie zugeklappt, Ergebnisblatt mit denselben Hinweisen [erg-inhalt]",
+   "pruefung": "Ergebnisseite mit Zeilen: 240 Zufallshaushalte in 13 Sprachen, jede Leistung genau einmal in der Liste ihrer Stufe, Betrag, Stelle, Hinweis, Entweder-oder, Knopf und Zahl vollständig, ernste Hinweise nie zugeklappt, Ergebnisblatt mit denselben Hinweisen; oben genannte Hilfen stehen offen, „Am meisten bringt dir“ nie kleiner als eine Zeile, offener Unterhalt auch oben [erg-inhalt]",
    "herkunft": "Auftrag David 28.12.2026 (Ergebnisseite: alles berücksichtigen, übersichtlich, keine Fehler)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4632,6 +4632,25 @@
    "risiko": "hoch",
    "test": [
     "test/test-einmal-eingeben.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-quelle-gilt",
+   "bereich": "Bedienung",
+   "pruefung": "Jeder übernommene Wert (Miete, Postleitzahl, Pflegegrad, Brutto je Person, Fakten, Bescheid) mal jede Wechselart (andere Person, andere Wohnung, neuer Monat, Frage offen): nach dem Wechsel kein Vorschlag, bis der Check neu bestätigt ist; Gegenprobe ohne Wechsel; alte Akten ohne Merker nur, wenn sicher kein Wechsel war [quelle-gilt]",
+   "herkunft": "Prüferfund 28.12.2026 (Werte aus dem Check überlebten den Wechsel von Person oder Wohnung)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-quelle-gilt.js"
    ],
    "fassungen": [
     "start"
