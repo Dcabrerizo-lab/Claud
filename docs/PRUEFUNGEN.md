@@ -355,6 +355,18 @@ Stand 25.12.2026 (Frage David: „Wie können wir sicherstellen, dass die angege
 
 **Mitgelieferte Vordrucke** (Schalter, Standard aus; docs/VORDRUCKE-LAENDER.md „Mitliefern“): Job `mitliefern` in `vordruck-waechter.yml` holt die Dateien in einen temporären Ordner und lässt `test/test-vordrucke-mitliefern-browser.js` jeden Vordruck im echten Browser am PC ausfüllen, Schalter an und aus, Feld für Feld gleich wie der Ausfüll-Nachweis. Bei der Familienkasse vergleicht er auch die eingebetteten Daten (XFA). Rot: gleiche Datei zuerst mit `tools/ausfuell-nachweis.js --nur ID` prüfen; ist sie dort grün, liegt es am Weg in der App. Örtlich: `VORDRUCKE_ORDNER=<Ordner> NUR=WG-BY node test/test-vordrucke-mitliefern-browser.js`. Ohne Dateien prüft `test/test-vordrucke-mitliefern.js` den Bau.
 
+## Abhängigkeiten der Formularfelder
+
+Wann darf ein Feld schon gefüllt sein, obwohl noch Fragen offen sind? Nur, wenn keine offene Antwort es noch ändern kann. Das steht je Feld in `src/formular-abhaengig.js`; `src/formulare-paket.js` schlägt dort nach. Unbekannt oder zu selten geprüft heißt: Das Feld bleibt leer.
+
+| Frage | Antwort |
+|---|---|
+| Wer erzeugt die Tabelle? | Workflow **„Formulare – Abhängigkeiten“** (`formular-abhaengig.yml`) mit `tools/formular-abhaengig.js`. Er startet auf Arbeitszweigen, wenn sich ein Rechenteil oder eine Frage ändert |
+| Wann gilt „unabhängig“? | Nur, wenn beide Kriterien es sagen: (1) Die Antwort wurde oft genug gegeben, während das Feld gefüllt war, und es hat sich nie geändert. (2) Der Rechenteil hat die Antwort für dieses Feld nie gelesen (`tools/formular-leser.js`) |
+| Ausnahmen | Stehen mit Begründung in `AUSNAHMEN` in beiden Werkzeugen; dazu eigene Stammdaten, deren Wert vor dem Eintragen noch einmal verglichen wird |
+| Test `[paket-teil]` meldet „Tabelle ist aktuell“ rot | Workflow abwarten oder von Hand starten, Artefakt `formular-abhaengig` herunterladen, Datei nach `src/` legen, eintragen |
+| Test meldet einen Eintrag, der sich ändert | Ernster Fehler. Mit dem genannten Startwert wiederholen (`S=… NUR=… SPUR=1 node test/test-formulare-paket.js`), Ursache suchen, nie den Eintrag von Hand freigeben |
+
 ## Gesetzes-Wächter
 
 Stand 03.12.2026. Erkennt jede Woche, ob sich der Wortlaut einer Vorschrift geändert hat, auf die SoLo sich stützt.

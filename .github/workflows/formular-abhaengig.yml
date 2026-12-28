@@ -14,13 +14,13 @@ permissions:
 
 concurrency:
   group: formular-abhaengig-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false # Teilergebnisse nicht wegwerfen
 
 jobs:
   noetig:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    outputs: { ja: '${{ steps.s.outputs.ja }}' }
+    outputs: { ja: '${{ steps.s.outputs.ja }}', stand: '${{ steps.s.outputs.stand }}' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -29,31 +29,39 @@ jobs:
       # Tabelle gehört schon zu genau diesem Stand: nichts zu tun
       - id: s
         run: |
+          echo "stand=$(node tools/formular-abhaengig.js --stand x)" >> "$GITHUB_OUTPUT"
           if [ "${{ github.event_name }}" = push ] && [ "$(node tools/formular-abhaengig.js --aktuell x)" = ja ]; then echo "ja=nein" >> "$GITHUB_OUTPUT"; else echo "ja=ja" >> "$GITHUB_OUTPUT"; fi
   sammeln:
     needs: noetig
     if: needs.noetig.outputs.ja == 'ja'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 40
     strategy:
       fail-fast: false
-      max-parallel: 10 # andere Abläufe sollen auch drankommen
+      max-parallel: 8 # andere Abläufe sollen auch drankommen
       matrix:
-        lauf: ['sozialhilfe 1', 'sozialhilfe 2', 'sozialhilfe 3', 'bafoeg 1', 'bafoeg 2', 'bafoeg 3', 'hauptantrag 1', 'hauptantrag 2', 'unterhaltsvorschuss 1', 'unterhaltsvorschuss 2', 'wohngeld 1', 'wohngeld 2', 'wbs 1', 'wbs 2', 'kindergeld 1', 'kindergeld 2', 'kinderzuschlag 1', 'kinderzuschlag 2', 'elterngeld 1', 'elterngeld 2', 'weiterbewilligung 1', 'weiterbewilligung 2', 'hauptantrag 3', 'prozesskostenhilfe 1', 'ausweis 1', 'ausweis 2', 'kiz-kurz 1,landespflegegeld 1,rundfunk 1', 'jcmeldung 1,bildung 1', 'anlagen 1,pflegegrad 1', 'arbeitslosengeld 1,asylbewerberleistungen 1', 'beratungshilfe 1']
+        lauf: ['sozialhilfe 1', 'sozialhilfe 2', 'bafoeg 1', 'bafoeg 2', 'hauptantrag 1', 'hauptantrag 2', 'unterhaltsvorschuss 1', 'wohngeld 1', 'kinderzuschlag 1', 'elterngeld 1', 'ausweis 1', 'wbs 1', 'kindergeld 1', 'weiterbewilligung 1', 'prozesskostenhilfe 1', 'beratungshilfe 1', 'jcmeldung 1,bildung 1,anlagen 1', 'arbeitslosengeld 1,asylbewerberleistungen 1,pflegegrad 1', 'kiz-kurz 1,landespflegegeld 1,rundfunk 1']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      # Belege früherer Läufe zu genau diesem Stand: Es wird nur ergänzt, was noch fehlt
+      - uses: actions/cache/restore@v6
+        with: { path: vorrat, key: 'formular-belege-${{ needs.noetig.outputs.stand }}-${{ github.run_id }}', restore-keys: 'formular-belege-${{ needs.noetig.outputs.stand }}-' }
       - run: |
-          mkdir roh; IFS=, read -ra L <<< "${{ matrix.lauf }}"; sek=$((1500 / ${#L[@]}))
-          for x in "${L[@]}"; do set -- $x; node tools/formular-abhaengig.js --antrag "$1" --sek $sek --start $(( $2 * 1000000 )) --aus "roh/roh-$1-$2.json"; done
+          mkdir roh; IFS=, read -ra L <<< "${{ matrix.lauf }}"; sek=$((1200 / ${#L[@]}))
+          for x in "${L[@]}"; do set -- $x; node tools/formular-abhaengig.js --antrag "$1" --sek $sek --start $(( ${{ github.run_number }} * 100000000 + $2 * 10000000 )) --dazu vorrat --aus "roh/roh-$1-$2.json"; done
       - id: name
+        if: always()
         run: echo "n=$(echo '${{ matrix.lauf }}' | tr ' ,' '--')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
+        if: always()
         with: { name: 'roh-${{ steps.name.outputs.n }}', path: roh/, retention-days: 7 }
+  # Auch wenn ein Teil fehlschlägt: Was da ist, wird aufgehoben und beim nächsten Lauf ergänzt
   zusammen:
-    needs: sammeln
+    needs: [noetig, sammeln]
+    if: ${{ !cancelled() && needs.noetig.outputs.ja == 'ja' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -61,11 +69,20 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/cache/restore@v6
+        with: { path: vorrat, key: 'formular-belege-${{ needs.noetig.outputs.stand }}-${{ github.run_id }}', restore-keys: 'formular-belege-${{ needs.noetig.outputs.stand }}-' }
       - uses: actions/download-artifact@v8
-        with: { pattern: 'roh-*', path: roh }
-      - run: node --max-old-space-size=6000 tools/formular-abhaengig.js --zusammen roh | tee -a "$GITHUB_STEP_SUMMARY"
+        with: { pattern: 'roh-*', path: neu }
+      - run: |
+          mkdir -p alle && mv neu alle/neu && { [ -d vorrat ] && mv vorrat alle/vorrat || true; }
+          node --max-old-space-size=6000 tools/formular-abhaengig.js --mischen alle --aus vorrat | tee -a "$GITHUB_STEP_SUMMARY"
+          node --max-old-space-size=6000 tools/formular-abhaengig.js --zusammen vorrat | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@v6
+        with: { path: vorrat, key: 'formular-belege-${{ needs.noetig.outputs.stand }}-${{ github.run_id }}' }
       - uses: actions/upload-artifact@v7
         with: { name: formular-abhaengig, path: src/formular-abhaengig.js, retention-days: 30 }
+      - uses: actions/upload-artifact@v7
+        with: { name: belege, path: vorrat, retention-days: 14 }
   pruefen:
     needs: zusammen
     runs-on: ubuntu-latest

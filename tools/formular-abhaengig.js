@@ -11,7 +11,8 @@
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), R = path.join(__dirname, '..'), src = (n) => require(path.join(R, 'src', n));
 const LESER = require('./formular-leser.js');
-const MIN = 25, MINLESEN = 4, MINSTAMM = 80, ZIEL = path.join(R, 'src', 'formular-abhaengig.js');
+// VERSION: Aufbau der Belege. Erhöhen, wenn sich die Kennungen (src/formulare-paket.js knoten, sicht, tafelFeld) oder dieses Werkzeug so ändern, dass alte Belege nicht mehr passen
+const MIN = 25, MINLESEN = 4, MINSTAMM = 80, VERSION = 4, ZIEL = path.join(R, 'src', 'formular-abhaengig.js');
 const ANTRAEGE = ['hauptantrag', 'kindergeld', 'kinderzuschlag', 'kiz-kurz', 'wohngeld', 'wbs', 'elterngeld', 'bafoeg', 'unterhaltsvorschuss', 'bildung', 'sozialhilfe', 'ausweis', 'landespflegegeld', 'jcmeldung', 'weiterbewilligung', 'anlagen', 'arbeitslosengeld', 'asylbewerberleistungen', 'pflegegrad', 'rundfunk', 'beratungshilfe', 'prozesskostenhilfe'];
 const LAENDER = ['BW', 'BY', 'BE', 'BB', 'HB', 'HH', 'HE', 'MV', 'NI', 'NW', 'RP', 'SL', 'SN', 'ST', 'SH', 'TH'], EIGEN = { wohngeld: ['BY', 'ST', 'NI', 'BW'], wbs: ['BY', 'BE', 'BB', 'BW', 'RP'], ausweis: ['BY', 'BE', 'BB', 'HE', 'NI'], landespflegegeld: ['BY'] };
 // Alles, was Einträge oder Fragen bestimmt. Kommentare und Leerraum zählen nicht mit
@@ -56,13 +57,17 @@ function probe(L, r, e, x, z) {
   const q = L.FP.frage(r.T, x, r.tabellen); if (!q || !q.setz) return null; const f = Object.assign({}, e, { a: kopie(e.a), privat: kopie(e.privat) });
   try { const v = wuerfle(L, q, L.FP.kontext(f, x), z, x); if (v === undefined) return null; L.FP.antworten(r, f, x, v); const l = L.FP.offen(r, f); if (L.FP.passtNicht(f) || l.some((y) => L.FP.NICHT.test(y.grund || ''))) return null; return { e: f, offen: l, ende: l.some((y) => y.id === 'keinKind') }; } catch (_) { return null; }
 }
-function sammeln(name, sek, von) {
-  const L = laden(), r = antrag(L, name), FP = L.FP, bis = Date.now() + sek * 1000, o = { antrag: r.T.antrag, stand: stand(), haushalte: 0, schritte: 0, feld: {}, lesen: {}, folge: {}, neu: {}, fragen: {}, staende: {}, da: {}, stamm: {} };
+// Wie viele Belege fehlen je Frage noch? Paare, bei denen sich nie etwas geändert hat, die aber zu selten geprüft sind
+function mangel(o) { const n = {}; Object.entries(o.feld).forEach(([typ, F]) => Object.entries(F).forEach(([k, c]) => Object.entries(c).forEach(([q, d]) => { if (!d[1] && (d[0] < MINSTAMM || (((o.lesen[typ] || {})[k] || {})[q] || [0])[0] < MINLESEN)) { const id = q.split('|')[0].replace('@', ''); n[id] = (n[id] || 0) + (d[0] < MIN ? 3 : 1); } }))); return n; }
+function sammeln(name, sek, von, vorhanden) {
+  const L = laden(), r = antrag(L, name), FP = L.FP, bis = Date.now() + sek * 1000, o = { antrag: r.T.antrag, version: VERSION, stand: stand(), haushalte: 0, schritte: 0, feld: {}, lesen: {}, folge: {}, neu: {}, fragen: {}, staende: {}, da: {}, stamm: {} };
   // Formulare, die es immer gibt, brauchen keine Frage dazu
   const zaehlen = (e, E) => { const w = e.land + '/' + e.form; o.staende[w] = (o.staende[w] || 0) + 1; new Set(Object.keys(E).map((key) => FP.formTyp(key, E[key]))).forEach((t) => { const d = o.da[t] = o.da[t] || {}; d[w] = (d[w] || 0) + 1; });
     // Steht in dem Feld immer wörtlich eine Stammangabe der antragstellenden Person oder der Person des Formulars?
     if (z4++ % 3 === 0) Object.keys(E).forEach((key) => { const F = E[key], w4 = FP.stammwerte(e.a, F.x), t = o.stamm[FP.formTyp(key, F)] = o.stamm[FP.formTyp(key, F)] || {}; Object.keys(F.feld).forEach((k) => { const c = t[FP.tafelFeld(e.a, key, k)] = t[FP.tafelFeld(e.a, key, k)] || { n: 0 }; c.n++; Object.keys(w4).forEach((r4) => { if (w4[r4] === F.feld[k]) c[r4] = (c[r4] || 0) + 1; }); }); }); };
   let z4 = 0; const welt = (e) => e.form || ((EIGEN[name] || []).includes(e.land) ? e.land : '*');
+  // Nachlauf: Fragen mit den meisten fehlenden Belegen zuerst
+  const not = vorhanden ? mangel(vorhanden) : {}, brauch = (y) => FP.knoten(y).reduce((s, n) => Math.max(s, not[n.id] || 0), 0) - (o.fragen[FP.knoten(y)[0].id] || 0);
   const schritt = (e, E, x, da, m) => { // Stand vorher, Einträge vorher, Frage, offene Knoten vorher, danach
     const kn = FP.knoten(x); o.schritte++; kn.forEach((n) => { o.fragen[n.id] = (o.fragen[n.id] || 0) + 1; });
     let N; try { N = m.ende ? {} : FP.eintraege(r, m.e); } catch (f) { if (/doppelt/.test(f.message)) throw f; return null; } if (m.ende) return null; // kein Antrag mehr möglich: Dann füllt SoLo nichts
@@ -92,7 +97,7 @@ function sammeln(name, sek, von) {
       if (i === monat) { const f = Object.assign({}, e, { tag: '2027-01-08' }); try { const l2 = FP.offen(r, f); if (!l2.some((y) => FP.NICHT.test(y.grund || '') || y.id === 'keinKind')) { e = f; l = l2; E = FP.eintraege(r, e); if (!l.length) break; } } catch (_) { /* bleibt im alten Monat */ } }
       zaehlen(e, E); const da = {}; l.forEach((y) => FP.knoten(y).forEach((n) => { da[JSON.stringify(n)] = 1; })); let weiter = null, G = null; if (--naechstes < 0) { naechstes = 9; G = lesen(e, E); const l3 = l.slice(); for (let j = 0; j < 14 && l3.length; j++) { const x = l3.splice(Math.floor(z() * l3.length), 1)[0], m = probe(L, r, e, x, z); if (m) gelesen(e, E, G, x, m); } }
       const l4 = l.filter((y) => !oft(y)); if (!l4.length) break;
-      for (let p = 0; p < 2; p++) { const x = z() < 0.5 ? z.aus(l4) : l4.reduce((b, y) => ((o.fragen[FP.knoten(y)[0].id] || 0) < (o.fragen[FP.knoten(b)[0].id] || 0) ? y : b)), art = (FP.frage(r.T, x, r.tabellen) || {}).art, n = /^(text|stand|datum|monat)$/.test(art) ? 1 : 2; for (let v = 0; v < n; v++) { const m = probe(L, r, e, x, z); if (!m) continue; if (G) gelesen(e, E, G, x, m); const N = schritt(e, E, x, da, m); if (N && (!weiter || z() < 0.4)) weiter = { e: m.e, l: m.offen, E: N, x }; } }
+      for (let p = 0; p < 2; p++) { const x = z() < 0.5 ? z.aus(l4) : l4.reduce((b, y) => (brauch(y) > brauch(b) ? y : b)), art = (FP.frage(r.T, x, r.tabellen) || {}).art, n = /^(text|stand|datum|monat)$/.test(art) ? 1 : 2; for (let v = 0; v < n; v++) { const m = probe(L, r, e, x, z); if (!m) continue; if (G) gelesen(e, E, G, x, m); const N = schritt(e, E, x, da, m); if (N && (!weiter || z() < 0.4)) weiter = { e: m.e, l: m.offen, E: N, x }; } }
       if (!weiter) { const x = z.aus(l4), w = JSON.stringify(FP.knoten(x)[0]); mal[w] = (mal[w] || 0) + 2; continue; } { const w = JSON.stringify(FP.knoten(weiter.x)[0]); mal[w] = (mal[w] || 0) + 1; } e = weiter.e; l = weiter.l; E = weiter.E;
     }
   }
@@ -107,13 +112,18 @@ const AUSNAHMEN = [
 ];
 function ausnahme(antrag, typ, k, q) { return AUSNAHMEN.some((x) => (x.antrag === '*' || x.antrag === antrag) && x.typ.test(typ) && x.feld.test(k) && x.frage.test(q)); }
 // ---------- Zusammenfassen ----------
-function zusammen(roh) {
+// Belege addieren: mehrere Läufe desselben Stands → ein Datensatz je Antrag
+function mischen(roh) {
   const alle = {}; roh.forEach((o) => {
-    const t = alle[o.antrag] = alle[o.antrag] || { stand: o.stand, haushalte: 0, schritte: 0, feld: {}, lesen: {}, folge: {}, neu: {}, fragen: {}, staende: {}, da: {}, stamm: {} }; if (t.stand !== o.stand) throw new Error('Teile von verschiedenen Ständen: ' + o.antrag); t.haushalte += o.haushalte; t.schritte += o.schritte;
+    const t = alle[o.antrag] = alle[o.antrag] || { antrag: o.antrag, version: o.version, stand: o.stand, haushalte: 0, schritte: 0, feld: {}, lesen: {}, folge: {}, neu: {}, fragen: {}, staende: {}, da: {}, stamm: {} }; if (t.stand !== o.stand) throw new Error('Teile von verschiedenen Ständen: ' + o.antrag); t.haushalte += o.haushalte; t.schritte += o.schritte;
     ['feld', 'lesen'].forEach((w) => Object.entries(o[w]).forEach(([typ, f]) => { const a = t[w][typ] = t[w][typ] || {}; Object.entries(f).forEach(([k, c]) => { const b = a[k] = a[k] || {}; Object.entries(c).forEach(([q, d]) => { const g = b[q] = b[q] || [0, 0]; g[0] += d[0]; g[1] += d[1]; if (d[2] && !g[2]) g[2] = d[2]; }); }); }));
     const plus = (a, b) => Object.entries(b).forEach(([k, v]) => { a[k] = (a[k] || 0) + v; }); plus(t.staende, o.staende); Object.entries(o.da).forEach(([k, d]) => plus(t.da[k] = t.da[k] || {}, d)); Object.entries(o.stamm).forEach(([k, d]) => { const a = t.stamm[k] = t.stamm[k] || {}; Object.entries(d).forEach(([f, c]) => plus(a[f] = a[f] || {}, c)); });
     Object.entries(o.folge).forEach(([welt, W]) => Object.entries(W).forEach(([q, f]) => { const b = t.folge[welt] = t.folge[welt] || {}, a = b[q] = b[q] || {}; Object.entries(f).forEach(([z, w]) => { a[z] = (a[z] || 0) | w; }); })); Object.entries(o.neu).forEach(([v, w]) => { t.neu[v] = Object.assign(t.neu[v] || {}, w); });
   });
+  return alle;
+}
+function zusammen(roh) {
+  const alle = mischen(roh);
   const aus = {}; Object.keys(alle).sort().forEach((name) => {
     const t = alle[name], fragen = {}, muster = [], nr = {}, formulare = {}, stamm = {}; Object.values(t.feld).forEach((f) => Object.values(f).forEach((c) => Object.keys(c).forEach((q) => { fragen[q] = 0; }))); Object.keys(fragen).sort().forEach((q, i) => { fragen[q] = i; }); const breite = Math.ceil(Object.keys(fragen).length / 6);
     const lege = (b) => { const s = b.map((x) => String.fromCharCode(48 + x)).join(''); if (nr[s] === undefined) { nr[s] = muster.length; muster.push(s); } return nr[s]; };
@@ -135,7 +145,10 @@ function text(z) {
 module.exports = { AUSNAHMEN, ANTRAEGE, EIGEN, stand, laden, antrag, haushalt, start, sammeln, zusammen, text };
 if (require.main === module) {
   const a = process.argv.slice(2), w = (n) => { const i = a.indexOf('--' + n); return i < 0 ? '' : a[i + 1] || 'ja'; };
-  if (w('stand')) console.log(stand()); else if (w('aktuell')) { let T = {}; try { T = require(ZIEL); } catch (_) { /* fehlt */ } const L = laden(); console.log(T.STAND === stand() && ANTRAEGE.every((x) => T[antrag(L, x).T.antrag]) ? 'ja' : 'nein'); } else if (w('zusammen')) { const o = w('zusammen'), l = []; (function lauf(d) { fs.readdirSync(d, { withFileTypes: true }).forEach((f) => { const p = path.join(d, f.name); if (f.isDirectory()) lauf(p); else if (/^roh.*\.json$/.test(f.name)) l.push(JSON.parse(fs.readFileSync(p, 'utf8'))); }); })(o); const z = zusammen(l), fehlt = ANTRAEGE.length - Object.keys(z.aus).length; fs.writeFileSync(ZIEL, text(z)); console.log(l.length + ' Teile, ' + Object.keys(z.aus).length + ' Anträge' + (fehlt ? ', es FEHLEN ' + fehlt : '') + ', ' + (fs.statSync(ZIEL).size / 1024).toFixed(0) + ' KB'); }
-  else if (w('antrag')) { const o = sammeln(w('antrag'), +(w('sek') || 60), +(w('start') || 1)); fs.writeFileSync(w('aus') || 'roh.json', JSON.stringify(o)); console.log(w('antrag') + ': ' + o.haushalte + ' Haushalte, ' + o.schritte + ' Antworten geprüft'); }
+  if (w('stand')) console.log(stand() + '-' + VERSION); else if (w('aktuell')) { let T = {}; try { T = require(ZIEL); } catch (_) { /* fehlt */ } const L = laden(); console.log(T.STAND === stand() && ANTRAEGE.every((x) => T[antrag(L, x).T.antrag]) ? 'ja' : 'nein'); } else if (w('zusammen')) { const o = w('zusammen'), l = []; (function lauf(d) { fs.readdirSync(d, { withFileTypes: true }).forEach((f) => { const p = path.join(d, f.name); if (f.isDirectory()) lauf(p); else if (/^roh.*\.json$/.test(f.name)) l.push(JSON.parse(fs.readFileSync(p, 'utf8'))); }); })(o); const z = zusammen(l), fehlt = ANTRAEGE.length - Object.keys(z.aus).length; fs.writeFileSync(ZIEL, text(z)); console.log(l.length + ' Teile, ' + Object.keys(z.aus).length + ' Anträge' + (fehlt ? ', es FEHLEN ' + fehlt : '') + ', ' + (fs.statSync(ZIEL).size / 1024).toFixed(0) + ' KB'); }
+  else if (w('mischen')) { // alle roh*.json eines Ordners → je Antrag eine Datei (Vorrat für den nächsten Lauf); anderes als der jetzige Stand fällt weg
+    const l = [], ziel = w('aus') || w('mischen'); (function lauf(d) { fs.readdirSync(d, { withFileTypes: true }).forEach((f) => { const p = path.join(d, f.name); if (f.isDirectory()) lauf(p); else if (/^roh.*\.json$/.test(f.name)) { const o = JSON.parse(fs.readFileSync(p, 'utf8')); if (o.stand === stand() && o.version === VERSION) l.push(o); } }); })(w('mischen'));
+    fs.mkdirSync(ziel, { recursive: true }); Object.entries(mischen(l)).forEach(([k, t]) => { fs.writeFileSync(path.join(ziel, 'roh-' + k + '.json'), JSON.stringify(t)); const m = mangel(t); console.log(k + ': ' + t.haushalte + ' Haushalte, ' + t.schritte + ' Antworten, Fragen mit fehlenden Belegen: ' + Object.keys(m).length); });
+  } else if (w('antrag')) { let d = w('dazu'); if (d && fs.existsSync(d) && fs.statSync(d).isDirectory()) { d = path.join(d, 'roh-' + antrag(laden(), w('antrag')).T.antrag + '.json'); } const alt = d && fs.existsSync(d) ? JSON.parse(fs.readFileSync(d, 'utf8')) : null, passt = alt && alt.stand === stand() && alt.version === VERSION ? alt : null, o = sammeln(w('antrag'), +(w('sek') || 60), +(w('start') || 1), passt); fs.writeFileSync(w('aus') || 'roh.json', JSON.stringify(o)); console.log(w('antrag') + ': ' + o.haushalte + ' Haushalte, ' + o.schritte + ' Antworten geprüft'); }
   else { console.error('Aufruf siehe Kopf der Datei'); process.exit(2); }
 }
