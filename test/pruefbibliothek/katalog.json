@@ -9592,6 +9592,25 @@
     "github"
    ],
    "turnus": "jede Änderung; mit den amtlichen Dateien mittwochs"
+  },
+  {
+   "id": "rr-fast-fertig",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Einzelner Antrag mit Lücken („Fast fertig“): Dem Füllen wird bei jedem Antrag genau die geprüfte Liste übergeben; was von einer offenen Frage abhängt, bleibt leer, auch im Antrag ohne Formular und im Blatt; ebenso der Hauptantrag beim Jobcenter. Gegenprobe: Der Rechenteil allein trägt Vorläufiges ein [fast-fertig]",
+   "herkunft": "Fund 28.12.2026 beim Bau von „Formulare jetzt ansehen“: Zahl der Anlagen und Reihenfolge der Kinder nach halbem Stand",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fast-fertig.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

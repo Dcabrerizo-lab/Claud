@@ -270,7 +270,14 @@ var AntragswegApp = (function () {
     var s = sek, hin = s.querySelector('.aw-nurde'), de = ctx.lang() === 'de'; if (de && hin) { hin.remove(); hin = null; } if (!de) { if (!hin) { hin = el('p', 'small aw-nurde'); s.insertBefore(hin, box); } hin.textContent = ctx.t('ant.nurDe'); }
     uebersetzen(kaestenJetzt.filter(function (k) { return k.isConnected; }), hin);
   }
+  // Feld mit dem Cursor frei halten: weder der feste Knopf unten noch die eingeblendete Tastatur dürfen es verdecken (Fund 28.12.2026)
+  function freiHalten() {
+    var f = document.activeElement, u = box && box.querySelector('.aw-unten'); if (!u || !f || !box.contains(f) || !/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) || u.contains(f)) return;
+    var r = f.getBoundingClientRect(), v = window.visualViewport, ende = v ? v.offsetTop + v.height : window.innerHeight, k = u.getBoundingClientRect(), unten = k.height && k.top < ende && getComputedStyle(u).position === 'sticky' && k.top > r.top - k.height ? k.top : ende; if (r.bottom + 8 > unten) window.scrollBy(0, r.bottom + 16 - unten);
+  }
+  var horcht = false;
   function geruest() {
+    if (!horcht) { horcht = true; document.addEventListener('focusin', function () { if (offen()) { freiHalten(); setTimeout(freiHalten, 350); } }); if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { if (offen()) freiHalten(); }); }
     var s = blatt(); s.textContent = '';
     var k = Navigation.kopf(document, ctx.t, { id: 'awClose' }); k.classList.add('no-print'); s.appendChild(k); var auf = knopf('aw-auf linkbtn spaeter-k', ctx.t('spaeter.btn'), beenden); auf.setAttribute('data-t', 'spaeter.btn'); k.appendChild(auf); // oben rechts wie überall (src/spaeter.js)
     var hin = ctx.lang() !== 'de' ? s.appendChild(el('p', 'small aw-nurde', ctx.t('ant.nurDe'))) : null;

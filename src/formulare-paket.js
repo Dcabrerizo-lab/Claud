@@ -58,9 +58,15 @@ var FormularePaket = (function () {
     var q = frage(r.T, x, r.tabellen), k = kontext(e, x); if (!q || !q.setz) return false; if (v === KEINE) { if (q.keine && q.keine.setz) q.keine.setz(k, true); else q.setz(k, []); return true; }
     if (V().umzugsfrage(x)) V().umzug(e.a, r.T, v, e.tag, function () { q.setz(k, v); }); else q.setz(k, v); return true;
   }
+  // Antrag ohne Formular und Blatt zum Abschreiben: Zeilen { gruppe, name, wert }. Gleiche Regel wie für die Felder eines Vordrucks. Gleiche Überschrift und gleicher Name mehrmals: der Reihe nach gezählt
+  var BLATT = 'blatt/0';
+  function zeilenKeys(l) { var n = {}; return (l || []).map(function (z) { var k = txt(z.gruppe) + '|' + txt(z.name); n[k] = (n[k] || 0) + 1; return k + '|' + n[k]; }); }
+  function blattFelder(l) { var o = {}, k = zeilenKeys(l); (l || []).forEach(function (z, i) { if (txt(z.wert)) o[k[i]] = txt(z.wert); }); return o; }
+  // Zeilen, die noch nicht feststehen, leeren. fest: { Kennung: Wert } aus dem Ergebnis
+  function blattSicher(l, fest) { var k = zeilenKeys(l); return (l || []).map(function (z, i) { return !txt(z.wert) || fest[k[i]] === txt(z.wert) ? z : Object.assign({}, z, { wert: '', fehlt: true }); }); }
   // Alle Formulare mit ihren Einträgen: { 'KG1/0': { x, liste, feld: { Kennung: Inhalt } } }
   function eintraegeVon(r, e) {
-    var o = {}; if (r.T.lauf) r.T.lauf(e.a, e.tag, e.land); r.N.formulare(e).forEach(function (x) { if (!x.vordruck) return; var l = r.N.eintraege(e, x), f = {}; l.forEach(function (q) { f[feldVon(q)] = inhalt(q); }); o[formKey(x)] = { x: x, liste: l, feld: f }; }); return o;
+    var o = {}; if (r.T.lauf) r.T.lauf(e.a, e.tag, e.land); if (r.blatt) o[BLATT] = { x: { vordruck: '' }, liste: [], feld: blattFelder(r.N.blatt(e)) }; r.N.formulare(e).forEach(function (x) { if (!x.vordruck) return; var l = r.N.eintraege(e, x), f = {}; l.forEach(function (q) { f[feldVon(q)] = inhalt(q); }); o[formKey(x)] = { x: x, liste: l, feld: f }; }); return o;
   }
   // Alles Offene bis zum Ende beantworten. Entsteht ein Widerspruch, war es keine mögliche Antwort: zurück und eine andere nehmen. Findet sich keine, bleibt die Frage offen. Schon Bekanntes bleibt so, wie es ist
   function durchlauf(r, e0, nr) {
@@ -88,7 +94,7 @@ var FormularePaket = (function () {
   // Schritte einzeln aufrufbar, damit das Handy dazwischen reagieren kann: beginnen → schritt() bis fertig → ergebnis
   // → { gesperrt: true, wenn erst etwas zu klären ist, formulare: [{ x, liste: sichere Einträge, weg: [Kennung], fehlt: [Nummer der offenen Frage], hand: [Kürzel], vielleicht }], offen: [{ x, felder: { Formular: [Kennung] } }], spaeter: Formulare, die je nach Antwort noch dazukommen }
   function beginnen(o) {
-    var r = { T: o.T, N: o.N || V().fuer(o.T), tabellen: o.tabellen || [] }, e = mit(o.e), l, basis, zu = {}, auf = {}, aufgaben = [], i, spaet = {}, erg = { gesperrt: false, formulare: [], offen: [], spaeter: [] };
+    var r = { T: o.T, N: o.N || V().fuer(o.T), tabellen: o.tabellen || [], blatt: !!o.blatt }, e = mit(o.e), l, basis, zu = {}, auf = {}, aufgaben = [], i, spaet = {}, erg = { gesperrt: false, formulare: [], offen: [], spaeter: [] };
     l = offen(r, e); erg.gesperrt = l.some(function (x) { return NICHT.test(x.grund || ''); }); erg.keinKind = l.some(function (x) { return x.id === 'keinKind'; });
     if (erg.gesperrt || erg.keinKind) { erg.offen = l.map(function (x) { return { x: x, felder: {} }; }); return { fertig: true, ergebnis: erg, schritt: function () { return true; } }; }
     basis = eintraegeVon(r, e); Object.keys(basis).forEach(function (f) { zu[f] = {}; auf[f] = 0; }); erg.offen = l.map(function (x) { return { x: x, felder: {} }; });
@@ -96,7 +102,7 @@ var FormularePaket = (function () {
     var es = mit(e), nurStand = function (x) { return (frage(r.T, x, r.tabellen) || {}).art === 'stand'; }; for (i = 0; i < 6; i++) { var st = offen(r, es).filter(nurStand); if (!st.length) break; st.forEach(function (x) { try { antworten(r, es, x, true); } catch (_) { /* bleibt offen */ } }); } if (!geht(es, offen(r, es))) es = mit(e);
     var basisS = eintraegeVon(r, es), lS = offen(r, es);
     var vergleiche = function (neu, y, folge) { // y = Eintrag der offenen Frage oder null beim ganzen Durchlauf; folge: auch Folgefragen beantwortet, deren neue Felder gehören nicht zu y
-      if (!neu) return; Object.keys(neu).forEach(function (f) { if (!basis[f]) spaet[neu[f].x.vordruck] = neu[f].x; }); Object.keys(basis).forEach(function (f) {
+      if (!neu) return; Object.keys(neu).forEach(function (f) { if (!basis[f] && f !== BLATT) spaet[neu[f].x.vordruck] = neu[f].x; }); Object.keys(basis).forEach(function (f) {
         var b = basis[f].feld, n = neu[f]; if (!n) { auf[f]++; return; } Object.keys(b).forEach(function (k) { if (n.feld[k] !== b[k]) { zu[f][k] = true; if (y) dazu(y, f, k); } }); if (y && !folge) Object.keys(n.feld).forEach(function (k) { if (((basisS[f] || {}).feld || b)[k] === undefined) dazu(y, f, k); });
       });
     };
@@ -108,7 +114,8 @@ var FormularePaket = (function () {
     var nr = 0, alles = aufgaben.length, lauf = { fertig: false, ergebnis: null, anteil: function () { return alles ? nr / alles : 1; }, schritt: function () {
       if (nr < alles) { aufgaben[nr++](); return false; }
       if (!lauf.fertig) {
-        erg.formulare = Object.keys(basis).map(function (f) {
+        if (basis[BLATT]) { erg.blatt = {}; Object.keys(basis[BLATT].feld).forEach(function (k) { if (!zu[BLATT][k]) erg.blatt[k] = basis[BLATT].feld[k]; }); }
+        erg.formulare = Object.keys(basis).filter(function (f) { return f !== BLATT; }).map(function (f) {
           var b = basis[f], nurHier = erg.offen.map(function (y, n) { return y.felder[f] ? n : -1; }).filter(function (n) { return n >= 0; }), nirgends = erg.offen.map(function (y, n) { return Object.keys(y.felder).length ? -1 : n; }).filter(function (n) { return n >= 0; }), hand = []; try { hand = r.N.vonHand(e, b.x); } catch (_) { hand = ['unterschrift']; }
           return { key: f, x: b.x, liste: ohneUnsichere(b.liste, zu[f]), weg: Object.keys(zu[f]), fehlt: nurHier.concat(nirgends).sort(function (p, q) { return p - q; }), hand: hand, unsicher: auf[f] > 0 };
         }); erg.e = e; erg.spaeter = Object.keys(spaet).filter(function (v) { return !erg.formulare.some(function (f) { return f.x.vordruck === v; }); }).map(function (v) { return spaet[v]; }); lauf.ergebnis = erg; lauf.fertig = true;
@@ -116,6 +123,8 @@ var FormularePaket = (function () {
     } }; return lauf;
   }
   function rechnen(o) { var l = beginnen(o); while (!l.schritt()) { /* alles in einem Zug (Tests) */ } return l.ergebnis; }
-  return { beginnen: beginnen, rechnen: rechnen, feldVon: feldVon, inhalt: inhalt, formKey: formKey, moeglich: moeglich, frage: frage, kontext: kontext, offen: offen, passtNicht: passtNicht, antworten: antworten, eintraege: eintraegeVon };
+  // In Stücken rechnen, damit das Handy dazwischen reagiert. sofort: in einem Zug (Tests). Sonst höchstens 24 ms am Stück; gilt() false = verworfen
+  function langsam(o, gilt, sofort) { return new Promise(function (gut, schlecht) { var l; try { l = beginnen(o); } catch (f) { schlecht(f); return; } var los = function () { if (!gilt()) { gut(null); return; } try { var t = Date.now(); while (sofort || Date.now() - t < 24) if (l.schritt()) { gut(l.ergebnis); return; } } catch (f) { schlecht(f); return; } setTimeout(los, 0); }; los(); }); }
+  return { langsam: langsam, blattSicher: blattSicher, blattFelder: blattFelder, beginnen: beginnen, rechnen: rechnen, feldVon: feldVon, inhalt: inhalt, formKey: formKey, moeglich: moeglich, frage: frage, kontext: kontext, offen: offen, passtNicht: passtNicht, antworten: antworten, eintraege: eintraegeVon };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FormularePaket;

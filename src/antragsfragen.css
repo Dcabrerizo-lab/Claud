@@ -145,5 +145,9 @@
 .fs .fs-rest { font-weight: 600; }
 .fs .fs-netz { margin-top: 12px; }
 .fs-ergebnis { margin: 0 0 14px; }
+.fs .fs-titel { font-weight: 600; margin: 8px 0 0; }
 .fs .aw-unten .aw-zwei { flex: 0 1 auto; }
+@media (min-width: 1024px) { .fs .aw-unten .aw-zwei { border-radius: 10px; min-height: 48px; padding-inline: 32px; } }
 @media (max-width: 599px) { .fs .aw-unten .aw-zwei { flex: 1 1 100%; } }
+/* Der feste Knopf unten verdeckt nie das Feld mit dem Cursor (dazu src/antragsweg-app.js freiHalten) */
+.aw input, .aw textarea, .aw select { scroll-margin-bottom: 110px; scroll-margin-top: 80px; }

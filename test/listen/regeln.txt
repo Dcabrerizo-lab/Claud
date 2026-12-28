@@ -222,3 +222,4 @@ node test/test-p5-fable.js
 # Abgabe-Prüfung Tor 1 (docs/ABGABE-PRUEFUNG.md)
 node test/test-abgabe.js
 N=5 node test/test-formulare-paket.js
+node test/test-fast-fertig.js
