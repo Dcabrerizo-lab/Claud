@@ -57,7 +57,9 @@ Nicht im Wechsel-Test, weil der Weg in SoLo Start (Web) nicht erreichbar ist, ab
 | Kopieren in die Zwischenablage | src/app.js, erweiterungen/vorschau.js, erweiterungen/kostensenkung.js | nur Meldung „kopiert“ |
 | Frist aus einer Kostensenkungsaufforderung merken | erweiterungen/kostensenkung.js | `FristenOrdner.hinzu` arbeitet sofort im geöffneten Vorgang; danach nur die Meldung |
 | Erinnerungen (Benachrichtigungen) planen | src/fristen.js | gerätweit für alle Vorgänge, kein Inhalt im Vorgang |
+| Speichern der Vorgänge, „Erneut versuchen“ | src/vorgaenge.js | geschrieben wird der ganze Stand zum Zeitpunkt des Speicherns, kein Teilergebnis in einem anderen Vorgang |
 | Verschlüsselter Speicher der App | src/geraet.js | Schreibkette je Schlüssel, geschrieben wird der Stand zum Zeitpunkt des Speicherns |
+| Schlüssel aus dem Weitergabe-Code ableiten | src/krypto.js | Teil der Weitergabe (packen und öffnen), siehe dort |
 | Speichern nach Eingabe (300 ms) | src/app.js `save`/`flush` | `flush` vor jedem Wechsel |
 | Schreiben für die Weitergabe merken (300 ms) | src/app.js `schreibenMerken` | liest die Felder beim Auslösen; der Wechsel leert sie vorher (PruefpaketLeeren) |
 | Schrittweise Fragen: nach Antwort weiter (kurze Pause) | src/schritte.js | nur Weiterblättern; die Antwort ist vorher gespeichert; `Schritte.laden` beim Wechsel |
