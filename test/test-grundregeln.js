@@ -122,7 +122,8 @@ function fingerabdruck(d, w) {
     const fall = {
       sgb2: () => ({ personen: [{ rolle: 'erw', alter: pick([25, 34, 50]), brutto: pick([0, 0, 520, 1000, 1500]), netto: 0 }].map((x) => Object.assign(x, { netto: Math.round(x.brutto * 0.8) })).concat(rnd() < 0.4 ? [{ rolle: 'erw', alter: 40 }] : [], Array.from({ length: pick([0, 1, 2]) }, () => ({ rolle: 'kind', alter: pick([2, 6, 9, 15, 19]) }))), miete: { tatsaechlich: geld(600, 10) + 300, heizung: geld(120, 10) + 40 } }),
       wohngeld: () => ({ personen: pick([1, 2, 3, 4]), stufe: pick([1, 3, 5]), bruttokalt: geld(500, 10) + 300, mitglieder: [{ art: pick(['lohn', 'rente']), brutto: geld(1600, 10) + 600 }] }),
-      kiz: () => ({ eltern: [{ brutto: geld(1500, 10) + 900, netto: 0 }].map((x) => Object.assign(x, { netto: Math.round(x.brutto * 0.78) })), kinder: Array.from({ length: pick([1, 2, 3]) }, () => ({ alter: pick([3, 8, 12, 16]) })), wohnkosten: geld(500, 10) + 450 }),
+      // Zeitraum bekannt (vor oder nach dem Wechsel des Höchstbetrags); ohne ihn heißt es ab Dezember 2026 „bitte prüfen“ (test-kiz.js [kiz-2027])
+      kiz: () => Object.assign(rnd() < 0.5 ? { datum: '2026-09-08' } : { datum: '2027-03-02', zeit: { von: '2027-01-01', bis: '2027-06-30' } }, { eltern: [{ brutto: geld(1500, 10) + 900, netto: 0 }].map((x) => Object.assign(x, { netto: Math.round(x.brutto * 0.78) })), kinder: Array.from({ length: pick([1, 2, 3]) }, () => ({ alter: pick([3, 8, 12, 16]) })), wohnkosten: geld(500, 10) + 450 }),
       gsa: () => ({ personen: [{ renteNetto: geld(900, 10) + 300 }].concat(rnd() < 0.3 ? [{ renteNetto: geld(500, 10) }] : []), miete: { tatsaechlich: geld(400, 10) + 300, heizung: geld(90, 10) + 40 } })
     };
     const abweichend = (r) => (r.posten || []).filter((p) => p.wirkung && p.wirkung !== 'passt' && p.wirkung !== 'info').concat(r.zahlbetrag && r.zahlbetrag.diff ? [{ key: 'zahlbetrag', wirkung: 'diff' }] : []);
