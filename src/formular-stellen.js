@@ -39,6 +39,15 @@ var FormularStellen = (function () {
         Object.keys(basis).forEach(function (f) { if (!neu[f]) return; var b = basis[f].feld, n = neu[f].feld, t = y.felder[f] || []; Object.keys(b).concat(Object.keys(n)).forEach(function (k) { if (b[k] !== n[k] && t.indexOf(k) < 0) t.push(k); }); if (t.length) y.felder[f] = t; });
       }); });
     });
+    // Zweiter Durchgang für Fragen ohne Feld: Manches Feld entsteht erst mit mehreren Antworten zusammen (Vor- und Nachname). Alle offenen Fragen derselben Person beantworten, dann noch einmal ohne diese eine: Der Unterschied gehört zu ihr
+    var erste = function (e1, y) { var q = P().frage(r.T, y.x, r.tabellen), w = q && q.setz ? moeglich(q, P().kontext(e1, y.x)) : [], vor = JSON.stringify([e1.a, e1.privat]); for (var j = 0; j < Math.min(w.length, 3); j++) { try { P().antworten(r, e1, y.x, w[j]); if (geht(r, e1)) return; } catch (_) { /* nächste Antwort */ } var alt = JSON.parse(vor); e1.a = alt[0]; e1.privat = alt[1]; } };
+    var zusammen = function (y) {
+      if (istStand(y.x) || Object.keys(y.felder).length) return; var gr = aus.filter(function (z) { return z !== y && z.x.person === y.x.person && z.x.wer === y.x.wer && z.x.bei === y.x.bei && !istStand(z.x); }).slice(0, 24), ohne = mit(es); if (!gr.length) return;
+      gr.forEach(function (z) { erste(ohne, z); }); var ganz = mit(ohne), a, b; try { erste(ganz, y); a = P().eintraege(r, ohne); b = P().eintraege(r, ganz); } catch (_) { return; }
+      Object.keys(basis).forEach(function (f) { if (!a[f] || !b[f]) return; var t = Object.keys(b[f].feld).filter(function (k) { return a[f].feld[k] !== b[f].feld[k] && !(direkt[f] || {})[k]; }); if (t.length) y.felder[f] = t; }); // Felder, die eine andere Frage allein füllt, gehören dieser
+    };
+    var direkt = {}; aufgaben.push(function () { aus.forEach(function (y) { Object.keys(y.felder).forEach(function (f) { y.felder[f].forEach(function (k) { (direkt[f] = direkt[f] || {})[k] = true; }); }); }); });
+    aus.forEach(function (y) { aufgaben.push(function () { zusammen(y); }); });
     return { offen: aus, schritt: function () { if (nr >= aufgaben.length) return true; aufgaben[nr++](); return false; } };
   }
   function rechnen(o) { var l = beginnen(o); while (!l.schritt()) { /* in einem Zug (Tests) */ } return l.offen; }

@@ -7760,7 +7760,6 @@
 "Deine Formulare":"فورمه‌های شما",
 "Noch kein Antrag passt zu deinen Angaben.":"هنوز هیچ درخواستی با معلومات شما برابر نیست.",
 "Auch möglich ({1})":"این‌ها هم ممکن است ({1})",
-"Beim Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"وقت ذخیره، SoLo فورمه‌های خالی را از اداره می‌گیرد. هیچ معلومات شما فرستاده نمی‌شود.",
 "SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.":"SoLo فورمه‌ها را در دستگاه شما خانه‌پری می‌کند. معلومات شما فرستاده نمی‌شود.",
 "Erst eine Frage klären":"اول به یک سؤال جواب بدهید",
 "Noch 1 Angabe offen":"هنوز 1 مورد باز است",
@@ -7774,7 +7773,6 @@
 "{1}: Antrag ohne Formular":"{1}: درخواست بدون فورمه",
 "Noch keine Datei. Ergänze erst, was fehlt.":"هنوز فایلی نیست. اول چیزهای کم را تکمیل کنید.",
 "Zu den Formularen":"به فورمه‌ها",
-"Das leere Formular ließ sich nicht holen.":"فورمهٔ خالی گرفته نشد.",
 "Das hat nicht geklappt. Öffne diesen Antrag einzeln.":"نشد. این درخواست را جداگانه باز کنید.",
 "Die Formulare sind noch nicht vollständig. Was fehlt, steht unten und auf dem ersten Blatt der Datei.":"فورمه‌ها هنوز مکمل نیست. آنچه کم است پایین و در صفحهٔ اول فایل نوشته شده است.",
 "Einzeln speichern":"ذخیرهٔ جداگانه",
@@ -7838,7 +7836,6 @@
 "Zu diesem Formular ist keine Frage offen. SoLo füllt es aus, wenn der ganze Antrag beantwortet ist.":"برای این فورم سوال باز نیست. وقتی به تمام درخواست جواب داده شود، SoLo آن را خانه‌پری می‌کند.",
 "Auf diesem Formular fehlt noch 1 Angabe":"در این فورم هنوز 1 مورد کم است",
 "Auf diesem Formular fehlen noch {1} Angaben":"در این فورم هنوز {1} مورد کم است",
-"Fehlt noch, ohne feste Stelle im Formular":"هنوز کم است، بدون جای مشخص در فورم",
 "Gehört zu einem anderen Formular":"مربوط به فورم دیگر است",
 "Das trägst du selbst ein":"این را خودت می‌نویسی",
 "Das machst du von Hand":"این را با دست انجام می‌دهی",
@@ -7857,4 +7854,8 @@
 "Ja, stimmt so":"بلی، درست است",
 "Beantworte zuerst die Frage zum Check.":"اول به سؤال در مورد بررسی جواب بدهید.",
 "Das gilt, falls du es noch nicht getan hast.":"این در صورتی است که هنوز این کار را نکرده‌اید.",
-"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"نشانی نشده است، چون معمولاً هم‌زمان با این ممکن نیست: {1}. اداره‌ها این را بررسی می‌کنند."}
+"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"نشانی نشده است، چون معمولاً هم‌زمان با این ممکن نیست: {1}. اداره‌ها این را بررسی می‌کنند.",
+"Beim Ansehen und Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"هنگام دیدن و ذخیره کردن، SoLo فورم‌های خالی را از اداره می‌گیرد. هیچ‌یک از معلومات شما فرستاده نمی‌شود.",
+"Zum Formular":"به فورم",
+"Fehlt noch, im Formular nicht markiert":"هنوز کم است، در فورم نشانی نشده",
+"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"فورم خالی گرفته نشد. اتصال انترنت خود را بررسی کنید."}

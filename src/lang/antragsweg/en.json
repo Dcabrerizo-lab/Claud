@@ -7760,7 +7760,6 @@
 "Deine Formulare":"Your forms",
 "Noch kein Antrag passt zu deinen Angaben.":"No application matches your details yet.",
 "Auch möglich ({1})":"Also possible ({1})",
-"Beim Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"When you save, SoLo gets the empty forms from the authority. None of your details are sent.",
 "SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.":"SoLo fills in the forms on your device. Your details are not sent.",
 "Erst eine Frage klären":"First answer one question",
 "Noch 1 Angabe offen":"1 detail still open",
@@ -7774,7 +7773,6 @@
 "{1}: Antrag ohne Formular":"{1}: application without form",
 "Noch keine Datei. Ergänze erst, was fehlt.":"No file yet. First add what is missing.",
 "Zu den Formularen":"Go to the forms",
-"Das leere Formular ließ sich nicht holen.":"The empty form could not be fetched.",
 "Das hat nicht geklappt. Öffne diesen Antrag einzeln.":"That did not work. Open this application on its own.",
 "Die Formulare sind noch nicht vollständig. Was fehlt, steht unten und auf dem ersten Blatt der Datei.":"The forms are not complete yet. What is missing is listed below and on the first page of the file.",
 "Einzeln speichern":"Save separately",
@@ -7838,7 +7836,6 @@
 "Zu diesem Formular ist keine Frage offen. SoLo füllt es aus, wenn der ganze Antrag beantwortet ist.":"No question is open for this form. SoLo fills it in once the whole application is answered.",
 "Auf diesem Formular fehlt noch 1 Angabe":"1 detail is still missing on this form",
 "Auf diesem Formular fehlen noch {1} Angaben":"{1} details are still missing on this form",
-"Fehlt noch, ohne feste Stelle im Formular":"Still missing, without a fixed place in the form",
 "Gehört zu einem anderen Formular":"Belongs to another form",
 "Das trägst du selbst ein":"You enter this yourself",
 "Das machst du von Hand":"You do this by hand",
@@ -7857,4 +7854,8 @@
 "Ja, stimmt so":"Yes, that is right",
 "Beantworte zuerst die Frage zum Check.":"Please answer the question about the check first.",
 "Das gilt, falls du es noch nicht getan hast.":"This applies if you have not done so yet.",
-"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"Not ticked, because usually not at the same time as: {1}. The offices check this."}
+"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"Not ticked, because usually not at the same time as: {1}. The offices check this.",
+"Beim Ansehen und Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"When you view or save, SoLo fetches the empty forms from the office. None of your details are sent.",
+"Zum Formular":"To the form",
+"Fehlt noch, im Formular nicht markiert":"Still missing, not marked in the form",
+"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"The empty form could not be fetched. Check your internet connection."}

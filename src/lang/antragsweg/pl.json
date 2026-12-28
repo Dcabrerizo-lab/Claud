@@ -7760,7 +7760,6 @@
 "Deine Formulare":"Twoje formularze",
 "Noch kein Antrag passt zu deinen Angaben.":"Żaden wniosek nie pasuje jeszcze do twoich danych.",
 "Auch möglich ({1})":"Także możliwe ({1})",
-"Beim Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"Przy zapisywaniu SoLo pobiera puste formularze z urzędu. Żadne twoje dane nie są przy tym wysyłane.",
 "SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.":"SoLo wypełnia formularze na twoim urządzeniu. Twoje dane nie są wysyłane.",
 "Erst eine Frage klären":"Najpierw odpowiedz na jedno pytanie",
 "Noch 1 Angabe offen":"Brakuje jeszcze 1 informacji",
@@ -7774,7 +7773,6 @@
 "{1}: Antrag ohne Formular":"{1}: wniosek bez formularza",
 "Noch keine Datei. Ergänze erst, was fehlt.":"Nie ma jeszcze pliku. Najpierw uzupełnij braki.",
 "Zu den Formularen":"Do formularzy",
-"Das leere Formular ließ sich nicht holen.":"Nie udało się pobrać pustego formularza.",
 "Das hat nicht geklappt. Öffne diesen Antrag einzeln.":"To się nie udało. Otwórz ten wniosek osobno.",
 "Die Formulare sind noch nicht vollständig. Was fehlt, steht unten und auf dem ersten Blatt der Datei.":"Formularze nie są jeszcze kompletne. To, czego brakuje, jest podane niżej i na pierwszej stronie pliku.",
 "Einzeln speichern":"Zapisz osobno",
@@ -7838,7 +7836,6 @@
 "Zu diesem Formular ist keine Frage offen. SoLo füllt es aus, wenn der ganze Antrag beantwortet ist.":"Do tego formularza nie ma otwartych pytań. SoLo wypełni go, gdy cały wniosek będzie miał odpowiedzi.",
 "Auf diesem Formular fehlt noch 1 Angabe":"W tym formularzu brakuje jeszcze 1 informacji",
 "Auf diesem Formular fehlen noch {1} Angaben":"W tym formularzu brakuje jeszcze informacji: {1}",
-"Fehlt noch, ohne feste Stelle im Formular":"Jeszcze brakuje, bez stałego miejsca w formularzu",
 "Gehört zu einem anderen Formular":"Należy do innego formularza",
 "Das trägst du selbst ein":"To wpisujesz samodzielnie",
 "Das machst du von Hand":"To robisz odręcznie",
@@ -7857,4 +7854,8 @@
 "Ja, stimmt so":"Tak, zgadza się",
 "Beantworte zuerst die Frage zum Check.":"Najpierw odpowiedz na pytanie o sprawdzenie (Check).",
 "Das gilt, falls du es noch nicht getan hast.":"Dotyczy to sytuacji, gdy jeszcze tego nie zrobiono.",
-"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"Nie zaznaczono, bo zwykle nie przysługuje jednocześnie z: {1}. Sprawdzają to urzędy."}
+"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"Nie zaznaczono, bo zwykle nie przysługuje jednocześnie z: {1}. Sprawdzają to urzędy.",
+"Beim Ansehen und Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"Przy podglądzie i zapisywaniu SoLo pobiera puste formularze z urzędu. Twoje dane nie są przy tym wysyłane.",
+"Zum Formular":"Do formularza",
+"Fehlt noch, im Formular nicht markiert":"Jeszcze brakuje, nie zaznaczono w formularzu",
+"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"Nie udało się pobrać pustego formularza. Sprawdź połączenie z internetem."}

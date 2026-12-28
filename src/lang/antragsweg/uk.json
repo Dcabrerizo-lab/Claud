@@ -7760,7 +7760,6 @@
 "Deine Formulare":"Твої формуляри",
 "Noch kein Antrag passt zu deinen Angaben.":"Поки жодна заява не підходить до твоїх даних.",
 "Auch möglich ({1})":"Також можливо ({1})",
-"Beim Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"Під час збереження SoLo бере порожні формуляри у відомства. Твої дані при цьому не надсилаються.",
 "SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.":"SoLo заповнює формуляри на твоєму пристрої. Твої дані не надсилаються.",
 "Erst eine Frage klären":"Спочатку дай відповідь на одне запитання",
 "Noch 1 Angabe offen":"Бракує ще 1 відповіді",
@@ -7774,7 +7773,6 @@
 "{1}: Antrag ohne Formular":"{1}: заява без формуляра",
 "Noch keine Datei. Ergänze erst, was fehlt.":"Файлу ще немає. Спочатку доповни те, чого бракує.",
 "Zu den Formularen":"До формулярів",
-"Das leere Formular ließ sich nicht holen.":"Не вдалося отримати порожній формуляр.",
 "Das hat nicht geklappt. Öffne diesen Antrag einzeln.":"Не вийшло. Відкрий цю заяву окремо.",
 "Die Formulare sind noch nicht vollständig. Was fehlt, steht unten und auf dem ersten Blatt der Datei.":"Формуляри ще не повні. Чого бракує, вказано нижче та на першому аркуші файлу.",
 "Einzeln speichern":"Зберегти окремо",
@@ -7838,7 +7836,6 @@
 "Zu diesem Formular ist keine Frage offen. SoLo füllt es aus, wenn der ganze Antrag beantwortet ist.":"Для цього формуляра відкритих запитань немає. SoLo заповнить його, коли буде дано відповіді на всю заяву.",
 "Auf diesem Formular fehlt noch 1 Angabe":"У цьому формулярі бракує ще 1 відповіді",
 "Auf diesem Formular fehlen noch {1} Angaben":"У цьому формулярі бракує відповідей: {1}",
-"Fehlt noch, ohne feste Stelle im Formular":"Ще бракує, без визначеного місця у формулярі",
 "Gehört zu einem anderen Formular":"Належить до іншого формуляра",
 "Das trägst du selbst ein":"Це ти вписуєш самостійно",
 "Das machst du von Hand":"Це ти робиш від руки",
@@ -7857,4 +7854,8 @@
 "Ja, stimmt so":"Так, правильно",
 "Beantworte zuerst die Frage zum Check.":"Спочатку дай відповідь на запитання про перевірку.",
 "Das gilt, falls du es noch nicht getan hast.":"Це потрібно, якщо ти ще не зробив(ла) цього.",
-"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"Не позначено, бо зазвичай не можна отримувати одночасно з: {1}. Це перевіряють установи."}
+"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"Не позначено, бо зазвичай не можна отримувати одночасно з: {1}. Це перевіряють установи.",
+"Beim Ansehen und Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"Під час перегляду та збереження SoLo завантажує порожні формуляри з сайту установи. Твої дані при цьому не надсилаються.",
+"Zum Formular":"До формуляра",
+"Fehlt noch, im Formular nicht markiert":"Ще бракує, у формулярі не позначено",
+"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"Не вдалося завантажити порожній формуляр. Перевір підключення до інтернету."}

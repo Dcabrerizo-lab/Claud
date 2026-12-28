@@ -360,7 +360,9 @@ var WohngeldAntrag = (function () {
   // Vorgedruckte Anschrift einer Behörde: gehört zu der Stadt, von der die Datei kommt
   var BEHOERDE = /^Anschrift der Wohngeldbehörde$|MTF_AllgAnschWoGB$|^5$|^TEXTAREA\.p1\.x24\.y52$/;
   function fuellen(P, bytes, liste, fassungen, zeichner) {
+    var offen = null, zu = function () { if (offen) try { offen.destroy(); } catch (e) { /* schon zu */ } }; // jedes geöffnete PDF wieder schließen, sonst wächst der Speicher beim Ansehen (28.12.2026)
     return lesen(P, bytes, fassungen).then(function (r) {
+      offen = r.doc;
       if (!r.fassung) throw fehler('fassung');
       if ((r.fassung.art || 'BUND') !== liste.art) throw fehler('land'); // Antworten für einen anderen Vordruck: Fragen meinen nicht dasselbe
       if (r.fassung.xfa && !P.soloXfa) throw fehler('nurApp'); // zweite Datenfassung im PDF (XFA), die Adobe anzeigt: nur mit repariertem pdf.js (scripts/pdfjs-xfa.js) richtig
@@ -388,7 +390,7 @@ var WohngeldAntrag = (function () {
       fremd.forEach(function (w) { r.doc.annotationStorage.setValue(w.id, { value: '' }); });
       setz.forEach(function (x) { r.doc.annotationStorage.setValue(x[0], x[1]); });
       return r.doc.saveDocument().then(function (b) { return { bytes: b, fassung: r.fassung.id, zuLang: zuLang, ohneFeld: ohne, behoerdeLeer: fremd.length > 0 }; });
-    });
+    }).then(function (e) { zu(); return e; }, function (e) { zu(); throw e; });
   }
   // IBAN auf mehrere Felder: laengen = [1,1,…] oder [4,8,10]
   function teilen(v, laengen, ziele) { var ab = 0; return laengen.map(function (n, i) { var s = v.slice(ab, ab + n); ab += n; return [ziele[i], s]; }).filter(function (x) { return x[1]; }); }

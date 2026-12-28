@@ -270,7 +270,7 @@ var AusweisAntrag = (function () {
         ziele.forEach(function (z) { var t = l.filter(function (w) { return w.fieldName === z[0]; }); if (!t.length || t.some(function (w) { return w.fieldType === 'Ch' && !w.options.some(function (o) { return o.exportValue === z[1]; }); })) throw new Error('feld: ' + z[0]); t.forEach(function (w) { doc.annotationStorage.setValue(w.id, { value: z[1] }); }); });
         l.forEach(function (w) { if (leeren.indexOf(w.fieldName) >= 0) doc.annotationStorage.setValue(w.id, { value: '' }); });
         return doc.saveDocument();
-      }).then(function (b) { r.bytes = b; return r; });
+      }).then(function (b) { doc.destroy(); r.bytes = b; return r; }, function (e) { doc.destroy(); throw e; });
     });
   }
   // Nie halbe Zeilen: Passt ein Teil einer Gruppe nicht ins Feld, bleibt die ganze Gruppe leer und steht in zuLang. Passt der Name der Person nicht, bleibt das ganze Blatt leer (nameZuLang)

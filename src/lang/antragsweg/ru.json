@@ -7760,7 +7760,6 @@
 "Deine Formulare":"Твои формуляры",
 "Noch kein Antrag passt zu deinen Angaben.":"Пока ни одно заявление не подходит к твоим данным.",
 "Auch möglich ({1})":"Также возможно ({1})",
-"Beim Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"При сохранении SoLo берёт пустые формуляры у ведомства. Твои данные при этом не отправляются.",
 "SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.":"SoLo заполняет формуляры на твоём устройстве. Твои данные не отправляются.",
 "Erst eine Frage klären":"Сначала ответь на один вопрос",
 "Noch 1 Angabe offen":"Не хватает ещё 1 ответа",
@@ -7774,7 +7773,6 @@
 "{1}: Antrag ohne Formular":"{1}: заявление без формуляра",
 "Noch keine Datei. Ergänze erst, was fehlt.":"Файла пока нет. Сначала дополни недостающее.",
 "Zu den Formularen":"К формулярам",
-"Das leere Formular ließ sich nicht holen.":"Не удалось получить пустой формуляр.",
 "Das hat nicht geklappt. Öffne diesen Antrag einzeln.":"Не получилось. Открой это заявление отдельно.",
 "Die Formulare sind noch nicht vollständig. Was fehlt, steht unten und auf dem ersten Blatt der Datei.":"Формуляры ещё не полные. Чего не хватает, указано ниже и на первом листе файла.",
 "Einzeln speichern":"Сохранить отдельно",
@@ -7838,7 +7836,6 @@
 "Zu diesem Formular ist keine Frage offen. SoLo füllt es aus, wenn der ganze Antrag beantwortet ist.":"По этому формуляру открытых вопросов нет. SoLo заполнит его, когда будут даны ответы на всё заявление.",
 "Auf diesem Formular fehlt noch 1 Angabe":"В этом формуляре не хватает ещё 1 ответа",
 "Auf diesem Formular fehlen noch {1} Angaben":"В этом формуляре не хватает ответов: {1}",
-"Fehlt noch, ohne feste Stelle im Formular":"Ещё не хватает, без определённого места в формуляре",
 "Gehört zu einem anderen Formular":"Относится к другому формуляру",
 "Das trägst du selbst ein":"Это ты вписываешь сам(а)",
 "Das machst du von Hand":"Это ты делаешь от руки",
@@ -7857,4 +7854,8 @@
 "Ja, stimmt so":"Да, верно",
 "Beantworte zuerst die Frage zum Check.":"Сначала ответь на вопрос о проверке.",
 "Das gilt, falls du es noch nicht getan hast.":"Это нужно, если ты ещё не сделал(а) этого.",
-"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"Не отмечено, потому что, как правило, нельзя получать одновременно с: {1}. Это проверяют ведомства."}
+"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"Не отмечено, потому что, как правило, нельзя получать одновременно с: {1}. Это проверяют ведомства.",
+"Beim Ansehen und Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"При просмотре и сохранении SoLo загружает пустые формуляры с сайта ведомства. Твои данные при этом не отправляются.",
+"Zum Formular":"К формуляру",
+"Fehlt noch, im Formular nicht markiert":"Ещё не хватает, в формуляре не отмечено",
+"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"Не удалось загрузить пустой формуляр. Проверь подключение к интернету."}

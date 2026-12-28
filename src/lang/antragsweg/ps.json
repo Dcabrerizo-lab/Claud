@@ -7760,7 +7760,6 @@
 "Deine Formulare":"ستاسو فورمې",
 "Noch kein Antrag passt zu deinen Angaben.":"تر اوسه هېڅ غوښتنلیک ستاسو له معلوماتو سره سم نه دی.",
 "Auch möglich ({1})":"دا هم ممکن دي ({1})",
-"Beim Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"د خوندي کولو پر مهال SoLo خالي فورمې له ادارې اخلي. ستاسو هېڅ معلومات نه لېږل کېږي.",
 "SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.":"SoLo فورمې ستاسو پر وسیله ډکوي. ستاسو معلومات نه لېږل کېږي.",
 "Erst eine Frage klären":"لومړی یوې پوښتنې ته ځواب ورکړئ",
 "Noch 1 Angabe offen":"لا 1 معلومات پاتې دی",
@@ -7774,7 +7773,6 @@
 "{1}: Antrag ohne Formular":"{1}: بې فورمې غوښتنلیک",
 "Noch keine Datei. Ergänze erst, was fehlt.":"لا فایل نشته. لومړی پاتې شیان بشپړ کړئ.",
 "Zu den Formularen":"فورمو ته",
-"Das leere Formular ließ sich nicht holen.":"خالي فورمه ترلاسه نه شوه.",
 "Das hat nicht geklappt. Öffne diesen Antrag einzeln.":"ونه شو. دا غوښتنلیک ځانګړی پرانیزئ.",
 "Die Formulare sind noch nicht vollständig. Was fehlt, steht unten und auf dem ersten Blatt der Datei.":"فورمې لا بشپړې نه دي. څه چې کم دي، لاندې او د فایل په لومړي مخ کې لیکل شوي.",
 "Einzeln speichern":"ځانګړی خوندي کړئ",
@@ -7838,7 +7836,6 @@
 "Zu diesem Formular ist keine Frage offen. SoLo füllt es aus, wenn der ganze Antrag beantwortet ist.":"د دې فورمې لپاره پرانیستې پوښتنه نشته. کله چې ټول غوښتنلیک ځواب شي، SoLo یې ډکوي.",
 "Auf diesem Formular fehlt noch 1 Angabe":"په دې فورمه کې لا 1 معلومات نیمګړي دي",
 "Auf diesem Formular fehlen noch {1} Angaben":"په دې فورمه کې لا {1} معلومات نیمګړي دي",
-"Fehlt noch, ohne feste Stelle im Formular":"لا نیمګړي دي، په فورمه کې ټاکلی ځای نه لري",
 "Gehört zu einem anderen Formular":"په بلې فورمې پورې اړه لري",
 "Das trägst du selbst ein":"دا پخپله لیکې",
 "Das machst du von Hand":"دا په لاس کوې",
@@ -7857,4 +7854,8 @@
 "Ja, stimmt so":"هو، سمه ده",
 "Beantworte zuerst die Frage zum Check.":"لومړی د چک پوښتنې ته ځواب ورکړئ.",
 "Das gilt, falls du es noch nicht getan hast.":"دا هغه وخت ده چې دا مو لا نه وي کړي.",
-"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"نښه شوی نه دی، ځکه معمولاً له دې سره په یو وخت ممکن نه دی: {1}. ادارې دا ګوري."}
+"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"نښه شوی نه دی، ځکه معمولاً له دې سره په یو وخت ممکن نه دی: {1}. ادارې دا ګوري.",
+"Beim Ansehen und Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"د کتلو او خوندي کولو پر مهال SoLo تشې فورمې له ادارې راخلي. ستاسو له معلوماتو هیڅ نه لېږل کېږي.",
+"Zum Formular":"فورمې ته",
+"Fehlt noch, im Formular nicht markiert":"لا نیمګړی دی، په فورمه کې نښه شوی نه دی",
+"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"تشه فورمه ترلاسه نه شوه. خپله انټرنټي اړیکه وګورئ."}

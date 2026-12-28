@@ -7760,7 +7760,6 @@
 "Deine Formulare":"Formularele tale",
 "Noch kein Antrag passt zu deinen Angaben.":"Încă nu se potrivește nicio cerere cu datele tale.",
 "Auch möglich ({1})":"De asemenea posibil ({1})",
-"Beim Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"La salvare, SoLo ia formularele goale de la autoritate. Nu se trimite nimic din datele tale.",
 "SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.":"SoLo completează formularele pe dispozitivul tău. Datele tale nu se trimit.",
 "Erst eine Frage klären":"Răspunde mai întâi la o întrebare",
 "Noch 1 Angabe offen":"Mai lipsește 1 informație",
@@ -7774,7 +7773,6 @@
 "{1}: Antrag ohne Formular":"{1}: cerere fără formular",
 "Noch keine Datei. Ergänze erst, was fehlt.":"Încă nu există fișier. Completează mai întâi ce lipsește.",
 "Zu den Formularen":"La formulare",
-"Das leere Formular ließ sich nicht holen.":"Formularul gol nu a putut fi obținut.",
 "Das hat nicht geklappt. Öffne diesen Antrag einzeln.":"Nu a reușit. Deschide separat această cerere.",
 "Die Formulare sind noch nicht vollständig. Was fehlt, steht unten und auf dem ersten Blatt der Datei.":"Formularele nu sunt încă complete. Ce lipsește scrie mai jos și pe prima pagină a fișierului.",
 "Einzeln speichern":"Salvează separat",
@@ -7838,7 +7836,6 @@
 "Zu diesem Formular ist keine Frage offen. SoLo füllt es aus, wenn der ganze Antrag beantwortet ist.":"Pentru acest formular nu există nicio întrebare deschisă. SoLo îl completează când toată cererea are răspunsuri.",
 "Auf diesem Formular fehlt noch 1 Angabe":"În acest formular mai lipsește 1 informație",
 "Auf diesem Formular fehlen noch {1} Angaben":"În acest formular mai lipsesc informații: {1}",
-"Fehlt noch, ohne feste Stelle im Formular":"Mai lipsește, fără un loc fix în formular",
 "Gehört zu einem anderen Formular":"Ține de alt formular",
 "Das trägst du selbst ein":"Completezi tu însuți",
 "Das machst du von Hand":"Faci asta de mână",
@@ -7857,4 +7854,8 @@
 "Ja, stimmt so":"Da, este corect",
 "Beantworte zuerst die Frage zum Check.":"Răspunde mai întâi la întrebarea despre verificare (Check).",
 "Das gilt, falls du es noch nicht getan hast.":"Acest lucru este valabil dacă nu ai făcut-o încă.",
-"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"Nu este bifat, pentru că de regulă nu se poate primi în același timp cu: {1}. Autoritățile verifică acest lucru."}
+"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"Nu este bifat, pentru că de regulă nu se poate primi în același timp cu: {1}. Autoritățile verifică acest lucru.",
+"Beim Ansehen und Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"La vizualizare și la salvare, SoLo preia formularele goale de la autoritate. Din datele tale nu se trimite nimic.",
+"Zum Formular":"La formular",
+"Fehlt noch, im Formular nicht markiert":"Mai lipsește, nu este marcat în formular",
+"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"Formularul gol nu a putut fi preluat. Verifică conexiunea la internet."}

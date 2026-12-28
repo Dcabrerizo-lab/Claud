@@ -7760,7 +7760,6 @@
 "Deine Formulare":"استماراتك",
 "Noch kein Antrag passt zu deinen Angaben.":"لا يوجد بعد طلب يناسب بياناتك.",
 "Auch möglich ({1})":"ممكن أيضًا ({1})",
-"Beim Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"عند الحفظ يجلب SoLo الاستمارات الفارغة من الجهة الرسمية. لا يُرسَل أي شيء من بياناتك.",
 "SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.":"يملأ SoLo الاستمارات على جهازك. لا تُرسَل بياناتك.",
 "Erst eine Frage klären":"أجب أولًا عن سؤال واحد",
 "Noch 1 Angabe offen":"بقيت 1 معلومة ناقصة",
@@ -7774,7 +7773,6 @@
 "{1}: Antrag ohne Formular":"{1}: طلب بدون استمارة",
 "Noch keine Datei. Ergänze erst, was fehlt.":"لا يوجد ملف بعد. أكمل أولًا ما ينقص.",
 "Zu den Formularen":"إلى الاستمارات",
-"Das leere Formular ließ sich nicht holen.":"تعذّر جلب الاستمارة الفارغة.",
 "Das hat nicht geklappt. Öffne diesen Antrag einzeln.":"لم ينجح ذلك. افتح هذا الطلب وحده.",
 "Die Formulare sind noch nicht vollständig. Was fehlt, steht unten und auf dem ersten Blatt der Datei.":"الاستمارات غير مكتملة بعد. ما ينقص مكتوب في الأسفل وفي الصفحة الأولى من الملف.",
 "Einzeln speichern":"حفظ منفرد",
@@ -7838,7 +7836,6 @@
 "Zu diesem Formular ist keine Frage offen. SoLo füllt es aus, wenn der ganze Antrag beantwortet ist.":"لا يوجد سؤال مفتوح لهذا النموذج. يملؤه SoLo عندما تتم الإجابة عن الطلب كله.",
 "Auf diesem Formular fehlt noch 1 Angabe":"ما زالت معلومة واحدة (1) ناقصة في هذا النموذج",
 "Auf diesem Formular fehlen noch {1} Angaben":"عدد المعلومات الناقصة في هذا النموذج: {1}",
-"Fehlt noch, ohne feste Stelle im Formular":"ما زال ناقصًا، بلا موضع محدد في النموذج",
 "Gehört zu einem anderen Formular":"يخص نموذجًا آخر",
 "Das trägst du selbst ein":"تكتب هذا بنفسك",
 "Das machst du von Hand":"تفعل هذا بيدك",
@@ -7857,4 +7854,8 @@
 "Ja, stimmt so":"نعم، هذا صحيح",
 "Beantworte zuerst die Frage zum Check.":"أجب أولاً عن السؤال المتعلق بالفحص.",
 "Das gilt, falls du es noch nicht getan hast.":"ينطبق هذا إذا لم تفعل ذلك بعد.",
-"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"لم يتم وضع علامة، لأنه في العادة لا يمكن الحصول عليه في الوقت نفسه مع: {1}. الدوائر تتحقق من ذلك."}
+"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"لم يتم وضع علامة، لأنه في العادة لا يمكن الحصول عليه في الوقت نفسه مع: {1}. الدوائر تتحقق من ذلك.",
+"Beim Ansehen und Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"عند العرض والحفظ يجلب SoLo النماذج الفارغة من الدائرة. لا يُرسل أي شيء من بياناتك.",
+"Zum Formular":"إلى النموذج",
+"Fehlt noch, im Formular nicht markiert":"ما زال ناقصًا، وغير معلَّم في النموذج",
+"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"تعذّر جلب النموذج الفارغ. تحقق من اتصالك بالإنترنت."}

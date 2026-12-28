@@ -105,6 +105,7 @@ var AntragswegApp = (function () {
       // Bekannte Fassung? Dann einmal leer füllen: Der Rechenteil lehnt schon benutzte Dateien selbst ab
       pruefen: function (w, b) {
         return WohngeldAntrag.lesen(w.P, b, liste()).then(function (r) {
+          try { r.doc.destroy(); } catch (e) { /* schon zu */ } // gebraucht werden nur noch Fassung und Feldnamen
           var fa = r.fassung, land = wo(akteNun()).land, v = fa ? kuerzel(id, fa, land) : ''; if (!v) { v = fa ? '' : aehnlich(r.felder, liste(), function (y) { return kuerzel(id, y, land); }); return v ? { grund: 'neu', fuer: v } : { grund: 'fremd' }; } var leer = []; leer.art = fa.art || 'BUND';
           return tab().weg.fuellen(w, b, leer, { vordruck: v, f: {} }).then(function () { return { vordruck: v }; }, function (e) { if (e && e.code === 'nichtLeer') return { grund: 'voll' }; throw e; });
         });

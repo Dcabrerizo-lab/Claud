@@ -7760,7 +7760,6 @@
 "Deine Formulare":"Foomamkaaga",
 "Noch kein Antrag passt zu deinen Angaben.":"Weli codsi ku habboon xogtaada ma jiro.",
 "Auch möglich ({1})":"Sidoo kale waa suurtagal ({1})",
-"Beim Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"Marka la kaydiyo SoLo wuxuu foomamka madhan ka keenayaa xafiiska. Xogtaada waxba lama diro.",
 "SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.":"SoLo wuxuu foomamka ku buuxinayaa qalabkaaga. Xogtaada lama diro.",
 "Erst eine Frage klären":"Marka hore hal su’aal ka jawaab",
 "Noch 1 Angabe offen":"Weli 1 xog ayaa dhiman",
@@ -7774,7 +7773,6 @@
 "{1}: Antrag ohne Formular":"{1}: codsi foom la’aan ah",
 "Noch keine Datei. Ergänze erst, was fehlt.":"Weli fayl ma jiro. Marka hore buuxi wixii dhiman.",
 "Zu den Formularen":"Foomamka u gudub",
-"Das leere Formular ließ sich nicht holen.":"Foomka madhan lama keeni karin.",
 "Das hat nicht geklappt. Öffne diesen Antrag einzeln.":"Ma shaqayn. Codsigan gooni u fur.",
 "Die Formulare sind noch nicht vollständig. Was fehlt, steht unten und auf dem ersten Blatt der Datei.":"Foomamku weli ma dhammaystirna. Wixii dhiman waxay ku qoran yihiin hoosta iyo bogga koowaad ee faylka.",
 "Einzeln speichern":"Gooni u kaydi",
@@ -7838,7 +7836,6 @@
 "Zu diesem Formular ist keine Frage offen. SoLo füllt es aus, wenn der ganze Antrag beantwortet ist.":"Foomkan su’aal furan uma jirto. SoLo ayaa buuxinaya marka codsiga oo dhan laga jawaabo.",
 "Auf diesem Formular fehlt noch 1 Angabe":"Foomkan weli 1 xog ayaa ka maqan",
 "Auf diesem Formular fehlen noch {1} Angaben":"Foomkan weli {1} xog ayaa ka maqan",
-"Fehlt noch, ohne feste Stelle im Formular":"Weli waa maqan yahay, foomka meel go’an kuma laha",
 "Gehört zu einem anderen Formular":"Waxay ka tirsan tahay foom kale",
 "Das trägst du selbst ein":"Kan adigaa iskaa u qoraya",
 "Das machst du von Hand":"Kan gacanta ayaad ku qabanaysaa",
@@ -7857,4 +7854,8 @@
 "Ja, stimmt so":"Haa, waa sax",
 "Beantworte zuerst die Frage zum Check.":"Marka hore ka jawaab su’aasha hubinta.",
 "Das gilt, falls du es noch nicht getan hast.":"Tani waxay khusaysaa haddii aadan weli samayn.",
-"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"Lama calaamadin, sababtoo ah caadi ahaan isku mar lalama heli karo: {1}. Xafiisyadu way hubiyaan."}
+"Nicht angekreuzt, weil in der Regel nicht gleichzeitig mit: {1}. Die Stellen prüfen das.":"Lama calaamadin, sababtoo ah caadi ahaan isku mar lalama heli karo: {1}. Xafiisyadu way hubiyaan.",
+"Beim Ansehen und Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"Marka aad eegto iyo marka aad kaydiso, SoLo wuxuu foomamka bannaan ka soo qaataa xafiiska. Xogtaada waxba lama diro.",
+"Zum Formular":"Foomka",
+"Fehlt noch, im Formular nicht markiert":"Weli waa maqan yahay, foomka laguma calaamadin",
+"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"Foomkii bannaanaa lama soo qaadi karin. Hubi xiriirkaaga internetka."}
