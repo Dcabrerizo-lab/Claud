@@ -146,6 +146,7 @@ node test/test-p4-kleine-listen.js
 node test/test-kleine-listen-2.js
 node test/test-kleine-listen-3.js
 node test/test-akte-check-app.js
+node test/test-fehltipp-speicher.js
 node test/test-rechenweg-dom.js
 node test/test-weitergabe-akte.js
 node test/test-pflege-schreiben-alt.js

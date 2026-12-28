@@ -118,6 +118,8 @@ var FragenVerzeichnis = (function () {
   // Offen, ob noch derselbe Mensch auf einer Karte steht (src/personen-stand.js unklar): Bis zur Antwort füllt kein Antrag etwas, auch nicht zu den anderen Personen. roh: ohne diese Sperre (für die Tests)
   function unklar(a) { var P = typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('../personen-stand.js') : null; return !!P && P.unklar(a).length > 0; }
   function erstFragen(N) { var aus = Object.assign({}, N, { roh: N.roh || N }); ['eintraege', 'blatt', 'schreiben', 'beiblatt'].forEach(function (f) { if (typeof N[f] === 'function') aus[f] = function (e) { return unklar(e.a) ? [] : N[f].apply(N, arguments); }; }); return aus; }
+  // Aufräumen eines Antrags vor jedem Lesen (T.lauf). Immer hierüber: Was dabei wegfällt, ist kein Eintrag des Nutzers (src/personen-stand.js, vorWechsel)
+  function lauf(T, a, tag, land) { if (!T.lauf) return; (typeof PersonenStand !== 'undefined' ? PersonenStand : require('../personen-stand.js')).mitStand(a, function () { T.lauf(a, tag, land); }); }
   // ---------- Antwort widerspricht einer Angabe, die SoLo schon kennt (src/leistungen-bekannt.js) ----------
   // Die Frage kommt wieder; bis die Person sie klärt, bleibt die Antwort aus Vordruck, Blatt und Brief. Widerspruch, den der Rechenteil selbst meldet, geht vor
   var LB = function () { return typeof LeistungenBekannt !== 'undefined' ? LeistungenBekannt : node ? require('../leistungen-bekannt.js') : null; };
@@ -127,6 +129,6 @@ var FragenVerzeichnis = (function () {
     ['eintraege', 'blatt', 'schreiben', 'beiblatt', 'vonHand'].forEach(function (f) { if (typeof N[f] !== 'function') return; aus[f] = function (e) { var s = streit(N, T, e); if (!s.length) return N[f].apply(N, arguments); var b = JSON.parse(JSON.stringify(e.a)), t = tabelle(T), w = [].slice.call(arguments); s.forEach(function (x) { var i = x.person == null ? null : x.person, q = t.fragen[x.bekannt.frage]; var kk = { a: b, privat: e.privat || { personen: {} }, tag: e.tag, land: e.land, form: e.form, x: x, i: i, p: i == null ? null : b.personen[i], name: '', namen: function () { return ''; }, eintrag: {} }; if (x.bekannt.geld) LB().geldLeeren(b, i, q, kk); else q.setz(kk, x.bekannt.leer); }); w[0] = Object.assign({}, e, { a: b }); return N[f].apply(N, w); }; });
     return aus;
   }
-  return { fuer: function (T) { var N = T.weg || finden(T); return N ? erstFragen(mitBekanntem(mitBlick(N, T), T)) : null; }, woanders: woanders, tabelle: tabelle, umzugsfrage: umzugsfrage, umzug: umzug, weg: weg, akte: K };
+  return { lauf: lauf, fuer: function (T) { var N = T.weg || finden(T); return N ? erstFragen(mitBekanntem(mitBlick(N, T), T)) : null; }, woanders: woanders, tabelle: tabelle, umzugsfrage: umzugsfrage, umzug: umzug, weg: weg, akte: K };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenVerzeichnis;
