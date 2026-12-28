@@ -1692,4 +1692,5 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Anträge: Breite Zufallshaushalte und Bildschirme bleiben gleich, bis eine Änderung angesehen ist | ✓ | `antrag-breite` |
 | Antragsweg in der App: Papier, Formulare aus dem Netz und Speichern nach einem Wechsel nie im anderen Vorgang; Absender im kurzen Brief ganz oder leer; richtige Datei je Land | ✓ | `antragsweg-app-breit` |
 | Anträge: Konto und Nummern nur auf dem Blatt der eigenen Person; Kreuze nur, wenn die Angabe sicher ist; die Zahl 0 ist keine Angabe | ✓ | `antrag-genau` |
+| Anträge: Hat das Amt ein Formular geändert, sagt SoLo das, trägt nichts ein und führt weiter (Antrag ohne Formular oder leeres Formular); die übrigen Formulare entstehen trotzdem | ✓ | `antragsweg-app-breit` |
 | Weitergabe: Ist „andere Person?“ noch offen, geht der alte Name nicht mit; der Empfänger wird trotzdem gefragt | ✓ | `wg-altname` |
