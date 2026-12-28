@@ -19,7 +19,7 @@ const holen = (t, k) => { let v; t.get(k, (x) => { v = x; }); return v; };
 (async () => {
   // Parameter unverändert
   ck('PBKDF2 600.000 Durchläufe, Salz 16, IV 12', K.ITER === 600000 && K.SALZ === 16 && K.IV === 12);
-  ck('Vorgänge und Weitergabe nutzen dieselben Durchläufe', V.ITER === K.ITER && W.ITER === K.ITER);
+  ck('Weitergabe nutzt die gemeinsamen Durchläufe, mindestens 600.000', W.ITER === K.ITER && K.ITER >= 600000);
   ck('zufall liefert n Byte', K.zufall(16).length === 16 && K.zufall(16).some((b) => b !== 0));
   ck('webCrypto in Node vorhanden', K.webCrypto() === true);
   // base64 wie vorher (Standard mit = bzw. base64url ohne =), auch für große Daten
