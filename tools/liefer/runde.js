@@ -50,7 +50,7 @@ async function runde(m, antworten, o = {}) {
 async function raten(m, s, gr) {
   if (m.funde.length > 40) throw new Error('Weg endet');
   for (const f of s.felder.filter((x) => !x.wert && !FREI.test(x.name) && /^(text|tel|textarea)$/.test(x.art))) await m.tippe(f.name, /Datum|wann|geboren|Tag/i.test(f.name + f.gruppe) ? '01.02.2020' : /Euro|Betrag|viel|hoch|Zahl|Quadrat/i.test(f.name + f.gruppe) ? '10' : 'Muster', { wennDa: true, kopf: muster0(f.kopf) });
-  for (const k of Object.keys(gr)) if (!s.knoepfe.some((y) => /sonst trifft nichts zu/.test(y.name)) && !gr[k].some((x) => x.an === 'true' || x.wert === true)) { const x = gr[k].find((y) => /^Nein/.test(y.name)) || gr[k][0]; await m.klick(x.name, { gruppe: muster0(gr[k][0].gruppe), ueber: gr[k][0].ueber, wennDa: true }); }
+  for (const k of Object.keys(gr)) if (!s.knoepfe.some((y) => /sonst trifft nichts zu/.test(y.name)) && !gr[k].some((x) => x.an === 'true' || x.wert === true)) { const x = gr[k].find((y) => /^Nein/.test(y.name)) || gr[k].find((y) => !/^(Entfernen|\+)/.test(y.name)); if (x) await m.klick(x.name, { gruppe: muster0(gr[k][0].gruppe), ueber: gr[k][0].ueber, wennDa: true }); }
   if (!Object.keys(gr).length) { const x = ['Nichts davon', 'Nein', 'Weiß ich nicht', 'Ja'].find((y) => s.knoepfe.some((q) => q.name === y)); if (x) await m.klick(x, { wennDa: true }); }
   const w = (await m.lies()).knoepfe.find((x) => WEITER.test(x.name)); if (w) await m.klick(w.name);
 }
