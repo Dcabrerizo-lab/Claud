@@ -122,7 +122,7 @@ var Antragsweg = (function () {
   function AN() { return typeof AkteAnlagen !== 'undefined' ? AkteAnlagen : typeof require === 'function' ? require('./akte-anlagen.js') : null; }
   function wechselFrage(k, i) {
     var schon = !!PS() && PS().entschieden(c.akte, c.akte.personen[i].id); if (!PS() || !AN() || (!schon && !AN().hauptOffene(c.akte).some(function (x) { return x.person === i; }))) return; var q = PS().frage(), kk = { a: c.akte, p: c.akte.personen[i], i: i, x: { person: i } }, w = el('fieldset', 'aw-wer'), r = el('div', 'aw-reihe');
-    w.setAttribute('data-aw-frage', 'personGewechselt'); w.appendChild(el('legend', '', q.text(kk))); w.appendChild(el('p', 'aw-klein', q.hilfe(kk)));
+    w.setAttribute('data-aw-frage', 'personGewechselt'); w.appendChild(el('legend', '', q.text(kk))); if (q.hilfe(kk)) w.appendChild(el('p', 'aw-klein', q.hilfe(kk)));
     q.wahl(kk).forEach(function (x) { var an = knopf('aw-chip', x[1], function () { q.setz(kk, x[0]); kk.p = c.akte.personen[i]; kk.p.ekFuer = A().wer(kk.p); sichern(); zeichnen('h'); }); an.setAttribute('aria-pressed', String(schon && x[0] === 'ja')); r.appendChild(an); }); w.appendChild(r); k.appendChild(w);
   }
   function fahrtKarte(b, i) {
