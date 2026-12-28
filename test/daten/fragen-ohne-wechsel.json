@@ -35,7 +35,7 @@
   ],
   "weiterbewilligung": [ "anschrift:0"
   ],
-  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "wohnArt", "verwandtHaus", "mieteGemindert", "gefoerdert", "mietzuschussBY", "wohnrecht", "flaeche", "gesamtmiete", "enthalten:heizung"
+  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "freibetrag:0", "freibetrag:1", "wohnArt", "verwandtHaus", "mieteGemindert", "gefoerdert", "mietzuschussBY", "wohnrecht", "flaeche", "gesamtmiete", "enthalten:heizung"
   ],
   "*nochmal": []
  },
@@ -75,7 +75,7 @@
   ],
   "weiterbewilligung": [ "anschrift:0"
   ],
-  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "wohnArt", "andereWohnung", "transfer", "werbungskosten", "einmalig", "vermoegenHoch", "flaeche", "gefoerdertEigen", "eAllein", "eMit", "eLast", "eKredit", "eAufwand", "eZuschuss", "eGarage", "eGaragen:gs", "eAendert", "eNutzung", "eFlaechen:beruf", "eFlaechen:mit", "eEntgelt"
+  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "freibetrag:0", "wohnArt", "andereWohnung", "transfer", "werbungskosten", "einmalig", "vermoegenHoch", "flaeche", "gefoerdertEigen", "eAllein", "eMit", "eLast", "eKredit", "eAufwand", "eZuschuss", "eGarage", "eGaragen:gs", "eAendert", "eNutzung", "eFlaechen:beruf", "eFlaechen:mit", "eEntgelt"
   ],
   "*nochmal": []
  },
@@ -115,7 +115,7 @@
   ],
   "weiterbewilligung": [ "anschrift:0"
   ],
-  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "verwandtHaus", "mieteGemindert", "gefoerdert", "mietzuschussBY", "wohnrecht", "einnahmenAendern", "ichBin", "flaeche", "gesamtmiete", "enthalten:heizung"
+  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "verwandtHaus", "mieteGemindert", "gefoerdert", "mietzuschussBY", "wohnrecht", "einnahmenAendern", "freibetrag:0", "freibetrag:1", "ichBin", "flaeche", "gesamtmiete", "enthalten:heizung"
   ],
   "*nochmal": [ "bafoeg: kindDabei:1 kinder:1"
   ]
@@ -159,7 +159,7 @@
   ],
   "anlagen": [ "VE_ueberEinJahr:1", "VE_gemeinsamesKind:1", "VE_versorgen:1", "VE_verfuegen:1"
   ],
-  "*nochmal": [ "kizkurz: laeuft"
+  "*nochmal": [ "wohngeld: freibetrag:0 freibetrag:1", "kizkurz: laeuft"
   ]
  },
  "mit Partner und Kind, rückwärts, b": {
@@ -281,7 +281,7 @@
   ],
   "weiterbewilligung": [ "anschrift:0"
   ],
-  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "wohnArt", "verwandtHaus", "mieteGemindert", "gefoerdert", "mietzuschussBY", "wohnrecht", "flaeche", "gesamtmiete", "enthalten:heizung"
+  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "freibetrag:0", "wohnArt", "verwandtHaus", "mieteGemindert", "gefoerdert", "mietzuschussBY", "wohnrecht", "flaeche", "gesamtmiete", "enthalten:heizung"
   ],
   "*nochmal": [ "anlagen: HG_hilfe:1 HG_hilfeWer:1 HG_hilfeBetrag:1 HG_hilfeWann:1 HG_wohnungInhaber:1 HG_wohntKostenlos:1", "arbeitslosengeld: wer"
   ]
@@ -322,7 +322,7 @@
   ],
   "weiterbewilligung": [ "anschrift:0"
   ],
-  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "wohnArt", "andereWohnung", "transfer", "werbungskosten", "einmalig", "vermoegenHoch", "flaeche", "gefoerdertEigen", "eAllein", "eMit", "eLast", "eKredit", "eAufwand", "eZuschuss", "eGarage", "eGaragen:gs", "eAendert", "eNutzung", "eFlaechen:beruf", "eFlaechen:mit", "eEntgelt"
+  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "freibetrag:0", "wohnArt", "andereWohnung", "transfer", "werbungskosten", "einmalig", "vermoegenHoch", "flaeche", "gefoerdertEigen", "eAllein", "eMit", "eLast", "eKredit", "eAufwand", "eZuschuss", "eGarage", "eGaragen:gs", "eAendert", "eNutzung", "eFlaechen:beruf", "eFlaechen:mit", "eEntgelt"
   ],
   "*nochmal": [ "anlagen: HG_hilfe:1 HG_hilfeWer:1 HG_hilfeBetrag:1 HG_hilfeWann:1 HG_wohnungInhaber:1 HG_wirKostenlos:1", "arbeitslosengeld: wer"
   ]
@@ -363,7 +363,7 @@
   ],
   "weiterbewilligung": [ "anschrift:0"
   ],
-  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "verwandtHaus", "mieteGemindert", "gefoerdert", "mietzuschussBY", "wohnrecht", "einnahmenAendern", "ichBin", "flaeche", "gesamtmiete", "enthalten:heizung"
+  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "verwandtHaus", "mieteGemindert", "gefoerdert", "mietzuschussBY", "wohnrecht", "einnahmenAendern", "freibetrag:0", "ichBin", "flaeche", "gesamtmiete", "enthalten:heizung"
   ],
   "*nochmal": [ "anlagen: HG_hilfe:1 HG_hilfeWer:1 HG_hilfeBetrag:1 HG_hilfeWann:1 HG_wohnungInhaber:1 HG_wirKostenlos:1", "arbeitslosengeld: wer zuletzt:1 ende:1 kuendigung:1 gemeldet:1 alo:1 zeiten:1 kann:1 neben:1 nebenStunden:1 nebenArt:1 nebenLohn:1 kindergeldKind:1 klasse:1 leistungen:1"
   ]
@@ -407,7 +407,7 @@
   ],
   "anlagen": [ "VE_partner:1", "VE_ueberEinJahr:1", "VE_gemeinsamesKind:1", "VE_versorgen:1", "VE_verfuegen:1"
   ],
-  "*nochmal": [ "kizkurz: laeuft groesse vermoegen einkommen"
+  "*nochmal": [ "wohngeld: freibetrag:0", "kizkurz: laeuft groesse vermoegen einkommen"
   ]
  },
  "allein mit zwei Kindern, Daten fehlen noch, rückwärts, b": {

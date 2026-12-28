@@ -84,6 +84,18 @@ const tagIso = (t) => new Date(Date.now() + t * 864e5).toISOString().slice(0, 10
     w.__solo.lang('de');
     check('Einstellungen > Für Fachkräfte: Profi-Lizenz einlesen (Datei, Code, Knopf), keine Kaufabwicklung', !!$('profiLizenz') && !!$('plDatei') && !!$('plCode') && !!$('plEinlesen') && $('plEntfernen').hidden && !/kaufen|€/i.test($('profiLizenz').textContent), $('profiLizenz') && $('profiLizenz').textContent);
     check('Ohne Lizenz: Status „Keine Profi-Lizenz eingelesen“, kein Anfrage-Link (Entscheidung David 13.12.2026)', $('plStatus').textContent === I18N.de['pl.keine'] && !$('plKontakt') && !d.querySelector('#profiLizenz a'), $('plStatus').textContent);
+    // [pl-sprache] Rückmeldung nach falschem Code, dann Sprache gewechselt bei offener Seite: Meldung in der neuen Sprache, kein deutscher Rest
+    // (Fund Zufallsreise 27.12.2026, Startwert 55455: „Keine Profi-Lizenz eingelesen.“ blieb auf Türkisch stehen)
+    {
+      $('plCode').value = '450'; klick(w, $('plEinlesen')); await warte(150);
+      const vorher = $('plStatus').textContent;
+      const plDe = Object.keys(I18N.de).filter((k) => /^pl\./.test(k) && I18N.de[k] === vorher);
+      w.__solo.lang('tr'); await warte(100);
+      const nachher = $('plStatus').textContent;
+      check('[pl-sprache] Meldung nach falschem Code folgt dem Sprachwechsel (tr)', plDe.length === 1 && nachher === I18N.tr[plDe[0]] && nachher !== vorher, [vorher, nachher]);
+      w.__solo.lang('de'); await warte(100);
+      check('[pl-sprache] und zurück auf Deutsch', $('plStatus').textContent === vorher, $('plStatus').textContent);
+    }
 
     // ---------- 1. Privatansicht: Grundsicherungsgeld ----------
     kachel('jc');

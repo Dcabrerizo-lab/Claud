@@ -1350,7 +1350,7 @@
   {
    "id": "be-beratung",
    "bereich": "Bedienung",
-   "pruefung": "Beratungsmodus: Ergebnisblatt, Antragsmappe, Klient zusammenstellen, Gesprächsansicht, Profi-Ansicht",
+   "pruefung": "Beratungsmodus: Ergebnisblatt, Antragsmappe, Klient zusammenstellen, Gesprächsansicht, Profi-Ansicht; Lizenz-Rückmeldung folgt dem Sprachwechsel bei offener Seite ([pl-sprache], Fund Zufallsreise 27.12.2026, Fehlerart „fertiger Text statt Schlüssel gemerkt“)",
    "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -9478,6 +9478,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-angaben-abgleich",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fehlerart „Antrag widerspricht Angaben, die SoLo schon kennt“: jedes Paar aus bekannter Leistung und Frage in allen Anträgen und im Hauptantrag. Leer: Vorschlag. „Nein“ trotz bekannter Angabe: Rückfrage, bis dahin nicht im Formular. Nur vorbereitet ist nicht beantragt, anderer Mensch auf der Karte: nichts bekannt",
+   "herkunft": "Unabhängige Zweitprüfung 28.12.2026, Funde E1 und E2 (Wohngeld Bayern Nr. 12 und 18)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-angaben-abgleich.js#angaben-abgleich"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-antrag-herkunft",
    "bereich": "Rechnen/Recht",
    "pruefung": "Jeder Eintrag im Vordruck und auf dem Blatt entspricht der Eingabe: Jede Angabe ist einmalig, daran lässt sich prüfen, dass Name, Geburtstag, Betrag, Datum, Konto und Nummer vom richtigen Menschen und aus der richtigen Frage kommen und Ja/Nein-Kreuze zur Antwort passen",
@@ -9849,6 +9868,25 @@
    "risiko": "mittel",
    "test": [
     "test/test-diese-person.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "rr-hauptantrag-abgleich",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Hauptantrag in „Fehlendes ergänzen“: Steht in einem anderen Antrag eine Leistung, die hier verneint ist, kommt genau eine Frage; Antippen und „Meine Antwort hier stimmt“ lösen sie, vorher gilt nichts als vollständig. Gegenprobe ohne andere Angabe: keine Frage [ha-abgleich]",
+   "herkunft": "Fund 28.12.2026 beim Zusammenführen: Widerspruch landete in der falschen Frage",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-hauptantrag-abgleich.js"
    ],
    "fassungen": [
     "start"

@@ -136,6 +136,7 @@ node test/test-quelle-gilt.js
 node test/test-weitergabe-themen.js
 node test/test-antrag-sprache.js
 node test/test-diese-person.js
+node test/test-hauptantrag-abgleich.js
 node test/test-mappe-sprache.js
 node test/test-antrag-fertig.js
 node test/test-fragen-jobcenter.js
@@ -149,6 +150,7 @@ node test/test-weitergabe-verneint.js
 node test/test-ohne-wohnung.js
 node test/test-andere-person.js
 node test/test-antrag-referenz.js
+node test/test-angaben-abgleich.js
 node test/test-antrag-genau.js
 node test/test-antrag-herkunft.js
 node test/test-antrag-breite.js 1/4
