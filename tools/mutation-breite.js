@@ -18,7 +18,7 @@ if (process.send) {
   let fremd = null; const js = Module._extensions['.js']; Module._extensions['.js'] = function (m, f) { if (fremd && f === fremd.f) { m._compile(fremd.text, f); return; } js(m, f); };
   const frisch = () => { Object.keys(require.cache).forEach((k) => { if (k.startsWith(SRC)) delete require.cache[k]; }); Object.values(require.cache).concat(module).forEach((m) => { m.children = m.children.filter((c) => !c.filename.startsWith(SRC)); }); // sonst wächst der Speicher bis zum Absturz
     return (p) => require(SRC + p); };
-  const quellen = ['breite-antraege', 'breite-schirme', 'breite-pdf'].map((x) => path.join(ROOT, 'test', x + '.js')).filter((f) => fs.existsSync(f)).map((f) => require(f)), alle = () => { const l = frisch(); return [].concat(...quellen.map((q) => q.einheiten(l))); };
+  const quellen = ['breite-antraege', 'breite-schirme', 'breite-pdf', 'breite-akte'].map((x) => path.join(ROOT, 'test', x + '.js')).filter((f) => fs.existsSync(f)).map((f) => require(f)), alle = () => { const l = frisch(); return [].concat(...quellen.map((q) => q.einheiten(l))); };
   const soll = {}; const basis = async (name, i) => { const k = name + i; if (!soll[k]) { const s = fremd; fremd = null; const l = []; await alle().filter((u) => u.name === name)[0].lauf(i, (z) => l.push(z)); soll[k] = l; fremd = s; } return soll[k]; };
   process.on('message', async (a) => {
     const f = path.join(ROOT, a.datei), t = fs.readFileSync(f, 'utf8').split('\n'), z = t[a.zeile - 1]; if (!z.startsWith(a.alt, a.spalte)) { process.send({ nr: a.nr, r: 'ungültig' }); return; } t[a.zeile - 1] = z.slice(0, a.spalte) + a.neu + z.slice(a.spalte + a.alt.length);
