@@ -1,0 +1,79 @@
+# Welche Felder hängen von welchen Fragen ab? Erzeugt src/formular-abhaengig.js (Werkzeug tools/formular-abhaengig.js, Erklärung in src/formulare-paket.js, docs/PRUEFUNGEN.md).
+# Startet auf Arbeitszweigen, wenn sich ein Rechenteil, eine Frage oder das Werkzeug ändert, und von Hand. Der Ablauf ändert nichts im Repo:
+# Artefakt „formular-abhaengig“ herunterladen, Datei nach src/ legen, eintragen. Danach prüft „pruefen“ die neue Tabelle mit ganzen Fortsetzungen.
+name: Formulare – Abhängigkeiten
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: ['main']
+    paths: ['tools/formular-abhaengig.js', 'src/*-antrag.js', 'src/fragen/**', 'src/akte.js', 'src/akte-anlagen.js', 'src/hauptantrag-fragen.js', 'src/personen-stand.js', 'src/gehoert.js', 'src/gleich.js', '.github/workflows/formular-abhaengig.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: formular-abhaengig-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  noetig:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: { ja: '${{ steps.s.outputs.ja }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      # Tabelle gehört schon zu genau diesem Stand: nichts zu tun
+      - id: s
+        run: |
+          if [ "${{ github.event_name }}" = push ] && grep -q "STAND = '$(node tools/formular-abhaengig.js --stand x)'" src/formular-abhaengig.js; then echo "ja=nein" >> "$GITHUB_OUTPUT"; else echo "ja=ja" >> "$GITHUB_OUTPUT"; fi
+  sammeln:
+    needs: noetig
+    if: needs.noetig.outputs.ja == 'ja'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 8 # andere Abläufe sollen auch drankommen
+      matrix:
+        lauf: ['sozialhilfe 1', 'sozialhilfe 2', 'sozialhilfe 3', 'bafoeg 1', 'bafoeg 2', 'bafoeg 3', 'hauptantrag 1', 'hauptantrag 2', 'unterhaltsvorschuss 1', 'unterhaltsvorschuss 2', 'wohngeld 1', 'wohngeld 2', 'wbs 1', 'wbs 2', 'kindergeld 1', 'kinderzuschlag 1', 'kinderzuschlag 2', 'elterngeld 1', 'elterngeld 2', 'weiterbewilligung 1', 'prozesskostenhilfe 1', 'ausweis 1', 'ausweis 2', 'kiz-kurz 1,landespflegegeld 1,rundfunk 1', 'jcmeldung 1,bildung 1', 'anlagen 1,pflegegrad 1', 'arbeitslosengeld 1,asylbewerberleistungen 1', 'beratungshilfe 1']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: |
+          mkdir roh; IFS=, read -ra L <<< "${{ matrix.lauf }}"; sek=$((1500 / ${#L[@]}))
+          for x in "${L[@]}"; do set -- $x; node tools/formular-abhaengig.js --antrag "$1" --sek $sek --start $(( $2 * 1000000 )) --aus "roh/roh-$1-$2.json"; done
+      - id: name
+        run: echo "n=$(echo '${{ matrix.lauf }}' | tr ' ,' '--')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with: { name: 'roh-${{ steps.name.outputs.n }}', path: roh/, retention-days: 7 }
+  zusammen:
+    needs: sammeln
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v8
+        with: { pattern: 'roh-*', path: roh }
+      - run: node --max-old-space-size=6000 tools/formular-abhaengig.js --zusammen roh | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with: { name: formular-abhaengig, path: src/formular-abhaengig.js, retention-days: 30 }
+  pruefen:
+    needs: zusammen
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { teil: ['hauptantrag,kindergeld,kinderzuschlag,kiz-kurz,weiterbewilligung,anlagen', 'wohngeld,elterngeld,unterhaltsvorschuss,bildung,rundfunk', 'wbs,ausweis,jcmeldung,landespflegegeld,arbeitslosengeld,asylbewerberleistungen,pflegegrad', 'bafoeg,sozialhilfe,beratungshilfe,prozesskostenhilfe'] }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v8
+        with: { name: formular-abhaengig, path: src }
+      - run: NUR='${{ matrix.teil }}' N=400 ENDS=20 SEK=330 ZEIGE=1 S=${{ github.run_number }} node test/test-formulare-paket.js
