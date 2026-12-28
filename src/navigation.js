@@ -68,7 +68,7 @@ var Navigation = (function () {
     return e && e.getClientRects().length ? e : null;
   }
   // Jeder neue Klick beendet das Nachstellen der Stelle: Sonst rollte SoLo die nächste Seite, wenn jemand gleich weitertippt (Fund 28.12.2026)
-  function merkeKlick(ev) { stelle.nr++; try { klick = { pfad: ebene().pfad, y: rollen(), anker: ankerVon(ev.target), vg: vorgang(), frei: !(ev.target && ev.target.closest && ev.target.closest(KEINZURUECK)) }; merkeBlatt(ev.target); } catch (x) { klick = null; } }
+  function merkeKlick(ev) { stelle.nr++; try { klick = { pfad: ebene().pfad, y: rollen(), anker: ankerVon(ev.target), vg: vorgang(), fragen: !!(window.PcAnsicht && window.PcAnsicht.fragenOffen && window.PcAnsicht.fragenOffen()), frei: !(ev.target && ev.target.closest && ev.target.closest(KEINZURUECK)) }; merkeBlatt(ev.target); } catch (x) { klick = null; } }
   // Seiten in einem offenen Antrag sind keine eigene Ebene: Stelle je Seite merken. Nach „Weiter“ beginnt die Seite beim Zurückgehen wie bisher oben (Fund 28.12.2026, Test [erg-rueckweg])
   var blatt = {}, blattVor = '';
   function blattSeite() { var b = document.getElementById('aw'), h = b && !b.hidden && b.querySelector('h2'), A = window.AntragswegApp; return h && A && A.offenId ? A.offenId() + '|' + h.textContent : ''; }
@@ -85,7 +85,7 @@ var Navigation = (function () {
     if (!s || (s.vg !== undefined && s.vg !== vorgang())) return; var zeiten = [0, 60, 100, 150], ist = -1, ort = null, fest = false, lauf = ++stelle.nr, pfad = ebene().pfad;
     (function los() {
       if (lauf !== stelle.nr || ebene().pfad !== pfad || (window.Menue && window.Menue.offen())) return; // Menü schon offen: nicht dazwischenfunken
-      if (s.anker && s.anker.el.isConnected && window.PcAnsicht && window.PcAnsicht.fragenFuer) window.PcAnsicht.fragenFuer(s.anker.el);
+      if (s.fragen && window.PcAnsicht && window.PcAnsicht.fragenFuer) window.PcAnsicht.fragenFuer(true);
       var e = ankerDa(s.anker), da = e ? rollen() + e.getBoundingClientRect().top : null, z = e ? da - s.anker.top : s.y, f = document.activeElement;
       if (ist >= 0 && Math.abs(rollen() - ist) > 2 && (fest || (rollen() > 2 && da !== null && ort !== null && Math.abs(da - ort) <= 2))) return;
       try { if (Math.abs(rollen() - z) > 2) window.scrollTo(0, z); if (e && (!f || f === document.body || !f.getClientRects().length)) e.focus({ preventScroll: true }); } catch (x) { return; }

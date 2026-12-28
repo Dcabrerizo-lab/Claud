@@ -158,7 +158,7 @@ var PcAnsicht = (function () {
     })();
   }
   // „Zurück“ zu einem Knopf im Fragebogen („Alle Fragen des Checks öffnen“): Der Fragebogen geht wieder auf, sonst stünde dort das Ergebnis (Fund 28.12.2026, Test [erg-rueckweg])
-  function fragenFuer(e) { if (kannFragen && !alleFragen && ctx.ansicht() === 'leistungen' && window.Schritte.weg() !== 'schritt' && e && e.closest('#form')) fragenAuf(true); }
+  function fragenFuer(offen) { if (offen && kannFragen && !alleFragen && ctx.ansicht() === 'leistungen' && window.Schritte.weg() !== 'schritt') fragenAuf(true); }
   function ziel(e, wo) { if (!e) return; try { e.scrollIntoView({ block: wo }); e.focus({ preventScroll: true }); } catch (x) { e.focus(); } }
   // Öffnet die App selbst eine Karte (Suche, „Jetzt angeben“, Link), wird sie auch gewählt
   function aufgeklappt(e) { var d = e.target, c; if (!$('pcErg') || $('pcErg').hidden || !d.open || !d.classList || !d.classList.contains('karte')) return; c = d.closest('article'); if (c && c.id === 'c-' + selbstAuf) { selbstAuf = ''; return; } /* von hier aufgeklappt, meldet sich verspätet: ändert die Wahl nicht */ if (c && c.classList.contains('pc-aus')) waehlen(c.id.slice(2), false); }
@@ -179,6 +179,6 @@ var PcAnsicht = (function () {
     if ($('startWeiter')) new M(planen).observe($('startWeiter'), { attributes: true, attributeFilter: ['hidden'] }); // Knopf „Mit den letzten Angaben weitermachen“
     weit(); if (breit && breit.addEventListener) breit.addEventListener('change', planen); planen();
   }
-  return { init: init, zeichnen: planen, waehlen: waehlen, oeffne: oeffne, fragenFuer: fragenFuer };
+  return { init: init, zeichnen: planen, waehlen: waehlen, oeffne: oeffne, fragenFuer: fragenFuer, fragenOffen: function () { return alleFragen; } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PcAnsicht;
