@@ -157,7 +157,7 @@ jobs:
     needs: aenderungen
     if: needs.aenderungen.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35 # die Prüfbibliothek Oberfläche braucht allein gut 20 Minuten (28.12.2026 zweimal am Limit abgebrochen)
     strategy:
       fail-fast: false
       matrix:

@@ -17,13 +17,13 @@ concurrency:
 
 jobs:
   klick:
-    name: Klick-Ziele ${{ matrix.teil }}/12
+    name: Klick-Ziele ${{ matrix.teil }}/20
     runs-on: ubuntu-latest
-    timeout-minutes: 65
+    timeout-minutes: 85
     strategy:
       fail-fast: false
       matrix:
-        teil: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        teil: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -42,8 +42,8 @@ jobs:
         run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install --with-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
       - name: Web-Version bauen
         run: node scripts/build.js
-      - name: Jeder Klick ans richtige Ziel (Teil ${{ matrix.teil }}/12)
-        run: node test/test-klick-ziele.js --teil ${{ matrix.teil }}/12 --zugleich 3 --zeit 2900 --sammeln "$RUNNER_TEMP/klick-${{ matrix.teil }}.json"
+      - name: Jeder Klick ans richtige Ziel (Teil ${{ matrix.teil }}/20)
+        run: node test/test-klick-ziele.js --teil ${{ matrix.teil }}/20 --zugleich 3 --zeit 4200 --sammeln "$RUNNER_TEMP/klick-${{ matrix.teil }}.json"
       - name: Liste aller Klicks
         if: always()
         uses: actions/upload-artifact@v7

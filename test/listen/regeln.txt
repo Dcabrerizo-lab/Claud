@@ -149,6 +149,7 @@ node test/test-weitergabe-verneint.js
 node test/test-ohne-wohnung.js
 node test/test-andere-person.js
 node test/test-antrag-referenz.js
+node test/test-angaben-abgleich.js
 node test/test-antrag-genau.js
 node test/test-antrag-herkunft.js
 node test/test-antrag-breite.js 1/4
