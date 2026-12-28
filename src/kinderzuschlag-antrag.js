@@ -206,8 +206,8 @@ var KinderzuschlagAntrag = (function () {
     t('anschrift', PS().anschrift(ich));
     var fs = { ledig: 'ledig', verheiratet: 'verheiratet', eingetragen: 'verheiratet', getrennt: 'getrennt', geschieden: 'geschieden', aufgehoben: 'geschieden', verwitwet: 'verwitwet' }; if (K.FAM.indexOf(f) >= 0) w.x('fs_' + fs[f]); t('fsSeit', PS().seit(ich, tag));
     if (p2) { if (name(p2)) t('p_name', txt(p2.nach) + (frueher(p2, 1) ? ', geb. ' + frueher(p2, 1) : '') + ', ' + txt(p2.vor)); t('p_geb', geb(p2)); t('p_staat', p2.staat); }
-    // Die Kästchen der IBAN sind im PDF nur gedruckt (Feld ohne Einteilung) → in Vierergruppen, damit sie lesbar bleibt
-    if (K.iban(w.pr.iban)) { t('iban', K.iban(w.pr.iban).replace(/(.{4})(?=.)/g, '$1 ')); t('inhaber', txt(w.pr.inhaber) || (name(ich) ? txt(ich.vor) + ' ' + txt(ich.nach) : '')); }
+    // IBAN ohne Leerzeichen: Die 22 gedruckten Kästchen lassen keinen Platz für Lücken (Zweitprüfung 28.12.2026)
+    if (K.iban(w.pr.iban)) { t('iban', K.iban(w.pr.iban)); t('inhaber', txt(w.pr.inhaber) || (name(ich) ? txt(ich.vor) + ' ' + txt(ich.nach) : '')); }
     zeilen(w, 'k', mit(a, 'beantragen'), MAX.beantragen, function (p) { return { name: name(p), geb: geb(p) }; });
     zeilen(w, 'a', abwesend(a), MAX.abwesend, function (p) { return { vor: p.vor, grund: kz(p).abwesend }; });
     zeilen(w, 'z', mit(a, 'zeitweise').filter(function (x) { var n = K.alter(x.p.geb, tag); return n === null || n < 25; }), MAX.zeitweise, function (p) { return { name: name(p), geb: geb(p), grund: kz(p).anwesend }; });

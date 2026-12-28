@@ -112,6 +112,9 @@ var AusweisAntrag = (function () {
       if (!(L === 'BY' && gv) && !(L === 'BE' && v.art === 'eltern')) x(kopf + 'art_' + v.art);
       if (L === 'BE' && v.sorge === 'gemeinsam' && vertreterOk(g.vertretung2 || {})) t('e2_voll', vertreterText(g.vertretung2));
     }
+    // Bayern: Neben den Feldern für die Unterschrift steht, wer unterschreibt. „Ich selbst“ ist beantwortet → Kreuz; Unterschrift und Datum bleiben leer (Zweitprüfung 28.12.2026)
+    if (L === 'BY' && (g.vertretung || {}).art === 'keine' && K.alter(p.geb, tag) >= 18) { // Minderjährige unterschreiben nicht selbst
+      x('un_ich'); x('un_ich2'); }
     (F.lage ? wahl(g.lage, LAGE) : wahl(g.merk, MERK)).forEach(function (m) { if (m !== 'keine') x('mk_' + m); }); x('awj', g.ausweis === 'ja'); x('awn', g.ausweis === 'nein'); if (jn(g.diabetes)) ja('db', g.diabetes);
     s.slice(0, F.s).forEach(function (y, n) { var z = 's' + (n + 1) + '_'; t((L === 'BB' ? (erst ? 'e' : aend ? 'n' : '') : '') + z + 'text', L === 'BB' && !erst && !aend ? '' : y.text); x(z + 'neu', y.neu === 'neu'); x(z + 'schlimmer', y.neu === 'verschlimmert'); if (URSACHE[y.ursache]) t(z + 'ursache', y.ursache); });
     var h = g.hausarzt || {}; if (voll(h)) person('h_', h); if (voll(h)) t('h_besuch', h.besuch);
@@ -178,7 +181,7 @@ var AusweisAntrag = (function () {
   function by() {
     var f = { nach: 'A1_Name_surname_nom', vor: 'A1_Vorname_first_name_prénom', geb: 'A1_Geburtsdatum', gebname: 'A1_Geburtsname_abweichend', g_w: 'A2_Geschlecht_weiblich', g_m: 'A2_Geschlecht_männlich', g_d: 'A2_Geschlecht_divers', g_k: 'A2_Geschlecht_kA', tel: 'A2_Telefon_tagsüber', strnr: 'A2_Straße_Hausnummer', plzort: 'A2_PLZ_Ort', staat: 'A3_Staatsangehörigkeit',
       v_art_bevollmaechtigt: 'A7_Art_Vertretung_1', v_art_betreuung: 'A7_Art_Vertretung_2', mk_G: 'B2_Beeinträchtigung_G', mk_aG1: 'B2_Beeinträchtigung_aG_1', mk_aG2: 'B2_Beeinträchtigung_aG_2', mk_B: 'B2_Beeinträchtigung_B', mk_H: 'B2_Beeinträchtigung_H', mk_Bl: 'B2_Beeinträchtigung_BI', mk_RF1: 'B2_Beeinträchtigung_RF_1', mk_Gl: 'B2_Beeinträchtigung_GI', mk_TBl: 'B2_Beeinträchtigung_TBI', mk_RF2: 'B2_Beeinträchtigung_RF_2',
-      dbj: 'E_ja_1', dbn: 'E_nein_1', h_voll: 'F1_Name_Anschrift_Arzt', traeger: 'F2_Kostenträger_Rehabehandlung', traegerNr: 'F2_Versicherungsnummer_Anschrift', awn: 'Verzicht auf Schwerbehindertenausweis', name: 'Vor-Nachname', anschrift: 'Anschrift',
+      dbj: 'E_ja_1', dbn: 'E_nein_1', h_voll: 'F1_Name_Anschrift_Arzt', traeger: 'F2_Kostenträger_Rehabehandlung', traegerNr: 'F2_Versicherungsnummer_Anschrift', awn: 'Verzicht auf Schwerbehindertenausweis', un_ich: 'Unterschrift_Antragsteller', un_ich2: 'Unterschrift_Antragsteller_2', name: 'Vor-Nachname', anschrift: 'Anschrift',
       rt_kein: 'G1_RV_kein_Antrag', rt_laeuft: 'G1_RV_läuft', rt_abgelehnt: 'G1_RV_abgelehnt', rt_bewilligt: 'G1_RV_bewilligt', rt_untersuchung: 'G1_RV_Text_1', rt_ab: 'G1_RV_Text_2', rt_traeger: 'G1_RVträger_Name', rt_vnr: 'G1_RV_Versicherungsnummer',
       pf_kein: 'G1_PK_kein_Antrag', pf_laeuft: 'G1_PK_läuft', pf_abgelehnt: 'G1_PK_abgelehnt', pf_bewilligt: 'G1_PK_Pflegegrad', pf_untersuchung: 'G1_PK_Text_1', pf_grad: 'G1_PK_Text_2', pf_ab: 'G1_PK_Text_3', pf_kasse: 'G1_PK_Name', pf_vnr: 'G1_PK_Versicherungsnummer' };
     [['e_', 'A6_'], ['v_', 'A7_']].forEach(function (q) { f[q[0] + 'nach'] = q[1] + 'Name_Vertreter'; f[q[0] + 'vor'] = q[1] + 'Vorname_Vertreter'; f[q[0] + 'tel'] = q[1] + 'Telefon_tagsüber_Vertreter'; f[q[0] + 'strnr'] = q[1] + 'Straße_Hausnummer_Vertreter'; f[q[0] + 'plzort'] = q[1] + 'PLZ_Ort_Vertreter'; });

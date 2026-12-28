@@ -55,7 +55,7 @@ function elemente() {
   const menue = !window.__fvLage().blatt && window.Menue && !window.Menue.offen(); if (menue) window.Menue.auf();
   try { return einsammeln(); } finally { if (menue) window.Menue.zu(false); }
   function einsammeln() {
-  const sichtbar = (e) => { if (!e || e.closest('[hidden], [inert]') || e.disabled) return false; const r = e.getClientRects(); if (!r.length || r[0].width < 1 || r[0].height < 1) return false; for (let x = e; x && x !== document.body; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity === 0) return false; } return true; };
+  const sichtbar = (e) => { if (!e || e.closest('[hidden], [inert]') || e.disabled || e.getAttribute('aria-disabled') === 'true' || (e.checkVisibility && !e.checkVisibility()) /* in einem zugeklappten Bereich */) return false; const r = e.getClientRects(); if (!r.length || r[0].width < 1 || r[0].height < 1) return false; for (let x = e; x && x !== document.body; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity === 0) return false; } return true; };
   const L = window.__fvLage();
   let wurzel = document;
   if (L.blatt) { const b = L.blatt[0] === '.' ? document.querySelector(L.blatt) : document.getElementById(L.blatt); if (b) wurzel = b; }
@@ -74,7 +74,9 @@ function elemente() {
     const global = !L.blatt && !e.closest('.ansicht');
     // tk: Textschlüssel (data-t) des Knopfs, damit die Prüfbibliothek denselben Knopf auch in anderen Sprachen findet
     const tk = e.getAttribute('data-t') || (e.querySelector('[data-t]') ? e.querySelector('[data-t]').getAttribute('data-t') : '');
-    return { id: idEindeutig ? e.id : '', tag, text: t, tk, nr: zaehl[k] - 1, global, extern: extern || datei, href: extern ? href.slice(0, 80) : '', ausgang: e.matches('[data-nav-zurueck], .pa-zur') || !!e.closest('#appnav') || /^(←|zurück|schließen|fertig|abbrechen|ok|verstanden|weiter|schließen ✕|✕|×)/i.test(t) || /close|zu$|Zu$|schliessen/i.test(e.id || '') };
+    // kn: Datenmerkmale des Knopfs (data-ansicht=ordner, data-aw-wahl=wohngeld …), kl: Klassen; damit benennt ihn die Zieltabelle (test/daten/klick-ziele.json) auch ohne id
+    const kn = [...e.attributes].filter((x) => /^data-(?!t$|fv$|pb$|tn|trenn)/.test(x.name)).map((x) => x.name.slice(5) + (x.value ? '=' + x.value : '')).join(' '), kl = typeof e.className === 'string' ? e.className.trim() : '';
+    return { kn, kl, art: e.getAttribute('role') || (tag === 'input' ? e.type : ''), id: idEindeutig ? e.id : '', tag, text: t, tk, nr: zaehl[k] - 1, global, extern: extern || datei, href: extern ? href.slice(0, 80) : '', ausgang: e.matches('[data-nav-zurueck], .pa-zur') || !!e.closest('#appnav') || /^(←|zurück|schließen|fertig|abbrechen|ok|verstanden|weiter|schließen ✕|✕|×)/i.test(t) || /close|zu$|Zu$|schliessen/i.test(e.id || '') };
   });
   }
 }
@@ -83,10 +85,10 @@ function finde(d) {
   window.Menue.auf(); const dann = suche(); if (!dann) window.Menue.zu(false); return dann;
   function suche() {
   // gleiche Sichtbarkeitsregeln wie elemente()
-  const sichtbar = (e) => { if (!e || e.closest('[hidden], [inert]') || e.disabled) return false; const r = e.getClientRects(); if (!r.length || r[0].width < 1 || r[0].height < 1) return false; for (let x = e; x && x !== document.body; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity === 0) return false; } return true; };
+  const sichtbar = (e) => { if (!e || e.closest('[hidden], [inert]') || e.disabled || e.getAttribute('aria-disabled') === 'true' || (e.checkVisibility && !e.checkVisibility()) /* in einem zugeklappten Bereich */) return false; const r = e.getClientRects(); if (!r.length || r[0].width < 1 || r[0].height < 1) return false; for (let x = e; x && x !== document.body; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity === 0) return false; } return true; };
   document.querySelectorAll('[data-fv]').forEach((e) => e.removeAttribute('data-fv'));
   let el = null;
-  if (d.id) { el = document.getElementById(d.id); if (!sichtbar(el)) el = null; }
+  if (d.id) { el = document.getElementById(d.id); if (el && !sichtbar(el)) return false; /* da, aber gerade nicht zu sehen (z. B. im Menü): nie einen anderen Knopf mit demselben Text nehmen */ }
   if (!el) {
     const L = window.__fvLage();
     let wurzel = document;

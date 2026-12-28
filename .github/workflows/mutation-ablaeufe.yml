@@ -21,7 +21,7 @@ on:
         default: '200'
   # Probelauf, wenn sich die Messung selbst ändert
   push:
-    branches-ignore: ['main']
+    branches: ['claude/sammel-**', 'claude/mutation-**']   # nur hier: Sonst startet jeder Zweig, der diese Datei übernimmt
     paths: ['tools/mutation-ablaeufe-auftrag.txt']
   schedule:
     - cron: '47 4 * * 0'   # sonntags, nach den schweren Tests und der Fallbibliothek

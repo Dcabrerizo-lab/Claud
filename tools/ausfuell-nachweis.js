@@ -91,6 +91,8 @@ const STELLE = /(^|\D)\d{5} [A-ZÄÖÜ][a-zäöüß]|@\w|\bTel(efon|\.|:)|\bFax\
 // Druckvermerk des Vordrucks (Formularnummer der Vordruckstelle, z. B. Sachsen-Anhalt „vdr“): gehört zum Blatt, keine Behörde und kein Konto
 const DRUCKVERMERK = (x) => x.name === 'vdr' && /Vordruckstelle/.test(x.wert);
 const fremdeStelle = (x, liste) => x.art === 'T' && !DRUCKVERMERK(x) && x.vorher && x.wert === x.vorher && STELLE.test(x.wert) && !(liste && liste.dresden && /\bDresden\b/.test(x.wert));
+// Ausnahme: Kästchen „Antragsteller“ neben der Unterschrift (ZBFS Nr. 1700). Es sagt, wer unterschreibt, und wird nur bei „Ich selbst“ angekreuzt
+const WER_UNTERSCHREIBT = /^Unterschrift_Antragsteller(_2)?$/;
 const UNTERSCHRIFT = /unterschrift|signatur|ort,? ?datum|datum,? ?ort/i;
 
 // ---------------------------------------------------------------- Ein ausgefülltes Blatt prüfen
@@ -124,7 +126,7 @@ function pruefe(fa, art, leer, voll, wLeer, wVoll, f, erg, hand) {
   }
   an.filter((x) => !gefuellt.has(x)).forEach((x) => melde('nicht geplant, aber eingetragen: „' + kurz(kennung(x)) + '“ = ' + kurz(x.wert, 40)));
   voll.felder.filter((x) => fremdeStelle(x, f.liste)).forEach((x) => melde('vorgedruckte Behörde, Nummer oder Konto blieb stehen: „' + kurz(kennung(x)) + '“ = ' + kurz(x.wert, 80)));
-  an.filter((x) => UNTERSCHRIFT.test(x.name + ' ' + x.tip + ' ' + (x.art === 'T' ? neben(leer, x) : ''))).forEach((x) => melde('Unterschrift oder ihr Datum ausgefüllt: „' + kurz(kennung(x)) + '“'));
+  an.filter((x) => !(x.art === 'K' && WER_UNTERSCHREIBT.test(x.name)) && UNTERSCHRIFT.test(x.name + ' ' + x.tip + ' ' + (x.art === 'T' ? neben(leer, x) : ''))).forEach((x) => melde('Unterschrift oder ihr Datum ausgefüllt: „' + kurz(kennung(x)) + '“'));
   // Nicht eingetragen → der Mensch muss es erfahren
   if (blattLeer) { if (!hand.length) melde('Blatt leer, aber keine Liste „selbst eintragen“'); }
   else weg.forEach((k) => { if (!kuerzel.some((h) => h === k || h.endsWith(':' + k) || /^zuLang/.test(h)) && !(erg.ohneFeld || []).includes(k)) melde('„' + k + '“ passte nicht ins Feld und steht nicht in „selbst eintragen“'); });

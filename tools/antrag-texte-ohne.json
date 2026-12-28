@@ -1,5 +1,8 @@
 [
 "{1}/{2}//stand",
+"abgleich:{1}:{2}:{3}",
+"abgleich:{1}:{2}:",
+", beantragt.",
 "{1}/{2}/{3}/stand",
 "person/{1}/wohnt",
 "Andere Person, lebt nicht bei dir",

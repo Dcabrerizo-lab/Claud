@@ -130,6 +130,10 @@ node test/test-antragsfragen.js 3/5
 node test/test-antragsfragen.js 4/5
 node test/test-antragsfragen.js 5/5
 node test/test-antragsfragen-schleife.js
+node test/test-schirm-funde.js
+node test/test-einmal-eingeben.js
+node test/test-quelle-gilt.js
+node test/test-weitergabe-themen.js
 node test/test-antrag-sprache.js
 node test/test-mappe-sprache.js
 node test/test-antrag-fertig.js
@@ -143,7 +147,11 @@ node test/test-keine-doppelfrage.js
 node test/test-weitergabe-verneint.js
 node test/test-ohne-wohnung.js
 node test/test-andere-person.js
+node test/test-fehltipp.js 1/3
+node test/test-fehltipp.js 2/3
+node test/test-fehltipp.js 3/3
 node test/test-antrag-referenz.js
+node test/test-angaben-abgleich.js
 node test/test-antrag-genau.js
 node test/test-antrag-herkunft.js
 node test/test-antrag-breite.js 1/4

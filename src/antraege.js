@@ -343,20 +343,20 @@ var Antraege = (function () {
     hauptDa = false;
     var box = $('antListe'); if (!box || !ctx) return;
     var seite = $('ordnerAntraege'); if (seite && seite.hidden) return;
-    box.textContent = '';
+    alleAuf = !!($('antAlle') && $('antAlle').open); box.textContent = '';
     if (!bereit()) return;
     var h = heute(), l = liste();
     if (A()) A().oben(box);
     if (!l.length) { box.appendChild(el('p', 'muted', t('ant.leer'))); alleEl(box); return; }
-    box.appendChild(el('p', 'small muted ant-intro', t('ant.intro')));
     l.forEach(function (x) { box.appendChild(eintragEl(x, h)); });
     if (A()) A().unten(box);
     alleEl(box);
   }
   // Jeder Antrag auch ohne Check: „Antrag ausfüllen lassen“ mit allen Leistungen (src/antragsweg-app.js), zugeklappt; Suchziel o-ausfuellen
+  var alleAuf = false; // aufgeklappt bleibt aufgeklappt: Nach „← Zurück“ aus einem Antrag steht man wieder in der Liste (Fund 28.12.2026, Test [klick-ziele])
   function alleEl(box) {
     var ids = ctx.alleAusfuellen ? ctx.alleAusfuellen() : []; if (!ids.length || !ctx.ausfuellen) return;
-    var d = el('details', 'mehr ant-alle'), r = el('div', 'btns'); d.id = 'antAlle'; d.appendChild(el('summary', null, t('ant.ausfuellen')));
+    var d = el('details', 'mehr ant-alle'), r = el('div', 'btns'); d.id = 'antAlle'; d.open = alleAuf; d.appendChild(el('summary', null, t('ant.ausfuellen')));
     ids.forEach(function (id) { var f = ctx.ausfuellen(id); if (!f) return; var b = knopfEl('btn ghost klein', name(id), f); b.setAttribute('data-aw-alle', id); r.appendChild(b); }); d.appendChild(r); box.appendChild(d);
   }
   function neu() { if (ctx && ctx.neu) { try { ctx.neu(); } catch (e) {} } render(); if (A()) A().render(); }
