@@ -15,7 +15,7 @@ function offene(s) {
   return l.length ? l.concat(s.titel.filter((t) => /\?$/.test(t) && !gr[t] && !f.some((x) => x.name === t)).map((t) => ({ f: t, titel: true }))) : s.titel.filter((z) => /\?$/.test(z)).map((t) => ({ f: t, titel: true }));
 }
 function finde(liste, s, benutzt) { const da = offene(s); for (const [muster, antwort] of liste) for (const x of da) { if (benutzt.has(muster + '|' + x.f) || !muster.test(x.f)) continue; return Object.assign({ muster, antwort }, x); }
-  const jn = da.find((x) => x.gruppe && x.leer && x.wahl.length === 2 && x.wahl[0].name === 'Ja' && x.wahl[1].name === 'Nein' && !benutzt.has('jn|' + x.f)); return jn ? Object.assign({ muster: 'jn', antwort: 'Nein' }, jn) : null; } // Was die Person nicht ausdrücklich sagt, trifft auf sie nicht zu
+  const jn = da.find((x) => x.gruppe && x.leer && x.wahl.length === 2 && /^Ja\b/.test(x.wahl[0].name) && /^Nein\b/.test(x.wahl[1].name) && !benutzt.has('jn|' + x.f)); return jn ? Object.assign({ muster: 'jn', antwort: /^Nein\b/ }, jn) : null; } // Was die Person nicht ausdrücklich sagt, trifft auf sie nicht zu
 async function gib(m, t) {
   const a = typeof t.antwort === 'function' ? t.antwort(t.f, m.s) : t.antwort; if (a === null) return;
   const o = t.gruppe ? { gruppe: muster0(t.gruppe) } : {}; const an = (w) => t.gruppe && t.wahl.some((x) => (w instanceof RegExp ? w.test(x.name) : x.name === w) && (x.an === 'true' || x.wert === true)); if (typeof a === 'string' || a instanceof RegExp) return an(a) ? null : m.klick(a, o);

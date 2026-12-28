@@ -738,6 +738,18 @@ Qualitätstor Punkt 7 (13.12.2026). `test/test-browser-engines.js` (Marke `[engi
 
 **Erster Lauf (13.12.2026, lokal):** WebKit alle drei Teile grün (172 Seiten); Firefox Seiten und Abläufe grün, `e2e-rundgang` rot: zwei Klicks im selben Augenblick („Start“ und gleich „Leistungs-Check“) – Firefox meldet den Verlaufsschritt von „Start“ (`history.go`, `src/navigation.js`) erst danach und führt zurück auf Start. Ab 30 ms Abstand (Menschen) nicht nachstellbar: Werkzeug-Effekt, im Test 80 ms Abstand.
 
+## Liefer-Test (die fertige Datei wie ein Mensch benutzen)
+
+Liefer-Tor L3 bis L5 und L7 (David 27.12.2026, `docs/ABGABE-PRUEFUNG.md`). Katalog `be-liefer-reisen` und `be-liefer-selbstprobe`.
+
+| Was | Wo |
+|---|---|
+| Workflow | `.github/workflows/liefer-test.yml`: bei jeder Änderung an App-Dateien auf `main` und den Arbeitszweigen, sonntags 02:37 UTC, von Hand (mit Commit der zuletzt gelieferten Datei). Ein neuer Lauf bricht den alten desselben Zweigs ab |
+| Werkzeug | `tools/liefer-test.js` (Reisen in `tools/liefer/reisen.js`, erfundene Personen in `tools/liefer/personen.js`) |
+| Rot | jeder ernste Fund, jede Frage, die der Test nicht kennt, und jede bekannte Schwäche, die die Selbstprobe nicht sieht |
+| Befund abarbeiten | Zusammenfassung des Laufs lesen (Reise, letzte Klicks, Bild im Artefakt); Fehler in der App beheben oder neue Frage in `personen.js` beantworten |
+| Fertige PDF | erwartete Einträge je Person in `test/daten/liefer-pdf/`; neu schreiben mit `LIEFER_PDF_NEU=1`, dann jede Zeile gegen die Person prüfen. Amtliche PDFs kommen nie ins Repo oder ins Artefakt |
+
 ## Layout-Wächter
 
 Qualitätstor Punkt 8 (13.12.2026). `test/test-layout-waechter.js` (Marke `[layout]`), Liste `test/listen/layout.txt` (6 Zeilen: je Fassung Handy und groß), Workflow `layout-waechter.yml` (6 Teile; bei Oberflächen-PRs als eigener Check, nicht Pflicht; sonntags; Issue `pruefung-layout`). Einstellungen: 360 px (100 %, 200 %, Arabisch), 390 px Arabisch 200 %, 768 px (Deutsch, Arabisch 200 %), 1280 px (100 %, 200 %) – ergänzt `pb-seiten` (390 px) und `pb-schwer` (320 px; 390 px 200 %; 390 px Arabisch). Prüft: seitliches Scrollen, abgeschnittener Text, Text ohne Umbruch läuft aus dem Kasten, Überlappung von Bedienelementen und von Textzeilen (auf die sichtbare Fläche zugeschnitten), Tippziele 44/48 px, verdeckt unter festen Leisten, Schreibrichtung, Schrift unter der kleinsten Stufe (`--fs-xs`, 5 % Spielraum); Zwischenstufen und Abstände außerhalb `--sp-*` nur Warnliste. Bekannte Funde: `oberflaeche-bekannte-funde.json` mit `"test": "layout"`. Selbsttest mit eingebauten Fehlern. Lokal: `LW_EINSTELLUNGEN=h360 PB_SEITEN=briefe node test/test-layout-waechter.js voll`.

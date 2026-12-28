@@ -26,7 +26,7 @@ function LIES() {
 
 // b: Browser-Typ aus Playwright, o: { datei, profil, breite, hoehe, zoom, bilder, bericht, exe }
 class Mensch {
-  constructor(typ, o) { this.typ = typ; this.o = Object.assign({ breite: 390, hoehe: 844, zoom: 1 }, o); this.funde = []; this.schritte = []; this.dateien = []; this.getippt = []; this.nr = 0; this.reise = o.reise || ''; }
+  constructor(typ, o) { this.typ = typ; this.o = Object.assign({ breite: 390, hoehe: 844, zoom: 1 }, o); this.funde = []; this.schritte = []; this.dateien = []; this.getippt = []; this.geklickt = []; this.nr = 0; this.reise = o.reise || ''; }
   async oeffnen(datei) {
     if (datei) this.o.datei = datei; const { breite, hoehe, zoom } = this.o, v = { width: Math.round(breite / zoom), height: Math.round(hoehe / zoom) }; // Vergrößerung im Browser: weniger Platz, größere Punkte
     this.ctx = await this.typ.launchPersistentContext(this.o.profil, { executablePath: this.o.exe || undefined, viewport: v, deviceScaleFactor: zoom, locale: 'de-DE', timezoneId: 'Europe/Berlin', acceptDownloads: true, hasTouch: breite < 600 && this.typ.name() !== 'firefox' });
@@ -58,7 +58,7 @@ class Mensch {
     const wurzel = s.fenster ? this.p.locator('dialog[open],[role=dialog][aria-modal=true]').filter({ visible: true }).last() : this.p.locator('body'), ziel = t ? wurzel.locator('button,a[href],summary,[role=button],[role=tab],[role=menuitem],[role=radio],[role=checkbox]') : wurzel.locator('input:not([type=hidden]):not([type=file]),select,textarea');
     const l = await this.sichtbar(ziel, t ? t[1] : kasten[o.nr || 0][1]); const n = t ? t[0].name : kasten[0][0].name; if (t && t[0].gesperrt) { this.fund('ernst', 'Knopf „' + n + '“ ist gesperrt'); throw new Error('Weg endet'); }
     try { await this.druecke(l, !t); } catch (e) { this.fund('ernst', 'Knopf „' + n + '“ lässt sich nicht anklicken (verdeckt oder nicht erreichbar): ' + (/<[^>]+>[^\n]* intercepts/.exec(e.message) || [''])[0]); throw new Error('Weg endet'); }
-    await this.ruhe(); await this.pruefe('Klick „' + n.slice(0, 60) + '“'); return true;
+    this.geklickt.push(n); await this.ruhe(); await this.pruefe('Klick „' + n.slice(0, 60) + '“'); return true;
   }
   async druecke(l, kasten) { if (kasten) { const id = await l.getAttribute('id'), lab = id ? this.p.locator('label[for="' + id + '"]').filter({ visible: true }).first() : null; if (lab && await lab.count()) return lab.click(); try { await l.click({ timeout: 1500 }); return; } catch (e) { return l.locator('xpath=ancestor::label[1]').click(); } } return l.click(); }
   // Das n-te Sichtbare, gleiche Regel wie LIES

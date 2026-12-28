@@ -9,9 +9,11 @@ on:
       vorher:
         description: 'Commit der zuletzt gelieferten Datei'
         default: 'bf7266ee1'
+  schedule:
+    - cron: '37 2 * * 0' # sonntags vor dem Bericht der Prüfbibliothek
   push:
-    branches: ['claude/liefer-tor', 'claude/sammel-formulare']
-    paths: ['src/**', 'erweiterungen/**', 'scripts/**', 'tools/liefer*', 'tools/liefer/**', 'test/daten/liefer-*', '.github/workflows/liefer-test.yml']
+    branches: ['main', 'claude/liefer-tor', 'claude/sammel-formulare']
+    paths: ['src/**', 'erweiterungen/**', 'scripts/**', 'tools/liefer*', 'tools/liefer/**', 'test/daten/liefer-*', 'test/daten/liefer-pdf/**', '.github/workflows/liefer-test.yml']
 
 permissions:
   contents: read

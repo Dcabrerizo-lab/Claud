@@ -1,6 +1,6 @@
 // Reisen des Liefer-Tors: So benutzt ein Mensch die fertige Datei. Jede Reise beginnt mit einer frisch geöffneten Datei und leerem Browser.
 'use strict';
-const { runde, fragen } = require('./runde.js'), P = require('./personen.js');
+const { runde, fragen } = require('./runde.js'), P = require('./personen.js'), FO = require('./formulare.js');
 const ERGEBNIS = (s) => /Dein Ergebnis/.test(s.titel.join()), FERTIG = (s) => /^Dein Antrag ist vorbereitet/.test(s.titel.join('\n')) || s.titel.includes('Dein Antrag ist vorbereitet');
 const zahl = (s) => (/(\d+) wahrscheinlich · (\d+) möglich/.exec(s.text) || [''])[0], stand = (s) => JSON.stringify([s.titel, s.felder.map((f) => [f.name, f.wert]), s.knoepfe.filter((k) => k.gruppe).map((k) => [k.gruppe, k.name, k.an])]);
 async function start(m) { if (m.s.knoepfe.some((k) => k.name === 'Verstanden')) await m.klick('Verstanden'); }
@@ -8,7 +8,17 @@ async function check(m, p, o) { await m.klick('SoLo Start'); await m.klick(/^(Wa
 async function antrag(m, name) { await m.klick('SoLo Start'); await m.klick(/^Antrag ausfüllen/); await m.klick(name, { wennDa: true }) || (await m.klick(/^Andere Anträge/), await m.klick(name)); }
 async function menue(m, name) { await m.klick(/^Menü/); await m.klick(name); }
 
+// Konto und Nummern eintragen, solange der Antrag danach fragt
+async function konto(m, p) { if (!p.konto || !await m.klick(/^Konto.*eintragen lassen/, { wennDa: true })) return; for (const [f, w, o] of p.konto) { const da = m.feldNr(await m.lies(), f, o || {}); if (da && !da[0].wert) await m.tippe(f, w, o); } for (const [k, o] of p.kontoKlick || []) { const s = await m.lies(), x = s.knoepfe.find((y) => y.name === k && o.kopf.test(y.kopf)); if (x && x.an !== 'true') await m.klick(k, o); } await m.klick('Fertig'); }
+// Alle Anträge einer Person hintereinander in einer Sitzung: Check → Antrag → fertige PDF, zurückgelesen
+async function antraege(m, p) {
+  await start(m); await check(m, p); for (const [name, id] of p.antraege) {
+    if (process.env.LIEFER_NUR && !process.env.LIEFER_NUR.split(',').includes(id)) continue; await antrag(m, name); await runde(m, p.antrag, { bis: (s) => FERTIG(s) || /passt im Moment nicht/.test(s.titel.join()) }); if (!m.soll(FERTIG(m.s), id + ': Antrag passt angeblich nicht: ' + m.s.text.slice(60, 400))) continue;
+    await konto(m, p); const d = await FO.ausfuellen(m); if (!d.length) continue; FO.vergleiche(m, d, [], m.getippt.map((x) => x.wert).concat(m.geklickt), (p.darf || []).concat(p.darfAntrag && p.darfAntrag[id] || [])); FO.pruefeSoll(m, p.id, id, d);
+  }
+}
 const REISEN = {
+  allein: { name: 'Alleinerziehende: Check bis zur fertigen PDF', lauf: (m) => antraege(m, P.ALLEIN) },
   // Pause: Fenster zu, neu öffnen, „Weitermachen“ führt genau dorthin zurück, mit allem Eingegebenen (David 27.12.2026: Weitermachen führte in einen leeren Ordner)
   pause: { name: 'Pause und Weitermachen', async lauf(m) {
     const p = P.ALLEIN, weiter = async (wo) => {
