@@ -1,18 +1,15 @@
 // „Formulare jetzt ansehen“ und „Fast fertig“: Was darf schon jetzt in ein Formular, obwohl noch Angaben fehlen? Auftrag David 28.12.2026. Rein, ohne DOM, ohne Speicher. Bildschirm: src/formulare-seite.js. Test: test/test-formulare-paket.js
-// Ein Rechenteil (src/<x>-antrag.js) rechnet mit einem Haushalt. Fehlt eine Antwort, kann ein Eintrag trotzdem dastehen und später anders lauten (Zahl der Kinder, Reihenfolge der Personen, „Nein“ aus fehlender Antwort).
-// Regel (28.12.2026, nach der Prüfung zu ab3064b07; vorher wurde hier mit Stichproben ausprobiert, das übersah Fälle): nachschlagen statt ausprobieren, im Zweifel leer.
-//   src/formular-abhaengig.js (erzeugt von tools/formular-abhaengig.js) sagt je Feld, von welchen Fragen es NACHWEISLICH NICHT abhängt: oft genug beantwortet, während das Feld schon gefüllt war, und nie hat es sich geändert.
-//   Eingetragen wird ein Feld nur, wenn es von keiner offenen Frage abhängen kann, auch nicht von einer, die erst durch deren Antwort dazukommt (folge).
-//   Neues Feld, neue Frage, zu selten geprüft, Tabelle fehlt → gilt als abhängig → bleibt leer.
-// Warum genügt je Frage eine einzelne Prüfung? Von jetzt bis „alles beantwortet“ kommt eine Antwort nach der anderen dazu. Ändert keine davon das Feld, gleich in welchem Stand, bleibt es bis zum Ende gleich, auch wenn mehrere Fragen zusammenwirken.
-// Ebenso das Formular selbst ('#'): Könnte es durch eine offene Antwort wegfallen (Mietzuschuss oder Lastenzuschuss), ist es unsicher und wird nicht gefüllt; klaeren nennt die Fragen dazu.
+// Eine einfache Regel (Entscheidung 28.12.2026; Ausprobieren mit Stichproben übersah Fälle, Prüfung zu ab3064b07):
+//   a) Alle Fragen eines Antrags sind beantwortet → voll ausgefüllt, genau über den normalen Weg.
+//   b) Sonst nur feste Stammdaten der antragstellenden Person: Name, Geburtsdatum, Anschrift, Telefon, in den Feldern der Liste FEST. Alles andere bleibt leer. Keine Kreuze, keine Beträge, keine anderen Personen.
+//   c) Steht noch nicht fest, welcher Vordruck gilt (KLAEREN, z. B. Miete oder Eigentum) → gar nicht füllen, die klärende Frage nennen.
+//   Anlagen, die nicht in FEST stehen, kommen erst dazu, wenn alles beantwortet ist (spaeter).
+// Warum ist b sicher? Jedes Feld ist von Hand geprüft (gehört im Vordruck der antragstellenden Person), und vor dem Eintragen wird der Wert mit dem verglichen, was die Person über sich selbst eingegeben hat. Stimmt er nicht wörtlich, bleibt das Feld leer.
 var FormularePaket = (function () {
   'use strict';
-  /* global FormularAbhaengig, FragenGemeinsam, FragenVerzeichnis */
+  /* global FragenGemeinsam, FragenVerzeichnis */
   var node = typeof module !== 'undefined' && typeof require === 'function';
   var G = function () { return typeof FragenGemeinsam !== 'undefined' ? FragenGemeinsam : node ? require('./fragen/gemeinsam.js') : null; }, V = function () { return typeof FragenVerzeichnis !== 'undefined' ? FragenVerzeichnis : node ? require('./fragen/verzeichnis.js') : null; };
-  var tafel = null; // Tests: andere Tabelle
-  function TAB() { if (tafel) return tafel; if (typeof FormularAbhaengig !== 'undefined') return FormularAbhaengig; try { return node ? require('./formular-abhaengig.js') : {}; } catch (_) { return {}; } }
   function kopie(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
   function txt(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
   // Kennung und Inhalt eines Eintrags (zwei Formen: { k } bzw. Jobcenter { feld, ja })
@@ -53,70 +50,49 @@ var FormularePaket = (function () {
   function passtNicht(e) { var a = e.a, p = (a.personen || [])[0] || {}; return !!txt(p.str) && !!txt(p.ort) && ((p.jn || {}).keinWohnsitz === 'ja' || (a.gs || {}).wohnart === 'ohne' || (a.wbs || {}).ohneWohnung === 'ja' || (a.wbs || {}).statusBE === 'ohne'); }
   var NICHT = /^(widerspruch|sperre|haushaltNeu|personenwechsel)$/;
 
-  // ---------- Kennungen der Tabelle (auch für tools/formular-abhaengig.js) ----------
-  // Knoten einer Frage: { id, i (Person oder null), bei }. Gebündelte Fragen: jede für sich
-  function knoten(x) { var b = [x.id].concat(x.bereich ? ['b:' + x.bereich] : [], x.wer ? ['w:' + x.wer] : [], x.art ? ['a:' + x.art] : []).join('~'), l = Array.isArray(x.ids) ? x.ids.map(function (y) { return b + '~' + (y && typeof y === 'object' ? y.id : y); }) : [b]; return l.map(function (id) { return { id: id, i: x.person == null ? null : x.person, bei: x.bei || '' }; }); }
-  function rolle(a, i) { return i == null ? '' : !i ? '0' : { partner: 'P', kind: 'K' }[((a.personen || [])[i] || {}).rolle] || 'A'; }
-  // Frage aus Sicht eines Formulars: dieselbe Person (F) und dasselbe Elternteil (=) oder andere
-  // Steht die Anschrift schon da, ist „ohne feste Wohnung“ keine mögliche Antwort mehr (passtNicht): eigene Kennung (@), sonst bliebe die Straße leer, bis die Wohnfragen beantwortet sind
-  var WOHNT = /keinWohnsitz|haLage|^wohnart$|ohneWohnung|^statusBE$/;
-  function merkmal(a, n) { var p = (a.personen || [])[0] || {}; return n.id + (WOHNT.test(n.id) && txt(p.str) && txt(p.ort) ? '@' : ''); }
-  function sicht(a, x, n) { var f = x.person || 0; return merkmal(a, n) + '|' + (n.i != null && f && n.i === f ? 'F' : rolle(a, n.i)) + '|' + (!n.bei ? '' : (x.f || {}).bei === n.bei ? '=' : '!'); }
-  // Welche Fragen eine Antwort nach sich zieht, ist je Land oder Vordruck verschieden: eigene Liste, wo die Tabelle eine hat, sonst '*'
-  function welt(t, e) { var w = e.form || e.land || '*'; return t.folge[w] ? w : '*'; }
-  function formTyp(key, F) { return key === BLATT ? 'blatt' : F.x.vordruck.split('-')[0] + ':' + (F.liste.art || F.x.vordruck); }
-  // Kennung eines Felds in der Tabelle. Blatt: Überschriften nennen Personen und Tage, die Tabelle nicht
-  function tafelFeld(a, key, k) {
-    if (key !== BLATT) return k; var t = k; (a.personen || []).forEach(function (p, i) { [txt(txt(p.vor) + ' ' + txt(p.nach)), txt(p.vor)].forEach(function (n) { if (n.length > 1) t = t.split(n).join('{' + rolle(a, i) + '}'); }); }); return t.replace(/\d+/g, '#');
-  }
-  // Stammdaten: Der Eintrag ist wörtlich das, was die Person über sich selbst eingegeben hat (0 = antragstellende Person, F = Person dieses Formulars).
-  // Die Tabelle nennt solche Felder (stamm). Vor dem Eintragen wird noch einmal verglichen: So kann dort nie die Angabe einer anderen Person stehen
-  function stammwerte(a, x) {
-    var o = {}, leute = [['0', (a.personen || [])[0]]].concat(x.person ? [['F', (a.personen || [])[x.person]]] : []); leute.forEach(function (y) {
-      var p = y[1] || {}, d = function (k, l) { l = l.map(txt); if (l.every(Boolean)) o[y[0] + k] = l.join(''); }; ['nach', 'vor', 'geb', 'geburtsort', 'staat', 'str', 'nr', 'plz', 'ort', 'tel', 'kasse'].forEach(function (f) { d(f, [p[f]]); });
-      var v = function (k, l) { if (l.every(txt)) o[y[0] + k] = l.map(txt); }; v('nach, vor', [p.nach, p.vor]); v('vor nach', [p.vor, p.nach]); v('str nr', [p.str, p.nr]); v('plz ort', [p.plz, p.ort]); v('str nr, plz ort', [p.str, p.nr, p.plz, p.ort]);
-      Object.keys(o).forEach(function (k) { if (Array.isArray(o[k])) o[k] = o[k].length === 4 ? o[k][0] + ' ' + o[k][1] + ', ' + o[k][2] + ' ' + o[k][3] : o[k].join(/, /.test(k) ? ', ' : ' '); });
-    }); return o;
-  }
-  function bit(s, n) { var c = s.charCodeAt(Math.floor(n / 6)); return c === c && (((c - 48) >> (n % 6)) & 1) === 1; }
-  // Alle Fragen, die offen sind oder durch Antworten noch dazukommen können. t.folge[id|rolle] = { Ziel: Bit 1 = ohne Antwort neu, 2 = Antwort verworfen, 4 = andere Person möglich }
-  function erreichbar(r, e, t, l0) {
-    var l = [], da = {}, dazu = function (n) { var s = n.id + '/' + n.i + '/' + n.bei; if (!da[s]) { da[s] = true; l.push(n); } }, a = e.a, leer = function (n) { return !beantwortet(r, e, n); }; l0.forEach(function (x) { knoten(x).forEach(dazu); });
-    for (var i = 0; i < l.length; i++) { var n = l[i], f = (t.folge[welt(t, e)] || {})[merkmal(a, n) + '|' + rolle(a, n.i)] || {}; Object.keys(f).forEach(function (z) {
-      var m = z.split('|'), wie = f[z], leute = []; if (m[1] === '') leute = [null]; else (a.personen || []).forEach(function (p, j) { if (rolle(a, j) === m[1] && ((wie & 4) || j === n.i)) leute.push(j); });
-      leute.forEach(function (j) { var y = { id: m[0], i: j, bei: m[2] || '' }; if ((wie & 2) || leer(y)) dazu(y); });
-    }); }
-    return l;
-  }
-  // Steht die Antwort schon da? Im Zweifel nein (dann zählt die Frage als offen)
-  function beantwortet(r, e, n) {
-    try {
-      var s = n.id.split('~'), x = { id: s[0] }; s.slice(1).forEach(function (y) { if (y.slice(0, 2) === 'w:') x.wer = y.slice(2); else if (y.slice(0, 2) === 'b:') x.bereich = y.slice(2); else if (y.slice(0, 2) === 'a:') x.art = y.slice(2); else x.id = y; }); if (x.bereich === 'elternteil' || x.art) return false; if (n.i != null) x.person = n.i; if (n.bei) x.bei = n.bei;
-      var q = frage(r.T, x, r.tabellen), k = kontext(e, x); if (!q || !q.lies || q.art === 'stand') return false; var v = q.lies(k); if (Array.isArray(v)) return v.length > 0 || !!(q.keine && q.keine.ist && q.keine.ist(k)) || (q.art === 'liste' && !!(q.leer || typeof q.keine === 'string') && k.offen !== true); return typeof v === 'string' ? !!txt(v) : typeof v === 'boolean';
-    } catch (_) { return false; }
+  // ---------- Feste Stammdaten der antragstellenden Person (a.personen[0]) ----------
+  // Vordruck → { Feld: Angabe }. Von Hand geprüft an den Feldlisten der Vordrucke (src/*-antrag.js, src/*-felder.js, src/pdf-ausfuellen.js). Neuer Vordruck: erst hier eintragen, wenn jedes Feld sicher zur antragstellenden Person gehört
+  var BA = { txtfPersonVorname: 'vor', txtfPersonNachname: 'nach', datePersonGebDatum: 'geb' }, BA_ADR = { txtfPersonStr: 'str', txtfPersonHausNr: 'nr', txtfPersonPlz: 'plz', txtfPersonOrt: 'ort' }, NVG = { nach: 'nach', vor: 'vor', geb: 'geb' }, WG = Object.assign({ tel: 'tel', str: 'str', hnr: 'nr', plz: 'plz', ort: 'ort', jetztStr: 'str', jetztNr: 'nr', jetztPlz: 'plz', jetztOrt: 'ort' }, NVG);
+  var SB = Object.assign({ name: 'nach, vor', tel: 'tel', strnr: 'str nr', str: 'str', nr: 'nr', plz: 'plz', ort: 'ort', plzort: 'plz ort', anschrift: 'str nr, plz ort' }, NVG), P1 = { p1_nach: 'nach', p1_vor: 'vor', p1_geb: 'geb', p1_str: 'str nr', p1_ort: 'plz ort', p1_tel: 'tel' };
+  var FEST = {
+    HA: Object.assign({ txtfPersonTel: 'tel' }, BA, BA_ADR), KDU: Object.assign({}, BA, BA_ADR), EK: BA, VM: BA, WBA: Object.assign({}, BA, BA_ADR), 'VAEM-K': NVG, 'VAEM-S': NVG,
+    KG1: Object.assign({ anschrift: 'str nr, plz ort', tel: 'tel' }, NVG), KIZ1: { kopf: 'nach, vor', name: 'nach, vor', geb: 'geb', anschrift: 'str nr, plz ort', tel: 'tel' }, KIZ1K: { kopf: 'nach, vor', name: 'nach, vor', geb: 'geb', anschrift: 'str nr, plz ort' },
+    WG: WG, 'WG-BY': Object.assign({ anschrift: 'str nr, plz ort', tel: 'tel' }, NVG), 'WG-ST': { name: 'nach, vor', tel: 'tel', jetztStrnr: 'str nr', jetztPlz: 'plz', jetztOrt: 'ort' }, WGL: WG,
+    'WBS-BY': { name: 'nach, vor', geb: 'geb', anschrift: 'str nr, plz ort', tel: 'tel' }, 'WBS-BE': { p0name: 'nach, vor', p0geb: 'geb', str: 'str nr', plzort: 'plz ort', tel: 'tel' }, 'WBS-BB': { name: 'nach, vor', geb: 'geb', str: 'str nr', plzort: 'plz ort', tel: 'tel' }, 'WBS-BW': Object.assign({ anschrift: 'str nr, plz ort', tel: 'tel' }, NVG), 'WBS-RP': Object.assign({ anschrift: 'str nr, plz ort', tel: 'tel' }, NVG),
+    'EG-BUND': { An_nach: 'nach', An_vor: 'vor', An_geb: 'geb', Aa_str: 'str', Aa_nr: 'nr', Aa_plz: 'plz', Aa_ort: 'ort', A_tel: 'tel' }, BAF1: { kopf: 'nach, vor', nach: 'nach', vor: 'vor', geb: 'geb', w_str: 'str', w_nr: 'nr', w_plz: 'plz', w_ort: 'ort', tel: 'tel' },
+    UVG: { m_nach: 'nach', m_vor: 'vor', m_geb: 'geb' }, BUT: { name: 'nach, vor', str: 'str nr', ort: 'plz ort', tel: 'tel' }, SGB12: P1, SB: SB, LPG: { nach: 'nach', vor: 'vor', str: 'str', nr: 'nr', plz: 'plz', ort: 'ort', tel: 'tel' }, BH: { name: 'nach, vor', geb: 'geb', anschrift: 'str nr, plz ort' }, PKH: { name: 'nach, vor', geb: 'geb', anschrift: 'str nr, plz ort', tel: 'tel' }
+  };
+  // Blatt und Antrag ohne Formular: nur diese Überschriften meinen die antragstellende Person. Steht ein Name in Klammern dahinter, muss es ihr eigener sein
+  var GRUPPE = /^(Antragstellende Person|Antragstellender Elternteil|Person \(ich\)|Zur Person)$/, ZEILE = { Nachname: 'nach', Familienname: 'nach', Vorname: 'vor', Geburtsdatum: 'geb', Telefon: 'tel', Anschrift: 'str nr, plz ort', 'Straße und Hausnummer': 'str nr', 'Straße, Hausnummer': 'str nr', 'Postleitzahl und Ort': 'plz ort', 'PLZ, Ort': 'plz ort' };
+  // Fragen, die entscheiden, welcher Vordruck gilt oder wer den Antrag stellt. Ist eine offen, wird nichts gefüllt
+  //   wohngeld: Mietzuschuss oder Lastenzuschuss. bafoeg: wer den Antrag stellt, und ob es BAföG ist. unterhaltsvorschuss: für welches Kind; ist es nicht das eigene Kind oder gibt es einen Vormund, stellt jemand anderes den Antrag. elterngeld: Alter des Kindes, danach kann es keinen Antrag mehr geben
+  var KLAEREN = { wohngeld: /^(wohnArt|schonDa|ichBin)$/, bafoeg: /^(werWill|will)$/, unterhaltsvorschuss: /^(status|eigen|vertreter)$/, elterngeld: /^(geb|aufgenommen)$/ };
+  var FUER_KIND = /^(UVG|BUT)/; // ein Formular je Kind, den Antrag stellt trotzdem die Person 0. Sonst gehört ein Formular mit x.person zu dieser anderen Person
+  // Einzelne Felder, die zusätzlich warten. elterngeld: Wohnt die Person im Ausland, gehört die Anschrift nicht in das Feld für Deutschland
+  var WARTET = { elterngeld: [/^Aa_|^A_tel$/, /^(inD|stand)$/] };
+  function festFuer(x) { var v = x.vordruck || ''; if (x.person && !FUER_KIND.test(v)) return null; return FEST[v] || FEST[v.split('-')[0]] || null; }
+  function stammwerte(a) {
+    var p = (a.personen || [])[0] || {}, o = {}, d = function (k, l, trenn) { l = l.map(txt); if (l.every(Boolean)) o[k] = trenn ? trenn(l) : l.join(k.indexOf(', ') > 0 ? ', ' : ' '); };
+    ['nach', 'vor', 'geb', 'str', 'nr', 'plz', 'ort', 'tel'].forEach(function (f) { d(f, [p[f]]); }); d('nach, vor', [p.nach, p.vor]); d('str nr', [p.str, p.nr]); d('plz ort', [p.plz, p.ort]); d('str nr, plz ort', [p.str, p.nr, p.plz, p.ort], function (l) { return l[0] + ' ' + l[1] + ', ' + l[2] + ' ' + l[3]; }); return o;
   }
 
-  // → { gesperrt: true, wenn erst etwas zu klären ist, formulare: [{ key, x, liste: sichere Einträge, weg: [Kennung], unsicher, klaeren: [offene Frage], hand: [Kürzel] }], offen: [{ x }], blatt: { Kennung: Wert }, spaeter: [Vordruck, der je nach Antwort noch dazukommt] }
+  // o: { T, N, e, tabellen, blatt, unbestaetigt: noch nicht bestätigt, wer im Haushalt lebt }
+  // → { gesperrt: true, wenn erst etwas zu klären ist, voll: alles beantwortet, formulare: [{ key, x, liste, weg: [Kennung], unsicher, klaeren: [offene Frage], hand: [Kürzel] }], offen: [{ x }], blatt: { Kennung: Wert }, spaeter: [{ x }] Anlagen, die erst dazukommen, wenn alles beantwortet ist }
   function rechnen(o) {
-    var r = { T: o.T, N: o.N || V().fuer(o.T), tabellen: o.tabellen || [], blatt: !!o.blatt }, e = mit(o.e), l = offen(r, e), erg = { gesperrt: false, formulare: [], offen: l.map(function (x) { return { x: x }; }), spaeter: [] };
+    var r = { T: o.T, N: o.N || V().fuer(o.T), tabellen: o.tabellen || [], blatt: !!o.blatt }, e = mit(o.e), l = offen(r, e), erg = { gesperrt: false, voll: !l.length && !o.unbestaetigt, formulare: [], offen: l.map(function (x) { return { x: x }; }), spaeter: [] };
     erg.gesperrt = l.some(function (x) { return NICHT.test(x.grund || ''); }); erg.keinKind = l.some(function (x) { return x.id === 'keinKind'; }); if (erg.gesperrt || erg.keinKind) return erg;
-    var basis = eintraegeVon(r, e), t = TAB()[o.T.antrag] || { fragen: {}, folge: {}, formulare: {}, neu: {} }, l1 = l.length ? erreichbar(r, e, t, l) : [];
-    // „Stimmt das noch?“ hat nur eine Antwort (ja): nicht nachschlagen, sondern ausrechnen. Bis zur Bestätigung lässt der Rechenteil Veränderliches weg und trägt dafür manchmal einen Ersatz ein („sonstige“)
-    var es = mit(e), ls = l, ja = null; for (var i = 0; i < 6; i++) { var st0 = ls.filter(function (x) { return (frage(r.T, x, r.tabellen) || {}).art === 'stand'; }); if (!st0.length) break; st0.forEach(function (x) { try { antworten(r, es, x, true); } catch (_) { /* bleibt offen */ } }); ls = offen(r, es); ja = es; }
-    if (ja && !ls.some(function (x) { return NICHT.test(x.grund || '') || x.id === 'keinKind'; })) { ja = eintraegeVon(r, es); l1 = l1.concat(erreichbar(r, es, t, ls)); } else ja = null;
-    // Kann das Feld k noch von einer dieser Fragen abhängen?
-    var frei = function (key, F, k, fragen) { if (!fragen.length) return true; if (ja && (!ja[key] || (k !== '#' && ja[key].feld[k] !== F.feld[k]))) return false; var tf = t.formulare[formTyp(key, F)], g = tafelFeld(e.a, key, k), s = tf && tf[g], st = ((t.stamm || {})[formTyp(key, F)] || {})[g]; if (s === -1) return true; var bits = s === undefined ? '' : t.muster[s]; if (st && stammwerte(e.a, F.x)[st[0]] === F.feld[k]) bits = t.muster[st[1]]; if (!bits) return false; return fragen.every(function (n) { var nr = t.fragen[sicht(e.a, F.x, n)]; return nr !== undefined && bit(bits, nr); }); };
+    var basis = eintraegeVon(r, e), w = stammwerte(e.a), klaeren = KLAEREN[o.T.antrag], warte = WARTET[o.T.antrag], wartet = !!warte && l.some(function (x) { return warte[1].test(x.id); }), frage1 = klaeren ? l.filter(function (x) { return klaeren.test(x.id); }) : [], eigen = '(' + (w.vor && w.nach ? w.vor + ' ' + w.nach : w.vor || '') + ')';
     Object.keys(basis).forEach(function (key) {
-      var F = basis[key], hand = [], gut = function (k) { return frei(key, F, k, l1); }; if (key === BLATT) { erg.blatt = {}; Object.keys(F.feld).forEach(function (k) { if (gut(k)) erg.blatt[k] = F.feld[k]; }); return; }
-      try { hand = r.N.vonHand(e, F.x); } catch (_) { hand = ['unterschrift']; } var fest = gut('#'), klaeren = fest ? [] : l.filter(function (x) { return !frei(key, F, '#', erreichbar(r, e, t, [x])); });
-      erg.formulare.push({ key: key, x: F.x, liste: fest ? nur(F.liste, gut) : nur(F.liste, function () { return false; }), weg: Object.keys(F.feld).filter(function (k) { return !fest || !gut(k); }), unsicher: !fest, klaeren: klaeren, hand: hand });
+      var F = basis[key], fest = erg.voll ? null : festFuer(F.x), hand = [], gut = function (k) { return erg.voll || (!frage1.length && !!fest && !!fest[k] && !(wartet && warte[0].test(k)) && w[fest[k]] !== undefined && F.feld[k] === w[fest[k]]); };
+      if (key === BLATT) { erg.blatt = {}; Object.keys(F.feld).forEach(function (k) { var t = k.split('|'), g = t[0].slice(-eigen.length) === eigen ? txt(t[0].slice(0, -eigen.length)) : t[0], z = ZEILE[t[1]]; if (erg.voll || (!frage1.length && t[2] === '1' && GRUPPE.test(g) && z && w[z] !== undefined && F.feld[k] === w[z])) erg.blatt[k] = F.feld[k]; }); return; }
+      if (!erg.voll && !fest) { erg.spaeter.push({ x: F.x }); return; } try { hand = r.N.vonHand(e, F.x); } catch (_) { hand = ['unterschrift']; }
+      erg.formulare.push({ key: key, x: F.x, liste: nur(F.liste, gut), weg: Object.keys(F.feld).filter(function (k) { return !gut(k); }), unsicher: !erg.voll && frage1.length > 0, klaeren: frage1, hand: hand });
     });
-    Object.keys(t.neu || {}).forEach(function (v) { var w = t.neu[v]; if (!erg.formulare.some(function (f) { return f.x.vordruck.split('-')[0] === v; }) && l1.some(function (n) { return w.indexOf(n.id) >= 0; })) erg.spaeter.push(v); });
     erg.e = e; return erg;
   }
-  // Nachschlagen dauert Millisekunden; das Versprechen bleibt, damit die Seite vorher „Einen Moment“ zeichnen kann. gilt() false = verworfen
+  // Dauert Millisekunden; das Versprechen bleibt, damit die Seite vorher „Einen Moment“ zeichnen kann. gilt() false = verworfen
   function langsam(o, gilt, sofort) { return new Promise(function (gut, schlecht) { var los = function () { if (!gilt()) { gut(null); return; } try { gut(rechnen(o)); } catch (f) { schlecht(f); } }; if (sofort) los(); else setTimeout(los, 0); }); }
   return { langsam: langsam, rechnen: rechnen, blattSicher: blattSicher, blattFelder: blattFelder, feldVon: feldVon, inhalt: inhalt, formKey: formKey, elternteil: elternteil, frage: frage, kontext: kontext, offen: offen, passtNicht: passtNicht, antworten: antworten, eintraege: eintraegeVon, KEINE: KEINE, NICHT: NICHT,
-    knoten: knoten, erreichbar: erreichbar, rolle: rolle, sicht: sicht, merkmal: merkmal, formTyp: formTyp, tafelFeld: tafelFeld, stammwerte: stammwerte, beantwortet: beantwortet, mitTafel: function (t) { tafel = t; } };
+stammwerte: stammwerte, FEST: FEST, KLAEREN: KLAEREN };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FormularePaket;

@@ -664,7 +664,7 @@ var Antragsfragen = (function () {
     var T = s.t, N = V().fuer(T), e = umgebung(T), alle = offen(T), off = alle.filter(function (y) { return !hinweis(y); }), stopp = off.filter(sperrt), l = N.formulare(e), erg = ergebnis[T.antrag] || {}, fremd = !!T.fremd && T.fremd(e.a); kopf();
     var b = ueberschrift(stopp.length ? 'Noch nicht fertig' : fremd ? 'Diesen Antrag stellt jemand anderes' : off.length ? 'Fast fertig' : 'Dein Antrag ist vorbereitet', T.name), m;
     if (off.length) {
-      var g = el('div', 'aw-karte aw-offen'), ohne = off.filter(function (y) { return !y.q && !kindFehlt(y); }); g.appendChild(el('h3', '', 'Fehlt noch')); g.appendChild(el('p', '', stopp.length ? 'Kläre zuerst das hier. Vorher füllt SoLo nichts aus, damit nichts Falsches im Antrag steht.' : 'Diese Stellen bleiben im Formular leer. Du kannst sie jetzt ergänzen oder später von Hand eintragen.'));
+      var g = el('div', 'aw-karte aw-offen'), ohne = off.filter(function (y) { return !y.q && !kindFehlt(y); }); g.appendChild(el('h3', '', 'Fehlt noch')); g.appendChild(el('p', '', stopp.length ? 'Kläre zuerst das hier. Vorher füllt SoLo nichts aus, damit nichts Falsches im Antrag steht.' : 'Solange etwas fehlt, trägt SoLo nur deinen Namen, dein Geburtsdatum, deine Anschrift und deine Telefonnummer ein. Ist alles beantwortet, füllt SoLo den ganzen Antrag aus.'));
       gruppen(off.filter(function (y) { return y.q || kindFehlt(y); })).forEach(function (y) { var kn = knopf('aw-chip aw-luecke', y.titel + (y.liste.length > 1 ? ' (' + y.liste.length + ')' : ''), function () { y.liste.forEach(function (z) { delete weg[z.key]; }); gehe(fragenSeite(y.liste, s)); }); g.appendChild(kn); });
       if (ohne.length) g.appendChild(el('p', 'aw-klein', ohne.length === 1 ? 'Eine Angabe kann SoLo noch nicht abfragen.' : ohne.length + ' Angaben kann SoLo noch nicht abfragen.')); b.appendChild(g);
     }
@@ -739,7 +739,7 @@ var Antragsfragen = (function () {
     var gilt = function () { return n === lauf && ctx === c && v === (ctx.vorgang ? ctx.vorgang() : ''); }, melde = function (t) { var m = box && box.querySelector('.aw-meldung'); if (m && gilt()) m.textContent = t; }, k = box.querySelector('.aw-weiter'); k.disabled = true; melde('Einen Moment, SoLo füllt aus …');
     var holen = function (f) { return ctx.pdf[f] ? ctx.pdf[f]() : Promise.resolve(null); };
     var fest = null; return Promise.all([holen('pdfjs'), holen('lib'), holen('zeichner').catch(function () { return null; }), holen('schrift').catch(function () { return null; })]).then(function (r) { return sicherRechnen(T, gilt).then(function (s) { fest = s; return r; }); }).then(function (r) {
-      var liste = function (x) { if (!fest) return N.eintraege(e, x); var f = fest.gesperrt ? null : fest.formulare.filter(function (y) { return y.key === FP().formKey(x); })[0]; if (!f || f.unsicher) throw Object.assign(new Error('offen'), { code: 'offen', frage: f && f.klaeren[0] ? klaerText(T, f.klaeren[0]) : '' }); return f.liste; };
+      var liste = function (x) { if (!fest) return N.eintraege(e, x); var f = fest.gesperrt ? null : fest.formulare.filter(function (y) { return y.key === FP().formKey(x); })[0]; if (!f || f.unsicher) throw Object.assign(new Error('offen'), { code: f ? 'offen' : 'spaeter', frage: f && f.klaeren[0] ? klaerText(T, f.klaeren[0]) : '' }); return f.liste; };
       var w = { P: r[0], L: r[1], zeichner: r[2], schrift: r[3] };
       return kann.reduce(function (vor, x, i) { return vor.then(function () {
         if (!gilt()) return null; var platz = alle.indexOf(x);
@@ -749,7 +749,7 @@ var Antragsfragen = (function () {
             if (!gilt()) return null; if (erg.nameZuLang || erg.blattLeer || erg.leer || !erg.bytes) { aus[platz] = { fehler: ausweg(T, FEHLER.name) }; return null; }
             return Promise.resolve(ctx.pdf.ausgeben(erg.bytes, dateiname(namen[i]))).then(function () { delete erg.bytes; aus[platz] = { name: namen[i], erg: erg }; });
           });
-        }).catch(function (f) { aus[platz] = { fehler: f && f.code === 'offen' ? 'Erst eine Frage klären' + (f.frage ? ': ' + f.frage : '') : ausweg(T, FEHLER[(f || {}).code === 'nameZuLang' ? 'name' : (f || {}).code] || 'Das hat nicht geklappt. Versuch es noch einmal. {weg}') }; });
+        }).catch(function (f) { aus[platz] = { fehler: f && f.code === 'spaeter' ? 'Noch keine Datei. Ergänze erst, was fehlt.' : f && f.code === 'offen' ? 'Erst eine Frage klären' + (f.frage ? ': ' + f.frage : '') : ausweg(T, FEHLER[(f || {}).code === 'nameZuLang' ? 'name' : (f || {}).code] || 'Das hat nicht geklappt. Versuch es noch einmal. {weg}') }; });
       }); }, Promise.resolve());
     }).then(function () {
       if (!gilt()) return; ergebnis[T.antrag] = aus; if (ctx.erzeugt) ctx.erzeugt(T, alle.filter(function (x, i) { return aus[i] && aus[i].name; }), e); var gut = Object.keys(aus).filter(function (i) { return aus[i].name; }).length; s.meldung = (gut ? (gut === 1 ? 'Ein Formular' : gut + ' Formulare') + ' gespeichert. ' : '') + (gut < kann.length ? (kann.length - gut === 1 ? 'Ein Formular hat' : kann.length - gut + ' Formulare haben') + ' nicht geklappt. Der Grund steht oben.' : 'Sieh nach, was du noch selbst einträgst.');

@@ -9632,14 +9632,13 @@
   {
    "id": "rr-formulare-teil",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Teilweise gefüllte Formulare: Kein Eintrag lautet in irgendeiner vollständigen Fortsetzung anders oder fällt weg (alle Anträge, Zufallshaushalte, auch im neuen Monat, Startwert wechselt täglich); jedes Formular ist da und hat nur seine eigenen Einträge (zwei Formblätter 3 beim BAföG); durch eine offene Antwort noch unsichere Formulare bleiben leer und nennen die Frage; Tabelle der Abhängigkeiten ist aktuell; Ausnahmen einzeln geprüft; ohne Antwort kein „Nein“; offene Personenfrage sperrt; Unterschrift und Datum leer. Gegenproben: ohne Tabelle kein Eintrag, doppelter Schlüssel ist ein Fehler, der Rechenteil allein zählt nur ein Kind [paket-teil]",
+   "pruefung": "Teilweise gefüllte Formulare: Alles beantwortet = genau der normale Weg, jedes Formular einmal und mit seinen eigenen Einträgen (zwei Formblätter 3 beim BAföG). Sonst nur Name, Geburtsdatum, Anschrift, Telefon der antragstellenden Person; jedes Feld der Liste FEST gibt es im Vordruck und gehört ihr; kein Eintrag lautet in einer vollständigen Fortsetzung anders oder fällt weg (alle Anträge, Zufallshaushalte, auch im neuen Monat, Startwert wechselt täglich). Vordruck noch offen (Miete oder Eigentum): leer, mit klärender Frage. Offene Personenfrage sperrt; nie Unterschrift oder Datum. Gegenproben: fremder Name im Feld bleibt leer, doppelter Schlüssel ist ein Fehler [paket-teil]",
    "herkunft": "Auftrag David 28.12.2026; Funde: Zahl der Anlagen und Reihenfolge der Kinder vorläufig; Prüfung zu ab3064b07 E1 bis E4 (BAföG Elternteile vertauscht, Lastenzuschuss Nr. 27, Mietzuschuss für Eigentümer, Sozialhilfe zu früh)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
     "test/test-formulare-paket.js",
-    "workflow:vordruck-waechter.yml#mitliefern",
-    "workflow:formular-abhaengig.yml#pruefen"
+    "workflow:vordruck-waechter.yml#mitliefern"
    ],
    "fassungen": [
     "start"

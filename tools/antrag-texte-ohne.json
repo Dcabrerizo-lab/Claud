@@ -1,5 +1,4 @@
-[
-"fs-offen fs-voll",
+["fs-offen fs-voll",
 "Das machst du von Hand: {1}",
 "ek{1}Brutto",
 "Je nach deinen Antworten kommt noch dazu",
@@ -524,5 +523,5 @@
 "MacRomanEncoding",
 "{1}Was_{2}",
 "merkt nur, dass „Nein“ ausdrücklich gewählt wurde",
-"nur Anzeige für die Fachkraft (Wohngeld genauer), wird nie gespeichert"
-]
+"nur Anzeige für die Fachkraft (Wohngeld genauer), wird nie gespeichert",
+"Beantworte das in SoLo, dann füllt SoLo den ganzen Antrag aus. Sonst trägst du alle leeren Felder selbst ein, auch das, was SoLo schon weiß."]
