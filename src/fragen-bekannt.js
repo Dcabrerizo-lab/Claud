@@ -332,9 +332,7 @@ var FragenBekannt = (function () {
     var s = QUELLE.check, b = QUELLE.brief, o = {}, z = zweite(a), ek = function (n) { return leer(s['ek' + n + 'Brutto']) ? '' : [s['ek' + n + 'Art'], s['ek' + n + 'Brutto']]; }; if (!QUELLE.da) return o; o.brief = [0, b ? [b.name, b.bg, b.ende] : '']; if (!s) return o;
     o.miete = [0, s.miete]; o.heiz = [0, s.heizkosten]; o.plz = [0, A().plz(s.plz)]; o.pflegegrad = [0, s.pflegegrad]; o.ek1 = [0, ek(1)]; if (s.adults === 2) o.ek2 = [z, ek(2)]; return o;
   }
-  // Einzelne Angaben („Im Check steht: Rente“): nur für den Hinweis, dass hier etwas fehlt
-  function angaben(a) { var s = QUELLE.check, z = zweite(a); return s ? { stand: JSON.stringify(s), l: A().faktenVon(a, false).map(function (f) { return [0, f]; }).concat(A().faktenVon(a, true).map(function (f) { return [z, f]; })) } : null; }
-  function merken(a, tag) { if (!QUELLE.da || !pp(a).length) return; A().quelleMerken(a, werte(a), tag, PS().unklar(a), angaben(a)); }
+  function merken(a, tag) { if (!QUELLE.da || !pp(a).length) return; A().quelleMerken(a, werte(a), tag, PS().unklar(a)); }
   // Notschalter für A): false = SoLo bietet keine Beträge und Werte aus Check und Bescheid mehr an. Die Hinweise „Im Check steht …“ (src/akte.js faktenOffen) hängen nicht daran und bleiben immer
   var SCHALTER = { ausCheck: true };
   function gilt(k, n, i) { if (!SCHALTER.ausCheck) return false; var w = werte(k.a)[n]; return !!w && w[0] === i && !personUnklar(k.a, i) && A().quelleGilt(k.a, n, i, w[1]); }
