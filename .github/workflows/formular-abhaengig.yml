@@ -39,7 +39,7 @@ jobs:
       fail-fast: false
       max-parallel: 10 # andere Abläufe sollen auch drankommen
       matrix:
-        lauf: ['sozialhilfe 1', 'sozialhilfe 2', 'sozialhilfe 3', 'bafoeg 1', 'bafoeg 2', 'bafoeg 3', 'hauptantrag 1', 'hauptantrag 2', 'unterhaltsvorschuss 1', 'unterhaltsvorschuss 2', 'wohngeld 1', 'wohngeld 2', 'wbs 1', 'wbs 2', 'kindergeld 1', 'kinderzuschlag 1', 'kinderzuschlag 2', 'elterngeld 1', 'elterngeld 2', 'weiterbewilligung 1', 'prozesskostenhilfe 1', 'ausweis 1', 'ausweis 2', 'kiz-kurz 1,landespflegegeld 1,rundfunk 1', 'jcmeldung 1,bildung 1', 'anlagen 1,pflegegrad 1', 'arbeitslosengeld 1,asylbewerberleistungen 1', 'beratungshilfe 1']
+        lauf: ['sozialhilfe 1', 'sozialhilfe 2', 'sozialhilfe 3', 'bafoeg 1', 'bafoeg 2', 'bafoeg 3', 'hauptantrag 1', 'hauptantrag 2', 'unterhaltsvorschuss 1', 'unterhaltsvorschuss 2', 'wohngeld 1', 'wohngeld 2', 'wbs 1', 'wbs 2', 'kindergeld 1', 'kindergeld 2', 'kinderzuschlag 1', 'kinderzuschlag 2', 'elterngeld 1', 'elterngeld 2', 'weiterbewilligung 1', 'weiterbewilligung 2', 'hauptantrag 3', 'prozesskostenhilfe 1', 'ausweis 1', 'ausweis 2', 'kiz-kurz 1,landespflegegeld 1,rundfunk 1', 'jcmeldung 1,bildung 1', 'anlagen 1,pflegegrad 1', 'arbeitslosengeld 1,asylbewerberleistungen 1', 'beratungshilfe 1']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

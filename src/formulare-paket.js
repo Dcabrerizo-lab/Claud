@@ -58,7 +58,11 @@ var FormularePaket = (function () {
   function knoten(x) { var b = [x.id].concat(x.bereich ? ['b:' + x.bereich] : [], x.wer ? ['w:' + x.wer] : [], x.art ? ['a:' + x.art] : []).join('~'), l = Array.isArray(x.ids) ? x.ids.map(function (y) { return b + '~' + (y && typeof y === 'object' ? y.id : y); }) : [b]; return l.map(function (id) { return { id: id, i: x.person == null ? null : x.person, bei: x.bei || '' }; }); }
   function rolle(a, i) { return i == null ? '' : !i ? '0' : { partner: 'P', kind: 'K' }[((a.personen || [])[i] || {}).rolle] || 'A'; }
   // Frage aus Sicht eines Formulars: dieselbe Person (F) und dasselbe Elternteil (=) oder andere
-  function sicht(a, x, n) { var f = x.person || 0; return n.id + '|' + (n.i != null && f && n.i === f ? 'F' : rolle(a, n.i)) + '|' + (!n.bei ? '' : (x.f || {}).bei === n.bei ? '=' : '!'); }
+  // Steht die Anschrift schon da, ist „ohne feste Wohnung“ keine mögliche Antwort mehr (passtNicht): eigene Kennung (@), sonst bliebe die Straße leer, bis die Wohnfragen beantwortet sind
+  var WOHNT = /keinWohnsitz|haLage|^wohnart$|ohneWohnung|^statusBE$/;
+  function sicht(a, x, n) { var f = x.person || 0, p = (a.personen || [])[0] || {}; return n.id + (WOHNT.test(n.id) && txt(p.str) && txt(p.ort) ? '@' : '') + '|' + (n.i != null && f && n.i === f ? 'F' : rolle(a, n.i)) + '|' + (!n.bei ? '' : (x.f || {}).bei === n.bei ? '=' : '!'); }
+  // Welche Fragen eine Antwort nach sich zieht, ist je Land oder Vordruck verschieden: eigene Liste, wo die Tabelle eine hat, sonst '*'
+  function welt(t, e) { var w = e.form || e.land || '*'; return t.folge[w] ? w : '*'; }
   function formTyp(key, F) { return key === BLATT ? 'blatt' : F.x.vordruck.split('-')[0] + ':' + (F.liste.art || F.x.vordruck); }
   // Kennung eines Felds in der Tabelle. Blatt: Überschriften nennen Personen und Tage, die Tabelle nicht
   function tafelFeld(a, key, k) {
@@ -77,7 +81,7 @@ var FormularePaket = (function () {
   // Alle Fragen, die offen sind oder durch Antworten noch dazukommen können. t.folge[id|rolle] = { Ziel: Bit 1 = ohne Antwort neu, 2 = Antwort verworfen, 4 = andere Person möglich }
   function erreichbar(r, e, t, l0) {
     var l = [], da = {}, dazu = function (n) { var s = n.id + '/' + n.i + '/' + n.bei; if (!da[s]) { da[s] = true; l.push(n); } }, a = e.a, leer = function (n) { return !beantwortet(r, e, n); }; l0.forEach(function (x) { knoten(x).forEach(dazu); });
-    for (var i = 0; i < l.length; i++) { var n = l[i], f = t.folge[n.id + '|' + rolle(a, n.i)] || {}; Object.keys(f).forEach(function (z) {
+    for (var i = 0; i < l.length; i++) { var n = l[i], f = (t.folge[welt(t, e)] || {})[n.id + '|' + rolle(a, n.i)] || {}; Object.keys(f).forEach(function (z) {
       var m = z.split('|'), wie = f[z], leute = []; if (m[1] === '') leute = [null]; else (a.personen || []).forEach(function (p, j) { if (rolle(a, j) === m[1] && ((wie & 4) || j === n.i)) leute.push(j); });
       leute.forEach(function (j) { var y = { id: m[0], i: j, bei: m[2] || '' }; if ((wie & 2) || leer(y)) dazu(y); });
     }); }
@@ -97,7 +101,7 @@ var FormularePaket = (function () {
     erg.gesperrt = l.some(function (x) { return NICHT.test(x.grund || ''); }); erg.keinKind = l.some(function (x) { return x.id === 'keinKind'; }); if (erg.gesperrt || erg.keinKind) return erg;
     var basis = eintraegeVon(r, e), t = TAB()[o.T.antrag] || { fragen: {}, folge: {}, formulare: {}, neu: {} }, l1 = l.length ? erreichbar(r, e, t, l) : [];
     // Kann das Feld k noch von einer dieser Fragen abhängen?
-    var frei = function (key, F, k, fragen) { if (!fragen.length) return true; var tf = t.formulare[formTyp(key, F)], s = tf && tf[tafelFeld(e.a, key, k)]; if (s === undefined) return false; var bits = t.muster[s], st = ((t.stamm || {})[formTyp(key, F)] || {})[tafelFeld(e.a, key, k)]; if (st && stammwerte(e.a, F.x)[st[0]] === F.feld[k]) bits = t.muster[st[1]]; return fragen.every(function (n) { var nr = t.fragen[sicht(e.a, F.x, n)]; return nr !== undefined && bit(bits, nr); }); };
+    var frei = function (key, F, k, fragen) { if (!fragen.length) return true; var tf = t.formulare[formTyp(key, F)], g = tafelFeld(e.a, key, k), s = tf && tf[g], st = ((t.stamm || {})[formTyp(key, F)] || {})[g]; if (s === -1) return true; var bits = s === undefined ? '' : t.muster[s]; if (st && stammwerte(e.a, F.x)[st[0]] === F.feld[k]) bits = t.muster[st[1]]; if (!bits) return false; return fragen.every(function (n) { var nr = t.fragen[sicht(e.a, F.x, n)]; return nr !== undefined && bit(bits, nr); }); };
     Object.keys(basis).forEach(function (key) {
       var F = basis[key], hand = [], gut = function (k) { return frei(key, F, k, l1); }; if (key === BLATT) { erg.blatt = {}; Object.keys(F.feld).forEach(function (k) { if (gut(k)) erg.blatt[k] = F.feld[k]; }); return; }
       try { hand = r.N.vonHand(e, F.x); } catch (_) { hand = ['unterschrift']; } var fest = gut('#'), klaeren = fest ? [] : l.filter(function (x) { return !frei(key, F, '#', erreichbar(r, e, t, [x])); });
@@ -109,6 +113,6 @@ var FormularePaket = (function () {
   // Nachschlagen dauert Millisekunden; das Versprechen bleibt, damit die Seite vorher „Einen Moment“ zeichnen kann. gilt() false = verworfen
   function langsam(o, gilt, sofort) { return new Promise(function (gut, schlecht) { var los = function () { if (!gilt()) { gut(null); return; } try { gut(rechnen(o)); } catch (f) { schlecht(f); } }; if (sofort) los(); else setTimeout(los, 0); }); }
   return { langsam: langsam, rechnen: rechnen, blattSicher: blattSicher, blattFelder: blattFelder, feldVon: feldVon, inhalt: inhalt, formKey: formKey, elternteil: elternteil, frage: frage, kontext: kontext, offen: offen, passtNicht: passtNicht, antworten: antworten, eintraege: eintraegeVon, KEINE: KEINE, NICHT: NICHT,
-    knoten: knoten, rolle: rolle, sicht: sicht, formTyp: formTyp, tafelFeld: tafelFeld, stammwerte: stammwerte, beantwortet: beantwortet, mitTafel: function (t) { tafel = t; } };
+    knoten: knoten, erreichbar: erreichbar, rolle: rolle, sicht: sicht, formTyp: formTyp, tafelFeld: tafelFeld, stammwerte: stammwerte, beantwortet: beantwortet, mitTafel: function (t) { tafel = t; } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FormularePaket;
