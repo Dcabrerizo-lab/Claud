@@ -4529,9 +4529,28 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "be-rs-meldungen",
+   "bereich": "Bedienung",
+   "pruefung": "Ansicht für Ratsuchende einschalten: jede offene Meldung, Rückfrage oder Eingabe zu einem anderen Fall verschwindet, „Rückgängig“ holt keinen gelöschten Fall zurück [rs-meldungen]",
+   "herkunft": "Prüfer-Fund 28.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rs-meldungen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "be-check-rueckwege",
    "bereich": "Bedienung",
-   "pruefung": "Check: gleiche Postleitzahl behält Ort und Mietenstufe, andere verwirft sie [plz-ort-bleibt]; nachgeholte Frage: Zurück zur vorigen, danach keine beantwortete noch einmal [nachgefragt]",
+   "pruefung": "Check: gleiche Postleitzahl behält Ort und Mietenstufe, andere verwirft sie [plz-ort-bleibt]; auch unbekannt, unvollständig oder leer; nachgeholte Frage: danach keine beantwortete noch einmal [nachgefragt]; „Zurück“ aus jeder Lage bis zur ersten Frage ohne Kreis [zurueck-verlauf]",
    "herkunft": "Liefer-Test 28.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
