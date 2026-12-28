@@ -4,7 +4,7 @@
 
 **So gehst du vor:** Lies je Zeile die Kurzbeschreibung und vergleiche „Erwartet“ mit dem Beleg (Link öffnen). Stimmt der Sollwert, setze in der letzten Spalte ✓, sonst ✗ mit kurzer Notiz. Claude trägt deine Freigabe danach in `faelle.json` ein (Feld „freigabe“); „App-Ergebnis“ zeigt nur, was die App heute rechnet – geprüft wird der Sollwert, nicht die App.
 
-Stand der Fälle: 19.12.2026 · Rechentag 2026.9 (Werte 2026) · 538 Fälle · keine Abweichung App gegen Beleg · Freigabe offen: 538
+Stand der Fälle: 28.12.2026 · Rechentag 2026.9 (Werte 2026) · 538 Fälle · keine Abweichung App gegen Beleg · Freigabe offen: 538
 
 Fassungen: **S** = Start-Version, **V** = Vollversion, **P** = SoLo Pflege & Rente (dort keine Kinder-Leistungen wie Kinderzuschlag oder Bildung und Teilhabe, kein Grundsicherungsgeld). Alle drei rechnen mit denselben Regeln.
 

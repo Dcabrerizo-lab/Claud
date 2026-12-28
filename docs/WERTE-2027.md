@@ -91,7 +91,7 @@ Geplante Streichung bzw. Änderung der Jahreseinkommensgrenze (§ 94 Abs. 1a SGB
 1. BGBl. ab Nr. 365 durchsehen: SV-Rechengrößenverordnung 2027 → `svrg2027.verkuendet = true` + Fundstelle.
 2. ESt-Reform beschlossen und verkündet? → Beträge gegen BGBl., dann `estr2027` + UVG (`uvg2027` anlegen, Wächter-Test) + KiZ-Höchstbetrag + abhängige Pauschbeträge + PAP 2027.
 3. Mindestunterhaltsverordnung 2027 / Düsseldorfer Tabelle 2027 → UVG.
-4. Bekanntmachung KiZ-Höchstbetrag 2027 und BAföG-Hinzuverdienst (§ 23 Abs. 6) → eintragen mit `heute >= 2027`.
+4. Bekanntmachung BAföG-Hinzuverdienst (§ 23 Abs. 6) → eintragen mit `heute >= 2027`. (KiZ-Höchstbetrag 2027 ist eingebaut; er folgt unmittelbar aus § 6a Abs. 2 BKGG und braucht keine eigene Bekanntmachung.)
 5. Wohngeld-Reform (BT 11.12.) und PNOG (BT 11.12., BR 18.12.): Ergebnis und Verkündung prüfen.
 6. HBG 2027 (BR 18.12.): keine Beträge, nur Fundstelle in den Kommentaren nachtragen.
 7. WBS-Landesgrenzen mit Jahreswerten (BW, HE, RP, SN) auf Werte ab 1.1.2027 prüfen.
@@ -135,7 +135,7 @@ Offen: e2e-Test der Vorschau (`test/erweiterungen/e2e-vorschau.js`) lief hier ni
 
 ## Für die Fable-Rechtsprüfung (Kinderzuschlag 2027, 28.12.2026)
 
-1. Höchstbetrag 304 € ab 1.1.2027: Rechnung aus BT-Drs. 21/9545 (Vorabfassung) und Familienportal, § 6a Abs. 2 BKGG.
+1. Höchstbetrag 304 € ab 1.1.2027: Rechnung aus BT-Drs. 21/9545 (Vorabfassung) und Familienportal, § 6a Abs. 2 BKGG. Unser Verständnis: keine eigene Verkündung nötig, der Betrag folgt unmittelbar aus Satz 1 (Existenzminimum „für das jeweilige Kalenderjahr“), Satz 3 (Stand zu Jahresbeginn, mindestens Vorjahr) und Satz 4 (plus 25 €). Bitte bestätigen, dass das Existenzminimum mit dem Bericht vom 7.12.2026 „feststeht“ (sonst Satz 2: Mindestunterhalt der zweiten Altersstufe).
 2. Änderung gilt auch im laufenden Bewilligungszeitraum (§ 6a Abs. 7 BKGG). Antrag im Dezember: Dezember 297 €, ab Januar 304 €.
 3. Bescheid-Check: Bescheide von Juli 2026 bis Juni 2027 → 297 € und 304 € gelten beide als richtig, mit Hinweis auf Januar 2027; ab Juli 2027 nur 304 €.
 4. Steigt das Kindergeld rückwirkend auf 267 € (`estr2027`), rechnet SoLo mit mindestens 297 €. Ob der Höchstbetrag dann rückwirkend sinkt oder für 2027 bei 304 € bleibt (§ 6a Abs. 2: Höhe zu Jahresbeginn), ist offen.

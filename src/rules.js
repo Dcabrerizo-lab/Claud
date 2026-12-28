@@ -20,6 +20,9 @@ const Rules = (function () {
     // Höchstbetrag je Kind (max): 297 € bis 31.12.2026. Ab 2027 kizMax(heute) mit ab2027: § 6a Abs. 2 BKGG, ein Zwölftel des sächlichen Existenzminimums eines Kindes für das
     // Kalenderjahr ohne Bildung und Teilhabe, minus Kindergeld, mindestens der Betrag des Vorjahres, plus 25 € Sofortzuschlag. 16. Existenzminimumbericht vom 07.12.2026, BT-Drs. 21/9545,
     // Übersicht 4 (S. 10), Spalte Kinder 2027: 6.852 €, davon Bildung und Teilhabe 396 € (https://dserver.bundestag.de/btd/21/095/2109545.pdf). (6.852 − 396) / 12 − 259 + 25 = 304 €.
+    // Keine eigene Verkündung oder Bekanntmachung nötig: Der Betrag folgt unmittelbar aus dem geltenden Gesetz. Satz 1: Der Höchstbetrag deckt zusammen mit dem Kindergeld ein Zwölftel des
+    // Existenzminimums „für das jeweilige Kalenderjahr“; Satz 3: es gilt der Betrag zu Jahresbeginn, mindestens der des Vorjahres; Satz 4: plus 25 €. Der Vorbehalt bei estr2027 (nicht verkündet)
+    // betrifft nur Kindergeld und Steuerwerte (https://www.gesetze-im-internet.de/bkgg_1996/__6a.html, Abruf 28.12.2026).
     // Bestätigt: Familienportal des Bundes „ab 1. Januar 2027 … bis zu 304 Euro“ (https://familienportal.de/familienportal/familienleistungen/kinderzuschlag), Vordrucke KG 1 und KiZ 1-K „Stand Januar 2027“;
     // alle abgerufen 28.12.2026. Steigt das Kindergeld (estr2027), sinkt der Rest: bei 267 € 296 €, also mindestens 297 €. Unterkunftsanteil unten: § 6a Abs. 5 nennt fest den 12. Bericht, bleibt.
     kiz: { restSicher: 100, ab2027: { existenz: 6852, but: 396, sofort: 25 }, vermZwei: 55000, vermDrei: 70000, vermJeWeiteres: 15000, max: 297, minAlleinerziehend: 600, minPaar: 900, anrechnung: 0.45, ampelGruenAb: 60,
