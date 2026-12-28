@@ -1240,7 +1240,7 @@
       }
       else if (z.closest('[data-antrag]')) { // „Antrag vorbereiten“ in einer Karte: Mappe mit dieser Leistung öffnen
         var aid = z.closest('[data-antrag]').getAttribute('data-antrag');
-        if (window.SoloMappe && window.SoloMappe.oeffnenMit) window.SoloMappe.oeffnenMit(aid); else antragFuer(aid);
+        if (window.SoloMappe && window.SoloMappe.oeffnenMit) window.SoloMappe.oeffnenMit(aid, !!z.closest('#mappeMake')); else antragFuer(aid); // Hauptknopf oben: nur der erste offene Schritt aufgeklappt
       }
     });
     // Android: eigene Knöpfe zum Drucken und Speichern (dort bietet der Teilen-Dialog das nicht auf jedem Gerät an; iPhone: im Teilen-Dialog enthalten)
@@ -2458,7 +2458,7 @@
   }
   // Mappe öffnen. mit: Leistung, die angehakt sein soll (Knopf „Antrag vorbereiten“ einer Ergebniskarte: data-antrag="<id>").
   // Gehört sie zu einem Entweder-oder, wird ihr Weg gewählt. Die übrigen Haken bleiben, wie sie sind.
-  function openMappe(mit) {
+  function openMappe(mit, kurz) {
     if (mit && lastOut) {
       var gr = (letzteWege || []).filter(function (g) { return g.alle.indexOf(mit) >= 0; })[0];
       if (gr) { var w = gr.optionen.filter(function (o) { return o.ids.indexOf(mit) >= 0; })[0]; if (w) { wegWahl[gr.id] = w.id; gr.alle.forEach(function (id) { var an = w.ids.indexOf(id) >= 0; pickedUser[id] = an; }); } }
@@ -2475,13 +2475,13 @@
     var erster = !absenderDa() ? 'aufAngaben' : !pickedIds().length ? '' : !antraegeErledigt() ? 'aufAntraegeD' : !haken['mappe|unterlagen'] ? 'aufUnterlagenD' : 'aufAbschickenD';
     ['aufAngaben', 'aufAntraegeD', 'aufUnterlagenD', 'aufAbschickenD'].forEach(function (id) { $(id).open = id === erster; });
     // Formular-Zeilen (data-ant="f-kg1", "f-wg" …) und Anschreiben tragen die Leistung in data-leistung
-    if (mit) { var z = $('mappe').querySelector('#aufAntraege [data-leistung="' + mit + '"]'); if (z) $('aufAntraegeD').open = true; }
+    if (mit && !kurz) { var z = $('mappe').querySelector('#aufAntraege [data-leistung="' + mit + '"]'); if (z) $('aufAntraegeD').open = true; }
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   // Schnittstelle für die Ergebnisliste („Antrag vorbereiten“, data-antrag an der Karte → antragFuer): window.SoloMappe.oeffnenMit(id)
-  function mappeOeffnenMit(id) {
+  function mappeOeffnenMit(id, kurz) {
     if (!lastOut) return;
-    openMappe(id);
+    openMappe(id, kurz);
     var hm = $('h-mappe'); if (hm) { hm.setAttribute('tabindex', '-1'); hm.focus({ preventScroll: true }); }
   }
   window.SoloMappe = { oeffnenMit: mappeOeffnenMit };
