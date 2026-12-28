@@ -39,6 +39,7 @@ const hier = (p) => p.waitForFunction(() => { const a = document.getElementById(
     }
     for (const [name, id, sel] of [['Antrag', 'hlu', '#c-hlu .karte-antrag .btn'], ['Pflege-Erklärung', 'pflege', '#c-pflege .pi-link'], ['Höherstufung', 'pflege', '#c-pflege .pa-karte-knopf .btn'], ['Ergebnisblatt', 'wbs', '#ebOpen']]) {
       await p.evaluate((i) => { const a = document.getElementById('c-' + i), g = a.closest('details'); if (innerWidth < 1000) { if (g) g.open = true; a.querySelector('details.karte').open = true; return; } const k = document.getElementById('pcE-' + i), d = k.closest('details'); if (d) d.open = true; k.click(); }, id);
+      await p.waitForTimeout(400); // testguete: ok der vorige Rückweg stellt die Seite bis zu 300 ms lang her (src/navigation.js stelle)
       await p.locator(sel).first().scrollIntoViewIfNeeded(); await p.locator(sel).first().waitFor({ state: 'visible' }); const vor = await lage(p, sel); await p.locator(sel).first().click();
       await p.waitForFunction(() => { const a = document.getElementById('app'); return a.getAttribute('data-ansicht') !== 'leistungen' || a.classList.contains('pm'); }); await p.goBack(); await hier(p);
       const gut = await p.waitForFunction(([x, t]) => { const k = document.querySelector(x); return k && k.getClientRects().length && Math.abs(k.getBoundingClientRect().top - t) < 40; }, [sel, vor.top], { timeout: 4000 }).then(() => true, () => false), nach = await lage(p, sel);
