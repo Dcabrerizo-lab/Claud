@@ -1,0 +1,40 @@
+name: Mutationstest Breite
+# Große Stichprobe zum Satz „Anträge“ (tools/mutation-breite.js): jeder fünfte eingebaute Fehler, bei jedem Lauf andere, gegen die breiten Haushalte (test/breite-antraege.js, test/breite-schirme.js).
+# Zeigt, welche Art Zeile kein breiter Test sieht. Die verbindliche Quote misst weiter mutation-ablaeufe.yml. Nur bei Bedarf: von Hand oder auf einem Arbeitszweig über tools/mutation-breite-auftrag.txt.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: ['main']
+    paths: ['tools/mutation-breite-auftrag.txt']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-breite-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  breite:
+    name: Breite ${{ matrix.teil }}/16
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: cd app && npm ci
+      - run: node tools/mutation-breite.js --teil ${{ matrix.teil }}/16 --jeder 5 --versatz ${{ github.run_number }} --aus ueber-${{ matrix.teil }}.txt | tee breite-${{ matrix.teil }}.log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: breite-${{ matrix.teil }}
+          path: |
+            ueber-${{ matrix.teil }}.txt
+            breite-${{ matrix.teil }}.log
+          if-no-files-found: ignore
