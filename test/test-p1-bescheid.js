@@ -264,7 +264,7 @@ async function lauf() {
     ck('[p1-tats] Kürzung im Satz, Gesamtbedarf mit 600 → nicht 700', k(`Tatsächliche Kosten der Unterkunft 700,00\nGesamtbedarf ${eu(RB + 600)}\nZahlbetrag ${eu(RB + 600)}`) !== 700); }
 
   // ---------- 6: Kinderzuschlag auf volle Euro (§ 11 Abs. 2 BKGG) ----------
-  { const f = { eltern: [{ brutto: 1500, netto: 1130 }], kinder: [{ alter: 8, unterhalt: 0 }, { alter: 10, unterhalt: 0 }], wohnkosten: 700, datum: '2026-12-10' }, roh = KZ.rechne(f, R).kiz;
+  { const f = { eltern: [{ brutto: 1500, netto: 1130 }], kinder: [{ alter: 8, unterhalt: 0 }, { alter: 10, unterhalt: 0 }], wohnkosten: 700, datum: '2026-10-10' }, roh = KZ.rechne(f, R).kiz;
     const p = KZ.pruefe(Object.assign({}, f, { bescheid: { kiz: Math.round(roh) } }), R), kp = p.posten.find((x) => x.key === 'kiz');
     ck('[p1-kiz-rund] Vergleich mit dem auf Euro gerundeten Betrag, passt', kp.erwartet === Math.round(roh) && kp.wirkung === 'passt', [roh, kp]);
     ck('[p1-kiz-rund] kaufmännisch: 0,50 nach oben, 0,49 nach unten', KZ.euro(735.5) === 736 && KZ.euro(735.49) === 735);
