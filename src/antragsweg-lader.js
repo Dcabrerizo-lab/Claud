@@ -11,7 +11,7 @@ var FormulareEinstieg = (function () {
   function zeichnen(ctx, kann) {
     var r = document.getElementById('ergebnis'), t = ctx.t('ant.formulare'), l = (ctx.passend() || []).filter(function (x) { return kann(x.id); }), alt; if (!r) return;
     alt = r.querySelector('.fs-ergebnis'); if (alt) alt.remove(); [].slice.call(r.querySelectorAll('[data-fs-auf]')).forEach(function (b) { b.remove(); }); var karten = r.querySelectorAll('article[id^="c-"]'); if (!l.length || !karten.length) return;
-    var w = document.createElement('div'); w.className = 'fs-ergebnis no-print'; w.appendChild(knopf('btn', 'alle', t, null)); karten[0].parentNode.insertBefore(w, karten[0]);
+    var w = document.createElement('div'); w.className = 'fs-ergebnis no-print'; w.appendChild(knopf('btn', 'alle', t, null)); var li = karten[0].closest('.erg-liste'), vor = li ? li.previousElementSibling && li.previousElementSibling.classList.contains('erg-h') ? li.previousElementSibling : li : karten[0]; vor.parentNode.insertBefore(w, vor); // über der Überschrift, nie in der Liste
     l.forEach(function (x) { var c = document.getElementById('c-' + x.id), b = c && c.querySelector('.btn'); if (b) b.parentNode.insertBefore(knopf('linkbtn no-print', x.id, t, [x.id]), b.nextSibling); });
   }
   return { zeichnen: zeichnen };

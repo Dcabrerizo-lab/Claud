@@ -4721,14 +4721,14 @@
 +           "Wahrscheinlich (5)"
 +         span.erg-mon
 +           "im Monat"
++   div.fs-ergebnis.no-print
++     button.btn data-fs-auf="alle" data-t="ant.formulare"
++       "See the forms now"
 +   div.erg-liste.zs-behaelter role="group"
 +     div.zs-zeile
 +       button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +         "Show in German"
 +       div.zs-links.zs-zelle lang="en" dir="ltr"
-+         div.fs-ergebnis.no-print
-+           button.btn data-fs-auf="alle" data-t="ant.formulare"
-+             "See the forms now"
 +         article#c-kindergeld.auf.card data-id="kindergeld"
 +           details.karte [zu]
 +             summary
