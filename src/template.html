@@ -425,6 +425,8 @@
   .erg-mon, .erg-mon-z { font-weight: 400; font-size: var(--fs-s); color: var(--muted); } .erg-mon-z { margin: 0; text-align: end; }
   .genau-oben { margin: 0; } .genau-oben .linkbtn { padding-block: 12px; margin-block: -12px; }
   .app:not(.pc-liste-an) :is(#cards > .erg-liste, .zs-rechts > .erg-liste, details.erg-gruppe) { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 0 16px; }
+  .app:not(.pc-liste-an) #cards.results { gap: 12px; }
+  .app:not(.pc-liste-an) #gr-genannt:has(+ details.erg-gruppe) { border-end-start-radius: 0; border-end-end-radius: 0; } .app:not(.pc-liste-an) #gr-genannt + details.erg-gruppe { margin-top: -13px; border-start-start-radius: 0; border-start-end-radius: 0; } /* ein Kasten: genannte Hilfen, darunter „Weitere Hilfen (n)“ */
   details.erg-gruppe { border: 0; padding: 0; } details.erg-gruppe > summary { padding: 12px 0; min-height: 48px; font-weight: 600; color: var(--ink); cursor: pointer; }
   .app:not(.pc-liste-an) #cards .erg-liste article.card { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; margin: 0; }
   .app:not(.pc-liste-an) #cards .erg-liste article.card { border-top: 1px solid var(--line); } .app:not(.pc-liste-an) #cards > .erg-liste > :is(article.card:first-child, .zs-zeile:first-child > .zs-zelle > article.card) { border-top: 0; }
@@ -434,6 +436,7 @@
   .app:not(.pc-liste-an) .erg-liste details.karte > summary .pill { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; padding: 0; border: 0; } /* Stufe steht über der Liste, hier nur zum Vorlesen */
   .app:not(.pc-liste-an) .erg-liste details.karte > summary .head2 { margin: 0; flex: 0 1 auto; margin-inline-start: auto; text-align: end; color: var(--ink); font-weight: 530; }
   .app:not(.pc-liste-an) .erg-liste details.karte:not([open]) > summary .head2:not(.h2-fest) :is(.h2-r, .h2-m) { display: none; }
+  .app:not(.pc-liste-an) .erg-liste details.karte:not([open]) > summary .head2.h2-vor { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0 10px; } .app:not(.pc-liste-an) .erg-liste details.karte:not([open]) > summary .h2-vor .h2-g { flex: 1 1 auto; text-align: start; font-weight: 400; color: var(--muted); }
   .app:not(.pc-liste-an) .erg-liste details.karte > summary .head2.h2-fest, .app:not(.pc-liste-an) .erg-liste details.karte[open] > summary .head2 { flex-basis: 100%; margin: 0; text-align: start; font-weight: 400; color: var(--muted); }
   .weg-oder-z { font-size: var(--fs-s); color: var(--muted); }
   #app .erg-liste .karte-mehr { position: absolute; inset-inline-end: 2px; top: 50%; } #app .erg-liste .karte-mehr::after, #app .erg-liste details.karte[open] .karte-mehr::after { content: none; } #app .erg-liste details[open] > summary .karte-mehr { top: 24px; }
@@ -457,9 +460,8 @@
   .naechst { border: 2px solid var(--accent); border-radius: 14px; padding: 12px 16px; background: var(--accent-soft); display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; overflow-wrap: anywhere; } /* minmax(0): lange Wörter dürfen den Kasten bei großer Schrift nicht verbreitern (iPhone 320 px, 27.12.2026) */
   #cards summary, #wege summary, #beratung summary { overflow-wrap: anywhere; } /* lange deutsche Amtswörter in Klammern (Arabisch, große Schrift) */
   .naechst h3 { margin: 0; font-size: var(--fs-m); }
-  .naechst p { margin: 0; }
-  .naechst .btns { margin-top: 4px; }
-  .naechst .btn { width: 100%; }
+  .naechst p { margin: 0; } .naechst .naechst-fehlt { font-size: var(--fs-s); } #app .naechst .linkbtn { color: inherit; padding-block: 12px; margin-block: -6px; }
+  .naechst .btns { margin-top: 4px; }  .naechst .btn { width: 100%; }
   .card.auf > .karte-fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: -14px 18px 2px; }
   .karte-angeben { flex-basis: 100%; margin: 0 0 4px; }
   .app.sf-erg .sf { max-width: none; } /* Ergebnis am PC: „← Zurück“ am linken Rand wie die Karten (Ü7) */
@@ -744,7 +746,7 @@
   }
   .schreiben-aus { display: grid; gap: 8px; margin-top: 8px; }
   .schreiben-hinweis { margin: 0; }
-  .neinbox { border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; display: grid; gap: 12px; }
+  .neinbox { border: 1px dashed var(--line); border-radius: 10px; padding: 2px 14px; display: grid; gap: 12px; }
   .neinbox > summary { color: var(--muted); }
   .neinbox[open] > summary { margin-bottom: 8px; }
   .spezbox { border-top: 1px dashed var(--line); padding-top: 10px; display: grid; gap: 12px; }

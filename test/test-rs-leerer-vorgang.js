@@ -22,11 +22,11 @@ const inhalt = (k) => (k === 'lotse.state' ? CHECK : k === 'lotse.fallnotiz' ? '
   // ---------- ein Fall, keine PIN: ganzer Weg über die Knöpfe ----------
   { const mem = speicher([fall('a1', 'Fall Mira', { 'lotse.state': CHECK })]); let s = await start(mem);
     s.w.__solo.vgOeffnen('a1'.padStart(12, '0')); await K.warte(60); s.$('rsAnBtn').click(); await K.bis(() => mem['lotse.rsAnsicht'] === '1'); ck('ein Fall geöffnet: Ansicht geht ohne PIN an', mem['lotse.rsAnsicht'] === '1'); s.w.close();
-    s = await start(mem); const l = gespeichert(mem).liste; ck('Vorbedingung: Nach dem Öffnen ist ein leerer Vorgang dazugekommen (sonst prüft der Test nichts)', s.w.__solo.aktiv().id !== 'a1'.padStart(12, '0') && !s.$('rsZurueckZeile').hidden, l.length);
+    s = await start(mem); const l = gespeichert(mem).liste; ck('Vorbedingung: Nach dem Öffnen ist ein leerer Vorgang dazugekommen (sonst prüft der Test nichts)', s.w.__solo.aktiv() !== 'Fall Mira' && !s.$('rsZurueckZeile').hidden, l.length);
     await zurueck(s); ck('ein Fall + leerer Vorgang: Rückweg geht', mem['lotse.rsAnsicht'] === '0', s.$('rsZurueckMsg') && s.$('rsZurueckMsg').textContent); K.nav(s, 'start'); await K.warte(60); ck('danach steht der Fall wieder in der Fallliste', /Fall Mira/.test(s.$('bwStart').textContent)); ck('keine Skriptfehler', !s.errors.length, s.errors); s.w.close(); }
   // ---------- alles, was nicht nachweislich leer ist, zählt mit ----------
   const ZWEI = [['nur Name', fall('b2', 'Klient Zyxwq')], ['gesperrt', Object.assign(fall('b2', ''), { daten: null, sperre: { salt: 'AA==', iter: 1, iv: 'AA==', ct: 'AA==' } })]].concat(V.DATEN.map((k) => ['nur ' + k, fall('b2', '', { [k]: inhalt(k) })]),
-    [['Check: nur zwei Erwachsene', fall('b2', '', { 'lotse.state': JSON.stringify({ s: { adults: 2, kids: 0, bezug: {} }, p: {}, e: false }) })], ['Check: nur „Allein“ beantwortet', fall('b2', '', { 'lotse.state': JSON.stringify({ s: { adults: 1, bezug: {} }, p: {}, e: false, sf: { pos: 'kids', ja: ['adults'] } }) })], ['Check: nur Name der Person', fall('b2', '', { 'lotse.state': JSON.stringify({ s: { adults: 1, bezug: {} }, p: { name: 'Zyxwq' }, e: false }) })]]);
+    [['verschachteltes „v“ mit Inhalt', fall('b2', '', { 'lotse.antraege': JSON.stringify({ v: 1, a: { x: { v: 'Zyxwq' } } }) })], ['Check: nur zwei Erwachsene', fall('b2', '', { 'lotse.state': JSON.stringify({ s: { adults: 2, kids: 0, bezug: {} }, p: {}, e: false }) })], ['Check: nur „Allein“ beantwortet', fall('b2', '', { 'lotse.state': JSON.stringify({ s: { adults: 1, bezug: {} }, p: {}, e: false, sf: { pos: 'kids', ja: ['adults'] } }) })], ['Check: nur Name der Person', fall('b2', '', { 'lotse.state': JSON.stringify({ s: { adults: 1, bezug: {} }, p: { name: 'Zyxwq' }, e: false }) })]]);
   for (const [was, b] of ZWEI) {
     const mem = speicher([fall('a1', 'Fall Mira', { 'lotse.state': CHECK }), b], { 'lotse.rsAnsicht': '1' }), s = await start(mem); await zurueck(s);
     ck('zweiter Vorgang, ' + was + ': Rückweg ohne PIN bleibt zu', mem['lotse.rsAnsicht'] === '1' && !s.w.SoloBeratung.an(), mem['lotse.rsAnsicht']);
@@ -34,7 +34,7 @@ const inhalt = (k) => (k === 'lotse.state' ? CHECK : k === 'lotse.fallnotiz' ? '
   }
   // ---------- leerer Vorgang geöffnet, ein Fall mit Inhalt daneben: Einschalten nur mit PIN; Rückweg mit PIN fragt die PIN ----------
   { const mem = speicher([fall('a1', 'Fall Mira', { 'lotse.state': CHECK })]); let s = await start(mem);
-    ck('Vorbedingung: leerer Vorgang geöffnet', s.w.__solo.aktiv().id !== 'a1'.padStart(12, '0')); s.$('rsAnBtn').click(); await K.warte(80);
+    ck('Vorbedingung: leerer Vorgang geöffnet', s.w.__solo.aktiv() !== 'Fall Mira'); s.$('rsAnBtn').click(); await K.warte(80);
     ck('leer geöffnet, anderer Fall mit Inhalt: zuerst PIN festlegen', mem['lotse.rsAnsicht'] !== '1' && !!s.$('vgPin1'));
     s.$('vgPin1').value = s.$('vgPin2').value = '482915'; K.submit(s, s.$('vgPinForm')); await K.bis(() => mem['lotse.rsAnsicht'] === '1', 20000); await zurueck(s);
     ck('mit PIN: Rückweg fragt die PIN', mem['lotse.rsAnsicht'] === '1' && !s.$('rsPinForm').hidden);

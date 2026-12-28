@@ -95,6 +95,7 @@ node test/test-kette-tresor.js
 node test/test-kette-leeren.js
 node test/test-kette-start.js
 node test/test-kette-antraege.js
+node test/test-kette-quelle-gilt.js
 node test/test-reise-eingaben.js
 node test/test-kette-absender.js
 node test/test-kette-bescheid-abgleich.js
@@ -113,6 +114,7 @@ node test/test-arbeitsplatz.js
 node test/test-fachsprache.js
 node test/test-pc-ansicht.js
 node test/test-rs-leerer-vorgang.js
+node test/test-rs-meldungen.js
 node test/test-check-rueckwege.js
 node test/test-kinderzahl.js
 node test/test-ausfuellhilfe-dom.js

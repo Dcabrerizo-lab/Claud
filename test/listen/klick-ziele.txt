@@ -1,0 +1,2 @@
+# Jeder Klick ans richtige Ziel (Auftrag David 27.12.2026). Läuft in .github/workflows/klick-ziele.yml (Job „klick“) in zwölf Teilen (--teil k/12), am Stück über eine Stunde.
+node test/test-klick-ziele.js

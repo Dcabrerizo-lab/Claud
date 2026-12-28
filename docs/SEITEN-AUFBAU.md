@@ -34,9 +34,24 @@ Vorgabe David, 25.12.2026. Gilt für jede Seite von SoLo, neue und alte. Der Tes
 
 **Ergebnisseite (Entwurf von David gesehen 28.12.2026):** Überschrift mit Zahl → Kasten „Am meisten bringt dir“ mit dem einzigen Hauptknopf → ein Kasten mit Balken links für alle ernsten Hinweise (auch Entweder-oder) → „Wahrscheinlich (n)“ als offene Liste → „Möglich (n)“ und „Schon vorhanden (n)“ zugeklappt → „Genauer rechnen“ → Tipps → „Wahrscheinlich nicht passend“ → Drucken.
 - Zeile = Name und Betrag, antippen zeigt die ganze Karte. Zuklappen und kürzen, nie weglassen (Test `[erg-inhalt]`, 13 Sprachen).
-- „Möglich“ steht offen, wenn nichts wahrscheinlich ist oder oben eine mögliche Hilfe empfohlen wird.
+- „Möglich“ steht offen, wenn nichts wahrscheinlich ist. Nennt der Kopf eine mögliche Hilfe (Knopf, Überschrift, ernster Hinweis, Entweder-oder), steht nur deren Zeile offen unter „Möglich (n)“, der Rest bleibt zugeklappt unter „Weitere Hilfen (n)“.
+- Ein Vorbehalt („Einkommen eher zu niedrig“) steht schon in der zugeklappten Zeile. Fehlt der Unterhalt, steht das auch klein im Kasten oben.
+- „Am meisten bringt dir“ entfällt, wenn irgendwo auf der Seite ein höherer Betrag steht.
 - Kann eine offene Frage die Einstufung ändern, steht der Satz mit „Genauer rechnen“ auch oben (Test `[genau-oben]`).
 - Zurück aus Antrag oder Erklärung: dieselbe Zeile, dieselbe Stelle (Test `[erg-rueckweg]`). Am PC steht die Liste links, rechts die gewählte Hilfe.
+
+**„Zurück“ im Leistungs-Check (28.12.2026, Test `[zurueck-verlauf]`):** ein einziger Stapel der besuchten Seiten (`spur` in `src/schritte.js`), „Zurück“ nimmt immer die oberste weg. Knopf und Browser-Zurück tun dasselbe.
+
+| Man ist auf … | „Zurück“ führt … |
+|---|---|
+| einer Frage, nacheinander beantwortet (auch nachgeholt) | zur Frage, von der man kam |
+| dem Ergebnis | zur Übersicht „Deine Angaben“ |
+| der Übersicht | zur letzten Frage der Reihenfolge, von dort Frage für Frage bis zur ersten |
+| einer Frage, mit „ändern“ aus der Übersicht geöffnet | genau einmal zur Übersicht, an dieselbe Zeile |
+| einem Abschnitt aus der Seitenliste (PC) | zur Seite, von der man kam |
+| einer Frage über „Jetzt angeben“ oder „Genauer rechnen“ | zum Ergebnis |
+| der ersten Frage | kein Zurück-Knopf; hinaus auf dem Weg, auf dem man hereinkam |
+| einer Frage nach dem Neuladen | zur Frage davor in der festen Reihenfolge |
 
 **Gleiche Wörter:** Weiter · Zurück · ändern · Später · Antrag ausfüllen · Mein Ordner · Fristen · Meine Anträge · wahrscheinlich / möglich.
 

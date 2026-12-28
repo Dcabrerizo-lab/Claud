@@ -15,10 +15,12 @@ var Schritte = (function () {
   var geladenJa = false; // gespeicherte Antworten geladen: auch „Allein“ (wie die Voreinstellung) ist beantwortet und bleibt beim Neuladen (Prüfer-Fund 27.12.2026)
   var pos = '';          // aktuelle Frage (id), 'uebersicht' oder 'ergebnis'
   var ja = {};           // beantwortete Fragen
-  var zurUeb = false;    // nach „ändern“ zurück zur Übersicht
-  var nurB = '', vonPos = '', eingabe = null; // „ändern“ an einem Abschnitt: sein Kürzel und die Seite davor; Prüfung der getippten Zahl
+  // „Zurück“ hat EINEN Zustand (Regel: docs/SEITEN-AUFBAU.md, Test [zurueck-verlauf]): spur = die Seiten vor der jetzigen, wie ein Stapel. „Zurück“ nimmt immer die oberste weg, darum kann es
+  // nicht im Kreis laufen. Einträge: Frage (id), 'uebersicht', 'ergebnis' oder 'abschnitt/<Kürzel>'. null = neu geladen: die beantworteten Fragen davor in fester Reihenfolge (spurDa).
+  var spur = null, nachgeholt = {}; // nachgeholt: frühere Frage, die erst durch eine spätere Antwort wichtig wurde; danach nicht noch einmal durch alle folgenden
+  var uebY = 0;          // so weit war die Übersicht gerollt, als „ändern“ angetippt wurde
+  var nurB = '', eingabe = null; // „ändern“ an einem Abschnitt: sein Kürzel; Prüfung der getippten Zahl
   var warnOk = '';       // ungewöhnliche Zahl einmal bestätigt
-  var nachgefragt = {};  // frühere Frage, die erst durch eine spätere Antwort wichtig wurde: von welcher Frage sie kam. „Zurück“ führt dorthin (Test [nachgefragt])
   var zurErg = null;     // „Jetzt angeben“ im Ergebnis: { ids: mögliche Fragen, offen(id, s) } – danach zurück zum Ergebnis
   var VERZ = 250;        // ms: gewählte Antwort kurz zeigen, dann weiter
   // Kurzer Kern (Benchmark 1.12.2026, GOV.UK „nur fragen, was nötig ist“; nur SoLo, nicht die Pflege-Variante: ctx.kurz):
@@ -323,18 +325,32 @@ var Schritte = (function () {
     // Kurzer Kern: nach „Genauer rechnen“ nur die offenen Fragen (beantwortete nicht noch einmal); am Ende offene frühere Fragen
     // (z. B. erst durch eine spätere Antwort wirksam), dann gleich das Ergebnis (die Übersicht bleibt über „Zurück“ erreichbar)
     if (kurz && tief) l = l.filter(function (f) { return !ja[f.id] || f.id === id; });
-    if (nachgefragt[id]) return ersteOffene() || 'ergebnis'; // nachgeholte frühere Frage beantwortet: nicht noch einmal durch alle folgenden
+    if (nachgeholt[id]) return ersteOffene() || 'ergebnis'; // nachgeholte frühere Frage beantwortet: nicht noch einmal durch alle folgenden
     for (var k = 0; k < l.length; k++) if (l[k].id === id) i = k;
     var ende = kurz ? ersteOffene() || 'ergebnis' : 'uebersicht';
     if (i < 0) { var all = FRAGEN.map(function (f) { return f.id; }), p = all.indexOf(id); l = l.filter(function (f) { return all.indexOf(f.id) > p; }); return l[0] ? l[0].id : ende; }
     return l[i + 1] ? l[i + 1].id : ende;
   }
-  function vorige(id) {
-    var l = liste(), von = nachgefragt[id]; if (von && l.some(function (f) { return f.id === von; })) return von;
-    if (id === 'uebersicht' || id === 'ergebnis') return l.length ? l[l.length - 1].id : '';
-    var all = FRAGEN.map(function (f) { return f.id; }), p = all.indexOf(id);
-    var v = l.filter(function (f) { return all.indexOf(f.id) < p; });
-    return v.length ? v[v.length - 1].id : '';
+  // ----- „Zurück“ -----
+  function gibts(id) { return !fr(id) || liste().some(function (f) { return f.id === id; }); } // Frage noch wichtig? Andere Seiten gibt es immer
+  function spurDa() { if (spur) return; var all = FRAGEN.map(function (f) { return f.id; }), p = all.indexOf(pos); spur = p < 0 ? [] : liste().map(function (f) { return f.id; }).filter(function (x) { return all.indexOf(x) < p; }); }
+  function merke(id) { spurDa(); var i = spur.indexOf(id); if (i >= 0) spur.length = i; spur.push(id); }
+  function hier() { return pos === 'uebersicht' && nurB ? 'abschnitt/' + nurB : pos; }
+  function ausUebersicht() { spurDa(); return spur.indexOf('uebersicht') >= 0; } // „ändern“ in der Übersicht: nach der Antwort wieder dorthin
+  // Wohin führt „Zurück“? '' = nirgends (erste Frage: hinaus auf dem Weg, auf dem man hereinkam)
+  function davor() {
+    if (pos === 'ergebnis') return 'uebersicht';
+    if (pos === 'uebersicht' && !nurB) { var l = liste(); return l.length ? l[l.length - 1].id : ''; }
+    spurDa(); for (var k = spur.length - 1; k >= 0; k--) if (gibts(spur[k])) return spur[k];
+    return '';
+  }
+  function zurueck() {
+    var ziel = davor(), von = pos; if (!ziel) return;
+    if (pos === 'ergebnis') spur = [];
+    else if (pos === 'uebersicht' && !nurB) spur = liste().map(function (f) { return f.id; }).slice(0, -1); // aus der Übersicht: letzte Frage, von dort normal weiter zurück
+    else spur.length = spur.lastIndexOf(ziel);
+    if (nurB && spur.indexOf('abschnitt/' + nurB) < 0) nurB = ''; // den Abschnitt verlassen
+    if (ziel === 'uebersicht' || ziel.indexOf('abschnitt/') === 0) { nurB = ziel === 'uebersicht' ? '' : ziel.slice(10); geheZu('uebersicht'); if (fr(von)) zeileZeigen(von); } else geheZu(ziel);
   }
   function ersteOffene() { var l = liste().filter(function (f) { return !ja[f.id]; }); return l[0] ? l[0].id : ''; }
   // „Jetzt angeben“ (Ergebnis, Karte „Möglich · Angaben fehlen“): nächste der gewünschten Fragen, die gezeigt wird und noch offen ist
@@ -345,23 +361,42 @@ var Schritte = (function () {
   }
   function weiter(id) {
     warnOk = '';
-    if (zurErg) { var nx = angebenNaechste(id); pos = nx || 'ergebnis'; var fertig = !nx, z = zurErg; if (fertig) zurErg = null; ctx.speichern(); render(true); if (fertig && z.zurueck) z.zurueck(); return; }
-    if (nurB) pos = (liste().filter(function (f) { return f.b === nurB && !ja[f.id]; })[0] || { id: 'uebersicht' }).id;
-    else if (zurUeb) { var o = ersteOffene(); pos = o || 'uebersicht'; if (!o) zurUeb = false; }
-    else { pos = naechste(id); if (fr(pos) && (nachgefragt[id] || FRAGEN.indexOf(fr(pos)) < FRAGEN.indexOf(fr(id)))) nachgefragt[pos] = id; else delete nachgefragt[pos]; }
+    if (zurErg) { var nx = angebenNaechste(id); if (nx) merke(id); else spur = []; pos = nx || 'ergebnis'; var fertig = !nx, z = zurErg; if (fertig) zurErg = null; ctx.speichern(); render(true); if (fertig && z.zurueck) z.zurueck(); return; }
+    var o;
+    if (nurB) { // Abschnitt: seine offenen Fragen, dann seine Übersicht
+      o = (liste().filter(function (f) { return f.b === nurB && !ja[f.id]; })[0] || {}).id;
+      if (o) merke(id); else { spurDa(); var a = spur.indexOf('abschnitt/' + nurB); if (a >= 0) spur.length = a; }
+      pos = o || 'uebersicht';
+    } else if (ausUebersicht()) { o = ersteOffene(); if (o) merke(id); else spur = []; pos = o || 'uebersicht'; }
+    else {
+      var n = naechste(id); if (fr(n) && (nachgeholt[id] || FRAGEN.indexOf(fr(n)) < FRAGEN.indexOf(fr(id)))) nachgeholt[n] = true; else delete nachgeholt[n];
+      merke(id); pos = n; spur = fr(n) ? spur.filter(function (x) { return x !== n; }) : [];
+    }
     ctx.speichern(); render(true);
   }
   // Eine getippte, noch nicht mit „Weiter“ bestätigte Zahl geht beim Wechsel nicht verloren (Prüfer-Fund R1): gültig → übernehmen, ungültig → Hinweis am Feld und bleiben;
   // beim zweiten Tippen mit demselben Inhalt geht es trotzdem weiter (keine Sackgasse), die ungültige Eingabe zählt dann nicht
   function darfWeg() { return !eingabe || !box || !box.querySelector('#sfIn') || eingabe(); }
   // „ändern“ an einem Abschnitt (PC): alle seine Fragen mit Antwort; danach zurück dahin, wo man war
-  function abschnittZu() { nurB = ''; zurUeb = false; }
-  function abschnittWeiter() { var von = vonPos, o = ersteOffene(); abschnittZu(); geheZu(von === 'ergebnis' && !o ? 'ergebnis' : o || 'uebersicht'); }
+  function abschnittWeiter() {
+    spurDa(); var von = spur[spur.length - 1], o = ersteOffene();
+    if (o) spur.push(hier()); else spur = []; nurB = ''; uebY = 0; geheZu(o || (von === 'ergebnis' ? 'ergebnis' : 'uebersicht'));
+  }
+  // Aus einer mit „ändern“ geöffneten Frage zurück: dieselbe Zeile der Übersicht, nicht oben (Fund 28.12.2026, Test [klick-ziele])
+  function zeileZeigen(id) {
+    var y = uebY, los = function () {
+      var b = pos === 'uebersicht' && box && box.querySelector('[data-aendern="' + id + '"]'); if (!b) return;
+      for (var d = b.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+      try { b.focus({ preventScroll: true }); window.scrollTo(0, y); } catch (e) { b.focus(); }
+    };
+    los(); setTimeout(los, 60); // die Schritte links (PC) zeichnen sich erst danach
+  }
   function geheZu(p, fokus) {
-    if (nurB && p !== 'uebersicht' && !(fr(p) && fr(p).b === nurB)) abschnittZu();
+    if (nurB && p !== 'uebersicht' && !(fr(p) && fr(p).b === nurB)) nurB = '';
     var z = null; // „Jetzt angeben“: endet beim Ergebnis (dann zurueck()) oder bei einer anderen Frage („ändern“, Zurück)
     if (zurErg && (p === 'ergebnis' || zurErg.ids.indexOf(p) < 0)) { if (p === 'ergebnis') z = zurErg; zurErg = null; }
-    pos = p; warnOk = ''; ctx.speichern(); render(fokus !== false); if (z && z.zurueck) z.zurueck(); }
+    pos = p; if (spur) { var h = hier(); spur = spur.filter(function (x) { return x !== h; }); } // jede Seite steht höchstens einmal im Stapel
+    warnOk = ''; ctx.speichern(); render(fokus !== false); if (z && z.zurueck) z.zurueck(); }
 
   // ---------- Darstellung ----------
   function knopf(cls, txt, attrs) {
@@ -463,7 +498,7 @@ var Schritte = (function () {
     // Fortschritt: im kurzen Kern geschätzte Restzeit (Benchmark Nr. 11), sonst „Teil x von y“ (Pflege-Variante unverändert)
     var tl = kurz ? restZeit(f) : teil(f);
     var bereich = (kurz ? tl.txt + ' · ' : tl.n ? t('sf.teil', { n: tl.n, m: tl.m }) + ' · ' : '') + t('sf.b.' + f.b) + (f.wer && f.wer(s) ? ' · ' + f.wer(s) : '');
-    var h = kopf(zurErg ? 'ergebnis' : nurB ? 'uebersicht' : vorige(f.id) || (zurUeb ? 'uebersicht' : ''), bereich, tl.anteil) +
+    var h = kopf(davor(), bereich, tl.anteil) +
       '<h2 class="es-q" id="sfFrage" tabindex="-1">' + esc(t(wert(f, s, f.q))) + '</h2>' +
       (f.info && f.info(s) ? '<p class="es-h sf-info"><strong>' + esc(f.info(s)) + '</strong></p>' : '') + (f.tipp ? '<p class="es-h sf-tipp">' + esc(t(wert(f, s, f.tipp))) + '</p>' : '') + hilfe(wert(f, s, f.h));
     if (f.art === 'wahl') {
@@ -497,7 +532,7 @@ var Schritte = (function () {
     }
     // Erste Frage: „Das hilft beim Ausfüllen“ zum Aufklappen (kein eigener Bildschirm) und der Kurze Check für einen Menschen mit Behinderung
     // (früher dritte Karte der Wegwahl; Klick behandelt src/app.js über die Klasse einfach-start)
-    if (kurz && !vorige(f.id) && !zurUeb) {
+    if (kurz && !davor()) {
       h += '<details class="sf-hilfe sf-brauchst"><summary>' + esc(t('sf.brauchst.h')) + '</summary><ul>' +
         ['sf.brauchst.1', 'sf.brauchst.2', 'sf.brauchst.3', 'sf.brauchst.4'].map(function (k) { return '<li>' + esc(t(k)) + '</li>'; }).join('') + '</ul><p>' + esc(t('sf.brauchst.t')) + '</p></details>' +
         '<p class="es-link sf-kurz-start">' + knopf('linkbtn einfach-start', esc(t('einfach.btn')), ' id="sfKurzStart"') + '</p>';
@@ -508,7 +543,7 @@ var Schritte = (function () {
 
   function binden(f) {
     var s = S(), q = function (sel) { return box.querySelector(sel); }; eingabe = null; if (f.id === 'kids') kidsMerken();
-    var zb = q('#sfZurueck'); if (zb) zb.addEventListener('click', function () { if (darfWeg()) geheZu(zb.getAttribute('data-zu')); });
+    var zb = q('#sfZurueck'); if (zb) zb.addEventListener('click', function () { if (darfWeg()) zurueck(); });
     if (f.art === 'wahl') {
       var o = opts(f, s), weg2 = false;
       box.querySelectorAll('[data-i]').forEach(function (b) {
@@ -584,7 +619,7 @@ var Schritte = (function () {
   }
   function renderUebersicht() {
     var kurzUeb = !!ctx.angabenKurz; eingabe = null;
-    var s = S(), l = liste().filter(function (f) { return !nurB || f.b === nurB; }), h = kopf(nurB ? vonPos || 'uebersicht' : vorige('uebersicht'), '') +
+    var s = S(), l = liste().filter(function (f) { return !nurB || f.b === nurB; }), h = kopf(davor(), '') +
       '<h2 class="es-q" id="sfFrage" tabindex="-1">' + esc(t('sf.ueb.h')) + '</h2>' + (kurzUeb ? '' : '<p class="es-h">' + esc(t('sf.ueb.t')) + '</p>');
     var bereiche = [];
     l.forEach(function (f) { if (bereiche.indexOf(f.b) < 0) bereiche.push(f.b); });
@@ -619,21 +654,23 @@ var Schritte = (function () {
         '<details class="mehr sf-ueb-alle"><summary>' + esc(t('sux.ueb.aendern')) + (rtl ? '' : '<span aria-hidden="true"> ›</span>') + '</summary>' + karten + '</details>';
     } else h += karten + weiter;
     box.innerHTML = h;
-    var zb = box.querySelector('#sfZurueck'); if (zb) zb.addEventListener('click', function () { geheZu(zb.getAttribute('data-zu')); });
-    box.querySelectorAll('[data-aendern]').forEach(function (b) { b.addEventListener('click', function () { zurUeb = true; geheZu(b.getAttribute('data-aendern')); }); });
-    box.querySelector('#sfErgebnis').addEventListener('click', function () { if (nurB) abschnittWeiter(); else geheZu('ergebnis'); });
+    var zb = box.querySelector('#sfZurueck'); if (zb) zb.addEventListener('click', zurueck);
+    box.querySelectorAll('[data-aendern]').forEach(function (b) { b.addEventListener('click', function () { if (nurB) { spurDa(); spur.push(hier()); } else spur = ['uebersicht']; uebY = window.scrollY || 0; geheZu(b.getAttribute('data-aendern')); }); });
+    box.querySelector('#sfErgebnis').addEventListener('click', function () { if (nurB) abschnittWeiter(); else { spur = []; geheZu('ergebnis'); } });
   }
 
   function renderErgebnis() {
     box.innerHTML = '<div class="pa-kopf sf-kopf"><div class="pa-zeile nav-kopf">' + zurKnopf() + '</div></div>';
-    box.querySelector('#sfZurueck').addEventListener('click', function () { geheZu('uebersicht'); });
+    box.querySelector('#sfZurueck').addEventListener('click', zurueck);
   }
   // Erstes Ergebnis nach dem kurzen Kern: „Genauer rechnen“ stellt die übrigen Fragen (die Karten zeigen ohne sie schon die vorsichtige Seite). Der Kasten steht unter
   // den Listen (#ergGenau, src/app.js kartenHtml). Kann eine offene Frage die Einstufung einer Hilfe ändern, steht der Satz auch oben (#genauOben, 28.12.2026)
   function genauZeigen() {
     var z = document.getElementById('ergGenau'), o = document.getElementById('genauOben'), ot = kurz && weg === 'schritt' && pos === 'ergebnis' ? offeneTief() : [];
-    var satz = esc(ot.length === 1 ? t('sf.genau.t1') : t('sf.genau.t', { n: ot.length })), oben = ot.length > 0 && unsicher(ot);
-    var los = function () { tief = true; var f = offeneTief()[0]; geheZu(f ? f.id : 'ergebnis'); };
+    var satz = esc(ot.length === 1 ? t('sf.genau.t1') : t('sf.genau.t', { n: ot.length })), schon = document.getElementById('naechstUnterhalt');
+    // Steht der offene Unterhalt schon im Kasten „Nächster Schritt“, nennt ihn die Zeile oben nicht noch einmal
+    var rest = schon ? ot.filter(function (f) { return f.id !== 'unterhalt'; }) : ot, oben = rest.length > 0 && unsicher(rest);
+    var los = function () { tief = true; var f = offeneTief()[0]; spur = f ? ['ergebnis'] : []; geheZu(f ? f.id : 'ergebnis'); };
     if (z) {
       z.hidden = !ot.length; z.innerHTML = ot.length ? '<div class="sf-genau"><p>' + satz + '</p>' + knopf('btn ghost', esc(t('sf.genau.btn')), ' id="sfGenau"') + '</div>' : '';
       if (ot.length) z.querySelector('#sfGenau').addEventListener('click', los);
@@ -670,7 +707,7 @@ var Schritte = (function () {
       return;
     } else {
       if (pos !== 'uebersicht' && pos !== 'ergebnis') { var f = fr(pos); if (!f || !aktiv(f, S())) pos = ''; }
-      if (!pos) pos = ersteOffene() || (kurz ? 'ergebnis' : 'uebersicht');
+      if (!pos) spur = null; if (!pos) pos = ersteOffene() || (kurz ? 'ergebnis' : 'uebersicht');
       if (pos === 'uebersicht') renderUebersicht();
       else if (pos === 'ergebnis') renderErgebnis();
       else renderFrage(fr(pos));
@@ -690,7 +727,7 @@ var Schritte = (function () {
   }
 
   function setzeWeg(w, fokus) {
-    wegFrei = false; nurB = '';
+    wegFrei = false; nurB = ''; spur = null;
     weg = w === 'schritt' || w === 'alles' ? w : ''; zurErg = null;
     if (ctx.wegSpeichern) ctx.wegSpeichern(weg);
     render(false);
@@ -721,9 +758,10 @@ var Schritte = (function () {
     // Stand des Ablaufs (im Vorgang gespeichert, in lotse.state als Feld sf)
     // k: Haken der Sammelfrage, t: „Genauer rechnen“ gewählt (alte Stände ohne k/t: Haken folgen aus den Angaben)
     stand: function () { var o = { pos: pos, ja: Object.keys(ja).filter(function (k) { return ja[k]; }) }; if (kurz) { var kk = Object.keys(km).filter(function (k) { return km[k]; }); if (kk.length) o.k = kk; if (tief) o.t = 1; } return o; },
+    plzNeu: function () { ['plzPick', 'plzOrt', 'mietstufe', 'bundesland'].forEach(function (k) { delete ja[k]; }); }, // andere Postleitzahl (Formular, Übernahme aus einem Antrag): Ort und Stufe neu fragen
     beantworten: function (ids) { ids.forEach(function (k) { if (fr(k)) ja[k] = true; }); }, // Angaben aus einem Antrag übernommen (src/akte-check-app.js): nur diese Fragen gelten als beantwortet
     laden: function (d) {
-      ja = {}; nachgefragt = {}; geladenJa = false; pos = ''; zurUeb = false; nurB = ''; eingabe = null; warnOk = ''; km = {}; tief = false; zurErg = null;
+      ja = {}; spur = null; nachgeholt = {}; geladenJa = false; pos = ''; nurB = ''; eingabe = null; warnOk = ''; km = {}; tief = false; zurErg = null;
       if (d && typeof d === 'object') {
         if (Array.isArray(d.k)) d.k.forEach(function (k) { if (typeof k === 'string' && MERK[k]) km[k] = true; });
         tief = d.t === 1;
@@ -750,16 +788,21 @@ var Schritte = (function () {
       liste().forEach(function (f) { var x = aus.filter(function (y) { return y.b === f.b; })[0]; if (!x) aus.push(x = { b: f.b, titel: t('sf.b.' + f.b), ziel: f.id, offen: 0, werte: [] }); if (!ja[f.id]) x.offen++; else if (!leer(f, s) && s[f.id] !== 'nein') { var v = kurzWert(f, s); if (v) x.werte.push(v); } });
       return aus.map(function (x) { return { b: x.b, titel: x.titel, ziel: x.ziel, stand: (nurB || (f0 && f0.b)) === x.b ? 'jetzt' : x.offen ? 'offen' : 'fertig', text: x.offen ? '' : x.werte.slice(0, 2).join(' · ') }; });
     },
-    aendern: function (id) { if (!fr(id) || !darfWeg()) return; if (!nurB) vonPos = pos; nurB = fr(id).b; zurUeb = true; geheZu('uebersicht'); },
-    uebersicht: function () { if (!darfWeg()) return; abschnittZu(); geheZu('uebersicht'); },
+    aendern: function (id) { if (!fr(id) || !darfWeg()) return; 
+      spurDa(); if (nurB) { var i = spur.indexOf('abschnitt/' + nurB); if (pos !== 'uebersicht' && i >= 0) spur.length = i; } else if (fr(pos)) merke(pos); else spur = [pos]; // zurück zur Seite, von der man kam
+      nurB = fr(id).b; geheZu('uebersicht');
+    },
+    uebersicht: function () { if (!darfWeg()) return; nurB = ''; spur = []; geheZu('uebersicht'); },
     // „Jetzt angeben“ im Ergebnis: springt zur ersten gezeigten, noch offenen Frage aus ids (Reihenfolge wie im Ablauf), fragt die übrigen
     // offenen davon nacheinander und kehrt danach zum Ergebnis zurück (zurueck() danach, z. B. Karte zeigen). false: keine passende Frage.
     angeben: function (ids, offen, zurueck) {
       if (weg !== 'schritt' || (ctx.kurzAn && ctx.kurzAn())) return false;
-      zurErg = { ids: ids, offen: offen || function () { return true; }, zurueck: zurueck };
+      // Postleitzahl: den Ort (und die Mietenstufe) gleich mit abfragen, wenn sie dadurch offen sind
+      var mit = ids.indexOf('plz') >= 0 ? ['plzOrt', 'plzPick', 'mietstufe', 'bundesland'] : [], o0 = offen || function () { return true; };
+      zurErg = { ids: ids.concat(mit), offen: function (id, s) { return ids.indexOf(id) < 0 ? !ja[id] : o0(id, s); }, zurueck: zurueck };
       var ziel = angebenNaechste('') || (liste().filter(function (f) { return ids.indexOf(f.id) >= 0; })[0] || {}).id;
       if (!ziel) { zurErg = null; return false; }
-      zurUeb = false; geheZu(ziel); return true;
+      if (fr(pos)) merke(pos); else spur = [pos === 'uebersicht' ? hier() : 'ergebnis']; geheZu(ziel); return true;
     },
     kannAngeben: function (ids) { return weg === 'schritt' && !(ctx.kurzAn && ctx.kurzAn()) && liste().some(function (f) { return ids.indexOf(f.id) >= 0; }); },
     kurz: function () { return kurz; }, genauZeigen: function () { if (ctx) genauZeigen(); },

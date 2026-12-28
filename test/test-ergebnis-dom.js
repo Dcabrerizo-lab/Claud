@@ -135,6 +135,16 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
     check(name + 'keine Skriptfehler', errors.length === 0, errors.join(' | '));
   }
 
+  { // [erg-kasten] „Am meisten bringt dir“ nie kleiner als eine Zeile darunter, auch wenn der Vergleich der zwei Wege offen ist (Prüfer 28.12.2026: Kindergeld 1.295 € oben, Kinderzuschlag bis 1.490 € darunter)
+    const euro = (x) => Math.max(0, ...(x.match(/\d[\d.]*(?=\s*€)/g) || []).map((y) => Number(y.replace(/\./g, '')))); let hoeher = 0;
+    for (const brutto of [1000, 1250, 1500]) for (const miete of [600, 1500, 2500]) for (const u of ['', 300]) {
+      ({ w, d, errors } = app({ 'lotse.ack': '1', 'lotse.checkWeg': 'alles', 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { kids: 5, kidsU6: 1, ek1Brutto: brutto, ek1Netto: Math.round(brutto * 0.75), miete, vermoegen: 0, unterhalt: u }), e: true }) })); await warte(20);
+      const satz = kopfSatz(d), max = Math.max(...[...d.querySelectorAll('.erg-h + .erg-liste .h2-b, #gr-vielleicht .h2-b')].map((x) => euro(x.textContent))); if (max > 5 * 259) hoeher++;
+      check('[erg-kasten] 5 Kinder, ' + [brutto, miete, u].join('/') + ': kein kleinerer Betrag als „am meisten“', !/Am meisten/.test(satz) || /mindestens/.test(satz) || euro(satz) >= max, satz + ' / ' + max);
+    }
+    check('[erg-kasten] Vorbedingung: Kinderzuschlag über dem Kindergeld kam vor', hoeher > 0, hoeher);
+  }
+
   { // [unterhalt-bis] Kinderzuschlag ohne Betrag: keine Summe „bis …“, kein „Am meisten bringt dir“ mit einer kleineren Leistung; „Lohnt sich mehr Arbeit?“ nennt die offene Angabe
     for (const u of ['', 0]) {
       ({ w, d, errors } = app({ 'lotse.ack': '1', 'lotse.checkWeg': 'alles', 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { kids: 2, kidsU6: 0, ek1Brutto: 1040, ek1Netto: 800, miete: 700, heizkosten: 0, vermoegen: 1000, unterhalt: u }), e: true }) })); await warte(30);
