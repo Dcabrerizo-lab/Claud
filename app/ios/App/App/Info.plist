@@ -32,7 +32,7 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<!-- SoLo-Datei (.solo) mit SoLo öffnen (Mail, Messenger, Dateien-App). Eigener Dateityp, nur die Endung .solo.
 	     LSSupportsOpeningDocumentsInPlace = false: iOS legt eine Kopie in Documents/Inbox an; SoLo liest sie über den vorhandenen
-	     Weg mit PIN-Abfrage (src/weitergabe.js nativInit) und löscht die Kopie danach. Kein Zugriff auf andere Dateien. -->
+	     Weg mit Code-Abfrage (src/weitergabe.js nativInit) und löscht die Kopie danach. Kein Zugriff auf andere Dateien. -->
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>

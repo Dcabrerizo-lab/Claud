@@ -6,9 +6,9 @@
 //   Vergleiche umkehren (=== ↔ !==, < ↔ >=, > ↔ <=), Bedingungen negieren (if (x) → if (!(x))), && ↔ ||, Werte vertauschen (true ↔ false, 0 ↔ 1)
 // Ablauf: Kopie des Projekts in einen Temp-Ordner (node_modules, content, app verlinkt) → je Fehler: Datei ändern, alle drei Fassungen neu
 // bauen, Ablauf-Tests parallel laufen lassen (test/test-kette-*.js, test/test-weitergabe-*.js, test/test-zufallsreisen.js, test/test-grundregeln.js
-// und die Oberflächen-Tests (JSDOM) genau dieser Module: Fristen, Vorgänge/PIN, Vorgangswechsel, Klient-Blatt, Gesprächsansicht, Profi, Ansicht für
+// und die Oberflächen-Tests (JSDOM) genau dieser Module: Fristen, Vorgänge, Vorgangswechsel, Klient-Blatt, Gesprächsansicht, Profi, Ansicht für
 // Ratsuchende – seit 14.12.2026, Issue #357: sie bedienen dieselben Abläufe über die Oberfläche und fanden Fehler, die die Ketten-Tests nicht sahen;
-// dazu die schnellen Modultests von Fristen und Vorgängen: test-fristen, test-fristen-sprachneutral, test-vorgaenge, test-vorgang-pin, je unter 2 s).
+// dazu die schnellen Modultests von Fristen und Vorgängen: test-fristen, test-fristen-sprachneutral, test-vorgaenge, je unter 2 s).
 // Seit 19.12.2026 auch die übrigen Tests genau dieser Module, die vorher fehlten: vorgang-speichern, weitergabe, fri-wort-alt,
 // dazu die Modultests test-kette-{tresor-schutz,klient-modul,fristen-modul,weitergabe-modul} (Vollerhebung 18.12.2026 zählte deshalb Fehler als unentdeckt, die ein vorhandener Test findet).
 // Seit 21.12.2026 (Issue #409) für Fehler in erweiterungen/vorschau.js zusätzlich die Tests der Prüfrunden 8 und 9, Miet-Frage und Bescheid-Fehlerarten
@@ -189,7 +189,7 @@ for (const e of fs.readdirSync(ROOT)) {
   if (LINK.has(e)) { if (e !== '.git') fs.symlinkSync(path.join(ROOT, e), path.join(tmp, e)); continue; }
   fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true });
 }
-const ABLAUF_TESTS = /^test-(kette-.*|weitergabe-.*|zufallsreisen|grundregeln|fristen-dom|fristen|fristen-sprachneutral|vorgaenge|vorgang-pin|vorgaenge-app|vorgang-pin-dom|vorgang-wechsel-dom|vorgang-speichern|weitergabe|fri-wort-alt|klient-dom|gespraech-dom|profi-dom|ansicht-ratsuchende|ansicht-rs-leck|statistik-dom)\.js$/;
+const ABLAUF_TESTS = /^test-(kette-.*|weitergabe-.*|zufallsreisen|grundregeln|fristen-dom|fristen|fristen-sprachneutral|vorgaenge|vorgaenge-app|vorgang-wechsel-dom|vorgang-speichern|weitergabe|fri-wort-alt|klient-dom|gespraech-dom|profi-dom|ansicht-ratsuchende|ansicht-rs-leck|statistik-dom)\.js$/;
 // Nachtests je Datei (kurze zuerst): „Datei“ oder „Datei Argument“ (Teil eines langen Tests); eigenes, längeres Zeitlimit
 // src/antragsweg-app.js verbindet Antrag und App: Das sehen nur Tests in der gebauten App, die meisten im echten Browser (vorher prüfte es hier keiner: 2 von 13 im Lauf 52188906327)
 const NACHTESTS = { 'src/antragsweg-app.js': ['test-antraege-einbau.js', 'test-gericht-schalter.js', 'test-formular-stand.js', 'test-akte-check-app.js', 'test-ort-geheim.js', 'test-antrag-wahl-browser.js', 'test-antrag-vorab-browser.js', 'test-belege-browser.js', 'test-antragsweg-app-browser.js', 'test-ort-geheim-browser.js', 'test-antraege-einbau-browser.js'],

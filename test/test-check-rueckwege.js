@@ -86,11 +86,19 @@ const BASIS = { adults: 1, kids: 0, kidsU6: 0, kids14: 0, young: 0, ek1Art: 'loh
     ['Abschnitt aus der Seitenliste bei offener Übersicht', async () => { S.laden({ pos: 'uebersicht', ja: alleJa }); await K.warte(4); S.aendern('miete'); await K.warte(4); ck('[zurueck-verlauf] Vorbedingung: Abschnitt offen', !ganze() && pos() === 'uebersicht'); await klick('#sfZurueck'); ck('[zurueck-verlauf] Abschnitt: „Zurück“ zur Übersicht, von der man kam', ganze()); }],
     ['Abschnitt aus der Seitenliste mitten in den Fragen', async () => { S.laden({ pos: 'miete', ja: alleJa }); await K.warte(4); S.aendern('kids'); await K.warte(4); await klick('#sfZurueck'); ck('[zurueck-verlauf] Abschnitt: „Zurück“ zur Frage, von der man kam', pos() === 'miete', pos()); }],
     ['eigener Abschnitt aus der Seitenliste', async () => { S.laden({ pos: 'miete', ja: alleJa }); await K.warte(4); S.aendern('miete'); await K.warte(4); await klick('#sfZurueck'); ck('[zurueck-verlauf] eigener Abschnitt: „Zurück“ zur Frage', pos() === 'miete', pos()); await klick('#sfWeiter'); ck('[zurueck-verlauf] danach normal weiter, nicht in den Abschnitt', pos() !== 'uebersicht', pos()); }]];
+  // „Jetzt angeben“, dazwischen ein Abschnitt aus der Seitenliste: „Zurück“ und „Weiter“ führen wieder zum Ergebnis (Prüfer-Hinweis 28.12.2026)
+  for (const umweg of ['kids', 'miete', 'vermoegen']) {
+    s.w.__solo.set(KIND); S.laden({ pos: 'ergebnis', ja: alleJa }); await K.warte(4); let fertigGemeldet = 0; S.angeben(['miete'], null, () => { fertigGemeldet++; }); await K.warte(4); S.aendern(umweg); await K.warte(4); const imAbschnitt = pos() === 'uebersicht' && !ganze(); await klick('#sfZurueck'); const wieder = pos(); await klick('#sfWeiter');
+    ck('[zurueck-verlauf] „Jetzt angeben“ → Abschnitt ' + umweg + ' → Zurück → Weiter: Ergebnis', imAbschnitt && wieder === 'miete' && pos() === 'ergebnis' && fertigGemeldet === 1, [imAbschnitt, wieder, pos(), fertigGemeldet]); }
+  { s.w.__solo.set(KIND); S.laden({ pos: 'ergebnis', ja: alleJa }); await K.warte(4); S.angeben(['miete']); await K.warte(4); S.aendern('kids'); await K.warte(4); S.uebersicht(); await K.warte(4); await klick('[data-aendern="miete"]'); await klick('#sfWeiter'); ck('[zurueck-verlauf] Gegenprobe: danach „ändern“ aus der Übersicht führt zur Übersicht, nicht zum Ergebnis', ganze(), pos()); }
   for (const [was, tun] of FEST) { s.w.__solo.set(KIND); await tun(); const f = await nurZurueck(); ck('[zurueck-verlauf] ' + was, !f, f); }
   s.w.__solo.set(KIND); s.w.__solo.speichern(); await K.warte(30); const faelle = [s.w.__solo.vgListe()[0].id]; s.w.__solo.vgAnlegen('Zweiter'); await K.warte(60); s.w.__solo.set(KIND); s.w.__solo.speichern(); await K.warte(30); faelle.push(s.w.__solo.vgListe().map((v) => v.id).find((x) => x !== faelle[0]));
+  // Wirklich neuer Fall über die Oberfläche: __solo.set markiert alles als beantwortet und zeigte einen neuen Fall nie (Prüfer-Hinweis 28.12.2026)
+  let neu = 0, neuNachgeholt = 0; const neuerFall = async () => { s.w.__solo.vgAnlegen('Neu ' + (++neu)); await K.warte(30); s.w.__solo.unterseite('leistungen', ''); await K.warte(10); if (pos() !== 'adults' || S.stand().ja.length) ck('[zurueck-verlauf] neuer Fall: erste Frage, nichts beantwortet', false, [pos(), S.stand().ja]); };
   let gelaufen = 0; const LAEUFE = Number(process.argv[2]) || 24;
   for (let i = 0; i < LAEUFE; i++) {
-    s.w.__solo.set(KIND); S.laden({ pos: ['adults', 'miete', 'uebersicht', 'ergebnis'][i % 4], ja: i % 4 ? alleJa : [] }); await K.warte(4); const spur = [];
+    const frisch = i % 4 === 0; if (frisch) await neuerFall(); else { s.w.__solo.set(KIND); S.laden({ pos: ['miete', 'uebersicht', 'ergebnis'][i % 4 - 1], ja: alleJa }); await K.warte(4); } const spur = [];
+    if (frisch) for (let k = 0, vor = ''; k < (i % 8 ? 12 + rnd(40) : 99) && !fertig(); k++) { const p = pos(); if (vor && alleJa.indexOf(p) < alleJa.indexOf(vor)) neuNachgeholt++; vor = p; await beantworte(p); } // mal bis zum Ende, mal unterwegs, dann alle Bewegungen durcheinander
     for (let n = 4 + rnd(9); n > 0; n--) {
       const d = rnd(100), q = s.d.querySelector('#schritte #sfZurueck'); let art = '';
       if (d < 38) { art = 'weiter'; if (pos() === 'ergebnis') continue; if (pos() === 'uebersicht') await klick('#sfErgebnis'); else await beantworte(pos()); }
@@ -105,7 +113,7 @@ const BASIS = { adults: 1, kids: 0, kidsU6: 0, kids14: 0, young: 0, ek1Art: 'loh
     }
     gelaufen++; const f = await nurZurueck(); if (f) ck('[zurueck-verlauf] Zufallslauf, dann nur „Zurück“', false, { i, was: f.was, spur, alle: f.alle.slice(0, 40), liste: f.liste });
   }
-  ck('[zurueck-verlauf] jede Art von Bewegung kam vor', LAEUFE < 20 || Object.values(ARTEN).every((x) => x > 0), ARTEN); console.log('Zufallsläufe: ' + gelaufen + ' ' + JSON.stringify(ARTEN));
+  ck('[zurueck-verlauf] jede Art von Bewegung kam vor', LAEUFE < 20 || Object.values(ARTEN).every((x) => x > 0), ARTEN); ck('[zurueck-verlauf] wirklich neue Fälle im gemeinsamen Lauf, auch mit nachgeholter Frage', neu >= LAEUFE / 4 && (LAEUFE < 20 || neuNachgeholt > 0), { neu, neuNachgeholt }); console.log('Zufallsläufe: ' + gelaufen + ' ' + JSON.stringify(ARTEN) + ', neue Fälle ' + neu + ', darin nachgeholte Fragen ' + neuNachgeholt);
   // „Jetzt angeben“ für die Postleitzahl fragt den Ort gleich mit
   s.w.__solo.set(Object.assign({}, BASIS, { plz: '90402', mietstufe: '5' })); S.laden({ pos: 'ergebnis', ja: alleJa }); await K.warte(4); S.angeben(['plz']); await K.warte(4); s.$('sfIn').value = '91054'; await klick('#sfWeiter'); ck('[plz-ort-bleibt] „Jetzt angeben“: nach der Postleitzahl kommt die Frage nach dem Ort', pos() === 'plzPick', pos()); await klick(orte()[0]); ck('[plz-ort-bleibt] „Jetzt angeben“: danach zurück zum Ergebnis, Stufe gesetzt', pos() === 'ergebnis' && !!st().mietstufe, [pos(), st().mietstufe]);
   ck('[zurueck-verlauf] mindestens drei Haushalte mit nachgeholter Frage geprüft', mitNachgeholt >= 3, mitNachgeholt);

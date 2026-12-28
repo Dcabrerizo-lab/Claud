@@ -55,8 +55,7 @@ const AUSLOESER = {
   'neuer Vorgang': async (a) => { a.w.__solo.vgAnlegen('Neu ' + (++neuNr)); await warte(30); },
   '„Mein Ordner“': async (a) => { a.klick(a.d.querySelector('button[data-ansicht="ordner"]')); await warte(30); },
   'Angaben löschen': async (a) => { a.w.__solo.loeschen(false); await warte(30); },
-  'alles löschen': async (a) => { a.w.__solo.loeschen(true); await warte(30); },
-  'Sperre': async (a) => { a.w.__solo.sperren(); await warte(30); }
+  'alles löschen': async (a) => { a.w.__solo.loeschen(true); await warte(30); }
 };
 
 (async () => {
@@ -138,7 +137,6 @@ const AUSLOESER = {
     [['src/suche.js', 'Suche.schliessen'], ['src/bausteine.js', 'hilfeSchliessen'], ['src/faelle.js', 'Faelle.zuruecksetzen']].forEach(([d, x]) => {
       if (fs.existsSync(path.join(ROOT, d))) check('blaetterZu kennt die Überlagerung aus ' + d, f.includes(x));
     });
-    check('Sperre schließt die Blätter', /function vgSperrenJetzt\(\) \{[^}]*blaetterZu\(\)/.test(src));
     check('Ansicht für Ratsuchende schließt die Blätter', /function rsSetzen\(an\) \{[\s\S]{0,400}blaetterZu\(\)/.test(src));
     // Davor nur das Merken, ob gerade eingelesen wird (Hinweis „Einlesen abgebrochen“; blaetterZu setzt den Kontoauszug zurück)
     check('Vorgangswechsel/neu/löschen (einleseResteLeeren) schließt die Blätter', /function einleseResteLeeren\(\) \{\s*(?:\/\/[^\n]*\n\s*)*(?:var laeuft = [^\n]*\n\s*)?blaetterZu\(\)/.test(src));

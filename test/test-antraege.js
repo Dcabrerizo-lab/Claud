@@ -215,7 +215,6 @@ function seite(o) {
     s.klick(s.$('friPushBtn'));
     await warte(400);
     ck('[push] Schalter aus: alles gelöscht, nichts neu geplant, gespeichert', s.roh['lotse.fristPush'] === '0' && seiteCalls(s).filter((c) => c[0] === 'schedule').length === nSch && s.w.__plugin.pending.length === 0);
-    ck('[push] Schalter aus: Enddaten-Merker (außerhalb der PIN) gelöscht', !('lotse.fristPushTage' in s.roh), s.roh['lotse.fristPushTage']);
   }
   {
     // Erlaubnis verweigert
@@ -236,15 +235,15 @@ function seite(o) {
     ck('[push] „Nein, danke“: gespeichert (0), Frage weg, keine Erlaubnis geholt', s2.roh['lotse.fristPush'] === '0' && !s2.$('box').querySelector('.fri-push-frage') && !seiteCalls(s2).some((c) => c[0] === 'req'));
   }
   {
-    // Gesperrter Vorgang: Enddaten aus dem Merker (ohne Inhalt), geöffneter Vorgang aus der Liste
+    // Mehrere Vorgänge: Erinnerungen für alle; der frühere Merker mit Enddaten (lotse.fristPushTage) wird gelöscht
     const zu = tagIn(30);
     const s = seite({ plugin: plugin(true), roh: { 'lotse.fristPush': '1', 'lotse.fristPushTage': JSON.stringify({ b: [zu] }) },
       mem: { 'lotse.fristliste': JSON.stringify({ v: 1, e: [{ id: 'e1', art: 'eigen', titel: 'T', basis: { fest: tagIn(15) }, quelle: 'hand', neu: 1 }] }) },
-      alle: () => [{ id: 'a', name: 'A', aktiv: true }, { id: 'b', name: 'B', aktiv: false, zu: true, fristliste: null }] });
+      alle: () => [{ id: 'a', name: 'A', aktiv: true }, { id: 'b', name: 'B', aktiv: false, fristliste: JSON.stringify({ v: 1, e: [{ id: 'e2', art: 'eigen', titel: 'U', basis: { fest: zu }, quelle: 'hand', neu: 1 }] }) }] });
     await warte(500);
     const sch = seiteCalls(s).filter((c) => c[0] === 'schedule').pop();
     const tage = sch ? sch[1].map((x) => x.id) : [];
-    ck('[push] Beim Start geplant, auch für den gesperrten Vorgang (Merker), Merker ohne Inhalt', sch && sch[1].length === 6 && tage.includes(Number(zu.replace(/-/g, ''))) && JSON.parse(s.roh['lotse.fristPushTage']).a.length === 1 && !/T"/.test(s.roh['lotse.fristPushTage']), [tage, s.roh['lotse.fristPushTage']]);
+    ck('[push] Beim Start geplant, auch für den anderen Vorgang; alter Merker mit Enddaten weg', sch && sch[1].length === 6 && tage.includes(Number(zu.replace(/-/g, ''))) && !('lotse.fristPushTage' in s.roh), [tage, s.roh['lotse.fristPushTage']]);
     ck('[push] Tippen auf die Mitteilung öffnet die Fristen', seiteCalls(s).some((c) => c[0] === 'listen' && c[1] === 'localNotificationActionPerformed'));
   }
   {

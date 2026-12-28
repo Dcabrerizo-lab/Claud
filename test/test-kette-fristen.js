@@ -95,7 +95,7 @@ function refRechne(e) {
     for (const x of ist) for (const k of [7, 2]) if (x.body.includes(DE['fri.push.in'].split('{n}')[0] + k + ' ') && !x.body.includes(datumSicht(plus(x.tag, k)).slice(0, 5))) pf.push({ datumFehlt: x });
   }
   ck('[fri-push] Erinnerungen 7/2/0 Tage vorher, 9 Uhr, heute nur vorher, Text je Anzahl', pf.length === 0, pf.slice(0, 3));
-  // Erledigte Fristen bekommen nie eine Erinnerung; alle Vorgänge des Geräts zählen, gesperrte mit ihren gemerkten Enddaten (pushEnden).
+  // Erledigte Fristen bekommen nie eine Erinnerung; alle Vorgänge des Geräts zählen (pushEnden). Der frühere Merker mit Enddaten (lotse.fristPushTage) wird gelöscht und zählt nicht.
   // Fristen-Modul der gebauten App mit nachgestelltem Mitteilungs-Plugin der App (LocalNotifications) und Speicher (wie test-ansicht-rs-leck).
   {
     const { JSDOM } = require('jsdom');
@@ -111,19 +111,19 @@ function refRechne(e) {
       { id: 'a', aktiv: true, fristliste: liste([]) },
       { id: 'b', aktiv: false, fristliste: liste([{ id: 'x1', art: 'eigen', titel: 'Offen', basis: { fest: in10 }, bis: in10, quelle: 'hand', neu: 2 }, { id: 'x2', art: 'eigen', titel: 'Erledigt', basis: { fest: in12 }, bis: in12, quelle: 'hand', neu: 1, erledigt: heute }]) },
       { id: 'c', aktiv: false, fristliste: liste([{ id: 'x3', art: 'mit', stelle: 'jc', basis: { frist: '2W' }, quelle: 'brief', neu: 1 }]) }, // offen ohne Tag: keine Erinnerung
-      { id: 'zu', zu: true }
+      { id: 'd', aktiv: false } // ohne Fristliste
     ];
     FO.speicherOrt({ laden: (cb) => cb(liste([{ id: 'y1', art: 'eigen', titel: 'Aktiv', basis: { fest: in15 }, bis: in15, quelle: 'hand', neu: 1 }, { id: 'y2', art: 'eigen', titel: 'Aktiv erledigt', basis: { fest: in20 }, bis: in20, quelle: 'hand', neu: 1, erledigt: heute }])), schreiben: (t, cb) => cb(null) });
     FO.init({ t: (k, p) => k + (p ? JSON.stringify(p) : ''), lang: () => 'de', datum: () => '', roh: { get: (k, cb) => cb(roh2[k] == null ? null : roh2[k]), set: (k, v) => { roh2[k] = v; }, remove: (k) => { delete roh2[k]; } },
       geraetAlle: () => vg, alle: () => vg, mitteilung: () => ({ checkPermissions: () => Promise.resolve({ display: 'granted' }), requestPermissions: () => Promise.resolve({ display: 'granted' }), schedule: (o) => { plan.push(...o.notifications); return Promise.resolve(); }, cancel: (o) => { abgesagt.push(...((o && o.notifications) || []).map((x) => x.id)); return Promise.resolve(); }, getPending: () => Promise.resolve({ notifications: [{ id: 20990101 }, { id: 20990102 }] }), createChannel: () => Promise.resolve() }) });
     await K.bis(() => plan.length > 0, 3000); await K.warte(300);
     const tage = plan.map((x) => { const d = String(x.id); return d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6); });
-    const soll = [in10, in15, '2099-01-20'].flatMap((b) => [7, 2, 0].map((k) => plus(b, -k))).filter((tg, i, a) => tg > heute && a.indexOf(tg) === i).sort();
-    ck('[fri-push] App: Erinnerungen für offene Fristen aller Vorgänge (auch gesperrte), nie für erledigte', JSON.stringify(tage.slice().sort()) === JSON.stringify(soll), { tage, soll });
+    const soll = [in10, in15].flatMap((b) => [7, 2, 0].map((k) => plus(b, -k))).filter((tg, i, a) => tg > heute && a.indexOf(tg) === i).sort();
+    ck('[fri-push] App: Erinnerungen für offene Fristen aller Vorgänge, nie für erledigte', JSON.stringify(tage.slice().sort()) === JSON.stringify(soll), { tage, soll });
     ck('[fri-push] App: jede Mitteilung am Tag um 9:00:00 Uhr, Kanal „fristen“, Titel und Text gesetzt', plan.length > 0 && plan.every((x) => { const d = x.schedule && x.schedule.at; const tg = String(x.id); return d instanceof Fd.window.Date || d instanceof Date ? (d.getHours() === 9 && d.getMinutes() === 0 && d.getSeconds() === 0 && d.getFullYear() + zwei(d.getMonth() + 1) + zwei(d.getDate()) === tg && x.channelId === 'fristen' && x.title === 'fri.push.titel' && /fri\.push\.mehr/.test(x.body)) : false; }), plan.slice(0, 2).map((x) => [x.id, String(x.schedule && x.schedule.at), x.channelId]));
     ck('[fri-push] App: alte geplante Mitteilungen vorher abgesagt (alle, mit ihren Nummern)', JSON.stringify(abgesagt.slice(0, 2)) === '[20990101,20990102]', abgesagt);
     ck('[fri-push] App: ungenaue Zeit erlaubt (kein exakter Wecker), auch im Ruhezustand', plan.every((x) => x.isExactNotification === false && x.schedule.allowWhileIdle === true));
-    ck('[fri-push] App: Enddaten offener Fristen je Vorgang gemerkt (ohne erledigte), gesperrter Vorgang behält seine', (() => { const c = JSON.parse(roh2['lotse.fristPushTage'] || '{}'); return JSON.stringify(c.b) === JSON.stringify([in10]) && JSON.stringify(c.zu) === JSON.stringify(['2099-01-20']) && JSON.stringify(c.c) === '[]'; })(), roh2['lotse.fristPushTage']);
+    ck('[fri-push] App: alter Merker mit Enddaten gelöscht', !('lotse.fristPushTage' in roh2), roh2);
     Fd.window.close();
   }
 

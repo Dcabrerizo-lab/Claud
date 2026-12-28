@@ -146,6 +146,7 @@ var KindergeldAntrag = (function () {
     ['a', 'b', 'c'].forEach(function (r) { f['f7' + r + 'j'] = s + r + '[0].Ja-7\\.' + r + '[0]'; f['f7' + r + 'n'] = s + r + '[0].Nein-7\\.' + r + '[0]'; }); return f;
   }
   var FASSUNGEN = [
+    // Antrag selbst: KG 1 - 01.25, Stand September 2025. Neu ist nur das Vorblatt (01.27, Stand Januar 2027: Kinderzuschlag 304 € statt 297 €), Felder gleich; verglichen am 28.12.2026
     { id: 'KG1-2025-09', xfa: true, art: 'KG1', name: 'Antrag auf Kindergeld (KG 1)', stand: 'September 2025', pruef: [[92, '6efca1dee05b6']], felder: kg1() },
     { id: 'KG1ANK-2025-09', xfa: true, art: 'KG1ANK', name: 'Anlage Kind (KG 1 AnK)', stand: 'September 2025', pruef: [[124, '1fff98eb34ffd9']], felder: ank() }
   ].concat(WV().FASSUNGEN);

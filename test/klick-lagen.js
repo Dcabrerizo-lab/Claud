@@ -8,7 +8,7 @@ const tag = (n) => { const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.
 const fristen = (n, titel) => JSON.stringify({ v: 1, e: [{ id: 'f1', art: 'eigen', titel, basis: { fest: tag(n) }, neu: 1 }] });
 const daten = (mehr) => Object.assign({ 'lotse.state': JSON.stringify({ s: CHECK, p: { ort: '91054 Musterstadt' }, e: true }) }, mehr);
 const mitAntrag = () => daten({ 'lotse.akte': JSON.stringify(AKTE), 'lotse.antraege': JSON.stringify({ v: 1, a: { wohngeld: { s: 'vor' }, kiz: { s: 'ab', d: tag(-20) } } }), 'lotse.fristliste': fristen(12, 'Unterlagen Wohngeld'), 'lotse.ort': 'antrag/wohngeld' });
-// Vorgänge wie in src/vorgaenge.js ohne PIN; der erste ist geöffnet und steht zusätzlich klar im Speicher
+// Vorgänge wie in src/vorgaenge.js; der erste ist geöffnet und steht zusätzlich klar im Speicher
 const vorgaenge = (l) => { const jetzt = Date.now(), liste = l.map(([name, d], i) => ({ id: String(i + 1).padStart(12, '0'), name, erstellt: jetzt - i * 864e5, geaendert: jetzt - i * 36e5, daten: d })); return Object.assign({ 'lotse.vorgaenge': JSON.stringify({ v: 1, tage: 0, zuletzt: 0, klar: { aktiv: liste[0].id, liste } }) }, liste[0].daten); }; // testguete: ok Fristen müssen in der Zukunft liegen, geprüft werden Wege, keine Daten
 const auf = async (s, S, mehr) => { const r = await S.geheZu(s, Object.assign({ hash: 'start' }, mehr)); if (!r.ok) throw new Error(r.grund); await s.page.evaluate(() => window.__solo.fertig()); return { url: s.page.url().split('#')[0] }; };
 const los = (s, sel, zeit) => s.page.locator(sel).locator('visible=true').first().click({ timeout: zeit || 5000 });
@@ -42,7 +42,7 @@ module.exports = {
   berater3: { bauen: (s, S) => auf(s, S, { lizenz: true, speicher: DREI() }) },
   // im geöffneten Fall, ab dort alle Reiter
   fall: { voll: '@|^einst/fach', bauen: (s, S) => auf(s, S, { lizenz: true, speicher: DREI() }), danach: fall('Fall Mira') },
-  // „Mit Klient ansehen“ aus einem Fall heraus (ein Fall: ohne PIN)
+  // „Mit Klient ansehen“ aus einem Fall heraus (ein Fall: ohne Hinweis)
   klient: { bauen: (s, S) => auf(s, S, { lizenz: true, speicher: vorgaenge([['Fall Mira', mitAntrag()]]) }), breiten: [1366], danach: async (s) => { await fall('Fall Mira')(s); await los(s, '#apKlient'); await s.page.waitForTimeout(400); } } // testguete: ok Lage herstellen, danach wird der Zustand geprüft
 };
 // Schlussseite jedes Antrags und alles, was von dort abgeht (Handy und PC)
