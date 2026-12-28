@@ -5,3 +5,4 @@
 2026-12-28: breite Haushalte und Herkunft in den Anträgen, App-Tests für antragsweg-app.js in den Abläufen, neuer Startwert
 2026-12-28: dazu Haushaltsakte in seltenen Lagen
 2026-12-28: Rand-Werte überall, Fragen-Bildschirm mit allen Anträgen
+28.12.2026 12:20: neue Messung mit neuem Startwert auf dem neuesten Sammelstand (nach 52238545713: Anträge 94,0 %, Abläufe 92,2 %)
