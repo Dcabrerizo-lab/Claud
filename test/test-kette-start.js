@@ -272,10 +272,10 @@ async function code() {
   const ein = Bs.$('kwDateiEin');
   Object.defineProperty(ein, 'files', { value: [{ name: 'x.solo', type: 'text/plain', size: datei.length, text: () => Promise.resolve(datei) }], configurable: true });
   K.fire(Bs, ein, 'change');
-  await K.bis(() => Bs.$('kwImpPin'));
-  Bs.$('kwImpPin').value = c1; K.fire(Bs, Bs.$('kwImpPin').form, 'submit');
-  ck('[ks-code] Fehler: alter Code öffnet die Datei nicht', await K.bis(() => !Bs.$('kwImpPinFehler').hidden) && !Bs.$('kwImpSpeichern'));
-  Bs.$('kwImpPin').value = c2; K.fire(Bs, Bs.$('kwImpPin').form, 'submit');
+  await K.bis(() => Bs.$('kwImpCode'));
+  Bs.$('kwImpCode').value = c1; K.fire(Bs, Bs.$('kwImpCode').form, 'submit');
+  ck('[ks-code] Fehler: alter Code öffnet die Datei nicht', await K.bis(() => !Bs.$('kwImpCodeFehler').hidden) && !Bs.$('kwImpSpeichern'));
+  Bs.$('kwImpCode').value = c2; K.fire(Bs, Bs.$('kwImpCode').form, 'submit');
   ck('[ks-code] Gegenprobe: neuer Code öffnet die Vorschau', await K.bis(() => !!Bs.$('kwImpSpeichern')), Bs.$('kwImpMsg') && Bs.$('kwImpMsg').textContent);
   ck('[ks-code] keine Skriptfehler', R.errors.length + Bs.errors.length === 0, R.errors.concat(Bs.errors));
 }

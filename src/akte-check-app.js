@@ -7,7 +7,7 @@
 //  karte(ziel)             über dem Ergebnis: die Seite, wenn fällig, sonst klein „Im Antrag stehen andere Angaben – ansehen“
 //  nachAntwort()           der Antrag hat gespeichert
 // Beide Richtungen: Bei einem Widerspruch wählt die Person den richtigen Wert. Stimmt der Antrag, ändert sich der Check. Stimmt der Check, ändert sich der Antrag oder die Frage im Antrag geht auf, wenn der Check gröber ist.
-// Merker je Vorgang: lotse.akte-check (src/vorgaenge.js DATEN: verschlüsselt, PIN, mit dem Vorgang kopiert und gelöscht; nie in der Weitergabe) = { v, begonnen (war der Check da schon begonnen?), gesehen: { feld: kennung } der zuletzt gezeigten Liste, entschieden: { feld: kennung }, formular: { feld: kennung } (vor dem Erstellen „So lassen“), bescheid: { feld: kennung } (Bescheid-Prüfung: „Verglichen, der Check stimmt“, src/bescheid-abgleich.js) }
+// Merker je Vorgang: lotse.akte-check (src/vorgaenge.js DATEN: verschlüsselt, mit dem Vorgang kopiert und gelöscht; nie in der Weitergabe) = { v, begonnen (war der Check da schon begonnen?), gesehen: { feld: kennung } der zuletzt gezeigten Liste, entschieden: { feld: kennung }, formular: { feld: kennung } (vor dem Erstellen „So lassen“), bescheid: { feld: kennung } (Bescheid-Prüfung: „Verglichen, der Check stimmt“, src/bescheid-abgleich.js) }
 // ctx (src/app.js): { an(), vorgang(), laden(key, cb), schreiben(key, text) → false wenn nicht gespeichert, check() → { state, begonnen, fragen: beantwortete Fragen }, setze(werte, fragen, plzNeu, zurueck), aendern(frage), frage(frage) öffnet die Frage im Antrag, tag(), neu() }
 /* global AkteCheck, AntragSprache, PersonenStand, Rahmen */
 /* exported AkteCheckApp */

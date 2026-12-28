@@ -1,7 +1,7 @@
 // Zeit im Fall für Beratungsstellen (Vorschlag, von David übernommen 25.12.2026). Rechenteil ohne Oberfläche, läuft in Node. Schalter und Verwendung: src/stat-beratung.js
 // („Beratung abschließen“ schlägt die gemessene Zeit als Dauer vor; danach beginnt sie bei 0). Ereignisse meldet src/app.js.
 // - Nur im Beratungsmodus mit gültiger Lizenz (c.darf(), wie src/statistik.js) und erst, wenn die Stelle es einschaltet. Standard: AUS.
-// - Gezählt wird nur aktive Zeit im geöffneten Vorgang: Pause bei Sperre, im Hintergrund, ohne Vorgang und nach 2 Minuten ohne Eingabe.
+// - Gezählt wird nur aktive Zeit im geöffneten Vorgang: Pause im Hintergrund, ohne Vorgang und nach 2 Minuten ohne Eingabe.
 // - Gespeichert werden nur ganze Minuten je Vorgang: { v: 1, an, f: { Vorgang: Minuten } }. Kein Datum, keine Uhrzeit, kein Name, keine Fachkraft, kein Gerät, keine Inhalte.
 // - Speicherort: im verschlüsselten Tresor neben den Vorgängen (src/vorgaenge.js zeit/zeitSetzen), kein eigener Schlüssel, geht nie bei der Weitergabe mit. Löschen eines Vorgangs (von Hand oder
 //   automatisch nach 30/90 Tagen) und „Alles löschen“ löschen seine Minuten; Ausschalten löscht alle.
@@ -49,7 +49,7 @@ var Fallzeit = (function () {
   // „Rückgängig“ nach dem Zählen einer Beratung: die gemessenen Minuten wieder dazu
   function zurueck(vorgang, min) { var k = id(vorgang); if (!k || !aktiv() || !(min > 0)) return false; var d = lesen(); d.f[k] = Math.min(MAX_MIN, (d.f[k] || 0) + Math.floor(min)); return schreiben(d); }
   function allesLoeschen() { lauf = null; rest = {}; var d = lesen(); d.f = {}; return schreiben(d); }
-  return { verbinden: verbinden, aktiv: aktiv, einschalten: einschalten, oeffnen: oeffnen, eingabe: eingabe, sperre: anhalten, hintergrund: anhalten, schliessen: anhalten, minuten: minuten, loeschen: loeschen, allesLoeschen: allesLoeschen, laeuft: laeuft, zurueck: zurueck, gueltig: gueltig };
+  return { verbinden: verbinden, aktiv: aktiv, einschalten: einschalten, oeffnen: oeffnen, eingabe: eingabe, hintergrund: anhalten, schliessen: anhalten, minuten: minuten, loeschen: loeschen, allesLoeschen: allesLoeschen, laeuft: laeuft, zurueck: zurueck, gueltig: gueltig };
 })();
 if (typeof globalThis !== 'undefined') globalThis.Fallzeit = Fallzeit;
 if (typeof module !== 'undefined') module.exports = Fallzeit;

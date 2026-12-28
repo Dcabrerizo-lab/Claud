@@ -154,15 +154,15 @@
 +         "An die SoLo-App des Klienten geben"
 +       p.small
 +         "Dein Klient öffnet den Inhalt in seiner SoLo-App unter „Mein Ordner“. Dort wird er als neuer Vorgang gespeichert."
-+       div#kwPinZeile.kw-pin
-+         p.kw-pinwert
++       div#kwCodeZeile.kw-codebox
++         p.kw-codewert
 +           span
 +             "Weitergabe-Code:"
-+           b#kwPin.kw-code dir="ltr"
++           b#kwCode.kw-code dir="ltr"
 +             "LX9T-FF8S-Q27L"
 +         p.small
 +           "Den Code getrennt weitergeben: mündlich oder auf einem anderen Weg als die Datei, nie in derselben Nachricht."
-+         button#kwPinNeu.linkbtn
++         button#kwCodeNeu.linkbtn
 +           "Anderer Code"
 +       details.kw-wie [zu]
 +         summary
@@ -4575,7 +4575,7 @@
 + div#kwQr.kw-qr
 +   p.small
 +     "Dein Klient: SoLo öffnen → „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“."
-+   p.kw-pinwdh.small
++   p.kw-codewdh.small
 +     "Den Code getrennt weitergeben: mündlich oder auf einem anderen Weg als die Datei, nie in derselben Nachricht."
 @@ 3 -1 +0
 -   "Zu groß für einen QR-Code – bitte als SoLo-Datei teilen."
@@ -10985,7 +10985,7 @@
 - div#kwQr.kw-qr
 -   p.small
 -     "Dein Klient: SoLo öffnen → „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“."
--   p.kw-pinwdh.small
+-   p.kw-codewdh.small
 -     "Den Code getrennt weitergeben: mündlich oder auf einem anderen Weg als die Datei, nie in derselben Nachricht."
 + div#kwQr.kw-qr [versteckt]
 @@ 7 -0 +1
@@ -10996,7 +10996,7 @@
 + div#kwQr.kw-qr
 +   p.small
 +     "Dein Klient: SoLo öffnen → „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“."
-+   p.kw-pinwdh.small
++   p.kw-codewdh.small
 +     "Den Code getrennt weitergeben: mündlich oder auf einem anderen Weg als die Datei, nie in derselben Nachricht."
 @@ 3 -1 +0
 -   "Zu groß für einen QR-Code – bitte als SoLo-Datei teilen."
@@ -12547,35 +12547,7 @@
 -         "Es fehlt noch: Unterhalt für die Kinder."
 -         button.linkbtn data-angeben="uvg" data-felder="unterhalt"
 -           "Jetzt angeben"
-=== gesperrt 1: gesperrten Vorgang gewählt ⟦vg⟧
-@@ 1 -0 +12
-+ div.field.kb-vg
-+   label
-+     "Vorgang"
-+   select#kbVorgang ="637aa07ee1ea"
-+   div.kb-pin
-+     label
-+       "PIN dieses Vorgangs"
-+     input#kbPin =""
-+     button#kbPinOk.btn.ghost.klein
-+       "Öffnen"
-+     p#kbPinMsg.msg role="status"
-+ p#kbVgMsg.msg role="status"
-=== gesperrt 2: falsche PIN ⟦vg⟧
-@@ 4 -8 +2
--   select#kbVorgang ="637aa07ee1ea"
--   div.kb-pin
--     label
--       "PIN dieses Vorgangs"
--     input#kbPin =""
--     button#kbPinOk.btn.ghost.klein
--       "Öffnen"
--     p#kbPinMsg.msg role="status"
-+   select#kbVorgang ="f23dc7396d0d"
-+   div.kb-pin [versteckt]
-@@ 13 -0 +1
-+   "PIN falsch. Dieser Vorgang kann nicht verwendet werden."
-=== gesperrt 3: richtige PIN ⟦seite⟧
+=== anderer Vorgang gewählt ⟦seite⟧
 @@ 69 -1 +1
 -         "Das bringst du mit – bis 08.01.2027"
 +         "Das bringst du mit"

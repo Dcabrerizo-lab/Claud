@@ -99,7 +99,7 @@ const FORMAT_6 = { FELDER: ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck',
     const mem = { 'lotse.ack': '1', 'lotse-lang': 'de' }, P = K.seite(mem, { fassung: 'start' });
     await K.warte(60); K.nav(P, 'ordner'); await K.warte(30);
     await oeffnen(P, W.datei(await W.packen(vg(s), cv)));
-    await K.bis(() => P.$('kwImpPin'), 4000); P.$('kwImpPin').value = cv; P.$('kwImpPinOk').click();
+    await K.bis(() => P.$('kwImpCode'), 4000); P.$('kwImpCode').value = cv; P.$('kwImpCodeOk').click();
     await K.bis(() => P.$('kwImpSpeichern'), 8000);
     const h = P.$('kwImpGekappt');
     ck('[wg-kappen] ' + name + ': Hinweis in der Vorschau ' + (teile ? 'mit Haushalt und Wohnen' : 'fehlt'), teile ? !!h && h.textContent === DE['kw.imp.gekappt'].replace('{teile}', 'Haushalt, Wohnen') : !h, h && h.textContent);

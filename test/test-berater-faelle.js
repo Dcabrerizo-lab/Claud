@@ -8,8 +8,6 @@
 //  - [bw-faelle-kette] „Von Ratsuchenden bekommen“ → SoLo-Datei einlesen → neuer Fall in der Übersicht (Status „Neu“, keine Frist) → Fall öffnen
 //    → Brief einlesen → Frist merken → zurück zu Start: Zeile hat Datum und Art der Frist und rutscht nach oben; „Meine Anträge“: Schritt
 //    „Abgeschickt“ → Status in der Zeile. Gegenprobe: andere Fälle behalten ihre Werte (keine Frist erfunden).
-//  - [bw-faelle-gesperrt] Fall mit eigener PIN: Kurzname/„Gesperrter Fall“, Frist „erst entsperren“, Status „Gesperrt“, keine Frist und kein Name aus
-//    seinen Angaben; zählt nicht bei „Fristen in 7 Tagen“; Antippen öffnet in „Mein Ordner“ das PIN-Feld.
 //  - [bw-faelle-suche] Suche nach Namen (Groß/klein egal), keine Treffer → Hinweis, Esc und × leeren.
 //  - [bw-faelle-kuerzel] Schalter „In der Fallübersicht nur Kürzel zeigen“ (Für Fachkräfte): Namen weg, Kürzel da; bleibt nach Neustart; „Alles löschen“ setzt zurück.
 //  - [bw-faelle-werkzeuge] Kurzzugriffe öffnen Leistungs-Check, Brief prüfen, Pflege, Ausfüllhilfe (Antragsformular), Lizenz (Für Fachkräfte).
@@ -17,7 +15,6 @@
 // Aufruf: node test/test-berater-faelle.js
 'use strict';
 const K = require('./kette-hilfe.js');
-process.env.SOLO_EINZELPIN = '1'; // alter Weg: einzeln gesperrte Vorgänge lassen sich weiter öffnen (seit 26.12.2026 nicht mehr neu sperren)
 const TL = require('./profi-testlizenz.js');
 const W = require('../src/weitergabe.js');
 const I18N = require('../dist/i18n-start.js');
@@ -79,7 +76,7 @@ async function sichtTest() {
   ck('[bw-faelle-sicht] Startseite heißt jetzt „Fälle“ (aria-labelledby)', s2.$('v-start').getAttribute('aria-labelledby') === 'bwH');
   K.nav(s2, 'einst'); s2.$('beratungBtn').click(); await K.warte(30); K.nav(s2, 'start'); await K.warte(20);
   ck('[bw-faelle-sicht] Beratungsmodus aus: #bwStart leer und versteckt', bw(s2).hidden && bw(s2).childNodes.length === 0 && !s2.d.documentElement.classList.contains('ber-an'));
-  // Ansicht für Ratsuchende (bei mehreren Vorgängen erst PIN, hier ein Vorgang: ohne PIN)
+  // Ansicht für Ratsuchende (ein Vorgang: ohne Hinweis)
   const s3 = await berater(vorgaenge(1));
   s3.$('rsAnBand').click(); await K.warte(60);
   K.nav(s3, 'start'); await K.warte(20);
@@ -184,8 +181,8 @@ async function kette() {
   const ein = s.$('kwDateiEin');
   Object.defineProperty(ein, 'files', { value: [{ name: 'x.solo', type: 'text/plain', size: datei.length, text: () => Promise.resolve(datei) }], configurable: true });
   K.fire(s, ein, 'change');
-  await K.bis(() => s.$('kwImpPin'));
-  s.$('kwImpPin').value = code; K.fire(s, s.$('kwImpPin').form, 'submit');
+  await K.bis(() => s.$('kwImpCode'));
+  s.$('kwImpCode').value = code; K.fire(s, s.$('kwImpCode').form, 'submit');
   await K.bis(() => s.$('kwImpSpeichern'));
   s.$('kwImpSpeichern').click(); await K.bis(() => s.$('kwImpOk'));
   K.nav(s, 'start'); await K.warte(30);
@@ -229,29 +226,6 @@ async function kette() {
   ck('[bw-faelle-kette] keine Skriptfehler', s.errors.length === 0, s.errors);
 }
 
-// ---------- [bw-faelle-gesperrt] ----------
-async function gesperrt() {
-  const mem = vorgaenge(3);
-  const s = await berater(mem);
-  K.nav(s, 'ordner'); await K.warte(10);
-  // Herr Petrov (9 Tage, bescheid) sperren
-  K.bearbeiten(s, true);
-  K.knopf(K.zeile(s, 'Herr Petrov'), DE['vgp.sperren']).click();
-  s.$('vgGPin').value = '482913'; s.$('vgGPin2').value = '482913';
-  if (s.$('vgGKurz')) s.$('vgGKurz').value = '';
-  K.submit(s, s.$('vgGForm'));
-  await K.bis(() => !s.$('vgGForm'), 40000);
-  K.bearbeiten(s, false);
-  K.nav(s, 'start'); await K.warte(30);
-  const z = s.d.querySelector('#bwTab tr.zu');
-  ck('[bw-faelle-gesperrt] gesperrter Fall: „Gesperrter Fall“, Frist „erst entsperren“, Status „Gesperrt“', !!z && text(z.querySelector('.bw-name')) === tx('bw.gespName') && text(z.querySelector('.bw-c3')).includes(tx('bw.gesp')) && text(z.querySelector('.bw-st')) === tx('bw.st.gesp'), z && text(z));
-  ck('[bw-faelle-gesperrt] sein Name und seine Frist nirgends auf der Startseite', !K.sichtbar(bw(s)).includes('Petrov') && !K.sichtbar(bw(s)).includes('Frist 1'));
-  ck('[bw-faelle-gesperrt] zählt nicht bei „Fristen in 7 Tagen“ (nur Familie Yilmaz)', text(s.d.querySelector('.bw-anz')) === tx('bw.anz', { n: '3' }) + ' · ' + tx('bw.bald1'), text(s.d.querySelector('.bw-anz')));
-  z.querySelector('.bw-fall').click(); await K.bis(() => !!s.$('vgGPin'), 3000);
-  ck('[bw-faelle-gesperrt] Antippen: Mein Ordner mit PIN-Feld des Falls', s.$('app').getAttribute('data-ansicht') === 'ordner' && !!s.$('vgGForm') && !!s.$('vgGPin'));
-  ck('[bw-faelle-gesperrt] keine Skriptfehler', s.errors.length === 0, s.errors);
-}
-
 // ---------- [bw-faelle-werkzeuge] und [bw-faelle-nav] ----------
 async function werkzeuge() {
   const s = await berater(vorgaenge(2));
@@ -278,7 +252,6 @@ async function werkzeuge() {
   await sichtTest();
   await mengen();
   await kette();
-  await gesperrt();
   await werkzeuge();
   ende();
 })().catch((e) => { console.log('FAIL [bw-faelle] Abbruch: ' + (e && e.stack || e)); process.exit(1); });
