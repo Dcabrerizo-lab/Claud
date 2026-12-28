@@ -137,6 +137,9 @@ node test/test-haushalt-weniger.js
 node test/test-weitergabe-themen.js
 node test/test-antrag-sprache.js
 node test/test-leseblatt.js
+node test/test-diese-person.js
+node test/test-hauptantrag-abgleich.js
+node test/test-formulare-vorwahl.js
 node test/test-mappe-sprache.js
 node test/test-antrag-fertig.js
 node test/test-fragen-jobcenter.js
@@ -229,3 +232,5 @@ node test/test-kette-weitergabe-modul.js
 node test/test-p5-fable.js
 # Abgabe-Prüfung Tor 1 (docs/ABGABE-PRUEFUNG.md)
 node test/test-abgabe.js
+N=10 SEK=8 node test/test-formulare-paket.js
+node test/test-fast-fertig.js

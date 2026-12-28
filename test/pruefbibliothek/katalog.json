@@ -9854,6 +9854,122 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "rr-formulare-teil",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Teilweise gefüllte Formulare: Alles beantwortet = genau der normale Weg, jedes Formular einmal und mit seinen eigenen Einträgen (zwei Formblätter 3 beim BAföG). Sonst nur Name, Geburtsdatum, Anschrift, Telefon der antragstellenden Person; jedes Feld der Liste FEST gibt es im Vordruck und gehört ihr; kein Eintrag lautet in einer vollständigen Fortsetzung anders oder fällt weg (alle Anträge, Zufallshaushalte, auch im neuen Monat, Startwert wechselt täglich). Vordruck noch offen (Miete oder Eigentum): leer, mit klärender Frage. Offene Personenfrage sperrt; nie Unterschrift oder Datum. Gegenproben: fremder Name im Feld bleibt leer, doppelter Schlüssel ist ein Fehler [paket-teil]",
+   "herkunft": "Auftrag David 28.12.2026; Funde: Zahl der Anlagen und Reihenfolge der Kinder vorläufig; Prüfung zu ab3064b07 E1 bis E4 (BAföG Elternteile vertauscht, Lastenzuschuss Nr. 27, Mietzuschuss für Eigentümer, Sozialhilfe zu früh)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-formulare-paket.js",
+    "workflow:vordruck-waechter.yml#mitliefern"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-formulare-sofort",
+   "bereich": "Bedienung",
+   "pruefung": "Ab dem Ergebnis höchstens zwei Klicks bis zur gespeicherten Datei, wo die leeren Formulare da sind (mitgeliefert oder von SoLo geholt); sonst höchstens drei bis zum Antrag ohne Formular. Drei Haushalte: Übersicht nennt den Stand je Antrag, „Fehlendes ergänzen“ stellt jede offene Frage einmal und die Zahl sinkt, unvollständig heißt unvollständig, kein gewählter Antrag fehlt still, Jobcenter oder Sozialamt nie mit Wohngeld oder Kinderzuschlag vorgewählt [formulare-sofort]",
+   "herkunft": "Auftrag David 28.12.2026 (ein oder zwei Klicks bis zum Formular)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-formulare-sofort-browser.js",
+    "workflow:vordruck-waechter.yml#mitliefern"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung; mit den amtlichen Dateien mittwochs"
+  },
+  {
+   "id": "rr-fast-fertig",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Einzelner Antrag mit Lücken („Fast fertig“): Dem Füllen wird bei jedem Antrag genau die geprüfte Liste übergeben; was von einer offenen Frage abhängt, bleibt leer, auch im Antrag ohne Formular und im Blatt; ebenso der Hauptantrag beim Jobcenter. Gegenprobe: Der Rechenteil allein trägt Vorläufiges ein [fast-fertig]",
+   "herkunft": "Fund 28.12.2026 beim Bau von „Formulare jetzt ansehen“: Zahl der Anlagen und Reihenfolge der Kinder nach halbem Stand",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fast-fertig.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "sp-diese-person",
+   "bereich": "Sprachen",
+   "pruefung": "Person ohne Vornamen: In allen Fragen, Hilfen und Antworten aller Anträge „von dieser Person“, nie „von diese Person“ oder groß mitten im Satz; jeder dieser Sätze ist in allen 12 Sprachen ganz übersetzt. Gegenprobe: ohne Beugung wären über 20 Sätze falsch [diese-person]",
+   "herkunft": "Fund 28.12.2026 beim Ansehen des Formulars: „Wie bist du mit diese Person verwandt?“",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-diese-person.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "rr-hauptantrag-abgleich",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Hauptantrag in „Fehlendes ergänzen“: Steht in einem anderen Antrag eine Leistung, die hier verneint ist, kommt genau eine Frage; Antippen und „Meine Antwort hier stimmt“ lösen sie, vorher gilt nichts als vollständig. Gegenprobe ohne andere Angabe: keine Frage [ha-abgleich]",
+   "herkunft": "Fund 28.12.2026 beim Zusammenführen: Widerspruch landete in der falschen Frage",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-hauptantrag-abgleich.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "rr-formulare-vorwahl",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "„Deine Formulare“: Grundsicherungsgeld nie neben Kinderzuschlag oder Wohngeld vorgewählt, in jeder Reihenfolge; Kinderzuschlag fällt wegen Grundsicherung oder Hilfe zum Lebensunterhalt nie still heraus, dafür Hinweis; nichts ist gesperrt [formulare-vorwahl]",
+   "herkunft": "Rechtsprüfung 28.12.2026 (§ 6a BKGG, § 7 WoGG)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-formulare-vorwahl.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }
