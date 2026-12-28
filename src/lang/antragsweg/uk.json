@@ -7883,4 +7883,7 @@
 "Beim Ansehen und Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"Під час перегляду та збереження SoLo завантажує порожні формуляри з сайту установи. Твої дані при цьому не надсилаються.",
 "Zum Formular":"До формуляра",
 "Fehlt noch, im Formular nicht markiert":"Ще бракує, у формулярі не позначено",
-"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"Не вдалося завантажити порожній формуляр. Перевір підключення до інтернету."}
+"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"Не вдалося завантажити порожній формуляр. Перевір підключення до інтернету.",
+"Nach deinen Antworten ist dieses Formular im Moment nicht dabei.":"За твоїми відповідями цей формуляр зараз не входить до заяви.",
+"Das leere Formular ließ sich nicht holen. Vielleicht fehlt das Internet, oder das Amt hat das Formular geändert.":"Не вдалося завантажити порожній формуляр. Можливо, немає інтернету або установа змінила формуляр.",
+"Beim Ansehen und Speichern holt SoLo leere Formulare von: {1}. Von deinen Angaben wird dabei nichts gesendet.":"Під час перегляду та збереження SoLo завантажує порожні формуляри з: {1}. Твої дані при цьому не надсилаються."}

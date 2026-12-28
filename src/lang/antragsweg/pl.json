@@ -7883,4 +7883,7 @@
 "Beim Ansehen und Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"Przy podglądzie i zapisywaniu SoLo pobiera puste formularze z urzędu. Twoje dane nie są przy tym wysyłane.",
 "Zum Formular":"Do formularza",
 "Fehlt noch, im Formular nicht markiert":"Jeszcze brakuje, nie zaznaczono w formularzu",
-"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"Nie udało się pobrać pustego formularza. Sprawdź połączenie z internetem."}
+"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"Nie udało się pobrać pustego formularza. Sprawdź połączenie z internetem.",
+"Nach deinen Antworten ist dieses Formular im Moment nicht dabei.":"Według twoich odpowiedzi ten formularz nie jest teraz potrzebny.",
+"Das leere Formular ließ sich nicht holen. Vielleicht fehlt das Internet, oder das Amt hat das Formular geändert.":"Nie udało się pobrać pustego formularza. Być może nie ma internetu albo urząd zmienił formularz.",
+"Beim Ansehen und Speichern holt SoLo leere Formulare von: {1}. Von deinen Angaben wird dabei nichts gesendet.":"Przy podglądzie i zapisywaniu SoLo pobiera puste formularze z: {1}. Twoje dane nie są przy tym wysyłane."}

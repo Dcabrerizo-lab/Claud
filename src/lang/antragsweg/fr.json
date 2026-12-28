@@ -7883,4 +7883,7 @@
 "Beim Ansehen und Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"Quand tu regardes ou enregistres, SoLo va chercher les formulaires vides auprès de l’administration. Aucune de tes données n’est envoyée.",
 "Zum Formular":"Au formulaire",
 "Fehlt noch, im Formular nicht markiert":"Manque encore, pas marqué dans le formulaire",
-"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"Le formulaire vide n’a pas pu être récupéré. Vérifie ta connexion Internet."}
+"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"Le formulaire vide n’a pas pu être récupéré. Vérifie ta connexion Internet.",
+"Nach deinen Antworten ist dieses Formular im Moment nicht dabei.":"D’après tes réponses, ce formulaire n’est pas inclus pour le moment.",
+"Das leere Formular ließ sich nicht holen. Vielleicht fehlt das Internet, oder das Amt hat das Formular geändert.":"Le formulaire vide n’a pas pu être récupéré. Il n’y a peut-être pas d’Internet, ou l’administration a modifié le formulaire.",
+"Beim Ansehen und Speichern holt SoLo leere Formulare von: {1}. Von deinen Angaben wird dabei nichts gesendet.":"Quand tu regardes ou enregistres, SoLo va chercher les formulaires vides ici : {1}. Aucune de tes données n’est envoyée."}

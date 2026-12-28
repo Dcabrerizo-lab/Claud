@@ -7883,4 +7883,7 @@
 "Beim Ansehen und Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"عند العرض والحفظ يجلب SoLo النماذج الفارغة من الدائرة. لا يُرسل أي شيء من بياناتك.",
 "Zum Formular":"إلى النموذج",
 "Fehlt noch, im Formular nicht markiert":"ما زال ناقصًا، وغير معلَّم في النموذج",
-"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"تعذّر جلب النموذج الفارغ. تحقق من اتصالك بالإنترنت."}
+"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"تعذّر جلب النموذج الفارغ. تحقق من اتصالك بالإنترنت.",
+"Nach deinen Antworten ist dieses Formular im Moment nicht dabei.":"بحسب إجاباتك، هذا النموذج غير مطلوب ضمن الطلب حاليًا.",
+"Das leere Formular ließ sich nicht holen. Vielleicht fehlt das Internet, oder das Amt hat das Formular geändert.":"تعذّر جلب النموذج الفارغ. ربما لا يوجد اتصال بالإنترنت، أو أن الدائرة غيّرت النموذج.",
+"Beim Ansehen und Speichern holt SoLo leere Formulare von: {1}. Von deinen Angaben wird dabei nichts gesendet.":"عند العرض والحفظ يجلب SoLo النماذج الفارغة من: {1}. لا يُرسل أي شيء من بياناتك."}

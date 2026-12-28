@@ -7883,4 +7883,7 @@
 "Beim Ansehen und Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"د کتلو او خوندي کولو پر مهال SoLo تشې فورمې له ادارې راخلي. ستاسو له معلوماتو هیڅ نه لېږل کېږي.",
 "Zum Formular":"فورمې ته",
 "Fehlt noch, im Formular nicht markiert":"لا نیمګړی دی، په فورمه کې نښه شوی نه دی",
-"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"تشه فورمه ترلاسه نه شوه. خپله انټرنټي اړیکه وګورئ."}
+"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"تشه فورمه ترلاسه نه شوه. خپله انټرنټي اړیکه وګورئ.",
+"Nach deinen Antworten ist dieses Formular im Moment nicht dabei.":"ستاسو د ځوابونو له مخې دا فورمه اوس مهال شامله نه ده.",
+"Das leere Formular ließ sich nicht holen. Vielleicht fehlt das Internet, oder das Amt hat das Formular geändert.":"تشه فورمه ترلاسه نه شوه. ښايي انټرنټ نه وي، یا ادارې فورمه بدله کړې وي.",
+"Beim Ansehen und Speichern holt SoLo leere Formulare von: {1}. Von deinen Angaben wird dabei nichts gesendet.":"د کتلو او خوندي کولو پر مهال SoLo تشې فورمې له دې ځایه راخلي: {1}. ستاسو له معلوماتو هیڅ نه لېږل کېږي."}

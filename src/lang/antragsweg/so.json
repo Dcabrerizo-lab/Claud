@@ -7883,4 +7883,7 @@
 "Beim Ansehen und Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"Marka aad eegto iyo marka aad kaydiso, SoLo wuxuu foomamka bannaan ka soo qaataa xafiiska. Xogtaada waxba lama diro.",
 "Zum Formular":"Foomka",
 "Fehlt noch, im Formular nicht markiert":"Weli waa maqan yahay, foomka laguma calaamadin",
-"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"Foomkii bannaanaa lama soo qaadi karin. Hubi xiriirkaaga internetka."}
+"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"Foomkii bannaanaa lama soo qaadi karin. Hubi xiriirkaaga internetka.",
+"Nach deinen Antworten ist dieses Formular im Moment nicht dabei.":"Marka loo eego jawaabahaaga, foomkan hadda kuma jiro.",
+"Das leere Formular ließ sich nicht holen. Vielleicht fehlt das Internet, oder das Amt hat das Formular geändert.":"Foomkii bannaanaa lama soo qaadi karin. Waxaa laga yaabaa in internet-ku maqan yahay, ama xafiisku foomka beddelay.",
+"Beim Ansehen und Speichern holt SoLo leere Formulare von: {1}. Von deinen Angaben wird dabei nichts gesendet.":"Marka aad eegto iyo marka aad kaydiso, SoLo wuxuu foomamka bannaan ka soo qaataa: {1}. Xogtaada waxba lama diro."}

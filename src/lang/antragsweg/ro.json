@@ -7883,4 +7883,7 @@
 "Beim Ansehen und Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"La vizualizare și la salvare, SoLo preia formularele goale de la autoritate. Din datele tale nu se trimite nimic.",
 "Zum Formular":"La formular",
 "Fehlt noch, im Formular nicht markiert":"Mai lipsește, nu este marcat în formular",
-"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"Formularul gol nu a putut fi preluat. Verifică conexiunea la internet."}
+"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"Formularul gol nu a putut fi preluat. Verifică conexiunea la internet.",
+"Nach deinen Antworten ist dieses Formular im Moment nicht dabei.":"După răspunsurile tale, acest formular nu este inclus momentan.",
+"Das leere Formular ließ sich nicht holen. Vielleicht fehlt das Internet, oder das Amt hat das Formular geändert.":"Formularul gol nu a putut fi preluat. Poate lipsește internetul sau autoritatea a modificat formularul.",
+"Beim Ansehen und Speichern holt SoLo leere Formulare von: {1}. Von deinen Angaben wird dabei nichts gesendet.":"La vizualizare și la salvare, SoLo preia formulare goale de la: {1}. Din datele tale nu se trimite nimic."}

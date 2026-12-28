@@ -157,7 +157,7 @@
 /* Formular ansehen (src/formular-ansicht.js): Seite als Bild, Marken darüber; am PC die Liste links, das Formular rechts */
 .fa .fa-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .fa .fa-kopf p { margin: 0; } .fa .fa-kopf .aw-link { flex: none; white-space: nowrap; }
 .fa .fa-blatt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 20px; }
-.fa .fa-rollt { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.fa .fa-rollt { direction: ltr; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
 .fa .fa-seite { position: relative; width: 100%; height: 0; direction: ltr; } .fa .fa-gross .fa-weite { width: 220%; }
 .fa .fa-seite canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .fa .fa-stelle { position: absolute; box-sizing: border-box; min-width: 8px; min-height: 8px; border: 2px solid #b45309; background: rgba(245, 158, 11, .22); border-radius: 3px; pointer-events: none; } .fa .fa-stelle.fa-tippt { pointer-events: auto; cursor: pointer; } .fa .fa-gehe { background: none; border: 0; padding: 10px 0; margin: -10px 0; min-height: 44px; font: inherit; color: inherit; text-align: start; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .fa .fa-punkte li.fa-frage { align-items: center; } .fa .fa-stelle.fa-hand, .fa .fa-stelle.fa-selbst { border: 2px dashed #1d4ed8; background: rgba(37, 99, 235, .12); }

@@ -7883,4 +7883,7 @@
 "Beim Ansehen und Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"هنگام دیدن و ذخیره کردن، SoLo فرم‌های خالی را از اداره می‌گیرد. هیچ‌یک از اطلاعات شما فرستاده نمی‌شود.",
 "Zum Formular":"به فرم",
 "Fehlt noch, im Formular nicht markiert":"هنوز کم است، در فرم علامت‌گذاری نشده",
-"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"فرم خالی دریافت نشد. اتصال اینترنت خود را بررسی کنید."}
+"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"فرم خالی دریافت نشد. اتصال اینترنت خود را بررسی کنید.",
+"Nach deinen Antworten ist dieses Formular im Moment nicht dabei.":"بر اساس پاسخ‌های شما، این فرم فعلاً لازم نیست.",
+"Das leere Formular ließ sich nicht holen. Vielleicht fehlt das Internet, oder das Amt hat das Formular geändert.":"فرم خالی دریافت نشد. شاید اینترنت وصل نیست یا اداره فرم را تغییر داده است.",
+"Beim Ansehen und Speichern holt SoLo leere Formulare von: {1}. Von deinen Angaben wird dabei nichts gesendet.":"هنگام دیدن و ذخیره کردن، SoLo فرم‌های خالی را از اینجا می‌گیرد: {1}. هیچ‌یک از اطلاعات شما فرستاده نمی‌شود."}

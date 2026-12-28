@@ -7883,4 +7883,7 @@
 "Beim Ansehen und Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"When you view or save, SoLo fetches the empty forms from the office. None of your details are sent.",
 "Zum Formular":"To the form",
 "Fehlt noch, im Formular nicht markiert":"Still missing, not marked in the form",
-"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"The empty form could not be fetched. Check your internet connection."}
+"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"The empty form could not be fetched. Check your internet connection.",
+"Nach deinen Antworten ist dieses Formular im Moment nicht dabei.":"Going by your answers, this form is not included at the moment.",
+"Das leere Formular ließ sich nicht holen. Vielleicht fehlt das Internet, oder das Amt hat das Formular geändert.":"The empty form could not be fetched. Maybe there is no internet connection, or the office has changed the form.",
+"Beim Ansehen und Speichern holt SoLo leere Formulare von: {1}. Von deinen Angaben wird dabei nichts gesendet.":"When you view or save, SoLo fetches empty forms from: {1}. None of your details are sent."}

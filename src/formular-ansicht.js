@@ -18,7 +18,8 @@ var FormularAnsicht = (function () {
   // o: { key (Formular), offen: [{ x, felder }], voll: [Kennung, schon eingetragen], felder, widgets: [{ name, aus, seite, x, y, b, h }] (Anteile der Seite, 0 bis 1), frage(x) → { key, text } | null, hand: [{ k, text }] }
   // → [{ art: 'frage' | 'selbst' | 'hand', key, text, felder: [Kennung], stellen: [Widget], nr, woanders: gehört zu einem anderen Formular }]. Mit Stelle zuerst, in Leserichtung nummeriert; ohne Stelle nr = 0
   function plan(o) {
-    var l = [], da = {}, wem = {}, fragen = o.offen.map(function (y) { return { x: y.x, x0: y, k: (y.felder[o.key] || []).filter(function (k) { return o.voll.indexOf(k) < 0; }) }; });
+    // Jobcenter: „=ja“ und „=nein“ sind dasselbe Feld. Sonst stünden dort die Nummern zweier Fragen (N5)
+    var kern = function (k) { return o.felder ? k : k.replace(/=(ja|nein)$/, ''); }, voll = o.voll.map(kern), l = [], da = {}, wem = {}, fragen = o.offen.map(function (y) { return { x: y.x, x0: y, k: (y.felder[o.key] || []).map(kern).filter(function (k, i, z) { return voll.indexOf(k) < 0 && z.indexOf(k) === i; }) }; });
     // Ein Feld, das von mehreren Fragen abhängt, gehört zu der, die am wenigsten anderes ändert (Geburtsdatum des Kindes, nicht „Beantragst du für das Kind?“)
     fragen.forEach(function (y, i) { y.k.forEach(function (k) { if (wem[k] === undefined || fragen[wem[k]].k.length > y.k.length) wem[k] = i; }); });
     fragen.forEach(function (y, i) {
@@ -29,7 +30,7 @@ var FormularAnsicht = (function () {
     // Zwei Fragen für dasselbe Feld (Vorname und Nachname des Kindes): dieselbe Stelle, dieselbe Nummer
     fragen.forEach(function (y) { var q = o.frage(y.x), e = q && da[q.key]; if (!e || e.felder.length || !y.k.length) return; var w = wem[y.k[0]]; if (!y.k.every(function (k) { return wem[k] === w; }) || fragen[w].k.length !== y.k.length) return; var p = o.frage(fragen[w].x); if (p && da[p.key] !== e) e.mit = da[p.key]; });
     var belegt = []; l.forEach(function (e) { belegt = belegt.concat(e.stellen); });
-    o.hand.forEach(function (h) { var m = /^(?:feld|zuLang):(.+)$/.exec(h.k), ich = (SELBST[h.k] || []).filter(function (k) { return o.voll.indexOf(k) < 0; }), s = m ? orte(o, m[1]) : h.k === 'unterschrift' ? o.widgets.filter(function (w) { return w.unterschrift; }) : ich.reduce(function (z, k) { return z.concat(orte(o, k)); }, []); l.push({ art: SELBST[h.k] ? 'selbst' : 'hand', key: h.k, text: h.text, felder: m ? [m[1]] : ich, stellen: s.filter(function (w) { return belegt.indexOf(w) < 0; }) }); });
+    o.hand.forEach(function (h) { var m = /^(?:feld|zuLang):(.+)$/.exec(h.k), ich = (SELBST[h.k] || []).filter(function (k) { return voll.indexOf(k) < 0; }), s = m ? orte(o, m[1]) : h.k === 'unterschrift' ? o.widgets.filter(function (w) { return w.unterschrift; }) : ich.reduce(function (z, k) { return z.concat(orte(o, k)); }, []); l.push({ art: SELBST[h.k] ? 'selbst' : 'hand', key: h.k, text: h.text, felder: m ? [m[1]] : ich, stellen: s.filter(function (w) { return belegt.indexOf(w) < 0; }) }); });
     l.forEach(function (e) { e.stellen.sort(lage); }); var mit = l.filter(function (e) { return e.stellen.length; }).sort(function (a, b) { return lage(a.stellen[0], b.stellen[0]); }), ohne = l.filter(function (e) { return !e.stellen.length; });
     mit.forEach(function (e, i) { e.nr = i + 1; }); ohne.forEach(function (e) { e.nr = e.mit ? e.mit.nr || 0 : 0; e.woanders = !e.nr && !!e.auch && !e.hier; }); return mit.concat(ohne);
   }

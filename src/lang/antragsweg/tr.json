@@ -7883,4 +7883,7 @@
 "Beim Ansehen und Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.":"Görüntülerken ve kaydederken SoLo boş formları daireden alır. Bilgilerinden hiçbiri gönderilmez.",
 "Zum Formular":"Forma dön",
 "Fehlt noch, im Formular nicht markiert":"Hâlâ eksik, formda işaretli değil",
-"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"Boş form alınamadı. İnternet bağlantını kontrol et."}
+"Das leere Formular ließ sich nicht holen. Prüfe deine Internetverbindung.":"Boş form alınamadı. İnternet bağlantını kontrol et.",
+"Nach deinen Antworten ist dieses Formular im Moment nicht dabei.":"Cevaplarına göre bu form şu anda dahil değil.",
+"Das leere Formular ließ sich nicht holen. Vielleicht fehlt das Internet, oder das Amt hat das Formular geändert.":"Boş form alınamadı. Belki internet yok ya da daire formu değiştirdi.",
+"Beim Ansehen und Speichern holt SoLo leere Formulare von: {1}. Von deinen Angaben wird dabei nichts gesendet.":"Görüntülerken ve kaydederken SoLo boş formları buradan alır: {1}. Bilgilerinden hiçbiri gönderilmez."}

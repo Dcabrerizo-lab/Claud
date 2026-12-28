@@ -13,7 +13,7 @@ var FormulareEinstieg = (function () {
   function wiederholt(titel, kasten, karten) {
     var p = [].slice.call(kasten.children).filter(function (e) { return e.tagName === 'P' && !e.className; }), mappe = kasten.querySelector('[data-antrag]'); if (p.length !== 1 || !mappe) return;
     var h = titel.textContent, t = p[0].textContent, namen = [].slice.call(karten).map(function (k) { var x = k.querySelector('h3, h4'); return x ? x.textContent.trim() : ''; }).filter(Boolean), da = namen.filter(function (n) { return t.indexOf(n) >= 0; });
-    var eigen = document.getElementById('c-' + mappe.getAttribute('data-antrag')), n0 = eigen && eigen.querySelector('h3, h4'); if (!n0 || da.indexOf(n0.textContent.trim()) < 0 || !da.every(function (n) { return h.indexOf(n) >= 0; }) || t.length > h.length) return;
+    var eigen = document.getElementById('c-' + mappe.getAttribute('data-antrag')), n0 = eigen && eigen.querySelector('h3, h4'); if (!n0 || da.indexOf(n0.textContent.trim()) < 0 || !da.every(function (n) { return h.indexOf(n) >= 0; }) || t.length > h.length || /[.!?。۔؟]\s+\S/.test(t)) return; // folgt nach „beantragen.“ noch etwas, bleibt alles stehen
     p[0].hidden = true; p[0].setAttribute('data-fs-doppelt', '');
   }
   function zeichnen(ctx, kann) {
