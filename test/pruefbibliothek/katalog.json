@@ -1602,7 +1602,7 @@
   {
    "id": "be-beratung",
    "bereich": "Bedienung",
-   "pruefung": "Beratungsmodus: Ergebnisblatt, Antragsmappe, Klient zusammenstellen, Gesprächsansicht, Profi-Ansicht",
+   "pruefung": "Beratungsmodus: Ergebnisblatt, Antragsmappe, Klient zusammenstellen, Gesprächsansicht, Profi-Ansicht; Lizenz-Rückmeldung folgt dem Sprachwechsel bei offener Seite ([pl-sprache], Fund Zufallsreise 27.12.2026, Fehlerart „fertiger Text statt Schlüssel gemerkt“)",
    "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
    "art": "automatisch",
    "risiko": "mittel",
