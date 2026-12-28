@@ -2,7 +2,7 @@
 // Schnelle Vollerhebung zum Satz „Anträge“ (Ergänzung zu tools/mutation-ablaeufe.js): ALLE eingebauten Fehler gegen die Tests, die nur festgehaltene Ergebnisse vergleichen
 // (test/breite-antraege.js, test/breite-schirme.js), im selben Prozess statt je Fehler ein neuer Lauf. Findet in Minuten, welche Art Zeile kein breiter Test sieht. Die verbindliche Quote misst weiter
 // tools/mutation-ablaeufe.js. Fehlerliste, Fehlerarten und Ausnahmen kommen von dort (MUT_LISTE).
-// Aufruf: node tools/mutation-breite.js [src/wohngeld-antrag.js,…] [--n 20] [--teil k/n] [--jeder m] [--aus Datei]   --versatz v: bei welchem Fehler das Zählen beginnt; --n: Haushalte je Antrag (Standard: wie im Test), --jeder m: nur jeder m-te Fehler
+// Aufruf: node tools/mutation-breite.js [src/wohngeld-antrag.js,…] [--n 20] [--teil k/n] [--jeder m] [--aus Datei]   --stellen Datei: nur diese Stellen („datei:zeile:spalte …“ je Zeile, z. B. eine Datei aus --aus); --versatz v: bei welchem Fehler das Zählen beginnt; --n: Haushalte je Antrag (Standard: wie im Test), --jeder m: nur jeder m-te Fehler
 'use strict';
 const fs = require('fs'), path = require('path'), { fork, execFileSync } = require('child_process'), Module = require('module'), ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'src') + path.sep;
 const wert = (n, s) => { const i = process.argv.indexOf(n); return i < 0 ? s : process.argv[i + 1]; };
@@ -21,9 +21,9 @@ if (process.send) {
   });
   const basis2 = (x, i) => soll[x + i];
 } else {
-  const re = /^(\S+):(\d+) Sp\. (\d+) Nr\. (\d+) {2}(.+?) {2}\| /, D = process.argv[2] && !/^--/.test(process.argv[2]) ? process.argv[2].split(',') : null, [K, N] = wert('--teil', '1/1').split('/').map(Number), M = +wert('--jeder', 1), V = +wert('--versatz', 0);
+  const re = /^(\S+):(\d+) Sp\. (\d+) Nr\. (\d+) {2}(.+?) {2}\| /, D = process.argv[2] && !/^--/.test(process.argv[2]) ? process.argv[2].split(',') : null, [K, N] = wert('--teil', '1/1').split('/').map(Number), M = +wert('--jeder', 1), V = +wert('--versatz', 0), ST = wert('--stellen', '') ? new Set(fs.readFileSync(wert('--stellen', ''), 'utf8').split('\n').map((x) => x.split(' ')[0]).filter(Boolean)) : null;
   const OP = { umgekehrt: 1, vertauscht: 1 }; void OP;
-  const liste = execFileSync(process.execPath, [path.join(__dirname, 'mutation-ablaeufe.js')], { cwd: ROOT, env: Object.assign({}, process.env, { MUT_SATZ: 'antraege', MUT_LISTE: '1', MUT_ANZAHL: '0', MUT_NUR: '', MUT_DATEI: '' }), maxBuffer: 64 << 20 }).toString().split('\n').map((z) => re.exec(z)).filter((m) => m && (!D || D.includes(m[1]))).filter((_, i) => (i + V) % (N * M) === (K - 1) * M).map((m) => {
+  const liste = execFileSync(process.execPath, [path.join(__dirname, 'mutation-ablaeufe.js')], { cwd: ROOT, env: Object.assign({}, process.env, { MUT_SATZ: 'antraege', MUT_LISTE: '1', MUT_ANZAHL: '0', MUT_NUR: '', MUT_DATEI: '' }), maxBuffer: 64 << 20 }).toString().split('\n').map((z) => re.exec(z)).filter((m) => m && (!D || D.includes(m[1])) && (!ST || ST.has(m[1] + ':' + m[2] + ':' + m[3]))).filter((_, i) => (i + V) % (N * M) === (K - 1) * M).map((m) => {
     const f = { datei: m[1], zeile: +m[2], spalte: +m[3], art: m[5] }, z = (liste0(m[1]))[f.zeile - 1], t = /\((\S+) → (\S+)\)/.exec(m[5]);
     if (t) { const s = /^[<>=!&|]+$/.test(t[1]) ? ' ' : ''; f.alt = s + t[1] + s; f.neu = s + t[2] + s; } else { let tiefe = 0, q = null, i = f.spalte + 3; for (; i < z.length; i++) { const c = z[i]; if (q) { if (c === '\\') i++; else if (c === q) q = null; continue; } if (c === "'" || c === '"') { q = c; continue; } if (c === '(') tiefe++; else if (c === ')' && !--tiefe) break; } f.alt = z.slice(f.spalte, i + 1); f.neu = 'if (!(' + z.slice(f.spalte + 4, i) + '))'; } return f; });
   function liste0(d) { liste0[d] = liste0[d] || fs.readFileSync(path.join(ROOT, d), 'utf8').split('\n'); return liste0[d]; }
