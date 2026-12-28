@@ -9,14 +9,13 @@ var FormulareEinstieg = (function () {
   'use strict';
   function knopf(cls, id, t, ids) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('data-fs-auf', id); b.setAttribute('data-t', 'ant.formulare'); b.textContent = t; b.addEventListener('click', function () { window.AntragswegApp.formulare(ids); }); return b; }
   function zeichnen(ctx, kann) {
-    var r = document.getElementById('ergebnis'), t = ctx.t('ant.formulare'), l = (ctx.passend() || []).filter(function (x) { return kann(x.id); }), alt; if (!r) return;
-    alt = r.querySelector('.fs-ergebnis'); if (alt && alt.id === 'ergZwei') { alt.hidden = true; alt.classList.remove('fs-ergebnis'); } else if (alt) alt.remove(); [].slice.call(r.querySelectorAll('[data-fs-auf]')).forEach(function (b) { b.remove(); }); var karten = r.querySelectorAll('article[id^="c-"]'); if (!l.length || !karten.length) return;
-    // Ein gefüllter Hauptknopf je Seite: Steht „Antrag vorbereiten“ schon da, bekommt dieser Knopf nur einen Rand. Mit Platz im Kasten oben (ergZwei) ein Link dort, sonst über der Überschrift der ersten Liste, nie in der Liste
-    var platz = document.getElementById('ergZwei'), haupt = document.getElementById('mappeMake'), w;
-    if (platz) { platz.appendChild(knopf('linkbtn', 'alle', t, null)); platz.classList.add('fs-ergebnis', 'no-print'); platz.hidden = false; } else {
-      w = document.createElement('div'); w.className = 'fs-ergebnis no-print'; w.appendChild(knopf(haupt && r.contains(haupt) && !haupt.closest('#cards [hidden]') ? 'btn ghost' : 'btn', 'alle', t, null));
-      var li = karten[0].closest('.erg-liste'), vor = li ? li.previousElementSibling && li.previousElementSibling.classList.contains('erg-h') ? li.previousElementSibling : li : karten[0]; vor.parentNode.insertBefore(w, vor);
-    }
+    var r = document.getElementById('ergebnis'), t = ctx.t('ant.formulare'), l = (ctx.passend() || []).filter(function (x) { return kann(x.id); }); if (!r) return;
+    [].slice.call(r.querySelectorAll('.fs-ergebnis, [data-fs-auf]')).forEach(function (b) { b.remove(); }); [].slice.call(r.querySelectorAll('[data-fs-war]')).forEach(function (b) { b.className = b.getAttribute('data-fs-war'); b.removeAttribute('data-fs-war'); }); var karten = r.querySelectorAll('article[id^="c-"]'); if (!l.length || !karten.length) return;
+    // Hauptknopf im Ergebnis (Ablauf von David, 28.12.2026): im Kasten oben gleich unter der Überschrift, ohne Kasten über der Überschrift der ersten Liste, nie in der Liste.
+    // Nur ein gefüllter Knopf: „Antrag vorbereiten“ (Mappe mit Briefen, Unterlagen, Abschicken) und „Jetzt angeben“ bleiben, aber kleiner
+    var kasten = document.getElementById('naechst'), titel = kasten && r.contains(kasten) ? kasten.querySelector('h3') : null, mappe = document.getElementById('mappeMake'), w = document.createElement('div'), klein = function (b, cls) { b.setAttribute('data-fs-war', b.className); b.className = cls; };
+    w.className = 'fs-ergebnis no-print'; w.appendChild(knopf('btn', 'alle', t, null)); if (titel) titel.parentNode.insertBefore(w, titel.nextSibling); else { var li = karten[0].closest('.erg-liste'), vor = li ? li.previousElementSibling && li.previousElementSibling.classList.contains('erg-h') ? li.previousElementSibling : li : karten[0]; vor.parentNode.insertBefore(w, vor); }
+    if (titel) [].slice.call(kasten.querySelectorAll('.btn')).forEach(function (b) { if (!w.contains(b)) klein(b, 'linkbtn'); }); if (mappe && r.contains(mappe) && !mappe.hasAttribute('data-fs-war')) klein(mappe, 'btn ghost');
     l.forEach(function (x) { var c = document.getElementById('c-' + x.id), b = c && c.querySelector('.btn'); if (b) b.parentNode.insertBefore(knopf('linkbtn no-print', x.id, t, [x.id]), b.nextSibling); });
   }
   return { zeichnen: zeichnen };

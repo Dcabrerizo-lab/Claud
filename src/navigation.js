@@ -40,7 +40,8 @@ var Navigation = (function () {
   }
 
   // ---------- Ebenen und Verlauf ----------
-  var app = null, st = [], k = 0, sitzung = '', warte = null, spaet = null, geplant = false, stumm = false;
+  var app = null, st = [], k = 0, sitzung = '', warte = null, spaet = null, geplant = false, stumm = false, tiefer = -1e9; // tiefer: wann zuletzt ein Eintrag dazukam
+  function jetzt() { return typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now(); }
   function zustand(e, i) { return { solo: sitzung, i: i, t: e.tiefe, p: e.pfad }; }
   function adresse(e) { return '#' + String(e.pfad).split('/')[0]; }
   function setze(art, e, i) { try { history[art](zustand(e, i), '', adresse(e)); } catch (x) { /* ohne Verlauf (z. B. file: in alten WebViews) */ } }
@@ -67,7 +68,7 @@ var Navigation = (function () {
     if (!(hs && hs.solo === sitzung) && app.folgtAdresse && app.folgtAdresse()) return;
     if (!(hs && hs.solo === sitzung)) { k++; st.length = k; st[k] = e; setze('replaceState', e, k); return; }
     if (gleich(e, cur)) { if (location.hash !== adresse(e)) setze('replaceState', e, k); return; }
-    if (e.tiefe > cur.tiefe) { k++; st.length = k; st[k] = e; setze('pushState', e, k); return; }
+    if (e.tiefe > cur.tiefe) { k++; st.length = k; st[k] = e; setze('pushState', e, k); tiefer = jetzt(); return; }
     if (e.tiefe === cur.tiefe || nachVor || k === 0) { st[k] = e; setze('replaceState', e, k); return; }
     // höher: im Verlauf zurück bis zum Eintrag dieser Ebene (größter Eintrag mit Tiefe <= neue Tiefe)
     var j = k - 1; while (j > 0 && st[j].tiefe > e.tiefe) j--;
@@ -102,7 +103,10 @@ var Navigation = (function () {
     var n = s.i, sp = spaet; spaet = null;
     if (sp && n === sp.j && n < k) { k = n; st[k] = sp.e; setze('replaceState', sp.e, k); abgleich(false); return; }
     if (n < k) {
-      var schritte = k - n; k = n; st[n] = { pfad: s.p, tiefe: s.t };
+      var schritte = k - n; k = n;
+      // „Zurück“ genau in dem Augenblick, in dem die neue Seite ihren Eintrag bekommt: Der Browser rechnet noch vom alten Eintrag aus und springt zwei weit. Gemeint war eine Ebene
+      // (Fund 28.12.2026: aus der Sprachwahl bis in den Antrag, das nächste Zurück warf aus dem Antrag; Test [zurueck-gleichzeitig])
+      if (schritte > 1 && jetzt() - tiefer < 400) schritte = 1; st[n] = { pfad: s.p, tiefe: s.t };
       for (var i = 0; i < schritte; i++) if (!eineEbeneHoch()) break;
       abgleich(false);
     } else if (n > k) {

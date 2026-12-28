@@ -147,7 +147,7 @@
 .fs .fs-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .fs .fs-rest { font-weight: 600; }
 .fs .fs-netz { margin-top: 12px; }
-.fs-ergebnis { margin: 0 0 14px; }
+.fs-ergebnis { margin: 0 0 14px; } .naechst .fs-ergebnis { margin: 4px 0; } .erg-fest .btn.ghost { background: var(--surface); }
 .fs .fs-titel { font-weight: 600; margin: 8px 0 0; }
 .fs .aw-unten .aw-zwei { flex: 0 1 auto; }
 @media (min-width: 1024px) { .fs .aw-unten .aw-zwei { border-radius: 10px; min-height: 48px; padding-inline: 32px; } }
