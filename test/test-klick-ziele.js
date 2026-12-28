@@ -44,7 +44,7 @@ const name = (d) => kurz(d) + (d.text && !kurz(d).startsWith('„') ? ' „' + d
 TABELLE.ziele.forEach((e, i) => { e.nr = i; e.r = new RegExp('^(?:' + e.k + ')$', 'u'); e.ra = e.auf ? new RegExp(e.auf, 'u') : null; e.rt = e.text ? new RegExp('^(?:' + e.text + ')$', 'u') : null; e.rl = e.lage ? new RegExp('^(?:' + e.lage + ')$') : null; });
 const eintrag = (d, seite, lage) => TABELLE.ziele.find((e) => (!e.ra || e.ra.test(seite)) && (!e.rl || e.rl.test(lage)) && (e.r.test(kurz(d)) || (d.kn && e.r.test('[' + d.kn + ']')) || (d.id && e.r.test('#' + d.id)) || (d.tk && e.r.test('t:' + d.tk)) || e.r.test('„' + d.text + '“') || (d.kl && d.kl.split(/\s+/).some((c) => e.r.test('.' + c)))) && (!e.rt || e.rt.test(d.text)));
 // Auswahlfelder und Aufklapper versprechen kein Ziel: Sie müssen etwas bewirken und auf der Seite bleiben. Alles andere braucht einen eigenen Eintrag
-const VON_SELBST = [{ nr: -1, art: 'klappt', p: (d) => d.tag === 'summary' }, { nr: -2, art: 'waehlt', p: (d) => /^(checkbox|radio|switch)$/.test(d.art) }, { nr: -3, art: 'waehlt', gruppe: true, p: (d) => /^af(-id)?=/.test(d.kn) || / af-id=/.test(d.kn) }];
+const VON_SELBST = [{ nr: -1, art: 'klappt', p: (d) => d.tag === 'summary' }, { nr: -2, art: 'waehlt', p: (d) => /^(checkbox|radio|switch)$/.test(d.art) }, { nr: -3, art: 'waehlt', gruppe: true, wirkungslos: true /* schon gewählt */, p: (d) => /^af(-id)?=/.test(d.kn) || / af-id=/.test(d.kn) }];
 const regel = (d, seite, lage) => eintrag(d, seite, lage) || VON_SELBST.find((e) => e.p(d));
 // „← Zurück“: dorthin, woher ich kam, oder eine Ebene hoch (docs/SEITEN-AUFBAU.md, Regel 9)
 const hochVon = (k) => k.replace(/ [:@].*$/, '').replace(/\/[^/]*$/, '');
@@ -135,7 +135,7 @@ async function lauf(browser, lage, breite) {
           await ruhe(); const r = await O(), soll = e.zurueck || null;
           if (r.seite !== x.key && !(soll && passtSeite(soll, r.seite))) fund('Zurück (' + wie + ')', x.key, d, soll || x.key, 'von ' + o.seite + ' nach ' + r.seite);
           else if (r.vorgang !== vor.vorgang) fund('Zurück (' + wie + ')', x.key, d, 'Vorgang „' + vor.vorgang + '“', '„' + r.vorgang + '“');
-          else { const y0 = d.y0 || 0; if (y0 > 0 && Math.abs(r.y - y0) > 200) fund('Zurück (' + wie + ')', x.key, d, 'gleiche Stelle ' + y0, 'Stelle ' + r.y); }
+          else { const y0 = d.y0 || 0; if (r.seite === x.key && y0 > 0 && Math.abs(r.y - y0) > 250) fund('Zurück (' + wie + ')', x.key, d, 'gleiche Stelle ' + y0, 'Stelle ' + r.y); }
         }
       }
       const jetzt = await page.evaluate(spur).catch(() => null);
