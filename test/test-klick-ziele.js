@@ -28,13 +28,13 @@ function ort() {
   const h = [...wurzel.querySelectorAll('h1,h2,h3,summary,legend,.es-q,#sfFrage,#pa-q')].filter(sicht).map((e) => e.textContent.replace(/\u00ad/g, '').trim().replace(/\s+/g, ' ').slice(0, 80)).filter(Boolean);
   const f = document.activeElement;
   // Hilfe und Suche sind überall dasselbe Fenster
-  return { seite: /^(hilfeFenster|suFenster)$/.test(L.blatt) ? '[' + L.blatt + ']' : pfad + (L.blatt ? ' [' + L.blatt + ']' : pm && !aw ? ' [mappe]' : '') + (reiter ? ' @' + reiter : '') + (aw ? ' :' + aw + (af ? '/' + af.replace(/\/{2,}/g, '').replace(/\d+/g, 'n').slice(0, 40) : '') : ''), h, vorgang: window.__solo && window.__solo.aktiv ? window.__solo.aktiv() : '', y: Math.round(window.scrollY), menue: !!(window.Menue && window.Menue.offen()),
+  return { seite: /^(hilfeFenster|suFenster)$/.test(L.blatt) ? '[' + L.blatt + ']' : pfad + (L.blatt ? ' [' + L.blatt + ']' : pm && !aw ? ' [mappe]' : '') + (reiter ? ' @' + reiter : '') + (aw ? ' :' + aw + (af ? '/' + af.replace(/\/{2,}/g, '').replace(/\d+/g, 'n').slice(0, 40) : '') : ''), h, vorgang: window.__solo && window.__solo.aktiv ? window.__solo.aktiv() : '', y: Math.round(window.scrollY), vorn: ([...wurzel.querySelectorAll('h2,h3,summary')].filter((e) => sicht(e) && e.getBoundingClientRect().top >= 50 && e.getBoundingClientRect().top < innerHeight).concat(f && f.tagName === 'SUMMARY' && f.getBoundingClientRect().top >= 50 && f.getBoundingClientRect().top < innerHeight - 30 ? [f] : []).pop() || { textContent: '' }).textContent.replace(/\u00ad/g, '').trim(), menue: !!(window.Menue && window.Menue.offen()),
     fokus: f && f !== document.body ? (f.id ? '#' + f.id : f.tagName.toLowerCase() + ' ' + (f.textContent || '').trim().slice(0, 30)) : '' };
 }
 // Alles, was eine Person bemerken könnte: Text, Zustände, Eingaben, Rollstelle, und was die App nach außen gibt
 function spur() {
   const z = [...document.querySelectorAll('[aria-expanded],[aria-pressed],[aria-checked],[aria-current],[aria-selected],details,input,select,textarea')].map((e) => [e.getAttribute('aria-expanded'), e.getAttribute('aria-pressed'), e.getAttribute('aria-checked'), e.getAttribute('aria-current'), e.getAttribute('aria-selected'), e.open, e.checked, e.value].join()).join('|');
-  const f = document.activeElement;
+  const f = document.activeElement; // vorn: der angesprungene Abschnitt (Fokus), er muss im Bild sein
   return { text: document.body.innerText.replace(/\s+/g, ' '), z, kl: document.documentElement.className + document.getElementById('app').className, y: Math.round(window.scrollY), feld: f && /^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName) ? f.id || f.name : '', aus: JSON.stringify(window.__aus || {}) };
 }
 
@@ -117,6 +117,7 @@ async function lauf(browser, lage, breite) {
         if (e.art === 'geht' && !passtSeite(ziel, o.seite)) fund('Ziel', x.key, d, ziel, o.seite + ' | ' + o.h.slice(0, 3).join(' / '));
         else if (!['geht', 'zurueck'].includes(e.art) && o.seite !== x.key && !(ziel && passtSeite(ziel, o.seite))) fund('Ziel', x.key, d, 'bleibt auf der Seite', o.seite + ' | ' + o.h.slice(0, 3).join(' / '));
         if (e.art === 'zurueck' && x.von && o.seite !== x.von && !passtSeite(ziel || '-', o.seite) && o.seite.replace(/ [:@].*$/, '') !== hochVon(x.key)) fund('Zurück (Knopf)', x.key, d, x.von, o.seite);
+        if (e.oben && !new RegExp(e.oben, 'u').test(o.vorn)) fund('Stelle', x.key, d, e.oben, o.vorn);
         if (e.h === '$') { const soll = d.text.replace(/\u00ad/g, '').replace(/^(ändern|ansehen|Erklärung:) /, '').replace(/ ›$/, '').replace(/\s*\(\d+\)$/, ''), teil = soll.split(': '); if (!o.h.some((t) => t.includes(soll.slice(0, 40)) || (teil[1] && t.includes(teil[1])))) fund('Überschrift', x.key, d, soll, o.h.slice(0, 6).join(' / ')); }
         else if (e.h && !o.h.some((t) => new RegExp(e.h, 'iu').test(t))) fund('Überschrift', x.key, d, e.h, o.h.slice(0, 6).join(' / '));
         if (gleich && o.seite === x.key && !e.wirkungslos) fund('ohne Wirkung', x.key, d, 'etwas passiert', 'nichts');

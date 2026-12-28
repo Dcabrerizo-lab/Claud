@@ -16,6 +16,7 @@ var Schritte = (function () {
   var pos = '';          // aktuelle Frage (id), 'uebersicht' oder 'ergebnis'
   var ja = {};           // beantwortete Fragen
   var zurUeb = false;    // nach „ändern“ zurück zur Übersicht
+  var vonUeb = '';       // diese Frage wurde mit „ändern“ aus der Übersicht geöffnet: „← Zurück“ führt wieder dorthin, nicht zur Frage davor (Fund 28.12.2026, Test [klick-ziele])
   var nurB = '', vonPos = '', eingabe = null; // „ändern“ an einem Abschnitt: sein Kürzel und die Seite davor; Prüfung der getippten Zahl
   var warnOk = '';       // ungewöhnliche Zahl einmal bestätigt
   var zurErg = null;     // „Jetzt angeben“ im Ergebnis: { ids: mögliche Fragen, offen(id, s) } – danach zurück zum Ergebnis
@@ -352,6 +353,7 @@ var Schritte = (function () {
   function abschnittWeiter() { var von = vonPos, o = ersteOffene(); abschnittZu(); geheZu(von === 'ergebnis' && !o ? 'ergebnis' : o || 'uebersicht'); }
   function geheZu(p, fokus) {
     if (nurB && p !== 'uebersicht' && !(fr(p) && fr(p).b === nurB)) abschnittZu();
+    if (p !== vonUeb) vonUeb = '';
     var z = null; // „Jetzt angeben“: endet beim Ergebnis (dann zurueck()) oder bei einer anderen Frage („ändern“, Zurück)
     if (zurErg && (p === 'ergebnis' || zurErg.ids.indexOf(p) < 0)) { if (p === 'ergebnis') z = zurErg; zurErg = null; }
     pos = p; warnOk = ''; ctx.speichern(); render(fokus !== false); if (z && z.zurueck) z.zurueck(); }
@@ -456,7 +458,7 @@ var Schritte = (function () {
     // Fortschritt: im kurzen Kern geschätzte Restzeit (Benchmark Nr. 11), sonst „Teil x von y“ (Pflege-Variante unverändert)
     var tl = kurz ? restZeit(f) : teil(f);
     var bereich = (kurz ? tl.txt + ' · ' : tl.n ? t('sf.teil', { n: tl.n, m: tl.m }) + ' · ' : '') + t('sf.b.' + f.b) + (f.wer && f.wer(s) ? ' · ' + f.wer(s) : '');
-    var h = kopf(zurErg ? 'ergebnis' : nurB ? 'uebersicht' : vorige(f.id) || (zurUeb ? 'uebersicht' : ''), bereich, tl.anteil) +
+    var h = kopf(zurErg ? 'ergebnis' : nurB || vonUeb === f.id ? 'uebersicht' : vorige(f.id) || (zurUeb ? 'uebersicht' : ''), bereich, tl.anteil) +
       '<h2 class="es-q" id="sfFrage" tabindex="-1">' + esc(t(wert(f, s, f.q))) + '</h2>' +
       (f.info && f.info(s) ? '<p class="es-h sf-info"><strong>' + esc(f.info(s)) + '</strong></p>' : '') + (f.tipp ? '<p class="es-h sf-tipp">' + esc(t(wert(f, s, f.tipp))) + '</p>' : '') + hilfe(wert(f, s, f.h));
     if (f.art === 'wahl') {
@@ -613,7 +615,7 @@ var Schritte = (function () {
     } else h += karten + weiter;
     box.innerHTML = h;
     var zb = box.querySelector('#sfZurueck'); if (zb) zb.addEventListener('click', function () { geheZu(zb.getAttribute('data-zu')); });
-    box.querySelectorAll('[data-aendern]').forEach(function (b) { b.addEventListener('click', function () { zurUeb = true; geheZu(b.getAttribute('data-aendern')); }); });
+    box.querySelectorAll('[data-aendern]').forEach(function (b) { b.addEventListener('click', function () { zurUeb = true; vonUeb = b.getAttribute('data-aendern'); geheZu(vonUeb); }); });
     box.querySelector('#sfErgebnis').addEventListener('click', function () { if (nurB) abschnittWeiter(); else geheZu('ergebnis'); });
   }
 
@@ -700,7 +702,7 @@ var Schritte = (function () {
     stand: function () { var o = { pos: pos, ja: Object.keys(ja).filter(function (k) { return ja[k]; }) }; if (kurz) { var kk = Object.keys(km).filter(function (k) { return km[k]; }); if (kk.length) o.k = kk; if (tief) o.t = 1; } return o; },
     beantworten: function (ids) { ids.forEach(function (k) { if (fr(k)) ja[k] = true; }); }, // Angaben aus einem Antrag übernommen (src/akte-check-app.js): nur diese Fragen gelten als beantwortet
     laden: function (d) {
-      ja = {}; geladenJa = false; pos = ''; zurUeb = false; nurB = ''; eingabe = null; warnOk = ''; km = {}; tief = false; zurErg = null;
+      ja = {}; geladenJa = false; pos = ''; zurUeb = false; vonUeb = ''; nurB = ''; eingabe = null; warnOk = ''; km = {}; tief = false; zurErg = null;
       if (d && typeof d === 'object') {
         if (Array.isArray(d.k)) d.k.forEach(function (k) { if (typeof k === 'string' && MERK[k]) km[k] = true; });
         tief = d.t === 1;

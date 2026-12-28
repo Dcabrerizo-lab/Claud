@@ -26,7 +26,7 @@ const ANTRAEGE = ['wohngeld', 'ggeld', 'kindergeld', 'kiz', 'elterngeld', 'wbs',
 module.exports = {
   // Ratsuchende
   leer: { voll: true, bauen: (s, S) => auf(s, S) },
-  check: { voll: true, bauen: (s, S) => auf(s, S, { speicher: daten() }) },
+  check: { bauen: (s, S) => auf(s, S, { speicher: daten() }) },
   antrag: { bauen: async (s, S) => { // Wohngeld angefangen: Haushalt bestätigt, erste Frage beantwortet, dann „Später weitermachen“
     const z = await auf(s, S, { speicher: daten({ 'lotse.akte': JSON.stringify(AKTE) }) }), p = s.page; await los(s, '#dwAntrag, #pc-dwAntrag'); await los(s, '[data-aw-wahl="wohngeld"]'); await los(s, '#aw .aw-weiter'); await p.waitForTimeout(400); // testguete: ok Lage herstellen, danach wird der Zustand geprüft
     await los(s, '#aw .aw-chip'); await los(s, '#aw .spaeter-k'); await los(s, '#aw .ac-spaeter', 800).catch(() => {}); await p.waitForFunction(() => !document.getElementById('app').classList.contains('pm')); await p.evaluate(() => window.__solo.fertig()); return z; } },

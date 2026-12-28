@@ -734,7 +734,7 @@ Qualitätstor Punkt 3 (13.12.2026, Bewertung geändert durch David am 14.12.2026
 
 ## Klick-Ziele
 
-Auftrag David 27.12.2026: Jeder Klick führt dorthin, wo er soll. `test/test-klick-ziele.js` (Marke `[klick-ziele]`), Ablauf `klick-ziele.yml` (acht Teile, bei Änderungen an der Oberfläche).
+Auftrag David 27.12.2026: Jeder Klick führt dorthin, wo er soll. `test/test-klick-ziele.js` (Marke `[klick-ziele]`), Ablauf `klick-ziele.yml` (zwölf Teile, bei Änderungen an der Oberfläche).
 
 | Datei | Inhalt |
 |---|---|

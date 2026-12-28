@@ -4459,8 +4459,8 @@
   var herkunftT = {}; // Tiefe der Herkunft beim Öffnen (zeigeAnsicht), damit „hoch“ genau dorthin zurückführt
   function ansichtTiefe(a, n) {
     if (a === 'start') return 0;
-    if (NAV_BEREICHE.indexOf(a) >= 0) return 1;
     var h = herkunftVon(a), r = herkunftT[a];
+    if (NAV_BEREICHE.indexOf(a) >= 0 && !(herkunft[a] && r && r.von === herkunft[a])) return 1; // aus dem Ergebnis geöffnet: eine Ebene unter dem Ergebnis
     if (herkunft[a] && r && r.von === herkunft[a]) return r.t + 1;
     return (n > 6 ? 0 : ansichtTiefe(h, (n || 0) + 1)) + 1;
   }
@@ -5727,7 +5727,7 @@
       ['dienst', bis(je(R.pflegeSach)), 'budget', 'pi-dienst'],
       ['entl', n27 ? bis(piEuro(W.entl)) + ' ' + t('pfl.pu.einheit.quartal') : t('pfl.pi.z.entl.h', { betrag: piEuro(W.entl) }), 'budget', 'pi-entl'],
       ['verh', t('pfl.pi.z.verh.h', { betrag: piEuro(R.entlastungsbudget) }), 'budget', 'pi-verh'],
-      ['tages', bis(je(R.pflegeTages)), 'budget', 'pi-dienst'],
+      ['tages', bis(je(R.pflegeTages)), 'budget', 'pi-tages'],
       ['hilfs', t27('pfl.pi.z.hilfs.h', { betrag: piEuro(R.beh.verbrauch) }), 'budget', 'pi-hilfs'],
       ['umbau', t('pfl.pi.z.umbau.h', { betrag: piEuro(R.beh.wohnumfeld) }), 'budget', 'pi-hilfs'],
       // Pflege im Heim (§§ 43, 43a, 43c SGB XI; Beträge rules.js pflegeHeim, Vollprüfung B08, 24.11.2026)
@@ -5756,6 +5756,8 @@
     // (§ 37 Abs. 2 SGB XI; BMG „Verhinderungspflege“ nur „auch stundenweise“) → nur „möglich“. Frist: § 39 Abs. 1 Satz 2 SGB XI.
     var V = R.pnog2027.verh;
     abschnitt('pi-verh', 6, 0, { betrag: piEuro(R.entlastungsbudget), v2: piEuro(V[2]), v3: piEuro(V[3]), v4: piEuro(V[4]), v5: piEuro(V[5]) });
+    // Tages- und Nachtpflege: Der Link in der Tabelle öffnete „Pflegedienst“, dort stand davon nichts (Fund 28.12.2026, Test [klick-ziele]). Betrag und dieselben Sätze wie unter „Welche Unterstützung gibt es?“
+    var dt = el('details'); dt.id = 'pi-tages'; dt.appendChild(el('summary', t('pfl.pi.z.tages'))); dt.appendChild(el('p', bis(je(R.pflegeTages)))); ['x', 'm0', 'm1'].forEach(function (x) { dt.appendChild(el('p', t('pfl.pu.tages.' + x))); }); box.appendChild(dt);
     abschnitt('pi-hilfs', 3, 0, null);
     var hilfs = $('pi-hilfs').querySelectorAll('p'); hilfs[0].textContent = t27('pfl.pi.hilfs.0', { betrag: piEuro(R.beh.verbrauch) }); hilfs[2].textContent = t('pfl.pi.hilfs.2', { betrag: piEuro(R.beh.wohnumfeld) });
     abschnitt('pi-heim', 3, 0, puHeimWerte());
@@ -7147,7 +7149,7 @@
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('[data-kwaus]'); if (!a) return;
     e.preventDefault();
-    if (aktAnsicht !== 'ordner') zeigeAnsicht('ordner', true);
+    if (aktAnsicht !== 'ordner') oeffneVon('ordner', true); // „Zurück“ führt wieder zum Ergebnis statt zur Startseite (Fund 28.12.2026, Test [klick-ziele])
     var d = $('kwAus'); if (!d || d.hidden) return;
     d.open = true; if (window.Klient) Klient.rsNeu();
     var s = d.querySelector('summary'); if (s) { try { s.focus({ preventScroll: true }); d.scrollIntoView({ block: 'start' }); } catch (x) {} }
