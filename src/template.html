@@ -424,10 +424,10 @@
   .erg-h { margin: 8px 0 -6px; font-size: var(--fs-m); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 10px; }
   .erg-mon, .erg-mon-z { font-weight: 400; font-size: var(--fs-s); color: var(--muted); } .erg-mon-z { margin: 0; text-align: end; }
   .genau-oben { margin: 0; } .genau-oben .linkbtn { padding-block: 12px; margin-block: -12px; }
-  .app:not(.pc-liste-an) :is(.erg-h + .erg-liste, details.erg-gruppe) { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 0 16px; }
+  .app:not(.pc-liste-an) :is(#cards > .erg-liste, .zs-rechts > .erg-liste, details.erg-gruppe) { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 0 16px; }
   details.erg-gruppe { border: 0; padding: 0; } details.erg-gruppe > summary { padding: 12px 0; min-height: 48px; font-weight: 600; color: var(--ink); cursor: pointer; }
   .app:not(.pc-liste-an) #cards .erg-liste article.card { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; margin: 0; }
-  .app:not(.pc-liste-an) #cards .erg-liste article.card { border-top: 1px solid var(--line); } .app:not(.pc-liste-an) #cards .erg-h + .erg-liste > article.card:first-child { border-top: 0; }
+  .app:not(.pc-liste-an) #cards .erg-liste article.card { border-top: 1px solid var(--line); } .app:not(.pc-liste-an) #cards > .erg-liste > :is(article.card:first-child, .zs-zeile:first-child > .zs-zelle > article.card) { border-top: 0; }
   .app:not(.pc-liste-an) .erg-liste details.karte > summary { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 12px 0; padding-inline-end: 22px; min-height: 48px; }
   .app:not(.pc-liste-an) .erg-liste details.karte > summary header { display: block; flex: 1 1 6.5em; min-width: 0; }
   .app:not(.pc-liste-an) .erg-liste details.karte > summary header h3 { margin: 0; font-size: 1em; font-weight: 500; }
@@ -437,7 +437,7 @@
   .app:not(.pc-liste-an) .erg-liste details.karte > summary .head2.h2-fest, .app:not(.pc-liste-an) .erg-liste details.karte[open] > summary .head2 { flex-basis: 100%; margin: 0; text-align: start; font-weight: 400; color: var(--muted); }
   .weg-oder-z { font-size: var(--fs-s); color: var(--muted); }
   #app .erg-liste .karte-mehr { position: absolute; inset-inline-end: 2px; top: 50%; } #app .erg-liste .karte-mehr::after, #app .erg-liste details.karte[open] .karte-mehr::after { content: none; } #app .erg-liste details[open] > summary .karte-mehr { top: 24px; }
-  #app .erg-liste .karte-mehr::before { transform: translateY(-50%) rotate(-45deg); } #app .erg-liste details.karte[open] .karte-mehr::before { transform: translateY(-50%) rotate(45deg); } #app[dir="rtl"] .erg-liste details.karte:not([open]) .karte-mehr::before { transform: translateY(-50%) rotate(135deg); }
+  #app .erg-liste .karte-mehr::before { transform: translateY(-50%) rotate(-45deg); } #app .erg-liste details.karte[open] .karte-mehr::before { transform: translateY(-50%) rotate(45deg); } #app[dir="rtl"] .erg-liste details.karte:not([open]) .karte-mehr::before { transform: translateY(-50%) rotate(135deg); } #app[dir="rtl"] .erg-liste .zs-rechts details.karte:not([open]) .karte-mehr::before { transform: translateY(-50%) rotate(-45deg); }
   .app:not(.pc-liste-an) .erg-liste .card.auf > details.karte > :not(summary) { margin-inline: 0; } .app:not(.pc-liste-an) .erg-liste .card.auf > :is(.karte-fuss, .pa-karte-knopf) { margin-inline: 0; }
   .erg-liste details.karte:not([open]) ~ :is(.karte-fuss, .pa-karte-knopf) { display: none; } /* erst mit der Zeile auf */
   .erg-genau .sf-genau { margin: 0; }
