@@ -1,5 +1,5 @@
 // [klient-modul] Klient-Blatt, Weitergabe und Gesprächsansicht (src/klient.js) für sich allein in einer kleinen Seite (JSDOM, ohne die ganze App):
-// Auswahl, Vorgang wechseln, PIN-Antworten, Haken „Name und Anschrift“/„Widersprüche“, spätes Ergebnis nach einer Änderung, QR zu groß,
+// Auswahl, Vorgang wechseln, Haken „Name und Anschrift“/„Widersprüche“, spätes Ergebnis nach einer Änderung, QR zu groß,
 // fehlende Seitenteile, empfangenes Blatt als PDF, nichts ohne Beratungsmodus weitergeben, zwei Spalten gleich aufgeklappt.
 // Weitergabe und App sind Platzhalter mit aufgezeichneten Aufrufen; das Zusammenspiel mit der echten App prüfen test-kette-klient.js,
 // test-kette-bild-klient.js und test-weitergabe-*.js. Qualitätstor Punkt 3, Vollerhebung 19.12.2026 (Issue #390).
@@ -20,7 +20,7 @@ const INHALT = () => ({ hilfen: [{ id: 'wg', name: 'Wohngeld', lvl: 'möglich', 
 
 function seite(opt) {
   const o = Object.assign({ beratung: true, lang: 'de', inhalt: INHALT(), teile: [{ id: 'check', ok: true, n: 0 }, { id: 'p', ok: true, n: 0 }, { id: 'schreiben', ok: true, n: 2 }], daten: { 'lotse.state': '{}' },
-    vg: [{ id: 'a', name: 'Anna', aktiv: true }, { id: 'b', name: 'Bea' }, { id: 'c', name: '', gesperrt: true }] }, opt);
+    vg: [{ id: 'a', name: 'Anna', aktiv: true }, { id: 'b', name: 'Bea' }, { id: 'c', name: '' }] }, opt);
   const dom = new JSDOM('<!doctype html><body>' + SEITE + '</body>', { runScripts: 'outside-only', pretendToBeVisual: true }), w = dom.window, d = w.document;
   const fehl = []; w.addEventListener('error', (e) => { fehl.push(e.message); e.preventDefault(); });
   dom.virtualConsole.removeAllListeners('jsdomError'); dom.virtualConsole.on('jsdomError', (e) => fehl.push(e.message));
@@ -29,13 +29,13 @@ function seite(opt) {
   let sp = null;
   if (!o.ohneW) w.eval('globalThis').Weitergabe = { // Platzhalter: Aufrufe aufzeichnen, Antworten steuerbar
     codeVorschlag: () => 'CODE-' + (++log.code), vorgangBauen: (x, wahl, m) => (o.leer ? null : { s: 1, typ: 'vorgang', wahl: JSON.parse(JSON.stringify(wahl)), ...m }),
-    vorgangTeile: () => o.teile, aufenthaltImCheck: () => false, teilAn: (id, w) => (id === 'pruefung' ? !!w && w.pruefung === true : !w || w[id] !== false), packen: (i, pin) => { log.packen.push([i, pin]); return o.packen ? o.packen() : Promise.resolve('GEPACKT'); },
+    vorgangTeile: () => o.teile, aufenthaltImCheck: () => false, teilAn: (id, w) => (id === 'pruefung' ? !!w && w.pruefung === true : !w || w[id] !== false), packen: (i, code) => { log.packen.push([i, code]); return o.packen ? o.packen() : Promise.resolve('GEPACKT'); },
     qrSvg: () => (o.keinSvg ? null : d.createElement('svg')), packenProbe: () => { log.probe++; return o.probe ? o.probe() : Promise.resolve('P'); }, qrMatrix: () => (o.gross ? null : [1]),
     qrPasst: (i) => { log.passt.push(i); return o.qrPasst ? o.qrPasst() : Promise.resolve(!o.gross); }, datei: (c) => 'DATEI:' + c
   };
   const ctx = { t: (k, p) => (sp || o.lang) + ':' + k + (p ? JSON.stringify(p) : ''), lang: () => o.lang, sprachen: () => [{ code: 'de', name: 'Deutsch' }, { code: 'tr', name: 'Türkçe' }, { code: 'ar', name: 'Arabisch' }],
     inSprache: (l, ein, f) => { const v = sp; sp = l; try { return f(); } finally { sp = v; } }, inhalt: (x) => { log.inhalt = x; return o.inhalt; }, beratung: () => o.beratung, vorgaenge: () => o.vg,
-    daten: (id) => { log.daten.push(id); return { von: id }; }, oeffneGesperrt: (id, p) => o.pin(id, p), vorgangDaten: () => o.daten, datum: (x) => 'D' + (typeof x === 'string' ? x : ''), rtl: (l) => l === 'ar',
+    daten: (id) => { log.daten.push(id); return { von: id }; }, vorgangDaten: () => o.daten, datum: (x) => 'D' + (typeof x === 'string' ? x : ''), rtl: (l) => l === 'ar',
     native: () => true, nativDatei: (name, inhalt) => { log.datei.push([name, inhalt]); }, druckArt: () => 'teilen', pdf: (s) => { log.pdf = s; }, blatt: (an) => log.blatt.push(an) };
   w.eval(QUELLE.replace(/^if \(typeof module.*$/m, ''));
   if (o.liz !== undefined) w.SoloProfi = { nummer: () => o.liz };
@@ -74,21 +74,7 @@ const wert = async (p) => { try { return await p; } catch (e) { return 'Ausnahme
     ck('Weitergabe: Name des geöffneten Vorgangs, heutiges Datum', i.name === 'Anna' && i.datum === heute(), [i.name, i.datum]);
     s.aendern(s.$('kbVorgang'), 'b');
     ck('anderer Vorgang gewählt: genau dessen Daten und Name', s.log.daten.join() === 'b' && s.log.inhalt && s.log.inhalt.von === 'b' && s.K.inhaltFuerWeitergabe().name === 'Bea', [s.log.daten, s.log.inhalt]);
-    s.o.vg = [{ id: 'a', name: 'Geheim', aktiv: true, gesperrt: true }]; s.aendern; s.K.schliessen(); s.K.oeffnen();
-    ck('gesperrter Vorgang: Name geht nicht mit', s.K.inhaltFuerWeitergabe().name === '');
     s.o.vg = []; ck('kein Vorgang: kein Name, kein Absturz', s.K.inhaltFuerWeitergabe().name === '' && s.K.rsInhalt().name === '');
-  }
-  // ---------- 3. Gesperrter Vorgang: PIN-Antworten ----------
-  {
-    const s = seite(); s.K.oeffnen(); const sel = () => s.$('kbVorgang');
-    ck('PIN-Feld zuerst verborgen', sel().parentNode.querySelector('.kb-pin').hidden);
-    for (const [was, antwort, soll] of [['falsch', () => Promise.reject({ falsch: true, warten: 0 }), 'kb.pinFalsch'], ['falsch, ab jetzt Wartezeit', () => Promise.reject({ falsch: true, warten: 30000 }), 'kb.pinFalsch'], ['Wartezeit', () => Promise.reject({ falsch: false, warten: 30000 }), 'vg.sperre.warten{"s":"30"}'], ['letzte Millisekunde', () => Promise.reject({ warten: 1 }), 'vg.sperre.warten{"s":"1"}'],
-      ['Fehler ohne Angaben', () => Promise.reject({}), 'kb.pinFalsch'], ['leere Antwort', () => Promise.resolve(null), 'kb.pinFalsch'], ['unbrauchbare Antwort', () => Promise.resolve('text'), 'kb.pinFalsch']]) {
-      s.o.pin = antwort; s.aendern(sel(), 'c'); s.$('kbPin').value = '1234'; s.klick('kbPinOk'); await warte(5);
-      ck('PIN ' + was + ': passende Meldung, vorheriger Vorgang bleibt gewählt', s.$('kbVgMsg').textContent === 'de:' + soll && sel().value === 'a' && s.$('kbPin').value === '', [s.$('kbVgMsg').textContent, sel().value]);
-    }
-    s.o.pin = (id, p) => Promise.resolve({ von: id + p }); s.aendern(sel(), 'c'); s.$('kbPin').value = '1234'; s.klick('kbPinOk'); await warte(5);
-    ck('richtige PIN: Angaben dieses Vorgangs, Name geht nicht mit', sel().value === 'c' && s.log.inhalt.von === 'c1234' && s.K.inhaltFuerWeitergabe().name === '', s.log.inhalt);
   }
   // ---------- 4. „Nichts vorhanden“ nur, wenn wirklich nichts da ist ----------
   for (const teil of ['hilfen', 'unterlagen', 'fristen', 'briefe', '']) {
@@ -213,9 +199,7 @@ const wert = async (p) => { try { return await p; } catch (e) { return 'Ausnahme
     ck('… Kasten verborgen, zugeklappt, leer', s.$('kwAus').hidden && !s.$('kwAus').open && s.$('kwAusBox').textContent === '');
   }
   {
-    let s = await aus({ vg: [{ id: 'a', name: 'Geheim', aktiv: true, gesperrt: true }] });
-    ck('gesperrter Vorgang: Kasten verborgen, Name nicht dabei', s.$('kwAus').hidden && s.K.rsInhalt().name === '');
-    s = await aus({ teile: [] }); ck('nichts gespeichert: Kasten verborgen', s.$('kwAus').hidden);
+    let s = await aus({ teile: [] }); ck('nichts gespeichert: Kasten verborgen', s.$('kwAus').hidden);
     s = await aus({ vg: [{ id: 'a', name: '', aktiv: true }] }); ck('ohne Namen: keine Namenszeile', !s.$('kwAus').hidden && !s.$('kwAusBox').querySelector('.kw-aus-vg'));
     s = await aus({ vg: [] }); ck('kein Vorgang gemeldet: kein Absturz, keine Namenszeile', !s.$('kwAusBox').querySelector('.kw-aus-vg') && !s.fehl.length, s.fehl);
     for (const id of ['kwAusBox', 'kwAus']) { s = seite({ beratung: false }); if (id === 'kwAusBox') s.$(id).remove(); else { const b = s.$('kwAusBox'); s.d.body.appendChild(b); s.$(id).remove(); } const r = (() => { try { s.K.rsNeu(); return 'ok'; } catch (e) { return e.message; } })(); ck('Seitenteil ' + id + ' fehlt: kein Absturz', r === 'ok', r); }

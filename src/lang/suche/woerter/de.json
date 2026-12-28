@@ -83,7 +83,7 @@
   "einst": ["Einstellungen", "Optionen"],
   "e-anzeige": ["Sprache", "Sprache ändern", "Einfache Sprache", "Schriftgröße", "große Schrift", "Dunkelmodus", "dunkel"],
   "e-erinnern": ["Erinnerung", "Benachrichtigung"],
-  "e-sicher": ["PIN", "Passwort", "Sperre", "Daten löschen", "Sicherheit"],
+  "e-sicher": ["Verschlüsselung", "Daten löschen", "Sicherheit"],
   "e-fach": ["Beratungsmodus", "Fachkraft", "Sozialarbeiter", "Berater"],
   "e-about": ["Version", "Impressum", "Datenschutz", "Kontakt"],
   "ordner": ["Ordner", "gespeichert", "Vorgänge", "Meine Anträge", "Anträge", "Unterlagen"],
@@ -91,6 +91,6 @@
   "o-ergebnis": ["Ergebnis", "letztes Ergebnis"],
   "o-ausfuellen": ["Antrag stellen", "Antrag ausfüllen", "Formular ausfüllen"],
   "p-gutachten": ["Gutachten", "Pflegegutachten prüfen", "MD", "Widerspruch Pflegegrad", "Gutachten vergleichen"],
-  "o-import": ["QR-Code", "SoLo-Datei", "Datei von der Beratung", "PIN von der Beratung", "von der Beratung bekommen"],
+  "o-import": ["QR-Code", "SoLo-Datei", "Datei von der Beratung", "Code von der Beratung", "von der Beratung bekommen"],
   "l-hlu": ["Sozialhilfe", "Hilfe zum Lebensunterhalt", "Frührente", "vorgezogene Rente", "Rente vor 67", "befristete Erwerbsminderung", "Zeitrente"]
 }

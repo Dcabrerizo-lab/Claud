@@ -16,7 +16,7 @@ const abrufVon = (f) => { const t = fs.existsSync(f + '.abruf') ? fs.readFileSyn
 const ausserhalb = (o) => path.relative(ROOT, path.resolve(o)).startsWith('..');
 // Kürzel (abrufId in src/antragsweg-app.js) → Länder, in denen SoLo die Datei anbietet; null = bundesweit
 function laender(id, D) {
-  const n = id.split('#')[0], x = (D[n] || [])[+id.split('#')[1]] || {}, m = /^(?:WGL?|WBS|SB)-([A-Z]{2})(?:_|$)/.exec(n);
+  const n = id.split('#')[0], x = (D[n] || [])[parseInt(id.split('#')[1], 10)] || {}, m = /^(?:WGL?|WBS|SB)-([A-Z]{2})(?:_|$)/.exec(n);
   if (x.kreis) return [...new Set(x.kreis.map((k) => AGS[+k.slice(0, 2)]))]; if (x.land) return x.land; if (FEST[n]) return [FEST[n]]; if (m) return [m[1]];
   if (n === 'EG-BUND') return LAENDER.filter((l) => !['BY', 'BW'].concat(x.ohne || []).includes(l)); // Bayern und Baden-Württemberg haben eigene Vordrucke
   return null;

@@ -71,10 +71,10 @@ let n = 0, fehler = 0; const ck = (name, ok, info) => { n++; if (!ok) { fehler++
     }
     ck(wo + 'keine Skriptfehler', !p.fehler.length, p.fehler); await p.context().close();
   }
-  { // [ohne-einzelpin] Einzelne Vorgänge lassen sich nicht mehr mit eigener PIN sperren, die PIN der ganzen App bleibt (David 26.12.2026)
+  { // [ohne-einzelpin] Nirgends eine PIN: weder für einzelne Vorgänge noch für die ganze App (David 28.12.2026)
     const p = await neu(390, 844); await p.evaluate(() => { window.__solo.vgAnlegen('Eins'); }); await p.waitForTimeout(200); await p.evaluate(() => { window.__solo.vgAnlegen('Zwei'); }); await p.waitForTimeout(200); await auf(p); await p.click('#appnav [data-ansicht="ordner"]'); await p.click('#vgBearb'); // testguete: ok kurze Pause nach echter Eingabe im Browser
     const tx = await p.evaluate(() => document.getElementById('setHaushalte').innerText); ck('Bearbeiten: Umbenennen und Löschen ja, „Mit PIN sperren“ nein', /Umbenennen/.test(tx) && /Löschen/.test(tx) && !/PIN/.test(tx), tx.slice(0, 200));
-    ck('PIN der ganzen App bleibt in den Einstellungen', await p.evaluate(() => !!document.getElementById('vgPinSchalter'))); await p.context().close(); }
+    ck('Einstellungen ohne PIN', await p.evaluate(() => !/PIN/.test(document.getElementById('v-einst').textContent))); await p.context().close(); }
   {
     const p = await neu(390, 844, true), da = () => p.evaluate(() => { const e = document.getElementById('auftakt'), c = getComputedStyle(e); return c.display !== 'none' && c.visibility !== 'hidden' && Number(c.opacity) > 0; });
     ck('Auftakt: fängt keine Klicks ab, nicht für Vorleseprogramme', await p.evaluate(() => getComputedStyle(document.getElementById('auftakt')).pointerEvents === 'none' && document.getElementById('auftakt').getAttribute('aria-hidden') === 'true' && getComputedStyle(document.getElementById('auftakt')).display !== 'none'));

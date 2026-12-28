@@ -363,7 +363,8 @@ Eine einfache Regel (`src/formulare-paket.js`, Entscheidung 28.12.2026):
 |---|---|
 | Alle Fragen beantwortet | alles, genau über den normalen Weg |
 | Noch etwas offen | nur Name, Geburtsdatum, Anschrift und Telefon der antragstellenden Person, in den Feldern der Liste `FEST`, und nur, wenn der Wert wörtlich die eigene Angabe ist |
-| Vordruck steht noch nicht fest (`KLAEREN`, z. B. Miete oder Eigentum) | nichts; SoLo nennt die klärende Frage |
+| Vordruck steht noch nicht fest (`KLAEREN`, z. B. Miete oder Eigentum, für welches Kind) | nichts; SoLo nennt die klärende Frage |
+| Formular hätte noch keinen einzigen Eintrag | keine Datei, „Noch keine Datei“ |
 
 „Formular ansehen“ (`src/formular-ansicht.js`) zeigt dieselbe Datei als Bild mit Nummern. Welche Frage zu welchem Feld gehört, sagt `src/formular-stellen.js`: nur Anzeige, nie zum Eintragen. Test `[formular-ansicht]`. Abschalten: `ANSICHT` in `src/antragsweg-app.js`.
 

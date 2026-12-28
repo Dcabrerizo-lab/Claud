@@ -13,9 +13,12 @@ var FormulareSeite = (function () {
   function oben() { try { window.scrollTo(0, 0); } catch (e) { /* ohne Fenster */ } }
 
   // ---------- Welche Anträge? Entweder-oder: nie beide Wege zugleich ohne Hinweis ----------
-  var STATT = { ggeld: ['wohngeld', 'kiz'], gsa: ['wohngeld', 'kiz'], hlu: ['wohngeld', 'kiz'] };
-  function schliesstAus(x, y) { return (STATT[x] || []).indexOf(y) >= 0 || (STATT[y] || []).indexOf(x) >= 0; }
-  function vorwahl() { var l = []; h.ids.forEach(function (id) { if (!l.some(function (y) { return schliesstAus(id, y); })) l.push(id); }); return l; }
+  // Rechtsprüfung 28.12.2026: Wohngeld in der Regel nicht neben Grundsicherungsgeld, Grundsicherung oder Hilfe zum Lebensunterhalt (§ 7 WoGG kennt Ausnahmen); Kinderzuschlag nicht neben Grundsicherungsgeld (§ 6a BKGG).
+  // Kinderzuschlag neben Grundsicherung oder Hilfe zum Lebensunterhalt ist unsicher: vorgewählt bleiben beide, mit Hinweis (UNSICHER). Gesperrt ist nie etwas, nur nicht vorgewählt
+  var STATT = { ggeld: ['wohngeld', 'kiz'], gsa: ['wohngeld'], hlu: ['wohngeld'] }, UNSICHER = { gsa: ['kiz'], hlu: ['kiz'] };
+  function beide(L, x, y) { return (L[x] || []).indexOf(y) >= 0 || (L[y] || []).indexOf(x) >= 0; }
+  function schliesstAus(x, y) { return beide(STATT, x, y); }
+  function vorwahl(ids) { var l = []; ids.forEach(function (id) { if (!l.some(function (y) { return schliesstAus(id, y); })) l.push(id); }); return l; }
   function gewaehlt() { return h.ids.concat(h.moeglich).filter(function (id) { return wahl.indexOf(id) >= 0; }); }
 
   // ---------- Stand je Antrag ----------
@@ -51,7 +54,7 @@ var FormulareSeite = (function () {
     if (h.ids.length || h.moeglich.length) box.appendChild(el('p', 'aw-klein', NURSTAMM));
     if (NETZ[h.netz]) box.appendChild(el('p', 'aw-klein fs-netz', NETZ[h.netz])); rechnen(); zeilenNeu(); if (fokus !== false) { u.focus({ preventScroll: true }); oben(); }
   }
-  var NURSTAMM = 'Solange etwas fehlt, trägt SoLo nur deinen Namen, dein Geburtsdatum, deine Anschrift und deine Telefonnummer ein. Ist alles beantwortet, füllt SoLo den ganzen Antrag aus.';
+  var NURSTAMM = 'Solange etwas fehlt, trägt SoLo höchstens deinen Namen, dein Geburtsdatum, deine Anschrift und deine Telefonnummer ein. Ist alles beantwortet, füllt SoLo den ganzen Antrag aus.';
   var NETZ = { holt: 'Beim Speichern holt SoLo die leeren Formulare beim Amt. Von deinen Angaben wird dabei nichts gesendet.', dabei: 'SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.' };
   var VOLL = ['fs-offen', 'fs-voll'].join(' ');
   var MOMENT = 'Einen Moment, SoLo füllt aus …';
@@ -67,7 +70,7 @@ var FormulareSeite = (function () {
   function fehltListe(o) { var l = (o.extra ? ['Wer lebt bei dir?'] : []).concat(o.fragen.map(function (e) { return Antragsfragen.frageText(e); })); return l; }
   function standText(o) { return o.ende ? 'Passt im Moment nicht' : o.sperre ? 'Erst eine Frage klären' : o.offen ? (o.offen === 1 ? 'Noch 1 Angabe offen' : 'Noch ' + o.offen + ' Angaben offen') : 'Alle Angaben sind da'; }
   function standZeigen(s, id, auf) {
-    var o = (stand.antrag || {})[id]; var gegen = gewaehlt().filter(function (y) { return y !== id && schliesstAus(id, y); }); if (gegen.length) s.appendChild(el('p', 'aw-klein fs-gegen', 'Gibt es nicht gleichzeitig mit: ' + gegen.map(h.name).join(', '))); if (!o) return;
+    var o = (stand.antrag || {})[id]; var gegen = gewaehlt().filter(function (y) { return y !== id && schliesstAus(id, y); }); if (gegen.length) s.appendChild(el('p', 'aw-klein fs-gegen', 'In der Regel nicht gleichzeitig mit: ' + gegen.map(h.name).join(', ') + '. Die Stellen prüfen das.')); if (gewaehlt().some(function (y) { return gewaehlt().indexOf(id) >= 0 && beide(UNSICHER, id, y); })) s.appendChild(el('p', 'aw-klein fs-gegen', 'Ob beides zusammen geht, prüfen die Stellen: ' + gewaehlt().filter(function (y) { return y === id || beide(UNSICHER, id, y); }).map(h.name).join(', '))); if (!o) return;
     s.appendChild(el('p', o.offen || o.ende || o.sperre ? 'fs-offen' : VOLL, standText(o))); if (!o.ende && !o.sperre && o.offen && daText(o)) s.appendChild(el('p', 'aw-klein fs-da', daText(o))); if (h.felder && h.netz !== 'selbst' && o.fertig && !o.ende && !o.sperre && formulareVon(o).length) s.appendChild(knopf('aw-link fs-ansehen', 'Formular ansehen', function () { ansehen(id); })); if (o.ende) { s.appendChild(el('p', 'aw-klein', o.ende)); s.appendChild(knopf('aw-link', 'Diesen Antrag einzeln öffnen', function () { h.antrag(id); })); return; }
     // Ohne diese Antworten gibt es das Formular nicht: nicht im zugeklappten Teil verstecken
     if (o.fertig && !o.sperre) { klaeren(o).forEach(function (t) { s.appendChild(el('p', 'aw-klein fs-klaeren', 'Erst eine Frage klären: ' + t)); }); (o.fertig.formulare || []).filter(function (x, i, l) { return x.x.nurFuer && l.map(function (y) { return y.x.nurFuer; }).indexOf(x.x.nurFuer) === i; }).forEach(function (x) { s.appendChild(stelleFrage(x.x)); }); }
@@ -234,9 +237,9 @@ var FormulareSeite = (function () {
     if (ergebnis.paket) k.appendChild(knopf(stand.gesamt ? 'aw-chip aw-zwei' : 'aw-weiter', 'Noch einmal speichern oder teilen', function () { h.ausgeben(ergebnis.paket, ergebnis.name); })); k.appendChild(knopf('aw-link', 'Zu den Formularen', function () { uebersicht(); })); box.appendChild(k); u.focus({ preventScroll: true }); oben();
   }
 
-  function oeffnen(ziel, haken) { box = ziel; h = haken; lauf++; spaeter = {}; zusatz = h.kiste.stelle = h.kiste.stelle || {}; ergebnis = null; var alle = h.ids.concat(h.moeglich); wahl = (h.kiste.wahl || vorwahl()).filter(function (x) { return alle.indexOf(x) >= 0; }); h.fragen(gewaehlt()); uebersicht(); }
+  function oeffnen(ziel, haken) { box = ziel; h = haken; lauf++; spaeter = {}; zusatz = h.kiste.stelle = h.kiste.stelle || {}; ergebnis = null; var alle = h.ids.concat(h.moeglich); wahl = (h.kiste.wahl || vorwahl(h.ids)).filter(function (x) { return alle.indexOf(x) >= 0; }); h.fragen(gewaehlt()); uebersicht(); }
   function zurueck() { if (!h || seite === 'uebersicht') return false; if (h.felder) FormularAnsicht.schliessen(); if (seite === 'fragen') { Antragsfragen.verlassen(); } lauf++; uebersicht(); return true; }
   function zuruecksetzen() { if (typeof FormularAnsicht !== 'undefined') FormularAnsicht.schliessen(); lauf++; clearTimeout(uhr); if (h) Antragsfragen.zuruecksetzen(); h = null; box = null; seite = ''; stand = {}; ergebnis = null; }
-  return { oeffnen: oeffnen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, seite: function () { return seite ? 'formulare:' + seite : ''; }, gehe: function () { if (h) uebersicht(); }, nochmal: function () { if (!h) return false; h.fragen(gewaehlt()); uebersicht(); return true; }, nachFrage: nachFrage, schliesstAus: schliesstAus, beiblattZeilen: beiblattZeilen, standText: standText };
+  return { oeffnen: oeffnen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, seite: function () { return seite ? 'formulare:' + seite : ''; }, gehe: function () { if (h) uebersicht(); }, nochmal: function () { if (!h) return false; h.fragen(gewaehlt()); uebersicht(); return true; }, nachFrage: nachFrage, schliesstAus: schliesstAus, vorwahl: vorwahl, beiblattZeilen: beiblattZeilen, standText: standText };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FormulareSeite;

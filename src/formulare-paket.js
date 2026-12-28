@@ -29,7 +29,9 @@ var FormularePaket = (function () {
   // ---------- Ein Antrag als Rechnung: { T (Tabelle), N (Verzeichnis), e: { a, privat, tag, land, form } } ----------
   function frage(T, x, tabellen) { var q = (T.fragen || {})[x.id] || G().fragen[x.id]; if (q) return q; var t = (tabellen || []).filter(function (y) { return (y.seiten || {})[x.seite] && (y.fragen || {})[x.id]; })[0]; return t ? t.fragen[x.id] : null; }
   function kontext(e, x) { var i = x.person == null ? null : x.person, n = function (j) { return txt(((e.a.personen || [])[j] || {}).vor) || (j ? 'Diese Person' : 'Du'); }; return { a: e.a, privat: e.privat, tag: e.tag, land: e.land, form: x.form !== undefined ? x.form : e.form, i: i, p: i == null ? null : e.a.personen[i], x: x, name: i == null ? '' : n(i), namen: n }; }
-  function offen(r, e) { V().lauf(r.T, e.a, e.tag, e.land); var l = r.N.fehlende(e).filter(function (x) { return !x.weiter; }); if (r.T.buendeln) l = r.T.buendeln(l, e.a).filter(function (x) { return !x.weiter; }); return l; }
+  function offen(r, e) { V().lauf(r.T, e.a, e.tag, e.land); var l = r.N.fehlende(e).filter(function (x) { return !x.weiter; }); if (r.T.buendeln) l = r.T.buendeln(l, e.a).filter(function (x) { return !x.weiter; }); return familie(l, e.a); }
+  // Partnerin oder Partner kam dazu oder ging: Der Familienstand wird noch einmal gefragt (a.familienstandPruefen). Gilt hier wie auf dem Bildschirm (src/antragsfragen.js offen)
+  function familie(l, a) { return !a.familienstandPruefen || !txt(((a.personen || [])[0] || {}).familienstand) ? l : l.filter(function (x) { return !(x.id === 'familienstand' && (x.person === 0 || x.wer === 'A')); }).concat({ id: 'familienstand', seite: 'familie', person: 0, grund: 'haushaltNeu' }); }
   function mit(e) { return Object.assign({}, e, { a: kopie(e.a), privat: kopie(e.privat) }); }
   var KEINE = { keine: true };
   function antworten(r, e, x, v) {
@@ -67,8 +69,8 @@ var FormularePaket = (function () {
   // Blatt und Antrag ohne Formular: nur diese Überschriften meinen die antragstellende Person. Steht ein Name in Klammern dahinter, muss es ihr eigener sein
   var GRUPPE = /^(Antragstellende Person|Antragstellender Elternteil|Person \(ich\)|Zur Person)$/, ZEILE = { Nachname: 'nach', Familienname: 'nach', Vorname: 'vor', Geburtsdatum: 'geb', Telefon: 'tel', Anschrift: 'str nr, plz ort', 'Straße und Hausnummer': 'str nr', 'Straße, Hausnummer': 'str nr', 'Postleitzahl und Ort': 'plz ort', 'PLZ, Ort': 'plz ort' };
   // Fragen, die entscheiden, welcher Vordruck gilt oder wer den Antrag stellt. Ist eine offen, wird nichts gefüllt
-  //   wohngeld: Mietzuschuss oder Lastenzuschuss. bafoeg: wer den Antrag stellt, und ob es BAföG ist. unterhaltsvorschuss: für welches Kind; ist es nicht das eigene Kind oder gibt es einen Vormund, stellt jemand anderes den Antrag. elterngeld: Alter des Kindes, danach kann es keinen Antrag mehr geben
-  var KLAEREN = { wohngeld: /^(wohnArt|schonDa|ichBin)$/, bafoeg: /^(werWill|will)$/, unterhaltsvorschuss: /^(status|eigen|vertreter)$/, elterngeld: /^(geb|aufgenommen)$/ };
+  //   wohngeld: Mietzuschuss oder Lastenzuschuss. bafoeg: wer den Antrag stellt, und ob es BAföG ist. unterhaltsvorschuss: für welches Kind; ist es nicht das eigene Kind oder gibt es einen Vormund, stellt jemand anderes den Antrag. elterngeld: für welches Kind und wie alt, danach kann es keinen Antrag mehr geben. kindergeld, kinderzuschlag: noch gar kein Kind angegeben
+  var KLAEREN = { wohngeld: /^(wohnArt|schonDa|ichBin)$/, bafoeg: /^(werWill|will)$/, unterhaltsvorschuss: /^(status|eigen|vertreter)$/, elterngeld: /^(kind|geb|aufgenommen)$/, kindergeld: /^kind$/, kinderzuschlag: /^kind$/ };
   var FUER_KIND = /^(UVG|BUT)/; // ein Formular je Kind, den Antrag stellt trotzdem die Person 0. Sonst gehört ein Formular mit x.person zu dieser anderen Person
   // Einzelne Felder, die zusätzlich warten. elterngeld: Wohnt die Person im Ausland, gehört die Anschrift nicht in das Feld für Deutschland
   var WARTET = { elterngeld: [/^Aa_|^A_tel$/, /^(inD|stand)$/] };
@@ -87,14 +89,16 @@ var FormularePaket = (function () {
     Object.keys(basis).forEach(function (key) {
       var F = basis[key], fest = erg.voll ? null : festFuer(F.x), hand = [], gut = function (k) { return erg.voll || (!frage1.length && !!fest && !!fest[k] && !(wartet && warte[0].test(k)) && w[fest[k]] !== undefined && F.feld[k] === w[fest[k]]); };
       if (key === BLATT) { erg.blatt = {}; Object.keys(F.feld).forEach(function (k) { var t = k.split('|'), g = t[0].slice(-eigen.length) === eigen ? txt(t[0].slice(0, -eigen.length)) : t[0], z = ZEILE[t[1]]; if (erg.voll || (!frage1.length && t[2] === '1' && GRUPPE.test(g) && z && w[z] !== undefined && F.feld[k] === w[z])) erg.blatt[k] = F.feld[k]; }); return; }
-      if (!erg.voll && !fest) { erg.spaeter.push({ x: F.x }); return; } try { hand = r.N.vonHand(e, F.x); } catch (_) { hand = ['unterschrift']; }
-      erg.formulare.push({ key: key, x: F.x, liste: nur(F.liste, gut), weg: Object.keys(F.feld).filter(function (k) { return !gut(k); }), unsicher: !erg.voll && frage1.length > 0, klaeren: frage1, hand: hand });
+      if (!erg.voll && !fest) { erg.spaeter.push({ x: F.x }); return; }
+      var unsicher = !erg.voll && frage1.length > 0, liste = nur(F.liste, gut); if (!erg.voll && !unsicher && !liste.length) { erg.spaeter.push({ x: F.x }); return; } // ohne einen einzigen Eintrag gibt es noch keine Datei
+      try { hand = r.N.vonHand(e, F.x); } catch (_) { hand = ['unterschrift']; }
+      erg.formulare.push({ key: key, x: F.x, liste: liste, weg: Object.keys(F.feld).filter(function (k) { return !gut(k); }), unsicher: unsicher, klaeren: frage1, hand: hand });
     });
     erg.e = e; return erg;
   }
   // Dauert Millisekunden; das Versprechen bleibt, damit die Seite vorher „Einen Moment“ zeichnen kann. gilt() false = verworfen
   function langsam(o, gilt, sofort) { return new Promise(function (gut, schlecht) { var los = function () { if (!gilt()) { gut(null); return; } try { gut(rechnen(o)); } catch (f) { schlecht(f); } }; if (sofort) los(); else setTimeout(los, 0); }); }
-  return { langsam: langsam, rechnen: rechnen, blattSicher: blattSicher, HINWEIS: HINWEIS, blattFelder: blattFelder, feldVon: feldVon, inhalt: inhalt, formKey: formKey, elternteil: elternteil, frage: frage, kontext: kontext, offen: offen, passtNicht: passtNicht, antworten: antworten, eintraege: eintraegeVon, KEINE: KEINE, NICHT: NICHT,
+  return { langsam: langsam, rechnen: rechnen, blattSicher: blattSicher, HINWEIS: HINWEIS, blattFelder: blattFelder, feldVon: feldVon, inhalt: inhalt, formKey: formKey, elternteil: elternteil, frage: frage, kontext: kontext, offen: offen, familie: familie, passtNicht: passtNicht, antworten: antworten, eintraege: eintraegeVon, KEINE: KEINE, NICHT: NICHT,
 stammwerte: stammwerte, FEST: FEST, KLAEREN: KLAEREN };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FormularePaket;

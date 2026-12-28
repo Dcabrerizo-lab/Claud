@@ -41,6 +41,8 @@ SAAT.forEach((saat, r) => {
     const b = kopie(a); alle(b); ck(t + 'nach dem Neuladen noch aufgehoben, Angaben unverändert', !!b.vorWechsel && J(kern(b)) === J(nachher));
     // SoLo merkt sich dazwischen, woher ein Wert stammt (a.quelleFuer): kein Eintrag, Aufgehobenes bleibt. Zurück gilt wieder der Merker von vorher, nicht der für die andere Person
     { const x = kopie(b); x.quelleFuer = { v: 2, w: { probe: { f: 'neue Person' } } }; alle(x); ck(t + 'Herkunft eines Werts gemerkt: noch aufgehoben', !!x.vorWechsel); Object.assign(wer(x, id), { vor: alt.vor, nach: alt.nach, geb: alt.geb }); alle(x); ck(t + 'Herkunft der Werte wie vor dem Wechsel', !x.vorWechsel && J(x.quelleFuer) === J(v.quelleFuer) && J(kern(x)) === J(kern(v))); }
+    // Antrag im Fall dazugenommen oder Vorschlag verworfen: kein Eintrag, Aufgehobenes bleibt. Zurück: die gewählten Anträge bleiben, verworfen ist wieder nur, was vorher verworfen war
+    { const x = kopie(b); x.fallAntraege = ['wohngeld', 'kindergeld']; x.vorschlagWeg = Object.assign({}, x.vorschlagWeg, { probe: 'abc' }); alle(x); ck(t + 'Antrag gewählt, Vorschlag verworfen: noch aufgehoben', !!x.vorWechsel); Object.assign(wer(x, id), { vor: alt.vor, nach: alt.nach, geb: alt.geb }); alle(x); ck(t + 'zurück: gewählte Anträge bleiben, Vorschläge wie vorher', !x.vorWechsel && J(x.fallAntraege) === '["wohngeld","kindergeld"]' && J(x.vorschlagWeg) === J(v.vorschlagWeg)); }
     // 2. alter Name wieder da
     const c = kopie(b); Object.assign(wer(c, id), { vor: alt.vor, nach: alt.nach, geb: alt.geb }); alle(c); gleichSicht(t + 'alter Name wieder da, alles wie vorher', c, v); ck(t + 'nichts mehr aufgehoben', !c.vorWechsel && J(kern(c)) === J(kern(v)));
     //    „Nein, nur berichtigt“: alles bleibt, der neue Name auch

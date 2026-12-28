@@ -12,16 +12,15 @@
 //      Solange FV = 1 ist, wird fv nicht geschrieben, denn Fassungen ohne fv (bis 1.11.1) lehnen unbekannte Felder ab. Test [wg-fv].
 // Kode: 'SOLO:' + base64url( [1 (Version), Merker (1 = komprimiert, 2 = verschlüsselt, 4 = mit Weitergabe-Code), (Salz 16, IV 12,) Daten] ).
 //   Seit Dezember 2026 (Benchmark Sicherheit, Punkt 2) ist jede neue Weitergabe verschlüsselt, und zwar mit einem zufälligen
-//   Weitergabe-Code statt einer kurzen PIN: 12 Zeichen aus 32 gut unterscheidbaren Zeichen (ohne 0, O, 1, I), also 60 Bit
-//   Zufall, angezeigt in drei Blöcken (z. B. K7QM-4XTR-9HCW). Eine 6-stellige PIN hätte nur rund 20 Bit (mit einer Grafikkarte in
+//   Weitergabe-Code statt weniger Ziffern: 12 Zeichen aus 32 gut unterscheidbaren Zeichen (ohne 0, O, 1, I), also 60 Bit
+//   Zufall, angezeigt in drei Blöcken (z. B. K7QM-4XTR-9HCW). Sechs Ziffern hätten nur rund 20 Bit (mit einer Grafikkarte in
 //   etwa einer Minute durchprobiert); 60 Bit plus 600 000 Durchläufe PBKDF2 sind offline nicht in vertretbarer Zeit zu raten.
-//   Alte Dateien und Kodes (ohne Verschlüsselung oder mit PIN 4–12 Ziffern, Merker 0–3) lassen sich weiter öffnen (test/daten/weitergabe-alt-*.solo).
+//   Alte Dateien und Kodes (ohne Verschlüsselung oder mit einem Code aus 4–12 Ziffern, Merker 0–3) lassen sich weiter öffnen (test/daten/weitergabe-alt-*.solo).
 //   Kompression: deflate-raw (CompressionStream), nur wenn vorhanden und kleiner. Entpackt wird in kleinen Stücken und nur bis 512 KB
 //   (Schutz vor Kompressions-Bomben: nie alles auf einmal in den Entpacker geben).
-//   PIN: AES-GCM-256, Schlüssel aus PBKDF2-HMAC-SHA-256 mit 600 000 Durchläufen, Salz 16 Byte, IV 12 Byte – dieselben Werte wie die PIN
-//   der Vorgänge (src/vorgaenge.js, ITER; OWASP Password Storage Cheat Sheet, abgerufen am 21.11.2026). Eine 6-stellige PIN ist ein
-//   Sichtschutz, kein Schutz gegen Fachleute mit viel Rechenzeit (so steht es auch in der App). Die zwei Kopf-Bytes (Version, Merker)
-//   sind als „additionalData“ mit geschützt: wer sie verändert, bekommt „PIN stimmt nicht“.
+//   Verschlüsselung: AES-GCM-256, Schlüssel aus PBKDF2-HMAC-SHA-256 mit 600 000 Durchläufen, Salz 16 Byte, IV 12 Byte (src/krypto.js; OWASP
+//   Password Storage Cheat Sheet, abgerufen am 21.11.2026). Die zwei Kopf-Bytes (Version, Merker) sind als „additionalData“ mit geschützt:
+//   wer sie verändert, bekommt „Der Code stimmt nicht“.
 // Datei (.solo): { "format": "solo", "v": 1, "code": "SOLO:…" }.
 // Prüfung beim Öffnen: nur bekannte Felder, feste Größen und Datentypen, Texte ohne Steuerzeichen, keine Schlüssel, die es an jedem
 // Objekt schon gibt (__proto__, constructor, toString …). Angezeigt wird alles nur mit textContent. Dateien von Fremden sind Angriffsfläche:
@@ -116,8 +115,8 @@ var Weitergabe = (function () {
 
   // ---------- Verschlüsselung (WebCrypto) ----------
   var webCrypto = K.webCrypto;
-  // Alte PIN (nur noch zum Öffnen alter Dateien): 4 bis 12 Ziffern
-  function pinOk(pin) { return typeof pin === 'string' && /^\d{4,12}$/.test(pin); }
+  // Alter Code (nur in alten Dateien): 4 bis 12 Ziffern
+  function ziffernOk(z) { return typeof z === 'string' && /^\d{4,12}$/.test(z); }
   // Weitergabe-Code: 32 Zeichen ohne Verwechslungsgefahr (keine 0/O, keine 1/I), 12 Zeichen = 60 Bit (5 Bit je Zeichen, gleichverteilt)
   var CODE_ZEICHEN = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', CODE_LAENGE = 12;
   function codeVorschlag() {
@@ -134,18 +133,12 @@ var Weitergabe = (function () {
     return n;
   }
   function codeOk(s) { return codeNorm(s) !== null; }
-  // Nur noch für den Vergleich alter Tests und Hilfen: 6 Ziffern, gleichverteilt (ohne Modulo-Verzerrung). Neue Weitergaben nutzen codeVorschlag().
-  function pinVorschlag() {
-    var a = new Uint32Array(1), max = Math.floor(4294967296 / 1000000) * 1000000;
-    do { globalThis.crypto.getRandomValues(a); } while (a[0] >= max);
-    return String(a[0] % 1000000 + 1000000).slice(1);
-  }
 
   // ---------- Kodieren und Dekodieren ----------
-  // packen(inhalt, code) → Promise<'SOLO:…'>: immer verschlüsselt mit einem Weitergabe-Code (codeVorschlag). Ohne gültigen Code: Fehler „pin“.
+  // packen(inhalt, code) → Promise<'SOLO:…'>: immer verschlüsselt mit einem Weitergabe-Code (codeVorschlag). Ohne gültigen Code: Fehler „code“.
   function packen(inhalt, code) {
     var c = codeNorm(code);
-    if (c === null) return Promise.reject(fehler('pin'));
+    if (c === null) return Promise.reject(fehler('code'));
     return packenIntern(inhalt, c, 6);
   }
   // Nur für die Größenprüfung vor dem QR-Code (ohne Schlüsselableitung, schnell, wird nie weitergegeben): unverschlüsselter Kode
@@ -161,11 +154,11 @@ var Weitergabe = (function () {
     try { j = typeof s === 'string' ? JSON.parse(s) : s; } catch (e) { j = null; }
     return j && Array.isArray(j.e) && j.e.some(function (x) { return x && x.art === 'pfh'; }) ? 2 : 1;
   }
-  // art: 0 = offen, 2 = alte PIN (nur Tests: so sahen alte Dateien aus), 6 = Weitergabe-Code
+  // art: 0 = offen, 2 = alter Code aus Ziffern (nur Tests: so sahen alte Dateien aus), 6 = Weitergabe-Code
   function packenIntern(inhalt, geheim, art) {
     var sauber = pruefen(mitRueckfall(inhalt));
     if (!sauber) return Promise.reject(fehler('schema'));
-    if (art === 2 && !pinOk(geheim)) return Promise.reject(fehler('pin'));
+    if (art === 2 && !ziffernOk(geheim)) return Promise.reject(fehler('code'));
     if (art && !webCrypto()) return Promise.reject(fehler('technik'));
     var roh = new TextEncoder().encode(JSON.stringify(fvNoetig(sauber) > 1 ? Object.assign({ fv: fvNoetig(sauber) }, sauber) : sauber)); // fv nur, wenn der Inhalt sie braucht (spart Platz im QR-Code)
     if (roh.length > MAX_INHALT) return Promise.reject(fehler('zuGross'));
@@ -188,27 +181,27 @@ var Weitergabe = (function () {
     if (b.length >= 3 && b[0] > 1 && b[0] < 16) throw fehler('neuer'); // Kode-Version einer neueren App (größere Werte: kein SoLo-Kode)
     if (b.length < 3 || b[0] !== 1 || (b[1] & ~7) || ((b[1] & 4) && !(b[1] & 2))) throw fehler('format');
     if ((b[1] & 2) && b.length < 2 + SALZ + IV + 17) throw fehler('format');
-    return { b: b, z: !!(b[1] & 1), pin: !!(b[1] & 2), code: !!(b[1] & 4) };
+    return { b: b, z: !!(b[1] & 1), zu: !!(b[1] & 2), code: !!(b[1] & 4) };
   }
-  function brauchtPin(code) { try { return kopf(code).pin; } catch (e) { return false; } }
-  // Was zum Öffnen nötig ist: 'code' (Weitergabe-Code, neu), 'pin' (alte Datei mit PIN) oder null (alte Datei ohne Verschlüsselung)
-  function geheimArt(code) { try { var k = kopf(code); return k.code ? 'code' : k.pin ? 'pin' : null; } catch (e) { return null; } }
+  function brauchtCode(code) { try { return kopf(code).zu; } catch (e) { return false; } }
+  // Was zum Öffnen nötig ist: 'code' (Weitergabe-Code, neu), 'ziffern' (alte Datei) oder null (alte Datei ohne Verschlüsselung)
+  function geheimArt(code) { try { var k = kopf(code); return k.code ? 'code' : k.zu ? 'ziffern' : null; } catch (e) { return null; } }
   function istCode(code) { try { kopf(code); return true; } catch (e) { return false; } }
   function istNeuer(code) { try { kopf(code); return false; } catch (e) { return e.art === 'neuer'; } }
   function zuNeu(v, max) { return typeof v === 'number' && v > max && v === Math.floor(v); }
-  // auspacken(code, pin) → Promise<geprüfter Inhalt>; Fehler mit .art: neuer (aus einer neueren SoLo-Version), format, pin (PIN nötig), pinFalsch, zuGross, kaputt, schema, technik
-  function auspacken(code, pin) {
+  // auspacken(code, geheim) → Promise<geprüfter Inhalt>; Fehler mit .art: neuer (aus einer neueren SoLo-Version), format, code (Code nötig), codeFalsch, zuGross, kaputt, schema, technik
+  function auspacken(code, eingabe) {
     var k;
     try { k = kopf(code); } catch (e) { return Promise.reject(e); }
     var daten;
-    if (k.pin) {
-      if (pin == null || pin === '') return Promise.reject(fehler('pin'));
+    if (k.zu) {
+      if (eingabe == null || eingabe === '') return Promise.reject(fehler('code'));
       if (!webCrypto()) return Promise.reject(fehler('technik'));
-      var geheim = k.code ? codeNorm(String(pin)) : String(pin);
-      if (geheim === null) return Promise.reject(fehler('pinFalsch')); // kein gültiger Code (falsche Länge, fremde Zeichen)
+      var geheim = k.code ? codeNorm(String(eingabe)) : String(eingabe);
+      if (geheim === null) return Promise.reject(fehler('codeFalsch')); // kein gültiger Code (falsche Länge, fremde Zeichen)
       var salz = k.b.subarray(2, 2 + SALZ), iv = k.b.subarray(2 + SALZ, 2 + SALZ + IV), ct = k.b.subarray(2 + SALZ + IV);
       daten = K.schluessel(geheim, salz, ITER).then(function (key) { return globalThis.crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv, additionalData: k.b.slice(0, 2) }, key, ct); })
-        .then(function (pt) { return new Uint8Array(pt); }, function () { throw fehler('pinFalsch'); });
+        .then(function (pt) { return new Uint8Array(pt); }, function () { throw fehler('codeFalsch'); });
     } else daten = Promise.resolve(k.b.subarray(2));
     return daten.then(function (d) {
       if (!k.z) { if (d.length > MAX_INHALT) throw fehler('zuGross'); return d; }
@@ -678,10 +671,10 @@ var Weitergabe = (function () {
   function knopf(cls, txt, id, fn) { var b = el('button', cls, txt); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); return b; }
   function tt(k, p) { return ui.t(k, p); }
   function meldung(k, p) { var m = $('kwImpMsg'); if (m) m.textContent = k ? tt(k, p) : ''; }
-  var IMP_FEHLER = { format: 'kw.imp.f.format', zuGross: 'kw.imp.f.zuGross', kaputt: 'kw.imp.f.format', schema: 'kw.imp.f.format', technik: 'kw.f.technik', neuer: 'kw.imp.f.neuer', pinFalsch: 'kw.imp.pinFalsch' };
+  var IMP_FEHLER = { format: 'kw.imp.f.format', zuGross: 'kw.imp.f.zuGross', kaputt: 'kw.imp.f.format', schema: 'kw.imp.f.format', technik: 'kw.f.technik', neuer: 'kw.imp.f.neuer', codeFalsch: 'kw.imp.altFalsch' };
   function box() { var b = $('kwImpBox'); if (b) { b.textContent = ''; b.hidden = false; } return b; }
   function boxWeg() { var b = $('kwImpBox'); if (b) { b.textContent = ''; b.hidden = true; } code = null; inhalt = null; lauf++; }
-  // App: Wechsel des Vorgangs, Löschen. Vorschau, PIN-Abfrage, Meldung und Dateiauswahl weg; laufendes Entschlüsseln zeigt danach nichts mehr an.
+  // App: Wechsel des Vorgangs, Löschen. Vorschau, Code-Abfrage, Meldung und Dateiauswahl weg; laufendes Entschlüsseln zeigt danach nichts mehr an.
   function importLeeren() { boxWeg(); if (ui) meldung(''); ['kwDateiEin', 'kwFotoEin'].forEach(function (id) { var e = $(id); if (e) e.value = ''; }); }
   // Am PC für Beratungsstellen steht der Kasten im Reiter „Ordner und Weitergabe“: dorthin wechseln, sonst verdeckt ihn der Arbeitsplatz
   function aufklappen() { var d = $('kwImport'); if (d && 'open' in d) d.open = true; if (typeof window !== 'undefined' && window.Arbeitsplatz && window.Arbeitsplatz.ordner) window.Arbeitsplatz.ordner(); }
@@ -690,27 +683,29 @@ var Weitergabe = (function () {
     boxWeg(); aufklappen();
     try { kopf(c); } catch (e) { meldung(IMP_FEHLER[e.art] || 'kw.imp.f.format'); return Promise.resolve(false); }
     code = c.trim(); meldung('');
-    if (!brauchtPin(code)) return entpacken(null);
-    // Neue Dateien: Weitergabe-Code (Buchstaben und Ziffern, gut lesbar als Text); alte Dateien: PIN aus Ziffern (verdeckt wie bisher)
+    if (!brauchtCode(code)) return entpacken(null);
+    // Neue Dateien: Weitergabe-Code (Buchstaben und Ziffern, gut lesbar als Text); alte Dateien: Code aus 4 bis 12 Ziffern (verdeckt wie bisher)
     var mitCode = geheimArt(code) === 'code';
     var b = box(), f = el('form'); f.setAttribute('novalidate', '');
-    var l = el('label', null, tt(mitCode ? 'kw.imp.code' : 'kw.imp.pin')), i = el('input');
-    i.id = 'kwImpPin'; i.setAttribute('autocomplete', 'off'); l.setAttribute('for', 'kwImpPin');
+    var l = el('label', null, tt('kw.imp.code')), i = el('input');
+    i.id = 'kwImpCode'; i.setAttribute('autocomplete', 'off'); l.setAttribute('for', 'kwImpCode');
     if (mitCode) { i.type = 'text'; i.setAttribute('autocapitalize', 'characters'); i.setAttribute('spellcheck', 'false'); i.setAttribute('autocorrect', 'off'); i.setAttribute('dir', 'ltr'); i.maxLength = 24; i.className = 'kw-codefeld'; i.setAttribute('data-art', 'code'); }
     else { i.type = 'password'; i.setAttribute('inputmode', 'numeric'); i.maxLength = 12; }
-    var ok = el('button', 'btn', tt('kw.imp.pinOk')); ok.type = 'submit'; ok.id = 'kwImpPinOk';
-    // Fehler rot direkt über dem Feld (GOV.UK-Muster, UX-Audit D #9); Feld bleibt gefüllt; „PIN zeigen“ für alle, die Punkte schlecht lesen
-    var fe = el('p', 'kw-feldfehler'); fe.id = 'kwImpPinFehler'; fe.hidden = true; fe.setAttribute('role', 'alert');
-    i.setAttribute('aria-describedby', 'kwImpPinFehler');
-    var zeig = knopf('linkbtn kw-pinzeigen', tt('kw.imp.pinZeigen'), 'kwImpPinZeigen', function () {
+    var ok = el('button', 'btn', tt('kw.imp.codeOk')); ok.type = 'submit'; ok.id = 'kwImpCodeOk';
+    // Fehler rot direkt über dem Feld (GOV.UK-Muster, UX-Audit D #9); Feld bleibt gefüllt; „Code zeigen“ für alle, die Punkte schlecht lesen
+    var fe = el('p', 'kw-feldfehler'); fe.id = 'kwImpCodeFehler'; fe.hidden = true; fe.setAttribute('role', 'alert');
+    i.setAttribute('aria-describedby', 'kwImpCodeFehler');
+    var zeig = knopf('linkbtn kw-codezeigen', tt('kw.imp.zeigen'), 'kwImpCodeZeigen', function () {
       var an = i.type === 'password'; i.type = an ? 'text' : 'password'; zeig.setAttribute('aria-pressed', an ? 'true' : 'false'); });
     zeig.setAttribute('aria-pressed', 'false');
-    f.appendChild(el('p', 'small', tt(mitCode ? 'kw.imp.codeT' : 'kw.imp.pinT'))); f.appendChild(l); f.appendChild(fe); f.appendChild(i);
+    f.appendChild(el('p', 'small', tt(mitCode ? 'kw.imp.codeT' : 'kw.imp.altT'))); f.appendChild(l); f.appendChild(fe); f.appendChild(i);
     if (!mitCode) f.appendChild(zeig); // der Code steht ohnehin lesbar im Feld
     var reihe = el('div', 'btns'); reihe.appendChild(ok);
     reihe.appendChild(knopf('linkbtn', tt('kw.imp.abbrechen'), 'kwImpAbbr', function () { boxWeg(); meldung(''); }));
     f.appendChild(reihe);
-    f.addEventListener('submit', function (e) { e.preventDefault(); var p = String(i.value || ''); fe.hidden = true; i.removeAttribute('aria-invalid'); ok.disabled = true; entpacken(p).then(function () { ok.disabled = false; }); });
+    f.addEventListener('submit', function (e) { e.preventDefault(); var p = String(i.value || ''); fe.hidden = true; i.removeAttribute('aria-invalid');
+      if (!p.trim()) { fe.textContent = tt('kw.imp.codeLeer'); fe.hidden = false; i.setAttribute('aria-invalid', 'true'); i.focus(); return; } // Feld bleibt stehen (Prüfung 28.12.2026, vorher war die Abfrage weg)
+      ok.disabled = true; entpacken(p).then(function () { ok.disabled = false; }); });
     b.appendChild(f);
     try { i.focus(); } catch (e) {}
     return Promise.resolve(true);
@@ -721,9 +716,9 @@ var Weitergabe = (function () {
     return auspacken(code, p).then(function (o) { if (l !== lauf) return false; inhalt = o; meldung(''); vorschau(); return true; }, function (e) {
       if (l !== lauf) return false;
       meldung(IMP_FEHLER[e && e.art] || 'kw.imp.f.format');
-      var fe = $('kwImpPinFehler'), pi = $('kwImpPin');
-      if (e && e.art === 'pinFalsch' && fe && pi) { fe.textContent = tt(pi.getAttribute('data-art') === 'code' ? 'kw.imp.codeFalsch' : 'kw.imp.pinFalsch'); fe.hidden = false; pi.setAttribute('aria-invalid', 'true'); meldung(''); try { pi.focus(); pi.select(); } catch (x) {} }
-      if (!(e && e.art === 'pinFalsch')) boxWeg();
+      var fe = $('kwImpCodeFehler'), pi = $('kwImpCode');
+      if (e && e.art === 'codeFalsch' && fe && pi) { fe.textContent = tt(pi.getAttribute('data-art') === 'code' ? 'kw.imp.codeFalsch' : 'kw.imp.altFalsch'); fe.hidden = false; pi.setAttribute('aria-invalid', 'true'); meldung(''); try { pi.focus(); pi.select(); } catch (x) {} }
+      if (!(e && e.art === 'codeFalsch')) boxWeg();
       return false;
     });
   }
@@ -924,7 +919,7 @@ var Weitergabe = (function () {
   // ---------- SoLo-Datei direkt öffnen (App: Dateizuordnung Android/iOS) ----------
   // Android (AndroidManifest.xml, MainActivity.java) und iOS (Info.plist) melden eine geöffnete .solo-Datei über das App-Plugin von
   // Capacitor (appUrlOpen, beim Start getLaunchUrl). Hier nur: Adresse prüfen, Datei mit dem Filesystem-Plugin lesen und an den
-  // vorhandenen Weg „Datei öffnen“ geben (ausDateiEin → ausDatei → start: PIN-Abfrage, Vorschau, neuer Vorgang). Keine eigene Prüfung.
+  // vorhandenen Weg „Datei öffnen“ geben (ausDateiEin → ausDatei → start: Code-Abfrage, Vorschau, neuer Vorgang). Keine eigene Prüfung.
   // n = { app (Plugin App), fs (Plugin Filesystem), ios (bool), zeigen() („Mein Ordner“ zeigen), merker (sessionStorage) }
   var nat = null, laufend = {};
   var MERK = 'solo.geoeffnet';
@@ -1010,9 +1005,9 @@ var Weitergabe = (function () {
     importInit: importInit, importStart: start, importLeeren: importLeeren, ausBild: ausBild, ausDateiEin: ausDateiEin, importSpeichern: speichernImport, scanMoeglich: scanMoeglich,
     nativInit: nativInit, nativOeffnen: nativOeffnen, nativErlaubt: nativErlaubt, nativKopie: nativKopie,
     PREFIX: PREFIX, ITER: ITER, QR_MAX: QR_MAX, FELDER: FELDER, MAX_INHALT: MAX_INHALT, MAX_DATEI: MAX_DATEI,
-    packen: packen, auspacken: auspacken, brauchtPin: brauchtPin, istCode: istCode, datei: datei, ausDatei: ausDatei, pruefen: pruefen, stateKappen: stateKappen, stateTextKappen: stateTextKappen, FV: FV, istNeuer: istNeuer,
-    pinVorschlag: pinVorschlag, pinOk: pinOk, codeVorschlag: codeVorschlag, codeNorm: codeNorm, codeOk: codeOk, geheimArt: geheimArt, packenProbe: packenProbe,
-    CODE_ZEICHEN: CODE_ZEICHEN, CODE_LAENGE: CODE_LAENGE, _packenAlt: function (inhalt, pin) { return pin == null ? packenIntern(inhalt, null, 0) : packenIntern(inhalt, pin, 2); },
+    packen: packen, auspacken: auspacken, brauchtCode: brauchtCode, istCode: istCode, datei: datei, ausDatei: ausDatei, pruefen: pruefen, stateKappen: stateKappen, stateTextKappen: stateTextKappen, FV: FV, istNeuer: istNeuer,
+    codeVorschlag: codeVorschlag, codeNorm: codeNorm, codeOk: codeOk, geheimArt: geheimArt, packenProbe: packenProbe,
+    CODE_ZEICHEN: CODE_ZEICHEN, CODE_LAENGE: CODE_LAENGE, _packenAlt: function (inhalt, ziffern) { return ziffern == null ? packenIntern(inhalt, null, 0) : packenIntern(inhalt, ziffern, 2); },
     kannKomprimieren: kannKomprimieren, webCrypto: webCrypto, qrMatrix: qrMatrix, qrSvg: qrSvg,
     b64url: b64url, unb64url: unb64url };
 })();

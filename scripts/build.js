@@ -57,7 +57,7 @@ const VARIANTEN = {
 //    und 'pflege' (Zeile „Pflege-Einschätzung“; beide Entscheidung David 13.12.2026). Weitere bekannte Teile (ORDNER_TEILE_ALLE):
 //    'vorgaenge' (Liste der Vorgänge, „Weiteren Vorgang anlegen“), 'haushalt', 'schulden', 'pfaendung', 'ausziehen' (Zeilen der Bereiche;
 //    zusätzlich muss der Bereich in „aus“ fehlen). SPÄTER FREISCHALTEN: den Teil in die Liste schreiben (eine Zeile), neu bauen.
-//    Immer sichtbar, weil technisch nötig: „Von der Beratung bekommen“ (Weitergabe), das Blatt von der Beratung, der Link zu PIN-Sperre/Löschen;
+//    Immer sichtbar, weil technisch nötig: „Von der Beratung bekommen“ (Weitergabe), das Blatt von der Beratung, der Link zu Löschen;
 //    die Vorgänge-Liste erscheint trotzdem im Beratungsmodus und sobald es mehr als einen Vorgang gibt (sonst kein Wechsel/Löschen möglich).
 //  - sprachOrdner: Texte, die in dieser Fassung anders lauten (src/lang/start/<Sprache>.json und einfach.json; überschreiben die Grundfassung)
 //  - sprachenAus: Sprachen, die diese Fassung nicht anbietet (nicht in der Sprachwahl, keine Sprachdaten im Paket; src/app.js SPRACHEN_AUS).

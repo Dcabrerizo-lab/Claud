@@ -966,7 +966,7 @@ var Kontoauszug = (function () {
     nach.parentNode.insertBefore(box, nach.nextSibling);
     return box;
   }
-  // Vorgangswechsel, neuer Vorgang, Löschen, Sperre, Ansichtswechsel: Blatt zu, erkannte Zeilen und Meldung („2 Werte übernommen“) verwerfen
+  // Vorgangswechsel, neuer Vorgang, Löschen, Ansichtswechsel: Blatt zu, erkannte Zeilen und Meldung („2 Werte übernommen“) verwerfen
   function zuruecksetzen() {
     var war = offen();
     if (sek) { sek.hidden = true; sek.textContent = ''; }

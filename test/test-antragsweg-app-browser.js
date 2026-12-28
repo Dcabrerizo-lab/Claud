@@ -1,6 +1,6 @@
 // „Antrag ausfüllen lassen“ in der App (src/antragsweg-app.js, Auftrag David 25.12.2026), Marke [antragsweg-app]. Echter Browser (Chromium), SoLo Start.
 //  - Kette Check → Antragsmappe → Antrag ausfüllen → Formulare vom Amt wählen → Druckdatei; zurück in die Mappe; Einstieg auch in „Meine Anträge“
-//  - Vorgang wechseln und zurück: eigene Angaben noch da, nichts vom anderen Vorgang (Akte, Konto, Vordrucke); auch nach Neuladen und mit PIN
+//  - Vorgang wechseln und zurück: eigene Angaben noch da, nichts vom anderen Vorgang (Akte, Konto, Vordrucke); auch nach Neuladen
 //  - Konto und Nummern stehen nie in lotse.akte, nie in der Weitergabe (Datei, Vorschau der Teile, Klient); Löschen entfernt alles
 //  - Vordrucke: unbekannte, benutzte und falsche Dateien werden abgelehnt, der Rest bleibt; ohne Netz klare Meldung
 //  - Darstellung: kein seitliches Scrollen, Knöpfe groß genug (360/390/1280 px, Schrift 200 %, Arabisch, hell und dunkel); mit BILDER=<Ordner> Bildschirmfotos
@@ -128,7 +128,7 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   check('Ohne Vordrucke: Seite „Formulare vom Amt holen“', /Formulare vom Amt/.test(await h()));
   const links = await p.$$eval('#aw .aw-holen a', (l) => l.map((a) => a.href));
   check('Je Formular ein Link zur Amtsseite', links.length === 5 && links.every((u) => /^https:\/\/www\.arbeitsagentur\.de\/datei\/[a-z0-9_-]+\.pdf$/.test(u)), links);
-  await masse('Formulare holen'); check('Ohne PIN kein Hinweis auf die Sperre', !(await p.locator('#aw .aw-pin').count()));
+  await masse('Formulare holen'); 
   const waehle = async (l) => { await p.setInputFiles('#awDateien', l); await p.waitForFunction(() => !/geprüft …/.test(document.querySelector('#aw .aw-meldung').textContent) && document.querySelector('#aw .aw-meldung').textContent, null, { timeout: 60000 }); return p.textContent('#aw .aw-meldung'); };
   if (!APP) { netz = false; check('Ohne Netz: klare Meldung', /Internet/.test(await waehle([PDF('a.pdf', amt.HA)]))); netz = true; }
   const m1 = await waehle([PDF('antrag.pdf', amt.HA), PDF('benutzt.pdf', benutzt), PDF('fremd.pdf', fremd), PDF('kaputt.pdf', Buffer.from('kein pdf')), PDF('wep.pdf', amt.WEP)]);
@@ -196,9 +196,9 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   await p.evaluate(() => { Storage.prototype.setItem = window.__setz; }); await fi('vor', 'Mira');
   check('Wieder Platz: „Alles ist gespeichert“', await p.waitForFunction(() => /Alles ist gespeichert/.test(document.querySelector('#aw .aw-stand').textContent), null, { timeout: 8000 }).then(() => true, () => false));
   await p.evaluate(() => window.AntragswegApp.zuruecksetzen());
-  // PIN
-  await p.evaluate(() => window.__solo.pinSetzen('482913')); await start().catch(() => {});
-  check('Mit PIN gesperrt: nichts lesbar', await p.evaluate(() => !JSON.stringify(Object.assign({}, localStorage)).includes('Musterweg')));
+  // Speicher im echten Browser: verschlüsselt mit dem Geräteschlüssel, ohne Zutun
+  await start().catch(() => {});
+  check('Gespeichertes verschlüsselt: nichts lesbar', await p.evaluate(() => { const x = JSON.stringify(Object.assign({}, localStorage)); return x.includes('SOLOG1:') && !x.includes('Musterweg'); }));
 
   // ===== Schrift, Sprache, Farben =====
   await p.evaluate(() => { localStorage.clear(); }); await start(); await anlegen('Fall C'); await check1(CHECK); await weg();

@@ -43,7 +43,7 @@ Brief vom Amt?
 Scanne den Bescheid oder trage die Zahlen ein. SoLo zeigt, wo dein Bescheid von der allgemeinen Rechnung abweicht – lass das von einer Beratung prüfen. Die App findet Fristen und erklärt Formulare.
 
 Anträge und Mein Ordner
-SoLo schreibt formlose Anträge auf Deutsch. Damit sicherst du bei vielen Leistungen den Startmonat. Speichere Vorgänge mit PIN und behalte Fristen und Unterlagen im Blick.
+SoLo schreibt formlose Anträge auf Deutsch. Damit sicherst du bei vielen Leistungen den Startmonat. Speichere Vorgänge und behalte Fristen und Unterlagen im Blick.
 
 Geld, Schulden und Pflege
 Erste Schritte bei Pfändung, Mahnbescheid und Stromsperre, P-Konto, Haushaltsplan, Netto aus Brutto und Spartipps. Pflege: Leistungen je Pflegegrad und den Pflegegrad selbst einschätzen.
@@ -61,7 +61,7 @@ Wichtig: SoLo ist eine Orientierung, keine Rechtsberatung. Über deinen Anspruch
 
 Quellen: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ist keine App einer Behörde.
 ```
-(2.280 Zeichen)
+(2.272 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -111,7 +111,7 @@ A letter from an office?
 Scan the decision or enter the numbers. SoLo shows where your decision differs from the general calculation – have this checked by an advice centre. The app finds deadlines and explains forms.
 
 Applications and My folder
-SoLo writes informal applications in German. For many benefits this secures the month you start from. Save cases with a PIN and keep track of deadlines and documents.
+SoLo writes informal applications in German. For many benefits this secures the month you start from. Save cases and keep track of deadlines and documents.
 
 Money, debts and care
 First steps for account seizure, payment orders and power cuts, P-account, budget planner, net from gross pay and saving tips. Care: benefits for each care level and estimating the care level yourself.
@@ -129,7 +129,7 @@ Important: SoLo gives guidance, not legal advice. The office in charge decides o
 
 Sources: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo is not a government app.
 ```
-(2.375 Zeichen)
+(2.364 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -179,7 +179,7 @@ Kurumdan mektup mu geldi?
 Kararı tara veya rakamları gir. SoLo kararının genel hesaplamadan nerede farklı olduğunu gösterir – bunu bir danışma yerine kontrol ettir. Uygulama süreleri bulur ve formları açıklar.
 
 Başvurular ve Klasörüm
-SoLo Almanca serbest biçimli başvurular yazar. Birçok yardımda böylece başlangıç ayını güvenceye alırsın. Dosyalarını PIN ile kaydet, süreleri ve belgeleri takip et.
+SoLo Almanca serbest biçimli başvurular yazar. Birçok yardımda böylece başlangıç ayını güvenceye alırsın. Dosyalarını kaydet, süreleri ve belgeleri takip et.
 
 Para, borçlar ve bakım
 Hesap haczi, ödeme emri ve elektrik kesintisinde ilk adımlar, P-hesabı, bütçe planı, brütten nete hesaplama ve tasarruf ipuçları. Bakım: bakım derecesine göre yardımlar ve bakım derecesini kendin tahmin etme.
@@ -197,7 +197,7 @@ Tüm eyaletler. SoLo birçok yardım için yetkili kurumu posta koduna göre adr
 
 Kaynaklar: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo bir devlet kurumunun uygulaması değildir.
 ```
-(2.276 Zeichen)
+(2.268 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -247,7 +247,7 @@ Wohngeld,Kindergeld,Bürgergeld,Almanya,sosyal yardım,çocuk parası,kira yard�
 امسح القرار ضوئيًا أو أدخل الأرقام. يُظهر SoLo أين يختلف قرارك عن الحساب العام – اطلب من مركز استشارة أن يفحص ذلك. ويجد التطبيق المواعيد النهائية ويشرح النماذج.
 
 الطلبات وملفي
-يكتب SoLo طلبات غير رسمية بالألمانية. بذلك تضمن في كثير من المساعدات شهر البداية. احفظ ملفاتك برمز PIN وتابع المواعيد والمستندات.
+يكتب SoLo طلبات غير رسمية بالألمانية. بذلك تضمن في كثير من المساعدات شهر البداية. احفظ ملفاتك وتابع المواعيد والمستندات.
 
 المال والديون والرعاية
 خطوات أولى عند حجز الحساب وأمر الدفع وقطع الكهرباء، وحساب الحماية من الحجز (P-Konto)، وخطة الميزانية، وصافي الأجر من الإجمالي، ونصائح للتوفير. الرعاية: المساعدات حسب درجة الرعاية وتقدير درجة الرعاية بنفسك.
@@ -265,7 +265,7 @@ Wohngeld,Kindergeld,Bürgergeld,Almanya,sosyal yardım,çocuk parası,kira yard�
 
 المصادر: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ليس تطبيقًا لجهة حكومية.
 ```
-(2.031 Zeichen)
+(2.022 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -315,7 +315,7 @@ Wohngeld,Kindergeld,Bürgergeld,ألمانيا,مساعدات,إعانة الأ�
 Отсканируй решение или введи цифры. SoLo показывает, где решение отличается от общего расчёта – пусть это проверит консультация. Приложение находит сроки и объясняет формуляры.
 
 Заявления и «Моя папка»
-SoLo пишет неформальные заявления на немецком. Так для многих выплат ты сохраняешь месяц начала. Сохраняй дела с PIN-кодом и следи за сроками и документами.
+SoLo пишет неформальные заявления на немецком. Так для многих выплат ты сохраняешь месяц начала. Сохраняй дела и следи за сроками и документами.
 
 Деньги, долги и уход
 Первые шаги при аресте счёта, судебном приказе о платеже и отключении электричества, P-счёт, план бюджета, нетто из брутто и советы по экономии. Уход: выплаты по степеням ухода и самостоятельная оценка степени ухода.
@@ -333,7 +333,7 @@ SoLo пишет неформальные заявления на немецко�
 
 Источники: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo — не приложение государственного органа.
 ```
-(2.405 Zeichen)
+(2.393 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -383,7 +383,7 @@ Wohngeld,Kindergeld,Bürgergeld,Германия,пособие,жилищное
 Відскануй рішення або введи цифри. SoLo показує, де рішення відрізняється від загального розрахунку – нехай це перевірить консультація. Застосунок знаходить строки й пояснює формуляри.
 
 Заяви та «Моя папка»
-SoLo пише неформальні заяви німецькою. Так для багатьох виплат ти зберігаєш місяць початку. Зберігай справи з PIN-кодом і стеж за строками та документами.
+SoLo пише неформальні заяви німецькою. Так для багатьох виплат ти зберігаєш місяць початку. Зберігай справи і стеж за строками та документами.
 
 Гроші, борги й догляд
 Перші кроки при арешті рахунку, судовому наказі про сплату й відключенні електрики, P-рахунок, план бюджету, нетто з брутто й поради з економії. Догляд: виплати за ступенями догляду й самостійна оцінка ступеня догляду.
@@ -401,7 +401,7 @@ SoLo пише неформальні заяви німецькою. Так дл�
 
 Джерела: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo — не застосунок державного органу.
 ```
-(2.378 Zeichen)
+(2.366 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -451,7 +451,7 @@ Pismo z urzędu?
 Zeskanuj decyzję albo wpisz liczby. SoLo pokazuje, gdzie decyzja odbiega od ogólnego wyliczenia – daj to sprawdzić w poradni. Aplikacja znajduje terminy i objaśnia formularze.
 
 Wnioski i Mój folder
-SoLo pisze nieformalne wnioski po niemiecku. Dzięki temu przy wielu świadczeniach zabezpieczasz miesiąc rozpoczęcia. Zapisuj sprawy z PIN-em i pilnuj terminów i dokumentów.
+SoLo pisze nieformalne wnioski po niemiecku. Dzięki temu przy wielu świadczeniach zabezpieczasz miesiąc rozpoczęcia. Zapisuj sprawy i pilnuj terminów i dokumentów.
 
 Pieniądze, długi i opieka
 Pierwsze kroki przy zajęciu konta, nakazie zapłaty i odcięciu prądu, konto P, plan budżetu, netto z brutto i porady oszczędnościowe. Opieka: świadczenia według stopnia opieki i samodzielna ocena stopnia opieki.
@@ -469,7 +469,7 @@ Ważne: SoLo daje orientację, nie jest poradą prawną. O twoim prawie decyduje
 
 Źródła: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo nie jest aplikacją urzędu.
 ```
-(2.482 Zeichen)
+(2.473 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -519,7 +519,7 @@ Scrisoare de la o autoritate?
 Scanează decizia sau introdu cifrele. SoLo îți arată unde decizia diferă de calculul general – cere unui centru de consiliere să verifice. Aplicația găsește termenele și explică formularele.
 
 Cereri și Dosarul meu
-SoLo scrie cereri informale în germană. Așa îți asiguri la multe prestații luna de început. Salvează dosarele cu PIN și urmărește termenele și actele.
+SoLo scrie cereri informale în germană. Așa îți asiguri la multe prestații luna de început. Salvează dosarele și urmărește termenele și actele.
 
 Bani, datorii și îngrijire
 Primii pași la poprirea contului, somația de plată și debranșarea curentului, contul P, planul de buget, net din brut și sfaturi de economisire. Îngrijire: prestații pe grade de îngrijire și estimarea singur a gradului de îngrijire.
@@ -537,7 +537,7 @@ Important: SoLo oferă orientare, nu consultanță juridică. Despre dreptul tă
 
 Surse: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo nu este o aplicație a unei autorități.
 ```
-(2.535 Zeichen)
+(2.528 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -587,7 +587,7 @@ Un courrier de l’administration ?
 Scanne la décision ou saisis les chiffres. SoLo montre où la décision s’écarte du calcul général – fais vérifier cela par un service de conseil. L’application trouve les délais et explique les formulaires.
 
 Demandes et Mon dossier
-SoLo rédige des demandes libres en allemand. Pour beaucoup d’aides, tu garantis ainsi le mois de départ. Enregistre tes dossiers avec un code PIN et garde l’œil sur les délais et les documents.
+SoLo rédige des demandes libres en allemand. Pour beaucoup d’aides, tu garantis ainsi le mois de départ. Enregistre tes dossiers et garde l’œil sur les délais et les documents.
 
 Argent, dettes et soins
 Premiers pas en cas de saisie sur compte, d’injonction de payer ou de coupure d’électricité, compte P, budget, net à partir du brut et conseils d’économie. Soins : aides selon le degré de dépendance et estimation du degré par toi-même.
@@ -605,7 +605,7 @@ Important : SoLo est une orientation, pas un conseil juridique. C’est le servi
 
 Sources : gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo n’est pas une application d’une administration.
 ```
-(2.675 Zeichen)
+(2.658 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -655,7 +655,7 @@ Wohngeld,Kindergeld,Bürgergeld,Allemagne,aide sociale,allocations,logement,Jobc
 تصمیم اداره را اسکن کنید یا اعداد را وارد کنید. SoLo نشان می‌دهد تصمیم کجا با محاسبه کلی تفاوت دارد – این را به یک مرکز مشاوره نشان دهید تا بررسی کند. اپلیکیشن مهلت‌ها را پیدا می‌کند و فرم‌ها را توضیح می‌دهد.
 
 درخواست‌ها و پوشهٔ من
-SoLo درخواست‌های غیررسمی به آلمانی می‌نویسد. با این کار برای بسیاری از کمک‌ها ماه شروع را حفظ می‌کنید. پرونده‌ها را با PIN ذخیره کنید و مهلت‌ها و مدارک را زیر نظر داشته باشید.
+SoLo درخواست‌های غیررسمی به آلمانی می‌نویسد. با این کار برای بسیاری از کمک‌ها ماه شروع را حفظ می‌کنید. پرونده‌ها را ذخیره کنید و مهلت‌ها و مدارک را زیر نظر داشته باشید.
 
 پول، بدهی و مراقبت
 گام‌های نخست هنگام توقیف حساب، حکم پرداخت و قطع برق، حساب P، پلان بودجه، خالص از ناخالص و نکته‌های صرفه‌جویی. مراقبت: کمک‌ها بر اساس درجه مراقبت و تخمین درجه مراقبت توسط خودتان.
@@ -673,7 +673,7 @@ SoLo درخواست‌های غیررسمی به آلمانی می‌نویسد.
 
 منابع: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo اپلیکیشن یک اداره دولتی نیست.
 ```
-(2.163 Zeichen)
+(2.156 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -723,7 +723,7 @@ Wohngeld,Kindergeld,Bürgergeld,آلمان,کمک اجتماعی,کمک مصرف
 تصمیم اداره را اسکن کنید یا اعداد را وارد کنید. SoLo نشان می‌دهد تصمیم کجا با محاسبه کلی تفاوت دارد – این را به یک مرکز مشاوره نشان دهید تا بررسی کند. برنامه مهلت‌ها را پیدا می‌کند و فرم‌ها را توضیح می‌دهد.
 
 درخواست‌ها و پوشهٔ من
-SoLo درخواست‌های غیررسمی به آلمانی می‌نویسد. با این کار برای بسیاری از کمک‌ها ماه شروع را حفظ می‌کنید. پرونده‌ها را با PIN ذخیره کنید و مهلت‌ها و مدارک را زیر نظر داشته باشید.
+SoLo درخواست‌های غیررسمی به آلمانی می‌نویسد. با این کار برای بسیاری از کمک‌ها ماه شروع را حفظ می‌کنید. پرونده‌ها را ذخیره کنید و مهلت‌ها و مدارک را زیر نظر داشته باشید.
 
 پول، بدهی و مراقبت
 گام‌های نخست هنگام توقیف حساب، حکم پرداخت و قطع برق، حساب P، برنامه بودجه، خالص از ناخالص و نکته‌های صرفه‌جویی. مراقبت: کمک‌ها بر اساس درجه مراقبت و تخمین درجه مراقبت توسط خودتان.
@@ -741,7 +741,7 @@ SoLo درخواست‌های غیررسمی به آلمانی می‌نویسد.
 
 منابع: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo برنامه یک اداره دولتی نیست.
 ```
-(2.166 Zeichen)
+(2.159 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -791,7 +791,7 @@ Wohngeld,Kindergeld,Bürgergeld,آلمان,کمک اجتماعی,کمک هزین
 پرېکړه سکن کړئ یا شمېرې ولیکئ. SoLo ښيي چې پرېکړه له عمومي حساب څخه چېرته توپیر لري – دا د مشورې مرکز ته وښایاست چې وې ګوري. اپلیکیشن مهلتونه پیدا کوي او فورمې تشریح کوي.
 
 غوښتنلیکونه او زما فولډر
-SoLo په آلماني ژبه غیر رسمي غوښتنلیکونه لیکي. په دې سره د ډېرو مرستو لپاره د پیل میاشت خوندي کوئ. خپلې دوسیې له PIN سره خوندي کړئ او مهلتونه او اسناد وڅارئ.
+SoLo په آلماني ژبه غیر رسمي غوښتنلیکونه لیکي. په دې سره د ډېرو مرستو لپاره د پیل میاشت خوندي کوئ. خپلې دوسیې خوندي کړئ او مهلتونه او اسناد وڅارئ.
 
 پیسې، پورونه او پاملرنه
 د حساب د بندیز، د تادیې د حکم او د برېښنا د قطع کېدو پر وخت لومړني ګامونه، P حساب، د بودجې پلان، له ناخالص څخه خالص او د سپما لارښوونې. پاملرنه: د پاملرنې د درجې له مخې مرستې او د پاملرنې د درجې پخپله اټکل.
@@ -809,7 +809,7 @@ SoLo په آلماني ژبه غیر رسمي غوښتنلیکونه لیکي. �
 
 سرچینې: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo د کومې دولتي ادارې اپلیکیشن نه دی.
 ```
-(2.189 Zeichen)
+(2.178 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -859,7 +859,7 @@ Warqad xafiis ka timid?
 Sawir go'aanka ama geli tirooyinka. SoLo wuxuu muujiyaa meesha go'aanku kaga duwan yahay xisaabta guud – xarun talo-bixin ha hubiso. App-ku wuxuu helaa muddooyinka wuxuuna sharxaa foomamka.
 
 Codsiyada iyo Galkayga
-SoLo wuxuu qoraa codsiyo aan rasmi ahayn oo Jarmal ah. Sidaas ayaad gargaarro badan ugu sugaysaa bisha bilowga. Ku kaydi kiisaskaaga PIN, la soco muddooyinka iyo dukumentiyada.
+SoLo wuxuu qoraa codsiyo aan rasmi ahayn oo Jarmal ah. Sidaas ayaad gargaarro badan ugu sugaysaa bisha bilowga. Kaydi kiisaskaaga, la soco muddooyinka iyo dukumentiyada.
 
 Lacag, deyn iyo daryeel
 Tallaabooyinka ugu horreeya marka akoonka la qabto, amarka lacag bixinta iyo goynta korontada, akoonka P, qorshaha miisaaniyadda, saafiga oo laga xisaabiyo wadarta iyo talooyin keyd. Daryeel: gargaarka heer kasta oo daryeel iyo adiga oo qiyaasaya heerka daryeelka.
@@ -877,7 +877,7 @@ Muhiim: SoLo waa hage, ma aha talo sharci. Xafiiska mas'uulka ah ayaa go'aamiya 
 
 Ilaha: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ma aha app hay'ad dowladeed.
 ```
-(2.677 Zeichen)
+(2.670 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
