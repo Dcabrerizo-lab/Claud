@@ -72,5 +72,5 @@ async function fragenSchirm(laden, nr, zeile) {
 function einheiten(laden) {
   return [{ name: 'hauptantrag', dateien: ['src/akte.js', 'src/akte-anlagen.js'], haushalte: 60, lauf: (nr, zeile) => hauptDaten(laden, nr, zeile) }, { name: 'hauptantrag-schirm', dateien: ['src/antragsweg.js', 'src/akte.js'], haushalte: 24, lauf: (nr, zeile) => hauptSchirm(laden, nr, zeile) }, { name: 'fragen-schirm', dateien: ['src/antragsfragen.js', 'src/antrag-fertig.js'], haushalte: 30, lauf: (nr, zeile) => fragenSchirm(laden, nr, zeile) }];
 }
-module.exports = { einheiten };
+module.exports = { einheiten, fenster, bild, ruhe };
 void rand;

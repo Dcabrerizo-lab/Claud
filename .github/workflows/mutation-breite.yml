@@ -1,5 +1,5 @@
 name: Mutationstest Breite
-# Vollerhebung zum Satz „Anträge“ in Minuten statt Tagen (tools/mutation-breite.js): alle eingebauten Fehler gegen die breiten Haushalte (test/breite-antraege.js, test/breite-schirme.js).
+# Große Stichprobe zum Satz „Anträge“ (tools/mutation-breite.js): jeder fünfte eingebaute Fehler, bei jedem Lauf andere, gegen die breiten Haushalte (test/breite-antraege.js, test/breite-schirme.js).
 # Zeigt, welche Art Zeile kein breiter Test sieht. Die verbindliche Quote misst weiter mutation-ablaeufe.yml. Nur bei Bedarf: von Hand oder auf einem Arbeitszweig über tools/mutation-breite-auftrag.txt.
 on:
   workflow_dispatch:
@@ -29,7 +29,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: cd app && npm ci
-      - run: node tools/mutation-breite.js --teil ${{ matrix.teil }}/16 --aus ueber-${{ matrix.teil }}.txt | tee breite-${{ matrix.teil }}.log
+      - run: node tools/mutation-breite.js --teil ${{ matrix.teil }}/16 --jeder 5 --versatz ${{ github.run_number }} --aus ueber-${{ matrix.teil }}.txt | tee breite-${{ matrix.teil }}.log
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -1,3 +1,4 @@
 Änderung an dieser Datei startet auf einem Arbeitszweig den Workflow „Mutationstest Breite“ (alle eingebauten Fehler im Satz „Anträge“ gegen die breiten Haushalte).
 2026-12-28: erste Vollerhebung
 2026-12-28: Ablauf dazu
+2026-12-28: jeder fünfte Fehler, mit Vordruck und Brief (test/breite-pdf.js)

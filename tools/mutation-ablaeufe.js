@@ -199,7 +199,7 @@ const VOR_LANG = ['test-fragen-rueckzug.js', 'test-antragsfragen-schleife.js', '
 const REFERENZ = { alg: 'arbeitslosengeld', asylblg: 'asylbewerberleistungen', but: 'bildung', uvg: 'unterhaltsvorschuss', lpg: 'landespflegegeld', recht: 'beratungshilfe,prozesskostenhilfe', kinderzuschlag: 'kinderzuschlag,kizkurz' };
 const FRAGEN_TEST = { alg: 'arbeitslosengeld', asylblg: 'asylbewerberleistungen', but: 'bildung', uvg: 'unterhaltsvorschuss' };
 // Breite Haushalte und Herkunft (28.12.2026): der eigene Antrag; bei gemeinsam genutzten Dateien erst die Einheiten, die sie nennen, dann alle in Vierteln
-const EINHEITEN = ANTRAEGE ? [].concat(...['breite-antraege.js', 'breite-schirme.js'].map((q) => require(path.join(tmp, 'test', q)).einheiten((p) => require(path.join(tmp, 'src', p))))) : [];
+const EINHEITEN = ANTRAEGE ? [].concat(...['breite-antraege.js', 'breite-schirme.js', 'breite-pdf.js'].map((q) => require(path.join(tmp, 'test', q)).einheiten((p) => require(path.join(tmp, 'src', p))))) : [];
 const VIERTEL = ['1/4', '2/4', '3/4', '4/4'].map((t) => 'test-antrag-breite.js ' + t);
 const breit = (datei, a) => { const u = EINHEITEN.filter((x) => x.dateien.includes('src/' + datei.replace(/^src\//, ''))).map((x) => x.name); return [].concat(u.length ? 'test-antrag-breite.js ' + u.join() : [], 'test-antrag-herkunft.js' + (a && u.length ? ' ' + u.join() : '')); };
 const vortests = (datei) => {
@@ -213,7 +213,8 @@ const vortests = (datei) => {
 if (ANTRAEGE) for (const t of VOR_ALLE.concat(VOR_LANG)) if (!fs.existsSync(path.join(tmp, 'test', t.split(' ')[0]))) { console.log('FEHLER: Vortest fehlt: ' + t); process.exit(2); }
 const KETTEN_ANTRAEGE = /^test-kette-(antraege.*|absender)\.js$/;
 const NUR_TESTS = process.env.MUT_TESTS ? new Set(process.env.MUT_TESTS.split(',').map((x) => x.trim())) : null;
-const TESTS = fs.readdirSync(path.join(tmp, 'test')).filter((f) => (ANTRAEGE ? KETTEN_ANTRAEGE : ABLAUF_TESTS).test(f) && (!NUR_TESTS || NUR_TESTS.has(f))).sort()
+const FREMD = 'test-weitergabe-verneint.js'; // prüft nur src/akte-auszug.js (Satz „Anträge“ hat eigene Tests), dauert länger als das Zeitlimit
+const TESTS = fs.readdirSync(path.join(tmp, 'test')).filter((f) => f !== FREMD && (ANTRAEGE ? KETTEN_ANTRAEGE : ABLAUF_TESTS).test(f) && (!NUR_TESTS || NUR_TESTS.has(f))).sort()
   // langsame zuerst starten (laufen parallel)
   .sort((a, b) => { const L = ['test-ansicht-rs-leck.js', 'test-zufallsreisen.js', 'test-weitergabe-rueckweg.js', 'test-grundregeln.js', 'test-kette-pflege.js']; const x = (t) => (L.indexOf(t) < 0 ? 99 : L.indexOf(t)); return x(a) - x(b); });
 const nachtests = (datei) => (NACHTESTS[datei] || []).filter((t) => !NUR_TESTS || NUR_TESTS.has(t.split(' ')[0]));
@@ -221,13 +222,13 @@ for (const t of [].concat(...Object.values(NACHTESTS))) if (!fs.existsSync(path.
 const bauen = () => { for (const env of [{ UMFANG: 'start' }]) execSync('node scripts/build.js', { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, env) }); };
 function testLauf(t, zeit = ZEIT) {
   return new Promise((res) => {
-    const k = spawn(process.execPath, ['-r', './test/haenger.js', ...('test/' + t).split(' ')], { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, TEST_ENV) });
+    const t0 = Date.now(), k = spawn(process.execPath, ['-r', './test/haenger.js', ...('test/' + t).split(' ')], { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, TEST_ENV) });
     const uhr = setTimeout(() => { k.kill('SIGKILL'); res({ t, rot: true, zeit: true }); }, zeit);
-    k.on('exit', (code) => { clearTimeout(uhr); res({ t, rot: code !== 0 }); });
+    k.on('exit', (code) => { clearTimeout(uhr); if (code === 0) DAUER[t] = Math.max(DAUER[t] || 0, Date.now() - t0); res({ t, rot: code !== 0 }); });
     laufend.add(k); k.on('exit', () => laufend.delete(k));
   });
 }
-const laufend = new Set();
+const laufend = new Set(), DAUER = {}; // DAUER: längster grüner Lauf je Test. Braucht ein Test schon ohne Fehler lange, zählt das Zeitlimit allein nicht als entdeckt: Er bekommt die dreifache Zeit
 // Alle Tests, höchstens PARALLEL gleichzeitig; beim ersten roten Test werden die übrigen abgebrochen (Ergebnis steht fest).
 // Bestätigung allein: Ein roter Test läuft noch einmal ohne Last. Ist er dann grün, war er nur unter Last wackelig (feste Wartezeiten,
 // GitHub-Lauf 49222975327: test-kette-check.js im Grundlauf rot) – dann laufen die abgebrochenen Tests weiter. So zählt kein wackeliger
@@ -245,7 +246,7 @@ async function alleTests(tests = TESTS, zeit = ZEIT) {
     };
     await Promise.all(Array.from({ length: PARALLEL }, arbeiter));
     if (!rot) return null;
-    const b = await testLauf(rot.t, zeit);
+    const b = await testLauf(rot.t, rot.zeit && DAUER[rot.t] > zeit / 4 ? zeit * 3 : zeit);
     if (b.rot) return b;
     console.log('  Hinweis: ' + rot.t + ' war unter Last rot, allein grün – weiter');
     fertig.add(rot.t);

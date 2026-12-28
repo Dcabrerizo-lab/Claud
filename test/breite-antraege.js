@@ -30,7 +30,7 @@ function einheiten(laden) {
   fs.readdirSync(path.join(__dirname, '../src/fragen')).filter((f) => !/^(gemeinsam|verzeichnis|jobcenter)\.js$/.test(f)).sort().forEach((f) => { const T0 = f === 'weiterbewilligung.js' ? W : laden('fragen/' + f); if (!T0.antrag) return; const T = V.tabelle(T0); l.push({ name: T.antrag, dateien: /^(weiterbewilligung|anlagen)$/.test(T.antrag) ? ['src/akte-anlagen.js'] : ['src/' + (DATEI[T.antrag] || (T.antrag === 'kizkurz' ? 'kizkurz' : T.antrag)) + '-antrag.js'], haushalte: 40, lauf: (nr, zeile) => rechnen(A, G, V, T, nr, zeile, PS) }); });
   return l;
 }
-function rechnen(A, G, V, T, nr, zeile, PS) {
+function rechnen(A, G, V, T, nr, zeile, PS, halt) {
   const N = V.fuer(T), M = T.modul() || {}, z = zufall(nr * 7919 + 101); let tag = z.aus(TAGE); const land = T.antrag === 'landespflegegeld' ? 'BY' : LAENDER[nr % 16], form = T.antrag === 'sozialhilfe' ? ['H', 'SR', ''][nr % 3] : '';
   if (nr === 0) { zeile('Felder ' + J(M.FASSUNGEN || [], (k, v) => (typeof v === 'function' ? 'f' + v.length : v))); Object.keys(M).sort().forEach((k) => { if (typeof M[k] !== 'function' && k !== 'FASSUNGEN') zeile(k + ' ' + J(M[k], (_, v) => (typeof v === 'function' ? 'f' + v.length : v))); }); }
   let a = haushalt(A, T.antrag, z); const privat = () => { const x = z(), pr = kopie(PRIVAT); if (x < 0.15) return null; pr.fuer = x < 0.25 ? ['jemand anders', '01.01.1950'] : A.wer(a.personen[0]); a.personen.forEach((q) => { if (pr.personen[q.id]) pr.personen[q.id].fuer = A.wer(q); }); if (x > 0.9) delete pr.inhaber; return pr; };
@@ -50,7 +50,7 @@ function rechnen(A, G, V, T, nr, zeile, PS) {
     const x = z() < 0.8 ? da[0] : z.aus(da), q = (T.fragen || {})[x.id] || G.fragen[x.id]; if (!q || z() < 0.025) { spaeter.add(x.id + x.person); continue; }
     const i1 = x.person == null ? null : x.person, k = { a, privat: { personen: {} }, tag, land, form, x, i: i1, p: i1 == null ? null : a.personen[i1], name: 'Leo', namen: (j) => (a.personen[j] || {}).vor || '', eintrag: {} }, v = nur(() => rand(q, k, z)); if (v === undefined || (typeof v === 'string' && v.startsWith('FEHLER')) || i > viele * 0.8) { spaeter.add(x.id + x.person); continue; }
     nur(() => { if (q.keine && q.keine.setz && Array.isArray(v) && !v.length) q.keine.setz(k, true); else q.setz(k, v); }); if (!still) da0.push(x); if (J(da) === J(nur(() => offen(kopie(a)))) && z() < 0.7) spaeter.add(x.id + x.person);
-  } }; ausfuellen(a, 260);
+  } }; ausfuellen(a, 260, halt); if (halt) return { a: auf(a), privat: privat(), tag, land, form, N, z };
   alles(a, 'voll'); zeile('Akte ' + J(a)); const voll = kopie(a);
   // Danach ändert sich etwas: Lücke, anderer Wert, Umzug, Auszug, anderer Mensch, neuer Monat
   const blaetter = (o, weg, aus) => { Object.keys(o).forEach((k) => { if (/^(id|v|zaehler|personenStand|anlagenWer|hiess|gefragt|bgFuer)$/.test(k)) return; const v = o[k]; if (v && typeof v === 'object' && !(Array.isArray(v) && typeof v[0] !== 'object')) blaetter(v, weg.concat(k), aus); else aus.push(weg.concat(k)); }); return aus; }, stellen = blaetter(voll, [], []);
@@ -67,4 +67,6 @@ function rechnen(A, G, V, T, nr, zeile, PS) {
   { const b = auf(kopie(voll)), i = b.personen.findIndex((q) => q.rolle === 'partner'); if (i > 0) b.personen.splice(i, 1); if (z() < 0.7) b.personen.push({ rolle: 'partner', jn: {}, vor: 'Uwe', nach: 'Neu', geb: '03.03.1985' }); A.kennungen(b); nur(() => A.haushaltGeaendert(b)); auf(b); zeile('Partner neu ' + J(b)); alles(b, 'Partner neu'); }
   { const alt = tag, b = kopie(voll); tag = z.aus(['2027-01-31', '2027-07-01', '2027-12-31']); alles(b, 'später'); tag = alt; } { const b = kopie(voll); b.personen.forEach((q) => { q.familienstand = z.aus(['ledig', 'verheiratet', 'getrennt', 'geschieden', 'verwitwet', 'eingetragen', 'aufgehoben', '']); }); alles(b, 'Familienstand'); }
 }
-module.exports = { einheiten, haushalt, rand, zufall, kopie, nur, verschoben, PRIVAT, LAENDER, TAGE, ORTE };
+// Ein ausgefüllter Haushalt für test/breite-pdf.js
+function gefuellt(laden, datei, nr) { const V = laden('fragen/verzeichnis.js'), T = V.tabelle(laden('fragen/' + datei + '.js')); return Object.assign(rechnen(laden('akte.js'), laden('fragen/gemeinsam.js'), V, T, nr, () => {}, laden('personen-stand.js'), true), { antrag: T.antrag }); }
+module.exports = { einheiten, gefuellt, haushalt, rand, zufall, kopie, nur, verschoben, PRIVAT, LAENDER, TAGE, ORTE };
