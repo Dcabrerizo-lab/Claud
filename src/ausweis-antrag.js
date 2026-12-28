@@ -113,7 +113,8 @@ var AusweisAntrag = (function () {
       if (L === 'BE' && v.sorge === 'gemeinsam' && vertreterOk(g.vertretung2 || {})) t('e2_voll', vertreterText(g.vertretung2));
     }
     // Bayern: Neben den Feldern für die Unterschrift steht, wer unterschreibt. „Ich selbst“ ist beantwortet → Kreuz; Unterschrift und Datum bleiben leer (Zweitprüfung 28.12.2026)
-    if (L === 'BY' && (g.vertretung || {}).art === 'keine') { x('un_ich'); x('un_ich2'); }
+    if (L === 'BY' && (g.vertretung || {}).art === 'keine' && K.alter(p.geb, tag) >= 18) { // Minderjährige unterschreiben nicht selbst
+      x('un_ich'); x('un_ich2'); }
     (F.lage ? wahl(g.lage, LAGE) : wahl(g.merk, MERK)).forEach(function (m) { if (m !== 'keine') x('mk_' + m); }); x('awj', g.ausweis === 'ja'); x('awn', g.ausweis === 'nein'); if (jn(g.diabetes)) ja('db', g.diabetes);
     s.slice(0, F.s).forEach(function (y, n) { var z = 's' + (n + 1) + '_'; t((L === 'BB' ? (erst ? 'e' : aend ? 'n' : '') : '') + z + 'text', L === 'BB' && !erst && !aend ? '' : y.text); x(z + 'neu', y.neu === 'neu'); x(z + 'schlimmer', y.neu === 'verschlimmert'); if (URSACHE[y.ursache]) t(z + 'ursache', y.ursache); });
     var h = g.hausarzt || {}; if (voll(h)) person('h_', h); if (voll(h)) t('h_besuch', h.besuch);
