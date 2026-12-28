@@ -1697,3 +1697,4 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Speicherstand einer alten Testfassung mit PIN: kein Absturz, nichts still gelöscht, verständliche Meldung, „Neu anfangen“ nur auf Tipp; Lizenz bleibt | ✓ | `ohne-pin-alt` |
 | „Mit Klient ansehen“: Hinweis bei mehreren Fällen, Rückweg auf jeder Seite ganz unten, nie gesperrt, zuerst in den gezeigten Fall | ✓ | `rs-rueckweg` |
 | Schutz vor Bildschirmfotos: eigener Schalter, Vorgabe erlaubt, bleibt nach Neustart | ✓ | `fotos-schutz` |
+| Kein nackter Textname („hilfe.fach.6“) und kein leerer Text auf allen Seiten, in allen Rollen und 13 Sprachen (Fund 28.12.2026) | ✓ | `nackte-textnamen` |

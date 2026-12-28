@@ -9815,6 +9815,25 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "sp-nackte-textnamen",
+   "bereich": "Sprachen",
+   "pruefung": "Kein nackter Textname (wie „hilfe.fach.6“) und kein leerer Text auf dem Bildschirm: alle Seiten, Briefe, Hilfe, Antragsmappe, Klientenblatt, auch zugeklappte Teile, Beschriftungen und Platzhalter; Ratsuchende, Beratung und Klientenansicht in 13 Sprachen und Einfacher Sprache; kein Textname doppelt in einer Sprachdatei (test/test-sprachen-je-app.js)",
+   "herkunft": "Fund 28.12.2026 (Zeile ohne Text in der Hilfe für Fachkräfte)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-nackte-textnamen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }
