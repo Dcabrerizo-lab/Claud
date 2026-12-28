@@ -18,7 +18,7 @@ async function lies(datei) {
 }
 // Am fertigen Antrag: Formulare ausfüllen lassen. → [{ name, felder (nur, was SoLo eingetragen hat) }]
 async function ausfuellen(m) {
-  const vorher = m.dateien.length; await m.klick(/^Formulare? ausfüllen und speichern/); let s = await m.lies(); const links = s.knoepfe.filter((k) => /herunterladen$/i.test(k.name) && k.href); const leer = new Map();
+  const vorher = m.dateien.length; await m.klick(/^Formulare? ausfüllen und speichern/, { wennDa: true }) || await m.klick(/einzelne Dateien/); let s = await m.lies(); const links = s.knoepfe.filter((k) => /herunterladen$/i.test(k.name) && k.href); const leer = new Map();
   if (links.length) {
     const pfade = []; for (const l of links) { const f = await hole(l.href); if (!f) { m.fund('unklar', 'Vordruck nicht zu holen: ' + l.name + ' ' + l.href); continue; } const z = path.join(m.o.ablage, 'leer-' + pfade.length + '.pdf'); fs.copyFileSync(f, z); pfade.push(z); leer.set(l.name.replace(/ herunterladen$/i, ''), z); }
     await m.dateienWaehlen('Dateien auswählen', pfade);
@@ -41,7 +41,8 @@ function vergleiche(m, dateien, soll, wahr, darf = []) {
   const da = new Set(wahr.concat(darf).reduce((l, w) => l.concat(worte(w).map(kern)), [])), alles = [...da].join(' '), ganz = wahr.map((w) => zahlform(glatt(w).toLowerCase())).join(' '); for (const d of dateien) for (const f of d.felder) { if (/^x/.test(f.wert)) continue; const fremd = worte(f.wert).map(kern).filter((w) => w && !da.has(w) && !(w.length > 3 && alles.includes(w)) && !(w.length > 1 && ganz.includes(w))); if (fremd.length) m.fund('ernst', 'Im Formular ' + d.name + ' steht etwas, das niemand eingegeben hat: „' + f.wert + '“ (' + (f.hilfe || f.name).slice(0, 80) + ')'); }
 }
 // Lesbare Zeile je Eintrag: Beschriftung im Vordruck (gekürzt), Feldname nur, wenn sie nichts sagt oder mehrmals vorkommt
-function zeilen(d) { const wie = {}; d.felder.forEach((f) => { wie[f.hilfe] = (wie[f.hilfe] || 0) + 1; }); return d.felder.map((f) => (f.hilfe && wie[f.hilfe] === 1 ? f.hilfe.slice(0, 110) : (f.hilfe ? f.hilfe.slice(0, 60) + ' ' : '') + '[' + f.name.split('.').slice(-2).join('.') + ']') + ' = ' + f.wert); }
+const kurz = (h) => (h.length > 110 ? h.slice(0, 55) + ' … ' + h.slice(-50) : h);
+function zeilen(d) { const wie = {}; d.felder.forEach((f) => { wie[f.hilfe] = (wie[f.hilfe] || 0) + 1; }); return d.felder.map((f) => (f.hilfe && wie[f.hilfe] === 1 ? kurz(f.hilfe) : (f.hilfe ? kurz(f.hilfe) + ' ' : '') + '[' + f.name.split('.').slice(-2).join('.') + ']') + ' = ' + f.wert); }
 // Erwartete PDF: von Hand gegen die Person geprüft (test/daten/liefer-pdf/<Person>.json). Jede Abweichung ist ein ernster Fund
 const SOLL = path.join(__dirname, '../../test/daten/liefer-pdf'), heute = () => new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' });
 function pruefeSoll(m, person, id, dateien) {

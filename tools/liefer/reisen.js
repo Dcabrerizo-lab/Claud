@@ -9,7 +9,12 @@ async function antrag(m, name) { await m.klick('SoLo Start'); await m.klick(/^An
 async function menue(m, name) { await m.klick(/^Menü/); await m.klick(name); }
 
 // Konto und Nummern eintragen, solange der Antrag danach fragt
-async function konto(m, p) { if (!p.konto || !await m.klick(/^Konto.*eintragen lassen/, { wennDa: true })) return; for (const [f, w, o] of p.konto) { const da = m.feldNr(await m.lies(), f, o || {}); if (da && !da[0].wert) await m.tippe(f, w, o); } for (const [k, o] of p.kontoKlick || []) { const s = await m.lies(), x = s.knoepfe.find((y) => y.name === k && o.kopf.test(y.kopf)); if (x && x.an !== 'true') await m.klick(k, o); } await m.klick('Fertig'); }
+async function konto(m, p) {
+  if (!p.konto || !await m.klick(/^Konto.*eintragen lassen/, { wennDa: true })) return;
+  for (const [f, w, o] of p.konto) { const da = m.feldNr(await m.lies(), f, o || {}); if (da && !da[0].wert) await m.tippe(f, w, o); }
+  for (const [k, wer] of p.kontoKlick || []) { const x = (await m.lies()).knoepfe.find((y) => y.name === k && /Geschlecht/.test(y.gruppe) && (y.ueber === wer || y.ueber === 'Geschlecht')); if (x && x.an !== 'true') await m.klick(k, { gruppe: /Geschlecht/, ueber: x.ueber }); }
+  await m.klick(/^(Fertig|Übernehmen)$/);
+}
 // Alle Anträge einer Person hintereinander in einer Sitzung: Check → Antrag → fertige PDF, zurückgelesen
 async function antraege(m, p) {
   await start(m); await check(m, p); for (const [name, id] of p.antraege) {
@@ -19,6 +24,7 @@ async function antraege(m, p) {
 }
 const REISEN = {
   allein: { name: 'Alleinerziehende: Check bis zur fertigen PDF', lauf: (m) => antraege(m, P.ALLEIN) },
+  paar: { name: 'Paar mit zwei Kindern: Check bis zur fertigen PDF', lauf: (m) => antraege(m, P.PAAR) },
   // Pause: Fenster zu, neu öffnen, „Weitermachen“ führt genau dorthin zurück, mit allem Eingegebenen (David 27.12.2026: Weitermachen führte in einen leeren Ordner)
   pause: { name: 'Pause und Weitermachen', async lauf(m) {
     const p = P.ALLEIN, weiter = async (wo) => {
