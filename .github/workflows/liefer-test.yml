@@ -36,6 +36,7 @@ jobs:
           - { name: pc-antraege, browser: chromium, breite: '1366', reise: 'allein,paar,rente' }
           - { name: pc-gross, browser: chromium, breite: '1920,1366@125', reise: 'allein,zahlen,person' }
           - { name: webkit, browser: webkit, breite: '390,1366', reise: 'allein,pause,zahlen,person,update' }
+          - { name: webkit-web, browser: webkit, breite: '390', reise: 'allein', mehr: '--web' }
           - { name: firefox, browser: firefox, breite: '1366', reise: 'allein,pause,zahlen,person,update' }
           - { name: selbstprobe, browser: chromium, breite: '390', selbst: ja }
     name: Liefer-Test ${{ matrix.lauf.name }}
@@ -47,6 +48,8 @@ jobs:
       - run: npm ci && (cd app && npm ci --ignore-scripts --no-audit --no-fund)
       - name: Browser
         run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install --with-deps ${{ matrix.lauf.browser }} && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Werkzeug, das fertige PDF als Bild zeichnet
+        run: which pdftoppm || (sudo apt-get update -q && sudo apt-get install -y -q poppler-utils)
       - name: Zuletzt gelieferte Datei bauen
         env: { VORHER: "${{ inputs.vorher || 'bf7266ee1' }}" }
         run: |
@@ -61,7 +64,7 @@ jobs:
         run: node tools/liefer-test.js "$RUNNER_TEMP/vorher.html" --erwarte test/daten/liefer-selbstprobe.json --reise pause,zahlen,person --breite 390 --ordner liefer
       - name: Reisen
         if: matrix.lauf.selbst != 'ja'
-        run: node tools/liefer-test.js "$RUNNER_TEMP/SoLo.html" --vorher "$RUNNER_TEMP/vorher.html" --browser ${{ matrix.lauf.browser }} --breite ${{ matrix.lauf.breite }} --reise ${{ matrix.lauf.reise }} --ordner liefer
+        run: node tools/liefer-test.js "$RUNNER_TEMP/SoLo.html" --vorher "$RUNNER_TEMP/vorher.html" --browser ${{ matrix.lauf.browser }} --breite ${{ matrix.lauf.breite }} --reise ${{ matrix.lauf.reise }} ${{ matrix.lauf.mehr }} --ordner liefer
       - name: Bericht
         if: always()
         run: '[ -f liefer/bericht.md ] && cat liefer/bericht.md >> "$GITHUB_STEP_SUMMARY" || true'

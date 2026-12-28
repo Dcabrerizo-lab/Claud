@@ -36,7 +36,7 @@ class Mensch {
     this.p = this.ctx.pages()[0] || await this.ctx.newPage(); this.p.setDefaultTimeout(6000);
     this.p.on('pageerror', (e) => this.fund('ernst', 'Skriptfehler: ' + e.message)); this.p.on('dialog', (d) => { this.fund('ernst', 'Fenster des Browsers: ' + d.message()); d.dismiss().catch(() => {}); });
     this.p.on('download', (d) => { const z = path.join(this.o.ablage, this.dateien.length + '-' + d.suggestedFilename()); this.dateien.push({ name: d.suggestedFilename(), pfad: z, fertig: d.saveAs(z).then(() => true, () => false) }); });
-    await this.p.goto('file://' + path.resolve(this.o.datei)); await this.ruhe(); await this.pruefe('Datei geöffnet'); return this;
+    await this.p.goto(this.o.web || 'file://' + path.resolve(this.o.datei)); await this.ruhe(); await this.pruefe('Datei geöffnet'); return this;
   }
   async schliessen() { await this.p.waitForTimeout(300); await this.ctx.close(); }
   // Fenster zu, Datei neu öffnen: derselbe Browser, derselbe Speicher

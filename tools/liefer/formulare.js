@@ -9,17 +9,30 @@ async function hole(url, ende) {
 }
 // Ohne direkten Internetzugang des Browsers (lokal hinter einem Proxy): dieselben Dateien vom selben Server holen und unverändert weitergeben; die Prüfsummen in SoLo gelten weiter
 async function netz(ctx) { if (!process.env.LIEFER_NETZ) return; await ctx.route(/^https:\/\/cdn\.jsdelivr\.net\//, async (r) => { const f = await hole(r.request().url(), '.cdn'); if (!f) return r.abort(); const u = r.request().url(); return r.fulfill({ body: fs.readFileSync(f), headers: { 'access-control-allow-origin': '*', 'content-type': /\.m?js$/.test(u) ? 'text/javascript' : /\.wasm$/.test(u) ? 'application/wasm' : 'application/octet-stream' } }); }); }
-let P = null; async function pdfjs() { if (!P) P = await import(require.resolve('pdfjs-dist/legacy/build/pdf.mjs', { paths: [path.join(__dirname, '../..'), path.join(__dirname, '../../app')] })); return P; }
-// Vordruck ohne Beschriftung für Vorleser: Was steht gedruckt daneben? Kreuz: rechts davon in derselben Zeile, Textfeld: die Zeile direkt darüber
-function daneben(texte, w) {
+// pdf.js nur in der Fassung aus app/package-lock.json: Eine andere (z. B. eine global installierte) nennt Kreuze und Texte anders (28.12.2026: „nein“ statt „1“)
+const PDFJS = path.join(__dirname, '../../app/node_modules/pdfjs-dist/legacy/build/pdf.mjs');
+let P = null; async function pdfjs() { if (!P) P = await import('file://' + PDFJS); return P; }
+// Vordruck ohne Beschriftung für Vorleser: Was steht gedruckt daneben? Kreuz: rechts davon in derselben Zeile bis zum nächsten Kästchen, Textfeld: die Zeile direkt darüber
+function daneben(texte, w, alle) {
   const [x1, y1, x2, y2] = w.rect, mitte = (y1 + y2) / 2, kreuz = w.checkBox || w.radioButton, t = texte.map((t) => ({ s: t.str, x: t.transform[4], y: t.transform[5], b: t.width }));
-  const l = kreuz ? t.filter((q) => q.x >= x2 - 2 && Math.abs(q.y + 3 - mitte) < 6).sort((a, b) => a.x - b.x) : t.filter((q) => q.y >= y2 - 4 && q.y < y2 + 14 && q.x + q.b > x1 && q.x < x2).sort((a, b) => a.y - b.y || a.x - b.x);
-  return glatt(l.map((q) => q.s).join(' ')).slice(0, 80);
+  const ende = Math.min(...alle.filter((q) => (q.checkBox || q.radioButton) && q.rect[0] > x2 && Math.abs((q.rect[1] + q.rect[3]) / 2 - mitte) < 6).map((q) => q.rect[0]), 9999);
+  const l = kreuz ? t.filter((q) => q.x >= x2 - 2 && q.x < ende && Math.abs(q.y + 3 - mitte) < 6).sort((a, b) => a.x - b.x) : t.filter((q) => q.y >= y2 - 4 && q.y < y2 + 14 && q.x + q.b > x1 && q.x < x2).sort((a, b) => a.y - b.y || a.x - b.x);
+  return glatt(l.map((q) => q.s).join(' ')).replace(/^[\d\s]+$/, '').slice(0, 80);
 }
-// Alle Felder einer PDF: { name, hilfe (Beschriftung für Vorleser), wert }. Kreuze: wert 'x', Auswahl 'x:<Wert>'
-async function lies(datei) {
+// Wie die Seite aussieht (pdftoppm, unabhängig von pdf.js): Tinte im Inneren des Kästchens, 0 bis 1
+function seitenbild(datei, seite) { let b; try { b = execFileSync('pdftoppm', ['-r', '144', '-gray', '-cropbox', '-f', String(seite), '-l', String(seite), datei], { maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return null; } const k = /^P5\s+(\d+)\s+(\d+)\s+255\s/.exec(b.subarray(0, 40).toString('latin1')); return k && { br: +k[1], ho: +k[2], d: b.subarray(k[0].length) }; }
+function tinte(bild, vp, rect) { const [a, b, c, d] = vp.convertToViewportRectangle(rect), x1 = Math.min(a, c), x2 = Math.max(a, c), y1 = Math.min(b, d), y2 = Math.max(b, d), r = 0.24; let s = 0, n = 0; for (let y = Math.round(y1 + (y2 - y1) * r); y <= y2 - (y2 - y1) * r; y++) for (let x = Math.round(x1 + (x2 - x1) * r); x <= x2 - (x2 - x1) * r; x++) { if (x < 0 || y < 0 || x >= bild.br || y >= bild.ho) continue; n++; s += 1 - bild.d[y * bild.br + x] / 255; } return n ? s / n : 0; }
+// Alle Felder einer PDF: { name, hilfe (Beschriftung), wert, ort (Seite und Lage), kreuz, tinte }. Kreuz: wert 'x', wenn gewählt; welches Kästchen, sagt die Lage und die gedruckte Beschriftung, nie der interne Wert
+async function lies(datei, bilder) {
   const p = await pdfjs(), doc = await p.getDocument({ data: new Uint8Array(fs.readFileSync(datei)), isEvalSupported: false, verbosity: 0 }).promise, aus = [];
-  for (let i = 1; i <= doc.numPages; i++) { const seite = await doc.getPage(i); let tx = null; for (const w of await seite.getAnnotations()) { if (w.subtype !== 'Widget' || w.pushButton) continue; const an = w.checkBox ? w.fieldValue && w.fieldValue !== 'Off' && (!w.exportValue || w.fieldValue === w.exportValue) : w.radioButton ? w.fieldValue && w.fieldValue === w.buttonValue : null; aus.push({ seite: i, name: w.fieldName, hilfe: /^undefined/.test(w.alternativeText) ? '' : glatt(w.alternativeText) || 'S. ' + i + ' ' + daneben(tx = tx || (await seite.getTextContent()).items.filter((t) => t.str.trim()), w), wert: an === null ? glatt(Array.isArray(w.fieldValue) ? w.fieldValue.join(' ') : w.fieldValue) : an ? 'x:' + glatt(w.radioButton ? w.buttonValue : w.exportValue || w.fieldValue) : '' }); } }
+  for (let i = 1; i <= doc.numPages; i++) {
+    const seite = await doc.getPage(i), alle = (await seite.getAnnotations()).filter((w) => w.subtype === 'Widget' && !w.pushButton); if (!alle.length) continue;
+    const tx = (await seite.getTextContent()).items.filter((t) => t.str.trim()), hat = alle.some((w) => w.checkBox || w.radioButton), bild = bilder && hat ? seitenbild(datei, i) : null, vp = seite.getViewport({ scale: 2 }); if (bilder && hat && !bild) throw new Error('pdftoppm fehlt oder kann die Seite nicht zeichnen');
+    for (const w of alle) {
+      const kreuz = !!(w.checkBox || w.radioButton), an = w.checkBox ? w.fieldValue && w.fieldValue !== 'Off' && (!w.exportValue || w.fieldValue === w.exportValue) : w.radioButton ? w.fieldValue && w.fieldValue === w.buttonValue : null, vor = /^undefined/.test(w.alternativeText) ? '' : glatt(w.alternativeText), druck = daneben(tx, w, alle);
+      aus.push({ seite: i, name: w.fieldName, ort: 'S' + i + ' ' + Math.round(w.rect[0]) + ',' + Math.round(w.rect[1]), kreuz, hilfe: (w.radioButton ? glatt(druck + (vor ? ' – ' + vor : '')) : vor || druck) || 'ohne Beschriftung', wert: kreuz ? (an ? 'x' : '') : glatt(Array.isArray(w.fieldValue) ? w.fieldValue.join(' ') : w.fieldValue), tinte: bild && kreuz ? tinte(bild, vp, w.rect) : null });
+    }
+  }
   return aus;
 }
 // Am fertigen Antrag: Formulare ausfüllen lassen. → [{ name, felder (nur, was SoLo eingetragen hat) }]
@@ -33,8 +46,10 @@ async function ausfuellen(m) {
   await m.pruefe('Formulare gefüllt: ' + meldung.slice(0, 60)); if (!s || /geklappt|kennt SoLo nicht/.test(meldung)) { m.fund('ernst', 'Formulare ausfüllen: ' + (meldung || 'keine Meldung nach einer Minute')); }
   await m.p.waitForTimeout(1500); const neu = m.dateien.slice(vorher); for (const d of neu) await d.fertig; if (!neu.length) { m.fund('ernst', 'Es kam keine fertige Datei an. Meldung: ' + meldung); return []; }
   // Was im leeren Vordruck schon steht, hat SoLo nicht eingetragen
-  const blank = new Set(); for (const z of leer.values()) for (const f of await lies(z)) if (f.wert) blank.add(f.name + '|' + f.wert);
-  const aus = []; for (const d of neu) aus.push({ name: d.name, felder: (await lies(d.pfad)).filter((f) => f.wert && !blank.has(f.name + '|' + f.wert)) }); return aus;
+  const blank = new Set(), grund = new Map(); for (const z of leer.values()) for (const f of await lies(z, true)) { if (f.kreuz) grund.set(f.name + '|' + f.ort, f.tinte); if (f.wert) blank.add(f.name + '|' + f.ort + '|' + f.wert); }
+  const aus = []; for (const d of neu) { const alle = await lies(d.pfad, true); // Was als gewählt gespeichert ist, muss auf der Seite auch als Kreuz zu sehen sein, und umgekehrt
+    for (const f of alle.filter((x) => x.kreuz)) { f.tinte -= grund.get(f.name + '|' + f.ort) || 0; if (f.wert && f.tinte < 0.12) m.fund('ernst', d.name + ': Kreuz gespeichert, aber auf der Seite nicht zu sehen: ' + f.hilfe.slice(0, 80) + ' (' + f.ort + ')'); if (!f.wert && f.tinte > 0.12) m.fund('ernst', d.name + ': Auf der Seite ist ein Kreuz zu sehen, das nicht gewählt ist: ' + f.hilfe.slice(0, 80) + ' (' + f.ort + ')'); }
+    aus.push({ name: d.name, felder: alle.filter((f) => f.wert && !blank.has(f.name + '|' + f.ort + '|' + f.wert)) }); } return aus;
 }
 // Wörter und Zahlen vergleichbar: 4.5.1990 = 04.05.1990 = 04051990, 1.450,00 = 1450, DE89 3704 = DE893704
 const worte = (t) => glatt(t).toLowerCase().split(/[\s,;/()]+/).filter(Boolean), zahlform = (w) => w.replace(/[^0-9a-zäöüß]/g, '').replace(/^0+(?=\d)/, '');
@@ -44,11 +59,11 @@ function vergleiche(m, dateien, soll, wahr, darf = []) {
   for (const [d, feld, wert] of soll) { const da = dateien.filter((x) => d.test(x.name)); if (!da.length) { m.fund('ernst', 'Formular fehlt: ' + d + ' unter ' + dateien.map((x) => x.name).join(', ')); continue; }
     const f = da.reduce((l, x) => l.concat(x.felder), []).filter((x) => feld.test(x.name) || feld.test(x.hilfe)), gleich = (x) => (wert === 'x' ? /^x/.test(x.wert) : wert instanceof RegExp ? wert.test(x.wert) : worte(x.wert).map(kern).join('') === worte(wert).map(kern).join('')); if (!f.some(gleich)) m.fund('ernst', 'Im Formular ' + da[0].name + ' steht bei „' + feld.source + '“ nicht „' + wert + '“, sondern: ' + (f.map((x) => x.wert).slice(0, 5).join(' | ') || 'nichts')); }
   // Nichts, was niemand gesagt hat: jedes Wort in einem Textfeld muss aus einer Eingabe stammen
-  const da = new Set(wahr.concat(darf, ...wahr.map((w) => (/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(w) ? w.split('.') : []))).reduce((l, w) => l.concat(worte(w).map(kern)), [])), alles = [...da].join(' '), ganz = wahr.map((w) => zahlform(glatt(w).toLowerCase())).join(' '); for (const d of dateien) for (const f of d.felder) { if (/^x/.test(f.wert)) continue; const fremd = worte(f.wert).map(kern).filter((w) => w && !da.has(w) && !(w.length > 3 && alles.includes(w)) && !(w.length > 1 && ganz.includes(w))); if (fremd.length) m.fund('ernst', 'Im Formular ' + d.name + ' steht etwas, das niemand eingegeben hat: „' + f.wert + '“ (' + (f.hilfe || f.name).slice(0, 80) + ')'); }
+  const da = new Set(wahr.concat(darf, ...wahr.map((w) => (/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(w) ? w.split('.') : []))).reduce((l, w) => l.concat(worte(w).map(kern)), [])), alles = [...da].join(' '), ganz = wahr.map((w) => zahlform(glatt(w).toLowerCase())).join(' '); for (const d of dateien) for (const f of d.felder) { if (f.kreuz) continue; const fremd = worte(f.wert).map(kern).filter((w) => w && !da.has(w) && !(w.length > 3 && alles.includes(w)) && !(w.length > 1 && ganz.includes(w))); if (fremd.length) m.fund('ernst', 'Im Formular ' + d.name + ' steht etwas, das niemand eingegeben hat: „' + f.wert + '“ (' + (f.hilfe || f.name).slice(0, 80) + ')'); }
 }
 // Lesbare Zeile je Eintrag: Beschriftung im Vordruck (gekürzt), Feldname nur, wenn sie nichts sagt oder mehrmals vorkommt
 const kurz = (h) => (h.length > 110 ? h.slice(0, 55) + ' … ' + h.slice(-50) : h);
-function zeilen(d) { const wie = {}; d.felder.forEach((f) => { wie[f.hilfe] = (wie[f.hilfe] || 0) + 1; }); return d.felder.map((f) => (f.hilfe && wie[f.hilfe] === 1 ? kurz(f.hilfe) : (f.hilfe ? kurz(f.hilfe) + ' ' : '') + '[' + f.name.split('.').slice(-2).join('.') + ']') + ' = ' + f.wert); }
+function zeilen(d) { const wie = {}; d.felder.forEach((f) => { wie[f.hilfe] = (wie[f.hilfe] || 0) + 1; }); return d.felder.map((f) => (f.hilfe && wie[f.hilfe] === 1 ? kurz(f.hilfe) : (f.hilfe ? kurz(f.hilfe) + ' ' : '') + '[' + f.name.split('.').slice(-2).join('.') + ']') + (f.kreuz ? ' @' + f.ort : '') + ' = ' + f.wert); }
 // Erwartete PDF: von Hand gegen die Person geprüft (test/daten/liefer-pdf/<Person>.json). Jede Abweichung ist ein ernster Fund
 const SOLL = path.join(__dirname, '../../test/daten/liefer-pdf'), heute = () => new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' });
 function pruefeSoll(m, person, id, dateien) {
