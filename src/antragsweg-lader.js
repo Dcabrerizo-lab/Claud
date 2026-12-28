@@ -45,7 +45,8 @@ var AntragswegApp = (function () {
     init: function (c) { ctx = c; },
     // Wechselt der Vorgang, während noch geladen wird, öffnet sich danach nichts mehr
     kann: function (id) { return KANN.indexOf(id) >= 0 || AUCH.indexOf(id) >= 0; },
-    alle: function () { var c = ctx && ctx.check ? ctx.check() : null, l = ((c && c.state) || {}).bundesland; return KANN.filter(function (id) { return id !== 'lpg' || !l || l === 'BY'; }); }, // Landespflegegeld nicht zeigen, wenn die Person sicher in einem anderen Land wohnt // „Meine Anträge“: jeden Antrag auch ohne Check öffnen
+    // Jeden Antrag auch ohne Check öffnen. Landespflegegeld (Bayern) steht überall: Es zählt die Meldung am 31. Dezember des Jahres, nicht die heutige Anschrift (Art. 2 Abs. 1 BayLPflGG); der Antrag fragt danach zuerst (28.12.2026)
+    alle: function () { return KANN.slice(); },
     oeffnen: function (id) { var n = ++nr, v = ctx ? ctx.vorgang() : ''; laden(function (a) { if (a && ctx && n === nr && v === ctx.vorgang()) a.oeffnen(id); }); },
     text: function () { return ctx ? ctx.t('ant.ausfuellen') : ''; }, // Beschriftung des Einstiegsknopfs
     // Passen erzeugte Formulare nicht mehr zu den Angaben? Geprüft wird im Modul, hier nur das gespeicherte Ergebnis gelesen
