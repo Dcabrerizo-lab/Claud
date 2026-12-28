@@ -83,8 +83,11 @@ const hier = (p) => p.waitForFunction(() => { const a = document.getElementById(
     if (wie === 'Browser') await p.goBack(); else await p.evaluate(() => window.__fvZurueck());
     const da = await p.waitForFunction((y) => window.Navigation.pfad() === 'ordner/antraege' && Math.abs(scrollY - y) < 5, vor, { timeout: 4000 }).then(() => true, () => false);
     ck('[erg-rueckweg] Meine Anträge → Antragsmappe → Zurück (' + wie + '): gleiche Stelle', vor > 100 && da, { vor, nach: await p.evaluate(() => scrollY) });
-    await p.evaluate(() => document.querySelector('#appnav [data-ansicht="start"]').click()); await auf(); await p.evaluate(() => new Promise((ok) => setTimeout(ok, 500)));
-    ck('[erg-rueckweg] Gegenprobe (' + wie + '): über das Menü beginnt Meine Anträge oben', await p.evaluate(() => scrollY) < 100); await s.ctx.close();
+    // sofort weitergetippt: Das Nachstellen der Stelle (0,3 s) darf danach nicht mehr eingreifen
+    await k.click(); await p.waitForFunction(() => document.getElementById('app').classList.contains('pm'));
+    const oben = await p.evaluate((w) => new Promise((ok) => { const kl = (x) => document.querySelector(x).click(); if (w === 'Browser') window.history.back(); else window.__fvZurueck();
+      const los = () => { if (window.Navigation.pfad() !== 'ordner/antraege') { setTimeout(los, 5); return; } kl('#appnav [data-ansicht="start"]'); kl('#appnav [data-ansicht="ordner"]'); kl('#or-antraege'); setTimeout(() => ok([window.Navigation.pfad(), scrollY]), 700); }; los(); }), wie);
+    ck('[erg-rueckweg] Gegenprobe (' + wie + '): über das Menü beginnt Meine Anträge oben', oben[0] === 'ordner/antraege' && oben[1] < 100, oben); await s.ctx.close();
   }
   await b.close(); console.log(fehler ? fehler + ' FEHLER' : 'OK: ' + n + ' Prüfungen der Ergebniszeilen'); process.exit(fehler ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

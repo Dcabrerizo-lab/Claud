@@ -67,7 +67,8 @@ var Navigation = (function () {
     if (!e.isConnected) e = !b ? null : a.n < 0 ? b : b.querySelectorAll(KNOPF)[a.n]; // Seite inzwischen neu gezeichnet
     return e && e.getClientRects().length ? e : null;
   }
-  function merkeKlick(ev) { try { klick = { pfad: ebene().pfad, y: rollen(), anker: ankerVon(ev.target), vg: vorgang(), frei: !(ev.target && ev.target.closest && ev.target.closest(KEINZURUECK)) }; } catch (x) { klick = null; } }
+  // Jeder neue Klick beendet das Nachstellen der Stelle: Sonst rollte SoLo die nächste Seite, wenn jemand gleich weitertippt (Fund 28.12.2026)
+  function merkeKlick(ev) { stelle.nr++; try { klick = { pfad: ebene().pfad, y: rollen(), anker: ankerVon(ev.target), vg: vorgang(), frei: !(ev.target && ev.target.closest && ev.target.closest(KEINZURUECK)) }; } catch (x) { klick = null; } }
   // s = { y, anker, vg }. Mehrmals, weil sich Listen am PC erst danach zeichnen; aber nur, solange niemand sonst gerollt hat (Person, Rollbalken, Sprung der App). Die erste Runde gilt noch nicht:
   // Gleich danach rollt die App oft selbst an den Anfang der Seite
   function stelle(s) {
