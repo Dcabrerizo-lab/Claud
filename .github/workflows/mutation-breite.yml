@@ -29,12 +29,36 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: cd app && npm ci
-      - run: node tools/mutation-breite.js --teil ${{ matrix.teil }}/16 --jeder 5 --versatz ${{ github.run_number }} --aus ueber-${{ matrix.teil }}.txt | tee breite-${{ matrix.teil }}.log
+      - shell: bash   # mit pipefail: Ein Abbruch macht den Teil rot
+        run: node tools/mutation-breite.js --teil ${{ matrix.teil }}/16 --jeder 5 --versatz ${{ github.run_number }} --aus ueber-${{ matrix.teil }}.txt --json teil-${{ matrix.teil }}.json | tee breite-${{ matrix.teil }}.log
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: breite-${{ matrix.teil }}
           path: |
+            teil-${{ matrix.teil }}.json
             ueber-${{ matrix.teil }}.txt
             breite-${{ matrix.teil }}.log
+          if-no-files-found: ignore
+
+  gesamt:
+    name: Gesamtquote Mutationstest Breite
+    needs: [breite]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci
+      - uses: actions/download-artifact@v7
+        with: { pattern: 'breite-[0-9]*', merge-multiple: true, path: teile }
+      - name: Gesamtquote (mindestens 90 % über alle Teile)
+        run: node tools/mutation-breite.js --gesamt teile --teile 16
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gesamt-breite
+          path: breite-gesamt.txt
           if-no-files-found: ignore
