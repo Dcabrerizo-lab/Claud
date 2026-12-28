@@ -52,7 +52,10 @@ function jobcenter(s, personen, feste, tippen) {
   const felder = () => { const n = {}; [...blatt(s).querySelectorAll('input[data-aw],textarea[data-aw]')].forEach((e) => {
     const f = e.getAttribute('data-aw'), i = n[f] = f in n ? n[f] + 1 : 0, key = seite(s) + ':' + f + ':' + i; if (e.type === 'checkbox' || e.type === 'radio' || e.value) return; if (gefragt.indexOf(key) < 0) gefragt.push(key);
     const v = f in (personen[i] || {}) && seite(s) === 'haushalt' ? personen[i][f] : Array.isArray(F[f]) ? F[f][i] : F[f]; if (v !== undefined) setzt(s, e, v); }); };
+  // Rückfrage „Bei … steht: …“ (src/leistungen-bekannt.js): Die Antwort hier gilt
+  const abgleich = () => { for (let i = 0; i < 8; i++) { const b = [...blatt(s).querySelectorAll('[data-aw-fakt^="abgleich:"] button')].find((x) => /^(Meine Antwort hier stimmt|Stimmt nicht mehr)$/.test(x.textContent.trim())); if (!b) return; klick(s, b); } };
   for (; k < 60 && seite(s) !== 'paket'; k++) {
+    abgleich();
     const vor = seite(s); felder();
     if (!getippt[vor]) (T[vor] || []).forEach((t) => { const b = [...blatt(s).querySelectorAll('[data-aw-id]')].find((x) => x.getAttribute('data-aw-id') === t) || knopf(s, t, blatt(s)); if (b && b.getAttribute('aria-pressed') !== 'true') { klick(s, b); gefragt.push(vor + ':' + t); } }); getippt[vor] = true; felder();
     klick(s, blatt(s).querySelector('.aw-weiter')); if (seite(s) !== vor) continue;

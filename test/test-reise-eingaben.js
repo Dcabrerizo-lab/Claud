@@ -31,6 +31,7 @@ async function reise(R) {
   const seite = (wo) => {
     const bl = () => A.blatt(s), fertig = new Set(), alle = (q) => [...bl().querySelectorAll(q)].filter((x) => !x.closest('[hidden]'));
     for (let r = 0; r < 120; r++) {
+      const stimmt = alle('button').find((b) => T(b) === 'Meine Antwort hier stimmt'); if (stimmt) { log.push(['bestätigt', wo, T(stimmt.closest('[data-af]') || stimmt).slice(0, 80), '', '']); A.klick(s, stimmt); continue; } // Rückfrage „In einem anderen Antrag steht …“ (src/leistungen-bekannt.js)
       const m = alle('.aw-weitere').find((b) => b.getAttribute('aria-expanded') !== 'true' && !fertig.has('m' + T(b) + b.closest('[data-af]').getAttribute('data-af'))); if (m) { fertig.add('m' + T(m) + m.closest('[data-af]').getAttribute('data-af')); A.klick(s, m); continue; }
       const u = alle('.aw-bekannt button').find((b) => /^Übernehmen/.test(T(b)) && !fertig.has(T(b.closest('.aw-frage') || b)) && !(alle('.aw-frage').length && [...(b.closest('.aw-frage') || b).querySelectorAll('.aw-chip[aria-pressed="true"]')].length)); if (u) { fertig.add(T(u.closest('.aw-frage') || u)); log.push(['übernommen', wo, T(u.closest('.aw-bekannt')), '', '']); A.klick(s, u); continue; }
       const f = alle('[data-af]').find((x) => { const p = x.getAttribute('data-af'); if (fertig.has(p)) return false; const e = x.tagName !== 'FIELDSET' && !x.querySelector('[data-af]') && x.querySelector('input,textarea'); return e || [...x.querySelectorAll('.aw-chip')].some((z) => z.closest('[data-af]') === x && !z.closest('.aw-bekannt')); }); if (!f) return;
