@@ -622,6 +622,12 @@ var Akte = (function () {
     if (letzter(p) && vergleich(letzter(p), p) === 'fremd') p.hiess = []; anhaengen(p);
   }
   function menschMerken(a) {
+    // Sicher jemand anderes: Der Stand davor bleibt aufgehoben, falls es nur ein Vertipper war (src/personen-stand.js)
+    /* global PersonenStand */
+    var PS = typeof PersonenStand !== 'undefined' ? PersonenStand : typeof require === 'function' ? require('./personen-stand.js') : null; if (PS && PS.aufheben) { var neu = (a.personen || []).filter(function (p) { var l = letzter(p); return p.id && l && jetzt(p)[0].trim() && vergleich(l, p) === 'fremd'; }); if (neu.length) { PS.aufheben(a, neu.map(function (p) { return p.id; })); return PS.mitStand(a, function () { merkenJe(a); }); } }
+    return merkenJe(a);
+  }
+  function merkenJe(a) {
     (a.personen || []).forEach(function (p) {
       if (!jetzt(p)[0].trim()) return; var alt = letzter(p);
       if (!alt) { // Akte von früher: Weiß schon eine andere Stelle, wer hier stand?

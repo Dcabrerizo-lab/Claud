@@ -78,7 +78,7 @@ var KizKurzAntrag = (function () {
     return { kopf: P + 'Kopfzeile[0].Name_Vorname_KGB[0]', groesse_nein: h + '3].DDG-nein[0]', vermoegen_nein: h + '4].VM-nein[0]', einkommen_nein: h + '5].EK-nein[0]', wohnkosten_nein: h + '6].WK-nein[0]', letzter_nein: h + '7].KA-nein[0]',
       name: a + 'Name-Antragsteller[0]', geb: a + 'Geburtsdatum[0]', frueher: a + 'Geburtsname[0]', anschrift: a + 'Anschrift[0]' };
   }
-  var FASSUNGEN = [{ id: 'KIZ1K-2026-02', xfa: true, art: 'KIZ1K', name: 'Kurzantrag auf Kinderzuschlag (KiZ 1-K)', stand: 'Februar 2026', pruef: [[19, 'ab06fee633453']], felder: felder() }];
+  var FASSUNGEN = [{ id: 'KIZ1K-2027-01', xfa: true, art: 'KIZ1K', name: 'Kurzantrag auf Kinderzuschlag (KiZ 1-K)', stand: 'Januar 2027', pruef: [[19, 'ab06fee633453']], felder: felder() }];
   return { FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, antwort: antwort, setze: setze, wer: wer, zwei: zwei, setzeZwei: setzeZwei, stellt: stellt, neuesKind: neuesKind, wurde25: wurde25, kinderDa: kinderDa, passt: passt, partnerIndex: partnerIndex, aufraeumen: aufraeumen, fehlende: fehlende, formulare: formulare, eintraege: eintraege, vonHand: vonHand };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = KizKurzAntrag;

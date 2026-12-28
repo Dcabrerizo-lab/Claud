@@ -5,29 +5,12 @@
 //   4. Weitergabe mit offener Frage hin und zurück: kein alter Name, jeder Antrag fragt beim Empfänger, beide Antworten gelten auch dort. 5. Akte aus einer Fassung ohne gemeinsamen Merker.
 // Aufruf: node test/test-personenfrage-paare.js [k/n]   NUR=kindergeld (Antrag A)   Die Bildschirme prüft test/test-personenfrage-schirm.js
 'use strict';
-const fs = require('fs'), path = require('path'), SRC = path.join(__dirname, '../src'), src = (n) => require(path.join(SRC, n)), { zufall, antwort } = require('./fragen-lauf.js');
-const A = src('akte.js'), Z = src('akte-auszug.js'), G = src('fragen/gemeinsam.js'), V = src('fragen/verzeichnis.js'), PS = src('personen-stand.js'), N = src('akte-anlagen.js'), TAG = '2027-01-15', LAND = 'BY', kopie = (x) => JSON.parse(JSON.stringify(x)), J = JSON.stringify;
+const path = require('path'), SRC = path.join(__dirname, '../src'), src = (n) => require(path.join(SRC, n)), { zufall } = require('./fragen-lauf.js');
+const A = src('akte.js'), Z = src('akte-auszug.js'), PS = src('personen-stand.js'), N = src('akte-anlagen.js'), TAG = '2027-01-15', kopie = (x) => JSON.parse(JSON.stringify(x)), J = JSON.stringify;
 global.Akte = A; global.PersonenStand = PS; global.AkteAnlagen = N; // spart das ständige Nachladen
 let n = 0, rot = 0; const ck = (t, ok, info) => { n++; if (!ok) { rot++; if (rot < 60) console.log('FAIL [personenfrage-paare] ' + t + (info === undefined ? '' : ' -> ' + J(info).slice(0, 700))); } };
-const [TEIL, TEILE] = (process.argv[2] || '1/1').split('/').map(Number), nur = (f) => { try { return f(); } catch (_) { return undefined; } };
-const e = (a) => ({ a, privat: { personen: {} }, tag: TAG, land: LAND, form: 'SR' }), ordne = (l) => l.map((x) => J(x)).sort();
-const p = (rolle, vor, geb, m) => Object.assign({ rolle, jn: {}, vor, nach: 'Beispiel', geb, staat: 'deutsch' }, m);
-// Von jedem Antrag ist schon klar, für wen er gestellt wird; alles Übrige beantwortet der Zufall
-const start = () => A.kennungen({ v: 1, autos: [], vermoegen: {}, personen: [p('ich', 'Mira', '04.05.1990', { str: 'Weg', nr: '4', plz: '80331', ort: 'München' }), p('partner', 'Jan', '01.02.1988'), p('kind', 'Leo', '14.03.2020')] });
-const WILL = { kindergeld: (a) => { a.personen[2].kg = { status: 'beantragen' }; }, kinderzuschlag: (a) => { a.personen[2].kiz = { status: 'beantragen' }; }, bildung: (a) => { a.personen[2].but = { status: 'beantragen' }; }, unterhaltsvorschuss: (a) => { a.personen[2].uvg = { status: 'beantragen', eigen: 'ja' }; }, ausweis: (a) => { a.personen.forEach((q) => { q.sb = { antrag: 'ja' }; }); }, pflegegrad: (a) => { a.personen.forEach((q) => { q.pg = { antrag: 'ja' }; }); }, landespflegegeld: (a) => { a.personen[0].lpg = { antrag: 'ja' }; }, bafoeg: (a) => { a.personen[0].baf = { will: 'bafoeg' }; } };
-const TAB = fs.readdirSync(path.join(SRC, 'fragen')).filter((x) => !/^(gemeinsam|verzeichnis|jobcenter)\.js$/.test(x)).map((f) => src('fragen/' + f)).filter((T) => T.antrag).map((T0) => {
-  const T = V.tabelle(T0), M = V.fuer(T0), auf = (a) => { if (T.lauf) T.lauf(a, TAG, LAND); return a; };
-  const offen = (a) => { auf(a); let l = M.fehlende(e(a)).filter((x) => !x.weiter); if (T.buendeln) l = T.buendeln(l, a); return l.filter((x) => !x.weiter); };
-  const druck = (a, R) => { const x = e(auf(kopie(a))); return [].concat(...R.formulare(x).map((f, i) => (nur(() => R.eintraege(x, f)) || []).map((y) => [f.vordruck + (f.person == null ? i : f.person), y]))).concat((R.blatt(x) || []).filter((y) => y.wert).map((y) => ['blatt', y.gruppe, y.name, y.wert]), R.schreiben(x).map((y) => ['brief', y])); };
-  const fuelle = (a, z) => { if (WILL[T.antrag]) WILL[T.antrag](a); let nr = 0; for (let s = 0; s < 260; s++) { const l = offen(a); if (!l.length) break; const x = l[0], q = T.fragen[x.id] || G.fragen[x.id], i = x.person == null ? null : x.person, k = { a, privat: { personen: {} }, tag: TAG, land: LAND, form: 'SR', x, i, p: i == null ? null : a.personen[i], name: '', namen: (j) => (a.personen[j] || {}).vor || '', eintrag: {} }; const v = q && nur(() => antwort(q, k, z)); if (v === undefined) break; q.setz(k, v); nr++; } return nr; };
-  // „Stimmen diese Angaben noch?“ bejahen: danach steht auch da, was zu den anderen Personen gehört
-  const stimmt = (a) => { offen(a).filter((x) => (T.fragen[x.id] || {}).art === 'stand').forEach((x) => { const i = x.person == null ? null : x.person; nur(() => T.fragen[x.id].setz({ a, privat: { personen: {} }, tag: TAG, land: LAND, form: 'SR', x, i, p: i == null ? null : a.personen[i], name: '', namen: () => '' }, true)); }); return a; };
-  return { name: T.antrag, stimmt, auf, fuelle, fragt: (a) => M.fehlende(e(auf(a))), druck: (a) => druck(a, M), roh: (a) => druck(a, M.roh) };
-});
-// Der Hauptantrag beim Jobcenter hat keine Fragen-Tabelle
-const HAFORM = ['HA', 'WEP', 'KI', 'KDU', 'EK', 'VM'];
-TAB.push({ name: 'hauptantrag', auf: (a) => N.hauptAufraeumen(a), fragt: (a) => A.fehlende(N.hauptAufraeumen(a), TAG), get roh() { return this.druck; }, druck: (a0) => { const a = N.hauptAufraeumen(kopie(a0)); return [].concat(...A.formulare(a, TAG).filter((f) => HAFORM.includes(f.vordruck)).map((f) => A.eintraege(a, f.vordruck, f.person || 0, TAG).map((y) => [f.vordruck + (f.person || 0), y]))); },
-  fuelle: (a, z) => { N.hauptAufraeumen(a); a.wohnen = 'miete'; a.grundmiete = '512'; a.bgNr = '12345BG0000001'; a.personen.forEach((q, i) => { Object.assign(q, { kasse: 'Kasse ' + i, geburtsort: 'Ort ' + i, einnahmen: i < 2 ? ['Lohn'] : ['Keine'], arbeit: 'ja', ag: 'Firma ' + i }); if (i < 2) { q.familienstand = 'geschieden'; q.familienstandSeit = { stand: 'geschieden', am: '03.04.2022' }; } else q.beziehung = 'leiblich'; A.JN.concat(A.EKJN).forEach((y) => { if (y[0] !== 'keinWohnsitz') q.jn[y[0]] = z.aus(['ja', 'nein']); }); }); a.wohnungFuer = A.wohnort(a); return 99; } });
+const [TEIL, TEILE] = (process.argv[2] || '1/1').split('/').map(Number);
+const { TAB, start, ordne } = require('./alle-antraege.js');
 const istPerson = (x) => x.id === 'personGewechselt' || x.grund === 'personenwechsel', fragt = (T, a, i) => T.fragt(a).some((x) => istPerson(x) && x.person === i);
 const alle = (a) => { TAB.forEach((T) => T.auf(a)); return a; }, ANTWORT = [['A', (T, U, a, id, ja) => T.antworte(a, id, ja)], ['B', (T, U, a, id, ja) => U.antworte(a, id, ja)]];
 TAB.forEach((T) => { T.antworte = (a, id, ja) => { const i = a.personen.findIndex((q) => q.id === id), k = { a, tag: TAG, i, p: a.personen[i], x: { id: 'personGewechselt', person: i } }; T.auf(a); if (/^(weiterbewilligung|anlagen)$/.test(T.name)) N.dieselbePerson(a, i, !ja); else PS.frage().setz(k, ja ? 'ja' : 'nein'); T.auf(a); return a; }; });

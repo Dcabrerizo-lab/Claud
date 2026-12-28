@@ -1,7 +1,7 @@
 // Haushaltsakte in seltenen Lagen, Teil 4 zu test/breite-antraege.js (Marke [antrag-breite]): Wer steht auf der Karte? Was sagt der Check? Ausweis gelesen. Anlagen (Unterhalt, Schwangerschaft, Weiterbewilligung)
 // über mehrere Monate, mit wechselnden Eltern und Personen. Der Ausweis wird zusätzlich gegen die Eingabe geprüft (Prüfziffern hier selbst gerechnet)
 'use strict';
-const { gefuellt, haushalt, zufall, kopie, nur, verschoben, PRIVAT, TAGE } = require('./breite-antraege.js'), { jobcenter } = require('./breite-schirme.js'), J = JSON.stringify;
+const { J, gefuellt, haushalt, zufall, kopie, nur, verschoben, PRIVAT, TAGE } = require('./breite-antraege.js'), { jobcenter } = require('./breite-schirme.js');
 const ziffer = (t) => String([...t].reduce((s, c, i) => s + (c === '<' ? 0 : /\d/.test(c) ? +c : c.charCodeAt(0) - 55) * [7, 3, 1][i % 3], 0) % 10), voll = (t, n) => (t + '<'.repeat(n)).slice(0, n);
 // Maschinenlesbare Zone: Scheckkarte (3 × 30) oder Reisepass (2 × 44)
 function zone(art, nach, vor, geb, ab, staat, nr) { const g = geb + ziffer(geb), a = ab + ziffer(ab), name = nach.replace(/ /g, '<') + '<<' + vor.replace(/ /g, '<'); if (art === 'P') { const n = voll(nr, 9), z = n + ziffer(n), rest = voll('', 14) + '0'; return [voll('P<' + voll(staat, 3) + name, 44), z + voll(staat, 3) + g + 'F' + a + rest + ziffer(z + g + a + rest)]; } const n = voll(nr, 9) + ziffer(voll(nr, 9)), eins = voll('ID' + voll(staat, 3) + n, 30), rest = voll('', 11); return [eins, g + 'F' + a + voll(staat, 3) + rest + ziffer(eins.slice(5) + g + a + rest), voll(name, 30)]; }

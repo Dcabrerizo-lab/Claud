@@ -25,6 +25,11 @@ PDFs nie ins Repo. Mitliefern neben der App: Abschnitt „Mitliefern“. Vor dem
 | TH | V | B | B | V | B | B | B |
 
 Bundesweit gleich in allen 16 Ländern: Grundsicherungsgeld (14 Formulare, seit 27.12.2026 mit UH2 und BB) **V**, Kindergeld (mit KG 12a Pflegekind und Anlage EU) **V**, Kinderzuschlag (mit Kurzantrag KiZ 1-K, KiZ 5c Unterhalt, KiZ 6 Vermögen) **V**, BAföG **V**. Bewusst nicht (27.12.2026): KiZ 5a und Anlage EKS (Selbständige: fast nur Monatstabellen), Anlage UF (Unfall, 7 Seiten) und KG 51 (Ausland, 150 Felder), fast alles von Hand; KiZ 5, KG 54 (Arbeitgeber) und KiZ 7, MEB (Arzt). Ohne Vordruck: Arbeitslosengeld und Rundfunkbeitrag (nur online, SoLo gibt Blatt oder Brief), Pflegegrad (Brief), Asylbewerberleistungen (Blatt). Lastenzuschuss: eigener Zweig.
+
+**Familienkasse, Fassung Januar 2027** (von arbeitsagentur.de geladen und verglichen am 28.12.2026): KG 1 Vorblatt 01.27 (der Antrag selbst bleibt 01.25, Stand September 2025), KiZ 1-AnA 01.27, KiZ 1-K 01.27. Alle Felder sind gleich geblieben, SoLo nimmt deshalb die alte und die neue Datei an. Geändert ist nur Text: Kinderzuschlag höchstens 304 € statt 297 €, „Kinderkrankengeld“ ausgeschrieben. Ob die Familienkasse die alte Fassung 2027 noch annimmt, steht dort nicht. Eine früher auf dem Gerät behaltene alte KiZ 1-AnA oder KiZ 1-K nimmt SoLo nicht mehr, es holt sie einmal neu (`ab` in `DATEIEN`, `src/antragsweg-app.js`).
+
+**Reine Textänderungen erkennt nur der Vordruck-Wächter,** nicht die App: Die App vergleicht die Felder, nicht den Text. Der Wächter läuft deshalb künftig täglich.
+
 Elterngeld „V“: bundeseinheitlicher Antrag April 2025, Datei des Landkreises Zwickau; dass jedes dieser Länder ihn annimmt, ist nicht je Land belegt.
 
 - **Schleswig-Holstein, Wohngeld:** Das Bundesportal nennt für SH nur das „Formular Ihrer zuständigen Behörde“, keinen Landesvordruck (https://verwaltung.bund.de/leistungsverzeichnis/de/leistung/99107023037001/herausgeber/SH-279169726/region/010000000000, gelesen 25.12.2026). schleswig-holstein.de war hier nicht erreichbar → Blatt und zuständige Stelle.

@@ -95,7 +95,7 @@ var Antragsfragen = (function () {
   function ruht(e) { return e.x.grund === 'pruefen' || istEnde(e); } // hält die Seite nicht auf: Die Person kann es hier nicht ändern
   function umgebung(T, a, pr) { return { a: a || c.akte, privat: pr === undefined ? privat : pr, tag: tag(), land: land(), form: c.form ? c.form(T.antrag) || '' : '' }; }
   function liesFehlende(T, a) {
-    var e = umgebung(T, a); if (T.lauf) T.lauf(e.a, e.tag, e.land); var l = V().fuer(T).fehlende(e); if (T.buendeln) l = T.buendeln(l, e.a); // viele gleichartige Ja-Nein-Fragen als Liste zum Ankreuzen
+    var e = umgebung(T, a); V().lauf(T, e.a, e.tag, e.land); var l = V().fuer(T).fehlende(e); if (T.buendeln) l = T.buendeln(l, e.a); // viele gleichartige Ja-Nein-Fragen als Liste zum Ankreuzen
     if (c.form) l.forEach(function (x) { x.form = e.form; }); return l;
   }
 
@@ -140,7 +140,7 @@ var Antragsfragen = (function () {
   // damit beim Schließen der App nichts verloren geht und nichts Ungeprüftes als Antwort zählt. Der Rechenteil arbeitet auf der Seite schon mit den neuen Antworten (Folgefragen, Widersprüche)
   function sichern() {
     ergebnis = {}; lauf++; if (!c.speichern) return; if (!S || !S.vorher) { c.speichern(c.akte); return; }
-    var a = JSON.parse(S.vorher), d = a.fragenEntwurf = a.fragenEntwurf || {}; Object.keys(S.neu).forEach(function (n) { d[n] = S.neu[n].d; }); c.speichern(a);
+    var a = JSON.parse(S.vorher), d = a.fragenEntwurf = a.fragenEntwurf || {}; entwurfMerken(d); c.speichern(a);
   }
   function entwurfKey(e) { return e.T.antrag + JSON.stringify(fuerAkte(e)); }
   // Fragen „Für wen?“ haben als Wert die Nummer der Person. Im Entwurf steht stattdessen ihre Kennung („@p3“), sonst wäre nach dem Entfernen einer Person die falsche angekreuzt
@@ -170,20 +170,22 @@ var Antragsfragen = (function () {
   function werte(e) { var v = e.q.lies(kontext(c.akte, e.x)); return leer(v) ? [] : (Array.isArray(v) ? v : [v]).map(String); }
   // Folgefrage nur zeigen, solange die auslösende Antwort noch gewählt ist
   function gilt(s, e) { if (!e.unter) return true; var o = s.liste.filter(function (y) { return y.key === e.unter.key; })[0]; return !!o && gilt(s, o) && werte(o).indexOf(e.unter.wert) >= 0; }
-  function entwurfLaden(e) { var n = entwurfKey(e), d = (c.akte.fragenEntwurf || {})[n]; if (!d || !e.q || !e.q.setz || S.neu[n]) return; try { S.neu[n] = { e: e, d: d }; folgenSuchen(e, function () { eintragen(e, d); }); } catch (_) { /* Entwurf passt nicht mehr */ } }
+  function entwurfLaden(e) { var n = entwurfKey(e), d = (c.akte.fragenEntwurf || {})[n]; if (!d || !e.q || !e.q.setz || S.neu[n] || e.x.id === 'personGewechselt') return; try { S.neu[n] = { e: e, d: d }; folgenSuchen(e, function () { eintragen(e, d); }); } catch (_) { /* Entwurf passt nicht mehr */ } }
   function ersetze(o, neu) { Object.keys(o).forEach(function (f) { delete o[f]; }); Object.assign(o, neu); }
   // Seite öffnen; Seite mit „Weiter“ übernehmen; Seite ohne „Weiter“ verlassen
   function beginnen(s) { if (s.art !== 'fragen') return; s.vorher = JSON.stringify(c.akte); s.neu = {}; s.liste.slice().forEach(entwurfLaden); }
   // Ohne Speichern zurück auf den Stand, der auch gespeichert ist (Blatt zu, Vorgang gewechselt)
-  function ruhen() { if (!c || !S || !S.vorher) return; var a = JSON.parse(S.vorher), d = a.fragenEntwurf = a.fragenEntwurf || {}; Object.keys(S.neu).forEach(function (n) { d[n] = S.neu[n].d; }); if (!Object.keys(d).length) delete a.fragenEntwurf; ersetze(c.akte, a); S.vorher = null; S.neu = {}; }
+  // Ein „Ja, andere Person“ ohne „Weiter“ wird nicht gemerkt: Beim nächsten Öffnen steht die Frage wieder da und gilt für den Namen, der dann dasteht
+  function entwurfMerken(d) { Object.keys(S.neu).forEach(function (n) { if (S.neu[n].e.x.id !== 'personGewechselt') d[n] = S.neu[n].d; }); }
+  function ruhen() { if (!c || !S || !S.vorher) return; var a = JSON.parse(S.vorher), d = a.fragenEntwurf = a.fragenEntwurf || {}; entwurfMerken(d); if (!Object.keys(d).length) delete a.fragenEntwurf; ersetze(c.akte, a); S.vorher = null; S.neu = {}; }
   function uebernehmen(s) { var d = c.akte.fragenEntwurf || {}; Object.keys(s.neu || {}).forEach(function (n) { delete d[n]; merken(s.neu[n].e); }); if (!Object.keys(d).length) delete c.akte.fragenEntwurf; s.vorher = null; s.neu = {}; sichern(); }
   // Ausdrücklich Beantwortetes bleibt, Listen zum Ankreuzen nicht: Dort hieße das Nichtangekreuzte „nein“. Sie warten als Entwurf
   function verlassen(s) {
     if (!s || !s.vorher) return; if (!Object.keys(s.neu).length) { var d0 = JSON.parse(s.vorher); s.vorher = null; ersetze(c.akte, d0); return; } var l = s.neu, a = JSON.parse(s.vorher), d = a.fragenEntwurf = a.fragenEntwurf || {}; ersetze(c.akte, a); s.vorher = null; s.neu = {};
-    Object.keys(l).forEach(function (n) { var e = l[n].e; if (e.q.buendel || e.q.art === 'mehr') { d[n] = l[n].d; return; } delete d[n]; try { eintragen(e, l[n].d); merken(e); } catch (_) { d[n] = l[n].d; } }); if (!Object.keys(d).length) delete c.akte.fragenEntwurf; sichern();
+    Object.keys(l).forEach(function (n) { var e = l[n].e; if (e.x.id === 'personGewechselt') { delete d[n]; return; } /* „andere Person“ gilt erst mit „Weiter“ */ if (e.q.buendel || e.q.art === 'mehr') { d[n] = l[n].d; return; } delete d[n]; try { eintragen(e, l[n].d); merken(e); } catch (_) { d[n] = l[n].d; } }); if (!Object.keys(d).length) delete c.akte.fragenEntwurf; sichern();
   }
   // „Andere Wohnung?“, „Andere Krankenkasse?“ räumen auf und lassen sich nicht zurücklesen. Umentscheiden heißt deshalb: Stand vor der Seite, alle anderen Antworten der Seite noch einmal, dann die neue
-  function einmalig(e) { return e.x.id === 'umgezogen' || /^gleich:/.test(e.x.id); }
+  function einmalig(e) { return e.x.id === 'umgezogen' || e.x.id === 'personGewechselt' || /^gleich:/.test(e.x.id); }
   function neuAufsetzen(e) { var l = S.neu, k = entwurfKey(e); ersetze(c.akte, JSON.parse(S.vorher)); Object.keys(l).forEach(function (n) { if (n !== k) try { eintragen(l[n].e, l[n].d); } catch (_) { /* passt nicht mehr */ } }); }
   function setzen(e, v) {
     var vor = JSON.stringify(privat); if (einmalig(e) && S && S.vorher && S.neu[entwurfKey(e)]) neuAufsetzen(e); folgenSuchen(e, function () { antworten(e, kontext(c.akte, e.x), v); }); if (S && S.vorher) notieren(e, v); else merken(e); sichern(); if (JSON.stringify(privat) !== vor && c.speichernPrivat) c.speichernPrivat(kopie(privat));
@@ -226,7 +228,7 @@ var Antragsfragen = (function () {
       proben.forEach(function (x0) {
         try {
           if (x0.frei) { var fq = freieFrage(T, x0.frei, x0.id), fe = fq && eintrag(T, Object.assign({}, x0), fq); if (fe && !da[fe.key] && !leer(fq.lies(kontext(c.akte, fe.x)))) { fe.frei = x0.frei; da[fe.key] = true; aus.push(fe); } return; }
-          var a = lese, x = Object.assign({}, x0), q = (T.fragen || {})[x.id] || frage(T, x); if (!q || q.art === 'stand' || q.nurNeu || (x.id === 'kind' && q.art === 'liste') || !q.lies || !q.setz || (q.buendel === 'haushalt' && x.person != null) || schonGanz(x, q)) return;
+          var a = lese, x = Object.assign({}, x0), q = (T.fragen || {})[x.id] || frage(T, x); if (!q || q.art === 'stand' || q.nurNeu || x.id === 'personGewechselt' || (x.id === 'kind' && q.art === 'liste') || !q.lies || !q.setz || (q.buendel === 'haushalt' && x.person != null) || schonGanz(x, q)) return;
           if (x.person == null && x.stamm == null && !x.wer && !x.bereich && G().fragen[x.id] === q && !HAUS.test(x.id)) return;
           var k = kontext(a, x), ke = keineVon(q); if (q.wenn && !q.wenn(k)) return; if (!beantwortet({ q: q }, k)) return; if (vorher[kennung(x)]) { if (x.person == null) ganz[x.id] = Object.assign({}, x); return; } a = JSON.parse(text); k = kontext(a, x); var tief = !!q.buendel, ids = tief ? Object.keys(T.fragen).filter(function (id) { return T.fragen[id] === q; }) : [x.id === 'anschrift' ? 'str' : x.id], neu = null;
           var suche = function () { return liesFehlende(T, a).filter(function (y) { return !y.weiter && !vorher[kennung(y)] && (kennung(y) === kennung(x) || (tief && (ids.indexOf(y.id) >= 0 || !!T.buendeln) && (q.buendel === 'haushalt' || y.person === x.person)) || (T.buendeln && q.art === 'mehr' && y.person === x.person)); })[0]; };
@@ -455,10 +457,12 @@ var Antragsfragen = (function () {
   }
   function ungeprueft(T) { return uebersicht(T).filter(function (g) { return !geprueft[stand(g)]; }); }
   function schlussSeite() { return antraege().length > 1 ? { art: 'liste' } : { art: 'schluss', t: antraege()[0] }; }
+  // Rückfrage („andere Person?“), die sich erledigt hat: keine leere Seite nur mit „Verstanden, weiter“
+  function nichtsDrauf(s) { if (s.art !== 'fragen' || !verlauf.length) return false; vorbereiten(); return !sichtbare(s).length; }
   function zurueck() {
     if (!c || !box) return false; verlassen(S); var s = verlauf.pop(), jetzt = kennungen(); while (s && s.wer && jetzt.indexOf(s.wer) !== 0) s = verlauf.pop(); if (!s) return false;
     lauf++; zeilenStand = {}; langStand = {}; S = geschuetzt(s); if (S.wer === undefined) S.wer = jetzt; beginnen(S);
-    try { zeichnen('h'); } catch (_) { verlauf = []; S = null; gehe(naechste()); } return true; // Seite passt nicht mehr: nie ein leerer Bildschirm
+    try { if (nichtsDrauf(S)) return zurueck(); zeichnen('h'); } catch (_) { verlauf = []; S = null; gehe(naechste()); } return true; // Seite passt nicht mehr: nie ein leerer Bildschirm
   }
 
   // ---------- Zeichnen ----------
@@ -863,6 +867,7 @@ var e = umgebung(T), N = V().fuer(T), l = gruppen(angaben(T)).reduce(function (l
   }
   // Wie weit ist ein Antrag? { offen, ende }: Zahl der offenen Fragen; ende = Satz, warum der Antrag gerade nicht passt
   function antragStand(T) { var l = offen(T), e = l.filter(istEnde)[0]; return { offen: l.filter(function (x) { return !hinweis(x) && !ruht(x); }).length, ende: e ? endeText(T, e.x) || grundtext(e) || 'passt im Moment nicht' : '' }; }
+  function privatNeu(p) { if (!c) return; privat = kopie(p) || { personen: {} }; privat.personen = privat.personen || {}; ergebnis = {}; } // Person ist zurück, ihre Nummern auch (src/antragsweg-app.js)
   function zuruecksetzen() { ruhen(); lauf++; vergessen(); privat = null; if (box) box.textContent = ''; c = null; box = null; }
   function seite() { return !S ? '' : S.art === 'fragen' || S.art === 'stand' ? S.schluessel : S.art !== 'haushalt' && S.t ? S.art + ':' + S.t.antrag : S.art; }
   // Sprachwechsel: Die App baut den Kasten neu und öffnet dieselbe Akte wieder. Was schon bestätigt, übersprungen oder gelesen ist, gilt weiter (geprueft hängt am Wortlaut der Angaben), sonst käme „Stimmt alles?“ noch einmal
@@ -875,6 +880,6 @@ var e = umgebung(T), N = V().fuer(T), l = gruppen(angaben(T)).reduce(function (l
   }
   // Dieselbe Seite noch einmal zeichnen (die App hatte im Kasten etwas anderes gezeigt: Vordrucke holen, Konto)
   function nochmal() { if (!c || !S) return false; lauf++; zeichnen('h'); return true; }
-  return { brief: briefBauen, zeilen: function () { return c ? zeilen() : []; }, bearbeiten: function (k) { return c ? bearbeiten(k) : false; }, antragStand: function (T) { return antragStand(V().tabelle(T)); }, haushaltOffen: function () { return c ? haushaltOffen() : true; }, oeffnen: oeffnen, zurueck: zurueck, nochmal: nochmal, merken: seitenStand, wieder: wieder, zuruecksetzen: zuruecksetzen, seite: seite, gehe: function (s) { return c ? geheZu(s) : false; }, offen: function (T) { return c ? offen(T && V().tabelle(T)) : []; }, angaben: function (T) { return c ? angaben(V().tabelle(T)) : []; }, uebersicht: function (T) { return c ? uebersicht(V().tabelle(T)).map(function (g) { return { titel: g.titel, zeilen: g.zeilen }; }) : []; } };
+  return { privatNeu: privatNeu, brief: briefBauen, zeilen: function () { return c ? zeilen() : []; }, bearbeiten: function (k) { return c ? bearbeiten(k) : false; }, antragStand: function (T) { return antragStand(V().tabelle(T)); }, haushaltOffen: function () { return c ? haushaltOffen() : true; }, oeffnen: oeffnen, zurueck: zurueck, nochmal: nochmal, merken: seitenStand, wieder: wieder, zuruecksetzen: zuruecksetzen, seite: seite, gehe: function (s) { return c ? geheZu(s) : false; }, offen: function (T) { return c ? offen(T && V().tabelle(T)) : []; }, angaben: function (T) { return c ? angaben(V().tabelle(T)) : []; }, uebersicht: function (T) { return c ? uebersicht(V().tabelle(T)).map(function (g) { return { titel: g.titel, zeilen: g.zeilen }; }) : []; } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Antragsfragen;

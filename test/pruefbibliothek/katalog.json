@@ -9741,6 +9741,26 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-fehltipp",
+   "bereich": "Bedienung",
+   "pruefung": "Ein Fehltipp löscht keine Antworten: Nach „andere Person“ oder sicherem Personenwechsel gilt sofort nichts Altes mehr, nirgends (Vordrucke, Blätter, Briefe, Fragen, Vorschläge, Weitergabe, Konto und Nummern). Steht der alte Name wieder da oder wird „Nein, nur berichtigt“ gewählt, ist alles wieder da, auch im Speicher und in der Weitergabe, nicht nur auf dem Bildschirm. Gegenprobe: Sobald für die neue Person etwas eingetragen ist, kommt nichts mehr zurück. Alle Anträge, alle Arten von Personen, alle Wege, auf denen gefragt wird, auch nach Neuladen und mit zwei gewechselten Personen",
+   "herkunft": "Liefer-Test 28.12.2026 (Reise fehltipp)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fehltipp.js#fehltipp",
+    "test/test-fehltipp-speicher.js#fehltipp-speicher"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-andere-person",
    "bereich": "Bedienung",
    "pruefung": "Die ausdrückliche Antwort „andere Person“ gilt immer, auch bei gleichem oder leerem Geburtsdatum und auf jedem Weg, auf dem SoLo fragt: Konto, Steuer-ID, Rentennummer, Kindergeldnummer, Arbeitsweg und Besitz der vorigen Person stehen nirgends mehr; bei „dieselbe Person“ bleibt alles. Auch über mehrere Wechsel: „dieselbe Person“ gibt nie Daten einer noch früheren Person frei",
