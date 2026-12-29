@@ -140,13 +140,13 @@ const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x
 {
   const DIR = path.join(__dirname, '..', 'src', 'lang', 'fristen');
   const LANGS = ['de', 'en', 'ar', 'fa', 'fa-AF', 'fr', 'pl', 'ps', 'ro', 'ru', 'so', 'tr', 'uk'];
-  const de = JSON.parse(fs.readFileSync(path.join(DIR, 'de.json'), 'utf8'));
+  const de = JSON.parse(fs.readFileSync(path.join(DIR, 'de.json'), 'utf8')), deOhne = JSON.parse(fs.readFileSync(path.join(DIR, '..', 'ohne', 'de.json'), 'utf8')); // Texte ohne Bescheid-Prüfung
   const quelle = fs.readFileSync(path.join(__dirname, '..', 'src', 'fristen.js'), 'utf8');
   const benutzt = new Set((quelle.match(/'fri\.[a-zA-Z.]+'/g) || []).map((x) => x.slice(1, -1)).filter((k) => !k.endsWith('.')));
   F.ARTEN.forEach((a) => { benutzt.add('fri.art.' + a); if (a !== 'eigen') benutzt.add('fri.art.' + a + '.t'); });
   F.STELLEN.forEach((s) => benutzt.add('fri.stelle.' + s)); F.WORTE.forEach((w) => { benutzt.add('fri.wort.' + w); benutzt.add('fri.wort.' + w + '.t'); });
   ['fri.dauer.w', 'fri.dauer.w1', 'fri.dauer.t', 'fri.dauer.t1', 'fri.dauer.m', 'fri.dauer.m1', 'fri.karte', 'fri.h', 'fri.set.label', 'fri.set.t'].forEach((k) => benutzt.add(k));
-  const fehlen = [...benutzt].filter((k) => !(k in de));
+  const fehlen = [...benutzt].filter((k) => !(k in de) && !(k in deOhne));
   ck('[fristen] Jeder benutzte Schlüssel steht in de.json', !fehlen.length, fehlen);
   const { zahlen } = require('./hilf-zahlen.js'); // gemeinsame Zählfunktion (auch test-sprachen-zahlen.js)
   const platz = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join(' ');

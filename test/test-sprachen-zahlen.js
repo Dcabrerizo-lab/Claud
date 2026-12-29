@@ -17,7 +17,7 @@ const lies = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 // sen-fragen (Zusatzfragen und Heim-Texte, nur SoLo Pflege & Rente): Die Variante bietet Somali und Paschtu seit 05.12.2026 nicht an
 // (scripts/build.js VARIANTEN.pflege.sprachenAus), deshalb gibt es dort keine so/ps-Dateien.
 const { NUR_DEUTSCH } = require('../scripts/build.js'); // Statistik der Beratungsstelle: nur Deutsch (Entscheidung David 25.12.2026)
-const FALLBACK_DE = { fach: ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps', 'so'] /* nur Fachkraft, nur Deutsch (David 26.12.2026) */, statistik: ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps', 'so'], senioren: ['so', 'ps'], 'sen-fragen': ['so', 'ps'] };
+const FALLBACK_DE = { 'ohne-namen': ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps', 'so'] /* „Frist“ → „Termin“: nur deutsche Umbenennung (29.12.2026) */, fach: ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps', 'so'] /* nur Fachkraft, nur Deutsch (David 26.12.2026) */, statistik: ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps', 'so'], senioren: ['so', 'ps'], 'sen-fragen': ['so', 'ps'] };
 let fehler = 0, geprueft = 0;
 const fail = (t) => { fehler++; console.log('FAIL ' + t); };
 
