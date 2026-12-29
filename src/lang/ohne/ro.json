@@ -1,0 +1,20 @@
+{
+  "bb.kachel": "Ai primit o decizie (Bescheid)?",
+  "bb.kachel.t": "Mergi curând la un centru de consiliere. Aici găsești unul.",
+  "bb.h": "Găsește un centru de consiliere",
+  "bb.t": "Ia decizia (Bescheid) cu tine. Există termene. Ele sunt scrise la sfârșitul deciziei. De aceea mergi curând.",
+  "ant.beratung": "Mergi curând cu decizia (Bescheid) la un centru de consiliere. Există termene. Ele sunt scrise la sfârșitul deciziei.",
+  "fri.titel.bescheid": "Termen pentru decizie ({stelle})",
+  "fri.vonBeratung": "Introdus de centrul tău de consiliere. Întreabă acolo ce trebuie făcut până atunci.",
+  "kw.schreiben.zu": "Scrisoare despre decizie: {name}",
+  "o.z.verfahren": "Ai primit o decizie (Bescheid)? Mergi curând cu ea la un centru de consiliere. Acolo o verifică împreună cu tine. Există termene. Ele sunt scrise la sfârșitul deciziei. O cerere depusă la instituția greșită este transmisă mai departe și rămâne valabilă (§ 16 SGB I).",
+  "o.t.ausweis.laeuft": "Cererea ta este deja în lucru. Dacă decizia nu este corectă, mergi curând cu ea la un centru de consiliere.",
+  "o.ant.st.bescheid.ohne": "Decizia (Bescheid) a sosit.",
+  "o.ant.ut.jetzt": "De mult timp niciun răspuns. Întreabă în scris sau mergi la un centru de consiliere.",
+  "o.hilfe.faq.falsch.a": "Verifică mai întâi datele și modifică-le dacă e nevoie. Dacă nu ești sigur(ă), depune totuși cererea: autoritatea verifică situația ta reală. Dacă decizia nu se potrivește cu SoLo, mergi curând cu ea la un centru de consiliere. Ajutorul de acolo este gratuit.",
+  "o.kw.teil.schreiben": "Scrisori",
+  "o.kw.ft.schreiben": "Scrisori ({n})",
+  "o.kw.schreiben.h": "Scrisori de la centrul tău de consiliere",
+  "o.kw.teil.pSchreiben": "Fără nume și adresă nu se trimit nici scrisorile – ele conțin numele și adresa.",
+  "o.pfl.ui.aktion.hoeher.text": "Cerere la casa de îngrijire (Pflegekasse)"
+}

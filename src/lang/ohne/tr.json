@@ -1,0 +1,20 @@
+{
+  "bb.kachel": "Karar yazısı (Bescheid) mı geldi?",
+  "bb.kachel.t": "Yakında bir danışma merkezine git. Burada bir tane bulabilirsin.",
+  "bb.h": "Danışma merkezi bul",
+  "bb.t": "Karar yazısını (Bescheid) yanına al. Süreler var. Hangileri olduğu kararın sonunda yazar. Bu yüzden yakında git.",
+  "ant.beratung": "Karar yazısıyla (Bescheid) yakında bir danışma merkezine git. Süreler var. Hangileri olduğu kararın sonunda yazar.",
+  "fri.titel.bescheid": "Kararla ilgili tarih ({stelle})",
+  "fri.vonBeratung": "Danışma merkezin ekledi. O güne kadar ne yapılması gerektiğini orada sor.",
+  "kw.schreiben.zu": "Kararla ilgili yazı: {name}",
+  "o.z.verfahren": "Karar yazısı (Bescheid) mı geldi? Onunla yakında bir danışma merkezine git. Kararı seninle birlikte incelerler. Süreler var. Hangileri olduğu kararın sonunda yazar. Yanlış kuruma verilen başvuru iletilir ve yine de geçerlidir (§ 16 SGB I).",
+  "o.t.ausweis.laeuft": "Başvurun zaten işlemde. Karar doğru değilse onunla yakında bir danışma merkezine git.",
+  "o.ant.st.bescheid.ohne": "Karar (Bescheid) geldi.",
+  "o.ant.ut.jetzt": "Uzun süredir cevap yok. Yazılı olarak sor ya da bir danışma merkezine git.",
+  "o.hilfe.faq.falsch.a": "Önce bilgilerini kontrol et, gerekirse değiştir. Emin değilsen yine de başvur: Kurum senin gerçek durumunu inceler. Karar SoLo ile uyuşmuyorsa onunla yakında bir danışma merkezine git. Oradaki yardım ücretsizdir.",
+  "o.kw.teil.schreiben": "Yazılar",
+  "o.kw.ft.schreiben": "Yazılar ({n})",
+  "o.kw.schreiben.h": "Danışma merkezinden gelen yazılar",
+  "o.kw.teil.pSchreiben": "Ad ve adres olmadan yazılar da gönderilmez – içlerinde ad ve adres yazılıdır.",
+  "o.pfl.ui.aktion.hoeher.text": "Bakım sigortasına (Pflegekasse) başvuru"
+}

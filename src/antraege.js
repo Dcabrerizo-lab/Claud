@@ -42,6 +42,12 @@ var Antraege = (function () {
   // Leistungen mit Bescheid-Prüfung unter „Brief prüfen“ (erweiterungen/vorschau.js): Antrag → Teil der Prüfung
   var PRUEF = { ggeld: 'jc', wohngeld: 'wg', kiz: 'fk', gsa: 'sa', pflege: 'pk' }; // pflege: Pflegebescheid mit Gutachten (Lücke aus dem Prozesstest 13.12.2026)
 
+  // Bescheid-Prüfung, Widerspruch und Fristberechnung nur für Beratungsstellen (src/app.js bescheidFrei, Test [ohne-bescheid]); ohne App (Node-Tests): ja
+  function frei() { var B = typeof window !== 'undefined' ? window.SoloBeratung : null; return !B || !B.bescheid || B.bescheid(); }
+  // Sonst gibt es den Schritt „Widerspruch“ nicht: Ein so gespeicherter Stand (z. B. von der Beratungsstelle) zeigt sich als „Bescheid da“ und bleibt gespeichert
+  function schritte() { return frei() ? STATUS : STATUS.slice(0, 3); }
+  function sicht(e) { return e.s === 'wid' && !frei() ? Object.assign({}, e, { s: 'bescheid' }) : e; }
+
   function gueltigerTag(s) { if (!RE_TAG.test(String(s || ''))) return false; var a = s.split('-').map(Number), d = new Date(Date.UTC(a[0], a[1] - 1, a[2])); return d.toISOString().slice(0, 10) === s; }
   function tagOderNull(s) { return gueltigerTag(s) ? s : null; }
   function zwei(n) { return (n < 10 ? '0' : '') + n; }
@@ -153,8 +159,8 @@ var Antraege = (function () {
   // Kurzstand für die Zeile „Meine Anträge“ in „Mein Ordner“: { n, text, warn } oder null (keine Anträge)
   function stand() {
     var l = liste(); if (!l.length) return null;
-    var z = {}; l.forEach(function (x) { if (fertig(x)) z[x.e.s] = (z[x.e.s] || 0) + 1; }); // nur Ausgewähltes zählt nicht als „Vorbereitet“; text ist dann leer
-    var h = heute(), warn = l.some(function (x) { var u = untaetigAb(x.id, x.e); return !!(u && h >= u.tag); });
+    var z = {}; l.forEach(function (x) { var s = sicht(x.e).s; if (fertig(x)) z[s] = (z[s] || 0) + 1; }); // nur Ausgewähltes zählt nicht als „Vorbereitet“; text ist dann leer
+    var h = heute(), warn = l.some(function (x) { var u = untaetigAb(x.id, sicht(x.e)); return !!(u && h >= u.tag); });
     var teile = STATUS.filter(function (s) { return z[s]; }).map(function (s) { return t('ant.zaehl', { s: t('ant.s.' + s), n: z[s] }); });
     return { n: l.length, text: teile.join(' · ') || t('ant.gewaehlt', { n: l.length }), warn: warn }; // noch nichts vorbereitet: „1 ausgewählt“ statt einer leeren Zeile
   }
@@ -162,7 +168,7 @@ var Antraege = (function () {
   function naechstes() {
     var l = liste(); if (!l.length) return null;
     var h = heute();
-    var lang = l.filter(function (x) { var u = untaetigAb(x.id, x.e); return !!(u && h >= u.tag); })[0];
+    var lang = l.filter(function (x) { var u = untaetigAb(x.id, sicht(x.e)); return !!(u && h >= u.tag); })[0];
     if (lang) { var b = lang.e.s === 'wid' ? lang.e.wid : lang.e.ab; return { titel: t('ant.n.nachfragen', { name: name(lang.id) }), datum: t('ant.st.warten', { n: diff(b, h) }), warn: true }; }
     var begonnen = false; try { begonnen = !!(ctx.mappeBegonnen && ctx.mappeBegonnen()); } catch (x) { begonnen = false; }
     var offen = begonnen ? l.filter(function (x) { return x.e.s === 'vor'; }) : [], vor = offen.filter(fertig)[0] || offen[0]; // nur ausgewählt: erst ausfüllen
@@ -185,7 +191,7 @@ var Antraege = (function () {
         : 'am ' + dat + ' habe ich ' + leist + ' beantragt. Bis heute habe ich keinen Bescheid erhalten.',
       'Bitte teilen Sie mir mit, wie weit die Bearbeitung ist und wann ich mit einer Entscheidung rechnen kann. Falls noch Unterlagen fehlen, nennen Sie mir diese bitte.']);
     var u = untaetigAb(id, e), h = f.heute || heute();
-    if (u && h >= u.tag) b.push('Seit ' + (wid ? 'meinem Widerspruch' : 'meinem Antrag') + ' sind mehr als ' + (u.monate === 6 ? 'sechs' : 'drei') + ' Monate vergangen. Ich bitte Sie, innerhalb von zwei Wochen zu entscheiden. Andernfalls behalte ich mir vor, Untätigkeitsklage zu erheben (' + (u.weg === 'sgg' ? '§ 88 SGG' : '§ 75 VwGO') + ').');
+    if (u && h >= u.tag && !f.ohneKlage) b.push('Seit ' + (wid ? 'meinem Widerspruch' : 'meinem Antrag') + ' sind mehr als ' + (u.monate === 6 ? 'sechs' : 'drei') + ' Monate vergangen. Ich bitte Sie, innerhalb von zwei Wochen zu entscheiden. Andernfalls behalte ich mir vor, Untätigkeitsklage zu erheben (' + (u.weg === 'sgg' ? '§ 88 SGG' : '§ 75 VwGO') + ').');
     else b.push('Für eine Antwort innerhalb von zwei Wochen danke ich Ihnen.');
     if (f.geheim) b.push('', OrtGeheim.TEXT.satz);
     return b.concat(['', 'Mit freundlichen Grüßen', '', '[Unterschrift]']).join('\n');
@@ -207,9 +213,9 @@ var Antraege = (function () {
     return true;
   }
   function schritteEl(e, nurGewaehlt) {
-    var ol = el('ol', 'ant-schritte'); ol.setAttribute('aria-label', t('ant.schritte'));
-    var i = STATUS.indexOf(e.s);
-    STATUS.forEach(function (s, j) {
+    var ST = schritte(), ol = el('ol', 'ant-schritte' + (ST.length < 4 ? ' drei' : '')); ol.setAttribute('aria-label', t('ant.schritte'));
+    var i = ST.indexOf(e.s);
+    ST.forEach(function (s, j) {
       var li = el('li', j < i ? 'fertig' : j === i ? 'jetzt' : (s === 'wid' ? 'kann' : '')); li.appendChild(el('span', 'ant-punkt', j < i ? '✓' : String(j + 1))).setAttribute('aria-hidden', 'true');
       li.appendChild(el('span', 'ant-st', t(nurGewaehlt && s === 'vor' ? 'ant.s.gew' : 'ant.s.' + s)));
       if (j === i) li.setAttribute('aria-current', 'step');
@@ -218,7 +224,7 @@ var Antraege = (function () {
     return ol;
   }
   function eintragEl(x, h) {
-    var id = x.id, e = x.e, art = el('article', 'ant-e'); art.id = 'ant-' + id;
+    var id = x.id, e = sicht(x.e), art = el('article', 'ant-e'); art.id = 'ant-' + id;
     art.appendChild(el('h3', 'ant-titel', name(id)));
     var gew = !fertig(x); art.appendChild(schritteEl(e, gew)); // gleiche Quelle wie im Ordner (stand()): nur ausgewählt ist nicht vorbereitet
     var basis = e.s === 'ab' ? e.ab : e.s === 'wid' ? e.wid : e.s === 'bescheid' ? e.bescheid : null;
@@ -232,7 +238,8 @@ var Antraege = (function () {
     var fo = F();
     // Vorher schon Widerspruch eingelegt: Widerspruchsbescheid (Klage) oder neuer Bescheid? Frist neutral merken, die Bescheid-Prüfung fragt nach ([r9-wsb])
     var nachWid = e.s === 'bescheid' && (e.hatWid || !!e.wid) && (!e.wid || !basis || e.wid <= basis);
-    if (e.s === 'bescheid' && basis && fo && fo.widerspruch) {
+    if (e.s === 'bescheid' && !frei()) art.appendChild(el('p', 'ant-beratung', t('ant.beratung')));
+    else if (e.s === 'bescheid' && basis && fo && fo.widerspruch) {
       var post = LAND_VWVFG.indexOf(id) >= 0 ? 3 : undefined;
       var r = fo.widerspruch(basis, null, null, post);
       if (r && r.bis) {
@@ -240,7 +247,7 @@ var Antraege = (function () {
         if (r.bis >= h && fo.knopf) art.appendChild(fo.knopf(function () { return nachWid ? { art: 'frist', stelle: STELLE[id] || 'andere', bis: r.bis, quelle: 'antrag' } : { art: 'wid', stelle: STELLE[id] || 'andere', basis: post ? { datum: basis, post: 3 } : { datum: basis }, quelle: 'antrag' }; }));
       }
     }
-    var zu = A() && x.eigen ? A().zusatz(id, e) : null; if (zu) art.appendChild(zu); // „Bescheid da“: bewilligt?
+    var zu = A() && x.eigen ? A().zusatz(id, x.e) : null; if (zu) art.appendChild(zu); // „Bescheid da“: bewilligt?
     // Abgeschickt / Widerspruch eingelegt: Nachfragen, später Untätigkeitsklage
     if (e.s === 'ab' || e.s === 'wid') art.appendChild(untaetigEl(id, e, h));
     if (e.s === 'vor' && ctx.veraltet && ctx.veraltet(id)) art.appendChild(el('p', 'warn ant-neu', t('ant.neuForm'))); // Angaben nach dem Erzeugen der Formulare geändert
@@ -248,7 +255,8 @@ var Antraege = (function () {
     if (e.s === 'vor' && ctx.ausfuellen && ctx.ausfuellen(id)) { var af = knopfEl('btn ' + haupt() + ' klein ant-ausfuellen', t('ant.ausfuellen'), function () { ctx.ausfuellen(id)(); }); btns.appendChild(af); }
     if (e.s === 'vor' && ctx.mappe) btns.appendChild(knopfEl('btn ghost klein', t('ant.mappe'), function () { ctx.mappe(id); }));
     // Bescheid da: direkt zur Bescheid-Prüfung („Brief prüfen“ mit der passenden Stelle, Datum des Bescheids übernommen; Prozesstest 13.12.2026)
-    if (e.s === 'bescheid' && PRUEF[id] && ctx.bescheid) { var bp = knopfEl('btn ' + haupt() + ' klein ant-bescheid', t('ant.bescheid'), function () { ctx.bescheid(PRUEF[id], e.bescheid || null, nachWid); }); btns.appendChild(bp); }
+    if (e.s === 'bescheid' && !frei()) { if (ctx.stelle) btns.appendChild(knopfEl('btn ghost klein ant-stelle', t('bb.h'), ctx.stelle)); }
+    else if (e.s === 'bescheid' && PRUEF[id] && ctx.bescheid) { var bp = knopfEl('btn ' + haupt() + ' klein ant-bescheid', t('ant.bescheid'), function () { ctx.bescheid(PRUEF[id], e.bescheid || null, nachWid); }); btns.appendChild(bp); }
     var ab = knopfEl('btn ghost klein', t('ant.aendern'), function () { formEl(art, x, ab); });
     ab.setAttribute('aria-expanded', 'false'); ab.className += ' ant-aendern-btn';
     btns.appendChild(ab);
@@ -268,7 +276,7 @@ var Antraege = (function () {
     var d = el('details', 'mehr ant-ut-det'); d.appendChild(el('summary', null, t('ant.ut.h')));
     if (jetzt) d.open = false;
     d.appendChild(el('p', null, t('ant.ut.frage')));
-    if (u) {
+    if (!frei()) { /* Nachfragen ja, Untätigkeitsklage und berechnetes Datum nein */ } else if (u) {
       d.appendChild(el('p', null, t('ant.ut.' + u.weg + '.' + (u.wid ? 'wid' : 'antrag'), { datum: datumText(u.tag) })));
       d.appendChild(el('p', 'small', t('ant.ut.post')));
       d.appendChild(el('p', 'small', t('ant.ut.grund')));
@@ -286,7 +294,7 @@ var Antraege = (function () {
       // Unterhaltsvorschuss, und der Wohnort soll vor dem anderen Elternteil geheim bleiben: nur der Name (src/ort-geheim.js)
       var og = window.OrtGeheim ? OrtGeheim.fuer(id) : '';
       if (og) ab = { zeilen: OrtGeheim.nurName(ab.zeilen, ab.name), ort: '' };
-      ta.value = brief(id, e, { leistung: ctx.nameDe ? ctx.nameDe(id) : id, ich: ab.zeilen, ort: ab.ort, an: an, datum: datumDe(heute()), heute: h, geheim: og });
+      ta.value = brief(id, e, { leistung: ctx.nameDe ? ctx.nameDe(id) : id, ich: ab.zeilen, ort: ab.ort, an: an, datum: datumDe(heute()), heute: h, geheim: og, ohneKlage: !frei() });
     };
     bd.addEventListener('toggle', function () { if (bd.open && !ta.value) fuellen(); });
     bd.appendChild(ta);
@@ -303,14 +311,14 @@ var Antraege = (function () {
     offenForm = x.id; ausloeser.setAttribute('aria-expanded', 'true');
     var f = el('form', 'ant-form'); f.setAttribute('novalidate', '');
     var fs = el('fieldset'); fs.appendChild(el('legend', null, t('ant.f.stand')));
-    var wahl = x.e.s;
+    var gezeigt = sicht(x.e).s, wahl = gezeigt;
     var feldBox = el('div', 'field'), lab = el('label'), inp = el('input'); inp.type = 'date'; inp.id = 'antDatum-' + x.id; lab.htmlFor = inp.id;
     var hint = el('p', 'small muted', t('ant.f.datum.t'));
     var zeigeFeld = function () {
       feldBox.hidden = wahl === 'vor';
-      if (wahl !== 'vor') { lab.textContent = t('ant.f.' + wahl); inp.value = A() && !AntragsStand.datumGilt(x.e, wahl) ? '' : x.e[wahl] || ''; inp.max = heute(); }
+      if (wahl !== 'vor') { lab.textContent = t('ant.f.' + wahl); inp.value = A() && !(gezeigt !== x.e.s && wahl === gezeigt) && !AntragsStand.datumGilt(x.e, wahl) ? '' : x.e[wahl] || ''; inp.max = heute(); }
     };
-    STATUS.forEach(function (s) {
+    schritte().forEach(function (s) {
       var r = el('input'); r.type = 'radio'; r.name = 'antS-' + x.id; r.id = 'antS-' + x.id + '-' + s; r.value = s; r.checked = s === wahl;
       r.addEventListener('change', function () { wahl = s; zeigeFeld(); });
       var l = el('label', 'ant-wahl'); l.htmlFor = r.id; l.appendChild(r); l.appendChild(document.createTextNode(' ' + t('ant.s.' + s)));
@@ -327,6 +335,7 @@ var Antraege = (function () {
       var v = inp.value;
       if (wahl !== 'vor' && v && !gueltigerTag(v)) { m.textContent = t('ant.f.datum.t'); inp.focus(); return; }
       if (wahl !== 'vor' && v && v > heute()) { m.textContent = t('ant.datum.zukunft'); inp.focus(); return; }
+      if (gezeigt !== x.e.s && wahl === gezeigt && v === (x.e.bescheid || '')) { offenForm = null; neu(); return; } // nichts geändert: Der Stand „Widerspruch“ der Beratungsstelle bleibt gespeichert
       var e = ausFormular(x.e, wahl, v);
       if (A()) e = AenderungApp.beimSpeichern(x.id, x.e, e); // Angaben von heute merken
       if (!setzen(x.id, e)) { m.textContent = t('fri.fehler'); return; }

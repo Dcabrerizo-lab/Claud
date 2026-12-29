@@ -686,6 +686,8 @@
   .ant-e { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; background: var(--surface); }
   .ant-e p, .ant-e h3 { margin: 0; } .ant-titel { font-size: 1.05em; overflow-wrap: anywhere; }
   .ant-schritte { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  #v-stelle .field { margin: 16px 0; max-width: 20em; }
+  .ant-schritte.drei { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ant-schritte li { display: grid; justify-items: center; gap: 2px; text-align: center; font-size: var(--fs-xs); color: var(--muted); overflow-wrap: anywhere; position: relative; }
   .ant-punkt { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); font-weight: 530; color: var(--muted); }
   .ant-schritte li.fertig .ant-punkt { background: var(--accent); border-color: var(--accent); color: var(--surface); }
@@ -2079,6 +2081,7 @@
   html.design-weich .sk-briefe { --dw-bg: var(--dw-lila); --dw-ink: var(--dw-lila-ink); }
   html.design-weich .sk-pflege { --dw-bg: var(--dw-gruen); --dw-ink: var(--dw-gruen-ink); }
   html.design-weich .sk-antrag { --dw-bg: var(--dw-koralle); --dw-ink: var(--dw-koralle-ink); }
+  html.design-weich .sk-stelle { --dw-bg: var(--dw-lila); --dw-ink: var(--dw-lila-ink); }
   html.design-weich .sk-geld { --dw-bg: var(--dw-blau); --dw-ink: var(--dw-blau-ink); }
   html.design-weich .sk-ausziehen { --dw-bg: var(--dw-grau); --dw-ink: var(--dw-grau-ink); }
   html.design-weich .start-raster .sk-sym { width: 40px; height: 40px; border-radius: 14px; background: var(--s4-sym); color: var(--marke-hell); }
@@ -2094,8 +2097,9 @@
   /* Handy: Frist als Band über den Kacheln, „Antrag ausfüllen“ als breite Zeile; große Schrift: alles untereinander */
   @media (max-width: 767px) {
     html.design-weich .start-raster > .sk-frist { grid-column: 1 / -1; order: -1; min-height: 0; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; }
-    html.design-weich .start-raster > .sk-antrag { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; gap: 12px; }
+    html.design-weich:not(.ohne-bescheid) .start-raster > .sk-antrag, html.design-weich .start-raster > .sk-stelle { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; gap: 12px; }
   }
+  @media (max-width: 767px) { html.design-weich .start-raster > .sk-stelle { order: 8; } }
   html.design-weich.schrift-gross .start-raster { grid-template-columns: 1fr; }
   html.design-weich.schrift-gross .start-raster > .sk { min-height: 0; }
   /* Tablet und PC: Menü oben (SoLo, Start, Ordner, Suche), Check als breiter Balken, darunter die Kacheln im Raster */
@@ -2104,6 +2108,7 @@
     html.design-weich .start-raster .sk-haupt { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 24px; padding: 28px 32px; }
     html.design-weich .sk-haupt .sk-txt b { font-size: var(--fs-xxl); }
     html.design-weich .start-raster > .sk-frist { order: 9; }
+    html.design-weich .start-raster > .sk-stelle { order: 8; }
   }
   html.design-weich.schrift-gross .start-raster .sk-haupt { grid-template-columns: 1fr; }
   @media print { .werkzeuge { display: none !important; } }
@@ -2247,8 +2252,10 @@
         <button type="button" class="sk sk-haupt sk-leistungen" id="goLeistungen"><span class="sk-txt"><b data-t="dw.check.h"></b><span class="sk-meta" data-t="home.hero.meta"></span></span><span class="hero-los"><span data-t="dw.check.los"></span><span class="pfeil" aria-hidden="true">→</span></span></button>
         <button type="button" class="sk sk-frist" id="dwFrist" hidden><span class="sk-sym" aria-hidden="true"><span class="dw-frist-sym"></span></span><span class="sk-txt"><span class="dw-frist-h" data-t="dw.frist.h"></span><b id="dwFristT"></b><span id="dwFristD"></span></span></button>
         <button type="button" class="sk sk-pflege" id="goPflege"><span class="sk-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M9 12h6M12 9v6"/></svg></span><span class="sk-txt"><b data-t="dw.pflege"></b><span data-t="dw.pflege.t"></span></span></button>
-        <button type="button" class="sk sk-briefe" id="goBriefe"><span class="sk-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="sk-txt"><b data-t="dw.brief"></b><span data-t="dw.brief.t"></span></span></button>
+        <!-- „Brief verstehen“ nur mit Lizenz und Beratungsmodus; sonst steht #goStelle da (src/app.js bescheidWechsel, Entscheidung David 29.12.2026) -->
+        <button type="button" class="sk sk-briefe" id="goBriefe" hidden><span class="sk-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="sk-txt"><b data-t="dw.brief"></b><span data-t="dw.brief.t"></span></span></button>
         <button type="button" class="sk sk-antrag" id="dwAntrag"><span class="sk-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="sk-txt"><b data-t="dw.antrag"></b><span data-t="dw.antrag.t"></span></span></button>
+        <button type="button" class="sk sk-stelle" id="goStelle"><span class="sk-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="sk-txt"><b data-t="bb.kachel"></b><span data-t="bb.kachel.t"></span></span></button>
         <button type="button" class="sk sk-geld" id="goGeld"><span class="sk-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M6 7l9.6-2.9A1 1 0 0 1 17 5v2"/><path d="M21 11h-4.5a2 2 0 0 0 0 4H21"/><circle cx="16.6" cy="13" r=".6"/></svg></span><span class="sk-txt"><b data-t="home.geld"></b><span data-t="home.geld.t"></span></span></button>
         <button type="button" class="sk sk-ausziehen" id="goAusziehen"><span class="sk-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v9H4z"/><path d="M10 20v-5h4v5"/><path d="M17 3l2 2-2 2"/></svg></span><span class="sk-txt"><b data-t="az.kachel"></b><span data-t="az.kachel.t"></span></span></button>
       </div>
@@ -2376,6 +2383,15 @@
       <!--ZURUECK-->
       <h2 id="h-pfaendung" class="ans-h" data-t="pf.h"></h2>
       <div id="pfInhalt" class="pf"></div>
+    </section>
+
+    <!-- Beratungsstelle finden (src/app.js stelleZeichnen): für alle mit einem Bescheid, ohne Prüfung und ohne Fristberechnung -->
+    <section id="v-stelle" class="ansicht" aria-labelledby="h-stelle" hidden>
+      <!--ZURUECK-->
+      <h2 id="h-stelle" class="ans-h" data-t="bb.h"></h2>
+      <p data-t="bb.t"></p>
+      <div class="field"><label for="stellePlz" data-t="plz.label"></label><input type="text" id="stellePlz" inputmode="numeric" maxlength="5" autocomplete="postal-code"></div>
+      <div id="stelleListe"></div>
     </section>
 
     <!-- Pflege-Startkachel: Auswahl Unterstützung / Einschätzung, Unterstützung nach Pflegegrad -->

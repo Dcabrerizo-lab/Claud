@@ -1,0 +1,20 @@
+{
+  "bb.kachel": "Bescheid bekommen?",
+  "bb.kachel.t": "Geh bald zu einer Beratungsstelle. Hier findest du eine.",
+  "bb.h": "Beratungsstelle finden",
+  "bb.t": "Nimm den Bescheid mit. Es gelten Fristen. Welche, steht am Ende des Bescheids. Geh deshalb bald hin.",
+  "ant.beratung": "Geh mit dem Bescheid bald zu einer Beratungsstelle. Es gelten Fristen. Welche, steht am Ende des Bescheids.",
+  "fri.titel.bescheid": "Termin zum Bescheid ({stelle})",
+  "fri.vonBeratung": "Von deiner Beratungsstelle eingetragen. Frag dort, was bis dahin zu tun ist.",
+  "kw.schreiben.zu": "Schreiben zum Bescheid: {name}",
+  "o.z.verfahren": "Bescheid bekommen? Geh damit bald zu einer Beratungsstelle. Sie prüft ihn mit dir. Es gelten Fristen. Welche, steht am Ende des Bescheids. Ein Antrag bei der falschen Stelle wird weitergeleitet und gilt trotzdem (§ 16 SGB I).",
+  "o.t.ausweis.laeuft": "Dein Antrag läuft schon. Passt der Bescheid nicht, geh damit bald zu einer Beratungsstelle.",
+  "o.ant.st.bescheid.ohne": "Bescheid da.",
+  "o.ant.ut.jetzt": "Schon lange keine Antwort. Frag schriftlich nach oder geh zu einer Beratungsstelle.",
+  "o.hilfe.faq.falsch.a": "Prüfe zuerst deine Angaben und ändere sie, wenn nötig. Bist du unsicher, stell den Antrag trotzdem: Das Amt prüft deinen echten Fall. Passt dein Bescheid nicht zu SoLo, geh damit bald zu einer Beratungsstelle. Die Hilfe dort ist kostenlos.",
+  "o.kw.teil.schreiben": "Schreiben",
+  "o.kw.ft.schreiben": "Schreiben ({n})",
+  "o.kw.schreiben.h": "Schreiben von deiner Beratungsstelle",
+  "o.kw.teil.pSchreiben": "Ohne Name und Anschrift gehen auch keine Schreiben mit – darin stehen Name und Anschrift.",
+  "o.pfl.ui.aktion.hoeher.text": "Antrag an die Pflegekasse"
+}

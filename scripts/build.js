@@ -216,6 +216,9 @@ function sprachObjekte(vari) {
   if (!(vari && vari.id === 'pflege')) LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'faelle', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // PC-Ansicht für Ratsuchende (src/pc-ansicht.js, 25.12.2026): Schlüssel „pc.*“
   if (!(vari && vari.id === 'pflege')) LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'pc', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Ohne Bescheid-Prüfung (Ratsuchende, Entscheidung David 29.12.2026): src/lang/ohne/<Sprache>.json. Schlüssel „o.<Schlüssel>“ ersetzen in t() (src/app.js) den Standardtext,
+  // solange Lizenz und Beratungsmodus fehlen. umbenannt.json: reine Umbenennungen „Frist“ → „Termin“, nur Deutsch (NUR_DEUTSCH)
+  if (!(vari && vari.id === 'pflege')) LANGS.forEach((l) => { Object.assign(all[l], JSON.parse(read(path.join('lang', 'ohne', l + '.json')))); if (l === 'de') Object.assign(all.de, JSON.parse(read(path.join('lang', 'ohne', 'umbenannt.json')))); });
   // Datenschutz und Sicherheit (Geräteschlüssel, Weitergabe-Code, Angebot „automatisch löschen“; Dezember 2026): src/lang/sicherheit/<Sprache>.json, Schlüssel „sich.*“ und „kw.code.*“, „kw.imp.code*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'sicherheit', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // „Lohnt sich mehr Arbeit?“ (src/mehrarbeit.js, ma.*) und Beratungsstellen per PLZ (src/beratung.js, bst.*): src/lang/funktionen/<Sprache>.json
@@ -678,6 +681,6 @@ function build() {
 
 // Texte, die es bewusst nur auf Deutsch gibt (Entscheidung David 25.12.2026): Statistik der Beratungsstelle samt Knopf „Beratung abschließen“ und
 // Kennzahl. t() nimmt in anderen Sprachen den deutschen Text; die Stellen tragen lang="de" dir="ltr". Tests auf Vollständigkeit nehmen genau diese aus.
-const NUR_DEUTSCH = Object.keys(JSON.parse(fs.readFileSync(path.join(SRC, 'lang', 'statistik', 'de.json'), 'utf8'))).concat(['bw.kz.ende', 'bw.kpi.beratungen']);
+const NUR_DEUTSCH = Object.keys(JSON.parse(fs.readFileSync(path.join(SRC, 'lang', 'statistik', 'de.json'), 'utf8'))).concat(['bw.kz.ende', 'bw.kpi.beratungen'], Object.keys(JSON.parse(fs.readFileSync(path.join(SRC, 'lang', 'ohne', 'umbenannt.json'), 'utf8'))));
 module.exports = { NUR_DEUTSCH, ANTRAGSWEG, legeVordrucke, render, i18nSource, i18nGeteilt, LANGS, ROOT, webCsp, ohneInline, webDokument, VARIANTEN, variante, UMFAENGE, umfang, ORDNER_TEILE_ALLE };
 if (require.main === module) build();
