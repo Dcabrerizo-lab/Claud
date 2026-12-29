@@ -227,7 +227,7 @@ async function geheZu(s, seite, versuch) {
     window.name = 'PBSET:' + JSON.stringify(Object.assign({}, basis, extra || {}, { 'pb.gesetzt': '1' }));
   }, [s.basis, seite.speicher || {}]);
   // Seiten der Bescheid-Prüfung gibt es nur im Beratungsmodus; ihr Aussehen wird hier in der einfachen Oberfläche geprüft (test/pruefung-frei.js)
-  const nurFrei = seite.quelle === 'karte' && /^briefe/.test(seite.seite);
+  const nurFrei = seite.frei || seite.quelle === 'karte' && /^briefe/.test(seite.seite);
   await page.goto((seite.lizenz ? await lizenzUrl(s.f) : nurFrei ? freiUrl(s.f) : s.url) + (seite.hash ? '#' + seite.hash : ''));
   if (seite.lizenz) {
     // Lizenz einlesen (Testlizenz) und Beratungsmodus an, dann zur Seite der Adresse
