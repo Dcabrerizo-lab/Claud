@@ -61,7 +61,7 @@ var Beratung = (function () {
     var vorn = ctx.zuerst === 'soz', soz = '<details class="bst"' + (vorn ? ' open' : '') + '><summary>' + esc(t('bst.soz')) + '</summary><p class="small">' + esc(t('bst.sozText')) + '</p><p class="small">' + link(SUCHE.soz, t('bst.link')) + '</p></details>';
     // Schon ausgefüllt? Vorgang an die Beratungsstelle geben (2-W1): Link nach „Mein Ordner“ (src/app.js, [data-kwaus]); nicht im Beratungsmodus
     var rs = ctx.rs ? '<p class="small bst-rs"><button type="button" class="linkbtn" data-kwaus="1">' + esc(t('kw.aus.link')) + '</button></p>' : '';
-    return '<h4>' + esc(t('bst.h')) + '</h4>' + kopf + (vorn ? soz + ARTEN.map(teil).join('') : ARTEN.map(teil).join('') + soz) + rs;
+    var hx = ctx.zuerst ? 'h3' : 'h4'; return '<' + hx + '>' + esc(t('bst.h')) + '</' + hx + '>' + kopf + (vorn ? soz + ARTEN.map(teil).join('') : ARTEN.map(teil).join('') + soz) + rs;
   }
   return { init: init, available: available, liste: liste, quelle: quelle, html: html, SUCHE: SUCHE };
 })();
