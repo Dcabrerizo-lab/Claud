@@ -95,7 +95,9 @@ var FragenPflegegrad = (function () {
   var OFFEN = { kasseAnschrift: 'Anschrift der Pflegekasse eintragen. Sie ist meist dieselbe wie bei der Krankenkasse.', termin: 'Freiwillig: Name und Telefon der Person dazuschreiben, die den Termin zur Begutachtung ausmacht' };
 
   return {
-    antrag: 'pflegegrad', name: 'Pflegegrad', kurz: 'Ein kurzer Brief an die Pflegekasse. Damit beantragst du Hilfe bei der Pflege.', modul: M, laender: null,
+    antrag: 'pflegegrad', name: 'Pflegegrad', kurz: 'Ein kurzer Brief an die Pflegekasse. Damit beantragst du Hilfe bei der Pflege.', modul: M,
+    briefText: 'Unterschreib den Brief und schick ihn bald ab. Heb einen Nachweis auf, dass du ihn abgegeben hast.', // nicht der allgemeine Satz „dann zählt der Tag, an dem er ankommt“: beim Entlastungsbetrag falsch, sonst zählt der Monat (steht unter „Musst du noch machen“)
+    laender: null,
     seiten: { pgWer: { titel: 'Für wen ist der Antrag?', hilfe: '' }, person: { titel: 'Zur Person', hilfe: '' }, kasse: { titel: 'Krankenkasse', hilfe: '' }, pgAntrag: { titel: 'Zum Pflegegrad', hilfe: 'Schick den Brief bald ab, auch wenn noch Unterlagen fehlen.' } },
     fragen: fragen, freiwillig: freiwillig,
     hand: {
