@@ -198,6 +198,11 @@ async function zurueck(d) { const v = d.getElementById('v-' + d.defaultView.__so
   await zurueck(d);
   check('Lupe: Zurück vom Treffer → Startseite mit Suche', w.__solo.nav().ansicht === 'start' && feld.value === 'Klassenfahrt' && !fen.hidden, w.__solo.nav());
   d.getElementById('suZu').click(); await warte(30);
+  { // [suche-rueck] Der Treffer ist vorbei, sobald jemand woanders war: „Zurück“ von derselben Seite führt dann nicht mehr ins Such-Fenster (Fund 29.12.2026, [klick-ziele])
+    const pf = () => w.__solo.nav().ebene.pfad, k = (id) => d.getElementById(id).click();
+    such.click(); await warte(30); tippe(w, d, 'Wohngeldstelle'); const h = fen.querySelector('button[data-ziel="b-wg"]'); check('[suche-rueck] Treffer Wohngeldstelle da', !!h); h.click(); await warte(80); await zurueck(d); check('[suche-rueck] direkt zurück: Suche', !fen.hidden, pf()); 
+    fen.querySelector('button[data-ziel="b-wg"]').click(); await warte(80); w.__solo.brief('jc'); await warte(60); await zurueck(d); check('[suche-rueck] anderer Brief, zurück: Briefe', fen.hidden && pf() === 'briefe', pf()); k('brief-wg'); await warte(60); await zurueck(d); check('[suche-rueck] später derselbe Brief, zurück: Briefe, keine Suche', fen.hidden && pf() === 'briefe', pf());
+    d.querySelector('#appnav button[data-ansicht="start"]').click(); await warte(60); }
   // Einstellungen und Mein Ordner (Leiste unten), tiefere Ebene
   d.querySelector('#appnav button[data-ansicht="einst"]').click(); await warte(60);
   d.querySelector('#einstListe .zeile[data-seite="sicher"]').click(); await warte(60);

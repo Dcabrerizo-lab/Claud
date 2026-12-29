@@ -382,7 +382,7 @@ async function offen(profi) {
       const k = KZ.rechne({ eltern: [{ brutto: 1500, netto: 1150 }], kinder: Array.from({ length: n }, () => ({ alter: 3, unterhalt: (o.u || 0) + (o.f || 0) / n })), wohnkosten: 850, datum: dat, wechselHalb: !!o.w }, R);
       return { kiz: r2(o.w ? KZ.rechne({ eltern: [{ brutto: 1500, netto: 1150 }], kinder: [{ alter: 3, unterhalt: 0 }], wohnkosten: 850, datum: dat }, R).summeKinder - (o.f || 0) : k.kiz), wohn: 850, bedarf: r2(k.bedarf - (o.ohneAE ? ae : 0)), eink: k.einkEltern };
     };
-    const lauf = async (p, check, o) => { const s = await app(iso, { profi }); s.w.__solo.set(Object.assign({}, AE, check)); s.lies(brief(p, dat, { werte: muster(p, o) })); s.ok(p); const a = s.txt(p + '-erg'); return { s, erg: a, g: s.gruende(p), frage: (k) => new RegExp(k).test(a) }; };
+    const lauf = async (p, check, o) => { const s = await app(iso, { profi }); s.w.__solo.set(Object.assign({}, AE, check)); s.lies(brief(p, dat, { werte: muster(p, o) })); s.ok(p); if (p === 'kz') { const m = s.$('kz-b-jahre'); m.value = 'beide'; K.fire(s, m, 'input'); K.fire(s, m, 'change'); } /* Monate wählt die Person ([kiz-monate]) */ const a = s.txt(p + '-erg'); return { s, erg: a, g: s.gruende(p), frage: (k) => new RegExp(k).test(a) }; };
     const UF = /Bekommt ein Kind Unterhaltsvorschuss/, WF = /zum Teil beim anderen Elternteil|beim anderen Elternteil, und wie/;
     for (const p of ['bs', 'wg', 'kz']) {
       const faelle = [['Unterhalt fehlt', { unterhaltFehlt: true }, { u: u5 }], ['nichts angegeben', {}, { u: u5 }], ['100 € Unterhalt, Rest Vorschuss', { unterhalt: 100, unterhaltFehlt: true }, { u: u5 }], ['zwei Kinder', { kids: 2, kidsU6: 2, unterhaltFehlt: true }, { u: u5, n: 2 }]];

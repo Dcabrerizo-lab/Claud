@@ -158,7 +158,7 @@ var AntragswegApp = (function () {
   function tabelleZu(id) { return id === 'ggeld' ? FragenHauptantrag : ANTRAEGE[id].tabelle(); }
   function paketStarten(akte, meins) {
     var ids = [], moeglich = [], zeig = {}, laufen = ctx.laeuft ? ctx.laeuft() : [], nimm = function (id, l) { var x = AUCH[id] || id; if (!ANTRAEGE[x] || ids.indexOf(x) >= 0 || moeglich.indexOf(x) >= 0 || !hierMoeglich(x, akte)) return; zeig[x] = id; l.push(x); }; (paketIds || []).forEach(function (x) { nimm(x, ids); });
-    var vorn = !paketIds && window.SoloMehr && SoloMehr.vorn ? SoloMehr.vorn() : [], kiste = kopie(akte.formularWahl) || {}; // vorn: im Ergebnis oben genannt. kiste: was die Person hier selbst an- und abgewählt hat, in der Akte gespeichert
+    var vorn = !paketIds && window.SoloMehr && window.SoloMehr.vorn ? window.SoloMehr.vorn() : [], kiste = kopie(akte.formularWahl) || {}; // vorn: im Ergebnis oben genannt. kiste: was die Person hier selbst an- und abgewählt hat, in der Akte gespeichert
     (ctx.passend() || []).forEach(function (x) { nimm(x.id, (x.level === 'ja' || vorn.indexOf(x.id) >= 0) && !paketIds && laufen.indexOf(x.id) < 0 ? ids : moeglich); }); if (!ids.length && !paketIds) { ids = moeglich; moeglich = []; }
     var privat = lies(PRIVAT, privatOk), k = null, hilfs = ['kindergeld', 'uvg'].map(function (x) { return ANTRAEGE[x].tabelle(); }), jetzt = function () { return meins() && !!antrag && antrag.paket; };
     var zeichen = function () { return sonderzeichen(k) ? ctx.schrift() : Promise.resolve(null); };
@@ -603,9 +603,9 @@ var AntragswegApp = (function () {
   // sind kein Zurück. Im Check gilt es nur, solange dort noch nichts angetippt wurde. Nur im Arbeitsspeicher, nur für denselben Vorgang
   var draussen = null;
   function hinaus(gehen, cls) {
-    drinnen(); var vg = vgId, m = $('mappe'), r = { klicks: 0, frei: true }; gehen(); if (offen()) return;
+    drinnen(); var vg = vgId, m = $('mappe'), r = { klicks: 0, frei: true }; gehen(); if (offen() && m && !m.hidden) { mappeWar = false; zu(); } /* schon auf „Leistungen“: Die Ansicht wechselt nicht, die Auswahl bliebe über der Mappe stehen (Fund 29.12.2026) */ if (offen()) return;
     var inMappe = !!(m && !m.hidden), ort = location.hash, zurueckDa = function () {
-      if (draussen !== r || (inMappe ? !m.hidden : location.hash === ort)) return; var gut = r.frei && (inMappe || r.klicks < 2) && !offen() && ctx.vorgang() === vg; drinnen(); if (!gut) return;
+      if (draussen !== r || (inMappe ? !m.hidden : location.hash === ort)) return; if (inMappe && window.Ausfuellhilfe && window.Ausfuellhilfe.offen()) return; /* Ausfüllhilfe liegt über der Mappe, das ist kein Zurück */ var gut = r.frei && (inMappe || r.klicks < 2) && !offen() && ctx.vorgang() === vg; drinnen(); if (!gut) return;
       oeffnen('wahl'); var b = box && box.querySelector('.' + cls); if (b) b.focus();
     };
     r.klick = function (ev) { r.klicks++; r.frei = !(ev.target && ev.target.closest && ev.target.closest('#appnav, #mnLogo, .spaeter-k, .ac-spaeter')); };

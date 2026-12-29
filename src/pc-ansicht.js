@@ -170,6 +170,8 @@ var PcAnsicht = (function () {
     ctx = c; var M = window.MutationObserver, app = $('app'); if (!app || !M) return;
     new M(planen).observe(app, { attributes: true, attributeFilter: ['data-ansicht', 'class', 'lang'] }); new M(planen).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     ['schritte', 'cards'].forEach(function (id) { if ($(id)) new M(planen).observe($(id), { childList: true }); }); if ($('cards')) { $('cards').addEventListener('toggle', aufgeklappt, true);
+      // Liste links, Karte rechts: Die gewählte Karte ist immer offen. Ein Klick auf ihren Kopf klappte sie zu, und beim nächsten Zeichnen ging sie von selbst wieder auf (Fund 29.12.2026, Test [pc-karte-offen])
+      $('cards').addEventListener('click', function (e) { var u = e.target.closest && e.target.closest('summary'), d = u && u.parentNode; if (d && d.classList.contains('karte') && $('pcErg') && !$('pcErg').hidden && app.classList.contains('pc-liste-an') && d.closest('article') === karte(gewaehlt) && d.open && !e.target.closest('a, button')) e.preventDefault(); });
       // „Jetzt angeben“ an einer Karte im Arbeitsplatz: Das Feld steht im Fragebogen, der erst aufgehen muss
       $('cards').addEventListener('click', function (e) { var k = e.target.closest && e.target.closest('[data-angeben]'); if (!k || alleFragen || !(zweisprachig(app, ctx.ansicht()) || (!$('pcErg').hidden && beraterErg(app, ctx.ansicht()))) || window.Schritte.weg() !== 'alles') return; e.preventDefault(); e.stopPropagation(); springe(k.getAttribute('data-angeben'), k.getAttribute('data-felder').split(' ')); }, true); }
     // Einstellungen aus dem Menü: Rückweg merken (src/design.js)

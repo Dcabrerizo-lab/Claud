@@ -100,7 +100,8 @@ var Navigation = (function () {
   // einmal einsetzen, beim Weg über Menü oder Logo vergessen (Fund 28.12.2026, Test [erg-rueckweg])
   var quer = {};
   function merkeQuer(cur, e) { if (!klick || zurueckLauf || e.pfad === cur.pfad) return; if (!klick.frei) quer = {}; else if (klick.pfad === cur.pfad) quer[cur.pfad] = klick; }
-  function querZurueck(von) { blattZurueck(von); var p = ebene().pfad, s = quer[p]; if (p === von || !s) return; delete quer[p]; stelle(s); }
+  // schon: Der Verlauf hat die Stelle eben selbst gesetzt (aus einer tieferen Ebene zurück). Die quer gemerkte ist dann älter und rollte sonst wieder nach oben (Fund 29.12.2026)
+  function querZurueck(von, schon) { blattZurueck(von); var p = ebene().pfad, s = quer[p]; if (p === von || !s) return; delete quer[p]; if (!schon) stelle(s); }
   function gleich(a, b) { return a && b && a.pfad === b.pfad && a.tiefe === b.tiefe; }
 
   // Stand der App mit dem Verlauf abgleichen. nachVor: nach Vorwärts nicht zurückspringen, nur ersetzen.
@@ -158,8 +159,8 @@ var Navigation = (function () {
       var schritte = k - n > 1 && Date.now() - neuUm < 400 ? k - n - 1 : k - n, alt = st[n], jetzt = ebene(), von = jetzt.pfad, offen = klick && klick.frei && klick.pfad === st[k].pfad && jetzt.tiefe > st[k].tiefe ? klick : null; /* offen: Schritt noch gar nicht vermerkt */
       k = n; st[n] = { pfad: s.p, tiefe: s.t };
       for (var i = 0; i < schritte; i++) if (!eineEbeneHoch()) break;
-      if (alt && alt.stelle && ebene().pfad === alt.pfad) { st[n].stelle = alt.stelle; stelle(alt.stelle); }
-      zurueckLauf = true; try { abgleich(false); } finally { zurueckLauf = false; } querZurueck(von); if (offen && ebene().pfad === offen.pfad) stelle(offen);
+      var nr = stelle.nr; if (alt && alt.stelle && ebene().pfad === alt.pfad) { st[n].stelle = alt.stelle; stelle(alt.stelle); }
+      zurueckLauf = true; try { abgleich(false); } finally { zurueckLauf = false; } querZurueck(von, stelle.nr !== nr); if (offen && ebene().pfad === offen.pfad) stelle(offen);
     } else if (n > k) {
       k = n; st[n] = { pfad: s.p, tiefe: s.t };
       if (app.vor) try { app.vor(String(s.p).replace(BLATT, '').replace(STUFE, '')); } catch (x) { /* Ebene nicht mehr da */ }
@@ -174,7 +175,7 @@ var Navigation = (function () {
   function zurueck() {
     if (!app) return false;
     var von = ebene().pfad; if (!eineEbeneHoch()) return false;
-    zurueckLauf = true; try { abgleich(false); } finally { zurueckLauf = false; } querZurueck(von);
+    var nr = stelle.nr; zurueckLauf = true; try { abgleich(false); } finally { zurueckLauf = false; } querZurueck(von, stelle.nr !== nr);
     return true;
   }
 

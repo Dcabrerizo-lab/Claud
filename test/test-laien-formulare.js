@@ -5,6 +5,7 @@
 //  - frage-doppelt: Passt eine Antwort nicht zu einer anderen Angabe, steht dieselbe Frage nie zweimal auf einer Seite; gefragt wird sie danach, mit Grund
 //  - stimmt-zurueck: Nach dem Bestätigen zurück zu „Stimmt alles?“: Die Angaben stehen wieder da
 //  - erstellt-liste: Erstelltes steht unter „Meine Anträge“, auch ohne Wahl in der Mappe
+/* global document */
 'use strict';
 const path = require('path'), { JSDOM } = require('jsdom'), SRC = path.join(__dirname, '..', 'src'), dom = new JSDOM('<div id="z"></div>', { url: 'https://localhost/' }); global.window = dom.window; global.document = dom.window.document; dom.window.scrollTo = () => {};
 let n = 0, rot = 0; const ck = (t, ok, info) => { n++; if (!ok) { rot++; console.log('FAIL [laien-formulare] ' + t + (info === undefined ? '' : ' -> ' + JSON.stringify(info).slice(0, 600))); } }, z = document.getElementById('z'), txt = (e) => (e ? e.textContent : '');

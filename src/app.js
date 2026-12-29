@@ -4495,6 +4495,7 @@
   }
   function zurueckSchritt() {
     var a = aktAnsicht, b;
+    if (sucheRueck && navEbene().pfad.indexOf(sucheRueck) !== 0) sucheRueck = ''; // schon woanders: Der Suchtreffer ist vorbei. Sonst führte „Zurück“ später von derselben Seite ins Such-Fenster (Fund 29.12.2026, Test [suche-rueck])
     if (sucheRueck && navEbene().pfad === sucheRueck) { sucheZurStart(); return true; } // von einem Suchtreffer: Zurück führt zur Startseite mit offenem Such-Fenster
     if (paRueck && a === paRueck && (a !== 'pflegestart' || pu.schritt === 'liste')) { if (a === 'briefe') briefOeffnen(null); paErgebnisZeigen(); return true; } // Unterseite der Pflege-Ergebnisseite
     if (a === 'pflege') { b = document.querySelector('#pflegeAssist .pa-zur'); if (b) b.click(); else paVerlassen(); return true; }
