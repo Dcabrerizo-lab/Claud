@@ -88,7 +88,10 @@ async function lauf(browser, lage, breite) {
   const stelleMerken = async (d) => Object.assign(d, { y0: null, top0: null, hoch0: null }, await page.evaluate(() => window.__kzStelle).catch(() => null)); // null = nicht gemessen
   const klick = async (d) => {
     fragen = 0;
-    if (!(await page.evaluate(KLICK.finde, d))) return '';
+    if (!(await page.evaluate(KLICK.finde, d))) { // Punkt hinter „Weitere anzeigen“ derselben Liste: erst aufklappen
+      if (!(await page.evaluate((kn) => { const p = (/af-id=([^#\]]*#[^:\]]*(?::[^:\]]*)*):[^:\]]*$/.exec(kn || '') || [])[1], b = p && [...document.querySelectorAll('#aw [data-af-id]')].find((x) => x.getAttribute('data-af-id') === p + ':weitere' && x.getClientRects().length); if (b) b.click(); return !!b; }, d.kn))) return '';
+      await ruhe(); if (!(await page.evaluate(KLICK.finde, d))) return '';
+    }
     const l = page.locator('[data-fv="1"]').first(); await l.scrollIntoViewIfNeeded({ timeout: 800 }).catch(() => {}); d.schon = await l.evaluate((x) => x.getAttribute('aria-pressed') === 'true' || !!x.checked).catch(() => false); await page.evaluate((id) => { window.__kzStelle = null; if (id === 'loeschJa') window.__SOLO_FRISCH__ = true; }, d.id); // Löschen wie in der echten App: danach ist ein leerer Vorgang offen (src/vorgaenge.js sitzung)
     try { await l.click({ timeout: 1200 }); await stelleMerken(d); return 'ja'; } catch (e) { if (!(await l.count())) { await stelleMerken(d); return 'ja'; } try { await l.evaluate((x) => x.click()); await stelleMerken(d); return 'verdeckt'; } catch (x) { return ''; } }
   };
@@ -107,16 +110,18 @@ async function lauf(browser, lage, breite) {
     if (!d.schon && (await gewaehlt(d)) === false && !(TABELLE.antwortAnders || []).some((a) => new RegExp(a.knopf).test(name(d)))) fund('Antwort: Zurück', x.key, d, 'Antwort steht noch da', 'nicht mehr ausgewählt');
   };
   const seiten = new Map(), reihe = [], gesehen = new Map(), bekannt = new Map(), weg0 = L.nur ? new RegExp(L.nur) : null, erste = new Map(); // erste: Seiten, die direkt von der ersten abgehen
-  // Hälfte einer Lage (test/klick-lagen.js haelfte): feste Zuordnung nach dem Namen der Seite, in beiden Läufen gleich; der Startwert verteilt die großen Seiten (Ergebnis, Anträge, Briefe, Ordner) gleichmäßig
-  const andere = (seite, weg) => { if (L.haelfte === undefined) return false; if (weg.length === 1) erste.set(seite, [...seite].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 4485) % 2); return erste.has(seite) && erste.get(seite) !== L.haelfte; };
+  // Teil einer Lage (test/klick-lagen.js haelfte, teile): feste Zuordnung nach dem Namen der Seite, in allen Läufen gleich; der Startwert verteilt die großen Seiten (Ergebnis, Anträge, Briefe, Ordner) gleichmäßig
+  const andere = (seite, weg) => { if (L.haelfte === undefined) return false; if (weg.length === 1) erste.set(seite, [...seite].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 519) % L.teile); return erste.has(seite) && erste.get(seite) !== L.haelfte; };
   const holen = async (seite) => (await page.evaluate(KLICK.elemente)).map((d) => (d.global && / :/.test(seite) && !/^(#(mn|nav|ap|pc)|\[ansicht=)/.test(kurz(d)) ? Object.assign(d, { global: false }) : d)); // Ein Antrag liegt außerhalb der Ansichten: Seine Knöpfe gehören zu dieser Seite, nicht zu jeder
   // Seiten in einem Antrag klicken die Lagen „ende-…“ ganz durch; sonst nur die erste, auf der man landet (sonst ginge jede Lage durch alle 20 Anträge)
   const nurKurz = (seite, von) => !/^ende-/.test(lage) && / :/.test(seite) && / :/.test(von || '');
-  const merke = async (weg, o, von, tief = 0) => { const els = await holen(o.seite); const x = { key: o.seite, tief, weg, els, o, von, ueber: weg.length ? kurz(weg[weg.length - 1]) : '' }; /* ueber: Knopf, der hierher führte */ seiten.set(o.seite, x); if (process.env.KZ_SEITEN) console.log('   Seite ' + weg.length + ' ' + o.seite + (andere(o.seite, weg) ? ' (andere Hälfte)' : '')); if (!weg.length || (!andere(o.seite, weg) && (!weg0 || weg0.test(o.seite)) && !nurKurz(o.seite, von))) reihe.push(x); bekannt.set(o.seite, new Set(els.map(name))); return x; };
+  const merke = async (weg, o, von, tief = 0) => { const els = await holen(o.seite); const x = { key: o.seite, tief, weg, els, o, von, ueber: weg.length ? kurz(weg[weg.length - 1]) : '' }; /* ueber: Knopf, der hierher führte */ seiten.set(o.seite, x); if (process.env.KZ_SEITEN) console.log('   Seite ' + weg.length + ' ' + o.seite + (andere(o.seite, weg) ? ' (anderer Teil)' : '')); if (!weg.length || (!andere(o.seite, weg) && (!weg0 || weg0.test(o.seite)) && !nurKurz(o.seite, von))) reihe.push(x); bekannt.set(o.seite, new Set(els.map(name))); return x; };
   // Dieselbe Seite zeigt nach dem Klick neue Knöpfe (aufgeklappt, gewählt, nächster Schritt): auch die kommen dran, jeder einmal
   let bisher = []; // Antworten, die auf dieser Seite seit dem letzten Aufbau schon gewählt sind: Manche Knöpfe gibt es nur mit ihnen zusammen
   const mehr = async (x, d) => { const da = bekannt.get(x.key), els = (await holen(x.key)).filter((e) => !e.global && !da.has(name(e))); els.forEach((e) => da.add(name(e))); if (els.length && !(/ :/.test(x.key) && !/^ende-/.test(lage)) && x.tief < (L.tiefe ? L.tiefe + 1 : TIEFE)) reihe.push({ key: x.key, tief: x.tief + 1, weg: [...x.weg, ...bisher, d], els, o: x.o, von: x.von }); };
   const hin = async (x) => { bisher = []; await neu(); for (const d of x.weg) { if (!(await klick(d))) return false; await ruhe(); } return (await O()).seite === x.key; };
+  // Ohne Wirkung zählt erst, wenn derselbe Klick auf der frisch aufgebauten Seite wieder nichts bewirkt (ein Neuzeichnen im selben Moment ist kein toter Knopf)
+  const nochmal = async (x, d) => { if (!(await hin(x))) return false; const a = await page.evaluate(spur); if (!(await klick(d))) return false; await ruhe(); const b = await page.evaluate(spur); return a.text !== b.text || a.kl !== b.kl || a.aus !== b.aus || a.feld !== b.feld; };
   await neu(); await merke([], await O());
   for (let i = 0; i < reihe.length; i++) {
     const x = reihe[i]; zahl.seiten++;
@@ -124,7 +129,7 @@ async function lauf(browser, lage, breite) {
     const kenn = (d, e) => (d.global ? 'global|' : x.key.replace(/ :.*$/, (m) => m.replace(/\/.*/, '')) + '|') + (e && e.gruppe ? '=' + e.nr : kurz(d));
     const istFeld = (d, e) => !(L.voll === true || (L.voll && new RegExp(L.voll).test(x.key + ' · ' + kurz(d)))) && e && /^(macht|waehlt)$/.test(e.art) && !d.global && (e.nr < 0 || /^(leistungen|briefe\/|pflege)/.test(x.key)) && !/mappe| :/.test(x.key);
     // Jeder verschiedene Knopf einmal (David 28.12.2026): auch jeder Eintrag einer Liste, jede Antwort, jeder von mehreren gleich benannten. Antworten im Check in den Lagen „voll“, im Antrag in „ende-…“, sonst nur zwei Vertreter
-    const einzeln = (d) => !d.global && !ausnahme(x.key, d) && (/ :/.test(x.key) ? /^ende-/.test(lage) : !/leistungen\/sf-/.test(x.key) || L.voll === true) && !gesehen.has('1|' + einzelKey(x.key, d));
+    const einzeln = (d) => !d.global && !ausnahme(x.key, d) && (/ :/.test(x.key) ? /^ende-/.test(lage) || (/ :formulare\/Deine/.test(x.key) && /^(check|berater1)$/.test(lage)) || (lage === 'antrag' && /#(familienstand|neben):/.test(kurz(d))) : !/leistungen\/sf-(?!ergebnis)/.test(x.key) || L.voll === true) && !gesehen.has('1|' + einzelKey(x.key, d));
     // warum nicht geklickt: '' = klicken. „gleich“ = derselbe Knopf wurde in dieser Lage schon oft genug wirklich geklickt; „feld“ = nur in den Lagen „voll“
     const lass = (d, e) => (d.extern ? 'extern' : istFeld(d, e) ? 'feld' : e && e.art === 'nicht' ? 'nicht' : (gesehen.get(kenn(d, e)) || 0) >= (d.global ? 3 : 2) && !einzeln(d) ? 'gleich' : '');
     const zeig = (d, e, status) => { const z = { seite: x.key, knopf: name(d), kenn: kenn(d, e), einzel: einzelKey(x.key, d), status, kl: d.kl, art: d.art, href: d.href, global: d.global }; if (SAMMELN) liste.push(z); return z; };
@@ -162,7 +167,7 @@ async function lauf(browser, lage, breite) {
         if (e.oben && !new RegExp(e.oben, 'u').test(o.vorn)) fund('Stelle', x.key, d, e.oben, o.vorn);
         if (e.h === '$' && !(o.seite === x.key && nach.meldung && e.k === '.aw-thema') /* Thema braucht erst eine Antwort hier: Die Seite sagt, was fehlt */) { const soll = d.text.replace(/\u00ad/g, '').replace(/: Alle$/, '').replace(/^(ändern|ansehen|Erklärung:|Ändern:) /, '').replace(/ ›$/, '').replace(/\s*\(\d+\)$/, ''), teil = soll.split(': '); if (!o.h.some((t) => t.includes(soll.slice(0, 40)) || (teil[1] && t.includes(teil[1])))) fund('Überschrift', x.key, d, soll, o.h.slice(0, 6).join(' / ')); }
         else if (e.h && !o.h.some((t) => new RegExp(e.h, 'iu').test(t))) fund('Überschrift', x.key, d, e.h, o.h.slice(0, 6).join(' / '));
-        if (gleich && o.seite === x.key && !e.wirkungslos && !d.schon /* schon gewählt */) fund('ohne Wirkung', x.key, d, 'etwas passiert', 'nichts');
+        if (gleich && o.seite === x.key && !e.wirkungslos && !d.schon /* schon gewählt */ && !(await nochmal(x, d))) fund('ohne Wirkung', x.key, d, 'etwas passiert', 'nichts');
         if (e.aus && nach.aus === basis.aus) fund('ohne Wirkung', x.key, d, e.aus, 'nichts gespeichert, gedruckt, geteilt oder kopiert');
         if (e.leer ? o.vorgang !== vor.vorgang && LAGE_NAMEN.test(o.vorgang) : !e.vorgang && o.vorgang !== vor.vorgang) fund('Vorgang', x.key, d, e.leer ? 'nach dem Löschen kein anderer Vorgang offen' : 'Vorgang „' + vor.vorgang + '“ bleibt offen', '„' + o.vorgang + '“');
         const alt = texte.get(d.text); if (d.text && alt && alt.ziel !== o.seite && !e.gruppe && !alt.gruppe) fund('gleiche Beschriftung', x.key, d, alt.ziel, o.seite); if (d.text && !alt) texte.set(d.text, { ziel: o.seite, gruppe: e.gruppe });

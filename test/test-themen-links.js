@@ -23,6 +23,7 @@ for (const T of Object.values(tabellen)) for (const spaeter of [false, true]) {
   for (let i = 0; i < 60 && !/^(angaben|schluss|liste|ende)/.test(F.seite()); i++) {
     seiten++; const g = themen(), alle = g.map((l) => l.map((b) => glatt(b.textContent)));
     alle.forEach((l) => l.forEach((t, k) => { if (l.indexOf(t) !== k) doppelt.add(t); })); if (alle.length > 1) alle[1].forEach((t) => { if (alle[0].includes(t) && glatt(($$('.aw-themen > div > p')[1] || {}).textContent) === 'Du') doppelt.add(t + ' (Allgemein und Du)'); });
+    { const kopf = $$('.aw-themen > div > p').map((x) => glatt(x.textContent)), j = kopf.indexOf(T.name); if (j >= 0) alle[j].forEach((t) => { if (alle.some((l, k) => k !== j && l.includes(t))) doppelt.add(t + ' (allgemein und bei einer Person)'); }); }
     if (F.seite() !== 'haushalt') {
       chips().slice(0, 3).forEach((b) => { const x = $$('[data-af-id]').find((y) => y.getAttribute('data-af-id') === b.getAttribute('data-af-id')); if (x) klick(x); });
       const stand = JSON.stringify(akte), seite = F.seite(), titel = h2(), wahl0 = gedrueckt(), ziele = themen().flat().filter((b) => !b.hasAttribute('aria-current')).map((b) => glatt(b.textContent)).filter((t) => !probiert.has([seite, wahl0, t].join('|'))).slice(0, 2); ziele.forEach((t) => probiert.add([seite, wahl0, t].join('|'))); /* jede Lage einmal */
