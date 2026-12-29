@@ -8135,8 +8135,8 @@
   {
    "id": "af-pflegegrad-antrag",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Antrag auf Pflegegrad: kein halbes Schreiben, jede offene Frage gemeldet; Absender und versicherte Person nie vertauscht; Grund für schnelle Begutachtung nie erfunden; Gesundheitsangaben aus anderen Bereichen nie übernommen; Konto nur bei der Person, der es gehört; wer für eine andere Person unterschreibt (Vormund, Vollmacht, Betreuung), wird gefragt und nie als Person 1 angenommen",
-   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "pruefung": "Haushaltsakte → Antrag auf Pflegegrad: kein halbes Schreiben, jede offene Frage gemeldet; Absender und versicherte Person nie vertauscht; Grund für schnelle Begutachtung nie erfunden; Gesundheitsangaben aus anderen Bereichen nie übernommen; Konto nur bei der Person, der es gehört; wer für eine andere Person unterschreibt (Vormund, Vollmacht, Betreuung), wird gefragt und nie als Person 1 angenommen; Rechtsstand je Stichtag 31.12.2026/01.01.2027 (Entlastungsbetrag und Heim bei Pflegegrad 1 nur Bestand, nur häusliche Pflege) und kein Hinweis widerspricht einem anderen (38.100 Fälle)",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot); Rechtsprüfung 29.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [

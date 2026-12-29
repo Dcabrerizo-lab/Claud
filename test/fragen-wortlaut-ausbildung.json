@@ -8,6 +8,7 @@
   "kasse": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"Empfänger: Pflegekasse bei dieser Krankenkasse","frage":"Bei welcher Krankenkasse ist Leo?"},
   "art": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"erster Pflegegrad, Höherstufung oder Leistung bei vorhandenem Pflegegrad","frage":"Worum geht es bei dem Antrag für Leo?"},
   "pflegegrad": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"vorhandener Pflegegrad, nur beim Antrag auf die Leistung","frage":"Welchen Pflegegrad hat Leo?"},
+  "pg1Bestand": {"vordruck":"§ 144 Abs. 8 SGB XI (Fassung ab 01.01.2027)","bedeutung":"Pflegegrad 1 am 31.12.2026: davon hängt der Entlastungsbetrag ab","frage":"Hatte Leo den Pflegegrad 1 schon am 31. Dezember 2026?"},
   "versicherung": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"soziale oder private Pflegeversicherung","frage":"Wie ist Leo krankenversichert?"},
   "gesetzlich": {"vordruck":"Hauptantrag Jobcenter Nr. 76","bedeutung":"gesetzlich pflicht-, freiwillig- oder familienversichert","frage":"Ist Leo in der gesetzlichen Krankenversicherung?"},
   "vnr": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"Versichertennummer","frage":"Welche Versichertennummer hat Leo?"},
