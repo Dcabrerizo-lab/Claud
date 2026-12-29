@@ -41,7 +41,7 @@ module.exports = {
   berater1: { bauen: (s, S) => auf(s, S, { lizenz: true, speicher: vorgaenge([['Fall Mira', mitAntrag()]]) }) },
   berater3: { bauen: (s, S) => auf(s, S, { lizenz: true, speicher: DREI() }) },
   // im geöffneten Fall, ab dort alle Reiter
-  fall: { voll: '@|^einst/fach|#elSelbst', bauen: (s, S) => auf(s, S, { lizenz: true, speicher: DREI() }), danach: fall('Fall Mira') },
+  fall: { voll: '@|^einst/fach|#elSelbst|#nk-(mitpruefen|ew-mach)', bauen: (s, S) => auf(s, S, { lizenz: true, speicher: DREI() }), danach: fall('Fall Mira') },
   // „Mit Klient ansehen“ aus einem Fall heraus (ein Fall: ohne Hinweis)
   klient: { bauen: (s, S) => auf(s, S, { lizenz: true, speicher: vorgaenge([['Fall Mira', mitAntrag()]]) }), breiten: [1366], danach: async (s) => { await fall('Fall Mira')(s); await los(s, '#apKlient'); await s.page.waitForTimeout(400); } } // testguete: ok Lage herstellen, danach wird der Zustand geprüft
 };
