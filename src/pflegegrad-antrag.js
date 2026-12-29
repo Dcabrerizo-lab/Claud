@@ -114,7 +114,7 @@ var PflegegradAntrag = (function () {
       if (l.indexOf('entl') >= 0) s.push((ohneE.length ? 'Auch der ' : 'Der ') + 'Entlastungsbetrag' + (ges ? ' (§ 45b SGB XI)' : '') + ' soll genutzt werden. Bitte teilen Sie mir mit, wie ich die Belege einreiche.' + (pg1Neu(g, tag) ? ' Pflegegrad 1 bestand schon am 31.12.2026. Bitte teilen Sie mir auch mit, wie lange der Entlastungsbetrag noch möglich ist.' : ''));
       s.push('Der Pflegegrad soll gleich bleiben. Eine Höherstufung beantrage ich nicht.');
       if (g.wo !== 'zuhause') s.push((v ? n + ' ist zurzeit ' : 'Ich bin zurzeit ') + WO[g.wo] + (g.wo === 'heim' ? ': ' + txt(g.heimAnschrift) : '') + '.');
-      s.push('Bitte bestätigen Sie mir den Eingang dieses Schreibens und schicken Sie mir ' + (ges ? 'den Bescheid.' : 'Ihre Entscheidung.'));
+      s.push('Bitte bestätigen Sie mir den Eingang dieses Schreibens' + (!ohneE.length && l[0] !== 'offen' ? '.' : ' und schicken Sie mir ' + (ges ? 'den Bescheid.' : 'Ihre Entscheidung.'))); // nur Entlastungsbetrag: kein Antrag, also kein Bescheid
     } else {
     s.push('hiermit beantrage ich ' + fuer + (ges ? 'Leistungen der sozialen Pflegeversicherung nach dem SGB XI' : 'Leistungen aus der privaten Pflegepflichtversicherung') + (hoeher ? ' und die Einstufung in einen höheren Pflegegrad.' : ' und die Feststellung des Pflegegrades.'));
     s.push(l[0] !== 'offen' ? 'Gewünscht: ' + l.map(function (k) { return LEISTUNG[k]; }).join(', ') + '.' : 'Welche Leistungen gewünscht sind, teile ich nach der Entscheidung mit. Bitte beraten Sie mich dazu.');
