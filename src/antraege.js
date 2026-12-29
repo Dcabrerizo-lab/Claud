@@ -36,6 +36,7 @@ var Antraege = (function () {
   };
   // Stelle für die Frist „Widerspruch“ (Wort im Titel, src/fristen.js); unbekannt → allgemeines Wort „Widerspruch, Einspruch oder Klage“
   // Bescheide nach Landes-VwVfG (Landesbehörde): Widerspruchsfrist vorsichtig mit 3 Tagen Postlauf (FristenOrdner.bekanntgabe, post: 3)
+  var MIT_ANTRAG = ['ggeld', 'wohngeld', 'kiz', 'kindergeld', 'uvg', 'but', 'wbs', 'gsa', 'elterngeld', 'bafoeg', 'pflege', 'pflegeplus', 'lpg', 'rundfunk', 'alg1', 'ausweis', 'asylblg'], ZWEIT = { gsa: 'hlu', bafoeg: 'bab' };
   var LAND_VWVFG = ['wbs', 'rundfunk'];
   var STELLE = { ggeld: 'jc', wohngeld: 'wg', kiz: 'fk', pflege: 'pk', pflegeplus: 'pk', gsa: 'sa', hlu: 'sa' };
   // Leistungen mit Bescheid-Prüfung unter „Brief prüfen“ (erweiterungen/vorschau.js): Antrag → Teil der Prüfung
@@ -141,6 +142,8 @@ var Antraege = (function () {
       out.push({ id: id, e: e || { s: altAb ? 'ab' : 'vor', ab: null, bescheid: null, wid: null }, eigen: !!e });
     });
     Object.keys(daten.a).forEach(function (id) { if (!da[id]) { da[id] = true; out.push({ id: id, e: daten.a[id], eigen: true }); } });
+    // Mit SoLo erstellt, aber nicht in der Mappe gewählt (Laientest 29.12.2026: Der Wohnberechtigungsschein fehlte, Test [laien-formulare]). hlu und bab teilen sich den Antrag mit gsa und bafoeg
+    MIT_ANTRAG.forEach(function (id) { if (da[id] || (ZWEIT[id] && da[ZWEIT[id]])) return; var x = { id: id, e: { s: 'vor', ab: null, bescheid: null, wid: null }, eigen: false }; if (fertig(x)) { da[id] = true; out.push(x); } });
     return out;
   }
   function name(id) { try { return ctx.name ? ctx.name(id) : id; } catch (x) { return id; } }

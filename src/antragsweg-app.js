@@ -154,15 +154,16 @@ var AntragswegApp = (function () {
   // Kurzantrag: nur, solange noch ein Kind im Haushalt steht
   function kizLaeuft(a) { var l = (a || {}).personen || []; if (l.length && !l.some(function (p) { return p.rolle === 'kind' && !p.lebtWoanders; })) return false; return (ctx.laeuft ? ctx.laeuft() : []).indexOf('kiz') >= 0 || ((a || {}).kiz || {}).laeuft === 'ja'; }
   // ---------- „Formulare jetzt ansehen“ (src/formulare-seite.js): alle gewählten Anträge auf einer Seite. Kein Antrag, deshalb nicht in ANTRAEGE ----------
-  var PAKET = { paket: true, stelle: 'des Amts', modul: function () { return FormulareSeite; } }, paketIds = null, kisten = {};
+  var PAKET = { paket: true, stelle: 'des Amts', modul: function () { return FormulareSeite; } }, paketIds = null;
   function tabelleZu(id) { return id === 'ggeld' ? FragenHauptantrag : ANTRAEGE[id].tabelle(); }
   function paketStarten(akte, meins) {
     var ids = [], moeglich = [], zeig = {}, laufen = ctx.laeuft ? ctx.laeuft() : [], nimm = function (id, l) { var x = AUCH[id] || id; if (!ANTRAEGE[x] || ids.indexOf(x) >= 0 || moeglich.indexOf(x) >= 0 || !hierMoeglich(x, akte)) return; zeig[x] = id; l.push(x); }; (paketIds || []).forEach(function (x) { nimm(x, ids); });
-    (ctx.passend() || []).forEach(function (x) { nimm(x.id, x.level === 'ja' && !paketIds && laufen.indexOf(x.id) < 0 ? ids : moeglich); }); if (!ids.length && !paketIds) { ids = moeglich; moeglich = []; }
+    var vorn = !paketIds && window.SoloMehr && SoloMehr.vorn ? SoloMehr.vorn() : [], kiste = kopie(akte.formularWahl) || {}; // vorn: im Ergebnis oben genannt. kiste: was die Person hier selbst an- und abgewählt hat, in der Akte gespeichert
+    (ctx.passend() || []).forEach(function (x) { nimm(x.id, (x.level === 'ja' || vorn.indexOf(x.id) >= 0) && !paketIds && laufen.indexOf(x.id) < 0 ? ids : moeglich); }); if (!ids.length && !paketIds) { ids = moeglich; moeglich = []; }
     var privat = lies(PRIVAT, privatOk), k = null, hilfs = ['kindergeld', 'uvg'].map(function (x) { return ANTRAEGE[x].tabelle(); }), jetzt = function () { return meins() && !!antrag && antrag.paket; };
     var zeichen = function () { return sonderzeichen(k) ? ctx.schrift() : Promise.resolve(null); };
     FormulareSeite.oeffnen(box, {
-      ids: ids, moeglich: moeglich, name: function (id) { return ctx.name(zeig[id] || id); }, tabelle: function (id) { return FragenVerzeichnis.tabelle(tabelleZu(id)); }, hilfstabellen: hilfs, akte: function () { return akte; }, gilt: jetzt, kiste: kisten[vgId] = kisten[vgId] || {}, kasten: function (e) { Antragsfragen.kasten(e); },
+      ids: ids, moeglich: moeglich, vorn: vorn.map(function (x) { return AUCH[x] || x; }), merken: function () { if (!jetzt()) return; akte.formularWahl = kopie(kiste); schreibe(AKTE, akte); }, konto: function (l) { if (jetzt()) paketKonto(l, akte, function (p) { k.privat = p || { personen: {} }; FormulareSeite.nochmal(); }); }, name: function (id) { return ctx.name(zeig[id] || id); }, tabelle: function (id) { return FragenVerzeichnis.tabelle(tabelleZu(id)); }, hilfstabellen: hilfs, akte: function () { return akte; }, gilt: jetzt, kiste: kiste, kasten: function (e) { Antragsfragen.kasten(e); },
       umgebung: function (T) { return { a: kopie(akte), privat: kopie(k.privat) || { personen: {} }, tag: heute(), land: wo(akte).land, form: formVon(akte, T.antrag) }; }, vordruckName: function (id, n) { return id === 'ggeld' ? (ANTRAEGE.ggeld.vordrucke[n] || [''])[0] : ANTRAEGE[id].vordruck(n)[0]; },
       fragen: function (l) {
         k = { akte: akte, speichern: function (a) { if (!jetzt()) return; schreibe(AKTE, a); AkteCheckApp.nachAntwort(); }, privat: lies(PRIVAT, privatOk) || privat, speichernPrivat: function (p) { if (!jetzt()) return; k.privat = kopie(p); schreibe(PRIVAT, p); }, tag: heute, vorgang: ctx.vorgang, kopf: true, eingebettet: function () { if (jetzt()) FormulareSeite.nachFrage(); }, check: ausDemCheck(ctx.check()), pdf: {} };
@@ -174,6 +175,11 @@ var AntragswegApp = (function () {
       antrag: function (id) { if (jetzt()) wechseln(id, 'formulare'); }, vorab: function (id) { var s = zeig[id] || id, war = startId, r = null; startId = s; try { r = vorabDaten(); } finally { startId = war; } return r ? { wann: r.wann, zeigen: function () { if (!jetzt()) return; startId = s; vorabZeigen(); } } : null; },
       abgleich: function (weiter) { return jetzt() && paketAbgleich(weiter); }, erzeugt: function (T, was, e) { if (jetzt()) erzeugtMerken(T, was, e); }
     });
+  }
+  // „Konto und Nummern auch eintragen lassen“ für alle beantworteten Anträge auf einmal: was der einzelne Antrag dort auch zeigt (Antragsfragen.kontoBrauch, Hauptantrag: alle Personen)
+  function paketKonto(tabellen, akte, weiter) {
+    var alle = akte.personen.map(function (p, i) { return i; }), b = { konto: false, steuer: [], geschlecht: [], kgnr: [] };
+    tabellen.map(function (T) { return T === FragenHauptantrag ? { konto: true, steuer: alle, geschlecht: alle } : Antragsfragen.kontoBrauch(T); }).forEach(function (x) { if (!x) return; b.konto = b.konto || x.konto; ['steuer', 'geschlecht', 'kgnr'].forEach(function (f) { (x[f] || []).forEach(function (i) { if (b[f].indexOf(i) < 0) b[f].push(i); }); }); }); konto(b, weiter);
   }
   // Steht im Check etwas anderes als in den Anträgen? Vor dem Speichern dieselbe Seite wie beim einzelnen Antrag (abgleich)
   function paketAbgleich(weiter) {
@@ -482,7 +488,7 @@ var AntragswegApp = (function () {
     var a = kopie(a0), pr = kopie(privat) || { personen: {} }, m = {}, k = function (x) { return x.vordruck + ':' + ((a.personen[x.person || 0] || {}).id || ''); }, t = ANTRAEGE[id]; pr.personen = pr.personen || {};
     if (!t.fragen) { Akte.formulare(a, tag).forEach(function (x) { if (/^(HA|WEP|KI|KDU|EK|VM)$/.test(x.vordruck)) m[k(x)] = JSON.stringify(Akte.eintraege(a, x.vordruck, x.person || 0, tag).concat(Akte.privatEintraege(a, pr, x.vordruck, x.person || 0, tag))); }); return m; }
     var T = t.tabelle(), N = FragenVerzeichnis.fuer(T), e = { a: a, privat: pr, tag: tag, land: wo(a).land, form: formVon(a, T.antrag) }; FragenVerzeichnis.lauf(T, a, tag, e.land);
-    var fo = N.formulare(e), bl = N.blatt(e); fo.forEach(function (x) { if (x.vordruck) m[k(x)] = JSON.stringify(N.eintraege(e, x)); }); m.blatt = JSON.stringify(bl || [m, fo.filter(function (x) { return !x.vordruck; }).map(function (x) { return N.eintraege(e, x); })]); /* Land ohne Datei: Das Blatt zeigt dieselben Einträge */ var b = N.schreiben(e); if (b.length) m.brief = JSON.stringify(b); return m;
+    var fo = N.formulare(e), bl = N.blatt(e); fo.forEach(function (x) { if (x.vordruck) m[k(x)] = JSON.stringify(N.eintraege(e, x)); }); var kopf = (a.personen || []).map(function (p, i) { return [p.vor, p.nach, p.geb].concat(i ? [] : [p.str, p.nr, p.plz, p.ort]); }); /* Name und Anschrift stehen im Antrag ohne Formular auch im Brief davor (Test [laien-formulare]) */ m.blatt = JSON.stringify([kopf, bl || [m, fo.filter(function (x) { return !x.vordruck; }).map(function (x) { return N.eintraege(e, x); })]]); /* Land ohne Datei: Das Blatt zeigt dieselben Einträge */ var b = N.schreiben(e); if (b.length) m.brief = JSON.stringify(b); return m;
   }
   // Eben erzeugt: Formulare (Liste aus formulare()) oder „blatt“/„brief“ (gedruckt); e: genau der Stand, der eingetragen wurde
   function erzeugtMerken(T, was, e) {
@@ -644,7 +650,7 @@ var AntragswegApp = (function () {
   // Vorgangswechsel, Löschen, Ansichtswechsel: Blatt zu, Angaben und Vordrucke vergessen (gespeichert ist schon alles)
   // vordruckeBehalten: nur die Ansicht wechselt, der Vorgang bleibt
   function zuruecksetzen(vordruckeBehalten) {
-    var war = offen(), app = $('app'), m = $('mappe'); mappeWar = false; zu(); if (!vordruckeBehalten) { kisten = {}; da = {}; daVon = null; gemerkt = null; }
+    var war = offen(), app = $('app'), m = $('mappe'); mappeWar = false; zu(); if (!vordruckeBehalten) { da = {}; daVon = null; gemerkt = null; }
     if (war && app && (!m || m.hidden)) app.classList.remove('pm');
     if (war && vordruckeBehalten) AkteCheckApp.nachAntrag(); // nur die Ansicht wechselt: derselbe Vorgang
   }

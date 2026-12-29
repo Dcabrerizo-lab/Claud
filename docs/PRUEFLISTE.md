@@ -1587,6 +1587,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Leere Formulare in der App: Oben steht vorher, von welchen Seiten SoLo holt; kommt ein Formular verspätet, springt nichts dazwischen (28.12.2026) | ✓ | `formulare-sofort` |
 | Beratung am PC: „Formulare jetzt ansehen“ im Reiter „Anträge“ öffnet den richtigen Fall, Zurück führt dorthin (28.12.2026) | ✓ | `ap-formulare` |
 | Vorauswahl der Formulare: Grundsicherungsgeld nie neben Kinderzuschlag oder Wohngeld, nichts gesperrt, Hinweis bei Unsicherem (Rechtsprüfung 28.12.2026) | ✓ | `formulare-vorwahl` |
+| Deine Formulare: „wird nachgereicht“ und Punkte von Hand vorher genannt, eigene Wahl bleibt nach Neuladen, dieselbe Frage nie zweimal auf einer Seite, Erstelltes steht unter „Meine Anträge“ (Laientest 29.12.2026) | ✓ | `laien-formulare` |
 | Ergebnis: kein doppelter Satz unter dem Hauptknopf, andere Leistung bleibt genannt (28.12.2026) | ✓ | `formulare-einstieg` |
 | Arbeitslosengeld: Meldefristen stehen im Blatt, auch wenn „Für wen?“ oder „gemeldet?“ offen oder veraltet ist (28.12.2026) | ✓ | `algantrag` |
 | Zurück im selben Augenblick wie eine neue Seite geht nur eine Ebene hoch (Fund 28.12.2026) | ✓ | `menue` |

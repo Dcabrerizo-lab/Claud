@@ -234,6 +234,11 @@ var AntragFertig = (function () {
     });
     function hoehe(z) { return Math.max(umbruch(nf, z[0], 10, BR * 0.43).length, umbruch(ff, z[1], 10, BR * 0.52).length) * 14 + 6; }
   }
-  return { LEISTUNG: LEISTUNG, TEXT: TEXT, NACH: NACH, GEHEIM: GEHEIM, LISTE: LISTE, OHNE_LISTE: OHNE_LISTE, FRAGEN_SATZ: FRAGEN_SATZ, SCHLUSS: SCHLUSS, stufe: stufe, bauen: bauen, pdf: pdf, geheim: geheim, unterlage: unterlage, vorab: vorab, vorabSetzen: vorabSetzen, STICHWORT: STICHWORT, stichwort: stichwort };
+  // Was in diesem Antrag „wird nachgereicht“ heißt → [Text]. Einzige Quelle für Bildschirm, Beiblatt und Zählung: dieselben Zeilen, die auch gedruckt werden (Laientest 29.12.2026, Test [laien-formulare])
+  function offen(d) {
+    var l = []; if (!d.nurBrief) (d.gruppen || []).forEach(function (g) { g.zeilen.forEach(function (z) { if (z[1] === NACH) l.push(g.titel + ': ' + z[0]); }); });
+    if (((d.brief || {}).absaetze || []).some(function (t) { return t.indexOf('Geburtsdatum: ' + NACH) === 0; }) && !l.some(function (t) { return /: Geburtsdatum$/.test(t); })) l.unshift('Geburtsdatum'); return l;
+  }
+  return { LEISTUNG: LEISTUNG, TEXT: TEXT, NACH: NACH, offen: offen, GEHEIM: GEHEIM, LISTE: LISTE, OHNE_LISTE: OHNE_LISTE, FRAGEN_SATZ: FRAGEN_SATZ, SCHLUSS: SCHLUSS, stufe: stufe, bauen: bauen, pdf: pdf, geheim: geheim, unterlage: unterlage, vorab: vorab, vorabSetzen: vorabSetzen, STICHWORT: STICHWORT, stichwort: stichwort };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = AntragFertig;

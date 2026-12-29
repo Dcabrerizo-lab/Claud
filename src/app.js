@@ -6982,6 +6982,11 @@
     var x = d && Weitergabe.schreibenOk(d) ? d.e.filter(function (y) { return y.art === art; })[0] : null;
     return x ? x.text : '';
   };
+  // Welche Leistungen das Ergebnis oben nennt („Am meisten bringt dir: Wohngeld und Kinderzuschlag“): der voraussichtliche Weg und die genannte Leistung. „Deine Formulare“ kreuzt sie an (src/antragsweg-app.js)
+  window.SoloMehr.vorn = function () {
+    if (!started || !lastOut) return []; var w = lastOut.wege, vor = wegVor(w), top = meistSatz(lastOut) ? meistTop(lastOut) : null;
+    return (vor ? w[vor] : []).concat(top && top.id ? [top.id] : []);
+  };
   function schreibenBald() { if (schreibenUhr) clearTimeout(schreibenUhr); schreibenUhr = setTimeout(schreibenMerken, 300); }
   document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('button')) schreibenBald(); }, true);
   document.addEventListener('input', function (e) { if (e.target && /-wid-text$/.test(e.target.id || '')) schreibenBald(); });

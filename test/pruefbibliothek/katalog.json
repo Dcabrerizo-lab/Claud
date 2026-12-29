@@ -10183,6 +10183,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "an-laien-formulare",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "„Deine Formulare“ und „Meine Anträge“ nach dem Laientest: jede Zeile „wird nachgereicht“ genannt, Zahl der Punkte von Hand, eigene Wahl bleibt nach Neuladen, oben Genanntes angekreuzt, dieselbe Frage nie zweimal auf einer Seite, „Stimmt alles?“ nach Zurück nicht leer, Erstelltes steht in der Liste [laien-formulare]",
+   "herkunft": "Laientest an der fertigen Datei 29.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-laien-formulare.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "rr-formulare-einstieg",
    "bereich": "Rechnen/Recht",
    "pruefung": "Kasten oben im Ergebnis: ein Hauptknopf „Formulare jetzt ansehen“; „Als Erstes: …“ entfällt nur, wenn es die Überschrift wiederholt, nie wenn es eine andere Leistung nennt [formulare-einstieg]",
