@@ -5,7 +5,7 @@
   "bb.t": "Emporte la décision (Bescheid). Il y a des délais. Ils sont indiqués à la fin de la décision. Vas-y donc rapidement.",
   "ant.beratung": "Va vite montrer la décision (Bescheid) à un service de conseil. Il y a des délais. Ils sont indiqués à la fin de la décision.",
   "fri.titel.bescheid": "Date concernant la décision ({stelle})",
-  "fri.vonBeratung": "Inscrit par ton service de conseil. Demande-lui ce qu’il faut faire d’ici là.",
+  "fri.vonBeratung": "Cette date est enregistrée. SoLo ne vérifie pas si elle est exacte. Demande vite à un service de conseil ce qu’il faut faire d’ici là.",
   "kw.schreiben.zu": "Lettre concernant la décision : {name}",
   "o.z.verfahren": "Tu as reçu une décision (Bescheid) ? Va vite la montrer à un service de conseil. Il la vérifie avec toi. Il y a des délais. Ils sont indiqués à la fin de la décision. Une demande envoyée au mauvais service est transmise et reste valable (§ 16 SGB I).",
   "o.t.ausweis.laeuft": "Ta demande est déjà en cours. Si la décision (Bescheid) ne convient pas, va vite la montrer à un service de conseil.",
@@ -14,7 +14,10 @@
   "o.hilfe.faq.falsch.a": "Vérifie d’abord tes réponses et modifie-les si nécessaire. Si tu n’es pas sûr(e), fais quand même la demande : l’administration examine ta situation réelle. Si la décision ne correspond pas à SoLo, va vite la montrer à un service de conseil. L’aide y est gratuite.",
   "o.kw.teil.schreiben": "Lettres",
   "o.kw.ft.schreiben": "Lettres ({n})",
-  "o.kw.schreiben.h": "Lettres de ton service de conseil",
+  "o.kw.schreiben.h": "Lettres enregistrées",
   "o.kw.teil.pSchreiben": "Sans nom ni adresse, les lettres ne sont pas transmises non plus – elles contiennent le nom et l’adresse.",
-  "o.pfl.ui.aktion.hoeher.text": "Demande à la caisse de soins (Pflegekasse)"
+  "o.pfl.ui.aktion.hoeher.text": "Demande à la caisse de soins (Pflegekasse)",
+  "ant.beratung.laeuft": "C’est déjà en cours. Demande à ton service de conseil comment la suite se passe.",
+  "o.kw.teil.pruefung": "Informations sur une décision ou un rapport de dépendance",
+  "o.ant.f.datum.t": "Facultatif."
 }

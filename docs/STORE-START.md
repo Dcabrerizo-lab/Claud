@@ -97,9 +97,9 @@ Quellen: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-Neu: SoLo füllt Anträge für dich aus, zum Beispiel für Grundsicherungsgeld, Kindergeld, Kinderzuschlag und Wohngeld. Deine Angaben gibst du nur einmal ein. Dazu ein neues, klares Design mit neuem Logo und einem Menü oben links.
+Neu: SoLo füllt Anträge für dich aus, zum Beispiel für Grundsicherungsgeld, Kindergeld, Kinderzuschlag und Wohngeld. Deine Angaben gibst du nur einmal ein. Dazu ein neues, klares Design mit neuem Logo und einem Menü oben links. Bescheide prüft SoLo nicht mehr: Geh damit zu einer Beratungsstelle.
 ```
-(227 Zeichen)
+(296 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 

@@ -5,7 +5,7 @@
   "bb.t": "Take the decision letter (Bescheid) with you. There are deadlines. They are stated at the end of the letter. So go there soon.",
   "ant.beratung": "Take the decision letter (Bescheid) to an advice centre soon. There are deadlines. They are stated at the end of the letter.",
   "fri.titel.bescheid": "Date for the decision letter ({stelle})",
-  "fri.vonBeratung": "Entered by your advice centre. Ask them what needs to be done by then.",
+  "fri.vonBeratung": "This date is saved. SoLo does not check whether it is right. Ask an advice centre soon what needs to be done by then.",
   "kw.schreiben.zu": "Letter about the decision: {name}",
   "o.z.verfahren": "Received a decision letter (Bescheid)? Take it to an advice centre soon. They will check it with you. There are deadlines. They are stated at the end of the letter. An application sent to the wrong office is passed on and still counts (§ 16 SGB I).",
   "o.t.ausweis.laeuft": "Your application is already in progress. If the decision does not seem right, take it to an advice centre soon.",
@@ -14,7 +14,10 @@
   "o.hilfe.faq.falsch.a": "First check your answers and change them if needed. If you are unsure, apply anyway: the office checks your real case. If your decision letter does not match SoLo, take it to an advice centre soon. Help there is free.",
   "o.kw.teil.schreiben": "Letters",
   "o.kw.ft.schreiben": "Letters ({n})",
-  "o.kw.schreiben.h": "Letters from your advice centre",
+  "o.kw.schreiben.h": "Saved letters",
   "o.kw.teil.pSchreiben": "Without name and address, no letters are sent either – they contain the name and address.",
-  "o.pfl.ui.aktion.hoeher.text": "Application to the care insurance fund (Pflegekasse)"
+  "o.pfl.ui.aktion.hoeher.text": "Application to the care insurance fund (Pflegekasse)",
+  "ant.beratung.laeuft": "This is already under way. Ask your advice centre what happens next.",
+  "o.kw.teil.pruefung": "Details about a decision letter or care report",
+  "o.ant.f.datum.t": "Optional."
 }

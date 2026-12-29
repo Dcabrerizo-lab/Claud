@@ -97,6 +97,7 @@ Alle Fragen oben gelten auch für sie. Dazu kommen diese Fragen (Einzelheiten in
 > 3. „Lange keine Antwort?“: Die App bietet nur noch einen Brief mit der Bitte um den Stand an, keine Untätigkeitsklage und kein Datum. In Ordnung?
 > 4. „Höherer Pflegegrad“: nur noch der normale Antrag bei der Pflegekasse ohne Begründung. In Ordnung?
 > 5. Die Pflegegrad-Einschätzung (Fragebogen, ohne Bescheid oder Gutachten) bleibt für alle. In Ordnung?
+> 6. Mit dem Update fällt die Bescheid-Prüfung für Ratsuchende weg. Müssen Käufer vorher informiert werden (Änderung digitaler Produkte, § 327r BGB)? Geplant ist ein Satz unter „Neuigkeiten“.
 
 Vorher rechnete die App einen *konkreten* Bescheid (Grundsicherungsgeld, Grundsicherung im Alter, Wohngeld, Kinderzuschlag, Nebenkostenabrechnung) nach,
 zeigte Abweichungen mit Paragraf und fügte sie als Begründung in einen Widerspruchsentwurf ein (`erweiterungen/bescheid-*.js`, `erweiterungen/widerspruch.js`).

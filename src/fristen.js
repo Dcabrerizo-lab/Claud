@@ -235,7 +235,9 @@ var FristenOrdner = (function () {
     if (typeof x.schluessel === 'string' && /^[a-z0-9-]{1,40}$/.test(x.schluessel)) e.schluessel = x.schluessel;
     if (/^[0-9a-f]{8}$/.test(x.brief || '')) e.brief = x.brief; // Prüfsumme des Briefs (briefSumme), nie der Text
     if (e.art === 'eigen' && !e.titel) return null;
-    var r = rechne(e); e.bis = r.bis; e.wort = r.wort;
+    // Ratsuchende: das gespeicherte Datum zeigen, nicht selbst rechnen (Prüfer 29.12.2026, Test [ohne-bescheid]); fehlt es, steht dort „offen“
+    var r = frei() || e.basis.fest ? rechne(e) : tagOderNull(x.bis) ? { bis: x.bis, wort: WORTE.indexOf(x.wort) >= 0 ? x.wort : 'gerechnet' } : { bis: null, wort: 'offen' };
+    e.bis = r.bis; e.wort = r.wort;
     return e;
   }
   // Laden mit Prüfung: Unbekanntes weg, erledigte nach 30 Tagen weg, höchstens 50 Einträge (zuerst erledigte kürzen, sonst die ältesten)
@@ -524,7 +526,7 @@ var FristenOrdner = (function () {
     var kopf = el('h3', 'fri-titel', titelVon(e)); kopf.setAttribute('data-eingabe', ''); art.appendChild(kopf); // Name von Nutzern: Notumbruch überlanger Wörter erlaubt (tools/bildvergleich.js)
     var z = el('p', 'fri-bis');
     // Abzeichen „Gerechnet“: aus dem Tag, an dem der Brief kam (Zugang/Erhalt), oder aus dem Datum des Briefs (Prüfrunde 6 F3)
-    var nur = !frei(), fremd = nur && e.art !== 'eigen'; // Ratsuchende: nur das Datum. Alles außer „eigen“ kommt von der Beratungsstelle; kein Rechenweg, kein neues Rechnen
+    var nur = !frei(), fremd = nur && e.art !== 'eigen'; // Ratsuchende: nur das Datum. Alles außer „eigen“ kommt von der Beratungsstelle oder aus einer früheren Version: neutraler Hinweis, kein Rechenweg, kein neues Rechnen
     var wt = wortErklaerung(e);
     var w = el('span', 'pill ' + PILL[e.wort], t('fri.wort.' + e.wort)); w.title = t(wt);
     if (e.bis) { var bb = el('b', null, t('fri.bis', { datum: datumText(e.bis), rest: restText(e.bis, h) })); z.appendChild(bb); z.appendChild(document.createTextNode(' ')); }

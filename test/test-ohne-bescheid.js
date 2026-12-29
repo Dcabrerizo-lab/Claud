@@ -22,7 +22,7 @@ const DATEN = {
   // Wohngeld: Bescheid da; Kinderzuschlag: Widerspruch (von der Beratungsstelle); Kindergeld: seit über sechs Monaten keine Antwort (Untätigkeit)
   'lotse.antraege': JSON.stringify({ v: 1, a: { wohngeld: { s: 'bescheid', ab: '2026-12-01', bescheid: '2027-02-05' }, kiz: { s: 'wid', ab: '2026-10-01', bescheid: '2027-01-08', wid: '2027-01-20' }, ggeld: { s: 'ab', ab: '2026-06-01' } } }),
   'lotse.fristliste': JSON.stringify({ v: 1, e: [{ id: 'f1', art: 'eigen', titel: 'Gespräch Schule', basis: { fest: '2027-02-20' }, neu: 5 }].concat(
-    [['wid', 'wg'], ['klage', 'jc'], ['ein', 'fk'], ['mb', null], ['vb', null]].map(([art, stelle], i) => ({ id: 'w' + i, art, stelle, basis: art === 'mb' || art === 'vb' ? { zugang: '2027-02-08' } : { datum: '2027-02-05' }, neu: 4 - i }))) }),
+    [['wid', 'wg'], ['klage', 'jc'], ['ein', 'fk'], ['mb', null], ['vb', null]].map(([art, stelle], i) => ({ id: 'w' + i, art, stelle, basis: art === 'mb' || art === 'vb' ? { zugang: '2027-02-08' } : { datum: '2027-02-05' }, bis: '2027-03-1' + i, wort: 'gerechnet', neu: 4 - i }))) }),
   'lotse.schreiben': JSON.stringify({ v: 1, e: [{ art: 'wg', text: 'Sehr geehrte Damen und Herren, Testschreiben.', datum: '2027-02-08' }] })
 };
 function starte(html, mem, hash) {
@@ -121,10 +121,17 @@ const AUSN = /^(st|bw|hilfe\.fach|set\.beratung|pl|az|sl|gs|ms|kc|ip|sb|pf\.tipp
 
   // ---------- 3. Unverändertes „Stand ändern“ behält den Stand der Beratungsstelle; bekommenes Schreiben bleibt lesbar ----------
   {
-    const A = starte(HTML, DATEN); await geladen(A); await warte(80); await hash(A, 'ordner'); check('Zeile Schreiben da', !!A.$('or-schreiben') && /Schreiben von deiner Beratungsstelle/.test(rein(A.$('or-schreiben').textContent)), A.$('or-schreiben') && A.$('or-schreiben').textContent);
+    const A = starte(HTML, DATEN); await geladen(A); await warte(80); await hash(A, 'ordner'); check('Zeile Schreiben da', !!A.$('or-schreiben') && /Gespeicherte Schreiben/.test(rein(A.$('or-schreiben').textContent)), A.$('or-schreiben') && A.$('or-schreiben').textContent);
     A.klick(A.$('or-schreiben')); await warte(40); check('Schreiben lesbar, Titel neutral', /Testschreiben/.test(text(A)) && /Schreiben zum Bescheid: Wohngeld/.test(text(A)) && !WORT.test(text(A)), text(A).slice(0, 300)); A.w.close();
     const C = starte(HTML, DATEN); await geladen(C); await warte(80); await hash(C, 'ordner'); C.klick(C.$('or-antraege')); await warte(30); C.klick(C.d.querySelector('#ant-kiz .ant-aendern-btn')); await warte(20);
-    C.d.querySelector('#ant-kiz form.ant-form').dispatchEvent(new C.w.Event('submit', { bubbles: true, cancelable: true })); await warte(30); check('ohne Änderung gespeichert: Stand Widerspruch bleibt', gespeichert(C).s === 'wid', gespeichert(C)); C.w.close();
+    C.d.querySelector('#ant-kiz form.ant-form').dispatchEvent(new C.w.Event('submit', { bubbles: true, cancelable: true })); await warte(30); check('ohne Änderung gespeichert: Stand Widerspruch bleibt', gespeichert(C).s === 'wid', gespeichert(C));
+    check('laufender Widerspruch: „Das läuft schon“ statt „Geh bald“', /Das läuft schon/.test(C.d.querySelector('#ant-kiz .ant-beratung').textContent) && /Geh mit dem Bescheid/.test(C.d.querySelector('#ant-wohngeld .ant-beratung').textContent));
+    C.klick(C.d.querySelector('#ant-kiz .ant-aendern-btn')); await warte(20); C.d.querySelector('#antDatum-kiz').value = '2027-01-07';
+    C.d.querySelector('#ant-kiz form.ant-form').dispatchEvent(new C.w.Event('submit', { bubbles: true, cancelable: true })); await warte(30); const ck = gespeichert(C); check('nur Bescheid-Datum geändert: Stand Widerspruch bleibt', ck.s === 'wid' && ck.bescheid === '2027-01-07' && ck.wid === '2027-01-20', ck); C.w.close();
+    // Gespeichertes Datum zeigen, nie selbst rechnen; ohne gespeichertes Datum „offen“ (Prüfer 29.12.2026)
+    const F1 = starte(HTML, Object.assign({}, DATEN, { 'lotse.fristliste': JSON.stringify({ v: 1, e: [{ id: 'g1', art: 'wid', stelle: 'jc', basis: { datum: '2027-02-05' }, bis: '2027-03-03', wort: 'gerechnet', neu: 2 }, { id: 'g2', art: 'wid', stelle: 'wg', basis: { zugang: '2027-02-08' }, neu: 1 }] }) })); await geladen(F1); await warte(80); await hash(F1, 'ordner'); F1.klick(F1.$('or-fristliste')); await warte(30);
+    check('Termin: gespeichertes Datum unverändert', /03\.03\.2027/.test(F1.$('fri-g1').textContent), F1.$('fri-g1').textContent); check('Termin ohne gespeichertes Datum: nichts gerechnet', !/\d\d\.\d\d\.2027/.test(F1.$('fri-g2').textContent), F1.$('fri-g2').textContent);
+    check('Termin: keine falsche Herkunft', !/Beratungsstelle eingetragen/.test(F1.$('fri-g1').textContent) && /prüft SoLo nicht/.test(F1.$('fri-g1').textContent)); F1.w.close();
   }
 
   // ---------- 4. Pflege-Einschätzung: kein Gutachten-Vergleich, Höherstufung über den Pflegeantrag ohne Schreiben mit Begründung; Beratungsstelle finden ----------

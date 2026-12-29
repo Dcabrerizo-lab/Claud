@@ -5,7 +5,7 @@
   "bb.t": "Nimm den Bescheid mit. Es gibt feste Fristen. Sie stehen am Ende vom Bescheid. Geh deshalb bald hin.",
   "ant.beratung": "Geh mit dem Bescheid bald zu einer Beratungs-Stelle. Es gibt feste Fristen. Sie stehen am Ende vom Bescheid.",
   "fri.titel.bescheid": "=",
-  "fri.vonBeratung": "Das hat deine Beratungs-Stelle eingetragen. Frag dort: Was muss ich bis dahin tun?",
+  "fri.vonBeratung": "Das Datum ist gespeichert. SoLo prüft das Datum nicht. Frag bald bei einer Beratungs-Stelle: Was muss ich bis dahin tun?",
   "kw.schreiben.zu": "=",
   "o.z.verfahren": "Hast du einen Bescheid bekommen? Geh damit bald zu einer Beratungs-Stelle. Dort prüft jemand den Bescheid mit dir. Es gibt feste Fristen. Sie stehen am Ende vom Bescheid. Hast du den Antrag beim falschen Amt abgegeben? Das Amt schickt ihn weiter. Der Antrag gilt trotzdem.",
   "o.t.ausweis.laeuft": "Dein Antrag läuft schon. Passt der Bescheid nicht? Dann geh damit bald zu einer Beratungs-Stelle.",
@@ -14,7 +14,7 @@
   "o.hilfe.faq.falsch.a": "Prüfe zuerst deine Angaben. Ändere sie, wenn etwas falsch ist. Bist du unsicher? Stell den Antrag trotzdem. Das Amt prüft deinen echten Fall. Passt dein Bescheid nicht zu SoLo? Geh damit bald zu einer Beratungs-Stelle. Die Hilfe dort kostet nichts.",
   "o.kw.teil.schreiben": "=",
   "o.kw.ft.schreiben": "=",
-  "o.kw.schreiben.h": "Schreiben von deiner Beratungs-Stelle",
+  "o.kw.schreiben.h": "=",
   "o.kw.teil.pSchreiben": "Name und Anschrift sind nicht dabei? Dann gehen auch keine Schreiben mit. Denn dort stehen Name und Anschrift.",
   "o.pfl.ui.aktion.hoeher.text": "=",
   "o.dw.frist.h": "=",
@@ -45,5 +45,8 @@
   "o.fri.art.frist": "=",
   "o.kw.teil.fristliste": "=",
   "o.kw.ft.fristliste": "=",
-  "o.kw.imp.fristen": "="
+  "o.kw.imp.fristen": "=",
+  "ant.beratung.laeuft": "Das läuft schon. Frag deine Beratungs-Stelle: Wie geht es weiter?",
+  "o.kw.teil.pruefung": "=",
+  "o.ant.f.datum.t": "Das musst du nicht."
 }

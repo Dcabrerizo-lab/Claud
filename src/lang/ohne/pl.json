@@ -5,7 +5,7 @@
   "bb.t": "Weź decyzję (Bescheid) ze sobą. Obowiązują terminy. Są podane na końcu decyzji. Dlatego idź tam wkrótce.",
   "ant.beratung": "Idź wkrótce z decyzją (Bescheid) do poradni. Obowiązują terminy. Są podane na końcu decyzji.",
   "fri.titel.bescheid": "Termin dotyczący decyzji ({stelle})",
-  "fri.vonBeratung": "Wpisane przez twoją poradnię. Zapytaj tam, co trzeba zrobić do tego dnia.",
+  "fri.vonBeratung": "Ta data jest zapisana. SoLo nie sprawdza, czy jest prawidłowa. Zapytaj wkrótce w poradni, co trzeba zrobić do tego dnia.",
   "kw.schreiben.zu": "Pismo dotyczące decyzji: {name}",
   "o.z.verfahren": "Masz decyzję (Bescheid)? Idź z nią wkrótce do poradni. Tam sprawdzą ją razem z tobą. Obowiązują terminy. Są podane na końcu decyzji. Wniosek złożony w niewłaściwym urzędzie zostanie przekazany dalej i mimo to jest ważny (§ 16 SGB I).",
   "o.t.ausweis.laeuft": "Twój wniosek jest już rozpatrywany. Jeśli decyzja się nie zgadza, idź z nią wkrótce do poradni.",
@@ -14,7 +14,10 @@
   "o.hilfe.faq.falsch.a": "Najpierw sprawdź swoje dane i w razie potrzeby je zmień. Jeśli nie masz pewności, złóż wniosek mimo to: urząd sprawdza twoją prawdziwą sytuację. Jeśli decyzja nie zgadza się z SoLo, idź z nią wkrótce do poradni. Pomoc jest tam bezpłatna.",
   "o.kw.teil.schreiben": "Pisma",
   "o.kw.ft.schreiben": "Pisma ({n})",
-  "o.kw.schreiben.h": "Pisma od twojej poradni",
+  "o.kw.schreiben.h": "Zapisane pisma",
   "o.kw.teil.pSchreiben": "Bez imienia i adresu pisma też nie zostaną przekazane – zawierają imię i adres.",
-  "o.pfl.ui.aktion.hoeher.text": "Wniosek do kasy opiekuńczej (Pflegekasse)"
+  "o.pfl.ui.aktion.hoeher.text": "Wniosek do kasy opiekuńczej (Pflegekasse)",
+  "ant.beratung.laeuft": "Ta sprawa już trwa. Zapytaj w swojej poradni, co dalej.",
+  "o.kw.teil.pruefung": "Dane o decyzji lub opinii o potrzebie opieki",
+  "o.ant.f.datum.t": "Dobrowolnie."
 }
