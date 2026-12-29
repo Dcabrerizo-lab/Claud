@@ -16,7 +16,7 @@
    "gemeldet": "Durchgang zur PC-Fassung nach Davids Hinweis auf Fehler",
    "was": "Ergebnis nennt 7 mögliche Hilfen, Startseite und Ordner 8",
    "fehlerart": "Gleiche Angabe an zwei Stellen verschieden",
-   "beleg": "Commit c43bf99c2, test/test-pc-handy-funde.js",
+   "beleg": "Commit c43bf99c2, test/test-pc-handy-funde.js; Beratung am PC („Was möglich ist“): test/test-bescheid-neuladen.js",
    "nachgestellt": "zahlen"
   },
   {

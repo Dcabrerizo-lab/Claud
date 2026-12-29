@@ -23,7 +23,10 @@ var PcAnsicht = (function () {
   function zeichnen() {
     if (!ctx || !$('pcStart')) return; var ein = an(), a = ctx.ansicht(), app = $('app'), b = false; if (a !== 'leistungen' || fall !== ctx.vorgang()) { if (fall !== ctx.vorgang()) { vorher = ''; gewaehlt = ''; auf = {}; } alleFragen = false; fall = ctx.vorgang(); } klasse(document.documentElement, 'pc-rs', ein);
     if (ein && a === 'start') start(); else leeren('pcStart', 'start');
-    seitenliste(app, a); b = beraterErg(app, a); var zs = !b && zweisprachig(app, a); kannFragen = b || zs; klasse(app, 'pc-fragen', (b || zs) && alleFragen); klasse(app, 'pc-zs-erg', zs && !alleFragen);
+    seitenliste(app, a);
+    // Neuer Fall ohne Ergebnis: Der Fragebogen ist offen und bleibt es, bis die Fachkraft zum Ergebnis geht. Sonst verschwand er nach der ersten Angabe (28.12.2026, Test [ap-check-offen])
+    if (a === 'leistungen' && weit() && ctx.berater() && app.classList.contains('ap-an') && window.Schritte && window.Schritte.weg() === 'alles' && !ctx.ergebnis().length) alleFragen = true;
+    b = beraterErg(app, a); var zs = !b && zweisprachig(app, a); kannFragen = b || zs; klasse(app, 'pc-fragen', (b || zs) && alleFragen); klasse(app, 'pc-zs-erg', zs && !alleFragen);
     if (ein && a === 'leistungen' && app.classList.contains('sf-frage')) schritte(); else if ((b || zs) && alleFragen) zurueckLeiste(); else if (zs) fragenLeiste(); else leeren('pcSchritte', 'schritte');
     if ((ein && a === 'leistungen' && app.classList.contains('sf-erg')) || (b && !alleFragen)) ergebnis(b); else { leeren('pcErg', 'erg'); frei(); }
   }

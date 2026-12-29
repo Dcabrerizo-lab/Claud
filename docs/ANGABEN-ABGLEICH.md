@@ -31,6 +31,7 @@ Grundsicherungsgeld war beantragt, im Wohngeldantrag stand „Geld vom Amt zum L
 | Formular mit SoLo gespeichert, geteilt oder gedruckt, höchstens drei Monate alt | erstellt, vielleicht schon beim Amt | nichts | fragt nach: „Ist er schon beim Amt?“ |
 | Kurzer Brief gedruckt, auch der zum Hauptantrag | erstellt | nichts | fragt nach |
 | Check: „bekomme ich schon“ | bekommt, laut Check | nichts | fragt nach |
+| Check: Pflegegrad, Behinderung, Erspartes über 0 Euro (28.12.2026, Laien-Test) | da, laut Check, für den ganzen Haushalt | nichts | fragt nach |
 
 - **Reihenfolge egal:** erst beantragt und dann „nein“, oder erst „nein“ und dann beantragt. Bis zur Klärung bleibt die Antwort aus jedem Vordruck, Blatt und Brief. Ein schon erzeugtes Formular gilt als überholt.
 - **Bestätigt** („Meine Antwort hier stimmt“) gilt, bis sich der Stand ändert: Wird der erstellte Antrag abgeschickt, fragt SoLo neu.
@@ -118,6 +119,13 @@ Erste Spalte: Antrag und Frage. Zweite Spalte: bekannte Angabe ← Antrag, aus d
 | anlagen:UH3_vorschussAntrag | uvg°←kinderzuschlag |
 | landespflegegeld:pflegegrad | pflege←sozialhilfe, pflege←wbs, pflege←ausweis |
 | pflegegrad:art | pflege←sozialhilfe, pflege←wbs, pflege←landespflegegeld, pflege←ausweis |
+| sozialhilfe:pflegebeduerftig | pflege←wbs, pflege←landespflegegeld, pflege←ausweis |
+| sozialhilfe:behindert | behindert←wbs, behinderung←* |
+| wbs:schwerbehindert | behindert←sozialhilfe |
+| wohngeld:vermoegenBY | vermoegen←*, vermoegen←sozialhilfe, vermoegen←asylbewerberleistungen |
+| wbs:vermoegenRP | vermoegen←*, vermoegen←sozialhilfe, vermoegen←asylbewerberleistungen |
+| asylbewerberleistungen:verDe | vermoegen←*, vermoegen←sozialhilfe |
+| sozialhilfe:alle:konten (jede Art Vermögen verneint) | vermoegen←*, vermoegen←asylbewerberleistungen |
 | ausweis:pflege | pflege←sozialhilfe, pflege←wbs, pflege←landespflegegeld |
 | wohngeld:brutto | rente←*, rente←sozialhilfe, rente←arbeitslosengeld, rente←wohngeld, alg←*, krankengeld←*, elterngeld←*, mutterschaft←arbeitslosengeld, unterhalt←*, uvg←*, uvg←unterhaltsvorschuss, uvg←sozialhilfe, uebergang←*, verletzten←arbeitslosengeld, bafoeg←*, bafoeg←rundfunk, bab←*, bab←arbeitslosengeld, abg←* |
 | wbs:brutto | rente←*, rente←sozialhilfe, rente←arbeitslosengeld, rente←wohngeld, alg←*, krankengeld←*, elterngeld←*, mutterschaft←arbeitslosengeld, unterhalt←*, uvg←*, uvg←unterhaltsvorschuss, uvg←sozialhilfe, uebergang←*, verletzten←arbeitslosengeld, bafoeg←*, bafoeg←rundfunk, bab←*, bab←arbeitslosengeld, abg←*, ggeld←sozialhilfe, ggeld←unterhaltsvorschuss, ggeld←rundfunk, ggeld←weiterbewilligung, sozialhilfe←*, sozialhilfe←rundfunk |

@@ -1,4 +1,5 @@
 [
+  {"fragen": ["ausweis:art", "pflegegrad:art"], "grund": "Zwei verschiedene Anträge: hier erster Antrag oder Änderung beim Ausweis, dort erster Pflegegrad, höherer Pflegegrad oder Leistung."},
   {"fragen": ["landespflegegeld:vertreter"], "grund": "Zeigt schon die Vertretung aus dem Antrag auf einen Pflegegrad (pgPasst in src/fragen/landespflegegeld.js), wenn dieselbe Art gewählt ist."},
   {"fragen": ["landespflegegeld:seit"], "grund": "Fragt nach dem Datum, die anderen nach der Höhe des Pflegegrads."},
   {"fragen": ["weiterbewilligung:person"], "grund": "Rückfrage nach einem geänderten Namen beim Jobcenter: beide Tabellen nutzen dieselbe Ablage (AkteAnlagen.dieselbePerson)."},

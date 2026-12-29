@@ -5347,6 +5347,7 @@
       if (srL.length) zeile('schreiben', srH, t('kw.schreiben.st', { n: srL.length }), '<path d="M6 3h9l4 4v14H6z"/><path d="M9 13h6M9 17h4"/>', function () {
         Klient.zeigen({ l: 'de', rtl: false, zwei: false, titel: { art: 'h', k: srH, de: null }, kopf: { art: 'p', k: t('eb.datum', { d: Fmt.datum(new Date(), lang) }), de: null },
           abschnitte: [{ teil: 'briefe', h: { art: 'h', k: srH, de: null }, zeilen: srL.reduce(function (a, x) { return a.concat([{ art: 'h3', k: x.name, de: null }, { art: 'pre', k: x.text, de: null }]); }, []) }] });
+        var srK = $('h-kb'); if (srK) srK.textContent = srH; // sonst stand über dem selbst erstellten Widerspruch „Von deiner Beratung“ (28.12.2026, Test [bescheid-neuladen])
       });
     }
     if (pf && pf.art && pf.schritt > 0 && !ansichtAus('pfaendung') && ordnerTeil('pfaendung')) zeile('pfaendung', t('ordner.pfaendung'), t(pf.art === 'lohn' ? 'pf.lohn' : 'pf.konto'), '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>', function () { oeffneVon('pfaendung', true); });
@@ -5898,8 +5899,10 @@
   function zahlOderNull(v) { if (v === '' || v == null) return ''; var x = parseAmount(String(v)); return isFinite(x) && x >= 0 ? x : ''; }
   // Haushalt aus „Leistungen“, damit die Prüfung nicht alles neu abfragt (nur wenn dort schon etwas eingetragen ist)
   // Nur echte Eingaben, kein erfundenes Alter. Check: Warmmiete; miete = ohne Heizung (nur mit Heizkosten), warm = Warmmiete.
+  // namen: Wer in den Anträgen dieses Vorgangs steht. Daran erkennt die Bescheid-Prüfung einen Brief an jemand anderen, auch wenn noch kein Absender eingetragen ist (28.12.2026)
+  function haushaltNamen() { var a = null; Store.get('lotse.akte', function (v) { try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } }); return ((a && a.personen) || []).map(function (p) { return p && p.vor && p.nach ? p.vor + ' ' + p.nach : ''; }).filter(Boolean); }
   function haushalt() {
-    if (!started) return { erwachsene: [], kinder: [] };
+    if (!started) return { erwachsene: [], kinder: [], namen: haushaltNamen() };
     var al = alterP1(), alter = al.alter;
     // Personen- und Kinderzahl wie der Check aus Rules.derive (Prüfrunde 5 F3, ernst: „Baby ist da“ ohne Kinderzahl zählte hier 0 Kinder;
     // Fehlerart „Haushaltsgröße aus Eingabe statt aus derive“, Test [haushalt-derive])
@@ -5948,7 +5951,8 @@
     // gemischt: Paar, eine Person beim Jobcenter und eine beim Sozialamt möglich (Karte Grundsicherungsgeld, src/rules.js ggeld.gemischt)
     var gem = state.adults === 2 && !!lastOut && lastOut.results.some(function (x) { return x.id === 'ggeld' && x.tx.some(function (y) { return y[0] === 'ggeld.gemischt'; }); });
     // check: false = noch kein Check ausgefüllt; dann keine Personenzahl vorgeben (sonst stünde „1 Person“ als eigene Angabe da)
-    return { check: !!started, gemischt: gem, erwachsene: erw, kinder: kinder, miete: kalt, warm: warm, heiz: kalt !== '' ? heiz : '', stufe: state.mietstufe || '', stufeAlt: Plz.available() ? Plz.stufeAlt(state.plz, state.plzPick, state.mietstufe) : '', alleinerziehend: state.adults === 1 && nK > 0, weitere: weitere };
+    var sfJa = window.Schritte ? Schritte.stand().ja : [], zahlDa = !sfJa.length || sfJa.indexOf('adults') >= 0 || Schritte.weg() === 'alles'; // Frage „Lebst du allein?“ noch offen: Die 1 ist nur der Startwert (Test [bescheid-neuladen])
+    return { check: zahlDa, namen: haushaltNamen(), gemischt: gem, erwachsene: erw, kinder: kinder, miete: kalt, warm: warm, heiz: kalt !== '' ? heiz : '', stufe: state.mietstufe || '', stufeAlt: Plz.available() ? Plz.stufeAlt(state.plz, state.plzPick, state.mietstufe) : '', alleinerziehend: zahlDa && state.adults === 1 && nK > 0, weitere: weitere };
   }
   // Alter von Person 1 für § 11b Abs. 2b SGB II (Prüfrunde 5 F6, 15.12.2026). Mit Geburtsdatum (Angaben zur Person, gleiches Jahr wie im Check) genau
   // am heutigen Tag; offen, wenn der 25. Geburtstag in den nächsten 12 Monaten liegt (Bewilligungszeitraum). Nur Geburtsjahr: 24 oder 25 Jahre
@@ -6829,7 +6833,7 @@
   // Dieselbe Sperre wie „Fälle“ (faelleAn): ohne gültige Lizenz, ohne Beratungsmodus und in der Ansicht für Ratsuchende steht nichts davon im DOM. Test [arbeitsplatz]
   if (window.Arbeitsplatz) {
     var apInhalt = function () { return started && edited && lastOut ? zsDe(function () { return kbInhalt(null); }) : null; };
-    var apErgebnis = function () { var i = apInhalt(), b = {}; if (!i) return null; i.hilfen.forEach(function (x) { b[x.id] = x.betrag; }); return lastOut.results.map(function (r) { return { id: r.id, name: Rules.NAMES[r.id] || r.name, stufe: r.level, betrag: b[r.id] || '' }; }); };
+    var apErgebnis = function () { var i = apInhalt(), b = {}; if (!i) return null; i.hilfen.forEach(function (x) { b[x.id] = x.betrag; }); return lastOut.results.map(function (r) { return { id: r.id, name: Rules.NAMES[r.id] || r.name, stufe: r.level, betrag: b[r.id] || '', neben: gekoppelt(r) }; }); }; // neben: im Ergebnis nur eine Zeile in einer anderen Karte, zählt nicht mit (Test [erg-zahl])
     Arbeitsplatz.init({
       blattZu: leisteBlattZu,
       an: faelleAn, ansicht: function () { return aktAnsicht; }, unterseite: function () { return usAktiv.ordner || ''; },
@@ -7530,7 +7534,8 @@
       if (d.p) person = Object.assign(person, d.p);
       // Nur echte Angaben zählen: ein leer gespeicherter Stand (App zweimal geöffnet, nichts eingegeben) bleibt „nicht begonnen“
       var echt = Object.keys(leer).some(function (k) { return k !== 'bezug' && String(state[k] == null ? '' : state[k]) !== String(leer[k]); }) ||
-        Object.keys(state.bezug).some(function (k) { return state.bezug[k]; }) || Object.keys(person).some(function (k) { return person[k]; });
+        Object.keys(state.bezug).some(function (k) { return state.bezug[k]; });
+      // Nur Name oder Anschrift (z. B. aus einem Widerspruch) ist kein Check: Sonst stand nach dem Neuladen still „eine erwachsene Person“ in der nächsten Bescheid-Prüfung (28.12.2026, Test [bescheid-neuladen])
       // Ein gespeichertes, unverändertes Beispiel (e: false) bleibt ein Beispiel: zählt nicht als eigene Angabe
       started = echt; edited = echt && d.e !== false; $('sampleNotice').hidden = !(echt && d.e === false);
       [['p-name', 'name'], ['p-geb', 'geb'], ['p-strasse', 'strasse'], ['p-ort', 'ort'], ['p-tel', 'tel']].forEach(function (x) { $(x[0]).value = person[x[1]] || ''; });

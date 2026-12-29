@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-29",
- "testdateien": 537,
+ "testdateien": 538,
  "ausgeliefert": [
   "start"
  ],
@@ -10,7 +10,7 @@
   "start": {
    "name": "Start-Version",
    "ausgeliefert": true,
-   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-start.html)",
+   "quelle": "dist/solo-start.html",
    "funktionen": {
     "gesamt": 546,
     "getestet": 546,
@@ -1603,8 +1603,8 @@
     "test/a11y.js",
     "test/app-test.js",
     "test/e2e-briefe.js",
-    "test/test-alter-pruefung.js",
-    "test/test-brief-einfach.js"
+    "test/klick-lagen.js",
+    "test/test-alter-pruefung.js"
    ]
   },
   {
@@ -2627,8 +2627,8 @@
     "test/app-test.js",
     "test/e2e-briefe.js",
     "test/erweiterungen/e2e-vorschau.js",
-    "test/test-brief-einfach.js",
-    "test/test-brief-sg.js"
+    "test/test-bescheid-neuladen.js",
+    "test/test-brief-einfach.js"
    ]
   },
   {
@@ -2643,9 +2643,9 @@
    "tests": [
     "test/erweiterungen/e2e-vorschau.js",
     "test/test-ansicht-rs-leck.js",
+    "test/test-bescheid-neuladen.js",
     "test/test-brief-einfach.js",
-    "test/test-frisch-dom.js",
-    "test/test-infotexte-dom.js"
+    "test/test-frisch-dom.js"
    ]
   },
   {
@@ -3312,9 +3312,9 @@
    "tests": [
     "test/erweiterungen/test-brief-briefe.js",
     "test/erweiterungen/test-brief-lesen.js",
+    "test/test-bescheid-neuladen.js",
     "test/test-brief-generator.js",
-    "test/test-fehlerarten-bescheid.js",
-    "test/test-haushalt-derive.js"
+    "test/test-fehlerarten-bescheid.js"
    ]
   },
   {
@@ -3375,11 +3375,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-bescheid-neuladen.js",
     "test/test-fehlerarten-bescheid.js",
     "test/test-kette-brief-felder.js",
     "test/test-kette-vorschau-betraege.js",
-    "test/test-runde9-bescheid.js",
-    "test/test-runde9.js"
+    "test/test-runde9-bescheid.js"
    ]
   },
   {
@@ -3666,10 +3666,10 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/e2e-vorschau.js",
+    "test/test-bescheid-neuladen.js",
     "test/test-fehlerarten-bescheid.js",
     "test/test-kette-brief-felder.js",
-    "test/test-kette-vorschau-betraege.js",
-    "test/test-kette-vorschau-einkommen.js"
+    "test/test-kette-vorschau-betraege.js"
    ]
   },
   {
@@ -3683,10 +3683,10 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/test-brief-briefe.js",
+    "test/test-bescheid-neuladen.js",
     "test/test-fehlerarten-bescheid.js",
     "test/test-kette-bescheid-luecken.js",
-    "test/test-kette-bescheid.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-bescheid.js"
    ]
   },
   {
@@ -3699,6 +3699,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-bescheid-neuladen.js",
     "test/test-fehlerarten-bescheid.js",
     "test/test-kette-brief-felder.js",
     "test/test-kette-einkommen.js",
@@ -3715,11 +3716,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-bescheid-neuladen.js",
     "test/test-fehlerarten-bescheid.js",
     "test/test-kette-brief-felder.js",
     "test/test-kette-einkommen.js",
-    "test/test-kette-vorschau-einkommen.js",
-    "test/test-runde9-bescheid.js"
+    "test/test-kette-vorschau-einkommen.js"
    ]
   },
   {
@@ -3778,6 +3779,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-bescheid-neuladen.js",
     "test/test-fehlerarten-bescheid.js",
     "test/test-kette-einkommen.js",
     "test/test-kette-vorschau-betraege.js",
@@ -3794,11 +3796,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-bescheid-neuladen.js",
     "test/test-fehlerarten-bescheid.js",
     "test/test-kette-brief-felder.js",
     "test/test-kette-vorschau-einkommen.js",
-    "test/test-runde9-bescheid.js",
-    "test/test-runde9.js"
+    "test/test-runde9-bescheid.js"
    ]
   },
   {
@@ -3864,9 +3866,9 @@
    "tests": [
     "test/erweiterungen/test-brief-lesen.js",
     "test/erweiterungen/test-muster-bescheide.js",
+    "test/test-bescheid-neuladen.js",
     "test/test-brief-generator.js",
-    "test/test-kette-bescheid-luecken.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-bescheid-luecken.js"
    ]
   },
   {
@@ -6626,7 +6628,7 @@
     "test/e2e-beh.js",
     "test/test-aenderung-app-browser.js",
     "test/test-ausfuellhilfe-dom.js",
-    "test/test-kette-absender.js"
+    "test/test-bescheid-neuladen.js"
    ]
   },
   {

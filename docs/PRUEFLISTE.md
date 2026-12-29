@@ -1556,6 +1556,8 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Sprachwechsel bei offener Seite mit Eingaben (Belege, Klärung am Ende des Antrags): die ganze Seite wechselt, Auswahl und Eingaben bleiben; Bremse zählt Runden statt Sekunden, greift also auch auf langsamen Geräten | ✓ | `sprache-offen` `sprache-ruhe` |
 | Beratung am PC: jeder Knopf der Startseite „Fälle“ und des Fallkopfs zeigt sichtbar das Richtige, auch „Von Ratsuchenden bekommen“ (Fund 26.12.2026) | ✓ | `pc-knoepfe` |
 | Zahl der Hilfen („7 wahrscheinlich · 7 möglich“) im Ergebnis, in „Mein Ordner“ und auf der Startseite gleich und wie die Karten (Fund 27.12.2026) | ✓ | `erg-zahl` |
+| Bescheid → Widerspruch → neu laden → nächster Bescheid: nichts still vorbelegt, richtiger Bescheid ohne Rat zum Widerspruch (Laien-Test 28.12.2026) | ✓ | `bescheid-neuladen` |
+| Beratung am PC: Fragebogen bleibt nach der ersten Angabe offen; „Was möglich ist“ nennt dieselbe Zahl wie das Ergebnis (Laien-Test 28.12.2026) | ✓ | `ap-check-offen` |
 | Seite „Antragsformular“: ein Hauptknopf „Antrag ausfüllen lassen“, eindeutige Knopfnamen, wahrer Text in 13 Sprachen, Einfacher Sprache und Fachsprache (Fund 27.12.2026) | ✓ | `af-start` |
 | Fallliste am Handy: Fall ohne Frist zeigt „Nächste Frist: keine“ (Fund 27.12.2026) | ✓ | `bw-karte-frist` |
 | Beratung am PC: Fall öffnen rollt die Seite nicht, solange die Überschrift zu sehen ist (Fund 27.12.2026) | ✓ | `ap-ruhig` |

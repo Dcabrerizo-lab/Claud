@@ -21,10 +21,10 @@ const WERT = {
   'Postleitzahl': ['1 ort', (a) => hat(vor(plzLeer(a), '*:plz', 0), /91054/)], 'Lohn im Wohngeldantrag': ['1', (a, t) => hat(vor(lohn(a, 0), 'wohngeld:brutto', 0, t), /2\.500/)], 'Lohn im Wohnberechtigungsschein': ['1', (a, t) => hat(vor(lohn(a, 0), 'wbs:brutto', 0, t), /2\.500/)],
   'Rente der zweiten Person': ['2', (a, t) => partner(a) > 0 && hat(vor(lohn(a, partner(a)), 'wohngeld:brutto', partner(a), t), /811/)], 'Nummer aus dem Bescheid': ['1 ort', (a) => hat(brief(a, 'bgNr'), /73514/)], 'Ende aus dem Bescheid': ['1 ort', (a) => hat(brief(a, 'ende'), /10\.2027/)]
 };
-const ALLEIN = {}; ['ausweis:pflege', 'sozialhilfe:pflegegrad', 'landespflegegeld:pflegegrad', 'wbs:pflegegrad'].forEach((o) => { ALLEIN['Pflegegrad ' + o.split(':')[0]] = ['1', (a) => hat(vor(a, o, 0), /3/)]; });
+const ALLEIN = {}; ['ausweis:pflege', 'sozialhilfe:pflegegrad', 'landespflegegeld:pflegegrad', 'wbs:pflegegrad', 'pflegegrad:pflegegrad'].forEach((o) => { ALLEIN['Pflegegrad ' + o.split(':')[0]] = ['1', (a) => hat(vor(a, o, 0), /3/)]; }); ALLEIN['Pflegegrad: Art des Antrags'] = ['1', (a) => hat(vor(a, 'pflegegrad:art', 0), /leistung/)];
 // Jeder Weg aus src/fragen-bekannt.js, der einen Wert aus Check oder Bescheid anbietet, steht oben (sonst prüft der Test eine neue Übernahme nicht)
 { const text = require('fs').readFileSync(path.join(__dirname, '../src/fragen-bekannt.js'), 'utf8'), l = [...new Set([...text.slice(text.indexOf('var AUS_CHECK'), text.indexOf('// Bescheid vom Jobcenter: Nummer')).matchAll(/'((?:\*|[a-z]+):[a-zA-Z]+)'(?=:|,|\])/g)].map((m) => m[1]))].sort();
-  ck('alle Übernahmen aus dem Check sind im Test', l.join() === ['*:heizkosten', '*:pauschalmiete', '*:plz', 'ausweis:pflege', 'landespflegegeld:pflegegrad', 'sozialhilfe:pflegegrad', 'wbs:pflegegrad', 'wbs:warmmiete', 'wohngeld:gesamtmiete'].join(), l); }
+  ck('alle Übernahmen aus dem Check sind im Test', l.join() === ['*:heizkosten', '*:pauschalmiete', '*:plz', 'ausweis:pflege', 'landespflegegeld:pflegegrad', 'pflegegrad:art', 'pflegegrad:pflegegrad', 'sozialhilfe:pflegegrad', 'wbs:pflegegrad', 'wbs:warmmiete', 'wohngeld:gesamtmiete'].join(), l); }
 // ---------- alle Arten von Wechsel ----------
 const setze = (p, o) => Object.assign(p, o), JAN = { vor: 'Jan', nach: 'Neumann', geb: '09.09.1990' }, EVA = { vor: 'Eva', nach: 'Neumann', geb: '01.02.1960' }, id = (a, i) => a.personen[i].id;
 const wechselP = (i) => ({
