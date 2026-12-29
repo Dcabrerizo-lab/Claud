@@ -5549,7 +5549,7 @@
 +         div
 +           label data-t="bp.kz.mon"
 +             "Für welche Monate gilt der Bescheid? (freiwillig)"
-+           select#kz-b-monate.pp-erkannt data-aus-brief="1" ="beide"
++           select#kz-b-jahre =""
 +   div#kz-erk-unten.btns.pp-erk-unten
 +     button#kz-erk-ok.btn.primary data-t="bp.erk.ok"
 +       "Werte stimmen"
@@ -5708,11 +5708,11 @@
 -               "Kinderzuschlag monatlich insgesamt 594,00 Euro"
 +           input#kz-b-kiz data-hilfe="1" data-aus-brief="1" ="594"
 @@ 217 -4 +2
--           select#kz-b-monate.pp-erkannt data-aus-brief="1" ="beide"
+-           select#kz-b-jahre =""
 -   div#kz-erk-unten.btns.pp-erk-unten
 -     button#kz-erk-ok.btn.primary data-t="bp.erk.ok"
 -       "Werte stimmen"
-+           select#kz-b-monate data-aus-brief="1" ="beide"
++           select#kz-b-jahre ="beide"
 +   div#kz-erk-unten.btns.pp-erk-unten [versteckt]
 @@ 224 -2 +11
 -     p.pp-erk-warte data-t="bp.erk.warte"
@@ -5798,6 +5798,9 @@
 @@ 183 -1 +1
 -           input#kz-b-kiz data-hilfe="1" data-aus-brief="1" ="594"
 +           input#kz-b-kiz data-hilfe="1" data-aus-brief="1" ="200"
+@@ 192 -1 +1
+-           select#kz-b-jahre ="beide"
++           select#kz-b-jahre =""
 @@ 200 -1 +33
 -       "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
 +       strong
@@ -6092,7 +6095,7 @@
 -         div
 -           label data-t="bp.kz.mon"
 -             "Für welche Monate gilt der Bescheid? (freiwillig)"
--           select#kz-b-monate data-aus-brief="1" ="beide"
+-           select#kz-b-jahre =""
 -   div#kz-erk-unten.btns.pp-erk-unten [versteckt]
 -   div#kz-erg.card aria-live="polite"
 -     h2
@@ -6502,7 +6505,7 @@
 +         div
 +           label data-t="bp.kz.mon"
 +             "Für welche Monate gilt der Bescheid? (freiwillig)"
-+           select#kz-b-monate data-aus-brief="1" ="beide"
++           select#kz-b-jahre =""
 +   div#kz-erk-unten.btns.pp-erk-unten [versteckt]
 +   div#kz-erg.card aria-live="polite"
 +     h2
@@ -7034,7 +7037,7 @@
 @@ 194 -5 +89
 -           label data-t="bp.kz.mon"
 -             "Für welche Monate gilt der Bescheid? (freiwillig)"
--           select#kz-b-monate data-aus-brief="1" ="beide"
+-           select#kz-b-jahre =""
 -   div#kz-erk-unten.btns.pp-erk-unten [versteckt]
 -   div#kz-erg.card aria-live="polite"
 +           label
@@ -14319,7 +14322,7 @@
 +         div
 +           label data-t="bp.kz.mon"
 +             "Für welche Monate gilt der Bescheid? (freiwillig)"
-+           select#kz-b-monate.pp-erkannt data-aus-brief="1" ="beide"
++           select#kz-b-jahre =""
 +   div#kz-erk-unten.btns.pp-erk-unten
 +     button#kz-erk-ok.btn.primary data-t="bp.erk.ok"
 +       "Werte stimmen"
@@ -14567,11 +14570,11 @@
 -               "Kinderzuschlag monatlich insgesamt 594,00 Euro"
 +           input#kz-b-kiz data-hilfe="1" data-aus-brief="1" ="594"
 @@ 217 -4 +2
--           select#kz-b-monate.pp-erkannt data-aus-brief="1" ="beide"
+-           select#kz-b-jahre =""
 -   div#kz-erk-unten.btns.pp-erk-unten
 -     button#kz-erk-ok.btn.primary data-t="bp.erk.ok"
 -       "Werte stimmen"
-+           select#kz-b-monate data-aus-brief="1" ="beide"
++           select#kz-b-jahre ="beide"
 +   div#kz-erk-unten.btns.pp-erk-unten [versteckt]
 @@ 224 -2 +75
 -     p.pp-erk-warte data-t="bp.erk.warte"
@@ -14721,6 +14724,9 @@
 @@ 183 -1 +1
 -           input#kz-b-kiz data-hilfe="1" data-aus-brief="1" ="594"
 +           input#kz-b-kiz data-hilfe="1" data-aus-brief="1" ="200"
+@@ 192 -1 +1
+-           select#kz-b-jahre ="beide"
++           select#kz-b-jahre =""
 @@ 199 -1 +1
 -         "Keine Abweichung zu deinen Lasten gefunden"
 +         "Vermutlich 394,00 € Kinderzuschlag im Monat zu wenig"
@@ -15057,7 +15063,7 @@
 -         div
 -           label data-t="bp.kz.mon"
 -             "Für welche Monate gilt der Bescheid? (freiwillig)"
--           select#kz-b-monate data-aus-brief="1" ="beide"
+-           select#kz-b-jahre =""
 -   div#kz-erk-unten.btns.pp-erk-unten [versteckt]
 -   div#kz-erg.card aria-live="polite"
 -     h2
@@ -15654,7 +15660,7 @@
 +         div
 +           label data-t="bp.kz.mon"
 +             "Für welche Monate gilt der Bescheid? (freiwillig)"
-+           select#kz-b-monate data-aus-brief="1" ="beide"
++           select#kz-b-jahre =""
 +   div#kz-erk-unten.btns.pp-erk-unten [versteckt]
 +   div#kz-erg.card aria-live="polite"
 +     h2

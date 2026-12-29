@@ -25,7 +25,7 @@ async function app(check, p, text, o) {
   const k = (id) => s.$(id).dispatchEvent(new s.w.MouseEvent('click', { bubbles: true, cancelable: true }));
   if (o.profi) { await T.lizenzEinlesen(s.w, lic.gueltig); await K.bis(() => s.$('beratungBtn')); if (!s.w.SoloBeratung.an()) k('beratungBtn'); await K.warte(30); }
   s.w.__solo.set(Object.assign({ adults: 1, kids: 0, mietstufe: '3', gebJahr: 1985, vermoegen: 100, heizkosten: 100 }, check));
-  const lies = (t) => { k('goBriefe'); if (s.$('elPasteBox').hidden) k('elPaste'); s.$('elText').value = t; k('elLesen'); k('elJa'); const u = s.$(p + '-erk-unten'); if (u && !u.hidden) k(p + '-erk-ok'); };
+  const lies = (t) => { k('goBriefe'); if (s.$('elPasteBox').hidden) k('elPaste'); s.$('elText').value = t; k('elLesen'); k('elJa'); const u = s.$(p + '-erk-unten'); if (u && !u.hidden) k(p + '-erk-ok'); if (p === 'kz') { s.$('kz-b-jahre').value = 'beide'; K.fire(s, s.$('kz-b-jahre'), 'input'); K.fire(s, s.$('kz-b-jahre'), 'change'); } };
   lies(text);
   const haken = () => { const c = s.$(p + '-ungepr-ok'); if (c && !c.checked) { c.checked = true; K.fire(s, c, 'change'); } };
   if (o.haken !== false) haken();

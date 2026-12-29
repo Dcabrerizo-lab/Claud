@@ -59,6 +59,8 @@ async function lauf(ref, lic, rolle, t) {
   ref.schritt(`${tag} 1: Gegenprobe eingelesen`, sb());
   check(`[kette-bild-bescheid] ${tag}: vor „Werte stimmen“ kein Ergebnis`, /erkannten Werte prüfen/.test(erg()), erg().slice(0, 200));
   A.bestaetige(p); await warte(10);
+  // Kinderzuschlag: Der Brief gilt für Dezember 2026 bis Mai 2027. Das liest SoLo nicht, die Person wählt es (Test [kiz-monate])
+  if (p === 'kz') { check(`[kette-bild-bescheid] ${tag}: ohne Auswahl der Monate „noch nicht sicher“`, /noch nicht sicher|Noch nicht sicher/.test(erg()), erg().slice(0, 300)); const m = $('kz-b-jahre'); m.value = 'beide'; m.dispatchEvent(new A.w.Event('input', { bubbles: true })); m.dispatchEvent(new A.w.Event('change', { bubbles: true })); }
   // Alleinerziehende ohne Angabe zum Unterhalt: Frage nach Unterhaltsvorschuss mit 0 beantwortet (offen: test-runde9.js [r9-uvg])
   if (p === 'bs') for (const tr of $('bs-personen').children) { const i = tr.querySelectorAll('input')[3]; if (tr.dataset.rolle === 'kind' && i.value === '') { i.value = '0'; i.dispatchEvent(new A.w.Event('input', { bubbles: true })); } }
   ref.schritt(`${tag} 2: Gegenprobe bestätigt`, sb());

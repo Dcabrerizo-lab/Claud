@@ -218,15 +218,13 @@ const BriefLesen = (function () {
   function iso(m) { return `${m[3]}-${('0' + m[2]).slice(-2)}-${('0' + m[1]).slice(-2)}`; }
   // Nur gültige Kalenderdaten: die Texterkennung liest „08.02.2023“ auch als „98.02.2023“; ein solches Datum bleibt leer
   // ---------- Bewilligungszeitraum ----------
-  // Fund 28.12.2026 (Prüfung zu kiz-2027, A1): „Bemessungszeitraum“, „Einkommen im Zeitraum“, „Nachzahlung für die Zeit“, „Bisher haben Sie … erhalten“, „Sie erhalten Wohngeld für die Zeit“ galten als Bewilligungszeitraum;
-  // ein Bescheid „ab Januar 2027 594 €“ hieß dann „passt“. Jede Zeitangabe wird deshalb nach ihrem Satz eingeordnet: sicher (Bewilligung dieser Leistung), fremd (etwas anderes) oder unklar. Nie raten:
-  // Beim Kinderzuschlag entscheidet der Zeitraum über einen Betrag. Dort macht schon eine unklare, zweite oder widersprechende Angabe das Ergebnis unbekannt. Test [kiz-zeitraum]
+  // Nur für den Hinweis „Bewilligt nur für die Zeit …“ bei Jobcenter, Sozialamt und Wohngeld (Test [p1-zeitraum]). Beim Kinderzuschlag entscheiden die Monate über einen Betrag: Dort liest SoLo keinen Zeitraum,
+  // sondern fragt (Entscheidung 29.12.2026: Zweimal galt ein fremder Zeitraum als Bewilligung, z. B. „auf Basis der Zeit vom …“; Test [kiz-monate]). Jede Zeitangabe wird nach ihrem Satz eingeordnet
   const ZR_MON = 'Januar|Februar|März|Maerz|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember';
   const ZR_VOLL = '\\d{1,2}\\.\\s?\\d{1,2}\\.\\s?20\\d{2}|\\d{1,2}\\.\\s?(?:' + ZR_MON + ')\\s+20\\d{2}|(?:' + ZR_MON + ')\\s+20\\d{2}|(?:0?[1-9]|1[0-2])\\s?[/.]\\s?20\\d{2}', ZR_KURZ = '\\d{1,2}\\.\\s?\\d{1,2}\\.|\\d{1,2}\\.\\s?(?:' + ZR_MON + ')|(?:' + ZR_MON + ')';
   const ZR_SPANNE = new RegExp('(' + ZR_VOLL + '|' + ZR_KURZ + ')\\s*(?:bis(?:\\s+(?:zum|einschließlich|einschl\\.|inklusive|inkl\\.|Ende|längstens))*|-|–|—|‒)\\s*(' + ZR_VOLL + ')(?!\\d)', 'gi');
-  const ZR_AB = new RegExp('\\b(?:ab|seit|beginnend\\s+(?:am|ab|mit)|mit\\s+Wirkung\\s+(?:vom|zum|ab)|von)\\s+(?:dem\\s+|Monat\\s+)*(' + ZR_VOLL + ')(?!\\d)', 'gi'), ZR_BIS = new RegExp('\\bbis\\s+(?:zum\\s+|einschließlich\\s+|Ende\\s+)*(' + ZR_VOLL + ')(?!\\d)', 'gi'), ZR_MONAT = new RegExp('(?:(?:' + ZR_MON + ')\\s+20\\d{2}|(?:0?[1-9]|1[0-2])\\s?/\\s?20\\d{2})(?!\\d)', 'gi');
   const ZR_FREMD = /Bemessung|(?:^|[^A-Za-zÄÖÜäöüß])(?!Bewilligungs)[A-ZÄÖÜ][a-zäöüß]+zeitraum|\bend(?:et|ete)\b|beendet|unberührt|\blief\b|läuft aus|Abrechnung|Einkommen|Einkünfte|Einnahmen|Lohn|Gehalt|Verdienst|Durchschnitt|Nach(?:zahl|gezahlt|träglich|berechn)|Rückst[aä]nd|rückwirkend|\bbisher|früher|zuvor|vorherig|vorige|vorangeg|\bletzte|abgelaufen|\balte[nrs]?\b|\b(?:haben|hatten?|hat|wurden?|waren?)\b|Erstatt|Rückforder|überzahlt|zurück|Aufheb|aufgehoben|heben wir|Ablehn|abgelehnt|lehnen wir|\bkeine?[nrms]?\b|\bnicht\b|beantrag|\b(?:wenn|falls|sofern|soweit|kann|können|könnte|müssen|spätestens|danach|anschließend|vor(?:aussichtlich)?)\b|Weiterbewilligung|Folgeantrag|neue[rn]?\s+Antrag|verlänger|(?:^|[^a-zäöü])Unterhalt|(?:^|[^a-zäöü])Kindergeld(?!gesetz|nummer)|Elterngeld|Arbeitslosengeld(?! II)|Krankengeld|Bildung|Miet|Wohnkosten|Nachweis|Unterlagen|Kontoausz|änder|geändert|Darlehen|Beitr[aä]g|Vollmacht|Aufenthalt|Ausbildung|Schul/, ZR_FREMD_I = new RegExp(ZR_FREMD.source.replace(/^Bemessung\|.*?zeitraum\|/, ''), 'i');
-  const ZR_LEIST = { fk: /Kinderzuschlag/i, wg: /Wohngeld|Mietzuschuss|Lastenzuschuss/i, jc: /Bürgergeld|Grundsicherungsgeld|Leistung|Lebensunterhalt|Arbeitslosengeld II/i, sa: /Grundsicherung|Sozialhilfe|Leistung|Lebensunterhalt/i }, ZR_ANDERE = { fk: /Wohngeld|Bürgergeld|Grundsicherung|Sozialhilfe/i, wg: /Kinderzuschlag|Bürgergeld|Grundsicherung|Sozialhilfe/i, jc: /Kinderzuschlag|Wohngeld/i, sa: /Kinderzuschlag|Wohngeld/i };
+  const ZR_LEIST = { wg: /Wohngeld|Mietzuschuss|Lastenzuschuss/i, jc: /Bürgergeld|Grundsicherungsgeld|Leistung|Lebensunterhalt|Arbeitslosengeld II/i, sa: /Grundsicherung|Sozialhilfe|Leistung|Lebensunterhalt/i }, ZR_ANDERE = { wg: /Kinderzuschlag|Bürgergeld|Grundsicherung|Sozialhilfe/i, jc: /Kinderzuschlag|Wohngeld/i, sa: /Kinderzuschlag|Wohngeld/i };
   const ZR_TUN = /bewillig|\berhalten Sie|\bSie erhalten|beträgt|steht Ihnen|zahlen wir|gezahlt|gewähr|festgesetzt/i;
   // → { y, m, tag (0 = nur Monat) }; jahr: für Angaben ohne Jahr („Januar bis Juni 2027“)
   function zrDatum(t, jahr) {
@@ -234,8 +232,8 @@ const BriefLesen = (function () {
     if (w) { m = ZR_MON.replace('|Maerz', '').toLowerCase().split('|').indexOf(w[1].toLowerCase().replace('ae', 'ä')) + 1; const d = /^\s*(\d{1,2})\./.exec(t); if (d) tag = +d[1]; } else { const z = t.replace(/20\d{2}/, '').match(/\d{1,2}/g) || []; if (z.length === 2) { tag = +z[0]; m = +z[1]; } else m = +z[0]; }
     return y && m >= 1 && m <= 12 && tag <= 31 ? { y, m, tag } : null;
   }
-  function zeitraumLesen(t, art, mehrere, betrag) {
-    const fk = art === 'fk', letzter = (d) => new Date(Date.UTC(d.y, d.m, 0)).getUTCDate(), nr = (d) => d.y * 12 + d.m - 1, stellen = [], frei = (x) => !/[\d.]/.test(t.charAt(x.index - 1)), spannen = [...t.matchAll(ZR_SPANNE)].filter(frei); // ohne Rückblick im Muster: ältere iPhones kennen ihn nicht
+  function zeitraumLesen(t, art) {
+    const letzter = (d) => new Date(Date.UTC(d.y, d.m, 0)).getUTCDate(), nr = (d) => d.y * 12 + d.m - 1, stellen = [], frei = (x) => !/[\d.]/.test(t.charAt(x.index - 1)), spannen = [...t.matchAll(ZR_SPANNE)].filter(frei); // ohne Rückblick im Muster: ältere iPhones kennen ihn nicht
     // Satzanfang vor i, Satzende nach i: Punkt vor einem Großbuchstaben (nicht nach Abkürzungen und Tageszahlen), Leerzeile, neue Zeile mit „Bezeichnung:“ oder „…zeitraum“
     const ABK = /(?:^|[^A-Za-zÄÖÜäöüß])(?:bzw|inkl|einschl|zzgl|abzgl|ggf|Nr|Abs|Art|gem|lt|ca|vgl|mtl|monatl|z\. ?B|d\. ?h|u\. ?a)\.$/, GRENZE = /(?:(?:[^\d\s]|\d{4})[.!?](?=\s+[A-ZÄÖÜ„(])|\n(?=\s*\n)|(?:Sehr geehrte|Guten Tag)[^\n]*(?=\n)|\n(?=\s*(?:[A-ZÄÖÜ][^\n:]{0,40}:|[A-ZÄÖÜ]\S*zeitraum\b|\d\s?\.\s?\))))/g, grenzen = [...t.matchAll(GRENZE)].map((x) => x.index + x[0].length).filter((g) => !ABK.test(t.slice(Math.max(0, g - 12), g)));
     // Zeile mit „Bezeichnung: …“ steht für sich: Was auf der nächsten Zeile kommt, gehört nicht dazu
@@ -243,25 +241,14 @@ const BriefLesen = (function () {
     const satz = (von, bis) => { let a = 0, b = t.length; grenzen.forEach((g) => { if (g <= von && g > a) a = g; if (g >= bis && g < b) b = g; }); spannen.forEach((x) => { const e = x.index + x[0].length; if (e <= von && e > a) a = e; }); const nach = t.slice(bis, b), l = nach.search(/[A-ZÄÖÜ]\S*zeitraum\b/); return { vor: t.slice(a, von), nach: l >= 0 ? nach.slice(0, l) : nach }; };
     const einordnen = (von, bis) => {
       const x = satz(von, bis), s1 = (x.vor + ' ' + x.nach).replace(/\bÄnderungen?\b[^.]*\bmitteilen/gi, ''), eigen = ZR_LEIST[art].test(s1), label = /(?:^|[^A-Za-zÄÖÜäöüß])Bewilligungszeitraum\s*:?\s*(?:(?:ist|von|vom|läuft|geht)\s+)*$/i.test(x.vor);
-      const fremd = ZR_FREMD.test(s1) || ZR_FREMD_I.test(s1) || ZR_ANDERE[art].test(s1), gut = label || ((fk ? /bewillig(?!ung)|Bewilligung (?:gilt|erfolgt)|\berhalten Sie|\bSie erhalten|beträgt|steht Ihnen|zahlen wir|gezahlt|gewähr|festgesetzt/i : ZR_TUN).test(s1) && (eigen || /bewillig/i.test(s1))); return { art: gut && !fremd ? 'sicher' : fremd && !(gut && eigen) ? 'fremd' : 'unklar', eigen, text: s1 };
+      const fremd = ZR_FREMD.test(s1) || ZR_FREMD_I.test(s1) || ZR_ANDERE[art].test(s1), gut = label || (ZR_TUN.test(s1) && (eigen || /bewillig/i.test(s1))); return { art: gut && !fremd ? 'sicher' : fremd && !(gut && eigen) ? 'fremd' : 'unklar', eigen, text: s1 };
     };
     spannen.forEach((x) => { const b = zrDatum(x[2]), a = b && zrDatum(x[1], b.y); if (!a) { stellen.push({ was: 'spanne', art: 'unklar' }); return; } if (nr(a) > nr(b) && !/20\d{2}/.test(x[1])) a.y--; const n = nr(b) - nr(a) + 1; stellen.push(Object.assign({ was: 'spanne', a, b, n, voll: a.tag <= 1 && (!b.tag || b.tag === letzter(b)) && n >= 1 && n <= 24 }, einordnen(x.index, x.index + x[0].length))); });
     // „für die Zeit vom A bis B und (für die Zeit) vom C bis D“: Der zweite Zeitraum gehört zum selben Satz, also gibt es zwei
     spannen.forEach((x, i) => { const v = spannen[i - 1], y = stellen[i]; if (v && y && y.art === 'unklar' && stellen[i - 1].art === 'sicher' && /^\s*(?:,|und|sowie|bzw\.|beziehungsweise)\s+(?:für\s+)?(?:die Zeit|den Zeitraum|vom|von|ab|$)/i.test(t.slice(v.index + v[0].length, x.index))) y.art = 'sicher'; });
-    const drin = (i) => spannen.some((x) => i >= x.index && i < x.index + x[0].length);
-    [...t.matchAll(ZR_AB)].forEach((x) => { const i = x.index + x[0].length - x[1].length; if (drin(i)) return; const a = zrDatum(x[1]); if (a) stellen.push(Object.assign({ was: 'ab', a, i }, einordnen(x.index, x.index + x[0].length))); });
     const zwei = (d) => ('0' + d).slice(-2), sicher = stellen.filter((x) => x.was === 'spanne' && x.art === 'sicher'), paare = [...new Set(sicher.map((x) => nr(x.a) + '|' + nr(x.b) + '|' + x.voll))], aus = {};
     if (paare.length === 1 && sicher[0].voll) { const { a, b, n } = sicher[0]; aus.zeitraum = { von: a.y + '-' + zwei(a.m) + '-01', bis: b.y + '-' + zwei(b.m) + '-' + zwei(letzter(b)), monate: n }; }
-    if (!fk) return aus;
-    // Kinderzuschlag: gehört der Zeitraum sicher zu dem einen gelesenen Betrag?
-    const w = 2027 * 12, ab = stellen.filter((x) => x.was === 'ab' && !(x.art === 'fremd' && !x.eigen && !/laufend|monatlich/i.test(x.text))), monate = [...t.matchAll(ZR_MONAT), ...[...t.matchAll(ZR_BIS)].map((x) => ({ 0: x[1], index: x.index + x[0].length - x[1].length }))].filter((x) => frei(x) && !drin(x.index) && !stellen.some((y) => y.was === 'ab' && y.i === x.index)).map((x) => ({ d: zrDatum(x[0]), s: einordnen(x.index, x.index + x[0].length) })).filter((x) => x.d && /\d,\d{2}|\d\s?(?:€|EUR|Euro)/i.test(x.s.text) && !(x.s.art === 'fremd' && !x.s.eigen && ZR_ANDERE.fk.test(x.s.text)) && !/Bemessung|Einkommen|Lohn|Gehalt|Kindergeld|Unterhalt|Miet/i.test(x.s.text));
-    // Steht in einem Satz mit Monaten ein anderer Betrag zum Kinderzuschlag als der gelesene, gehört der Zeitraum vielleicht zu jenem
-    const anders = (x) => /Kinderzuschlag|monatlich|laufend/i.test(x.text || '') && !/(?:je|pro|jedes) Kind|höchst/i.test(x.text) && !(x.art === 'fremd' && ZR_ANDERE.fk.test(x.text)) && (x.text.match(/\d{1,3}(?:\.\d{3})*,\d{2}/g) || []).some((y) => Math.abs(+y.replace(/\./g, '').replace(',', '.') - betrag) > 0.005) && !/Bemessung|Einkommen|Lohn|Gehalt/i.test(x.text);
-    if (betrag == null || stellen.some(anders) || monate.some((x) => anders(x.s))) mehrere = true;
-    if (mehrere || paare.length > 1 || stellen.some((x) => x.was === 'spanne' && x.art === 'unklar') || (paare.length && !aus.zeitraum)) { delete aus.zeitraum; return aus; }
-    if (aus.zeitraum) { const { a, b } = sicher[0], v = nr(a), e = nr(b); if (ab.some((x) => nr(x.a) !== v || x.a.tag > 1) || monate.some((x) => nr(x.d) < v || nr(x.d) > e || (v < w && e >= w))) return aus; aus.monate = v >= w ? '2027' : e < w ? '2026' : 'beide'; return aus; }
-    // Nur ein Beginn („bewilligen wir ab Januar 2027 …“): sicher nur ab Januar 2027, sonst bleibt das Ende offen
-    if (ab.length && ab.every((x) => x.art === 'sicher' && x.a.tag <= 1 && nr(x.a) >= w && nr(x.a) === nr(ab[0].a)) && !monate.some((x) => nr(x.d) < w)) aus.monate = '2027'; return aus;
+    return aus.zeitraum;
   }
   function gueltig(m) { const d = new Date(Date.UTC(+m[3], +m[2] - 1, +m[1])); return d.getUTCDate() === +m[1] && d.getUTCMonth() === +m[2] - 1; }
   // Tabellenrahmen der Texterkennung am Zeilenanfang und -ende („| Nebenkosten 75,00 |“) weg, sonst greifen Stichwörter mit ^ nicht (Fototest 03.12.2026)
@@ -1225,9 +1212,8 @@ const BriefLesen = (function () {
         .map((i) => Math.abs(gesamt(zeilenBetraege(zz[i]), vorn))).filter((x) => x > 0 && x < 10000).slice(0, 20);
     }
     // Bewilligungszeitraum (Paket 1, Punkt 9, Test [p1-zeitraum]): nur, wenn er eindeutig im Brief steht und volle Monate umfasst. Sonst nichts (zeitraumLesen).
-    // monate (nur Kinderzuschlag): „2026“, „beide“ oder „2027“ – welche Jahre die bewilligten Monate treffen, entscheidet über den Höchstbetrag; unklar → fehlt, dann „bitte prüfen“
-    if (['jc', 'sa', 'wg', 'fk'].indexOf(out.art) >= 0 && !(out.art === 'jc' && unterart(text) === 'aufhebung')) {
-      const zr = zeitraumLesen(z.join('\n'), out.art, !!out.zeitBetraege, out.felder['kz-b-kiz']); if (zr.zeitraum) out.zeitraum = zr.zeitraum; if (zr.monate) out.kizMonate = zr.monate;
+    if (['jc', 'sa', 'wg'].indexOf(out.art) >= 0 && !(out.art === 'jc' && unterart(text) === 'aufhebung')) {
+      const zr = zeitraumLesen(z.join('\n'), out.art); if (zr) out.zeitraum = zr;
     }
     // Sozialamt: Hilfe zum Lebensunterhalt (3. Kapitel SGB XII) ist keine Grundsicherung im Alter (Paket 1, Punkt 12, Test [p1-hlu]); nur sicher, wenn
     // der Brief „Hilfe zum Lebensunterhalt“ nennt und nicht „Grundsicherung im Alter“

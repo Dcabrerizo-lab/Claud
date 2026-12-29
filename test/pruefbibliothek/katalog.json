@@ -8684,28 +8684,9 @@
    "turnus": "jede Änderung"
   },
   {
-   "id": "rr-kiz-zeitraum",
-   "bereich": "Rechnen/Recht",
-   "pruefung": "Fehlerart „fremder Zeitraum entscheidet über einen Betrag“: Bemessungszeitraum, Einkommen im Zeitraum, Nachzahlung, bisherige Leistung, Wohngeld, zwei Zeiträume → nie als Bewilligungszeitraum gelesen; unsicher = nichts eintragen, dann „bitte prüfen“; je 594 und 608 €, gemischte Briefe",
-   "herkunft": "Opus-Prüfung zu kiz-2027, 28.12.2026 (ernst)",
-   "art": "automatisch",
-   "risiko": "hoch",
-   "test": [
-    "test/test-kiz-zeitraum.js#kiz-zeitraum"
-   ],
-   "fassungen": [
-    "start"
-   ],
-   "stufe": 1,
-   "wer": [
-    "github"
-   ],
-   "turnus": "jede Änderung"
-  },
-  {
    "id": "be-kiz-monate",
    "bereich": "Bedienung",
-   "pruefung": "Kinderzuschlag-Bescheid: Auswahl der Monate aus dem Brief vorbelegt, änderbar, gespeichert, bei neuem Brief geleert; ohne Monate keine Aussage; Check nennt im Dezember 2026 den Betrag ab Januar; Zettel zum Unterhalt in der Liste „von Hand ergänzen“",
+   "pruefung": "Fehlerart „fremder Zeitraum entscheidet über einen Betrag“ (zweimal gefunden, Lesen abgeschaltet 29.12.2026): Kinderzuschlag-Bescheid, 23 Wortlaute mit fremden Zeiträumen und erfundenen Verbindungswörtern, je 594 und 608 € → ohne eigene Auswahl immer „bitte prüfen“, mit Auswahl das richtige Urteil; Auswahl gespeichert, bei neuem Brief geleert, alter Wert aus dem Brief gilt nicht; Check nennt im Dezember 2026 den Betrag ab Januar; Zettel zum Unterhalt in der Liste „von Hand ergänzen“",
    "herkunft": "Opus-Prüfung zu kiz-2027, 28.12.2026 (ernst)",
    "art": "automatisch",
    "risiko": "hoch",

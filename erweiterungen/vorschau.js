@@ -2057,7 +2057,7 @@ Ergebnis: Pflegegrad 2`;
     const kinder = [...$('kz-kinder').children].map((tr) => { const i = tr.querySelectorAll('input'); return { alter: i[0].value === '' ? '' : +i[0].value, gruppe: tr.dataset.gruppe || '', unterhalt: +i[1].value || 0, eigenes: +i[2].value || 0 }; });
     const einkDa = (zwei ? [1, 2] : [1]).some((i) => ['kz-b', 'kz-n', 'kz-s'].some((id) => $(id + i).value !== ''));
     uvgKinder('kz', kinder, [...$('kz-kinder').children].map((tr) => { const i = tr.querySelectorAll('input'); return +i[0].value >= 18 ? null : i[1].value; }));
-    return { kap: ck.kap, wechsel: !!ck.wechsel, eigentum: !!ck.eigentum, andere: !!ck.andere, eltern, kinder, einkDa, wohnkosten: +$('kz-wohn').value || 0, zeit: BescheidKiZ.zeitAus($('kz-b-monate').value), datum: isoGut($('kz-datum').value) ? $('kz-datum').value : '', bescheid: { bedarf: wert('kz-b-bedarf'), einkommen: wert('kz-b-eink'), kiz: wert('kz-b-kiz'), wohnkosten: wert('kz-b-wohn') } };
+    return { kap: ck.kap, wechsel: !!ck.wechsel, eigentum: !!ck.eigentum, andere: !!ck.andere, eltern, kinder, einkDa, wohnkosten: +$('kz-wohn').value || 0, zeit: BescheidKiZ.zeitAus($('kz-b-jahre').value) /* nur die eigene Auswahl, nie aus dem Brief */, datum: isoGut($('kz-datum').value) ? $('kz-datum').value : '', bescheid: { bedarf: wert('kz-b-bedarf'), einkommen: wert('kz-b-eink'), kiz: wert('kz-b-kiz'), wohnkosten: wert('kz-b-wohn') } };
   }
   function kizStand() {
     const roh = leseKiZ(), f = fehltKiZ(roh);
@@ -3063,7 +3063,6 @@ Ergebnis: Pflegegrad 2`;
       }
       eigenesFuellen(art, r, tl && fremd[tl] ? null : hh);
       for (const [id, v] of Object.entries((r && r.felder) || {})) setze(id, v);
-      if (art === 'fk' && r && r.kizMonate) { setze('kz-b-monate', r.kizMonate); n--; } // Vorschlag aus dem Brief, sichtbar und änderbar; nur, wenn die Monate sicher sind (brief-lesen.js zeitraumLesen)
       if (art === 'vm' && r && r.posten && r.posten.length) {
         $('nk-posten').replaceChildren();
         r.posten.forEach((p) => nkZeile(p));

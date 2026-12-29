@@ -27,10 +27,10 @@ const BescheidKiZ = (function () {
   };
 
   // Höchstbetrag je Kind: 297 € bis Dezember 2026, 304 € ab Januar 2027 (Rules.kizMax). Eine Änderung gilt auch im laufenden Zeitraum (§ 6a Abs. 7 Satz 3 BKGG): Antrag im Dezember → Dezember
-  // 297 €, ab Januar 304 €. Entschieden wird nach den Monaten im Bescheid (f.zeit = { von, bis }, aus dem Brief gelesen), nie nach seinem Datum: nur Monate ab Januar 2027 → 304 €, 297 € ist zu
+  // 297 €, ab Januar 304 €. Entschieden wird nach den Monaten im Bescheid (f.zeit = { von, bis }, von der Person ausgewählt), nie nach seinem Datum: nur Monate ab Januar 2027 → 304 €, 297 € ist zu
   // wenig; auch Monate aus 2026 → beide Beträge sind richtig, auch wenn der Bescheid erst später kommt. Steht der Zeitraum nicht fest (offen), sind beide nur möglich: „bitte prüfen“, nie „passt“.
   // Vor Dezember 2026 kann kein Zeitraum erst im Januar beginnen (Antrag frühestens im letzten Monat davor, § 6a Abs. 7 Satz 2)
-  // Auswahl „Für welche Monate gilt der Bescheid?“ (aus dem Brief vorgeschlagen oder selbst gewählt) → Zeitraum für maxSpanne; leer = nicht bekannt
+  // Auswahl „Für welche Monate gilt der Bescheid?“ (immer selbst gewählt, nie aus dem Brief) → Zeitraum für maxSpanne; leer = nicht bekannt
   const zeitAus = (w) => ({ 2026: { von: '2026-07-01', bis: '2026-12-31' }, beide: { von: '2026-12-01', bis: '2027-05-31' }, 2027: { von: '2027-01-01', bis: '2027-06-30' } }[w] || null);
   const maxSpanne = (f, Rules) => {
     const alt = Rules.kizMax(2026.5), neu = Rules.kizMax(2027), t = tag(f), m = (d) => { const x = /^(\d{4})-(\d{2})/.exec(String(d || '')); return x ? +x[1] + (+x[2] - 1) / 12 : null; }, z0 = f && f.zeit, von = m(z0 && z0.von), bis = z0 && m(z0.bis) != null ? m(z0.bis) : von == null ? null : von + 5 / 12;

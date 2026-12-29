@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
- "stand": "2026-12-28",
- "testdateien": 538,
+ "stand": "2026-12-29",
+ "testdateien": 537,
  "ausgeliefert": [
   "start"
  ],
@@ -3870,7 +3870,7 @@
    ]
   },
   {
-   "schluessel": "id:kz-b-monate",
+   "schluessel": "id:kz-b-jahre",
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
    "fassungen": [
@@ -3879,7 +3879,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-kiz-monate.js"
+    "test/test-kette-bescheid.js",
+    "test/test-kette-bild-bescheid.js",
+    "test/test-kiz-monate.js",
+    "test/test-p1-bescheid.js",
+    "test/test-runde9-bescheid.js"
    ]
   },
   {
