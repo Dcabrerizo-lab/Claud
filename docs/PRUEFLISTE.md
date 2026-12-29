@@ -1556,6 +1556,10 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Sprachwechsel bei offener Seite mit Eingaben (Belege, Klärung am Ende des Antrags): die ganze Seite wechselt, Auswahl und Eingaben bleiben; Bremse zählt Runden statt Sekunden, greift also auch auf langsamen Geräten | ✓ | `sprache-offen` `sprache-ruhe` |
 | Beratung am PC: jeder Knopf der Startseite „Fälle“ und des Fallkopfs zeigt sichtbar das Richtige, auch „Von Ratsuchenden bekommen“ (Fund 26.12.2026) | ✓ | `pc-knoepfe` |
 | Zahl der Hilfen („7 wahrscheinlich · 7 möglich“) im Ergebnis, in „Mein Ordner“ und auf der Startseite gleich und wie die Karten (Fund 27.12.2026) | ✓ | `erg-zahl` |
+| „Zurück“ aus dem Check und aus der Antragsmappe führt wieder in die Auswahl der Anträge, nicht auf die Startseite (Fund 28.12.2026) | ✓ | `auswahl-rueckweg` |
+| PC, Ergebnis: Die gewählte Karte rechts bleibt offen, auch nach einem Klick auf ihren Kopf (Fund 29.12.2026) | ✓ | `pc-karte-offen` |
+| Suche: Wer nach einem Treffer woanders war, kommt mit „Zurück“ nicht mehr ins Such-Fenster (Fund 29.12.2026) | ✓ | `suche-rueck` |
+| Fälle laden, speichern und trennen: Wechsel bei langsamem oder vollem Gerätespeicher, Neuladen, frischer Start, nicht lesbarer Speicher, automatisches Löschen, Rückgängig | ✓ | `vorgaenge-speicher` |
 | Bescheid → Widerspruch → neu laden → nächster Bescheid: nichts still vorbelegt, richtiger Bescheid ohne Rat zum Widerspruch (Laien-Test 28.12.2026) | ✓ | `bescheid-neuladen` |
 | Beratung am PC: Fragebogen bleibt nach der ersten Angabe offen; „Was möglich ist“ nennt dieselbe Zahl wie das Ergebnis (Laien-Test 28.12.2026) | ✓ | `ap-check-offen` |
 | Seite „Antragsformular“: ein Hauptknopf „Antrag ausfüllen lassen“, eindeutige Knopfnamen, wahrer Text in 13 Sprachen, Einfacher Sprache und Fachsprache (Fund 27.12.2026) | ✓ | `af-start` |

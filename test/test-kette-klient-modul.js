@@ -72,7 +72,9 @@ const wert = async (p) => { try { return await p; } catch (e) { return 'Ausnahme
     const s = seite(); s.K.oeffnen();
     const i = s.K.inhaltFuerWeitergabe();
     ck('Weitergabe: Name des geöffneten Vorgangs, heutiges Datum', i.name === 'Anna' && i.datum === heute(), [i.name, i.datum]);
-    s.aendern(s.$('kbVorgang'), 'b');
+    ck('Auswahl zeigt zuerst den geöffneten Vorgang', s.$('kbVorgang').value === 'a' && s.$('kbVorgang').querySelectorAll('option').length === 3);
+    s.aendern(s.$('kbVorgang'), 'b'); ck('… und danach den gewählten', s.$('kbVorgang').value === 'b');
+    { const x = seite({ vg: [{ id: 'a', name: 'Anna' }, { id: 'b', name: 'Bea', aktiv: true }] }); x.K.oeffnen(); ck('geöffnet ist der zweite: der steht da', x.$('kbVorgang').value === 'b', x.$('kbVorgang').value); }
     ck('anderer Vorgang gewählt: genau dessen Daten und Name', s.log.daten.join() === 'b' && s.log.inhalt && s.log.inhalt.von === 'b' && s.K.inhaltFuerWeitergabe().name === 'Bea', [s.log.daten, s.log.inhalt]);
     s.o.vg = []; ck('kein Vorgang: kein Name, kein Absturz', s.K.inhaltFuerWeitergabe().name === '' && s.K.rsInhalt().name === '');
   }

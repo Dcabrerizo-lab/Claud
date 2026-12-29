@@ -6533,6 +6533,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "tk-vorgaenge-speicher",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Fälle laden, speichern und trennen (Modul ohne App): Wechsel bei langsamem oder vollem Gerätespeicher, Neuladen und frischer Start, was als leer zählt, nicht lesbarer Speicher, automatisches Löschen, Rückgängig, ältere Testfassungen",
+   "herkunft": "Mutationslauf Abläufe 28.12.2026: 11 von 18 in src/vorgaenge.js, nach dem Wegfall der PIN",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-vorgaenge-speicher.js#vorgaenge-speicher"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "wg-pruefen-grenzen",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Empfangene Weitergabe-Daten an den Grenzen: Tiefe 8, Liste 2000, 300 Schlüssel, Text 5000 (Widerspruch 20 000), nur endliche Zahlen, harmlose Schlüssel, keine Steuerzeichen",

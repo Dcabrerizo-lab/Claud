@@ -535,7 +535,7 @@
 -     button#bs-erk-ok.btn.primary data-t="bp.erk.ok"
 -       "Werte stimmen"
 +   div#bs-erk-unten.btns.pp-erk-unten [versteckt]
-@@ 367 -2 +9
+@@ 367 -2 +7
 -     p.pp-erk-warte data-t="bp.erk.warte"
 -       "Bitte zuerst die erkannten Werte prüfen."
 +     p.pb-h
@@ -543,8 +543,6 @@
 +     div.btns
 +       a#bs-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
 +         "Beratungsstelle finden"
-+     p.muted.small
-+       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +     p.muted.small
 +       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 @@ 391 -6 +1
@@ -564,14 +562,14 @@
 -             "BG-Nummer: 73514//0012345"
 +         input#bs-bg data-hilfe="1" data-aus-brief="1" ="73514//0012345"
 === privat/Grundsicherungsgeld 3: Widerspruch zur Gegenprobe
-@@ 361 -1 +2
+@@ 359 -1 +2
 -     p#bs-frist.small role="status"
 +     p#bs-frist.frist.small role="status"
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027."
-@@ 364 -1 +1
+@@ 362 -1 +1
 -     textarea#bs-wid-text readonly [versteckt]
 +     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 05.12.2026\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0012345\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 366 -2 +11
+@@ 364 -2 +11
 -       button#bs-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#bs-wid-copy.btn
@@ -615,7 +613,8 @@
 @@ 320 -0 +2
 +       button#bs-ber-mach.btn.primary
 +         "Liste für die Beratung"
-@@ 324 -0 +18
+@@ 323 -0 +20
++       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +     div#bs-mf.mf-karte role="group" tabindex="-1"
 +       h3#bs-mf-h data-t="mf.h"
 +         "Fragen zur Miete"
@@ -634,14 +633,15 @@
 +             "Nichts davon"
 +           button#bs-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
 +             "Weiß ich nicht"
-@@ 361 -2 +1
++     p.muted.small
+@@ 359 -2 +1
 -     p#bs-frist.frist.small role="status"
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027."
 +     p#bs-frist.small role="status"
-@@ 365 -1 +1
+@@ 363 -1 +1
 -     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 05.12.2026\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0012345\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#bs-wid-text readonly [versteckt]
-@@ 367 -11 +2
+@@ 365 -11 +2
 -       button#bs-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -2551,7 +2551,7 @@
 -     button#ga-erk-ok.btn.primary data-t="bp.erk.ok"
 -       "Werte stimmen"
 +   div#ga-erk-unten.btns.pp-erk-unten [versteckt]
-@@ 263 -2 +9
+@@ 263 -2 +7
 -     p.pp-erk-warte data-t="bp.erk.warte"
 -       "Bitte zuerst die erkannten Werte prüfen."
 +     p.pb-h
@@ -2559,8 +2559,6 @@
 +     div.btns
 +       a#ga-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
 +         "Beratungsstelle finden"
-+     p.muted.small
-+       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +     p.muted.small
 +       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 @@ 287 -6 +1
@@ -2580,14 +2578,14 @@
 -             "Aktenzeichen: 50-GSiA-4711"
 +         input#ga-az data-hilfe="1" data-aus-brief="1" ="50-GSiA-4711"
 === privat/Grundsicherung im Alter 3: Widerspruch zur Gegenprobe
-@@ 270 -1 +2
+@@ 268 -1 +2
 -     p#ga-frist.small role="status"
 +     p#ga-frist.frist.small role="status"
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027."
-@@ 273 -1 +1
+@@ 271 -1 +1
 -     textarea#ga-wid-text readonly [versteckt]
 +     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 05.12.2026\nAktenzeichen: 50-GSiA-4711\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 275 -2 +11
+@@ 273 -2 +11
 -       button#ga-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#ga-wid-copy.btn
@@ -2641,7 +2639,8 @@
 @@ 229 -0 +2
 +       button#ga-ber-mach.btn.primary
 +         "Liste für die Beratung"
-@@ 233 -0 +20
+@@ 232 -0 +22
++       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +     div#ga-mf.mf-karte role="group" tabindex="-1"
 +       h3#ga-mf-h data-t="mf.h"
 +         "Fragen zur Miete"
@@ -2662,14 +2661,15 @@
 +             "Nichts davon"
 +           button#ga-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
 +             "Weiß ich nicht"
-@@ 270 -2 +1
++     p.muted.small
+@@ 268 -2 +1
 -     p#ga-frist.frist.small role="status"
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027."
 +     p#ga-frist.small role="status"
-@@ 274 -1 +1
+@@ 272 -1 +1
 -     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 05.12.2026\nAktenzeichen: 50-GSiA-4711\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#ga-wid-text readonly [versteckt]
-@@ 276 -11 +2
+@@ 274 -11 +2
 -       button#ga-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -4185,7 +4185,7 @@
 -     button#wg-erk-ok.btn.primary data-t="bp.erk.ok"
 -       "Werte stimmen"
 +   div#wg-erk-unten.btns.pp-erk-unten [versteckt]
-@@ 218 -2 +9
+@@ 218 -2 +7
 -     p.pp-erk-warte data-t="bp.erk.warte"
 -       "Bitte zuerst die erkannten Werte prüfen."
 +     p.pb-h
@@ -4193,8 +4193,6 @@
 +     div.btns
 +       a#wg-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
 +         "Beratungsstelle finden"
-+     p.muted.small
-+       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +     p.muted.small
 +       "Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind)."
 @@ 242 -6 +1
@@ -4214,14 +4212,14 @@
 -             "Aktenzeichen: WG-2026/0815"
 +         input#wg-az data-hilfe="1" data-aus-brief="1" ="WG-2026/0815"
 === privat/Wohngeld 3: Widerspruch zur Gegenprobe
-@@ 232 -1 +2
+@@ 230 -1 +2
 -     p#wg-frist.small role="status"
 +     p#wg-frist.frist.small role="status"
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027. Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
-@@ 235 -1 +1
+@@ 233 -1 +1
 -     textarea#wg-wid-text readonly [versteckt]
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 05.12.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 237 -2 +11
+@@ 235 -2 +11
 -       button#wg-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#wg-wid-copy.btn
@@ -4294,14 +4292,17 @@
 @@ 191 -0 +2
 +       button#wg-ber-mach.btn.primary
 +         "Liste für die Beratung"
-@@ 232 -2 +1
+@@ 194 -0 +2
++       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++     p.muted.small
+@@ 230 -2 +1
 -     p#wg-frist.frist.small role="status"
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027. Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
 +     p#wg-frist.small role="status"
-@@ 236 -1 +1
+@@ 234 -1 +1
 -     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 05.12.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly [versteckt]
-@@ 238 -11 +2
+@@ 236 -11 +2
 -       button#wg-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -5714,7 +5715,7 @@
 -       "Werte stimmen"
 +           select#kz-b-jahre ="beide"
 +   div#kz-erk-unten.btns.pp-erk-unten [versteckt]
-@@ 224 -2 +11
+@@ 224 -2 +9
 -     p.pp-erk-warte data-t="bp.erk.warte"
 -       "Bitte zuerst die erkannten Werte prüfen."
 +     p.note
@@ -5724,8 +5725,6 @@
 +     div.btns
 +       a#kz-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
 +         "Beratungsstelle finden"
-+     p.muted.small
-+       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +     p.muted.small
 +       "Die Familienkasse rechnet mit dem Durchschnitt der sechs Monate vor Beginn des Bewilligungszeitraums (§ 6a Abs. 8 BKGG). Er steht im Bescheid und beginnt meist mit dem Monat, in dem du den Antrag gestellt hast (§ 6a Abs. 7 BKGG). Bitte diese Beträge eintragen. Nicht geprüft: Vermögen, Mehrbedarfe außer Alleinerziehenden, Selbständige, Wohngeld als Einkommen, Bildung und Teilhabe."
 @@ 248 -6 +1
@@ -5737,14 +5736,14 @@
 -             "Kindergeldnummer: 123FK456789"
 +         input#kz-kgnr data-hilfe="1" data-aus-brief="1" ="123FK456789"
 === privat/Kinderzuschlag 3: Widerspruch zur Gegenprobe
-@@ 239 -1 +2
+@@ 237 -1 +2
 -     p#kz-frist.small role="status"
 +     p#kz-frist.frist.small role="status"
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027."
-@@ 242 -1 +1
+@@ 240 -1 +1
 -     textarea#kz-wid-text readonly [versteckt]
 +     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über den Kinderzuschlag vom 05.12.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 244 -2 +11
+@@ 242 -2 +11
 -       button#kz-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#kz-wid-copy.btn
@@ -5839,14 +5838,17 @@
 @@ 202 -0 +2
 +       button#kz-ber-mach.btn.primary
 +         "Liste für die Beratung"
-@@ 239 -2 +1
+@@ 205 -0 +2
++       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++     p.muted.small
+@@ 237 -2 +1
 -     p#kz-frist.frist.small role="status"
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027."
 +     p#kz-frist.small role="status"
-@@ 243 -1 +1
+@@ 241 -1 +1
 -     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über den Kinderzuschlag vom 05.12.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#kz-wid-text readonly [versteckt]
-@@ 245 -11 +2
+@@ 243 -11 +2
 -       button#kz-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -23807,7 +23809,7 @@
 +     p.muted.rb-satz.rb-schreiben.small data-t="rb.satz"
 +       "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 === elterngeld vor unbekannt basis, Bescheid 0 € ⟦eg⟧
-@@ 1 -0 +14
+@@ 1 -0 +12
 + div#bs-erg.card aria-live="polite"
 +   h2
 +     "Ergebnis"
@@ -23818,8 +23820,6 @@
 +   div.btns
 +     a#bs-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
 +       "Beratungsstelle finden"
-+   p.muted.small
-+     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +   p.muted.small
 +     "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 === elterngeld vor unbekannt basis, Bescheid 120 € ⟦eg⟧
@@ -23851,6 +23851,9 @@
 @@ 9 -0 +2
 +     button#bs-ber-mach.btn.primary
 +       "Liste für die Beratung"
+@@ 12 -0 +2
++     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++   p.muted.small
 === elterngeld vor 0 basis, Bescheid 0 € ⟦eg⟧
 @@ 4 -2 +0
 -   p.note
@@ -23899,6 +23902,9 @@
 @@ 23 -2 +0
 -     button#bs-ber-mach.btn.primary
 -       "Liste für die Beratung"
+@@ 28 -2 +0
+-     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
+-   p.muted.small
 === elterngeld vor 0 basis, Bescheid 400 € ⟦eg⟧
 @@ 5 -1 +21
 -     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
@@ -23926,6 +23932,9 @@
 @@ 7 -0 +2
 +     button#bs-ber-mach.btn.primary
 +       "Liste für die Beratung"
+@@ 10 -0 +2
++     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++   p.muted.small
 === elterngeld vor 1200 basis, Bescheid 0 € ⟦eg⟧
 @@ 5 -21 +1
 -     strong
@@ -23953,6 +23962,9 @@
 @@ 27 -2 +0
 -     button#bs-ber-mach.btn.primary
 -       "Liste für die Beratung"
+@@ 32 -2 +0
+-     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
+-   p.muted.small
 === elterngeld vor 1200 basis, Bescheid 120 € ⟦eg⟧
 @@ 5 -1 +21
 -     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
@@ -23980,6 +23992,9 @@
 @@ 7 -0 +2
 +     button#bs-ber-mach.btn.primary
 +       "Liste für die Beratung"
+@@ 10 -0 +2
++     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++   p.muted.small
 === elterngeld vor 1200 basis, Bescheid 270 € ⟦eg⟧
 @@ 12 -1 +1
 -       "Im Bescheid: 120,00 €"
@@ -24034,6 +24049,9 @@
 @@ 23 -2 +0
 -     button#bs-ber-mach.btn.primary
 -       "Liste für die Beratung"
+@@ 28 -2 +0
+-     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
+-   p.muted.small
 === elterngeld vor 1200 plus, Bescheid 270 € ⟦eg⟧
 @@ 5 -1 +21
 -     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
@@ -24061,6 +24079,9 @@
 @@ 7 -0 +2
 +     button#bs-ber-mach.btn.primary
 +       "Liste für die Beratung"
+@@ 10 -0 +2
++     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++   p.muted.small
 === elterngeld vor 1200 plus, Bescheid 400 € ⟦eg⟧
 @@ 12 -1 +1
 -       "Im Bescheid: 270,00 €"
@@ -24106,6 +24127,9 @@
 @@ 23 -2 +0
 -     button#bs-ber-mach.btn.primary
 -       "Liste für die Beratung"
+@@ 28 -2 +0
+-     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
+-   p.muted.small
 === elterngeld vor unbekannt plus, Bescheid 270 € ⟦eg⟧
 @@ 5 -1 +21
 -     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
@@ -24133,6 +24157,9 @@
 @@ 7 -0 +2
 +     button#bs-ber-mach.btn.primary
 +       "Liste für die Beratung"
+@@ 10 -0 +2
++     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++   p.muted.small
 === elterngeld vor unbekannt plus, Bescheid 400 € ⟦eg⟧
 @@ 12 -1 +1
 -       "Im Bescheid: 270,00 €"

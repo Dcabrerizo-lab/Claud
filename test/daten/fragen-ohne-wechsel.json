@@ -63,7 +63,7 @@
   ],
   "landespflegegeld": [ "jahr:0", "bayern:0", "schon:0", "pflegegrad:0", "seit:0", "schreibt:0", "konto:0"
   ],
-  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "versicherung:0"
+  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "pflegegrad:0", "versicherung:0"
   ],
   "rundfunk": [ "wer", "grund", "nachweis", "inWohnung", "stand", "angemeldet", "beitragsnummer"
   ],
@@ -75,7 +75,7 @@
   ],
   "weiterbewilligung": [ "anschrift:0"
   ],
-  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "freibetrag:0", "wohnArt", "andereWohnung", "transfer", "werbungskosten", "einmalig", "vermoegenHoch", "flaeche", "gefoerdertEigen", "eAllein", "eMit", "eLast", "eKredit", "eAufwand", "eZuschuss", "eGarage", "eGaragen:gs", "eAendert", "eNutzung", "eFlaechen:beruf", "eFlaechen:mit", "eEntgelt"
+  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "wohnArt", "andereWohnung", "transfer", "werbungskosten", "einmalig", "vermoegenHoch", "flaeche", "gefoerdertEigen", "eAllein", "eMit", "eLast", "eKredit", "eAufwand", "eZuschuss", "eGarage", "eGaragen:gs", "eAendert", "eNutzung", "eFlaechen:beruf", "eFlaechen:mit", "eEntgelt"
   ],
   "*nochmal": []
  },
@@ -175,7 +175,7 @@
   ],
   "rundfunk": [ "wer", "grund", "nachweis", "inWohnung", "stand", "angemeldet", "beitragsnummer"
   ],
-  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "versicherung:0"
+  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "pflegegrad:0", "versicherung:0"
   ],
   "landespflegegeld": [ "jahr:0", "bayern:0", "schon:0", "pflegegrad:0", "seit:0", "schreibt:0", "konto:0"
   ],
@@ -310,7 +310,7 @@
   ],
   "landespflegegeld": [ "jahr:0", "bayern:0", "schon:0", "pflegegrad:0", "seit:0", "schreibt:0", "konto:0"
   ],
-  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "versicherung:0"
+  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "pflegegrad:0", "versicherung:0"
   ],
   "rundfunk": [ "wer", "grund", "nachweis", "inWohnung", "stand", "angemeldet", "beitragsnummer"
   ],
@@ -322,7 +322,7 @@
   ],
   "weiterbewilligung": [ "anschrift:0"
   ],
-  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "freibetrag:0", "wohnArt", "andereWohnung", "transfer", "werbungskosten", "einmalig", "vermoegenHoch", "flaeche", "gefoerdertEigen", "eAllein", "eMit", "eLast", "eKredit", "eAufwand", "eZuschuss", "eGarage", "eGaragen:gs", "eAendert", "eNutzung", "eFlaechen:beruf", "eFlaechen:mit", "eEntgelt"
+  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "wohnArt", "andereWohnung", "transfer", "werbungskosten", "einmalig", "vermoegenHoch", "flaeche", "gefoerdertEigen", "eAllein", "eMit", "eLast", "eKredit", "eAufwand", "eZuschuss", "eGarage", "eGaragen:gs", "eAendert", "eNutzung", "eFlaechen:beruf", "eFlaechen:mit", "eEntgelt"
   ],
   "*nochmal": [ "anlagen: HG_hilfe:1 HG_hilfeWer:1 HG_hilfeBetrag:1 HG_hilfeWann:1 HG_wohnungInhaber:1 HG_wirKostenlos:1", "arbeitslosengeld: wer"
   ]
@@ -423,7 +423,7 @@
   ],
   "rundfunk": [ "wer", "grund", "nachweis", "inWohnung", "stand", "angemeldet", "beitragsnummer"
   ],
-  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "versicherung:0"
+  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "pflegegrad:0", "versicherung:0"
   ],
   "landespflegegeld": [ "jahr:0", "bayern:0", "schon:0", "pflegegrad:0", "seit:0", "schreibt:0", "konto:0"
   ],

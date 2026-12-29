@@ -977,6 +977,62 @@
    "art": "Wert vertauscht (0 → 1)",
    "nr": 0,
    "grund": "bonusAlter wird nur in geschwister() benutzt und dort nur mit „unter 3“ und „unter 6“ verglichen: 0 und 1 Jahr seit der Aufnahme ergeben dieselben Kinder."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "function aktiv(c) { return finde(c, c.aktiv) || c.liste[0]; }",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Rückfall greift nie: Beim Laden, Löschen, Kopieren und Zurückholen wird c.aktiv immer auf einen vorhandenen Vorgang gesetzt, bevor aktiv() gelesen wird."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "function ablauf(v, tage) { return tage > 0 ? v.geaendert + tage * TAG : null; }",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Die Tage sind nur 0, 30 oder 90 (tage()); > 0 und > 1 ergeben dasselbe."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (!(tage > 0)) return 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Die Tage sind nur 0, 30 oder 90 (tage()); > 0 und > 1 ergeben dasselbe."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (c.alt && meta.tage > 0) { var da = c.alt.length; c.alt = c.alt.filter(function (v) { return !(jetzt() >= ablauf(v, meta.tage)); }); n += da - c.alt.length; if (!c.alt.length) delete c.alt; } // die Einstellung gilt auch für nicht mehr lesbare",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Die Tage sind nur 0, 30 oder 90 (tage()); > 0 und > 1 ergeben dasselbe."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "try { return w && w.vorgangLeer ? w.vorgangLeer(d) : !Object.keys(d).length; } catch (e) { return !Object.keys(d).length; }",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Fehlt vorgangLeer, wirft der Aufruf, und der catch-Zweig derselben Zeile rechnet genau dasselbe."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (n && aktiv(c).id !== a) klarDatenSchreiben();",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "klarDatenSchreiben schreibt dann nur noch einmal, was unter den Schlüsseln schon steht."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const kurzwert = (t) => { let x = 0x811c9dc5; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(16); };",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "kurzwert ist nur ein Vergleichswert im selben Programm; das ausgelassene erste Zeichen ist bei jeder Liste „[“, und „null“ bleibt auch ohne „n“ verschieden."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const kurzwert = (t) => { let x = 0x811c9dc5; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(16); };",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "kurzwert ist nur ein Vergleichswert im selben Programm: >>> 1 statt >>> 0 ergibt eine andere, aber ebenso feste Prüfzahl."
   }
  ]
 }

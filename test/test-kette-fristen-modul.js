@@ -39,6 +39,11 @@ function modul(opt) {
 const wert = (f) => { try { return f(); } catch (e) { return 'Ausnahme ' + e.message; } };
 
 (async () => {
+  // ---------- 0. Fristen anderer Vorgänge nur auf ausdrücklichen Wunsch (Mein Ordner), sonst nie (Trennung der Fälle) ----------
+  {
+    const s = modul({ e: [eig('Meine', tag(9))], ctx: { andere: () => true, alle: () => [{ id: 'a', aktiv: true, name: 'A', fristliste: JSON.stringify({ v: 1, e: [] }) }, { id: 'b', name: 'Bea', fristliste: JSON.stringify({ v: 1, e: [eig('Fremd', tag(2))] }) }] } });
+    ck('ohne Angabe: nur der geöffnete Vorgang', s.FO.stand().titel === 'Meine' && s.FO.stand().n === 1 && s.FO.stand(1).titel === 'Meine' && !s.FO.stand().vorgang, s.FO.stand()); const x = s.FO.stand(true); ck('„Mein Ordner“: auch der andere, mit Namen', x.titel === 'Fremd' && x.n === 2 && x.vorgang && x.vorgang.name === 'Bea', x);
+  }
   // ---------- 1. Arten, Rückfall-Felder, unbekannte Arten ----------
   {
     const { FO } = modul(), soll = FO.rechne({ art: 'wid', basis: { datum: '2026-12-01' } });
