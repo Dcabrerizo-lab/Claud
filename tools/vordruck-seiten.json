@@ -193,7 +193,7 @@
  "ohneSeite": {
   "WG-BW": "keine Landesseite mit diesem Link gefunden",
   "WG-SL": "saarland.de lehnt automatische Abrufe ab",
-  "WG-NW": "mhkbd.nrw war am 25.12.2026 von hier nicht erreichbar",
+  "WG-NW": "nutzt die bytegleiche Datei von Baden-Württemberg (verglichen am 29.12.2026); mhkbd.nrw ist von hier nicht erreichbar",
   "WG-HB": "nutzt die Datei von Baden-Württemberg; bau.bremen.de lehnt automatische Abrufe ab (403)",
   "WG-HH": "hamburg.de war am 25.12.2026 von hier nicht erreichbar",
   "WG-MV": "die frühere Formularseite leitet auf die Seite des Ministeriums um",
@@ -201,7 +201,7 @@
   "WG-TH": "Datei kommt aus dem Formularservice, die Übersicht verlinkt nur Online-Formulare",
   "WGL-BW": "keine Landesseite mit diesem Link gefunden",
   "WGL-HB": "nutzt die Datei von Baden-Württemberg; bau.bremen.de lehnt automatische Abrufe ab (403)",
-  "WGL-NW": "mhkbd.nrw war am 25.12.2026 von hier nicht erreichbar",
+  "WGL-NW": "nutzt die Datei von Baden-Württemberg (gleiche Felder); mhkbd.nrw ist von hier nicht erreichbar",
   "WGL-HH": "hamburg.de war am 25.12.2026 von hier nicht erreichbar",
   "WGL-BB": "noch nicht geprüft, ob eine Seite diese Datei verlinkt",
   "WGL-SN": "noch nicht geprüft, ob eine Seite diese Datei verlinkt",

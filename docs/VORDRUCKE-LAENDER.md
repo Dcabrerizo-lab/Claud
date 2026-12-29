@@ -52,7 +52,7 @@ Am PC füllt SoLo die Formulare ohne Herunterladen aus: Die leeren Dateien liege
 - **Abrufdatum:** Beim Holen steht der Tag in `liste.json`. Örtliche Dateien (`--lager`) brauchen daneben `<Kennung>.pdf.abruf` mit dem Tag des Herunterladens (jjjj-mm-tt), sonst bleiben sie draußen. Geht die Uhr des Geräts mehr als einen Tag vor dem Abrufdatum, nimmt die App die Datei nicht.
 - Aufgenommen wird nur eine Datei, deren Felder SoLo kennt und deren Text dem gespeicherten Stand entspricht. Neue Fassung oder geänderter Text: bleibt draußen, bis der Vordruck-Wächter abgearbeitet ist. Sperren werden nicht umgangen.
 - Die App prüft jede Datei beim Laden (Prüfwert) und noch einmal am Fingerabdruck der Felder. Fehlt sie oder ist sie verändert: Seite „Formulare vom Amt holen“.
-- Kein Vordruck am Wohnort: Blatt zum Abschreiben und zuständige Stelle, nie der Vordruck eines anderen Landes oder Kreises. Ausnahme bundesweites Muster (HB, HE, SN, Elterngeld): Die App nennt vor dem Ausfüllen die Herkunft („Bundesweites Muster, Datei von …“, Karlsbad: „Datei der Gemeinde Karlsbad“) und „gilt möglicherweise nicht überall“.
+- Kein Vordruck am Wohnort: Blatt zum Abschreiben und zuständige Stelle, nie der Vordruck eines anderen Landes oder Kreises. Ausnahme bundesweites Muster (HB, NW, HE, SN, Elterngeld): Die App nennt vor dem Ausfüllen die Herkunft („Bundesweites Muster, Datei von …“, Karlsbad: „Datei der Gemeinde Karlsbad“) und „gilt möglicherweise nicht überall“ (nicht beim Mietzuschuss NRW, dort ist die Datei bytegleich).
 - Die Apps für Android und iPhone holen die Formulare weiter selbst beim Amt; der Schalter wirkt dort nicht. Ohne Internet: Beim ersten Mal muss die Datei von der Website geladen werden, der Service Worker speichert sie nicht.
 
 **Zahlen (26.12.2026, mit Lastenzuschuss):** 69 Einträge, 56 verschiedene Dateien.
@@ -81,7 +81,7 @@ Startgrenze 4 MB: daneben gelegt nicht berührt. Browser-Datei höchstens 12 MB 
 | Landkreis Heilbronn | Bildung und Teilhabe (BUT) | nur dort |
 | Region Hannover, Landkreis Straubing-Bogen | Sozialhilfe (SGB12-H, SGB12-SR) | nur dort |
 
-Dazu Bremen: Datei des Landes Baden-Württemberg (WG-HB, WGL-HB).
+Dazu Bremen und Nordrhein-Westfalen: Datei des Landes Baden-Württemberg (WG-HB, WGL-HB, WG-NW, WGL-NW).
 
 **Entwurf für die Datenschutzerklärung (erst beim Einschalten; die öffentliche Erklärung ist unverändert):**
 1. In „Kurz gesagt“ **ergänzen**: „Nur wenn du es antippst, holt die App ein leeres Antragsformular von der Internetseite der Behörde oder, im Browser, von derselben Internetseite wie SoLo, ohne Angaben aus deinem Fall (siehe „Leere Formulare vom Amt“ und „Mitgelieferte leere Formulare“).“
@@ -94,7 +94,7 @@ Fast überall das „Bundesmuster“ mit 11 Seiten und denselben Fragen, technis
 
 | Fassung | Länder, Datei selbst geprüft | Vermutlich gleich, Datei hier nicht abrufbar | Felder |
 |---|---|---|---|
-| A1 (Bundesmuster barrierefrei v2.3) | BW, BB, SL; dazu HB und HH: Datei geprüft (von David geschickt, 25.12.2026) | NW: vermutlich gleich (gleicher Dateiname wie BW), Datei nicht gesehen | 434 |
+| A1 (Bundesmuster barrierefrei v2.3) | BW, BB, SL; dazu HB und HH: Datei geprüft (von David geschickt, 25.12.2026); NW: Datei geprüft (von David geschickt, 29.12.2026) | | 434 |
 | A2 (Bundesmuster, Namen `MZ1.3-…`) | BE, SN (Dresden) | | 434 |
 | B (Bundesmuster 01/2023, Feldnamen nur Zahlen) | HE, MV, RP (Datei bitgleich) | | 408 |
 | C (Formularservice) | NI, TH | | 404 |
@@ -103,7 +103,7 @@ Fast überall das „Bundesmuster“ mit 11 Seiten und denselben Fragen, technis
 
 - HB: bytegleich mit BW. Dass die Datei aus Bremen kommt, ist aus dem Dateinamen geschlossen („Antrag auf Mietzuschuss“ steht laut Suche auf bau.bremen.de; der Abruf dort wird mit 403 abgelehnt). SoLo holt deshalb das bundesweite Muster von der Adresse Baden-Württembergs und sagt das.
 - HH (GS-4090-1, 07.24): gleicher Prüfwert wie A1, alle 434 Felder an derselben Stelle. Abweichend nur der letzte Hinweis (Absätze zum Datenschutz, Link statt Text) und die Formularnummer. hamburg.de war hier nicht erreichbar → SoLo nennt nur die Seite des Amts, die Person lädt die Datei selbst herunter.
-- NW: aktuelle Datei nicht gesehen, mhkbd.nrw hier nicht erreichbar → nur die Seite des Amts, die Person wählt die Datei aus, der Prüfwert entscheidet.
+- NW: Datei von der Landesseite (von David, 29.12.2026) bytegleich mit BW (3.169.350 Bytes, SHA-256 38b27b1bab4e…; BW am selben Tag neu geladen und verglichen). mhkbd.nrw ist von hier nicht erreichbar, deshalb holt SoLo die Datei von der Adresse Baden-Württembergs und nennt diese Herkunft, ohne „gilt möglicherweise nicht überall“.
 - Seiten laut Suche 25.12.2026:
   - NW https://www.mhkbd.nrw/themenportal/wohngeld (Datei dort: mietzuschuss-nach-dem-wohngeldgesetz-bund-bf-v2.3.pdf)
   - HB https://bau.bremen.de/bau/wohngeld-plus/antraege-anlagen-3573 (Datei: Antrag auf Mietzuschuss.pdf)
@@ -119,7 +119,7 @@ Fragen 1 bis 20 wie beim Mietzuschuss, 21 bis 33 zum Eigentum (`src/wohngeld-eig
 
 | Fassung | Länder | Felder | Von Hand |
 |---|---|---|---|
-| LAST-1 (Bundesmuster barrierefrei) | BW, BB (geladen); HB, HH, NW (Dateien von David, gleicher Fingerabdruck): HB nutzt die Datei von BW, HH und NW verlinken die Seite des Amts | 477 | |
+| LAST-1 (Bundesmuster barrierefrei) | BW, BB (geladen); HB, HH, NW (Dateien von David, gleicher Fingerabdruck): HB und NW nutzen die Datei von BW mit „gilt möglicherweise nicht überall“ (Text der Landesdateien nicht verglichen), HH verlinkt die Seite des Amts | 477 | |
 | LAST-2 | BE, SN (Datei der Stadt Dresden → „möglich“) | 477 | Frage 27 „ja“, Frage 30 Garage aus Kredit „ja“, Familienstand Person 1 und 4 (Felder doppelt benannt) |
 | LAST-3 (01/2023, Feldnamen nur Zahlen) | RP, MV | 450 | |
 | Blatt zum Abschreiben | BY (Datei hat keine ausfüllbaren Felder), ST (404), SL (403), HE, NI, TH, SH (keine amtliche Adresse gefunden) | | alles |
