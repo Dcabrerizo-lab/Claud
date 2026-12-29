@@ -5,9 +5,15 @@
 // Benutzung: test/haenger.js lädt sie für die Tests in LISTE; Browsertests ohne haenger.js (e2e) rufen require('./pruefung-frei.js').an() selbst auf.
 'use strict';
 const fs = require('fs'), path = require('path');
-const DATEI = path.join(__dirname, '..', 'dist', 'solo-start.html'), ALT = /function bescheidFrei\(\) ?\{ ?return VAR_PFLEGE ?\|\| ?\(!!beratung ?&& ?fachFrei\(\)\);? ?\}/;
+const DATEI = path.join(__dirname, '..', 'dist', 'solo-start.html'), ALT = /function bescheidFrei\(\) ?\{ ?return VAR_PFLEGE ?\|\| ?\(?!!beratung ?&& ?fachFrei\(\)\)?;? ?\}/;
 const LISTE = /^(test-(alter-pruefung|altstaende|bausteine-dom|bescheid-neuladen|brief-.*|denetz-dom|design-weich|navigation|umfang-start-dom|pflege-start|pflege-stufen-browser|stelle-behalten-browser|profi-dom|fehlerarten-bescheid|fri-.*|frisch-dom|fristen-dom|gutachten-vollstaendig|haushalt-derive|herkunft-dom|infotexte-dom|kette-(?!antragsweg|antraege-).*|kostensenkung-dom|leer-einheitlich|miet-frage|ohne-geld|ohne-vorlesen|ohne-wohnung|p1-bescheid|p4-kleine-listen|p5-.*|pflege-(alter|grenzen-dom|r8|schreiben-alt)|recht-27|rechtsbehelf-matrix|reife-pflege-1213|runde9.*|verkaufsreife-d|suche|vorgang-wechsel-dom|spaeter)\.js|breite-pdf\.js)$/;
-const ersetzt = (text) => { if (!ALT.test(text)) throw new Error('[pruefung-frei] bescheidFrei() nicht gefunden: Muster in test/pruefung-frei.js an src/app.js anpassen'); return text.replace(ALT, 'function bescheidFrei() { return true; }'); };
+const NEU = 'function bescheidFrei() { return true; }', sha = (c) => "'sha256-" + require('crypto').createHash('sha256').update(c, 'utf8').digest('base64') + "'";
+// Schon ersetzt: unverändert. In der HTML-Datei gehört die Prüfsumme des geänderten Skripts in die Content-Security-Policy, sonst führt der Browser es nicht aus.
+const ersetzt = (text) => {
+  if (!ALT.test(text)) { if (text.includes(NEU)) return text; throw new Error('[pruefung-frei] bescheidFrei() nicht gefunden: Muster in test/pruefung-frei.js an src/app.js anpassen'); }
+  const summen = [], neu = text.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => { if (!ALT.test(code)) return m; const c = code.replace(ALT, NEU); summen.push([sha(code), sha(c)]); return '<script>' + c + '</script>'; }).replace(ALT, NEU);
+  return summen.reduce((t, [a, b]) => t.split(a).join(b), neu);
+};
 let schon = false;
 function an() {
   if (schon) return; schon = true;
@@ -34,4 +40,11 @@ function an() {
     };
   });
 }
-module.exports = { an, LISTE, ersetzt };
+// Store-App (app/www): die Entscheidung steht dort je nach Bau in index.html oder in einer Skriptdatei
+const inhalt = (f) => { const b = fs.readFileSync(f); if (!/\.(html|js)$/.test(f) || !b.includes('bescheidFrei')) return b; const t = b.toString('utf8'); return ALT.test(t) ? Buffer.from(ersetzt(t)) : b; };
+module.exports = { an, LISTE, ersetzt, inhalt };
+// Emulator-Tests (.github/workflows/schwer.yml): node test/pruefung-frei.js <Ordner> ändert die gebaute TEST-App vor dem Packen; nie für ausgelieferte Pakete
+if (require.main === module) {
+  let n = 0; const lauf = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const f = path.join(d, e.name); if (e.isDirectory()) return lauf(f); if (!/\.(html|js)$/.test(f)) return; const neu = inhalt(f); if (!neu.equals(fs.readFileSync(f))) { fs.writeFileSync(f, neu); n++; } });
+  process.argv.slice(2).forEach(lauf); console.log('[pruefung-frei] ' + n + ' Dateien der Test-App freigeschaltet'); process.exit(n >= process.argv.length - 2 && n ? 0 : 1);
+}

@@ -241,6 +241,8 @@ jobs:
         working-directory: app
       - name: App-Inhalt bauen (ausgelieferte Fassung; bis 27.12.2026 lief hier die Vollversion)
         run: if [ "${VARIANTE:-}" = pflege ]; then npm run build:app; else npm run build:app:start; fi
+      - name: Bescheid-Prüfung nur für diesen Test freischalten (test/pruefung-frei.js; in der App nur mit Profi-Lizenz und Beratungsmodus)
+        run: if [ "${VARIANTE:-}" != pflege ]; then node test/pruefung-frei.js app/www app/android/app/src/main/assets/public; fi
       - name: Debug-APK bauen (alte Version 1000 und neue Version 1001 für den Update-Test)
         working-directory: app/android
         run: |
@@ -327,6 +329,8 @@ jobs:
         working-directory: app
       - name: App-Inhalt bauen (ausgelieferte Fassung; bis 27.12.2026 lief hier die Vollversion)
         run: if [ "${VARIANTE:-}" = pflege ]; then npm run build:app; else npm run build:app:start; fi
+      - name: Bescheid-Prüfung nur für diesen Test freischalten (test/pruefung-frei.js; in der App nur mit Profi-Lizenz und Beratungsmodus)
+        run: if [ "${VARIANTE:-}" != pflege ]; then node test/pruefung-frei.js app/www app/android/app/src/main/assets/public; fi
       - name: Debug-APK bauen
         working-directory: app/android
         run: ./gradlew --no-daemon assembleDebug

@@ -78,12 +78,12 @@ SPRACHEN.forEach((l) => {
   (VERBOTEN[l] || []).forEach((re, i) => check(l + ': keine verbotene Aussage ' + ['(ausgeblendete Bereiche)', '(„nur Bayern“)', '(Widerspruch zu stark)'][i], !re.test(alles), (alles.match(re) || [])[0]));
 });
 const de = abschnitte.de || '';
-check('de: Bescheid neutral (Entscheidung 02.12.2026: Stellen für die Beratung, Frist merken)', /zeigt Stellen, die du von einer Beratung prüfen lassen solltest, und merkt dir die Frist/.test(de));
+check('de: Bescheid nur mit Hinweis auf Beratungsstellen (Entscheidung David 29.12.2026: keine Prüfung, kein Einlesen, keine Fristberechnung ohne Profi-Lizenz)', /SoLo selbst prüft keine Bescheide/.test(de) && !/merkt dir die Frist|Scanne den Brief|erklärt den Brief|Briefe verstehen|Fristen-Übersicht/.test(de.slice(de.indexOf('### Google Play: App-Name'))));
 check('de: keine Profi-Funktion beworben (Beratungsmodus, Lizenz, Widerspruchsbegründung)', !/Beratungsmodus|Profi|Lizenz|Begründung/.test(de.slice(de.indexOf('### Google Play: App-Name'))));
 check('de: Grundsicherungsgeld korrekt benannt, Bürgergeld nur als früherer Name', /Grundsicherungsgeld \(früher Bürgergeld\)/.test(de));
 check('de: Anschriften ehrlich („Für viele Leistungen“ und „Art der Stelle“)', /Für viele Leistungen nennt SoLo die zuständige Stelle mit Anschrift/.test(de) && /nennt SoLo die Art der Stelle/.test(de));
 check('de: keine Formular-Hilfe versprochen (in der Start-Version ausgeblendet, PR #226)', !/Formulare erklärt|erklärt Formulare|Formular erklären/.test(de));
-check('de: Hauptbotschaft in der Kurzbeschreibung', /Hilfen prüfen, Anträge ausfüllen, Briefe verstehen\. Ohne Konto/.test(de));
+check('de: Hauptbotschaft in der Kurzbeschreibung', /Hilfen prüfen, Anträge ausfüllen, Beratung finden\. Ohne Konto/.test(de));
 check('de: Anträge ehrlich (nichts wird eingereicht, leeres Formular nur auf Antippen, ohne Angaben)', /SoLo schickt nichts ans Amt/.test(de) && /Nur wenn du es antippst, holt SoLo ein leeres Formular/.test(de) && /Deine Angaben werden dabei nicht mitgeschickt/.test(de));
 SPRACHEN.forEach((l) => { const a = abschnitte[l] || ''; check(l + ': nennt nur „offline“ nicht mehr, weil SoLo leere Formulare beim Amt holt (27.12.2026)', !/\boffline\b|офлайн|آفلاین|hors ligne|çevrimdışı/i.test(a.slice(a.indexOf('### Google Play: App-Name')))); check(l + ': amtliche Namen der ausfüllbaren Leistungen', ['Grundsicherungsgeld', 'Kindergeld', 'Kinderzuschlag', 'Wohngeld'].every((x) => a.includes(x))); });
 
@@ -99,14 +99,13 @@ const nbS = R('site/nutzungsbedingungen.html'), nbD = R('docs/nutzungsbedingunge
 check('Nutzungsbedingungen: docs/ gleich site/', nbS === nbD);
 check('Nutzungsbedingungen: im Repo als Entwurf gekennzeichnet (Kommentar + PRUEFUNG-ANWALT.md)', /<!--[\s\S]*ENTWURF – vor Veröffentlichung anwaltlich prüfen[\s\S]*-->/.test(nbS) && /nutzungsbedingungen\.html/.test(R('docs/PRUEFUNG-ANWALT.md')));
 check('Nutzungsbedingungen: § 327f BGB, Jahreswechsel, gesetzliche Mängelrechte, keine Rechtsberatung', /§ 327f BGB/.test(nbS) && /Jahreswechsel/.test(nbS) && /§§ 327 ff\. BGB/.test(nbS) && /keine Rechtsberatung/.test(nbS));
-check('Nutzungsbedingungen: Aussagen „begründet keinen Widerspruch“/„prüft keinen Einzelfall“ auf die Privatansicht begrenzt, eigene Bedingungen für die Profi-Lizenz (Fable-Rechtsprüfung 12.12.2026)', /Ohne Profi-Lizenz \(Privatansicht\) begründet SoLo keinen Widerspruch/.test(nbS) && /Ohne Profi-Lizenz \(Privatansicht\) prüft SoLo keinen Einzelfall/.test(nbS) && /Für die Profi-Lizenz für Beratungsstellen .* gelten eigene Bedingungen/.test(nbS) && nbS === R('nutzungsbedingungen.html'));
+check('Nutzungsbedingungen: Aussagen „begründet keinen Widerspruch“/„prüft keinen Einzelfall“ auf die Privatansicht begrenzt, eigene Bedingungen für die Profi-Lizenz (Fable-Rechtsprüfung 12.12.2026)', /Ohne Profi-Lizenz und Beratungsmodus \(Privatansicht\) prüft SoLo keine Bescheide, berechnet keine Fristen und erstellt keinen Widerspruch/.test(nbS) && /Ohne Profi-Lizenz \(Privatansicht\) prüft SoLo keinen Einzelfall/.test(nbS) && /Für die Profi-Lizenz für Beratungsstellen .* gelten eigene Bedingungen/.test(nbS) && nbS === R('nutzungsbedingungen.html'));
 check('Nutzungsbedingungen: Anbieter wie im Impressum (beide Plattformen)', /David Cabrerizo y Polo, Haagstraße 33, 90542 Eckental/.test(nbS) && /Natascha Cabrerizo y Polo, Haagstraße 33, 90542 Eckental/.test(nbS));
 check('Startseite verlinkt das iOS-Impressum', /datenschutz-ios\.html#impressum/.test(R('site/index.html')));
-// [T-reife-website] „Was die App kann“: Brief-Check, Fristen und Anträge, Pflege; Texterkennung als neu; Zahl der Leistungen und Sprachen wie in der App;
+// [T-reife-website] „Was die App kann“: Bescheid nur mit Beratungsstellen, Termine und Anträge, Pflege; Zahl der Leistungen und Sprachen wie in der App;
 // docs/ (GitHub Pages) gleich site/ (Vertriebsreife-Prüfung 13.12.2026)
 { const ix = R('site/index.html'), kann = (ix.split('<h2>Was die App kann</h2>')[1] || '').split('</ul>')[0].replace(/<[^>]+>/g, '');
-  check('[T-reife-website] Was die App kann: Brief-Check mit Beratungs-Hinweis und Frist, Fristen und Anträge, Pflege (Pflegegrad)', /Brief-Check: Erklärt Briefe vom Amt, zeigt Stellen, die eine Beratung prüfen sollte, und merkt die Frist\./.test(kann) && /Fristen und Anträge/.test(kann) && /Pflege: Leistungen je Pflegegrad und Einschätzung des Pflegegrads\./.test(kann), kann);
-  check('[T-reife-website] Texterkennung als neu gekennzeichnet', /Neu: Briefe mit der Kamera/.test(kann));
+  check('[T-reife-website] Was die App kann: Bescheid nur mit Beratungsstellen, Termine und Anträge, Pflege (Pflegegrad)', /Bescheid bekommen\? SoLo hilft dir, eine kostenlose Beratungsstelle zu finden/.test(kann) && !/Brief-Check|merkt die Frist/.test(kann) && /Termine und Anträge/.test(kann) && /Pflege: Leistungen je Pflegegrad und Einschätzung des Pflegegrads\./.test(kann), kann);
   check('[T-reife-website] Zahl der Leistungen und Sprachen wie in der App', new RegExp('Prüft ' + N + ' Leistungen').test(kann) && (ix.match(/in (\d+) Sprachen/g) || []).every((x) => x === 'in ' + SPRACHEN.length + ' Sprachen'), [N, SPRACHEN.length]);
   check('[T-reife-website] keine Übertreibung (kein „garantiert“, „rechtssicher“, „prüft deinen Anspruch“)', !/garantiert|rechtssicher|prüft deinen Anspruch|immer richtig/i.test(kann));
   check('[T-reife-website] docs/index.html gleich site/index.html', ix === R('docs/index.html')); }
