@@ -19,7 +19,7 @@ jobs:
   klick:
     name: Klick-Ziele ${{ matrix.teil }}/24
     runs-on: ubuntu-latest
-    timeout-minutes: 85
+    timeout-minutes: 125 # Fall am PC, Teil 2, braucht etwa 85 Minuten reine Klickzeit (29.12.2026: 266 Knöpfe blieben in 70 Minuten offen); alle anderen sind viel früher fertig
     strategy:
       fail-fast: false
       matrix:
@@ -43,7 +43,7 @@ jobs:
       - name: Web-Version bauen
         run: node scripts/build.js
       - name: Jeder Klick ans richtige Ziel (Teil ${{ matrix.teil }}/24)
-        run: node test/test-klick-ziele.js --teil ${{ matrix.teil }}/24 --zugleich 3 --zeit 4200 --sammeln "$RUNNER_TEMP/klick-${{ matrix.teil }}.json"
+        run: node test/test-klick-ziele.js --teil ${{ matrix.teil }}/24 --zugleich 3 --zeit 6600 --sammeln "$RUNNER_TEMP/klick-${{ matrix.teil }}.json"
       - name: Liste aller Klicks
         if: always()
         uses: actions/upload-artifact@v7

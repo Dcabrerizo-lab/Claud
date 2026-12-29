@@ -116,8 +116,10 @@ var PflegegradAntrag = (function () {
   }
   function vonHand(a, i, tag) {
     a = gueltige(a);
-    var x = A().alter((a.personen[i] || {}).geb, tag || new Date().toISOString().slice(0, 10)), g = (a.personen[i] || {}).pg || {}, aus = ['ortDatum', 'unterschrift', 'sofortAbschicken']; // Geld gibt es erst ab dem Monat, in dem der Antrag bei der Kasse ist (§ 33 Abs. 1 SGB XI)
-    if (g.schreibt === 'pflegeeltern') aus.push('nachweisPflege', 'pflegeelternHinweis'); if (g.schreibt === 'selbst' && x !== null && x < 18) aus.push('selbstAb15'); if (!kasseAn(a.personen[i] || {})) aus.push('offen:kasseAnschrift'); if (!txt(g.termin) && g.art !== 'leistung') aus.push('offen:termin'); if (leistungen(g).indexOf('entl') >= 0) aus.push('entlBelege'); if (!txt(g.vnr)) aus.push('vnr'); // offen: freiwillig, SoLo kann es eintragen
+    var x = A().alter((a.personen[i] || {}).geb, tag || new Date().toISOString().slice(0, 10)), g = (a.personen[i] || {}).pg || {}, aus = ['ortDatum', 'unterschrift'], l = leistungen(g);
+    // Geld gibt es erst ab dem Monat, in dem der Antrag bei der Kasse ist (§ 33 Abs. 1 SGB XI). Bei vorhandenem Pflegegrad nur mit Entlastungsbetrag oder Beratung hängt nichts am Monat des Schreibens: Der Satz widerspräche „Dafür brauchst du vorher keinen Antrag“ (Laien-Test 29.12.2026)
+    if (g.art !== 'leistung' || !l.length || l.some(function (k) { return k !== 'entl' && k !== 'beratung'; })) aus.push('sofortAbschicken');
+    if (g.schreibt === 'pflegeeltern') aus.push('nachweisPflege', 'pflegeelternHinweis'); if (g.schreibt === 'selbst' && x !== null && x < 18) aus.push('selbstAb15'); if (!kasseAn(a.personen[i] || {})) aus.push('offen:kasseAnschrift'); if (!txt(g.termin) && g.art !== 'leistung') aus.push('offen:termin'); if (l.indexOf('entl') >= 0) aus.push('entlBelege'); if (!txt(g.vnr)) aus.push('vnr'); // offen: freiwillig, SoLo kann es eintragen
     if (g.art === 'hoeher') aus.push('bisherigerPflegegrad'); if (g.schreibt === 'bevollmaechtigt') aus.push('vollmacht'); if (g.schreibt === 'betreuer') aus.push('betreuerausweis'); if (g.schreibt === 'vormund') aus.push('bestallungsurkunde'); if (g.wo === 'heim' && mitGeld(g)) aus.push('pflegegeldImHeim'); // Pflegegeld ist für die Pflege zu Hause (§ 37 SGB XI)
     if (mitGeld(g)) aus.push('konto'); return aus.concat('formularDerKasse'); // die Kasse schickt danach meist ihr eigenes Formular: dafür das Datenblatt
   }
