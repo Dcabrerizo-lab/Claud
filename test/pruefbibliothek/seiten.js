@@ -173,7 +173,7 @@ function findeSchritt(d) {
   return true;
 }
 
-const AM_PC = { goLeistungen: 'pcLos', goBriefe: 'pc-goBriefe', goPflege: 'pc-goPflege', dwAntrag: 'pc-dwAntrag', startSicher: 'pc-startSicher', hilfeStart: 'navHilfe' };
+const AM_PC = { goLeistungen: 'pcLos', goBriefe: 'pc-goBriefe', goPflege: 'pc-goPflege', goStelle: 'pc-goStelle', dwAntrag: 'pc-dwAntrag', startSicher: 'pc-startSicher', hilfeStart: 'navHilfe' };
 async function klick(s, d) {
   // Absender-Liste auf der Brief-Startseite ist zugeklappt [brief-wahl-zu]: wie ein Nutzer erst aufklappen
   if (/^brief-/.test(d.id || '')) await s.page.evaluate(() => { const b = document.getElementById('briefWahlBtn'); if (b && b.getClientRects().length && b.getAttribute('aria-expanded') !== 'true') b.click(); });
