@@ -75,7 +75,7 @@ var FragenBekannt = (function () {
     { id: 'mietverhaeltnis', wohnung: true, orte: [['wohngeld', 'ichBin', karte({ haupt: 'haupt', unter: 'unter' })], ['wbs', 'statusBE', karte({ haupt: 'haupt', unter: 'unter', eigentum: 'eigentum' }), karte({ haupt: 'haupt', unter: 'unter', eigentum: 'eigentum' })], ['wbs', 'statusBB', karte({ haupt: 'haupt', unter: 'unter' }), karte({ haupt: 'haupt', unter: 'unter' })],
       ['sozialhilfe', 'wohnart', karte({ miete: 'haupt', untermiete: 'unter', eigentum: 'eigentum' }), karte({ haupt: 'miete', unter: 'untermiete', eigentum: 'eigentum' })], ['*', 'wohnen', karte({ eigentum: 'eigentum' }), karte({ haupt: 'miete', unter: 'miete', eigentum: 'eigentum' })]] },
     // Pflege und Behinderung
-    { id: 'pflegegrad', person: true, orte: [['sozialhilfe', 'pflegegrad', karte({ 1: '1', 2: '2', 3: '3', 4: '4', 5: '5', beantragt: 'beantragt', keiner: 'keiner' })], ['wbs', 'pflegegrad', null, karte({ 1: '1', 2: '2', 3: '3', 4: '4', 5: '5' })], ['landespflegegeld', 'pflegegrad', karte({ 2: '2', 3: '3', 4: '4', 5: '5' }), karte({ 2: '2', 3: '3', 4: '4', 5: '5' })],
+    { id: 'pflegegrad', person: true, orte: [['sozialhilfe', 'pflegegrad', karte({ 1: '1', 2: '2', 3: '3', 4: '4', 5: '5', beantragt: 'beantragt', keiner: 'keiner' })], ['wbs', 'pflegegrad', null, karte({ 1: '1', 2: '2', 3: '3', 4: '4', 5: '5' })], ['landespflegegeld', 'pflegegrad', karte({ 2: '2', 3: '3', 4: '4', 5: '5' }), karte({ 2: '2', 3: '3', 4: '4', 5: '5' })], ['pflegegrad', 'pflegegrad', null, karte({ 1: '1', 2: '2', 3: '3', 4: '4', 5: '5' })],
       ['ausweis', 'pflege', function (l) { var o = l[0] || {}; return o.stand === 'bewilligt' ? txt(o.grad) || undefined : o.stand === 'laeuft' ? 'beantragt' : o.stand === 'kein' ? 'keiner' : undefined; }, function (v) { return [v === 'keiner' ? { stand: 'kein' } : v === 'beantragt' ? { stand: 'laeuft' } : { stand: 'bewilligt', grad: v }]; }]] },
     { id: 'gdb', person: true, orte: [['sozialhilfe', 'gdb'], ['wbs', 'gdb']] },
     // Krankenversicherung
@@ -357,9 +357,11 @@ var FragenBekannt = (function () {
     'wbs:warmmiete': function (k) { var w = wohnZiel('wbs', k.a) ? checkWohnung(k) : null; return w ? [w1(euro(w.warm), 'check', MITH)] : []; },
     '*:pauschalmiete': function (k) { var w = checkWohnung(k); return w ? [w1(euro(w.warm), 'check', MITH)] : []; }, '*:heizkosten': function (k) { var w = checkWohnung(k); return w && w.heiz ? [w1(euro(w.heiz), 'check', 'im Monat')] : []; }
   };
-  ['ausweis:pflege', 'sozialhilfe:pflegegrad', 'landespflegegeld:pflegegrad', 'wbs:pflegegrad'].forEach(function (o) {
+  ['ausweis:pflege', 'sozialhilfe:pflegegrad', 'landespflegegeld:pflegegrad', 'wbs:pflegegrad', 'pflegegrad:pflegegrad'].forEach(function (o) {
     AUS_CHECK[o] = function (k) { var s = QUELLE.check, t = o.split(':'); if (!s || k.i !== 0 || pp(k.a).length !== 1 || s.adults !== 1 || s.kids || s.young || !gilt(k, 'pflegegrad', 0) || !/^[1-5]$/.test(String(s.pflegegrad))) return []; var z = FAKTEN.filter(function (f) { return f.id === 'pflegegrad'; })[0].orte.filter(function (y) { return y[0] === t[0] && y[1] === t[1]; })[0], v = z[3] ? z[3](String(s.pflegegrad), k) : String(s.pflegegrad); return leer(v) ? [] : [w1(v, 'check')]; };
   });
+  // Im Check steht ein Pflegegrad: Die Karte heißt dort „Pflegegeld und Entlastungsbetrag“, es geht also um die Leistung, nie von selbst um eine Höherstufung
+  AUS_CHECK['pflegegrad:art'] = function (k) { return AUS_CHECK['pflegegrad:pflegegrad'](k).length ? [w1('leistung', 'check')] : []; };
   // Bescheid vom Jobcenter: Nummer und Ende. Ob er sicher zu dieser Person gehört, prüft briefJobcenter(); hier zählt nur noch, dass auf der Karte dieselbe Person steht
   function ausBrief(k, antrag, id) { var b = QUELLE.brief; if (!b || antrag !== 'weiterbewilligung' || !gilt(k, 'brief', 0) || !namenGleich(b.name, pp(k.a)[0])) return []; return id === 'bgNr' && b.bg && !txt(k.a.bgNr) ? [Object.assign(w1(b.bg, 'brief'), { knopf: true })] : id === 'ende' && b.ende ? [Object.assign(w1(b.ende, 'brief'), { knopf: true })] : []; }
   function namenGleich(n, p) { var t = function (v) { return txt(v).toLowerCase().split(/[\s,]+/).filter(Boolean).sort().join(' '); }; return !!p && !!txt(p.vor) && !!txt(p.nach) && t(n) === t(p.vor + ' ' + p.nach); }

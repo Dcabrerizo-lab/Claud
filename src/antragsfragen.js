@@ -315,6 +315,7 @@ var Antragsfragen = (function () {
 
   // ---------- Antwortfelder ----------
   function hilfetext(w, q, k, ids) { var h = txt(wert(q.hilfe, k)); if (!h) return; var p = el('p', 'aw-klein', h); p.id = 'af' + (++nr); ids.push(p.id); w.appendChild(p); }
+  function unmoeglich(v) { var m = /^\s*(\d{1,2})\.(\d{1,2})\.(\d{4})\s*$/.exec(String(v || '')), d = m && new Date(+m[3], m[2] - 1, +m[1]); return !!m && (d.getMonth() !== m[2] - 1 || d.getDate() !== +m[1]); }
   function fehlerplatz(w, ids) { var p = el('p', 'aw-klein aw-falsch'); p.id = 'af' + (++nr); p.setAttribute('data-af-fehler', ''); ids.push(p.id); w.appendChild(p); }
   // v: gespeicherter Wert, setz(neu, Ziel des Fokus beim Neuzeichnen oder false), pfad: eindeutige Kennung für Fokus und Tests
   // Mehr als sieben Möglichkeiten: erst die häufigsten (q.oft = [Werte], sonst die ersten fünf), der Rest über „Weitere anzeigen“. Nach der Wahl bleibt nur die Antwort mit „Ändern“ stehen.
@@ -359,6 +360,7 @@ var Antragsfragen = (function () {
     n.value = v === WEISS && q.weiss ? '' : v == null ? '' : v; w.appendChild(lab); hilfetext(w, q, k, ids);
     if (art === 'betrag') { var z = el('div', 'aw-euro'); z.appendChild(n); z.appendChild(el('span', '', '€')); w.appendChild(z); } else w.appendChild(n);
     var weiss = null; n.addEventListener('input', function () { setz(n.value, false); w.classList.remove('fehlt'); n.removeAttribute('aria-invalid'); w.querySelector('[data-af-fehler]').textContent = ''; if (weiss) weiss.setAttribute('aria-pressed', 'false'); });
+    if (art === 'datum') n.addEventListener('change', function () { if (!unmoeglich(n.value)) return; w.classList.add('fehlt'); n.setAttribute('aria-invalid', 'true'); w.querySelector('[data-af-fehler]').textContent = 'Bitte prüfe diese Antwort.'; }); // 31.02.: gleich beim Verlassen des Feldes, nicht erst viel später im Antrag
     fehlerplatz(w, ids); var wt = wert(q.weiss, k); if (wt) { weiss = knopf('aw-chip', wt === true ? 'Weiß ich nicht' : wt, function () { setz(v === WEISS ? '' : WEISS, '#' + pfad + ':' + WEISS); }); weiss.setAttribute('aria-pressed', String(v === WEISS)); weiss.setAttribute('data-af-id', pfad + ':' + WEISS); r = el('div', 'aw-reihe'); r.appendChild(weiss); w.appendChild(r); }
     n.setAttribute('aria-describedby', ids.join(' ')); return w;
   }

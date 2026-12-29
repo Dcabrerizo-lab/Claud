@@ -9688,12 +9688,50 @@
   {
    "id": "af-angaben-abgleich",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Fehlerart „Antrag widerspricht Angaben, die SoLo schon kennt“: jedes Paar aus bekannter Leistung und Frage in allen Anträgen und im Hauptantrag. Leer: Vorschlag. „Nein“ trotz bekannter Angabe: Rückfrage, bis dahin nicht im Formular. Eigene Anträge (Meine Anträge, erzeugtes Formular, gedruckter Brief, Check) gegen jede Frage, in beiden Reihenfolgen, bei Person, Partner und Kind; nur Erzeugtes wird gefragt, nie behauptet. Anderer Mensch auf der Karte: nichts bekannt",
+   "pruefung": "Fehlerart „Antrag widerspricht Angaben, die SoLo schon kennt“: jedes Paar aus bekannter Leistung und Frage in allen Anträgen und im Hauptantrag. Leer: Vorschlag. „Nein“ trotz bekannter Angabe: Rückfrage, bis dahin nicht im Formular. Eigene Anträge (Meine Anträge, erzeugtes Formular, gedruckter Brief, Check) gegen jede Frage, in beiden Reihenfolgen, bei Person, Partner und Kind; nur Erzeugtes wird gefragt, nie behauptet. Anderer Mensch auf der Karte: nichts bekannt. Auch Pflegegrad, Behinderung und Erspartes aus Check und anderen Anträgen",
    "herkunft": "Unabhängige Zweitprüfung 28.12.2026, Funde E1 und E2 (Wohngeld Bayern Nr. 12 und 18); Liefer-Test „widerspruch“ 28.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
     "test/test-angaben-abgleich.js#angaben-abgleich"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "bp-bescheid-neuladen",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Fehlerart „Startwert gilt nach dem Neuladen als eigene Angabe“: Nach Bescheid, Widerspruch und Neuladen ist in keiner Bescheid-Prüfung etwas still vorbelegt (Eltern im Haushalt, Personenzahl); richtiger Bescheid ohne Rat zum Widerspruch; Brief an jemand anderen wird auch am Namen aus dem Antrag erkannt",
+   "herkunft": "Laien-Test 28.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-bescheid-neuladen.js#bescheid-neuladen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "bw-check-offen",
+   "bereich": "Bedienung",
+   "pruefung": "Beratung am PC: Der Fragebogen im neuen Fall bleibt offen, bis die Fachkraft zum Ergebnis geht; „Was möglich ist“ nennt so viele Hilfen wie das Ergebnis",
+   "herkunft": "Laien-Test 28.12.2026",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-bescheid-neuladen.js#ap-check-offen"
    ],
    "fassungen": [
     "start"

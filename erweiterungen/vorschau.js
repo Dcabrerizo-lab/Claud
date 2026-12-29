@@ -1738,7 +1738,7 @@ Ergebnis: Pflegegrad 2`;
     box.append(h('div', { class: 'btns' },
       ab.length ? h('button', { type: 'button', class: 'btn primary', id: p + '-ber-mach', text: tA('pb.ber.btn', 'Liste für die Beratung'), onclick: () => berListe(p, r, ab) }) : null,
       findenKnopf(p)));
-    box.append(h('p', { class: 'small muted', text: tA('pb.frist', 'Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen.') }));
+    if (ab.length && !nurOffen) box.append(h('p', { class: 'small muted', text: tA('pb.frist', 'Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen.') }));
     profiHinweis(box);
   }
   // Erst vergleichen, wenn die für die Rechnung nötigen Angaben da sind. Sonst nennt SoLo konkret, was fehlt:
@@ -2737,8 +2737,8 @@ Ergebnis: Pflegegrad 2`;
   let eigenNamen = [], eigenNr = {}, kopfNamen = []; const fremdWer = {};
   const nrNorm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const gehoert = (m, l) => l.some((e) => nameGleich(m, e));
-  function fremdPruefen(p, text, nrAlt, nrNeu) {
-    const n = nrNorm(nrNeu), an = anrede(text), feldName = $(p + '-name').value.trim(), ich = nameTeile(feldName).length ? feldName : '', eigene = (ich ? [ich] : []).concat(eigenNamen), w = fremdWer[p] || {}, alle = briefFelder(text);
+  function fremdPruefen(p, text, nrAlt, nrNeu, akteNamen) { // akteNamen: Personen aus den Anträgen dieses Vorgangs
+    const n = nrNorm(nrNeu), an = anrede(text), feldName = $(p + '-name').value.trim(), ich = nameTeile(feldName).length ? feldName : '', eigene = (ich ? [ich] : []).concat(eigenNamen, (akteNamen || []).filter((m) => nameTeile(m).length)), w = fremdWer[p] || {}, alle = briefFelder(text);
     const nr = eigenNr[p] = eigenNr[p] || []; if (!fremd[p] && nrNorm(nrAlt) && !nr.includes(nrNorm(nrAlt))) nr.push(nrNorm(nrAlt));
     const eigenes = alle.find((f) => f.namen.some((m) => gehoert(m, eigene))), eigenesFeld = !!eigenes, nach = nameTeile(an).pop();
     const zurAnrede = nach ? alle.filter((f) => f.namen.some((m) => nameTeile(m).some((t) => wortNah(t, nach)))).pop() : null;
@@ -3056,7 +3056,7 @@ Ergebnis: Pflegegrad 2`;
       const leer = (id) => !$(id) || $(id).value === '';
       if (tl && tl !== 'nk') {
         if (r) {
-          const f = fremdPruefen(tl, quelle && quelle.text, nrAlt, r.felder && r.felder[BRIEF_NR[tl]]);
+          const f = fremdPruefen(tl, quelle && quelle.text, nrAlt, r.felder && r.felder[BRIEF_NR[tl]], hh && hh.namen);
           letzteFuelle[tl] = { art, r, hh, wer: f.wer }; fremdSetzen(tl, f.x, f.neu);
         }
         checkWeg(tl);
