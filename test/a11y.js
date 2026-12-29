@@ -1,4 +1,5 @@
 // Barrierefreiheit (axe-core, WCAG 2.2 AA + Best Practice; Tippflächen mind. 44 px nach Apple/Google): Startseite, Brief prüfen, ausführliche Version (leer, mit Beispiel, Arabisch), Antragsmappe, einfache Version
+require('./pruefung-frei.js').an(); // prüft auch die Bescheid-Prüfung; Ansicht ohne Prüfung: test/test-ohne-bescheid.js
 const menueKlick = require('./menue-klick.js');
 const { kachel } = require('./brief-wahl.js');
 const { chromium } = require('playwright');

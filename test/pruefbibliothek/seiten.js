@@ -73,6 +73,12 @@ async function lizenzUrl(f) {
   return (LIZ_URL[f] = 'file://' + ziel);
 }
 
+let FREI = '';
+function freiUrl(f) {
+  if (FREI) return FREI; const ziel = path.join(WURZEL, 'dist', 'solo-start.frei-pb-' + process.pid + '.html'); fs.writeFileSync(ziel, require('../pruefung-frei.js').ersetzt(fs.readFileSync(appDatei(f), 'utf8')));
+  process.on('exit', () => { try { fs.unlinkSync(ziel); } catch (e) { /* schon weg */ } }); return (FREI = 'file://' + ziel);
+}
+
 const lies = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const karte = () => (fs.existsSync(KARTE_DATEI) ? lies(KARTE_DATEI) : { fassungen: {} });
 // Seitenliste einer Fassung: Karte + Zusatzseiten. Filter über PB_SEITEN (Teil des Seitennamens, Komma-Liste) für lokale Läufe.
@@ -220,7 +226,9 @@ async function geheZu(s, seite, versuch) {
     // dasselbe noch einmal im Dokument der App vor ihrem Code (Init-Skript in sitzung, über window.name)
     window.name = 'PBSET:' + JSON.stringify(Object.assign({}, basis, extra || {}, { 'pb.gesetzt': '1' }));
   }, [s.basis, seite.speicher || {}]);
-  await page.goto((seite.lizenz ? await lizenzUrl(s.f) : s.url) + (seite.hash ? '#' + seite.hash : ''));
+  // Seiten der Bescheid-Prüfung gibt es nur im Beratungsmodus; ihr Aussehen wird hier in der einfachen Oberfläche geprüft (test/pruefung-frei.js)
+  const nurFrei = seite.quelle === 'karte' && /^briefe/.test(seite.seite);
+  await page.goto((seite.lizenz ? await lizenzUrl(s.f) : nurFrei ? freiUrl(s.f) : s.url) + (seite.hash ? '#' + seite.hash : ''));
   if (seite.lizenz) {
     // Lizenz einlesen (Testlizenz) und Beratungsmodus an, dann zur Seite der Adresse
     const ok = await page.evaluate(async ([liz, hash]) => {

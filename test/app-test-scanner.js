@@ -8,6 +8,7 @@
 //  - Hinweis „mehrere Seiten“ nur in der App. Läuft auf dem vollen und dem Start-Paket (npm run test:app); Schalter: test/test-scanner-schalter.js
 // Aufruf: node test/app-test-scanner.js (Teil von npm run test:app)
 'use strict';
+require('./pruefung-frei.js').an(); // prüft auch die Bescheid-Prüfung; Ansicht ohne Prüfung: test/test-ohne-bescheid.js
 const { chromium } = require('playwright');
 const http = require('http');
 const fs = require('fs');

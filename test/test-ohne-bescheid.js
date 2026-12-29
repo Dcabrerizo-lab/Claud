@@ -68,7 +68,7 @@ const AUSN = /^(st|bw|hilfe\.fach|set\.beratung|pl|az|sl|gs|ms|kc|ip|sb|pf\.tipp
   check('Liste der verbotenen Texte ist nicht leer', schluessel.length > 60, schluessel.length);
 
   // Alle Ersatztexte: Rechtlich nötige gibt es in jeder Sprache, reine Umbenennungen nur auf Deutsch; kein Ersatztext enthält selbst ein verbotenes Wort
-  const nurDe = Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'lang', 'ohne', 'umbenannt.json'), 'utf8')));
+  const nurDe = Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'lang', 'ohne-namen', 'de.json'), 'utf8')));
   Object.keys(I18N.de).filter((k) => k.indexOf('o.') === 0).forEach((k) => {
     check('Ersatztext ' + k + ' gehört zu einem Schlüssel', k.slice(2) in I18N.de); check('Ersatztext ' + k + ' ohne verbotenes Wort', !WORT.test(I18N.de[k]), I18N.de[k]);
     if (nurDe.indexOf(k) < 0) B.LANGS.forEach((l) => check(l + ': ' + k + ' übersetzt', !!I18N[l][k] && (l === 'de' || I18N[l][k] !== I18N.de[k])));
@@ -127,7 +127,27 @@ const AUSN = /^(st|bw|hilfe\.fach|set\.beratung|pl|az|sl|gs|ms|kc|ip|sb|pf\.tipp
     C.d.querySelector('#ant-kiz form.ant-form').dispatchEvent(new C.w.Event('submit', { bubbles: true, cancelable: true })); await warte(30); check('ohne Änderung gespeichert: Stand Widerspruch bleibt', gespeichert(C).s === 'wid', gespeichert(C)); C.w.close();
   }
 
-  // ---------- 4. Gegenprobe: mit Lizenz und Beratungsmodus alles da, beim Ausschalten zu ----------
+  // ---------- 4. Pflege-Einschätzung: kein Gutachten-Vergleich, Höherstufung über den Pflegeantrag ohne Schreiben mit Begründung; Beratungsstelle finden ----------
+  {
+    const A = starte(HTML, DATEN); await geladen(A); await warte(80); const pa = A.$('pflegeAssist'), titel = () => (A.$('pa-q') || {}).textContent || '';
+    A.klick(A.$('goPflege')); A.klick(A.$('pu-schaetzen'));
+    for (let i = 0; i < 150 && !/^Wahrscheinlich/.test(titel()); i++) {
+      const weiter = () => A.klick([...pa.querySelectorAll('button')].find((b) => /Weiter/.test(b.textContent))), inp = A.$('pa-jahre'); if (inp) { inp.value = '84'; weiter(); continue; }
+      if (pa.querySelector('[data-m5]')) { A.klick(pa.querySelector('[data-m5="5.1"]')); weiter(); continue; } const k = [...pa.querySelectorAll('.es-wahl .es-btn')]; A.klick(/^Ja$/.test((k[0] || {}).textContent || '') ? k[0] : k[k.length - 1]);
+    }
+    check('Pflege: Ergebnis erreicht', /^Wahrscheinlich/.test(titel()), titel()); check('Pflege: Kacheln ohne Gutachten', !pa.querySelector('.pa-k-gutachten') && !!pa.querySelector('.pa-k-antrag') && !WORT.test(text(A, pa)), text(A, pa).slice(0, 300)); A.w.close();
+    // Pflegegrad 1 ist da, die Einschätzung liegt höher: „Höherstufung beantragen“ öffnet den Antrag, nicht die Prüfung
+    const st = JSON.parse(DATEN['lotse.state']); st.s.pflegegrad = '1'; const C = starte(HTML, Object.assign({}, DATEN, { 'lotse.pflegecheck': A.mem['lotse.pflegecheck'], 'lotse.state': JSON.stringify(st) })); await geladen(C); await warte(80);
+    let auf = ''; const echt = C.w.AntragswegApp.oeffnen; C.w.AntragswegApp.oeffnen = function (id) { auf = id; return echt.apply(this, arguments); }; const cp = C.$('pflegeAssist');
+    C.klick(C.$('goPflege')); C.klick(C.$('pu-schaetzen')); await warte(30); const erg = [...cp.querySelectorAll('button')].find((b) => /Ergebnis/.test(b.textContent)); if (erg && !/^Wahrscheinlich/.test((C.$('pa-q') || {}).textContent || '')) { C.klick(erg); await warte(30); }
+    const kachel = cp.querySelector('.pa-k-antrag'); check('Pflege: Kachel Höherstufung ohne „mit deinen Antworten“', !!kachel && /Antrag an die Pflegekasse/.test(rein(kachel.textContent)), kachel && kachel.textContent); C.klick(kachel); await warte(60); check('Pflege: Höherstufung öffnet den Pflegeantrag', auf === 'pflege' && !pruefungOffen(C), auf); C.w.close();
+    // Seite „Beratungsstelle finden“: von der Startseite, mit und ohne Postleitzahl; die Eingabe ändert den Check nicht
+    const D = starte(HTML, DATEN); await geladen(D); await warte(80); D.klick(D.$('goStelle')); await warte(20); check('Beratungsstelle: Seite offen, Postleitzahl aus dem Check', ansicht(D) === 'stelle' && D.$('stellePlz').value === '91054', D.$('stellePlz').value);
+    check('Beratungsstelle: Liste, Sozialberatung zuerst und offen', D.$('stelleListe').querySelectorAll('details').length === 4 && D.$('stelleListe').querySelector('details').open); taste(D, 'stellePlz', '90402'); const by = D.$('stelleListe').querySelectorAll('.bst-stelle').length; taste(D, 'stellePlz', '10115'); check('Beratungsstelle: Bayern mit Stellen, Berlin nur Suche', by > 0 && !D.$('stelleListe').querySelector('.bst-stelle'), by);
+    await warte(400); check('Beratungsstelle: Check unverändert', !/10115|90402/.test(JSON.stringify(D.mem))); D.klick(D.d.querySelector('#v-stelle [data-nav-zurueck]')); await warte(40); check('Beratungsstelle: Zurück zur Startseite', ansicht(D) === 'start', ansicht(D)); check('Pflege/Beratungsstelle: keine Skriptfehler', !A.errors.length && !C.errors.length && !D.errors.length, [A.errors, C.errors, D.errors]); D.w.close();
+  }
+
+  // ---------- 5. Gegenprobe: mit Lizenz und Beratungsmodus alles da, beim Ausschalten zu ----------
   {
     const A = starte(HTML, DATEN); await geladen(A); await warte(80); await lizenz(A, T.gueltig); await modus(A, true); check('Gegenprobe: Prüfung frei', A.w.SoloBeratung.bescheid() === true);
     check('Gegenprobe: Suche findet die Prüfung, nicht die Ersatzseite', treffer(A, 'Bescheid')[0] === 'brief' && treffer(A, 'Bescheid').indexOf('bescheid') < 0, treffer(A, 'Bescheid')); taste(A, 'suFeld', '');

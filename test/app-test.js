@@ -2,6 +2,7 @@
 // Prüft: kein Netz, keine CSP-Verstöße, Schriften lokal, Sprachen, Antragsmappe (Teilen, PDF), Foto-Scan, Speichern.
 // Aufruf: npm run test:app (baut vorher app/www)
 'use strict';
+require('./pruefung-frei.js').an(); // prüft auch die Bescheid-Prüfung; Ansicht ohne Prüfung: test/test-ohne-bescheid.js
 const menueKlick = require('./menue-klick.js');
 const { kachel } = require('./brief-wahl.js');
 const { chromium } = require('playwright');

@@ -17,6 +17,7 @@
 // Rückgabe 0 = alles grün, 1 = Fund, 2 = Werkzeugfehler.
 /* global window, document, localStorage, navigator, Event */
 'use strict';
+require('./pruefung-frei.js').an(); // prüft auch die Bescheid-Prüfung; Ansicht ohne Prüfung: test/test-ohne-bescheid.js
 const menueKlick = require('./menue-klick.js');
 const fs = require('fs');
 const path = require('path');

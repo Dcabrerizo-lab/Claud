@@ -6,13 +6,16 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const DATEI = path.join(__dirname, '..', 'dist', 'solo-start.html'), ALT = /function bescheidFrei\(\) ?\{ ?return VAR_PFLEGE ?\|\| ?\(!!beratung ?&& ?fachFrei\(\)\);? ?\}/;
-const LISTE = /^(test-(alter-pruefung|altstaende|bausteine-dom|bescheid-neuladen|brief-.*|denetz-dom|fehlerarten-bescheid|fri-.*|frisch-dom|fristen-dom|gutachten-vollstaendig|haushalt-derive|herkunft-dom|infotexte-dom|kette-(?!antragsweg|antraege-).*|kostensenkung-dom|leer-einheitlich|miet-frage|ohne-geld|ohne-vorlesen|ohne-wohnung|p1-bescheid|p4-kleine-listen|p5-.*|pflege-(alter|grenzen-dom|r8|schreiben-alt)|recht-27|rechtsbehelf-matrix|reife-pflege-1213|runde9.*|verkaufsreife-d|suche|vorgang-wechsel-dom|spaeter)\.js|breite-pdf\.js)$/;
+const LISTE = /^(test-(alter-pruefung|altstaende|bausteine-dom|bescheid-neuladen|brief-.*|denetz-dom|design-weich|navigation|umfang-start-dom|pflege-start|pflege-stufen-browser|stelle-behalten-browser|profi-dom|fehlerarten-bescheid|fri-.*|frisch-dom|fristen-dom|gutachten-vollstaendig|haushalt-derive|herkunft-dom|infotexte-dom|kette-(?!antragsweg|antraege-).*|kostensenkung-dom|leer-einheitlich|miet-frage|ohne-geld|ohne-vorlesen|ohne-wohnung|p1-bescheid|p4-kleine-listen|p5-.*|pflege-(alter|grenzen-dom|r8|schreiben-alt)|recht-27|rechtsbehelf-matrix|reife-pflege-1213|runde9.*|verkaufsreife-d|suche|vorgang-wechsel-dom|spaeter)\.js|breite-pdf\.js)$/;
 const ersetzt = (text) => { if (!ALT.test(text)) throw new Error('[pruefung-frei] bescheidFrei() nicht gefunden: Muster in test/pruefung-frei.js an src/app.js anpassen'); return text.replace(ALT, 'function bescheidFrei() { return true; }'); };
 let schon = false;
 function an() {
   if (schon) return; schon = true;
-  const echt = fs.readFileSync, istApp = (f) => typeof f === 'string' && path.resolve(f) === DATEI;
-  fs.readFileSync = function (f) { const r = echt.apply(this, arguments); return istApp(f) ? (typeof r === 'string' ? ersetzt(r) : Buffer.from(ersetzt(r.toString('utf8')))) : r; };
+  // auch selbst gebaute Fassungen in einem Testordner (z. B. test-umfang-start-dom.js)
+  const echt = fs.readFileSync, istApp = (f) => typeof f === 'string' && /\.html$/.test(f) && !/template\.html$/.test(f);
+  fs.readFileSync = function (f) { const r = echt.apply(this, arguments); if (!istApp(f)) return r; const t = r.toString('utf8'); if (path.resolve(f) !== DATEI && !ALT.test(t)) return r; return typeof r === 'string' ? ersetzt(t) : Buffer.from(ersetzt(t)); };
+  // Tests, die die Fassung selbst bauen (scripts/build.js render)
+  const BAU = require('../scripts/build.js'), bau = BAU.render; BAU.render = function () { const r = bau.apply(this, arguments); return r && typeof r.html === 'string' && ALT.test(r.html) ? Object.assign({}, r, { html: ersetzt(r.html) }) : r; };
   // Browser: eigene Kopie neben der App-Datei; Aufrufe von …/dist/solo-start.html landen dort
   let PW = null; try { PW = require('playwright'); } catch (e) { return; }
   const kopie = path.join(path.dirname(DATEI), 'solo-start.frei-' + process.pid + '.html');
@@ -31,4 +34,4 @@ function an() {
     };
   });
 }
-module.exports = { an, LISTE };
+module.exports = { an, LISTE, ersetzt };
