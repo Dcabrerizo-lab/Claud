@@ -47,6 +47,13 @@ async function handliste(m) {
   for (const z of rest.slice(0, bis < 0 ? undefined : bis)) { if (auf.includes(z)) { wo = /^Nur wenn/.test(z) ? '' : z; continue; } if (z !== 'Nur dieses Formular speichern' && z !== 'Das trägst du selbst ein:' && z !== 'Das legst du bei') aus.push((wo ? wo + ': ' : '') + z); } return [...new Set(aus)];
 }
 // Am fertigen Antrag: Formulare ausfüllen lassen. → [{ name, felder (nur, was SoLo eingetragen hat) }]
+// Datei mit fest eingebauten Vordrucken (VORDRUCKE_MITLIEFERN): Es gibt nichts herunterzuladen. Den leeren Vordruck zum Vergleich (aufgedruckte Kästchen, Vorgedrucktes) sucht der Test in LIEFER_VORDRUCKE
+// (Ordner aus tools/vordrucke-mitliefern.js) an genau gleichen Feldern
+const LEER = new Map(), zeichen = (l) => l.map((f) => f.name + '|' + f.ort).sort().join('\n');
+async function leererVordruck(alle) {
+  const o = process.env.LIEFER_VORDRUCKE; if (!o) return null; if (!LEER.size) for (const f of fs.readdirSync(o).filter((x) => /\.pdf$/.test(x))) { try { LEER.set(zeichen(await lies(path.join(o, f))), path.join(o, f)); } catch (e) { /* nicht lesbar: dann fehlt der Vergleich, und das Kreuz wird gemeldet */ } }
+  return LEER.get(zeichen(alle)) || null;
+}
 async function ausfuellen(m) {
   const vorher = m.dateien.length; m.vordrucke = []; await m.klick(/^Formulare? ausfüllen und speichern/, { wennDa: true }) || await m.klick(/einzelne Dateien/); let s = await m.lies(); const links = s.knoepfe.filter((k) => /herunterladen$/i.test(k.name) && k.href); const leer = new Map();
   if (links.length) {
@@ -58,7 +65,7 @@ async function ausfuellen(m) {
   await m.p.waitForTimeout(1500); const neu = m.dateien.slice(vorher); for (const d of neu) await d.fertig; if (!neu.length) { m.fund('ernst', 'Es kam keine fertige Datei an. Meldung: ' + meldung); return []; }
   // Was im leeren Vordruck schon steht, hat SoLo nicht eingetragen
   const blank = new Set(), grund = new Map(); for (const z of leer.values()) for (const f of await lies(z, true)) { if (f.kreuz) grund.set(f.name + '|' + f.ort, f.tinte); if (f.wert) blank.add(f.name + '|' + f.ort + '|' + f.wert); }
-  const aus = []; for (const d of neu) { const alle = await lies(d.pfad, true); // Was als gewählt gespeichert ist, muss auf der Seite auch als Kreuz zu sehen sein, und umgekehrt
+  const aus = []; for (const d of neu) { const alle = await lies(d.pfad, true); if (!links.length) { const z = await leererVordruck(alle); if (z) for (const f of await lies(z, true)) { if (f.kreuz) grund.set(f.name + '|' + f.ort, f.tinte); if (f.wert) blank.add(f.name + '|' + f.ort + '|' + f.wert); } } // Was als gewählt gespeichert ist, muss auf der Seite auch als Kreuz zu sehen sein, und umgekehrt
     for (const f of alle.filter((x) => x.kreuz)) { f.tinte -= grund.get(f.name + '|' + f.ort) || 0; if (f.wert && f.tinte < 0.12) m.fund('ernst', d.name + ': Kreuz gespeichert, aber auf der Seite nicht zu sehen: ' + f.hilfe.slice(0, 80) + ' (' + f.ort + ')'); if (!f.wert && f.tinte > 0.12) m.fund('ernst', d.name + ': Auf der Seite ist ein Kreuz zu sehen, das nicht gewählt ist: ' + f.hilfe.slice(0, 80) + ' (' + f.ort + ')'); }
     aus.push({ name: d.name, felder: alle.filter((f) => f.wert && !blank.has(f.name + '|' + f.ort + '|' + f.wert)) }); } return aus;
 }
