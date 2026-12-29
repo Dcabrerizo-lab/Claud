@@ -41,7 +41,7 @@ module.exports = {
   berater1: { bauen: (s, S) => auf(s, S, { lizenz: true, speicher: vorgaenge([['Fall Mira', mitAntrag()]]) }) },
   berater3: { bauen: (s, S) => auf(s, S, { lizenz: true, speicher: DREI() }) },
   // im geöffneten Fall, ab dort alle Reiter
-  fall: { voll: '@|^einst/fach', bauen: (s, S) => auf(s, S, { lizenz: true, speicher: DREI() }), danach: fall('Fall Mira') },
+  fall: { voll: '@|^einst/fach|#elSelbst', bauen: (s, S) => auf(s, S, { lizenz: true, speicher: DREI() }), danach: fall('Fall Mira') },
   // „Mit Klient ansehen“ aus einem Fall heraus (ein Fall: ohne Hinweis)
   klient: { bauen: (s, S) => auf(s, S, { lizenz: true, speicher: vorgaenge([['Fall Mira', mitAntrag()]]) }), breiten: [1366], danach: async (s) => { await fall('Fall Mira')(s); await los(s, '#apKlient'); await s.page.waitForTimeout(400); } } // testguete: ok Lage herstellen, danach wird der Zustand geprüft
 };
@@ -49,6 +49,7 @@ module.exports = {
 // Die einzelnen Fragen des Checks sehen in jeder Lage gleich aus: durchgeklickt in „leer“, „check“ und „berater0“, sonst nur hin und zurück.
 // Hilfe und die reinen Einstellungsseiten sind überall gleich: ganz durchgeklickt ohne Angaben, ohne Fall und im Fall; sonst nur hin und zurück
 ['check', 'antrag', 'brief', 'vorgaenge', 'berater1', 'berater3', 'klient', 'fall'].forEach((l) => { module.exports[l].nur = '^(?!' + (l === 'fall' ? '-' : '\\[hilfeFenster|einst/(anzeige|erinnern|about)') + (l === 'check' ? '' : '|leistungen/sf-(?!uebersicht|ergebnis)') + ')'; });
-// Der Fall am PC dauert zu lange für einen Lauf (28.12.2026: 185 Knöpfe blieben ungeklickt), darum zwei Hälften. Aufgeteilt werden nur die Seiten, die direkt von der ersten abgehen; alles darunter klickt die Hälfte, die hinkommt. So geht keine Seite verloren
-{ const F = module.exports.fall; [0, 1].forEach((h) => { module.exports['fall-' + (h + 1)] = Object.assign({}, F, { breiten: [1366], wie: 'fall', haelfte: h }); }); F.breiten = [390]; }
+// Fall und Klientenansicht am PC dauern zu lange für einen Lauf (28.12.2026: über 500 Knöpfe blieben ungeklickt), darum je drei Teile. Aufgeteilt werden nur die Seiten, die direkt von der ersten abgehen;
+// alles darunter klickt der Teil, der hinkommt. So geht keine Seite verloren
+['fall', 'klient'].forEach((l) => { const F = module.exports[l]; [0, 1, 2].forEach((h) => { module.exports[l + '-' + (h + 1)] = Object.assign({}, F, { breiten: [1366], wie: l, haelfte: h, teile: 3 }); }); if (l === 'fall') F.breiten = [390]; else delete module.exports[l]; });
 ANTRAEGE.forEach((id) => { module.exports['ende-' + id] = { bauen: module.exports.antrag.bauen, danach: bisSchluss(id), tiefe: 1, nur: ':', breiten: [390, 1366] }; });

@@ -72,7 +72,7 @@ var Navigation = (function () {
   // Seiten in einem offenen Antrag sind keine eigene Ebene: Stelle je Seite merken. Nach „Weiter“ beginnt die Seite beim Zurückgehen wie bisher oben (Fund 28.12.2026, Test [erg-rueckweg])
   var blatt = {}, blattVor = '';
   function blattSeite() { var b = document.getElementById('aw'), h = b && !b.hidden && b.querySelector('h2'), A = window.AntragswegApp; return h && A && A.offenId ? A.offenId() + '|' + h.textContent : ''; }
-  function merkeBlatt(z) { var s = blattSeite(), k = s && z && z.closest && z.closest(KNOPF); if (!k || !k.closest('#aw') || k.closest('[data-nav-zurueck]')) return; var F = window.Antragsfragen, schluss = F && F.seite && /^schluss/.test(String(F.seite() || '')); if (k.classList.contains('aw-weiter') && !schluss) delete blatt[s]; else blatt[s] = klick; }
+  function merkeBlatt(z) { var s = blattSeite(), k = s && z && z.closest && z.closest(KNOPF); if (!k || !k.closest('#aw') || k.closest('[data-nav-zurueck]')) return; var F = window.Antragsfragen, schluss = !!k.closest('#aw').querySelector('.fs-liste') /* „Deine Formulare“: eine Liste, keine Frage; „Fehlendes ergänzen“ und zurück an dieselbe Stelle */ || F && F.seite && /^schluss/.test(String(F.seite() || '')); if (k.classList.contains('aw-weiter') && !schluss) delete blatt[s]; else blatt[s] = klick; }
   function blattZurueck(von) { if (von !== ebene().pfad) { blatt = {}; return; } var alt = blattVor, bis = Date.now() + 800;
     (function warte() { // manche Seiten zeichnen sich erst nach dem Laden der Vordrucke
       var s = blattSeite(), k = blatt[s]; if (s === alt && Date.now() < bis) { setTimeout(warte, 30); return; } if (k && s !== alt) { delete blatt[s]; stelle(k); }
