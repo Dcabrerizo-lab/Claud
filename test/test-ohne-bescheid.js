@@ -13,7 +13,7 @@ const ALLE = B.i18nSource ? (() => { const m = {}; const f = new Function('modul
 let fehler = 0, n = 0;
 const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FAIL [ohne-bescheid] ' + name + (info !== undefined ? ' -> ' + JSON.stringify(info).slice(0, 500) : '')); } };
 const warte = (ms) => new Promise((r) => setTimeout(r, ms || 0));
-async function bis(fn, ms) { const ende = Date.now() + (ms || 4000); while (Date.now() < ende) { if (fn()) return true; await warte(20); } return !!fn(); }
+async function bis(fn, ms) { const ende = Date.now() + (ms || 4000); while (Date.now() < ende) { if (fn()) return true; await warte(20); } return !!fn(); } // testguete: ok nur Wartezeit
 
 // Feste Uhr: Die Termine unten liegen immer gleich weit weg
 const JETZT = Date.UTC(2027, 1, 10, 11, 0, 0);
@@ -30,7 +30,7 @@ function starte(html, mem, hash) {
   const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://solo.test/#' + (hash || 'start'),
     beforeParse(w) {
-      const D = w.Date, ab = Date.now(); w.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(JETZT + Date.now() - ab); } static now() { return JETZT + Date.now() - ab; } };
+      const D = w.Date, ab = Date.now(); w.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(JETZT + Date.now() - ab); } static now() { return JETZT + Date.now() - ab; } }; // testguete: ok feste Testzeit JETZT, die echte Uhr misst nur die vergangenen Millisekunden
       w.matchMedia = (q) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
       w.__SOLO_TEST__ = true; w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {};
       Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } }, configurable: true });
