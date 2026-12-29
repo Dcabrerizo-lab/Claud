@@ -9,7 +9,9 @@ const DATEI = path.join(__dirname, '..', 'dist', 'solo-start.html'), ALT = /func
 const LISTE = /^(test-(beratung|kleine-listen-2|anzeige|weitergabe-(boese|rueckweg|teile)|alter-pruefung|altstaende|bausteine-dom|bescheid-neuladen|brief-.*|denetz-dom|design-weich|navigation|navigation-ruecksprung|aenderung-zustaende|umfang-start-dom|pflege-start|pflege-stufen-browser|stelle-behalten-browser|profi-dom|fehlerarten-bescheid|fri-.*|frisch-dom|fristen-dom|gutachten-vollstaendig|haushalt-derive|herkunft-dom|infotexte-dom|kette-(?!antragsweg|antraege-).*|kostensenkung-dom|leer-einheitlich|miet-frage|ohne-geld|ohne-vorlesen|ohne-wohnung|p1-bescheid|p4-kleine-listen|p5-.*|pflege-(alter|grenzen-dom|r8|schreiben-alt)|recht-27|rechtsbehelf-matrix|reife-pflege-1213|runde9.*|verkaufsreife-d|suche|vorgang-wechsel-dom|spaeter)\.js|breite-pdf\.js|dom-test\.js)$/;
 const NEU = 'function bescheidFrei() { return true; }', sha = (c) => "'sha256-" + require('crypto').createHash('sha256').update(c, 'utf8').digest('base64') + "'";
 // Schon ersetzt: unverändert. In der HTML-Datei gehört die Prüfsumme des geänderten Skripts in die Content-Security-Policy, sonst führt der Browser es nicht aus.
-const ersetzt = (text) => {
+let letzte = ['', '']; // dieselbe Datei wird je Test oft gelesen: Ergebnis behalten, sonst wächst der Speicher (test-p1-bescheid.js)
+const ersetzt = (text) => { if (letzte[0] !== text) letzte = [text, wechsel(text)]; return letzte[1]; };
+const wechsel = (text) => {
   if (!ALT.test(text)) { if (text.includes(NEU)) return text; throw new Error('[pruefung-frei] bescheidFrei() nicht gefunden: Muster in test/pruefung-frei.js an src/app.js anpassen'); }
   const summen = [], neu = text.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => { if (!ALT.test(code)) return m; const c = code.replace(ALT, NEU); summen.push([sha(code), sha(c)]); return '<script>' + c + '</script>'; }).replace(ALT, NEU);
   return summen.reduce((t, [a, b]) => t.split(a).join(b), neu);
