@@ -16,6 +16,11 @@ const ST = (s, p) => J(p ? { s, p } : { s });
 const BLATT = (k) => ({ l: 'de', rtl: false, zwei: false, titel: { art: 'h', k: 'T' }, kopf: { art: 'p', k: 'K' }, abschnitte: [{ teil: 'hilfen', h: { art: 'h', k: k || 'Hilfen' }, zeilen: [] }] });
 const teile = (d) => W0.vorgangTeile(d).map((x) => x.id + (x.ok ? '' : '!')).join();
 
+{ // Was in den Angaben für Anträge über den Check gemerkt ist, geht genau dann mit, wenn auch der Check mitgeht, egal an welcher Stelle er steht (Mutationstest 29.12.2026)
+  const a = { v: 1, checkNeu: ['miete'], personen: [{ id: 'p1', rolle: 'ich', vor: 'Mira', nach: 'Beispiel' }] }, d = { 'lotse.akte': J(a), 'lotse.state': ST({ adults: 1, miete: 500 }, { name: 'Mira' }) };
+  const mit = (w) => { const x = W0.vorgangBauen(d, w, { von: 'beratung', name: 'F', datum: '2026-12-25' }), y = x && x.daten && x.daten['lotse.akte']; return y ? 'checkNeu' in JSON.parse(y) : 'keine Akte'; };
+  ck('Merker zum Check: mit Check dabei, ohne Check weg', mit({ akte: true, state: true, p: true, aufenthalt: true }) === true && mit({ akte: true, state: false, p: true, aufenthalt: true }) === false, [mit({ akte: true, state: true, p: true, aufenthalt: true }), mit({ akte: true, state: false, p: true, aufenthalt: true })]);
+}
 const SEITE = '<details id="kwImport"><summary>x</summary><p class="small"></p><button id="kwScan"></button><button id="kwDatei"></button><input id="kwDateiEin"><input id="kwFotoEin"><p id="kwImpMsg"></p><div id="kwImpBox" hidden></div></details><div id="her"></div>';
 // Frisches Modul mit eigener Seite; ui zeichnet auf
 function modul(opt) {

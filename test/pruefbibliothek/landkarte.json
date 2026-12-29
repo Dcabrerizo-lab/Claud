@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-29",
- "testdateien": 540,
+ "testdateien": 541,
  "ausgeliefert": [
   "start"
  ],

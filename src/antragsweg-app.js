@@ -179,7 +179,7 @@ var AntragswegApp = (function () {
   // „Konto und Nummern auch eintragen lassen“ für alle beantworteten Anträge auf einmal: was der einzelne Antrag dort auch zeigt (Antragsfragen.kontoBrauch, Hauptantrag: alle Personen)
   function paketKonto(tabellen, akte, weiter) {
     var alle = akte.personen.map(function (p, i) { return i; }), b = { konto: false, steuer: [], geschlecht: [], kgnr: [] };
-    tabellen.map(function (T) { return T === FragenHauptantrag ? { konto: true, steuer: alle, geschlecht: alle } : Antragsfragen.kontoBrauch(T); }).forEach(function (x) { if (!x) return; b.konto = b.konto || x.konto; ['steuer', 'geschlecht', 'kgnr'].forEach(function (f) { (x[f] || []).forEach(function (i) { if (b[f].indexOf(i) < 0) b[f].push(i); }); }); }); konto(b, weiter);
+    tabellen.map(function (T) { return T.antrag === FragenHauptantrag.antrag ? /* nie dasselbe Objekt: FragenVerzeichnis.tabelle gibt eine Hülle zurück; die Steuer-ID wurde deshalb nicht gefragt (Fund 29.12.2026) */ { konto: true, steuer: alle, geschlecht: alle } : Antragsfragen.kontoBrauch(T); }).forEach(function (x) { if (!x) return; b.konto = b.konto || x.konto; ['steuer', 'geschlecht', 'kgnr'].forEach(function (f) { (x[f] || []).forEach(function (i) { if (b[f].indexOf(i) < 0) b[f].push(i); }); }); }); konto(b, weiter);
   }
   // Steht im Check etwas anderes als in den Anträgen? Vor dem Speichern dieselbe Seite wie beim einzelnen Antrag (abgleich)
   function paketAbgleich(weiter) {
@@ -797,7 +797,7 @@ var AntragswegApp = (function () {
             else if (r.grund) nicht.push('„' + f.name + '“ ist schon ausgefüllt. Lade das leere Formular noch einmal herunter.');
             else if (alle.indexOf(r.vordruck) < 0) unnoetig.push(name(r.vordruck)[0]);
             else da[r.vordruck] = b;
-          }); }, function () { nicht.push('„' + f.name + '“ lässt sich nicht öffnen.'); });
+          }); }).catch(function () { nicht.push('„' + f.name + '“ lässt sich nicht öffnen.'); }); /* auch wenn erst die Prüfung scheitert (kein PDF, beschädigt, mit Passwort): Die übrigen Dateien zählen trotzdem (Fund 29.12.2026, Test [antragsweg-dateien]) */
         }); }, Promise.resolve());
       }).then(function () {
         if (!ok()) return; liestGerade = false; var f = liste();

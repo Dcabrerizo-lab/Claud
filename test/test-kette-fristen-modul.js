@@ -42,6 +42,7 @@ const wert = (f) => { try { return f(); } catch (e) { return 'Ausnahme ' + e.mes
   // ---------- 0. Fristen anderer Vorgänge nur auf ausdrücklichen Wunsch (Mein Ordner), sonst nie (Trennung der Fälle) ----------
   {
     const s = modul({ e: [eig('Meine', tag(9))], ctx: { andere: () => true, alle: () => [{ id: 'a', aktiv: true, name: 'A', fristliste: JSON.stringify({ v: 1, e: [] }) }, { id: 'b', name: 'Bea', fristliste: JSON.stringify({ v: 1, e: [eig('Fremd', tag(2))] }) }] } });
+    { const v = modul({ e: [eig('Spät', tag(30)), eig('Alt', tag(-3)), eig('Neu', tag(9))] }), w0 = modul({ e: [eig('Alt', tag(-3))] }), o = modul({ e: [eig('Neu', tag(9)), eig('Spät', tag(30))] }); const l = (x) => (x.FO.stand().laufend || {}).titel; ck('erste Frist vorbei: die nächste laufende dazu; sonst keine', v.FO.stand().titel === 'Alt' && v.FO.stand().vorbei && l(v) === 'Neu' && l(w0) === undefined && l(o) === undefined, [l(v), l(w0), l(o)]); }
     ck('ohne Angabe: nur der geöffnete Vorgang', s.FO.stand().titel === 'Meine' && s.FO.stand().n === 1 && s.FO.stand(1).titel === 'Meine' && !s.FO.stand().vorgang, s.FO.stand()); const x = s.FO.stand(true); ck('„Mein Ordner“: auch der andere, mit Namen', x.titel === 'Fremd' && x.n === 2 && x.vorgang && x.vorgang.name === 'Bea', x);
   }
   // ---------- 1. Arten, Rückfall-Felder, unbekannte Arten ----------

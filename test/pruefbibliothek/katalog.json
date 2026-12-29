@@ -9819,6 +9819,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-antragsweg-dateien",
+   "bereich": "Bedienung",
+   "pruefung": "Antragsweg, Dateien holen, auswählen und behalten (Netz, eigene Dateien, Hineinziehen, zu groß, ausgefüllt, fremd, kaputt), Konto, Papier, Brief vorab, Zurück und Schließen: was gilt, was da steht, wohin es führt; nichts gelangt in einen anderen Vorgang",
+   "herkunft": "Mutationstest „Abläufe“ 29.12.2026; Fund: eine kaputte Datei verhinderte alle anderen und nannte die Internetverbindung",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-antragsweg-dateien.js#antragsweg-dateien"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-keine-doppelfrage",
    "bereich": "Bedienung",
    "pruefung": "Keine Tatsache wird zweimal gefragt: Was in einem Antrag steht (Miete, Wohnfläche, Heizung, früherer Name, Pflegegrad, Behinderung, Geld vom Amt, Kindergeldnummer, Konten und anderer Besitz mit Betrag, Auto, Weg zur Arbeit, Versicherungen …), zeigt SoLo an derselben Frage der anderen Anträge mit Herkunft; es gilt erst nach der Bestätigung, eigene Antworten bleiben, nach Umzug, bei anderer Person oder fehlenden Teilbeträgen kein Vorschlag; jede neue Frage mit gleichem Wortlaut braucht einen gemeinsamen Ort oder eine Ausnahme mit Grund. Anlagen VM, EK und KDU: jede Tabellenzeile bei der richtigen Person, Unvollständiges bleibt unter „selbst eintragen“, Kontonummern und fremde IBAN trägt SoLo nicht ein",
