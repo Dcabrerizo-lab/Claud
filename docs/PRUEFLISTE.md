@@ -1591,6 +1591,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Hauptantrag fragt nach, wenn ein anderer Antrag etwas anderes sagt; beide Wege lösen es (Fund 28.12.2026) | ✓ | `ha-abgleich` |
 | „Formular ansehen“: Nummern an den richtigen Feldern, Steuer-ID und IBAN als „trägst du selbst ein“ erkennbar, Schalter aus geht (28.12.2026) | ✓ | `formular-ansicht` |
 | „Formular ansehen“: „Größer“ verzerrt nicht; Tippen auf einen Punkt oder eine Nummer führt zur Frage und zurück an dieselbe Stelle, auch mit der Zurück-Taste; ohne Netz klarer Satz und „Noch einmal versuchen“ (28.12.2026) | ✓ | `formular-ansicht` |
+| „Formular ansehen“: Eingetragenes antippen öffnet genau die Frage, von der die Angabe kommt, mit der Antwort darin; „Weiter“ führt zurück zum selben Formular. Hängt ein Feld an mehreren Fragen gleich stark, lässt es sich nicht antippen (30.12.2026) | ✓ | `formular-aendern` |
 | Leere Formulare in der App: Oben steht vorher, von welchen Seiten SoLo holt; kommt ein Formular verspätet, springt nichts dazwischen (28.12.2026) | ✓ | `formulare-sofort` |
 | Beratung am PC: „Formulare jetzt ansehen“ im Reiter „Anträge“ öffnet den richtigen Fall, Zurück führt dorthin (28.12.2026) | ✓ | `ap-formulare` |
 | Vorauswahl der Formulare: Grundsicherungsgeld nie neben Kinderzuschlag oder Wohngeld, nichts gesperrt, Hinweis bei Unsicherem (Rechtsprüfung 28.12.2026) | ✓ | `formulare-vorwahl` |

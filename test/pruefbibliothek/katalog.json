@@ -10182,6 +10182,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "rr-formular-aendern",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "„Formular ansehen“: Ein Tipp auf Eingetragenes öffnet die Frage, von der die Angabe wirklich kommt (unabhängig nachgerechnet mit gewürfelten Antworten, Beispiele von Hand); nie zwei Fragen an einem Feld, nie zusammen mit einer Nummer. Im Browser: Tipp → genau diese Frage → „Weiter“ → dasselbe Formular [formular-aendern]",
+   "herkunft": "Auftrag David 28.12.2026: im Formular antippen und ändern (Stufe 3)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-formular-aendern.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-formulare-sofort",
    "bereich": "Bedienung",
    "pruefung": "Ab dem Ergebnis höchstens zwei Klicks bis zur gespeicherten Datei, wo die leeren Formulare da sind (mitgeliefert oder von SoLo geholt); sonst höchstens drei bis zum Antrag ohne Formular. Drei Haushalte: Übersicht nennt den Stand je Antrag, „Fehlendes ergänzen“ stellt jede offene Frage einmal und die Zahl sinkt, unvollständig heißt unvollständig, kein gewählter Antrag fehlt still, Jobcenter oder Sozialamt nie mit Wohngeld oder Kinderzuschlag vorgewählt [formulare-sofort]",

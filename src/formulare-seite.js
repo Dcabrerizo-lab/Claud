@@ -50,7 +50,7 @@ var FormulareSeite = (function () {
   function wennFertig(fn) { if (stand.fertig) fn(); else stand.dann = fn; }
 
   // ---------- Übersicht ----------
-  function kopfzeile(t, unter) { box.textContent = ''; box.removeAttribute('data-fa'); box.className = FS; var u = el('h2', '', t); u.tabIndex = -1; box.appendChild(u); if (unter) box.appendChild(el('p', 'aw-klein', unter)); return u; }
+  function kopfzeile(t, unter) { box.textContent = ''; box.removeAttribute('data-fa'); box.removeAttribute('data-fa-da'); box.className = FS; var u = el('h2', '', t); u.tabIndex = -1; box.appendChild(u); if (unter) box.appendChild(el('p', 'aw-klein', unter)); return u; }
   function uebersicht(fokus) {
     von = null; if (h.felder) FormularAnsicht.schliessen(); seite = 'uebersicht'; var u = kopfzeile('Deine Formulare'); if (!wahl.length && !h.ids.length && !h.moeglich.length) { box.appendChild(el('p', '', 'Noch kein Antrag passt zu deinen Angaben.')); return; }
     if (h.netz === 'holt') { var qu = el('p', 'aw-klein fs-quelle'); qu.hidden = true; box.appendChild(qu); } var liste = el('div', 'fs-liste'); box.appendChild(liste); h.ids.forEach(function (id) { liste.appendChild(zeile(id)); });
@@ -142,7 +142,7 @@ var FormulareSeite = (function () {
   function zumFormular() { var v = von; von = null; Antragsfragen.verlassen(); rechnen(); seite = 'bild'; kopfzeile(v.name); var m = el('p', 'aw-meldung', MOMENT); m.setAttribute('role', 'status'); box.appendChild(m); ansehen(v.id, v); }
   function vonFrage() {
     if (!von.haus && von.frage !== HAUSHALT && Antragsfragen.haushaltOffen()) { von.haus = true; return { haushalt: true }; } // „Wer lebt bei dir?“ zuerst: Vorher zeigt der Fragen-Bildschirm nichts anderes
-    if (von.frage) { if (von.dran) return null; von.dran = true; if (von.frage === HAUSHALT) return { haushalt: true }; return Antragsfragen.zeilen().filter(function (z) { return z.key === von.frage && z.offen; })[0] || null; /* durch „Wer lebt bei dir?“ schon erledigt: gleich zurück */ }
+    if (von.frage) { if (von.dran) return null; von.dran = true; if (von.frage === HAUSHALT) return { haushalt: true }; return Antragsfragen.zeilen().filter(function (z) { return z.key === von.frage && (z.offen || von.aendern); })[0] || null; /* durch „Wer lebt bei dir?“ schon erledigt: gleich zurück */ }
     return Antragsfragen.zeilen().filter(function (z) { return z.offen && !z.hinweis && !spaeter[z.key] && von.nur[z.key]; })[0] || null;
   }
   function naechsteFrage() { if (Antragsfragen.haushaltOffen()) return { haushalt: true }; 
@@ -152,7 +152,7 @@ var FormulareSeite = (function () {
   }
   var offenKey = '', platz = null;
   function ergaenzen() {
-    var z = von ? vonFrage() : naechsteFrage(); if (!z) { if (von) zumFormular(); else uebersicht(); return; } seite = 'fragen'; box.textContent = ''; box.removeAttribute('data-fa'); box.className = FS;
+    var z = von ? vonFrage() : naechsteFrage(); if (!z) { if (von) zumFormular(); else uebersicht(); return; } seite = 'fragen'; box.textContent = ''; box.removeAttribute('data-fa'); box.removeAttribute('data-fa-da'); box.className = FS;
     var n = von && von.nur ? z.haushalt ? Object.keys(von.nur).length : Antragsfragen.zeilen().filter(function (y) { return y.offen && von.nur[y.key]; }).length : offene().filter(zaehlt).length + (haushaltFehlt(offene()) ? 1 : 0), k = el('div', 'fs-kopf'); k.appendChild(el('span', 'fs-rest', von && von.frage ? '' : 'noch ' + n)); k.appendChild(von ? knopf('aw-link', 'Zum Formular', function () { zumFormular(); }) : knopf('aw-link', 'Zu den Formularen', function () { Antragsfragen.verlassen(); uebersicht(); })); box.appendChild(k);
     platz = el('div', 'aw af'); box.appendChild(platz); h.kasten(platz); if (z.haushalt) { offenKey = ''; Antragsfragen.gehe('haushalt'); } else { offenKey = z.key; if (!Antragsfragen.bearbeiten(z.key)) { spaeter[z.key] = true; ergaenzen(); return; } } oben();
   }
@@ -199,7 +199,7 @@ var FormulareSeite = (function () {
     // Wo steht die Person gerade? Blatt und Abstand, damit sie nach der Frage genau dort weiterliest
     // Punkt der Liste, der gerade zu sehen ist (dieselbe Frage kann auf mehreren Blättern stehen)
     var punkte = function (key) { return [].slice.call(box.querySelectorAll('[data-fa-frage]')).filter(function (y) { return y.getAttribute('data-fa-frage') === key; }); }, blattVon = function (y) { var b = y.closest('.fa-blatt'); return b ? b.getAttribute('data-fa-seite') : ''; }, punktOben = function (key, blatt) { var l = punkte(key), y = l.filter(function (q) { return blattVon(q) === String(blatt || ''); })[0] || l.filter(function (q) { var g = q.getBoundingClientRect(); return g.bottom > 0 && g.top < window.innerHeight; })[0]; return y ? { imRest: rest.contains(y), blatt: blattVon(y), oben: y.getBoundingClientRect().top } : null; };
-    var nurHier = null, merkeLage = function (key, blatt) { var b = [].slice.call(z.querySelectorAll('.fa-blatt')).filter(function (y) { return y.getBoundingClientRect().bottom > 80; })[0]; von = { id: o.id, key: f.f ? f.f.key : '', name: f.name, blatt: b ? b.getAttribute('data-fa-seite') : '', oben: b ? b.getBoundingClientRect().top : 0, punkt: punktOben(key, blatt), rest: rest.getBoundingClientRect().top, gross: gross.getAttribute('aria-pressed') === 'true', frage: key }; }, gehe = function (e, blatt) { if (!e.key) return; spaeter = {}; merkeLage(e.key, blatt); FormularAnsicht.schliessen(); ergaenzen(); };
+    var nurHier = null, merkeLage = function (key, blatt) { var b = [].slice.call(z.querySelectorAll('.fa-blatt')).filter(function (y) { return y.getBoundingClientRect().bottom > 80; })[0]; von = { id: o.id, key: f.f ? f.f.key : '', name: f.name, blatt: b ? b.getAttribute('data-fa-seite') : '', oben: b ? b.getBoundingClientRect().top : 0, punkt: punktOben(key, blatt), rest: rest.getBoundingClientRect().top, gross: gross.getAttribute('aria-pressed') === 'true', frage: key }; }, gehe = function (e, blatt) { if (!e.key) return; spaeter = {}; merkeLage(e.key, blatt); if (e.da) von.aendern = true; FormularAnsicht.schliessen(); ergaenzen(); };
     h.werk().then(function (w) { return eines(w, d, da).then(function () {
       if (!gilt()) return null; if (!d.bytes) { m.textContent = FEHLER[d.fehler]; box.insertBefore(knopf('aw-chip fa-nochmal', 'Noch einmal versuchen', function () { ansehen(o.id, { key: f.f ? f.f.key : '' }); }), z); return null; }
       return FormularAnsicht.zeigen(z, w.P, d.bytes, gilt).then(function (x) {
@@ -211,6 +211,13 @@ var FormulareSeite = (function () {
         return Promise.all([h.felder(o.id, d.roh, w), FormularStellen.langsam({ T: o.T, e: h.umgebung(o.T), tabellen: h.hilfstabellen }, gilt)]).then(function (y) {
           if (!gilt() || !y[1]) return; var wort = {}, stellen = y[1].concat(Antragsfragen.angefangene(o.T).map(function (x) { return { x: x, felder: {} }; })); /* angefangene Listenzeile: fehlt auch hier noch */ texte(o).forEach(function (x) { wort[x[0]] = x[1]; });
           var l1 = FormularAnsicht.plan({ key: f.f.key, offen: stellen, voll: f.f.liste.map(FormularePaket.feldVon), felder: y[0], widgets: a.widgets, hand: d.liste, frage: function (q) { var e = Antragsfragen.eintragFuer(o.T, q); return e ? { key: e.key, text: wort[e.key] || e.text } : null; } }); if (o.extra) l1.push({ art: 'frage', key: HAUSHALT, nr: 0, text: 'Wer lebt bei dir?', stellen: [] }); fertig(l1);
+          // Danach: Was schon eingetragen ist, lässt sich antippen und ändern (Stufe 3, Test [formular-aendern])
+          if (o.extra || Antragsfragen.haushaltOffen()) return null; var alt = Antragsfragen.angaben(o.T).map(function (e) { return { key: e.key, x: e.x, text: Antragsfragen.frageText(e) }; });
+          return FormularStellen.langsam({ T: o.T, e: h.umgebung(o.T), tabellen: h.hilfstabellen, fragen: alt }, gilt).then(function (da1) {
+            if (!da1 || !gilt()) return; var belegt = []; l1.forEach(function (e) { belegt = belegt.concat(e.stellen || []); }); da1.forEach(function (y, i) { y.text = alt[i].text; });
+            var l2 = FormularAnsicht.aenderbar({ key: f.f.key, fragen: da1, voll: f.f.liste.map(FormularePaket.feldVon), felder: y[0], widgets: a.widgets, belegt: belegt }); if (!l2.length) return; l2.forEach(function (e) { e.da = true; });
+            a.aendern(l2, gehe); leg.parentNode.insertBefore(el('p', 'aw-klein fa-tipp', 'Tippe im Formular auf eine Angabe, um sie zu ändern.'), leg.nextSibling); box.setAttribute('data-fa-da', 'fertig');
+          });
         });
       });
     }); }).catch(function () { if (gilt()) m.textContent = FEHLER.geht; });

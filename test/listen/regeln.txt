@@ -243,3 +243,4 @@ node test/test-abgabe.js
 N=10 SEK=8 node test/test-formulare-paket.js
 node test/test-formular-ansicht.js
 node test/test-fast-fertig.js
+node test/test-formular-aendern.js

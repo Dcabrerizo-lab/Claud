@@ -50,10 +50,22 @@ var FormularStellen = (function () {
     aus.forEach(function (y) { aufgaben.push(function () { zusammen(y); }); });
     return { offen: aus, schritt: function () { if (nr >= aufgaben.length) return true; aufgaben[nr++](); return false; } };
   }
-  function rechnen(o) { var l = beginnen(o); while (!l.schritt()) { /* in einem Zug (Tests) */ } return l.offen; }
+  // Schon beantwortete Fragen (o.fragen: [{ key, x }]): Welche Felder ändern sich, wenn die Antwort anders lautet oder fehlt? Zum Antippen und Ändern (Auftrag David 28.12.2026, Stufe 3). Eingetragen wird auch hier nichts
+  function beantwortete(o) {
+    var r = { T: o.T, N: o.N || V().fuer(o.T), tabellen: o.tabellen || [] }, e = mit(o.e), nr = 0, aufgaben = []; P().offen(r, e); var basis = P().eintraege(r, e), aus = o.fragen.map(function (y) { return { key: y.key, x: y.x, felder: {} }; });
+    aus.forEach(function (y) {
+      var q = P().frage(r.T, y.x, r.tabellen), w = []; if (!q || !q.setz || !q.lies || q.art === 'stand') return; try { var k = P().kontext(mit(e), y.x), v = q.lies(k); w = [Array.isArray(v) ? [] : ''].concat(moeglich(q, k)).filter(function (z) { return JSON.stringify(z) !== JSON.stringify(v); }); } catch (_) { return; }
+      w.forEach(function (v) { aufgaben.push(function () {
+        var e1 = mit(e), neu; try { P().antworten(r, e1, y.x, v); if (!geht(r, e1)) return; neu = P().eintraege(r, e1); } catch (_) { return; }
+        Object.keys(basis).forEach(function (f) { if (!neu[f]) return; var b = basis[f].feld, n = neu[f].feld, t = y.felder[f] || []; Object.keys(b).forEach(function (k) { if (b[k] !== n[k] && t.indexOf(k) < 0) t.push(k); }); if (t.length) y.felder[f] = t; });
+      }); });
+    });
+    return { offen: aus, schritt: function () { if (nr >= aufgaben.length) return true; aufgaben[nr++](); return false; } };
+  }
+  function rechnen(o) { var l = o.fragen ? beantwortete(o) : beginnen(o); while (!l.schritt()) { /* in einem Zug (Tests) */ } return l.offen; }
   function uhr() { return typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now(); }
   // In Stücken, damit das Handy dazwischen reagiert; gilt() false = verworfen (null)
-  function langsam(o, gilt) { return new Promise(function (gut, schlecht) { var l = null, los = function () { if (!gilt()) { gut(null); return; } try { l = l || beginnen(o); var t = uhr(); while (uhr() - t < 24) if (l.schritt()) { gut(l.offen); return; } } catch (f) { schlecht(f); return; } setTimeout(los, 0); }; los(); }); }
+  function langsam(o, gilt) { return new Promise(function (gut, schlecht) { var l = null, los = function () { if (!gilt()) { gut(null); return; } try { l = l || (o.fragen ? beantwortete(o) : beginnen(o)); var t = uhr(); while (uhr() - t < 24) if (l.schritt()) { gut(l.offen); return; } } catch (f) { schlecht(f); return; } setTimeout(los, 0); }; los(); }); }
   return { rechnen: rechnen, langsam: langsam };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FormularStellen;
