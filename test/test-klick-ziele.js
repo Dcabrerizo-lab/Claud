@@ -79,7 +79,7 @@ async function lauf(browser, lage, breite) {
   const O = () => page.evaluate(ort);
   const ruhe = async () => { let a = '', n = 0; for (let i = 0; i < 25; i++) { await page.waitForTimeout(60); const b = await page.evaluate(ort).then((o) => o.seite + o.y + o.h.join(), () => '?'); if (b === a) { if (++n >= 2) break; } else n = 0; a = b; } }; // testguete: ok fragt wiederholt ab, bis die Seite ruhig ist
   const neu = async () => {
-    const tn = Date.now(); zahl.starts++; await page.goto(s.leer); // testguete: ok nur Laufzeit
+    const tn = Date.now(); zahl.starts++; await page.goto(s.leer).catch(async (e) => { if (!/ERR_ABORTED/.test(e.message)) throw e; await page.waitForTimeout(500); await page.goto(s.leer); }); /* der letzte Klick lud die Seite gerade selbst neu: einmal wiederholen */ // testguete: ok nur Laufzeit
     await page.evaluate((o) => { window.name = 'PBSET:' + JSON.stringify(o); }, start);
     await page.goto(url); await page.waitForFunction(() => window.__solo && window.__solo.vgListe && document.getElementById('miete')); await page.waitForTimeout(250); // testguete: ok fragt wiederholt ab, bis die Seite ruhig ist
     await page.evaluate(() => { const b = document.getElementById('firstOk'); if (b && b.getClientRects().length) b.click(); });
@@ -207,7 +207,7 @@ async function suche(browser) {
     for (const [id, titel] of ziele) {
       const fund = (soll, ist) => funde.push({ art: 'Suche', seite: '[suFenster]', knopf: '„' + titel + '“', soll, ist, wo: lage + ' ' + breite });
       await p.evaluate(() => { document.querySelector('#appnav [data-ansicht="start"]').click(); }); await p.waitForTimeout(120); await p.evaluate(() => document.getElementById('navSuche').click()); await p.fill('#suFeld', titel); await p.waitForTimeout(60); // testguete: ok fragt wiederholt ab, bis die Seite ruhig ist
-      const t = p.locator('#suTreffer [data-ziel="' + id + '"]'); if (!(await t.count())) { if (id !== 'e-fach' || /^berater/.test(lage)) fund('Treffer ' + id, 'nicht gefunden'); await p.evaluate(() => document.getElementById('suZu').click()); continue; }
+      const t = p.locator('#suTreffer [data-ziel="' + id + '"]'); if (!(await t.count())) { if (/^(berater|brief$)/.test(lage) ? id !== 'bescheid' : !/^(e-fach|brief|b-.*|p-gutachten)$/.test(id)) fund('Treffer ' + id, 'nicht gefunden'); await p.evaluate(() => document.getElementById('suZu').click()); continue; }
       await t.click(); n++; const k = TABELLE.suche[id] ? id : id.split('-')[0] + '-', e = TABELLE.suche[k]; if (!e) { fund('Eintrag unter „suche“ in klick-ziele.json', id); continue; }
       const x = id.slice(k.length), ziel = e.ziel.replace('$1', x), oben = ((k === 'l-' || k === 'mappe' || k === 'o-ergebnis') && lage === 'leer' ? '#h-form' /* noch kein Ergebnis: der Check */ : k === 'l-' && x === 'rundfunk' ? '#c-rundfunk > details > summary, article:has(.karte-rf) > details > summary' : e.oben.replace('$1', x));
       let gut = false, o = null; for (let i = 0; i < 40 && !gut; i++) { await p.waitForTimeout(50); /* testguete: ok (fragt wiederholt ab) */ o = await p.evaluate(ort); gut = passtSeite(ziel, o.seite) && await p.evaluate((q) => [...document.querySelectorAll(q)].some((e) => { const r = e.getBoundingClientRect(); if (!r.width || !r.height) return false; const x = (Math.max(r.left, 0) + Math.min(r.right, innerWidth)) / 2, y = Math.max(r.top, 0) + Math.min(20, r.height / 2), z = y < innerHeight && document.elementFromPoint(x, y); return !!z && (e.contains(z) || z.contains(e)); }), oben); }

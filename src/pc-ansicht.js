@@ -69,9 +69,9 @@ var PcAnsicht = (function () {
   function neu(id, was, stand) { var b = $(id), s = JSON.stringify([ctx.lang(), stand]); if (letzter[was] === s && b.firstChild) return null; letzter[was] = s; var f = document.activeElement && b.contains(document.activeElement) ? document.activeElement.id : ''; b.textContent = ''; b.hidden = false; if (f) setTimeout(function () { if ($(f)) $(f).focus({ preventScroll: true }); }, 0); return b; }
 
   // ---------- Start ----------
-  var WEGE = [['dwAntrag', 'dw.antrag', 'dw.antrag.t', 'antrag'], ['goBriefe', 'dw.brief', 'dw.brief.t', 'brief'], ['goPflege', 'dw.pflege', 'dw.pflege.t', 'pflege']];
+  var WEGE = [['dwAntrag', 'dw.antrag', 'dw.antrag.t', 'antrag'], ['goBriefe', 'dw.brief', 'dw.brief.t', 'brief'], ['goPflege', 'dw.pflege', 'dw.pflege.t', 'pflege'], ['goStelle', 'bb.kachel', 'bb.kachel.t', 'stelle']];
   function start() {
-    var w = ctx.weiter(), b; zaehlen(w); w.forEach(function (x) { if (x.art === 'antrag' && zahlen.n[x.id] > 0) x.text = t('pc.antrag.offen', { n: zahlen.n[x.id] }); }); b = neu('pcStart', 'start', [w, !!($('startWeiter') && !$('startWeiter').hidden)]); if (!b) return; var m = el('div', 'pc-start-m'), h = el('h2', 'pc-h1', t('pc.h1')), z = el('div', 'pc-zeile pc-los'), l = el('ul', 'pc-wege'), r = el('aside', 'pc-seite');
+    var w = ctx.weiter(), b; zaehlen(w); w.forEach(function (x) { if (x.art === 'antrag' && zahlen.n[x.id] > 0) x.text = t('pc.antrag.offen', { n: zahlen.n[x.id] }); }); b = neu('pcStart', 'start', [w, !!($('goStelle') && $('goStelle').hidden),!!($('startWeiter') && !$('startWeiter').hidden)]); if (!b) return; var m = el('div', 'pc-start-m'), h = el('h2', 'pc-h1', t('pc.h1')), z = el('div', 'pc-zeile pc-los'), l = el('ul', 'pc-wege'), r = el('aside', 'pc-seite');
     m.appendChild(h); m.appendChild(el('p', 'pc-gross', t('pc.t'))); z.appendChild(knopf('pc-knopf pc-haupt pc-riesig', t('dw.check.los'), function () { $('goLeistungen').click(); }, 'pcLos')); m.appendChild(z);
     if ($('startWeiter') && !$('startWeiter').hidden) m.appendChild(knopf('pc-link pc-letzte', t('home.weiter'), function () { $('startWeiter').click(); }, 'pc-startWeiter')); // nach dem Öffnen beginnt SoLo leer (Test [frischer-start])
     m.appendChild(el('h3', 'pc-h3', t('pc.direkt')));

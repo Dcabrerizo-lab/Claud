@@ -64,7 +64,7 @@ const MOCK = () => {
     const fl = path.join(WWW, decodeURIComponent(req.url.split('?')[0]).replace(/^\/$/, '/index.html'));
     if (!fl.startsWith(WWW) || !fs.existsSync(fl)) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(fl)] || 'application/octet-stream' });
-    fs.createReadStream(fl).pipe(res);
+    res.end(require('./pruefung-frei.js').inhalt(fl));
   }).listen(0, '127.0.0.1');
   await new Promise((r) => server.once('listening', r));
   const b = await chromium.launch(process.env.SOLO_CHROMIUM ? { executablePath: process.env.SOLO_CHROMIUM } : {}); // SOLO_CHROMIUM: nur lokal, wenn die Playwright-Version nicht zum Browser passt

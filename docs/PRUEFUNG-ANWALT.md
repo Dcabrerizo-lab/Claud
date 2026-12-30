@@ -88,6 +88,17 @@ Alle Fragen oben gelten auch für sie. Dazu kommen diese Fragen (Einzelheiten in
 **A. Rechtsdienstleistungsgesetz (Kernfrage)**
 
 **A1. Bescheid prüfen – Aufteilung Privat / Profi (umgesetzt, gilt in allen Fassungen).**
+
+> **Neuer Stand 29.12.2026 (Entscheidung David nach Auskunft des Anwalts, ab Version 1.12.0):** Ohne Profi-Lizenz **und** Beratungsmodus gibt es keine Bescheid-Prüfung, keinen Widerspruch, kein Einlesen von Briefen und keine Fristberechnung mehr. Ratsuchende sehen nur „Bescheid bekommen? Geh bald zu einer Beratungsstelle.“ mit der Suche nach Beratungsstellen, eigene Termine und den Stand ihrer Anträge. Die Spalte „Privat“ unten, A2 und A4 beschreiben den Stand davor.
+>
+> **Noch zu bestätigen (kurze Rückfrage):**
+> 1. Darf der allgemeine Satz „Es gelten Fristen. Welche, steht am Ende des Bescheids.“ bleiben?
+> 2. Darf die App ein Datum anzeigen, das die Beratungsstelle berechnet und weitergegeben hat (mit dem Hinweis „von deiner Beratungsstelle“, ohne eigene Rechnung)?
+> 3. „Lange keine Antwort?“: Die App bietet nur noch einen Brief mit der Bitte um den Stand an, keine Untätigkeitsklage und kein Datum. In Ordnung?
+> 4. „Höherer Pflegegrad“: nur noch der normale Antrag bei der Pflegekasse ohne Begründung. In Ordnung?
+> 5. Die Pflegegrad-Einschätzung (Fragebogen, ohne Bescheid oder Gutachten) bleibt für alle. In Ordnung?
+> 6. Mit dem Update fällt die Bescheid-Prüfung für Ratsuchende weg. Müssen Käufer vorher informiert werden (Änderung digitaler Produkte, § 327r BGB)? Geplant ist ein Satz unter „Neuigkeiten“.
+
 Vorher rechnete die App einen *konkreten* Bescheid (Grundsicherungsgeld, Grundsicherung im Alter, Wohngeld, Kinderzuschlag, Nebenkostenabrechnung) nach,
 zeigte Abweichungen mit Paragraf und fügte sie als Begründung in einen Widerspruchsentwurf ein (`erweiterungen/bescheid-*.js`, `erweiterungen/widerspruch.js`).
 Das geht über den Smartlaw-Fall (BGH, 9.9.2021, I ZR 113/20, abstrakter Dokumentgenerator) hinaus und kommt der „Prüfung des Einzelfalls“ (§ 2 Abs. 1 RDG) nahe.

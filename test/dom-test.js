@@ -595,7 +595,7 @@ setTimeout(async () => {
   { // Reihenfolge der Startkacheln im DOM (= Tastatur- und Vorlese-Reihenfolge), Wunsch David 21.11.2026: Pflege direkt unter „Welche Hilfen stehen mir zu?“
     const ids = [...d.querySelectorAll('.start-raster > .sk')].map((e) => e.id).join(',');
     // Stil 4: Check, Nächste Frist (nur mit Frist), Pflege, Brief (Pflege vor Brief: Vorgabe David 21.11./13.12.2026), Antrag ausfüllen
-    check('Startseite: Kachel-Reihenfolge Check, Frist, Pflege, Brief, Antrag (DOM)', ids === 'goLeistungen,dwFrist,goPflege,goBriefe,dwAntrag', ids);
+    check('Startseite: Kachel-Reihenfolge Check, Frist, Pflege, Brief, Antrag, Beratungsstelle (DOM; Brief und Beratungsstelle nie gleichzeitig sichtbar)', ids === 'goLeistungen,dwFrist,goPflege,goBriefe,dwAntrag,goStelle', ids);
     check('Startseite: Pflege-Kachel behält ihre Farbe (sk-pflege)', d.getElementById('goPflege').classList.contains('sk-pflege'));
   }
   d.getElementById('goPflege').click();

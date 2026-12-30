@@ -3978,6 +3978,25 @@
     "github"
    ],
    "stufe": 1,
+   "herkunft": "Auskunft des Anwalts, Entscheidung David 29.12.2026",
+   "id": "ui-ohne-bescheid",
+   "bereich": "Bedienung",
+   "pruefung": "Bescheid-Prüfung, Widerspruch, Einlesen von Briefen und Fristberechnung nur mit gültiger Lizenz und Beratungsmodus: ohne Lizenz, mit abgelaufener Lizenz, mit Beratungsmodus aus und in der „Ansicht für Ratsuchende“ kein Weg (Kachel, Adresse, alle Suchwörter, Ordner, Pflege-Einschätzung), kein Text (13 Sprachen, Einfache Sprache); Termine, Schreiben und Stand von der Beratungsstelle bleiben lesbar und gespeichert; Gegenprobe mit Lizenz",
+   "test": [
+    "test/test-ohne-bescheid.js#ohne-bescheid"
+   ]
+  },
+  {
+   "art": "automatisch",
+   "risiko": "hoch",
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
    "herkunft": "Entscheidung David 13.12.2026 (Ansicht für Ratsuchende, Ergänzung)",
    "id": "ui-ansicht-rs-knopf",
    "bereich": "Bedienung",

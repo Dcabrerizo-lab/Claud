@@ -12,6 +12,8 @@ Arabisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Französisch, Farsi, Dari,
 
 ---
 
+> **Vor jeder Store-Veröffentlichung nachziehen (29.12.2026):** Diese zwölf Fassungen versprechen noch „Briefe verstehen“, Bescheid prüfen und Fristen merken. Das gibt es ohne Profi-Lizenz nicht mehr. Maßgeblich ist der deutsche Text in `STORE-START.md`; erst übertragen, wenn der Anwalt den allgemeinen Fristen-Satz bestätigt hat. Vorher nicht hochladen.
+
 ## Englisch (`en`)
 
 ### Google Play: App-Name (max. 30)

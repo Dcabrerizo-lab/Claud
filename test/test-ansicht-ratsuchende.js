@@ -109,7 +109,7 @@ function sichtbarText(A, wurzel) {
       check(N + 'Ordner: Kasten heißt „Von der Beratung bekommen“', !sum || sum.getAttribute('data-t') === 'kw.imp.h', sum && sum.getAttribute('data-t'));
       check(N + 'Ordner: kein Link „Automatisch löschen“', !A.$('vgZuSicher') && !A.$('vgSicherP'));
       // Name „Mein Ordner“ in allen Fassungen, mit Untertitel
-      check(N + 'Ordner heißt „Mein Ordner“, mit Untertitel', A.$('h-ordner').textContent === 'Mein Ordner' && sichtbar(A.$('ordnerUnter')) && A.$('ordnerUnter').textContent === 'Fristen, Anträge und Unterlagen', [A.$('h-ordner').textContent, A.$('ordnerUnter').textContent]);
+      check(N + 'Ordner heißt „Mein Ordner“, mit Untertitel', A.$('h-ordner').textContent === 'Mein Ordner' && sichtbar(A.$('ordnerUnter')) && A.$('ordnerUnter').textContent === 'Termine, Anträge und Unterlagen', [A.$('h-ordner').textContent, A.$('ordnerUnter').textContent]);
       // Ein Vorgang ohne Lizenz: keine Vorgänge-Liste, kein „Bearbeiten“; „Neuen Vorgang anlegen“ nur als kleiner Link (Start: gar nicht)
       const plus = A.$('vgPlus');
       check(N + 'ein Vorgang: keine Vorgänge-Liste, kein Verwalten', !sichtbar(A.$('vgBearb')) && [...A.d.querySelectorAll('#setHaushalte .vg-liste > li:not(.vg-plus-li)')].length === 0);

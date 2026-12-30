@@ -36,6 +36,7 @@ UNTER.push('pflege');
 // Zusatzfragen und Heim-Texte von SoLo Pflege & Rente (src/lang/sen-fragen/, 05.12.2026)
 UNTER.push('sen-fragen');
 UNTER.push('statistik'); // Anonyme Statistik für Beratungsstellen (src/lang/statistik/, 13.12.2026)
+UNTER.push('ohne', 'ohne-namen'); // ohne Bescheid-Prüfung (src/lang/ohne, src/lang/ohne-namen, 29.12.2026)
 UNTER.push('scanner'); // Dokument-Scanner (src/lang/scanner/, 07.12.2026)
 const PE = JSON.parse(fs.readFileSync(path.join(DIR, 'einfach', 'pflege', 'pflege.json'), 'utf8'));
 function pflegeEinfach(k) {

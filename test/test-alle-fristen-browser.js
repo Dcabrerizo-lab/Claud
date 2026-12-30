@@ -15,8 +15,8 @@ const ck = (t, ok, info) => { n++; if (!ok) { fehler++; console.log('FAIL [alle-
   const text = (p, id) => p.evaluate((x) => { const e = document.getElementById(x); return e && e.getClientRects().length ? e.innerText : ''; }, id);
   const zurueck = (p, wie) => (wie === 'Browser' ? p.goBack() : p.locator('#ordnerFristen [data-nav-zurueck]').click());
   for (const breite of [390, 1366]) {
-    { const s = await lage('leer', breite), p = s.page; await menue(p); ck(breite + ': ohne Frist: Seite Fristen', await pfad(p, 'ordner/fristen'), await ist(p)); ck(breite + ': ohne Frist ein klarer Satz', /Keine offene Frist/.test(await text(p, 'ordnerFristen')));
-      ck(breite + ': Menüpunkt heißt „Alle Fristen“', (await p.evaluate(() => document.getElementById('navFristen').textContent.trim())) === 'Alle Fristen'); await zurueck(p, 'Knopf'); ck(breite + ': Zurück zur Startseite', await pfad(p, 'start'), await ist(p)); await s.ctx.close(); }
+    { const s = await lage('leer', breite), p = s.page; await menue(p); ck(breite + ': ohne Frist: Seite Fristen', await pfad(p, 'ordner/fristen'), await ist(p)); ck(breite + ': ohne Frist ein klarer Satz', /Kein offener Termin/.test(await text(p, 'ordnerFristen')));
+      ck(breite + ': Menüpunkt heißt für Ratsuchende „Alle Termine“ (29.12.2026)', (await p.evaluate(() => document.getElementById('navFristen').textContent.trim())) === 'Alle Termine'); await zurueck(p, 'Knopf'); ck(breite + ': Zurück zur Startseite', await pfad(p, 'start'), await ist(p)); await s.ctx.close(); }
     for (const wie of ['Knopf', 'Browser']) {
       const s = await lage('vorgaenge', breite), p = s.page, wo = breite + ' ' + wie + ': '; await menue(p); await pfad(p, 'ordner/fristen'); const t = await text(p, 'ordnerFristen');
       ck(wo + 'Fristen aller eigenen Vorgänge, mit Namen', /Widerspruch Pflegekasse/.test(t) && /Mama/.test(t) && /Unterlagen Wohngeld/.test(t), t.slice(0, 300)); await zurueck(p, wie); ck(wo + 'zurück zur Startseite', await pfad(p, 'start'), await ist(p));

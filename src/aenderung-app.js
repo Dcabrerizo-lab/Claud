@@ -124,6 +124,8 @@ var AenderungApp = (function () {
     if (!ctx || !e.antr) return null; var x = AntragsStand.lage(e), l = x.antr, box = deutsch(el('div', 'aend-zusatz')), lesen = nurLesen(), auf = frage[id] || {}; if (!l.length) return null;
     var datum = function (a) { return a.ab ? ' vom ' + tagDe(a.ab) : ''; }, alt = function (a, endung) { return (a.ab && !(x.neuer && l.indexOf(a) > x.gilt)) || l.length < 2 ? '' : (l.indexOf(a) === l.length - 1 ? 'neu' : 'älter') + endung + ' '; }, dein = function (a) { return 'Dein ' + alt(a, 'er') + 'Antrag' + datum(a); }, deinen = function (a) { return 'deinen ' + alt(a, 'en') + 'Antrag' + datum(a); }, link = function (p, text, fn, nr) { if (lesen) return; p.appendChild(document.createTextNode(' ')); var b = knopf('linkbtn aend-aendern', text, fn); b.setAttribute('aria-label', text + ': ' + name(id) + datum(l[nr])); p.appendChild(b); };
     var oeffne = function (f) { frage[id] = f; Antraege.render(); var b = document.querySelector('#ant-' + id + ' .aend-zusatz .aend-frage button, #ant-' + id + ' .aend-zusatz .aend-frage input'); if (b) b.focus(); };
+    var frei = !window.SoloBeratung || !window.SoloBeratung.bescheid || window.SoloBeratung.bescheid(); // ohne Bescheid-Prüfung keine Frage und kein Wort zum Widerspruch (Test [ohne-bescheid])
+    if (!frei && (x.zweifel === 'wid' || (x.kandidaten.length && x.frage === 'wid'))) return null;
     if (x.zweifel) { // War der Schritt davor ein Versehen?
       if (lesen) return null; var wirklich = function (ja) { return function () { delete frage[id]; sichere(id, AntragsStand.wirklich(e, ja, heute(id))); }; }; box.appendChild(janein(s(x.zweifel === 'wid' ? 'fWirklichWid' : 'fWirklichAb'), wirklich(true), wirklich(false))); return box;
     }
@@ -138,10 +140,10 @@ var AenderungApp = (function () {
         x.kandidaten.forEach(function (i) { var w = alt(l[i], 'er') + 'Antrag' + datum(l[i]), erg = l[i].ergebnis !== 'offen' ? (l[i].ergebnis === 'bewilligt' ? ' (bewilligt)' : ' (nicht bewilligt)') : '', b = knopf('btn ghost klein aend-welcher', w.charAt(0).toUpperCase() + w.slice(1) + erg, function () { if (x.frage === 'wid') sichere(id, AntragsStand.widerspruchGegen(e, i)); else oeffne({ nr: i }); }); b.setAttribute('data-nr', i); gb.appendChild(b); }); g.appendChild(gb); box.appendChild(g); return box;
       }
       var a = l[wahl], gab = function (erg) { return function () { var n = AntragsStand.antwort(e, wahl, erg), y = AntragsStand.lage(n); if (erg === 'bewilligt' && wahl === y.gilt && !!Aenderung.ENDE[id] && (a.widerspruch || ohneBis(id, y))) frage[id] = { bis: true }; else delete frage[id]; sichere(id, n); }; };
-      box.appendChild(janein(s(a.widerspruch ? (a.ergebnis === 'bewilligt' ? 'fWidBew' : 'fWid') : 'fBew', { antrag: a.widerspruch && a.ergebnis === 'bewilligt' ? dein(a) : deinen(a) }), gab('bewilligt'), gab('abgelehnt'))); return box;
+      box.appendChild(janein(s(frei && a.widerspruch ? (a.ergebnis === 'bewilligt' ? 'fWidBew' : 'fWid') : 'fBew', { antrag: frei && a.widerspruch && a.ergebnis === 'bewilligt' ? dein(a) : deinen(a) }), gab('bewilligt'), gab('abgelehnt'))); return box;
     }
     x.zeilen.forEach(function (z) {
-      var a = l[z.nr], p = el('p', 'aend-antwort'), art = { bewilligt: 'bewilligt' + (a.bis ? ' bis ' + tagDe(a.bis) : ''), abgelehnt: 'nicht bewilligt', laeuft: 'läuft noch', widerspruch: (a.ergebnis === 'bewilligt' ? 'bewilligt' + (a.bis ? ' bis ' + tagDe(a.bis) : '') + ', ' : '') + 'Widerspruch läuft' }[z.art];
+      var a = l[z.nr], p = el('p', 'aend-antwort'), art = { bewilligt: 'bewilligt' + (a.bis ? ' bis ' + tagDe(a.bis) : ''), abgelehnt: 'nicht bewilligt', laeuft: 'läuft noch', widerspruch: !frei ? 'läuft noch' : (a.ergebnis === 'bewilligt' ? 'bewilligt' + (a.bis ? ' bis ' + tagDe(a.bis) : '') + ', ' : '') + 'Widerspruch läuft' }[z.art];
       var allein = l.length === 1 && z.art === 'laeuft'; if (!allein || a.basis === 'ja' || z.ohneStand) {
         p.appendChild(document.createTextNode((z.frueher ? 'Früherer Bescheid: ' : dein(a) + ': ') + art + '.')); p.setAttribute('data-antrag', z.nr); box.appendChild(p);
         if (z.art === 'bewilligt' || z.art === 'abgelehnt') link(p, s('aendern'), function () { oeffne({ nr: z.nr }); }, z.nr);

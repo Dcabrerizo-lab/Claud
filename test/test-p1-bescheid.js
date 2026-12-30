@@ -7,6 +7,7 @@
 // Aufruf: UMFANG=start node scripts/build.js && node test/test-p1-bescheid.js
 'use strict';
 process.env.TZ = process.env.TZ || 'Europe/Berlin';
+process.env.KETTE_HEUTE = '2026-12-28'; // Briefdatum damit fest 19.12.2026, einen Tag vor der Uhr der App (DAT)
 const K = require('./kette-hilfe.js'), T = require('./profi-testlizenz.js'), B = require('./kette-bescheid/briefe.js'), R = require('../src/rules.js');
 const L = require('../erweiterungen/brief-lesen.js'), S2 = require('../erweiterungen/bescheid-sgb2.js'), KZ = require('../erweiterungen/bescheid-kiz.js'), W = require('../erweiterungen/bescheid-wg.js');
 const WS = require('../erweiterungen/widerspruch.js');

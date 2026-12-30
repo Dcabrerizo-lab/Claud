@@ -123,7 +123,10 @@
   var einfachSprache = false; // Schalter „Einfache Sprache“ (Einstellungen): nur auf Deutsch wirksam, Texte aus I18N_EINFACH
   function einfachNachher() { if (einfachSprache && lang === 'de') applyLang(); } // Einfache Sprache erst nach dem Lesen der Seite da (src/sprachladen.js)
   // Für src/haushalt.js (Druckblatt nur im Beratungsmodus): window.SoloBeratung.an()
-  window.SoloBeratung = { an: function () { return beratung; } };
+  // Bescheid-Prüfung, Widerspruch, Einlesen von Briefen und Fristberechnung nur für Beratungsstellen (Auskunft des Anwalts, Entscheidung David 29.12.2026): gültige
+  // Profi-Lizenz UND Beratungsmodus. Die einzige Stelle, die das entscheidet; Module fragen SoloBeratung.bescheid(). Test [ohne-bescheid]
+  function bescheidFrei() { return VAR_PFLEGE || (!!beratung && fachFrei()); }
+  window.SoloBeratung = { an: function () { return beratung; }, bescheid: bescheidFrei };
   var beratung = false; // Beratungsmodus (Einstellungen, „Für Fachkräfte“): Paragrafen und Rechtsgrundlagen zeigen; aus = Laienansicht ohne Paragrafen
   var haken = {}; // Unterlagen-Checkliste: abgehakte Unterlagen je Leistung („id|Schlüssel“), nur auf dem Gerät
   var edited = false;
@@ -136,7 +139,9 @@
 
   // ----- Übersetzung -----
   function t(key, p) {
-    var d = I18N[lang] || I18N.de;
+    var d = I18N[lang] || I18N.de, urKey = key;
+    // Fassung ohne Bescheid-Prüfung (src/lang/ohne, Schlüssel „o.<Schlüssel>“). Reine Umbenennungen („Fristen“ → „Termine“) gibt es nur auf Deutsch: Dann bleibt die fremde Sprache beim Standardtext
+    if (Object.prototype.hasOwnProperty.call(d, 'o.' + key) && !bescheidFrei()) key = 'o.' + key;
     var s = Object.prototype.hasOwnProperty.call(d, key) ? d[key] : (Object.prototype.hasOwnProperty.call(I18N.de, key) ? I18N.de[key] : key);
     if (einfachSprache && lang === 'de' && typeof I18N_EINFACH !== 'undefined' && (typeof SprachLaden === 'undefined' || !SprachLaden.einfach || SprachLaden.einfach(einfachNachher)) && Object.prototype.hasOwnProperty.call(I18N_EINFACH, key)) s = I18N_EINFACH[key];
     if (fachLauf && lang === 'de' && Object.prototype.hasOwnProperty.call(I18N_FACH, key)) s = I18N_FACH[key];
@@ -150,7 +155,7 @@
       return v && typeof v === 'object' && 'eur' in v ? Fmt.euro(v.eur, lang, rtl) : typeof v === 'number' && v % 1 !== 0 ? Fmt.zahl(v, lang) : v;
     });
     if (echt && window.NurDeutsch) window.NurDeutsch.merke(s); // übersetzt: nicht als Deutsch auszeichnen (src/denetz.js, NurDeutsch)
-    if (lang !== 'de' && window.DeNetz) DeNetz.merke(key, s, p); // Sicherheitsnetz: wichtige Sätze auch auf Deutsch (src/denetz.js)
+    if (lang !== 'de' && window.DeNetz) DeNetz.merke(urKey, s, p); // Sicherheitsnetz: wichtige Sätze auch auf Deutsch (src/denetz.js)
     return s;
   }
   // Deutscher Originaltext zu einem Schlüssel (Sicherheitsnetz, src/denetz.js): gleiche Parameter, ohne Einfache Sprache
@@ -1805,6 +1810,14 @@
     var ags = aktAgs();
     return Beratung.html({ t: tL, esc: esc, ags: ags, bayern: !!ags && ags.indexOf('09') === 0, plz: /^\d{5}$/.test(String(state.plz || '')), rs: !beratung && !!window.Klient });
   }
+  // Seite „Beratungsstelle finden“ (#stelle) für alle mit einem Bescheid: Postleitzahl (aus dem Check vorbelegt, hier nicht gespeichert) und dieselbe geprüfte Liste wie unter dem Ergebnis
+  function stelleZeichnen(neu) {
+    var f = $('stellePlz'), box = $('stelleListe'); if (!f || !box || VAR_PFLEGE || !window.Beratung) return;
+    if (neu) f.value = String(state.plz || '').replace(/\D/g, '').slice(0, 5);
+    var p = f.value.replace(/\D/g, ''), voll = /^\d{5}$/.test(p), r = voll && Plz.available() ? Plz.lookup(p) : null, ags = voll && p === String(state.plz || '') ? aktAgs() : r && r.ags ? r.ags : null;
+    box.innerHTML = Beratung.html({ t: tL, esc: esc, ags: ags, bayern: !!ags && String(ags).indexOf('09') === 0, plz: voll, rs: !beratung && !!window.Klient, zuerst: 'soz' });
+  }
+  if ($('stellePlz')) $('stellePlz').addEventListener('input', function () { stelleZeichnen(false); });
   // App bleibt über Silvester offen (Prüfrunde 9, A6, Test [r9-silvester]): Mietenstufe des Orts umstellen, sonst neue Regeln mit alter Stufe
   var plzJahr = new Date().getFullYear();
   function jahrNeu() { var j = new Date().getFullYear(); if (j === plzJahr) return false; plzJahr = j; plzUpdate(false); return true; }
@@ -1871,7 +1884,7 @@
     document.querySelectorAll('.cond-adults2').forEach(function (el) { el.hidden = state.adults !== 2; });
     ohneFach(function () { renderPick(out.results, out.zusammen); }); // Auswahl der Antragsmappe
     if (VAR_PFLEGE) varErgebnis(out); // Pflege-Variante: kürzeres Ergebnis (src/app.js, Variantenblock)
-    $('feedback').hidden = false; $('feedbackMail').setAttribute('href', feedbackMail(out.results));
+    $('feedback').hidden = !bescheidFrei(); $('feedbackMail').setAttribute('href', feedbackMail(out.results));
     if (typeof paAnzeigen === 'function') paAnzeigen();
     if (window.AntragswegApp && AntragswegApp.karte) AntragswegApp.karte($('cards')); // Angaben aus einem Antrag auch für den Check nutzen (src/akte-check-app.js)
   }
@@ -3713,10 +3726,25 @@
     }
     if ($('hilfeBerTeil')) $('hilfeBerTeil').hidden = !an;
     // Berater-Arbeitsplatz (Startseite „Fälle“, Menü links am PC, src/faelle.js): nur mit gültiger Lizenz im Beratungsmodus, nie für Ratsuchende
-    document.documentElement.classList.toggle('ber-an', an && !VAR_PFLEGE); navSprache();
+    document.documentElement.classList.toggle('ber-an', an && !VAR_PFLEGE); bescheidWechsel(); navSprache();
     if ($('v-start')) $('v-start').setAttribute('aria-labelledby', an && !VAR_PFLEGE ? 'bwH' : 'h-start');
     var lu = $('suLupeStart'); if (lu) { if (an && !VAR_PFLEGE) lu.title = t('bw.lupe'); else lu.removeAttribute('title'); } // zwei Suchen auf Start: Lupe = ganze App, Feld = Fälle
     if (window.Faelle) Faelle.zeichnen();
+  }
+  // Beratungsmodus an oder aus: Kachel „Brief verstehen“ gegen „Bescheid bekommen?“ tauschen, Texte und Suche angleichen, eine offene Bescheid-Prüfung verlassen
+  var bescheidWar = null, briefeWunsch = false;
+  function bescheidWechsel() {
+    var frei = bescheidFrei(); if (bescheidWar === frei) return; var erstes = bescheidWar === null; bescheidWar = frei;
+    $('goBriefe').hidden = !frei; if ($('goStelle')) $('goStelle').hidden = frei;
+    document.documentElement.classList.toggle('ohne-bescheid', !frei);
+    if (erstes && !frei) return; // so ist die Seite schon gezeichnet
+    document.querySelectorAll('[data-t]').forEach(function (e) { var k = e.getAttribute('data-t'); if (Object.prototype.hasOwnProperty.call(I18N.de, 'o.' + k)) e.textContent = t(k); });
+    hilfeFaq(); if (window.Suche) Suche.sprache();
+    if (window.FristenOrdner) FristenOrdner.sprache(); if (window.Antraege) Antraege.sprache(); ordnerRender();
+    if (aktAnsicht === 'pflege' && typeof PflegeAssistent !== 'undefined' && $('pflegeAssist').firstChild) paStarten(false);
+    if (!frei && aktAnsicht === 'briefe') { if (briefArt) briefOeffnen(null); herkunft = {}; zeigeAnsicht('start', false); }
+    if (frei && briefeWunsch && aktAnsicht === 'stelle') zeigeAnsicht('briefe', false); // Neuladen auf #briefe: Die Lizenz wird erst nach dem Start geprüft
+    if (frei) briefeWunsch = false;
   }
   function rsSetzen(an) {
     if (an && !lizenzFrei()) return;
@@ -4482,7 +4510,7 @@
 
   // ----- Bereiche: Start, Leistungen (Leistungscheck), Brief prüfen -----
   // Beim Öffnen die Startseite; „#leistungen“ und „#briefe“ öffnen den Bereich direkt (Links, Tests).
-  var ANSICHTEN = ['start', 'leistungen', 'briefe', 'pflege', 'pflegeinfo', 'pflegestart', 'einst', 'ordner', 'pfaendung', 'sparen', 'haushalt', 'ausziehen', 'schulden'].concat(VAR_PFLEGE ? ['sen'] : []).filter(function (a) { return !ansichtAus(a); }); // Umfang: ausgeblendete Bereiche fehlen, Adressen dorthin führen zur Startseite; // „pflege“: Pflegegrad-Einschätzung, gehört zu Leistungen
+  var ANSICHTEN = ['start', 'leistungen', 'briefe', 'stelle', 'pflege', 'pflegeinfo', 'pflegestart', 'einst', 'ordner', 'pfaendung', 'sparen', 'haushalt', 'ausziehen', 'schulden'].concat(VAR_PFLEGE ? ['sen'] : []).filter(function (a) { return !ansichtAus(a); }); // Umfang: ausgeblendete Bereiche fehlen, Adressen dorthin führen zur Startseite; // „pflege“: Pflegegrad-Einschätzung, gehört zu Leistungen
   var aktAnsicht = 'leistungen';
   // Herkunft merken: „Zurück“, Leiste und Android-Taste folgen ihr (keine festen Ziele)
   var NAV_BEREICHE = ['start', 'ordner', 'einst']; // Leiste unten; Leistungen und Briefe erreicht man über die Startkacheln (markieren Start)
@@ -4612,7 +4640,8 @@
   function zeigeAnsicht(a, fokus) {
     if (langRest) langNachholen(); // Übersetzung verborgener Ansichten (Sprachwechsel) vor dem Zeigen fertig machen
     if (ANSICHTEN.indexOf(a) < 0) a = 'start';
-    if (a === 'pflege' && !$('pflegeAssist').children.length) a = 'leistungen'; // Einschätzung nur über ihren Knopf öffnen
+    if (a === 'briefe' && !bescheidFrei()) a = 'stelle'; // Bescheide nur für Beratungsstellen: alte Links und Adressen führen zur Seite „Beratungsstelle finden“
+    if (a === 'pflege' &&!$('pflegeAssist').children.length) a = 'leistungen'; // Einschätzung nur über ihren Knopf öffnen
     var vorA = aktAnsicht, vorT = navBereit ? navEbene().tiefe : 0;
     firstKurz(a, vorA);
     paRueckPruefen(a); // Rückweg zur Pflege-Ergebnisseite nur auf der Unterseite selbst
@@ -4637,6 +4666,7 @@
     if (a === 'pflegestart') puRender(false);
     if (a === 'pflegeinfo') pflegeInfoBauen(); // auch über die Adresse #pflegeinfo; baut nur neu, wenn sich Sprache oder Einfache Sprache geändert hat
     if (a === 'sparen') spRender(false);
+    if (a === 'stelle') stelleZeichnen(true);
     if (a === 'ordner') ordnerRender();
     if (a === 'einst') einstStatus();
     if (a === 'briefe' && a !== vorA) wahlSetzen(beratung);
@@ -5508,12 +5538,14 @@
           paUebernehmen(r); picked.pflege = true; pickedUser.pflege = true; if (lastOut) renderPick(lastOut.results, lastOut.zusammen);
           paZurueck('mappeMake'); paUnterseite('leistungen'); } },
         // SoLo Pflege & Rente: Der Antrag enthält die Antworten nicht (reiner Antrag, erweiterungen/vorschau.js pfPrivat) -> eigener Text (textVar, Text sux.hoeher.text)
-        { id: 'hoeher', kachel: 'antrag', sym: PA_SYM.antrag, titel: 'Höherstufung beantragen', text: 'Schreiben an die Pflegekasse mit deinen Antworten', textVar: VAR_PFLEGE ? varHoeherText : null, wenn: function (r, pg) { return pg != null && r.pg > pg; }, fn: function (r, a, g) {
+        { id: 'hoeher', kachel: 'antrag', sym: PA_SYM.antrag, titel: 'Höherstufung beantragen', text: 'Schreiben an die Pflegekasse mit deinen Antworten', textVar: VAR_PFLEGE ? varHoeherText : bescheidFrei() ? null : function () { return t('pfl.ui.aktion.hoeher.text'); }, wenn: function (r, pg) { return pg != null && r.pg > pg; }, fn: function (r, a, g) {
+          // Ohne Bescheid-Prüfung: der gewöhnliche Pflegeantrag, ohne Begründung aus den Antworten (Entscheidung David 29.12.2026)
+          if (!bescheidFrei()) { paUebernehmen(r); if (window.AntragswegApp) AntragswegApp.oeffnen('pflege'); return; }
           paUebernehmen(r); zeigeAnsicht('briefe', false); briefOeffnen('pk'); paUnterseite('briefe');
           if (window.PruefpaketPflege) { window.PruefpaketPflege.setze(g, 'hoeher'); briefFormular(); } } },
         // Nach dem Antrag (falls passend): mit dem Gutachten vergleichen. Öffnet die Gutachten-Prüfung (wie Brief → Pflegekasse); briefOeffnen('pk') übergibt die Antworten
         // dieser Einschätzung (PruefpaketPflege.eigene), die Prüfung zeigt dann eigene Punkte je Bereich neben dem Gutachten. „← Zurück“ führt hierher.
-        { id: 'gutachten', kachel: 'gutachten', sym: PA_SYM.gutachten, titel: 'Mit dem Gutachten vergleichen', text: 'Gutachten vom Medizinischen Dienst scannen oder einfügen', fn: function () {
+        { id: 'gutachten', kachel: 'gutachten', sym: PA_SYM.gutachten, titel: 'Mit dem Gutachten vergleichen', text: 'Gutachten vom Medizinischen Dienst scannen oder einfügen', wenn: bescheidFrei, fn: function () {
           zeigeAnsicht('briefe', false); briefOeffnen('pk'); paUnterseite('briefe'); } },
         { id: 'hilfen', kachel: 'hilfen', sym: PA_SYM.hilfen, titel: 'Was steht mir zu?', text: function (r) { return r.pg ? 'Unterstützung bei Pflegegrad ' + r.pg : 'Hilfen schon ohne Pflegegrad'; }, fn: function (r) {
           paUnterseite('pflegestart'); puOeffnen('liste', r.pg || 0, true); } },
@@ -5790,6 +5822,7 @@
   // Antrag und Check verschieden: Hinweis über der Bescheid-Prüfung und über dem Ergebnis (src/bescheid-abgleich.js, Test [kette-bescheid-abgleich])
   function briefAbgleich() { if (window.BescheidAbgleich) BescheidAbgleich.zeigen(briefArt); }
   function briefOeffnen(art) {
+    if (art && !bescheidFrei()) art = null; // ohne Lizenz und Beratungsmodus öffnet sich keine Prüfung, egal von wo (Test [ohne-bescheid])
     var teil = BRIEF_TEIL[art];
     document.querySelectorAll('#checkBox .pp-teil').forEach(function (s) { s.hidden = s.id !== teil; });
     if (teil) briefAuffrischen(art);
@@ -6225,6 +6258,7 @@
   schalterText();
   $('goLeistungen').addEventListener('click', function () { zeigeAnsicht('leistungen', true); });
   $('goBriefe').addEventListener('click', function () { if (briefArt) briefOeffnen(null); zeigeAnsicht('briefe', true); }); // immer zuerst „Von wem ist der Brief?“ (UX-Audit B)
+  if ($('goStelle')) $('goStelle').addEventListener('click', function () { herkunft = {}; oeffneVon('stelle', true); });
   $('goGeld').addEventListener('click', function () { gsOeffne(''); oeffneVon('sparen', true); });
   if ($('startSicher')) $('startSicher').addEventListener('click', function () { herkunft = {}; zeigeAnsicht('einst', false); usZeigen('einst', 'sicher', true); }); // Datenschutz-Zeile auf Start → Sicherheit und Daten
   // Nicht lesbarer Stand (Haushalt, Schulden, Ausziehen): Rohtext unter <Schlüssel>.defekt im selben Vorgang sichern (verschlüsselt wie der Stand selbst)
@@ -6299,7 +6333,8 @@
       },
       ausfuellen: antragswegFuer, alleAusfuellen: function () { return window.AntragswegApp ? AntragswegApp.alle() : []; },
       // „Bescheid prüfen“ (Stand „Bescheid da“): Prüfung der Stelle öffnen, Datum aus „Meine Anträge“ nur in ein leeres Feld
-      bescheid: function (art, datum, nachWid) { oeffneVon('briefe', false); briefOeffnen(art); if ((datum || nachWid) && window.PruefpaketLesen && window.PruefpaketLesen.datum) window.PruefpaketLesen.datum(art, datum, nachWid); }
+      stelle: function () { oeffneVon('stelle', true); }, // „Beratungsstelle finden“ beim Stand „Bescheid da“ (ohne Bescheid-Prüfung)
+      bescheid: function (art, datum, nachWid) { if (!bescheidFrei()) return; oeffneVon('briefe', false); briefOeffnen(art); if ((datum || nachWid) && window.PruefpaketLesen && window.PruefpaketLesen.datum) window.PruefpaketLesen.datum(art, datum, nachWid); }
     });
     // „Das ändert sich für dich“ (src/aenderung-app.js, nur SoLo Start): Vergleich mit dem Stand der Anträge
     if (window.AenderungApp) AenderungApp.init({
@@ -6557,7 +6592,8 @@
   function schreibenListe(roh) {
     var j = null; try { j = roh ? JSON.parse(roh) : null; } catch (e) { j = null; }
     if (!j || !window.Weitergabe || !Weitergabe.schreibenOk(j)) return [];
-    return j.e.map(function (x) { return { id: 'wid-' + x.art, name: t('kw.schreiben.' + x.art) + (x.datum ? ' (' + Fmt.datum(new Date(x.datum + 'T12:00:00'), lang) + ')' : ''), text: x.text }; });
+    var neutral = { bs: 'ggeld', ga: 'gsa', wg: 'wohngeld', kz: 'kiz', pf: 'pflege' }; // ohne Bescheid-Prüfung: bekommene Schreiben bleiben lesbar, heißen aber nicht „Widerspruch“
+    return j.e.map(function (x) { return { id: 'wid-' + x.art, name: (!bescheidFrei() && neutral[x.art] ? t('kw.schreiben.zu', { name: lang === 'de' ? Rules.NAMES[neutral[x.art]] : t('n.' + neutral[x.art]) }) : t('kw.schreiben.' + x.art)) +(x.datum ? ' (' + Fmt.datum(new Date(x.datum + 'T12:00:00'), lang) + ')' : ''), text: x.text }; });
   }
   function kbInhalt(daten) { return ohneFach(function () { return kbInhaltJetzt(daten); }); }
   function kbInhaltJetzt(daten) {
@@ -6607,6 +6643,7 @@
       var c = $('c-' + x), rf = !c && x === 'rundfunk' && document.querySelector('#cards .karte-rf'); if (rf) c = rf.closest('article'); // gekoppelt: Karte der Leistung mit der Zeile
       if (rf) x = c.getAttribute('data-id'); if (c && !c.closest('[hidden]')) { var d = c.closest('details:not(.karte)'); if (d) d.open = true; karteAuf('c-' + x); try { c.scrollIntoView({ block: 'start' }); } catch (e) {} var s = c.querySelector('summary'); if (s) s.focus({ preventScroll: true }); if (window.PcAnsicht) PcAnsicht.oeffne(x); }
     }
+    else if (id === 'bescheid') oeffneVon('stelle', true);
     else if (id === 'brief') oeffneVon('briefe', true);
     else if (k[0] === 'b') { if (briefArt) briefOeffnen(null); oeffneVon('briefe', false); briefOeffnen(x); }
     else if (id === 'geld') { gsOeffne(''); oeffneVon('sparen', true); }
@@ -6641,10 +6678,10 @@
   if (window.Bausteine) Bausteine.init({ t: t }); // Fehler-Muster, große Schrift, Hilfe an fester Stelle (src/bausteine.js)
   if (window.Suche) {
     var sucheErlaubt = VAR_PFLEGE ? varZiel : BEREICHE_AUS.length || ORDNER_TEILE ? function (id) { return !bereichTeil('suche', id) && !(ORDNER_SUCHE[id] && !ordnerTeil(ORDNER_SUCHE[id])); } : null; // Umfang: keine Treffer in ausgeblendeten Bereichen und Ordner-Teilen
-    Suche.init({ t: t, lang: function () { return lang; }, schluessel: function () { return lang + (lang === 'de' && einfachSprache ? '-e' : '') + (fachFrei() ? '-p' : '') + (rsAnsicht ? '-r' : ''); },
+    Suche.init({ t: t, lang: function () { return lang; }, schluessel: function () { return lang + (lang === 'de' && einfachSprache ? '-e' : '') + (fachFrei() ? '-p' : '') + (rsAnsicht ? '-r' : '') + (bescheidFrei() ? '-b' : ''); },
       titel: function (z) { return sucheTitel(z, false); }, titelDe: function (z) { return sucheTitel(z, true); },
       gehe: sucheGehe, check: function () { sucheGehe('check'); },
-      erlaubt: function (id) { return (id !== 'e-fach' || fachFrei()) && (id !== 'o-ausfuellen' || !!window.AntragswegApp) && (id !== 'o-import' || !rsAnsicht) && (!sucheErlaubt || sucheErlaubt(id)); } }); // „Für Fachkräfte“ nur mit gültiger Profi-Lizenz
+      erlaubt: function (id) { return (/^(brief|b-.+|p-gutachten)$/.test(id) ? bescheidFrei() : id === 'bescheid' ? !bescheidFrei() : true) && (id !== 'e-fach' || fachFrei()) && (id !== 'o-ausfuellen' || !!window.AntragswegApp) && (id !== 'o-import' || !rsAnsicht) && (!sucheErlaubt || sucheErlaubt(id)); } }); // „Für Fachkräfte“ nur mit gültiger Profi-Lizenz
     Suche.sprache();
   }
   // Für Weitergabe und Klient: gespeicherte Eingaben des geöffneten Vorgangs (Konto und Nummern nur für Ratsuchende)
@@ -6950,6 +6987,7 @@
     if (/^lotse\.fallnotiz/.test(k)) return false; // Notiz der Fachkraft zum Fall (src/arbeitsplatz.js) geht nie mit (auch nicht in FELDER, src/weitergabe.js). Test [arbeitsplatz]
     if (k === 'lotse.akte') return !VAR_PFLEGE && !!window.AntragswegApp; // „Angaben für Anträge“: nur mit eigenem Haken und als Auszug (src/akte-auszug.js). Test [wg-akte]
     if (/^lotse\.akte/.test(k)) return k === 'lotse.akte-privat' && !VAR_PFLEGE && !!window.AntragswegApp; // Konto und Nummern: nur Ratsuchende → Beratung mit eigenem Haken (vorgangDatenGeben, src/weitergabe.js); nicht lesbare Stände nie. Test [wg-nummern]
+    if (k === 'lotse.pruefung') return bescheidFrei(); // Eingaben der Bescheid-Prüfung gehen nur zwischen Beratungsstellen: Eine Datei schaltet bei Ratsuchenden nichts frei (Test [ohne-bescheid])
     if (k === 'lotse.fristliste') return ordnerTeil('fristen');
     if (k === 'lotse.antraege') return ordnerTeil('antraege') && !VAR_PFLEGE;
     return true;
@@ -7011,7 +7049,7 @@
         if (rsAnsicht) return null; // Verteidigung in der Tiefe: kein neuer Vorgang in der Ansicht für Ratsuchende
         flush(); var weg = VAR_PFLEGE ? varImport(daten) : false; // SoLo Pflege & Rente: Teile ohne Gegenstück nicht übernehmen (varImport)
         // Start: Teile ausgeblendeter Bereiche (Haushalt, Schulden, Pfändung, Ausziehen) nie unsichtbar speichern; die Vorschau sagt „wird nicht übernommen“ [wg-unsichtbar]
-        if (!VAR_PFLEGE && daten) umfangDatenSchluessel().forEach(function (k) { delete daten[k]; });
+        if (!VAR_PFLEGE && daten) umfangDatenSchluessel().concat(bescheidFrei() ? [] : ['lotse.pruefung']).forEach(function (k) { delete daten[k]; });
         // zweimal empfangen oder gleicher Name wie ein eigener Vorgang: „Name (2)“ wie beim Anlegen (Test [p4-ordner])
         var nk = Vorgaenge.nameSauber(name || ''), id = tresor.importieren(nk ? vgEindeutig(nk, null) : name, daten); if (id) vgRender();
         if (id) { var sl = info && window.Statistik && Statistik.erlaubt('sprache', info.l) ? info.l : lang; statZaehle('beratung', 'empfangen'); statZaehle('weitergabe', info && info.quelle === 'qr' ? 'qr-ein' : 'datei-ein'); statZaehle('sprache', sl); }
@@ -7036,6 +7074,7 @@
         merker: ssp, zeigen: function () { if (aktAnsicht !== 'ordner') zeigeAnsicht('ordner', true); } });
     }
   }
+  briefeWunsch = /^#(briefe|scan)$/.test(location.hash || ''); // Beratungsstelle lädt auf der Bescheid-Seite neu: siehe bescheidWechsel
   function adresseAnsicht() { var a = location.hash.slice(1); if (FORMULAR_AUS && a === 'scan') a = 'briefe'; return a; }
   window.addEventListener('hashchange', function () { var a = adresseAnsicht(); if (ANSICHTEN.indexOf(a) >= 0 && a !== aktAnsicht) zeigeAnsicht(a, true); });
   if (NATIVE && window.Klient) Klient.cacheAufraeumen(plug('Filesystem')); // liegengebliebene .solo-/PDF-Dateien vom Teilen (src/klient.js)

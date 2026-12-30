@@ -73,7 +73,7 @@ async function fenster(browser, f, opt) {
   page.on('pageerror', (e) => fehler.push('Skriptfehler: ' + String(e.message).slice(0, 200)));
   page.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_FILE_NOT_FOUND|net::ERR_FAILED|Failed to load resource/.test(m.text())) fehler.push('Konsole: ' + m.text().slice(0, 200)); });
   page.on('dialog', (d) => d.accept().catch(() => {}));
-  await page.goto(lizenz ? await lizenzUrl(f) : 'file://' + path.join(WURZEL, 'dist', DATEI[f]));
+  await page.goto(lizenz ? await lizenzUrl(f) : require('./pruefbibliothek/seiten.js').freiUrl(f)); // Ablauf mit Brief: Bescheid-Prüfung nur im Test frei (test/pruefung-frei.js)
   await page.waitForTimeout(1500); // Geräteschlüssel anlegen (src/geraet.js)
   await page.evaluate(() => { const b = document.getElementById('firstOk'); if (b && b.getClientRects().length) b.click(); });
   return { ctx, page, fehler };

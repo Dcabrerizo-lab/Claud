@@ -54,6 +54,18 @@
     ]
    },
    {
+    "seite": "stelle",
+    "weg": [
+     {
+      "id": "goStelle",
+      "tag": "button",
+      "text": "Bescheid bekommen? Geh bald zu einer",
+      "tk": "home.brief",
+      "nr": 0
+     }
+    ]
+   },
+   {
     "seite": "pflegestart",
     "weg": [
      {

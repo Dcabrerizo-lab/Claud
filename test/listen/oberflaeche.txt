@@ -156,3 +156,4 @@ node test/test-pc-handy-funde.js
 node test/test-bescheid-neuladen.js
 node test/test-nackte-textnamen.js
 node test/test-fachkraft-sie.js
+node test/test-ohne-bescheid.js

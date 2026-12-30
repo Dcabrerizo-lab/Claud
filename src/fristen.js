@@ -235,7 +235,9 @@ var FristenOrdner = (function () {
     if (typeof x.schluessel === 'string' && /^[a-z0-9-]{1,40}$/.test(x.schluessel)) e.schluessel = x.schluessel;
     if (/^[0-9a-f]{8}$/.test(x.brief || '')) e.brief = x.brief; // Prüfsumme des Briefs (briefSumme), nie der Text
     if (e.art === 'eigen' && !e.titel) return null;
-    var r = rechne(e); e.bis = r.bis; e.wort = r.wort;
+    // Ratsuchende: das gespeicherte Datum zeigen, nicht selbst rechnen (Prüfer 29.12.2026, Test [ohne-bescheid]); fehlt es, steht dort „offen“
+    var r = frei() || e.basis.fest ? rechne(e) : tagOderNull(x.bis) ? { bis: x.bis, wort: WORTE.indexOf(x.wort) >= 0 ? x.wort : 'gerechnet' } : { bis: null, wort: 'offen' };
+    e.bis = r.bis; e.wort = r.wort;
     return e;
   }
   // Laden mit Prüfung: Unbekanntes weg, erledigte nach 30 Tagen weg, höchstens 50 Einträge (zuerst erledigte kürzen, sonst die ältesten)
@@ -316,7 +318,11 @@ var FristenOrdner = (function () {
   // Text zu einem gespeicherten Textschlüssel (tk/nk) in der aktuellen Sprache; fehlt die Übersetzung (t liefert den Schlüssel), null
   function schluesselText(k) { var s = k ? t(k) : ''; return s && s !== k ? s : null; }
   function notizVon(e) { return (e.nk && schluesselText(e.nk)) || e.notiz || ''; }
+  // Bescheid-Prüfung und Fristberechnung nur für Beratungsstellen (src/app.js bescheidFrei, Test [ohne-bescheid]); ohne App (Node-Tests): ja
+  function frei() { var B = typeof window !== 'undefined' ? window.SoloBeratung : null; return !B || !B.bescheid || B.bescheid(); }
   function titelVon(e) {
+    // Ohne Bescheid-Prüfung nie „Widerspruch“, „Klage“ oder „Einspruch“ im Titel: nur, zu welcher Stelle der Termin gehört
+    if (!frei() && (wieWid(e.art) || e.art === 'mb' || e.art === 'vb')) return t('fri.titel.bescheid', { stelle: e.stelle && e.stelle !== 'andere' ? t('fri.stelle.' + e.stelle) : '\u0000' }).replace(/\s*[(（]\s*\u0000\s*[)）]/g, '').trim();
     if (e.art === 'frist' && e.tk) { var st = schluesselText(e.tk); if (st) return st; }
     if (e.art === 'eigen' || (e.art === 'frist' && e.titel)) return e.titel;
     // Rechtsweg je Stelle: Wohngeld Verwaltungsrechtsweg (Widerspruch § 70 VwGO, je Land abgeschafft: dann Klage, § 68 Abs. 1 Satz 2, § 74 VwGO);
@@ -520,16 +526,20 @@ var FristenOrdner = (function () {
     var kopf = el('h3', 'fri-titel', titelVon(e)); kopf.setAttribute('data-eingabe', ''); art.appendChild(kopf); // Name von Nutzern: Notumbruch überlanger Wörter erlaubt (tools/bildvergleich.js)
     var z = el('p', 'fri-bis');
     // Abzeichen „Gerechnet“: aus dem Tag, an dem der Brief kam (Zugang/Erhalt), oder aus dem Datum des Briefs (Prüfrunde 6 F3)
+    var nur = !frei(), fremd = nur && e.art !== 'eigen'; // Ratsuchende: nur das Datum. Alles außer „eigen“ kommt von der Beratungsstelle oder aus einer früheren Version: neutraler Hinweis, kein Rechenweg, kein neues Rechnen
     var wt = wortErklaerung(e);
     var w = el('span', 'pill ' + PILL[e.wort], t('fri.wort.' + e.wort)); w.title = t(wt);
     if (e.bis) { var bb = el('b', null, t('fri.bis', { datum: datumText(e.bis), rest: restText(e.bis, h) })); z.appendChild(bb); z.appendChild(document.createTextNode(' ')); }
-    z.appendChild(w); z.appendChild(el('span', 'small muted fri-wort-t', ' ' + t(wt))); art.appendChild(z); // Abzeichen gleich erklärt (UX-Audit B)
-    if (e.art !== 'eigen') art.appendChild(el('p', 'small', t(widOffen(e) ? 'fri.wid.offen' : 'fri.art.' + e.art + '.t')));
-    if (e.art === 'wid' && e.stelle === 'wg') art.appendChild(el('p', 'small', t('fri.wid.wg')));
+    if (!nur) { z.appendChild(w); z.appendChild(el('span', 'small muted fri-wort-t', ' ' + t(wt))); } // Abzeichen gleich erklärt (UX-Audit B)
+    else if (!e.bis) z.appendChild(document.createTextNode(t('fri.wort.offen')));
+    art.appendChild(z);
+    if (fremd) art.appendChild(el('p', 'small fri-von-beratung', t('fri.vonBeratung')));
+    else if (e.art !== 'eigen') art.appendChild(el('p', 'small', t(widOffen(e) ? 'fri.wid.offen' : 'fri.art.' + e.art + '.t')));
+    if (!nur && e.art === 'wid' && e.stelle === 'wg') art.appendChild(el('p', 'small', t('fri.wid.wg')));
     var nz = notizVon(e); if (nz) art.appendChild(el('p', 'small fri-notiz', nz)); // nur als Text
     var ab = ctx.ablauf ? ctx.ablauf() : null;
     if (ab && e.bis) { var abTag = ab.getFullYear() + '-' + zwei(ab.getMonth() + 1) + '-' + zwei(ab.getDate()); if (abTag < e.bis) art.appendChild(el('p', 'small warn', t('fri.vorgangWeg', { datum: datumText(abTag), bis: datumText(e.bis) }))); }
-    if (e.art !== 'eigen') {
+    if (e.art !== 'eigen' && !nur) {
       var d = el('details', 'fri-det mehr'), su = el('summary', null, t('fri.rechnung')); d.appendChild(su);
       if (e.wort !== 'fest' && e.wort !== 'offen') d.appendChild(el('p', null, rechnungText(e)));
       else if (e.wort === 'fest') d.appendChild(el('p', null, t('fri.rechnung.fest')));
@@ -545,7 +555,7 @@ var FristenOrdner = (function () {
       meldung($('friMsg'), t('fri.erledigt.ok'), function () { setzeZustand(e, 'erledigt', null); aendern(); });
       var hh = $('friH'); if (hh) hh.focus();
     }));
-    btns.appendChild(knopfEl('btn ghost klein', t('fri.aendern'), function (ev) { aendernForm(art, e, ev.currentTarget); }));
+    if (!fremd) btns.appendChild(knopfEl('btn ghost klein', t('fri.aendern'), function (ev) { aendernForm(art, e, ev.currentTarget); }));
     btns.appendChild(knopfEl('linkbtn fri-weg', t('fri.loeschen'), function () {
       var alt = JSON.parse(JSON.stringify(findeId(e.id)));
       entfernen(e.id);
