@@ -36,7 +36,7 @@ Elterngeld „V“: bundeseinheitlicher Antrag April 2025, Datei des Landkreises
 - **Bayern, Wohngeld:** Es gilt der eigene Vordruck mit 8 Seiten, Stand Januar 2023. Das Ministerium verlinkt am 25.12.2026 genau diese Datei (https://www.stmb.bayern.de/wohnen/wohnraum_nutzen/wohngeld/index.php). Die Bekanntmachung vom 17.02.2022 (BayMBl. Nr. 166) macht die Vordrucke auf der Seite des Ministeriums verbindlich; Behörden dürfen Name und Wappen einfügen, inhaltlich nichts ändern, andere Vordrucke nur mit Zulassung im Einzelfall. Sie gilt bis 28.02.2027: danach prüfen (https://www.gesetze-bayern.de/Content/Document/BayVV_2330_B_12834/true). Eine Fassung 2024 mit 11 Seiten fand sich bei keiner amtlichen Stelle in Bayern; 11 Seiten hat das Bundesmuster. Neu seit Februar 2024 ist nur der Online-Antrag.
 
 ## Mitliefern (Auftrag David 25.12.2026, Schalter Standard AUS)
-Am PC füllt SoLo die Formulare ohne Herunterladen aus: Die leeren Dateien liegen neben der App und werden erst beim Ausfüllen geladen. **Nicht veröffentlichen, bis der Anwalt zustimmt.** Aus = Weg wie bisher.
+Am PC füllt SoLo die Formulare ohne Herunterladen aus: Die leeren Dateien liegen neben der App und werden erst beim Ausfüllen geladen. **Mitliefern ist erlaubt** (David 30.12.2026 zur Auskunft des Anwalts). **Veröffentlichen erst, wenn der Absatz „Mitgelieferte leere Formulare“ in der Datenschutzerklärung steht** (Anwaltsliste E28). Aus = Weg wie bisher.
 
 | Schritt | Befehl |
 |---|---|
@@ -68,7 +68,7 @@ Startgrenze 4 MB: daneben gelegt nicht berührt. Browser-Datei höchstens 12 MB 
 
 **Nachweis (26.12.2026):** Jeder Eintrag „vorhanden“ mit Datei-Adresse entsteht am PC im echten Browser ohne eigene Datei, Feld für Feld wie im Ausfüll-Nachweis; bei der Familienkasse stimmen auch die eingebetteten Daten (XFA), die Acrobat zeigt. Die Sperre `nurApp` in `src/wohngeld-antrag.js` greift nur noch mit unrepariertem pdf.js und bleibt als Schutz. Saarland: saarland.de antwortete auf GitHub mal mit einer Sperre (403), mal mit der Datei (zuletzt 26.12.2026, 69 von 69 geholt). Fehlt sie beim Holen, gilt dort der Weg mit eigenem Herunterladen.
 
-**Für den Anwalt:** Dürfen wir die leeren amtlichen Vordrucke unverändert auf unserer Website bereitstellen (§ 5 UrhG, je Behörde)? Reicht die Angabe der Herkunft? **Rechtsgrundlage** für das Laden der mitgelieferten Formulare von GitHub Pages: Bereitstellung der gewünschten Funktion (Art. 6 Abs. 1 lit. b DSGVO, wie bei „Leere Formulare vom Amt“) oder berechtigtes Interesse (lit. f, wie bei „Diese Website“)? Bundes- und Landesbehörden stehen in `liste.json`. Dateien von Gemeinden und Kreisen einzeln:
+**Für den Anwalt:** Mitliefern ist beantwortet: erlaubt (David 30.12.2026). Noch offen: Reicht die Angabe der Herkunft? **Rechtsgrundlage** für das Laden der mitgelieferten Formulare von GitHub Pages: Bereitstellung der gewünschten Funktion (Art. 6 Abs. 1 lit. b DSGVO, wie bei „Leere Formulare vom Amt“) oder berechtigtes Interesse (lit. f, wie bei „Diese Website“)? Bundes- und Landesbehörden stehen in `liste.json`. Dateien von Gemeinden und Kreisen einzeln:
 
 | Datei von | Vordruck | SoLo bietet sie an in |
 |---|---|---|
