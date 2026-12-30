@@ -3042,11 +3042,11 @@
   // im Dezember 2026 (Benchmark Sicherheit, technik.md Punkt 12): keine bekannte Lücke mehr, npm audit sauber.
   //  - iOS 15 bis 16.3: Die legacy-Fassung enthält genau einen „static {}“-Block (Safari erst ab 16.4). Für die App übersetzt
   //    scripts/build-app.js die Dateien darum mit esbuild für Safari 15 (nur diese Syntax wird umgeschrieben, sonst unverändert).
-  //    Die Web-Fassung lädt die Originaldatei (mit Prüfsumme) und liest PDFs deshalb erst ab Safari 16.4.
+  //    Die Browser-Fassung von SoLo hat dieselbe Datei gepackt in der Seite (scripts/build.js, tools/pdfjs-web.js), ohne Netz.
   //  - Lücke CVE-2024-4367 (behoben ab 4.2.67): zusätzlich steht isEvalSupported: false an JEDEM getDocument-Aufruf
   //    (Abhilfe laut Mozilla, GHSA-wgrm-67xf-hhpq; test/test-sicherheit.js prüft das); die CSP von App und Web-Version verbietet eval.
   //  - Bild-Dekoder (Fax/CCITT, JBIG2) im Programm; JPEG 2000 über OpenJPEG (WebAssembly, im Worker eingebettet, keine Zusatzdatei).
-  // App: mitgelieferte Dateien (app/www/pdfjs/), offline, als Modul. Browser: von jsDelivr (npm-Paket pdfjs-dist, cdnjs führt die
+  // App: mitgelieferte Dateien (app/www/pdfjs/), offline, als Modul. Nur Fassungen ohne den Datenblock (Vollversion, nicht ausgeliefert): von jsDelivr (npm-Paket pdfjs-dist, cdnjs führt die
   // legacy-Fassung nicht), mit Prüfsumme (SRI): das Programm über integrity am Modul-Skript, der Worker wird mit integrity geladen und als
   // blob-Adresse gestartet. Prüfsummen am 01.12.2026 aus den npm-Dateien berechnet und mit den Dateien von jsDelivr verglichen (gleich).
   var PDFJS_VER = '4.10.38', PDF_MAX_SEITEN = 12, pdfjsLaden = null;

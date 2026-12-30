@@ -116,7 +116,7 @@ var Antragsfragen = (function () {
   function ruht(e) { return e.x.grund === 'pruefen' || istEnde(e); } // hält die Seite nicht auf: Die Person kann es hier nicht ändern
   function umgebung(T, a, pr) { return { a: a || c.akte, privat: pr === undefined ? privat : pr, tag: tag(), land: land(), form: c.form ? c.form(T.antrag) || '' : '' }; }
   function liesFehlende(T, a) {
-    var e = umgebung(T, a); V().lauf(T, e.a, e.tag, e.land); var l = V().fuer(T).fehlende(e); if (T.buendeln) l = T.buendeln(l, e.a); // viele gleichartige Ja-Nein-Fragen als Liste zum Ankreuzen
+    var e = umgebung(T, a); V().lauf(T, e.a, e.tag, e.land, e.privat); var l = V().fuer(T).fehlende(e); if (T.buendeln) l = T.buendeln(l, e.a); // viele gleichartige Ja-Nein-Fragen als Liste zum Ankreuzen
     if (c.form) l.forEach(function (x) { x.form = e.form; }); return l;
   }
 

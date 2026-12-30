@@ -135,7 +135,7 @@ var PersonenStand = (function () {
   function ohneBlick(p) { if (p.rolle === 'kindAussen') p.rolle = 'kind'; }
   function text(a) { var c = kopie(a); (c.personen || []).forEach(ohneBlick); return JSON.stringify(c); }
   // Was SoLo selbst folgert (src/akte.js, annahme: Merker _auto), ist kein Eintrag, solange es unverändert dasteht
-  function gefolgert(o) { if (!o || !o._auto) return; Object.keys(o._auto).forEach(function (k) { [o, o.jn].forEach(function (z) { if (z && z[k] === o._auto[k]) delete z[k]; }); }); delete o._auto; }
+  function gefolgert(o) { if (o) delete o._gesehen; if (!o || !o._auto) return; Object.keys(o._auto).forEach(function (k) { [o, o.jn].forEach(function (z) { if (z && z[k] === o._auto[k]) delete z[k]; }); }); delete o._auto; }
   function abdruck(a) {
     var c = {}; Object.keys(a).forEach(function (k) { if (!AUTO.test(k)) c[k] = a[k]; }); c = kopie(c); [c, c.vermoegen].concat(c.personen || []).forEach(gefolgert); var l = alleHier(c); Object.keys(l).forEach(function (id) { ohneBlick(l[id]); ['vor', 'nach', 'geb', 'hiess', 'ekFuer', 'mensch'].forEach(function (k) { delete l[id][k]; }); });
     Object.keys(c).forEach(function (k) { var o = c[k]; if (o && typeof o === 'object' && !Array.isArray(o)) { if (/^\d{4}-\d{2}-\d{2}$/.test(o.stand)) delete o.stand; delete o.standFuer; } }); // „bestätigt am, für wen“ je Antrag: ein Datum, keine Angabe
