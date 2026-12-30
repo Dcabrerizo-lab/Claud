@@ -79,7 +79,7 @@ async function lauf(browser, lage, breite) {
   const O = () => page.evaluate(ort);
   const ruhe = async () => { let a = '', n = 0; for (let i = 0; i < 25; i++) { await page.waitForTimeout(60); const b = await page.evaluate(ort).then((o) => o.seite + o.y + o.h.join(), () => '?'); if (b === a) { if (++n >= 2) break; } else n = 0; a = b; } }; // testguete: ok fragt wiederholt ab, bis die Seite ruhig ist
   const neu = async () => {
-    const tn = Date.now(); zahl.starts++; await page.goto(s.leer); // testguete: ok nur Laufzeit
+    const tn = Date.now(); zahl.starts++; await page.goto(s.leer).catch(async (e) => { if (!/ERR_ABORTED/.test(e.message)) throw e; await page.waitForTimeout(500); await page.goto(s.leer); }); /* der letzte Klick lud die Seite gerade selbst neu: einmal wiederholen */ // testguete: ok nur Laufzeit
     await page.evaluate((o) => { window.name = 'PBSET:' + JSON.stringify(o); }, start);
     await page.goto(url); await page.waitForFunction(() => window.__solo && window.__solo.vgListe && document.getElementById('miete')); await page.waitForTimeout(250); // testguete: ok fragt wiederholt ab, bis die Seite ruhig ist
     await page.evaluate(() => { const b = document.getElementById('firstOk'); if (b && b.getClientRects().length) b.click(); });

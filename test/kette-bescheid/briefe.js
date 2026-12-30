@@ -4,7 +4,9 @@
 'use strict';
 const eu = (x) => x.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const c2 = (x) => Math.round(x * 100) / 100;
-const vorTagen = (n) => { const d = new Date(Date.now() - n * 864e5); return { iso: d.toISOString().slice(0, 10), de: d.toISOString().slice(0, 10).split('-').reverse().join('.') }; };
+// KETTE_HEUTE (JJJJ-MM-TT): Tests mit fester Uhr in der App legen damit das Briefdatum (9 Tage vorher) fest, sonst liegt der Brief ab einem bestimmten Tag in der Zukunft (30.12.2026, test-p1-bescheid.js)
+const HEUTE = process.env.KETTE_HEUTE ? new Date(process.env.KETTE_HEUTE + 'T10:00:00').getTime() : Date.now();
+const vorTagen = (n) => { const d = new Date(HEUTE - n * 864e5); return { iso: d.toISOString().slice(0, 10), de: d.toISOString().slice(0, 10).split('-').reverse().join('.') }; };
 const DATUM = vorTagen(9);
 const RBB = 'Rechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.';
 
