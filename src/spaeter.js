@@ -7,7 +7,7 @@
 /* exported Spaeter */
 var Spaeter = (function () {
   'use strict';
-  var KEY = 'lotse.ort', ORT = /^(leistungen|pflege|briefe\/(jc|sa|wg|fk|pk|vm)|einfach|antrag\/[a-zA-Z0-9]{2,30}|briefe)$/, btn = null, app = null, letzte = null, warBlatt = false, meldung = [];
+  var KEY = 'lotse.ort', ORT = /^(leistungen|pflege|briefe\/(jc|sa|wg|fk|pk|vm)|einfach|antrag\/[a-zA-Z0-9]{2,30}|antrag\/formulare:[fu](:[a-z0-9,]{2,200})?|briefe)$/, btn = null, app = null, letzte = null, warBlatt = false, meldung = [];
   function $(id) { return document.getElementById(id); }
   function speicher() { return window.SoloMehr && window.SoloMehr.speicher; }
   function ansicht() { var a = $('app'); return a ? a.getAttribute('data-ansicht') : ''; }
@@ -39,6 +39,8 @@ var Spaeter = (function () {
   // „Noch keine Anträge“ (Fund 27.12.2026, Test [spaeter-antrag])
   // Gemeldet vom Antrag selbst, sobald er eine Antwort speichert (src/antragsweg-app.js benutzt()), nicht aus Klicks abgeleitet: Nach dem Antippen ist die Seite oft schon neu gezeichnet,
   // bevor ein Klick hier ankommt, und es galt der alte Ort oder keiner (Prüfer-Fund 27.12.2026, Test [spaeter-tippen])
+  // „Deine Formulare“ (mehrere Anträge zusammen): 'formulare:f' = mitten in „Fehlendes ergänzen“, 'formulare:u' = Übersicht, danach die Hilfen, zu denen die Seite geöffnet wurde. Vorher führte Weitermachen
+  // ins Ergebnis oder in einen früheren Antrag (Laientest 30.12.2026, Test [spaeter-formulare])
   function antrag(id) { setzeOrt(ORT.test('antrag/' + id) ? 'antrag/' + id : ''); }
   function setzeOrt(h) { var s = speicher(); if (h && s && h !== ort()) s.set(KEY, h); }
   function merken() { setzeOrt(hier()); }
@@ -86,7 +88,7 @@ var Spaeter = (function () {
     var v = ort(); if (!v) { sonst(); return; }
     if (v === 'pflege' && $('paStart')) { $('paStart').click(); return; } // öffnet die Einschätzung bei der offenen Frage
     if (v === 'einfach' && app) { location.hash = '#leistungen'; setTimeout(app.einfach, 60); return; }
-    var x = v.split('/'); if (x[0] === 'antrag') { if (window.AntragswegApp && AntragswegApp.kann(x[1])) AntragswegApp.oeffnen(x[1]); else sonst(); return; }
+    var x = v.split('/'); if (x[0] === 'antrag') { var y = x[1].split(':'); if (y[0] === 'formulare' && window.AntragswegApp) { AntragswegApp.formulare(y[2] ? y[2].split(',') : null, y[1] === 'f'); return; } if (window.AntragswegApp && AntragswegApp.kann(x[1])) AntragswegApp.oeffnen(x[1]); else sonst(); return; }
     location.hash = '#' + x[0];
     if (x[1]) setTimeout(function () { var k = $('brief-' + x[1]); if (k) k.click(); }, 60);
   }
@@ -105,7 +107,7 @@ var Spaeter = (function () {
     init: function (a) { app = a; }, // src/app.js: sichern() → Promise(gespeichert und nicht leer), zeigen() → Knopf auf der Startseite
     da: function () { return !!ort(); }, // im geöffneten Vorgang gibt es einen Ort zum Weitermachen
     hin: hin,
-    fertig: fertig, antrag: antrag // src/antragsweg-app.js: In diesem Antrag wurde gerade etwas gespeichert
+    fertig: fertig, formulare: function () { return /^antrag\/formulare/.test(ort() || ''); }, antrag: antrag // src/antragsweg-app.js: In diesem Antrag wurde gerade etwas gespeichert
   };
 })();
 if (typeof window !== 'undefined') window.Spaeter = Spaeter;

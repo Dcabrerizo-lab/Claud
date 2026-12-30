@@ -145,6 +145,7 @@ node test/test-diese-person.js
 node test/test-hauptantrag-abgleich.js
 node test/test-formulare-vorwahl.js
 node test/test-laien-formulare.js
+node test/test-laien-3012.js
 node test/test-formulare-einstieg.js
 node test/test-mappe-sprache.js
 node test/test-antrag-fertig.js

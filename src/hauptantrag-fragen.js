@@ -20,11 +20,14 @@ var FragenHauptantrag = (function () {
       gilt.push([o, k, heute === v && (o._gesehen || {})[k] === v && K.bestaetigt(a, K.autoSeite(k, art), tag)]); }); });
     gilt.forEach(function (x) { var o = x[0], k = x[1], v = o._auto[k]; if (x[2]) return; if (o[k] === v) delete o[k]; if (o.jn && o.jn[k] === v) delete o.jn[k]; delete o._auto[k]; if (!Object.keys(o._auto).length) delete o._auto; }); return a;
   }
+  function dazu(a, tag) { var l = A().formulare(a, tag).filter(function (x) { return !KENNT.test(x.vordruck); }), N = AN(); return N && N.uh2Liste ? N.uh2Liste(a, l, tag) : l; }
+  function dazuText(r, k) { var t = r.split(':'), p = ((k.a || {}).personen || [])[+t[1]] || {}, wer = String(p.vor || '').trim(); return t[1] === 'M' ? 'Für Mitbewohner: Frag das Jobcenter, welche Anlage nötig ist' : 'Dieses Formular brauchst du auch: ' + (W().ZUSATZ[t[0]] || t[0]) + (wer ? ' (' + wer + ')' : '') + (t[2] ? ', nur ' + t.slice(2).join(':') : '') + '. Du bekommst es beim Jobcenter.'; }
   var MODUL = {
     FASSUNGEN: [], fehlende: function (a, tag, privat) { return A().fehlende(a, tag, privat || null); },
     formulare: function (a, tag) { return A().formulare(a, tag).filter(function (x) { return KENNT.test(x.vordruck); }).map(function (x) { return { vordruck: x.vordruck, person: x.person || 0 }; }); },
     eintraege: function (a, privat, tag, f) { return A().eintraege(a, f.vordruck, f.person || 0, tag).concat(A().privatEintraege(a, privat, f.vordruck, f.person || 0, tag)); },
-    vonHand: function (a, privat, tag, f) { return A().vonHand(a, f.vordruck, f.person || 0, tag, privat); }
+    // Formulare, die SoLo hier nicht füllt (Anlage MEB, UH1 …): einmal beim Hauptantrag nennen, wie „Diese Formulare brauchst du auch“ im Antrag (Laientest 30.12.2026, Test [formulare-dazu])
+    vonHand: function (a, privat, tag, f) { var l = A().vonHand(a, f.vordruck, f.person || 0, tag, privat); return f.vordruck !== 'HA' || f.person ? l : l.concat(dazu(a, tag).map(function (x) { return 'dazu:' + x.vordruck + ':' + (x.mitbewohner ? 'M' : x.person || 0) + (x.vielleicht ? ':' + x.vielleicht : ''); })); }
   };
   var modul = function () { return MODUL; };
 
@@ -97,7 +100,7 @@ var FragenHauptantrag = (function () {
   function hand(h) { return function () { return W().HAND[h] || ''; }; }
   return { antrag: 'ggeld', name: 'Grundsicherungsgeld', modul: modul, stelle: 'beim Jobcenter', kinderAussen: false, nurEigenes: nurEigenes, buendeln: buendeln,
     seiten: seiten(),
-    gruende: { umzug: 'Prüfe, ob alle Angaben zur neuen Wohnung passen.' }, fragen: fragen, hand: Object.assign({ 'zu:': function (rest) { return W().HAND['zu:' + rest] || 'Einzelheiten zu: ' + ((W().FRAGE[rest] || J.BESITZ.filter(function (x) { return x[0] === rest; })[0] || [0, rest]).slice(W().FRAGE[rest] ? 0 : 1))[0]; } }, ['wohnungAlt', 'konto', 'nummern', 'geschlecht', 'postfach', 'kontoGrund', 'auslaenderNummern', 'mitbewohner', 'kindRest', 'geburtsname', 'wohnhaftBei', 'einreise', 'kindergeld', 'lebensunterhalt', 'ausbildungsfoerderung', 'flaeche', 'raeume', 'heizartRest', 'heizart', 'eigentum', 'warmwasserBrennstoff', 'direktzahlung', 'vermieter', 'vermieterIban', 'kontonummern', 'versicherungen', 'mehrAutos', 'unterschrift'].reduce(function (o, h) { o[h] = hand(h); return o; }, {})),
+    gruende: { umzug: 'Prüfe, ob alle Angaben zur neuen Wohnung passen.' }, fragen: fragen, hand: Object.assign({ 'dazu:': dazuText, 'zu:': function (rest) { return W().HAND['zu:' + rest] || 'Einzelheiten zu: ' + ((W().FRAGE[rest] || J.BESITZ.filter(function (x) { return x[0] === rest; })[0] || [0, rest]).slice(W().FRAGE[rest] ? 0 : 1))[0]; } }, ['wohnungAlt', 'konto', 'nummern', 'geschlecht', 'postfach', 'kontoGrund', 'auslaenderNummern', 'mitbewohner', 'kindRest', 'geburtsname', 'wohnhaftBei', 'einreise', 'kindergeld', 'lebensunterhalt', 'ausbildungsfoerderung', 'flaeche', 'raeume', 'heizartRest', 'heizart', 'eigentum', 'warmwasserBrennstoff', 'direktzahlung', 'vermieter', 'vermieterIban', 'kontonummern', 'versicherungen', 'mehrAutos', 'unterschrift'].reduce(function (o, h) { o[h] = hand(h); return o; }, {})),
     lauf: function (a, tag, land, privat) { if (AN()) AN().hauptAufraeumen(a); A().wohnungOhneMerker(a); nurEigenes(a, tag, privat); A().wohnungMerken(a); } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenHauptantrag;

@@ -10317,6 +10317,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "an-laien-3012",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Erste Wohnkosten ohne Rückfrage und nie „false“ im Feld, Ankreuzliste bleibt beim Antippen vollständig, wartende Änderung im Klartext übernehmen oder verwerfen, weitere Anlagen beim Hauptantrag genannt [laien-3012]",
+   "herkunft": "Laientest an der fertigen Datei 30.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-laien-3012.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "rr-formulare-einstieg",
    "bereich": "Rechnen/Recht",
    "pruefung": "Kasten oben im Ergebnis: ein Hauptknopf „Formulare jetzt ansehen“; „Als Erstes: …“ entfällt nur, wenn es die Überschrift wiederholt, nie wenn es eine andere Leistung nennt [formulare-einstieg]",

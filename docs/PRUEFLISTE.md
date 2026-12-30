@@ -1597,6 +1597,11 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Beratung am PC: „Formulare jetzt ansehen“ im Reiter „Anträge“ öffnet den richtigen Fall, Zurück führt dorthin (28.12.2026) | ✓ | `ap-formulare` |
 | Vorauswahl der Formulare: Grundsicherungsgeld nie neben Kinderzuschlag oder Wohngeld, nichts gesperrt, Hinweis bei Unsicherem (Rechtsprüfung 28.12.2026) | ✓ | `formulare-vorwahl` |
 | Deine Formulare: „wird nachgereicht“ und Punkte von Hand vorher genannt, eigene Wahl bleibt nach Neuladen, dieselbe Frage nie zweimal auf einer Seite, Erstelltes steht unter „Meine Anträge“ (Laientest 29.12.2026) | ✓ | `laien-formulare` |
+| Fragen und Formulare nach dem Laientest 30.12.2026: erste Wohnkosten ohne Rückfrage, Ankreuzliste bleibt beim Antippen vollständig, weitere Anlagen des Jobcenters werden genannt | ✓ | `laien-3012` |
+| Geänderte Antwort ohne „Weiter“: vor dem Erstellen fragt SoLo „Änderung übernehmen?“, auch nach dem Neuöffnen der App | ✓ | `aenderung-wartet` |
+| „Deine Formulare“ unterbrochen: Weitermachen führt zur selben Frage derselben Auswahl, von der Übersicht zur Übersicht | ✓ | `spaeter-formulare` |
+| Falsche IBAN oder Nummer: „Fertig“ schließt nicht still, der Hinweis steht am Feld | ✓ | `konto-falsch` |
+| Neuer Bescheid nach einem Widerspruch: gilt als neuer Bescheid, nicht als „Das läuft schon“ | ✓ | `ohne-bescheid` |
 | Ergebnis: kein doppelter Satz unter dem Hauptknopf, andere Leistung bleibt genannt (28.12.2026) | ✓ | `formulare-einstieg` |
 | Arbeitslosengeld: Meldefristen stehen im Blatt, auch wenn „Für wen?“ oder „gemeldet?“ offen oder veraltet ist (28.12.2026) | ✓ | `algantrag` |
 | Zurück im selben Augenblick wie eine neue Seite geht nur eine Ebene hoch (Fund 28.12.2026) | ✓ | `menue` |
