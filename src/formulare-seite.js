@@ -51,8 +51,9 @@ var FormulareSeite = (function () {
 
   // ---------- Übersicht ----------
   // Die Übersicht rechnet noch, wenn „Zurück“ die alte Stelle einsetzt: Solange bleibt sie so hoch wie vorher, sonst landet man auf langsamen Geräten oben (Fund 30.12.2026, Lauf 52760468214)
-  var hoehe = 0;
-  function kopfzeile(t, unter) { box.style.minHeight = ''; box.textContent = ''; box.removeAttribute('data-fa'); box.removeAttribute('data-fa-da'); box.className = FS; var u = el('h2', '', t); u.tabIndex = -1; box.appendChild(u); if (unter) box.appendChild(el('p', 'aw-klein', unter)); return u; }
+  // Ansehen, Speichern und Übersicht sind für den Verlauf dieselbe Seite; ihre Stelle merkt sich deshalb diese Seite selbst
+  var hoehe = 0, rolle = null;
+  function kopfzeile(t, unter) { if (box.querySelector('[data-fs="knoepfe"]')) rolle = window.pageYOffset; box.style.minHeight = ''; box.textContent = ''; box.removeAttribute('data-fa'); box.removeAttribute('data-fa-da'); box.className = FS; var u = el('h2', '', t); u.tabIndex = -1; box.appendChild(u); if (unter) box.appendChild(el('p', 'aw-klein', unter)); return u; }
   function uebersicht(fokus) {
     von = null; if (h.felder) FormularAnsicht.schliessen(); seite = 'uebersicht'; var u = kopfzeile('Deine Formulare'); if (hoehe) box.style.minHeight = hoehe + 'px'; if (!wahl.length && !h.ids.length && !h.moeglich.length) { box.appendChild(el('p', '', 'Noch kein Antrag passt zu deinen Angaben.')); return; }
     if (h.netz === 'holt') { var qu = el('p', 'aw-klein fs-quelle'); qu.hidden = true; box.appendChild(qu); } var liste = el('div', 'fs-liste'); box.appendChild(liste); h.ids.forEach(function (id) { liste.appendChild(zeile(id)); });
@@ -300,7 +301,7 @@ var FormulareSeite = (function () {
   }
 
   function oeffnen(ziel, haken) { box = ziel; h = haken; lauf++; spaeter = {}; zusatz = h.kiste.stelle = h.kiste.stelle || {}; ergebnis = null; wahl = wahlLesen(); h.fragen(gewaehlt()); uebersicht(); }
-  function zurueck() { if (!h || seite === 'uebersicht') return false; if (h.felder) FormularAnsicht.schliessen(); if (seite === 'fragen' && von) { zumFormular(); return true; } if (seite === 'fragen') { Antragsfragen.verlassen(); } lauf++; uebersicht(); return true; }
+  function zurueck() { if (!h || seite === 'uebersicht') return false; if (h.felder) FormularAnsicht.schliessen(); if (seite === 'fragen' && von) { zumFormular(); return true; } if (seite === 'fragen') { Antragsfragen.verlassen(); } lauf++; var y = rolle; uebersicht(); if (y) window.scrollTo(0, y); return true; }
   function zuruecksetzen() { if (typeof FormularAnsicht !== 'undefined') FormularAnsicht.schliessen(); lauf++; clearTimeout(uhr); if (h) Antragsfragen.zuruecksetzen(); h = null; box = null; seite = ''; stand = {}; ergebnis = null; }
   return { oeffnen: oeffnen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, seite: function () { return seite ? 'formulare:' + seite : ''; }, gehe: function () { if (h) uebersicht(); }, nochmal: function () { if (!h) return false; h.fragen(gewaehlt()); uebersicht(); return true; }, nachFrage: nachFrage, schliesstAus: schliesstAus, vorwahl: vorwahl, rest: rest, beiblattZeilen: beiblattZeilen, standText: standText };
 })();
