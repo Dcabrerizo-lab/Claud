@@ -945,7 +945,7 @@ var e = umgebung(T), N = V().fuer(T), l = gruppen(angaben(T)).reduce(function (l
   // Geänderte Ankreuzlisten und angefangene Zeilen ohne „Weiter“ warten als Entwurf (verlassen); bis dahin gilt die alte Antwort. → die beantworteten Fragen, bei denen etwas anderes wartet
   function entwuerfe(T) {
     var d = c.akte.fragenEntwurf || {}; if (!Object.keys(d).length) return []; var auf = {}, text = function (v) { return JSON.stringify(Array.isArray(v) && v.every(function (y) { return typeof y !== 'object'; }) ? v.slice().sort() : v); }; offen(T).forEach(function (e) { auf[e.key] = true; });
-    return angaben(T).filter(function (e) { var w = d[entwurfKey(e)]; if (!w || auf[e.key]) return false; try { return text(w.wert) !== text(alsKennung(e, { wert: e.q.lies(kontext(c.akte, e.x)) }).wert); } catch (_) { return true; } });
+    return angaben(T).filter(function (e) { var w = d[entwurfKey(e)]; if (!w || auf[e.key]) return false; try { if (text(w.wert) !== text(alsKennung(e, { wert: e.q.lies(kontext(c.akte, e.x)) }).wert)) return true; } catch (_) { return true; } delete d[entwurfKey(e)]; return false; /* an und wieder aus: nichts wartet */ });
   }
   function verwerfen(T) { var d = c.akte.fragenEntwurf; if (!d) return; entwuerfe(T).forEach(function (e) { delete d[entwurfKey(e)]; }); if (!Object.keys(d).length) delete c.akte.fragenEntwurf; sichern(); }
   // Wie weit ist ein Antrag? { offen, ende }: Zahl der offenen Fragen; ende = Satz, warum der Antrag gerade nicht passt

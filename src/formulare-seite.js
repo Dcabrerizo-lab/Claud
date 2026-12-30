@@ -139,13 +139,14 @@ var FormulareSeite = (function () {
   // ---------- Fehlendes ergänzen: der Fragen-Bildschirm, eingebettet ----------
   // Aus „Formular ansehen“ heraus: von = { id, key: Formular, seite, oben, gross: Ansicht vorher, frage: nur diese eine | nur: { Frage: true } }. Danach geht es zu genau diesem Formular an dieselbe Stelle zurück
   var von = null, HAUSHALT = 'haushalt';
-  // Eine geänderte Ankreuzliste gilt erst mit „Weiter“. Ging die Person anders weg, stünde im Formular still das alte Kreuz (Prüfer-Fund 30.12.2026): erst entscheiden
-  function wartet(v) {
-    var o = v.aendern && stand.antrag && stand.antrag[v.id], l; if (!o) return false; Antragsfragen.verlassen(); l = Antragsfragen.entwuerfe(o.T); if (!l.length) return false;
-    von = v; seite = 'aendern'; var u = kopfzeile('Änderung übernehmen?'), k = el('div', 'aw-unten'), ul = el('ul', 'fa-punkte'); box.appendChild(el('p', '', 'Deine Änderung gilt noch nicht:')); l.forEach(function (e) { ul.appendChild(el('li', '', e.text)); }); box.appendChild(ul);
-    v.wieder = function () { v.frage = l[0].key; v.dran = false; ergaenzen(); }; k.appendChild(knopf('aw-weiter', 'Ansehen und übernehmen', v.wieder)); k.appendChild(knopf('aw-chip aw-zwei', 'Nicht ändern', function () { Antragsfragen.verwerfen(o.T); zumFormular(); })); box.appendChild(k); u.focus({ preventScroll: true }); oben(); return true;
+  // Eine geänderte Ankreuzliste gilt erst mit „Weiter“. Ging die Person anders weg (auch „Später weitermachen“, App zu), stünde im Formular still das alte Kreuz (Prüfer-Funde 30.12.2026):
+  // vor dem Ansehen und vor dem Speichern erst entscheiden. weiter(): danach; v: wohin nach der Frage zurück ({ liste: true } = Übersicht)
+  function aenderung(weiter, v) {
+    var T = gewaehlt().map(function (id) { return h.tabelle(id); }), l = [], da = {}; T.forEach(function (t) { Antragsfragen.entwuerfe(t).forEach(function (e) { if (!da[e.key]) l.push(e); da[e.key] = true; }); }); if (!l.length) return false;
+    lauf++; seite = 'aendern'; var u = kopfzeile('Änderung übernehmen?'), k = el('div', 'aw-unten'), ul = el('ul', 'fa-punkte'); box.appendChild(el('p', '', 'Deine Änderung gilt noch nicht:')); l.forEach(function (e) { ul.appendChild(el('li', '', e.text)); }); box.appendChild(ul);
+    k.appendChild(knopf('aw-weiter', 'Ansehen und übernehmen', function () { von = v; v.aendern = true; v.vorher = v.vorher || {}; v.haus = false; delete v.nur; v.frage = l[0].key; v.dran = false; ergaenzen(); })); k.appendChild(knopf('aw-chip aw-zwei', 'Änderung verwerfen', function () { T.forEach(function (t) { Antragsfragen.verwerfen(t); }); rechnen(); weiter(); })); box.appendChild(k); u.focus({ preventScroll: true }); oben(); return true;
   }
-  function zumFormular() { var v = von; if (wartet(v)) return; von = null; Antragsfragen.verlassen(); rechnen(); seite = 'bild'; kopfzeile(v.name); var m = el('p', 'aw-meldung', MOMENT); m.setAttribute('role', 'status'); box.appendChild(m); ansehen(v.id, v); }
+  function zumFormular() { var v = von; if (v.liste) { von = null; Antragsfragen.verlassen(); uebersicht(); return; } von = null; Antragsfragen.verlassen(); rechnen(); seite = 'bild'; kopfzeile(v.name); var m = el('p', 'aw-meldung', MOMENT); m.setAttribute('role', 'status'); box.appendChild(m); ansehen(v.id, v); }
   // Passt eine geänderte Antwort nicht zu einer anderen („andere Person?“), kommt diese Frage gleich danach; sonst gäbe es im Moment kein Formular
   function rueckfrage() { von.schon = von.schon || {}; var z = Antragsfragen.zeilen().filter(function (y) { return y.offen && y.grund && !y.hinweis && !von.vorher[y.key] && !von.schon[y.key]; })[0]; if (z) von.schon[z.key] = true; return z || null; }
   function vonFrage() {
@@ -173,6 +174,7 @@ var FormulareSeite = (function () {
   function dateiname(t) { return t.replace(/[ÄÖÜäöüß]/g, function (z) { return { 'Ä': 'Ae', 'Ö': 'Oe', 'Ü': 'Ue', 'ä': 'ae', 'ö': 'oe', 'ü': 'ue', 'ß': 'ss' }[z]; }).normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90) + '.pdf'; }
   function melde(t) { var m = box && box.querySelector('.aw-meldung'); if (m) m.textContent = t; }
   function speichern(geklaert) {
+    if (aenderung(function () { uebersicht(); speichern(geklaert); }, { liste: true })) return;
     var n0 = lauf; [].slice.call(box.querySelectorAll('.aw-unten button')).forEach(function (b) { b.disabled = true; }); melde(MOMENT);
     wennFertig(function () {
       if (n0 !== lauf || !h.gilt()) return; if (!geklaert && h.abgleich && h.abgleich(function () { h.fragen(gewaehlt()); uebersicht(); wennFertig(function () { speichern(true); }); })) return;
@@ -194,6 +196,7 @@ var FormulareSeite = (function () {
   // ---------- Formular ansehen (src/formular-ansicht.js): dieselbe Datei wie beim Speichern, nichts wird gespeichert ----------
   var WEG = 'Nach deinen Antworten ist dieses Formular im Moment nicht dabei.';
   function ansehen(id, wieder) {
+    if (aenderung(function () { ansehen(id, wieder); }, wieder || { id: id, key: '', name: h.name(id) })) return;
     var n0 = lauf, zl = wieder ? null : box.querySelector('[data-fs-antrag="' + id + '"] .fs-ansehen'), sag = melde; [].slice.call(box.querySelectorAll('button')).forEach(function (b) { b.disabled = true; });
     if (zl) { var w = el('p', 'aw-klein fs-wartet', MOMENT); w.setAttribute('role', 'status'); zl.parentNode.replaceChild(w, zl); sag = function (t) { w.textContent = t; }; } else melde(MOMENT);
     wennFertig(function () {
@@ -295,7 +298,7 @@ var FormulareSeite = (function () {
   }
 
   function oeffnen(ziel, haken) { box = ziel; h = haken; lauf++; spaeter = {}; zusatz = h.kiste.stelle = h.kiste.stelle || {}; ergebnis = null; wahl = wahlLesen(); h.fragen(gewaehlt()); uebersicht(); }
-  function zurueck() { if (!h || seite === 'uebersicht') return false; if (h.felder) FormularAnsicht.schliessen(); if (seite === 'aendern' && von && von.wieder) { von.wieder(); return true; } if (seite === 'fragen' && von) { zumFormular(); return true; } if (seite === 'fragen') { Antragsfragen.verlassen(); } lauf++; uebersicht(); return true; }
+  function zurueck() { if (!h || seite === 'uebersicht') return false; if (h.felder) FormularAnsicht.schliessen(); if (seite === 'fragen' && von) { zumFormular(); return true; } if (seite === 'fragen') { Antragsfragen.verlassen(); } lauf++; uebersicht(); return true; }
   function zuruecksetzen() { if (typeof FormularAnsicht !== 'undefined') FormularAnsicht.schliessen(); lauf++; clearTimeout(uhr); if (h) Antragsfragen.zuruecksetzen(); h = null; box = null; seite = ''; stand = {}; ergebnis = null; }
   return { oeffnen: oeffnen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, seite: function () { return seite ? 'formulare:' + seite : ''; }, gehe: function () { if (h) uebersicht(); }, nochmal: function () { if (!h) return false; h.fragen(gewaehlt()); uebersicht(); return true; }, nachFrage: nachFrage, schliesstAus: schliesstAus, vorwahl: vorwahl, rest: rest, beiblattZeilen: beiblattZeilen, standText: standText };
 })();
