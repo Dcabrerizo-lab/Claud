@@ -1,5 +1,5 @@
 // Leere amtliche Vordrucke für „Vordrucke mitliefern“ holen (Auftrag David 25.12.2026, Anleitung docs/VORDRUCKE-LAENDER.md, Abschnitt „Mitliefern“).
-// Die PDFs kommen NIE ins Repo und nicht in Artefakte: Ziel ist ein Ordner außerhalb des Projekts. Veröffentlichen erst, wenn der Anwalt zustimmt.
+// Die PDFs kommen NIE ins Repo und nicht in Artefakte: Ziel ist ein Ordner außerhalb des Projekts. Mitliefern ist erlaubt (David 30.12.2026); veröffentlichen erst, wenn die Datenschutzerklärung ergänzt ist (E28).
 //   node tools/vordrucke-mitliefern.js --nach <Ordner> [--lager <Ordner mit <Kennung>.pdf>] [--nur WG-BY,KG1]   holen, prüfen, ablegen (liste.json + <Prüfwert>.pdf)
 //   node tools/vordrucke-mitliefern.js --zahlen <Ordner>                                                       Größe gesamt und je Bundesland
 // Danach bauen: VORDRUCKE_MITLIEFERN=daneben VORDRUCKE_ORDNER=<Ordner> [VORDRUCKE_LAND=BY] UMFANG=start node scripts/build.js (innen statt daneben: in die Datei)
@@ -60,7 +60,7 @@ async function main(a) {
     console.log('✓ ' + id + ' ' + e.fassung + (s && s.text ? '' : ' (kein Vergleichsstand für den Text)'));
   }
   fs.writeFileSync(path.join(nach, 'liste.json'), JSON.stringify(liste, null, 1) + '\n');
-  console.log('\n' + Object.keys(liste).length + ' von ' + (Object.keys(liste).length + ohne.length) + ' Vordrucken bereit in ' + nach + '. Nicht veröffentlichen, bis der Anwalt zugestimmt hat.' + (ohne.length ? '\nIn der App weiter mit eigenem Herunterladen:\n' + ohne.join('\n') : ''));
+  console.log('\n' + Object.keys(liste).length + ' von ' + (Object.keys(liste).length + ohne.length) + ' Vordrucken bereit in ' + nach + '. Nicht veröffentlichen, bis die Datenschutzerklärung ergänzt ist (E28).' + (ohne.length ? '\nIn der App weiter mit eigenem Herunterladen:\n' + ohne.join('\n') : ''));
   return 0;
 }
 module.exports = { abrufVon, TAGE, ENDE, giltBis, lade, laender, passt, zahlen, ausserhalb, LAENDER };

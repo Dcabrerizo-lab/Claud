@@ -531,7 +531,7 @@ function render(opts = {}) {
     const aw = read('antragsweg-app.js');
     if (!aw.includes('/*AMTSSEITEN*/{}')) throw new Error('Marke /*AMTSSEITEN*/{} fehlt in src/antragsweg-app.js');
     antragswegCode = ANTRAGSWEG.map(read).join('') + aw.replace('/*AMTSSEITEN*/{}', () => JSON.stringify(seiten));
-    // Vordrucke mitliefern (Auftrag David 25.12.2026): Schalter VORDRUCKE_MITLIEFERN, Standard aus. Die PDFs liegen nie im Repo (tools/vordrucke-mitliefern.js); veröffentlichen erst nach Zustimmung des Anwalts
+    // Vordrucke mitliefern (Auftrag David 25.12.2026): Schalter VORDRUCKE_MITLIEFERN, Standard aus. Die PDFs liegen nie im Repo (tools/vordrucke-mitliefern.js); Mitliefern erlaubt (David 30.12.2026), veröffentlichen erst mit dem Absatz in der Datenschutzerklärung (E28)
     const vm = 'vordrucke' in opts ? opts.vordrucke : { art: process.env.VORDRUCKE_MITLIEFERN || '', ordner: process.env.VORDRUCKE_ORDNER, land: process.env.VORDRUCKE_LAND || '' };
     if (!aw.includes('/*ANSICHT*/ true')) throw new Error('Marke /*ANSICHT*/ true fehlt in src/antragsweg-app.js'); if (opts.ansicht === false) antragswegCode = antragswegCode.replace('/*ANSICHT*/ true', 'false'); // nur für den Test: „Formular ansehen“ ausgeschaltet
     if (!aw.includes('/*VORDRUCKE-DABEI*/ null')) throw new Error('Marke /*VORDRUCKE-DABEI*/ null fehlt in src/antragsweg-app.js');
@@ -662,7 +662,7 @@ function webDokument(html, csp, kopf) {
 function legeVordrucke(ordner, dateien) {
   fs.rmSync(ordner, { recursive: true, force: true }); if (!dateien) return; fs.mkdirSync(ordner, { recursive: true });
   Object.keys(dateien).forEach((d) => fs.writeFileSync(path.join(ordner, d), dateien[d]));
-  console.log(Object.keys(dateien).length + ' amtliche Vordrucke daneben: ' + ordner + ' – NICHT veröffentlichen, bis der Anwalt zugestimmt hat');
+  console.log(Object.keys(dateien).length + ' amtliche Vordrucke daneben: ' + ordner + ' – NICHT veröffentlichen, bis die Datenschutzerklärung ergänzt ist (E28)');
 }
 function build() {
   const r = render(), { i18n, variante: vari } = r;

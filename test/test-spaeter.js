@@ -20,7 +20,7 @@ const ck = (name, ok, x) => { n++; if (!ok) { fehler++; console.log('FAIL [spaet
     const auf = async () => { p = await c.newPage(); p.on('pageerror', (e) => err.push(e.message)); await p.goto(url); await p.waitForFunction(() => window.__solo && window.__solo.vgListe && document.getElementById('miete')); };
     const wieder = async () => { await p.evaluate(() => window.__solo.fertig()); await p.close(); await auf(); };
     const an = (a) => p.waitForFunction((x) => document.getElementById('app').getAttribute('data-ansicht') === x, a);
-    const geh = async (a) => { await p.evaluate((x) => { location.hash = '#' + x; }, a); await an(a); };
+    const geh = async (a) => { await p.waitForFunction(() => !window.Navigation || !window.Navigation.stand().warte); /* ein Schließen geht noch im Verlauf zurück: Eine Adresse, die genau dazwischen gesetzt wird, gewinnt sonst mal und mal nicht (rot am 30.12.2026) */ await p.evaluate((x) => { location.hash = '#' + x; }, a); await an(a); };
     const satz = () => p.isVisible('#spaeterBtn');
     // Lage: in einer Zeile mit dem sichtbaren „← Zurück“, ganz im Bild, ohne Scrollen, nicht über anderem Text
     const oben = async (was, sel = '#spaeterBtn') => { const l = await p.evaluate((q) => { const b = document.querySelector(q), k = b.closest('.pa-zeile'), z = k && k.querySelector('.pa-zur'), r = (e) => e.getBoundingClientRect(); if (!z) return null; const x = r(b), y = r(z); return { hoehe: Math.abs((x.top + x.bottom) / 2 - (y.top + y.bottom) / 2), frei: x.left - y.right, unten: x.bottom + window.scrollY, rechts: window.innerWidth - x.right }; }, sel); ck(wo + was + ': oben neben „Zurück“', !!l && l.hoehe < 4 && l.frei > 8 && l.unten < 260 && l.rechts >= 8, l); };
