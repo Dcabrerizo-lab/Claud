@@ -158,7 +158,8 @@ const REISEN = {
     };
     await start(m); await m.klick(/^(Was steht mir zu|Check starten)/); await runde(m, p.check, { bis: (s) => fragen(s).some((f) => /Was ist das Einkommen/.test(f)) }); await weiter('Mitten im Check'); await runde(m, p.check, { bis: ERGEBNIS }); await weiter('Im Ergebnis');
     // „Deine Formulare“: mitten in „Fehlendes ergänzen“ (Laientest 30.12.2026: Weitermachen führte ins Ergebnis oder in einen anderen Antrag)
-    await m.klick(/^Formulare jetzt ansehen/); await m.klick(/^Fehlendes ergänzen/); await m.tippe('Vorname', 'Mira', { kopf: /^Du$/ }); await weiter('Mitten in „Deine Formulare“');
+    // Den Knopf gibt es erst seit 28.12.2026; die Selbstprobe benutzt eine ältere Datei. Fehlt er, ist das ein Fund, die Reise geht aber weiter
+    if (await m.klick(/^Formulare jetzt ansehen/, { wennDa: true })) { await m.klick(/^Fehlendes ergänzen/); await m.tippe('Vorname', 'Mira', { kopf: /^Du$/ }); await weiter('Mitten in „Deine Formulare“'); } else m.soll(false, '„Formulare jetzt ansehen“ fehlt im Ergebnis');
     await antrag(m, /^Kindergeld/); await runde(m, p.antrag, { bis: (s) => s.titel.some((t) => /Zu diesem Kind/.test(t)) }); await m.klick(/^Ich möchte Kindergeld/); await m.klick('Weiter'); if (!await weiter('Mitten im Antrag Kindergeld')) await antrag(m, /^Kindergeld/);
     await runde(m, p.antrag, { bis: FERTIG }); await weiter('Fertiger Antrag');
   } },
