@@ -31,7 +31,7 @@ module.exports = {
   antrag: { voll: '„Ansehen“|„on“|#kwAusT', bauen: async (s, S) => { // Wohngeld angefangen: Haushalt bestätigt, erste Frage beantwortet, dann „Später weitermachen“
     const z = await auf(s, S, { speicher: daten({ 'lotse.akte': JSON.stringify(AKTE) }) }), p = s.page; await los(s, '#dwAntrag, #pc-dwAntrag'); await los(s, '[data-aw-wahl="wohngeld"]'); await los(s, '#aw .aw-weiter'); await p.waitForTimeout(400); // testguete: ok Lage herstellen, danach wird der Zustand geprüft
     await los(s, '#aw .aw-chip'); await los(s, '#aw .spaeter-k'); await p.waitForFunction(() => !document.getElementById('app').classList.contains('pm')); await p.evaluate(() => window.__solo.fertig()); return z; } },
-  brief: { /* seit 29.12.2026 nur mit Lizenz und Beratungsmodus; hier die Knöpfe der Prüfung selbst, im Test freigeschaltet (test/pruefung-frei.js) */ voll: '^briefe/jc · (#bs-erk-ok|t:bp.erk.zu|„Frist merken“|„Gemerkt ✓“)|#kwAusT', bauen: async (s, S) => { // Bescheid eingelesen, Frist gemerkt
+  brief: { /* seit 29.12.2026 nur mit Lizenz und Beratungsmodus; hier die Knöpfe der Prüfung selbst, im Test freigeschaltet (test/pruefung-frei.js) */ voll: '^briefe|#kwAusT', bauen: async (s, S) => { // Bescheid eingelesen, Frist gemerkt
     const z = await auf(s, S, { hash: 'briefe', frei: true, speicher: daten() }), p = s.page; await los(s, '#elPaste');
     await p.fill('#elText', 'Jobcenter Musterstadt\nDatum: ' + deutsch(tag(-5)) + '\nBescheid über Grundsicherungsgeld nach dem SGB II\nRegelbedarf 563,00\nKosten der Unterkunft und Heizung 540,00\nZahlbetrag 1.103,00\nGegen diesen Bescheid kann innerhalb eines Monats Widerspruch erhoben werden.');
     await los(s, '#elLesen'); await p.waitForTimeout(300); await los(s, '#elJa'); await p.waitForTimeout(500); await los(s, '.pp-datum-ok'); await p.waitForTimeout(500); await los(s, '.fri-merken-btn'); await p.waitForTimeout(300); await p.evaluate(() => window.__solo.fertig()); return z; } }, // testguete: ok Lage herstellen, danach wird der Zustand geprüft
@@ -41,7 +41,7 @@ module.exports = {
   berater1: { bauen: (s, S) => auf(s, S, { lizenz: true, speicher: vorgaenge([['Fall Mira', mitAntrag()]]) }) },
   berater3: { bauen: (s, S) => auf(s, S, { lizenz: true, speicher: DREI() }) },
   // im geöffneten Fall, ab dort alle Reiter
-  fall: { voll: '@|^einst/fach|#elSelbst|#nk-(mitpruefen|ew-mach)', bauen: (s, S) => auf(s, S, { lizenz: true, speicher: DREI() }), danach: fall('Fall Mira') },
+  fall: { voll: '@|^einst/fach|#elSelbst|#nk-(mitpruefen|ew-mach)|^briefe/\\S+ · (#bp-schw-2|#np-f-1|„(Person 2|Einkommen 2|Posten 1) entfernen“)', bauen: (s, S) => auf(s, S, { lizenz: true, speicher: DREI() }), danach: fall('Fall Mira') },
   // „Mit Klient ansehen“ aus einem Fall heraus (ein Fall: ohne Hinweis)
   klient: { bauen: (s, S) => auf(s, S, { lizenz: true, speicher: vorgaenge([['Fall Mira', mitAntrag()]]) }), breiten: [1366], danach: async (s) => { await fall('Fall Mira')(s); await los(s, '#apKlient'); await s.page.waitForTimeout(400); } } // testguete: ok Lage herstellen, danach wird der Zustand geprüft
 };
