@@ -5,7 +5,7 @@
 //  Datei fehlt oder ist verändert: der Weg ohne mitgelieferte Dateien, nie ein falsches Formular.
 // Die PDFs liegen nie im Repo: VORDRUCKE_ORDNER=<Ordner aus tools/vordrucke-mitliefern.js>. NUR=WG-BY,KG1  TEIL=1/4  HAUSHALTE=2  CHROME_PFAD=…
 'use strict';
-const fs = require('fs'), path = require('path'), os = require('os'), ROOT = path.join(__dirname, '..'), MOD = path.join(ROOT, 'app', 'node_modules'), ORDNER = process.env.VORDRUCKE_ORDNER || '';
+const fs = require('fs'), path = require('path'), os = require('os'), ROOT = path.join(__dirname, '..'), ORDNER = process.env.VORDRUCKE_ORDNER || '';
 let n = 0, rot = 0; const ck = (t, ok, info) => { n++; if (!ok) { rot++; console.log('FAIL [vordrucke-mit] ' + t + (info === undefined ? '' : ' -> ' + JSON.stringify(info).slice(0, 900))); } return ok; };
 if (!ORDNER || !fs.existsSync(path.join(ORDNER, 'liste.json'))) { if (process.env.VORDRUCKE_PFLICHT) { console.log('FAIL [vordrucke-mit] VORDRUCKE_ORDNER fehlt'); process.exit(1); } console.log('Mitgelieferte Vordrucke im Browser: ÜBERSPRUNGEN (VORDRUCKE_ORDNER, siehe tools/vordrucke-mitliefern.js)'); process.exit(0); }
 const { chromium } = require('playwright'), B = require('../scripts/build.js'), PWA = require('../scripts/build-pwa.js'), H = require('../tools/ausfuell-haushalte.js'), N = require('../tools/ausfuell-nachweis.js'), XFA = require('./pdfjs-xfa-laden.js');
