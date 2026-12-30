@@ -11,10 +11,13 @@ var FragenHauptantrag = (function () {
   function text(id) { return (W().FRAGE[id] || [id])[0]; }
   function hilfe(id) { return (W().FRAGE[id] || [])[1] || ''; }
   function gedreht(id, v) { return !UMGEKEHRT[id] ? v : v === 'ja' ? 'nein' : v === 'nein' ? 'ja' : v; }
-  // Von SoLo Gefolgertes (_auto) zählt nicht, solange es niemand bestätigt hat
-  function nurEigenes(a) {
-    (a.personen || []).concat(a).forEach(function (o) { var m = o._auto || {}; Object.keys(m).forEach(function (k) { if (o[k] === m[k]) delete o[k]; if (o.jn && o.jn[k] === m[k]) delete o.jn[k]; }); delete o._auto; });
-    var v = a.vermoegen; if (v && v._auto) { Object.keys(v._auto).forEach(function (k) { if (v[k] === v._auto[k]) delete v[k]; }); delete v._auto; } return a;
+  // Von SoLo Gefolgertes (_auto) zählt nicht, solange es niemand bestätigt hat. Wer die Seite im Antrag mit „Weiter“ bestätigt hat (Akte.bestaetigt), hat es gesehen:
+  // Dort steht „Dein Antrag ist vorbereitet“, also fragt auch „Deine Formulare“ nicht noch einmal (Laientest 29.12.2026, Test [vorbereitet-gleich])
+  function nurEigenes(a, tag) {
+    var da = {}, ok = function (s) { if (!(s in da)) da[s] = !!tag && A().bestaetigt(a, s, tag); return da[s]; }; W().SEITEN.forEach(function (s) { ok(s[0]); }); // erst alles nachsehen, dann löschen: Die Bestätigung hängt am Stand der Antworten
+    var gesehen = function (id, istPerson) { var q; if (!istPerson) return ok('wohnen'); if (!istJn(id)) return ok('familie'); q = A().JN.filter(function (x) { return x[0] === id; })[0]; return q ? ok(q[1] === 'person' ? 'adresse' : q[1]) : ok('arbeit') && ok('einnahmen'); };
+    (a.personen || []).concat(a).forEach(function (o) { var m = o._auto || {}; Object.keys(m).forEach(function (k) { if (gesehen(k, o !== a)) return; if (o[k] === m[k]) delete o[k]; if (o.jn && o.jn[k] === m[k]) delete o.jn[k]; delete m[k]; }); if (!Object.keys(m).length) delete o._auto; });
+    var v = a.vermoegen; if (v && v._auto && !ok('vermoegen')) { Object.keys(v._auto).forEach(function (k) { if (v[k] === v._auto[k]) delete v[k]; }); delete v._auto; } return a;
   }
   var MODUL = {
     FASSUNGEN: [], fehlende: function (a, tag, privat) { return A().fehlende(a, tag, privat || null); },
@@ -94,6 +97,6 @@ var FragenHauptantrag = (function () {
   return { antrag: 'ggeld', name: 'Grundsicherungsgeld', modul: modul, stelle: 'beim Jobcenter', kinderAussen: false, nurEigenes: nurEigenes, buendeln: buendeln,
     seiten: seiten(),
     gruende: { umzug: 'Prüfe, ob alle Angaben zur neuen Wohnung passen.' }, fragen: fragen, hand: Object.assign({ 'zu:': function (rest) { return W().HAND['zu:' + rest] || 'Einzelheiten zu: ' + ((W().FRAGE[rest] || J.BESITZ.filter(function (x) { return x[0] === rest; })[0] || [0, rest]).slice(W().FRAGE[rest] ? 0 : 1))[0]; } }, ['wohnungAlt', 'konto', 'nummern', 'geschlecht', 'postfach', 'kontoGrund', 'auslaenderNummern', 'mitbewohner', 'kindRest', 'geburtsname', 'wohnhaftBei', 'einreise', 'kindergeld', 'lebensunterhalt', 'ausbildungsfoerderung', 'flaeche', 'raeume', 'heizartRest', 'heizart', 'eigentum', 'warmwasserBrennstoff', 'direktzahlung', 'vermieter', 'vermieterIban', 'kontonummern', 'versicherungen', 'mehrAutos', 'unterschrift'].reduce(function (o, h) { o[h] = hand(h); return o; }, {})),
-    lauf: function (a) { if (AN()) AN().hauptAufraeumen(a); A().wohnungOhneMerker(a); nurEigenes(a); A().wohnungMerken(a); } };
+    lauf: function (a, tag) { if (AN()) AN().hauptAufraeumen(a); A().wohnungOhneMerker(a); nurEigenes(a, tag); A().wohnungMerken(a); } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenHauptantrag;

@@ -18,4 +18,16 @@ FAELLE.forEach(([name, dort, hier, da]) => {
   const c = JSON.parse(JSON.stringify(a)); LB.bestaetigt(c, l[0].bekannt); ck(name + ': „Meine Antwort hier stimmt“ löst es', !lage(c).length); ck(name + ': dabei bleibt die eigene Antwort', !da(c.personen[0], c));
 });
 { const a = A.kennungen(H.HAUSHALT.einfach()), i = a.personen.findIndex((p) => p.rolle === 'kind'); if (i > 0) { a.personen[i].kindergeld = 'nein'; a.personen[0].kg = {}; a.personen[i].kg = { status: 'beziehe' }; const l = lage(a); ck('Kindergeld: eigene Frage beim richtigen Kind', l.length === 1 && l[0].id === 'kindergeld' && l[0].person === i, l); } else ck('Kindergeld: Haushalt mit Kind', false); }
+// [vorbereitet-gleich] Der Antrag sagt „Dein Antrag ist vorbereitet“ (nichts fehlt, jede Seite mit „Weiter“ bestätigt): Dann fragt auch „Deine Formulare“ nichts mehr. Was SoLo nur gefolgert hat und niemand gesehen hat, bleibt offen
+{ const SEITEN = src('antragsweg.js').SEITEN.map((x) => x[0]), offen = (a) => FP.offen(r, { a: JSON.parse(JSON.stringify(a)), privat: { personen: {} }, tag: H.TAG, land: 'BY', form: '' }); let mitAuto = 0;
+  Object.keys(H.HAUSHALT).forEach((name) => {
+    const a = A.kennungen(H.HAUSHALT[name]()), JN = A.JN.concat(A.EKJN).map((q) => q[0]), W = { arbeit: 'nein', ag: 'Bäckerei Beispiel', agStr: 'Marktplatz', agNr: '1', agPlz: '91054', agOrt: 'Erlangen', lohnMonat: 'laufend', kasse: 'Musterkasse', einnahmen: ['Keine'], kindergeld: 'nein' };
+    r.T.lauf(a, H.TAG); a.beginn = 'sofort'; a.sonstigeKosten = 'nein'; a.warmwasser = 'zentral'; delete a.wohnungPruefen; A.wohnungMerken(a); A.folgern(a, H.TAG, null);
+    for (let k = 0; k < 4; k++) A.fehlende(a, H.TAG, null).forEach((x) => { const p = a.personen[x.person]; if (p && JN.includes(x.id)) (p.jn = p.jn || {})[x.id] = /^(erwerbsfaehig|nichtPflicht)$/.test(x.id) ? 'ja' : 'nein'; else if (x.seite === 'vermoegen') (a.vermoegen = a.vermoegen || {})[x.id] = 'nein'; else if (p && x.id in W) p[x.id] = W[x.id]; else if (x.id === 'pauschal') a.pauschal = 'ja'; else if (x.id === 'pauschalmiete') a.pauschalmiete = '620'; });
+    if (A.fehlende(a, H.TAG, null).length) { ck('[vorbereitet-gleich] ' + name + ': Testhaushalt vollständig', false, A.fehlende(a, H.TAG, null).slice(0, 5)); return; }
+    if (![a, a.vermoegen].concat(a.personen).some((o) => Object.keys((o || {})._auto || {}).length)) return; mitAuto++;
+    ck('[vorbereitet-gleich] ' + name + ': gefolgert, nicht bestätigt → „Deine Formulare“ fragt', offen(a).length > 0);
+    SEITEN.forEach((s) => A.bestaetige(a, s, H.TAG)); ck('[vorbereitet-gleich] ' + name + ': alles bestätigt → keine Frage mehr', !offen(a).length, offen(a));
+    const b = JSON.parse(JSON.stringify(a)); b.personen.push({ id: 'pneu', rolle: 'andere', vor: 'Uwe', nach: 'Neu', geb: '01.02.1980', jn: {} }); ck('[vorbereitet-gleich] ' + name + ': danach eine Person mehr → wieder offen', offen(b).length > 0);
+  }); ck('[vorbereitet-gleich] Haushalte mit Gefolgertem dabei', mitAuto >= 2, mitAuto); }
 console.log(rot ? rot + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (ha-abgleich)' : 'Hauptantrag und andere Anträge: alle ' + n + ' Prüfungen bestanden'); process.exit(rot ? 1 : 0);
