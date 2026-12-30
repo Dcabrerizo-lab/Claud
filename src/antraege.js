@@ -238,7 +238,7 @@ var Antraege = (function () {
     var fo = F();
     // Vorher schon Widerspruch eingelegt: Widerspruchsbescheid (Klage) oder neuer Bescheid? Frist neutral merken, die Bescheid-Prüfung fragt nach ([r9-wsb])
     var nachWid = e.s === 'bescheid' && (e.hatWid || !!e.wid) && (!e.wid || !basis || e.wid <= basis);
-    if (e.s === 'bescheid' && !frei()) art.appendChild(el('p', 'ant-beratung', t(x.e.s === 'wid' ? 'ant.beratung.laeuft' : 'ant.beratung')));
+    if (e.s === 'bescheid' && !frei()) art.appendChild(el('p', 'ant-beratung', t(x.e.s === 'wid' && !(x.e.wid && x.e.bescheid > x.e.wid) /* der gespeicherte Bescheid ist neuer als der Widerspruch: eigene Fristen */ ? 'ant.beratung.laeuft' : 'ant.beratung')));
     else if (e.s === 'bescheid' && basis && fo && fo.widerspruch) {
       var post = LAND_VWVFG.indexOf(id) >= 0 ? 3 : undefined;
       var r = fo.widerspruch(basis, null, null, post);

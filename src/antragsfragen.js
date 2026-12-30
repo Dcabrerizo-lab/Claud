@@ -950,7 +950,7 @@ var e = umgebung(T), N = V().fuer(T), l = gruppen(angaben(T)).reduce(function (l
     return angaben(T).filter(function (e) { var w = d[entwurfKey(e)]; if (!w || auf[e.key]) return false; try { if (text(w.wert) !== text(alsKennung(e, { wert: e.q.lies(kontext(c.akte, e.x)) }).wert)) return true; } catch (_) { return true; } delete d[entwurfKey(e)]; return false; /* an und wieder aus: nichts wartet */ });
   }
   // Neue Antwort im Klartext, und übernehmen ohne die Fragen-Seite noch einmal zu öffnen (src/antragsweg-app.js: vor dem Erstellen eines einzelnen Antrags)
-  function entwurfText(e) { var d = ausKennung((c.akte.fragenEntwurf || {})[entwurfKey(e)]); if (!d) return ''; if (d.wert === undefined) { var ke = keineVon(e.q); return d.keine && ke ? txt(ke.text) || 'Nein' : ''; } return klartext(e.q, kontext(c.akte, e.x), d.wert); }
+  function entwurfText(e) { var d = ausKennung((c.akte.fragenEntwurf || {})[entwurfKey(e)]); if (!d) return ''; if (d.wert === undefined) { var ke = keineVon(e.q); return d.keine && ke ? txt(ke.text) || 'Nein' : ''; } if (Array.isArray(d.wert) && !d.wert.length && e.q.art === 'mehr') return 'Nichts davon'; return klartext(e.q, kontext(c.akte, e.x), d.wert); }
   function uebernimm(T) { ruhen(); /* eine offene Seite dahinter hielte den Stand vor der Änderung fest */ entwuerfe(T).forEach(function (e) { var n = entwurfKey(e), d = c.akte.fragenEntwurf[n]; try { eintragen(e, d); merken(e); } catch (_) { return; } delete c.akte.fragenEntwurf[n]; }); if (!Object.keys(c.akte.fragenEntwurf || {}).length) delete c.akte.fragenEntwurf; sichern(); }
   function verwerfen(T) { ruhen(); var d = c.akte.fragenEntwurf; if (!d) return; entwuerfe(T).forEach(function (e) { delete d[entwurfKey(e)]; }); if (!Object.keys(d).length) delete c.akte.fragenEntwurf; sichern(); }
   // Wie weit ist ein Antrag? { offen, ende }: Zahl der offenen Fragen; ende = Satz, warum der Antrag gerade nicht passt
@@ -967,7 +967,7 @@ var e = umgebung(T), N = V().fuer(T), l = gruppen(angaben(T)).reduce(function (l
     lauf++; zeilenStand = {}; langStand = {}; try { S = geschuetzt(s); beginnen(S); zeichnen('h'); return true; } catch (_) { return false; }
   }
   // Dieselbe Seite noch einmal zeichnen (die App hatte im Kasten etwas anderes gezeigt: Vordrucke holen, Konto)
-  function nochmal() { if (!c || !S) return false; lauf++; zeichnen('h'); return true; }
+  function nochmal() { if (!c || !S) return false; if (S.art === 'fragen' && !S.vorher) beginnen(S); /* nach ruhen(): Eingaben bleiben Entwurf bis „Weiter“ */ lauf++; zeichnen('h'); return true; }
   // Für „Formulare jetzt ansehen“ (src/formulare-seite.js): anderer Kasten, angefangene Seite als Entwurf sichern, Antrag ohne Formular, Wortlaut zu „selbst eintragen“
   function kasten(e) { box = e; }
   function frageKurz(e) { var i = e.ziel, w = i == null || i < 1 ? '' : umschreibung(c.akte, i), t = e.q ? txt(wert(e.q.text, kontext(c.akte, e.x))) : 'Wer lebt bei dir?'; return w && t.indexOf(w) < 0 ? t + ' (' + w + ')' : t; }
