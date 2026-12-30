@@ -100,6 +100,9 @@ const MOCK = (pl) => { const st = {}; const ok = () => Promise.resolve({});
 const PFLEGE = process.env.VARIANTE === 'pflege';
 // GERAET=tablet: Aufnahmen in iPad-Breite, nur Format ios-ipad-13 (Pflicht im App Store, weil die App auch auf dem iPad läuft: TARGETED_DEVICE_FAMILY 1,2)
 const TABLET = process.env.GERAET === 'tablet';
+// UHR=2027-01-12: Aufnahmen mit diesem Datum (Bilder für eine Version, die erst später erscheint)
+const UHR = process.env.UHR ? Date.parse(process.env.UHR + 'T10:00:00+01:00') : 0;
+if (Number.isNaN(UHR)) throw new Error('UHR bitte als JJJJ-MM-TT');
 // Symbol der Variante: Sprechblase mit Haken auf Pflege-Blau, Herz unten rechts (gleiche Zeichnung wie tools/mkicon-pflege.js)
 const LOGO_PFLEGE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#3d67a3"/><path d="M30 26h40a12 12 0 0 1 12 12v20a12 12 0 0 1-12 12H50L36 82V70h-6a12 12 0 0 1-12-12V38a12 12 0 0 1 12-12z" fill="#fffaf3"/>' +
   '<path d="M37 48l9 9 18-18" fill="none" stroke="#ff7a59" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="74" cy="74" r="15" fill="#fffaf3" stroke="#3d67a3" stroke-width="3"/>' +
@@ -121,7 +124,7 @@ const GELBGRUEN = '#d4f545', GANZ = PFLEGE ? '' : fs.readFileSync(path.join(__di
     fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': f.endsWith('.html') ? 'text/html; charset=utf-8' : f.endsWith('.js') || f.endsWith('.mjs') ? 'text/javascript' : f.endsWith('.woff2') ? 'font/woff2' : 'application/octet-stream' }); r.end(d); }); }).listen(0);
   const APP = 'http://localhost:' + srv.address().port + '/index.html';
   const b = await chromium.launch(Object.assign({ args: ['--lang=de-DE'], env: Object.assign({}, process.env, { LANGUAGE: 'de', LANG: 'de_DE.UTF-8' }) }, process.env.CHROME_PFAD ? { executablePath: process.env.CHROME_PFAD } : {})); // Datumsfelder deutsch
-  const neu = async (pl) => { const c = await b.newContext({ viewport: TABLET ? { width: 834, height: 960 } : { width: 390, height: 760 }, deviceScaleFactor: TABLET ? 2 : 3, locale: 'de-DE' }); await c.addInitScript(MOCK, pl); if (!PFLEGE) await c.addInitScript(() => { window.__SOLO_TEST__ = true; }); return c.newPage(); };
+  const neu = async (pl) => { const c = await b.newContext({ viewport: TABLET ? { width: 834, height: 960 } : { width: 390, height: 760 }, deviceScaleFactor: TABLET ? 2 : 3, locale: 'de-DE' }); await c.addInitScript(MOCK, pl); if (UHR) await c.clock.setFixedTime(new Date(UHR)); if (!PFLEGE) await c.addInitScript(() => { window.__SOLO_TEST__ = true; }); return c.newPage(); };
   // Seit 1.9: Name und Anschrift erst in der Antragsmappe (#helper), beim Leistungs-Check zuerst die Wahl „Schritt für Schritt / Alles auf einer Seite“
   // (#sfWegSchritt, #sfWegAlles; gemerkt in lotse.checkWeg). Termine trägt man in „Mein Ordner“ selbst ein.
   const p = await neu('android'); p.setDefaultTimeout(8000);
@@ -131,7 +134,7 @@ const GELBGRUEN = '#d4f545', GANZ = PFLEGE ? '' : fs.readFileSync(path.join(__di
   const oben = () => p.evaluate(() => window.scrollTo(0, 0));
   const start = async () => { await menueKlick(p, '#appnav [data-ansicht=start]'); await oben(); };
   const sprache = (x) => p.evaluate((l) => { const s = document.getElementById('lang'); s.value = l; s.dispatchEvent(new Event('change', { bubbles: true })); }, x);
-  const datum = (n) => new Date(Date.now() + n * 864e5); // Termine relativ zu heute, damit sie offen sind
+  const datum = (n) => new Date((UHR || Date.now()) + n * 864e5); // Termine relativ zu heute, damit sie offen sind
   
   globalThis.__p = p;
   await p.goto(APP);

@@ -145,6 +145,7 @@ Knopftexte); für den Start nicht nötig.
 | 2 | `npx playwright install chromium` (einmalig) |
 | 3 | `npm run build:app:start` |
 | 4 | `node tools/store-bilder.js` → Ordner `store-bilder/` (steht in `.gitignore`, **nicht ins Repo**). `AUSGABE=<Ordner>` legt sie woanders ab. |
+| 4a | Erscheint die Version erst später: `UHR=2027-01-12` davorsetzen, dann zeigen die Bilder Datum und Werte dieses Tages (vorher Werte prüfen). |
 | 4b | `GERAET=tablet AUSGABE=store-bilder-ipad node tools/store-bilder.js` → `ios-ipad-13/` (10 Bilder, 2064 × 2752). Apple verlangt sie, weil die App auch auf dem iPad läuft. |
 | 5 | Hochladen: `store-bilder/play/*.png` (8 Bilder, 1080 × 1920), `play-symbol-512.png`, `play-werbegrafik-1024x500.png` in die Play Console; `store-bilder/ios-6.9/` und `ios-6.5/` und `ios-ipad-13/` (je 10 Bilder) in App Store Connect |
 | 6 | Vorher jedes Bild ansehen: keine echten Daten (nur „Maria Muster“, PLZ 04109), kein Widerspruch mit Begründung, keine Behördenlogos |
