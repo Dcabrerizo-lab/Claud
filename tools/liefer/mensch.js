@@ -52,7 +52,8 @@ class Mensch {
   async frisch() { await this.schliessen(); fs.rmSync(this.o.profil, { recursive: true, force: true }); this.schritte.push('Neuer Browser ohne Angaben'); return this.oeffnen(); }
   fund(art, text) { const f = { art, text: glatt(text).slice(0, 600), reise: this.reise, nach: this.schritte.slice(-4), bild: this.letztesBild }; if (!this.funde.some((x) => x.text === f.text)) { this.funde.push(f); console.log('   ' + (art === 'ernst' ? 'ERNST' : art === 'klein' ? 'klein' : 'UNKLAR') + ': ' + f.text); } }
   async ruhe() { let alt = ''; for (let i = 0; i < 24; i++) { await this.p.waitForTimeout(90); const n = await this.p.evaluate(() => document.body.innerText.length + '|' + window.scrollY + '|' + document.querySelectorAll('button').length); if (n === alt && i > 1) return; alt = n; } }
-  async lies() { return this.p.evaluate(LIES); }
+  // Firefox bricht selten beim einfachen Ersetzen von Leerzeichen mit „too much recursion“ ab (Lauf 52735856377, LIES ruft sich nicht selbst auf): einmal neu lesen; kommt es wieder, bleibt der Test rot
+  async lies() { try { return await this.p.evaluate(LIES); } catch (e) { if (!/too much recursion/.test(e.message)) throw e; await this.p.waitForTimeout(500); return this.p.evaluate(LIES); } }
   async bild(name) { if (!this.o.bilder) return; this.nr++; const d = String(this.nr).padStart(3, '0') + '-' + glatt(name).replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, '-').slice(0, 50) + '.png'; this.letztesBild = d; await this.p.screenshot({ path: path.join(this.o.bilder, d) }).catch(() => {}); }
   // Nach jedem Schritt: kein kaputter Text, nichts abgeschnitten
   async pruefe(schritt) {

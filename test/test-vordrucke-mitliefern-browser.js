@@ -1,11 +1,11 @@
 // Mitgelieferte Vordrucke am PC, Marke [vordrucke-mit]. Echter Browser (Chromium), installierbare Web-App, 1280 px. Auftrag David 25.12.2026.
 //  Schalter an: jeder Vordruck entsteht mit erfundenen Haushalten ohne eigene Datei; jedes Feld gleich wie beim Ausfüll-Nachweis (tools/ausfuell-nachweis.js prüft dort jeden Eintrag am Original);
-//   bei den Dateien der Familienkasse auch die eingebetteten Daten (XFA), die Acrobat zeigt. Nichts geht an fremde Rechner außer den Programmteilen.
+//   bei den Dateien der Familienkasse auch die eingebetteten Daten (XFA), die Acrobat zeigt. Nichts wird aus dem Netz geholt (Programme zum Ausfüllen liegen in der Seite).
 //  Schalter aus: Seite „Formulare vom Amt holen“ wie bisher, kein Zugriff auf vordrucke/, dieselbe Datei nach dem Auswählen.
 //  Datei fehlt oder ist verändert: der Weg ohne mitgelieferte Dateien, nie ein falsches Formular.
 // Die PDFs liegen nie im Repo: VORDRUCKE_ORDNER=<Ordner aus tools/vordrucke-mitliefern.js>. NUR=WG-BY,KG1  TEIL=1/4  HAUSHALTE=2  CHROME_PFAD=…
 'use strict';
-const fs = require('fs'), path = require('path'), os = require('os'), ROOT = path.join(__dirname, '..'), MOD = path.join(ROOT, 'app', 'node_modules'), ORDNER = process.env.VORDRUCKE_ORDNER || '';
+const fs = require('fs'), path = require('path'), os = require('os'), ORDNER = process.env.VORDRUCKE_ORDNER || '';
 let n = 0, rot = 0; const ck = (t, ok, info) => { n++; if (!ok) { rot++; console.log('FAIL [vordrucke-mit] ' + t + (info === undefined ? '' : ' -> ' + JSON.stringify(info).slice(0, 900))); } return ok; };
 if (!ORDNER || !fs.existsSync(path.join(ORDNER, 'liste.json'))) { if (process.env.VORDRUCKE_PFLICHT) { console.log('FAIL [vordrucke-mit] VORDRUCKE_ORDNER fehlt'); process.exit(1); } console.log('Mitgelieferte Vordrucke im Browser: ÜBERSPRUNGEN (VORDRUCKE_ORDNER, siehe tools/vordrucke-mitliefern.js)'); process.exit(0); }
 const { chromium } = require('playwright'), B = require('../scripts/build.js'), PWA = require('../scripts/build-pwa.js'), H = require('../tools/ausfuell-haushalte.js'), N = require('../tools/ausfuell-nachweis.js'), XFA = require('./pdfjs-xfa-laden.js');
@@ -45,7 +45,7 @@ function jobcenter(v) {
   async function seite() {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, locale: 'de-DE', acceptDownloads: true, serviceWorkers: 'block' });
     await ctx.addInitScript(() => { window.__SOLO_TEST__ = true; try { localStorage.setItem('lotse.ack', '1'); localStorage.setItem('lotse.checkWeg', 'alles'); } catch (e) { /* ohne Speicher */ } });
-    await ctx.route((u) => u.hostname !== '127.0.0.1' && /^https?:$/.test(u.protocol), (r) => { const u = r.request().url(), m = /cdn\.jsdelivr\.net\/npm\/((?:@[^/]+\/)?[^/@]+)@[^/]+\/(.+)$/.exec(u); if (!m) fremd.push(u); return m ? r.fulfill({ path: path.join(MOD, m[1], m[2]), headers: { 'access-control-allow-origin': '*' }, contentType: /\.js$/.test(u) ? 'text/javascript' : 'font/ttf' }) : r.abort(); });
+    await ctx.route((u) => u.hostname !== '127.0.0.1' && /^https?:$/.test(u.protocol), (r) => { fremd.push(r.request().url()); return r.abort(); });
     const p = await ctx.newPage(); p.on('pageerror', (e) => err.push(e.message)); p.on('console', (m) => { if (/Content Security/i.test(m.text())) err.push(m.text()); }); return p;
   }
   // Schluss-Seite an einem Ort ohne Vordruck: Angeboten wird nur der Antrag ohne Formular. Kein Formular in der Liste „Das macht SoLo“, kein Knopf zum Ausfüllen, keine Herkunft und kein Name eines anderen Landes

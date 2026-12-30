@@ -487,7 +487,7 @@ var AntragswegApp = (function () {
   function formTeile(id, a0, privat, tag) {
     var a = kopie(a0), pr = kopie(privat) || { personen: {} }, m = {}, k = function (x) { return x.vordruck + ':' + ((a.personen[x.person || 0] || {}).id || ''); }, t = ANTRAEGE[id]; pr.personen = pr.personen || {};
     if (!t.fragen) { Akte.formulare(a, tag).forEach(function (x) { if (/^(HA|WEP|KI|KDU|EK|VM)$/.test(x.vordruck)) m[k(x)] = JSON.stringify(Akte.eintraege(a, x.vordruck, x.person || 0, tag).concat(Akte.privatEintraege(a, pr, x.vordruck, x.person || 0, tag))); }); return m; }
-    var T = t.tabelle(), N = FragenVerzeichnis.fuer(T), e = { a: a, privat: pr, tag: tag, land: wo(a).land, form: formVon(a, T.antrag) }; FragenVerzeichnis.lauf(T, a, tag, e.land);
+    var T = t.tabelle(), N = FragenVerzeichnis.fuer(T), e = { a: a, privat: pr, tag: tag, land: wo(a).land, form: formVon(a, T.antrag) }; FragenVerzeichnis.lauf(T, a, tag, e.land, e.privat);
     var fo = N.formulare(e), bl = N.blatt(e); fo.forEach(function (x) { if (x.vordruck) m[k(x)] = JSON.stringify(N.eintraege(e, x)); }); var kopf = (a.personen || []).map(function (p, i) { return [p.vor, p.nach, p.geb].concat(i ? [] : [p.str, p.nr, p.plz, p.ort]); }); /* Name und Anschrift stehen im Antrag ohne Formular auch im Brief davor (Test [laien-formulare]) */ m.blatt = JSON.stringify([kopf, bl || [m, fo.filter(function (x) { return !x.vordruck; }).map(function (x) { return N.eintraege(e, x); })]]); /* Land ohne Datei: Das Blatt zeigt dieselben Einträge */ var b = N.schreiben(e); if (b.length) m.brief = JSON.stringify(b); return m;
   }
   // Eben erzeugt: Formulare (Liste aus formulare()) oder „blatt“/„brief“ (gedruckt); e: genau der Stand, der eingetragen wurde
@@ -498,7 +498,7 @@ var AntragswegApp = (function () {
   // Nach einem Umzug fehlt der Stand ganz (ohne grund): Dann passen die Formulare wirklich nicht mehr
   // „Stimmt das noch?“ ist noch offen: Die Angaben ruhen, erst nach der Bestätigung lässt sich vergleichen. Bis dahin bleibt das letzte Ergebnis
   function standOffen(id, a0, pr) {
-    var t = ANTRAEGE[id]; if (!t.fragen) return false; var a = kopie(a0), T = t.tabelle(), e = { a: a, privat: kopie(pr) || { personen: {} }, tag: heute(), land: wo(a).land, form: formVon(a, T.antrag) }; FragenVerzeichnis.lauf(T, a, e.tag, e.land);
+    var t = ANTRAEGE[id]; if (!t.fragen) return false; var a = kopie(a0), T = t.tabelle(), e = { a: a, privat: kopie(pr) || { personen: {} }, tag: heute(), land: wo(a).land, form: formVon(a, T.antrag) }; FragenVerzeichnis.lauf(T, a, e.tag, e.land, e.privat);
     var l = FragenVerzeichnis.fuer(T).fehlende(e); if (T.buendeln) l = T.buendeln(l, a); return l.some(function (x) { return ((T.fragen || {})[x.id] || {}).art === 'stand' && x.grund === 'veraltet'; });
   }
   // Nach jeder Seite und beim Schließen: Welche Formulare passen nicht mehr? Verglichen wird der gespeicherte Stand; „Meine Anträge“ liest nur das Ergebnis (src/antragsweg-lader.js veraltet)
@@ -805,7 +805,7 @@ var AntragswegApp = (function () {
         if (!f && !nicht.length) { los.click(); return; } // alles da: ohne weiteren Knopf ausfüllen
         if (!f) los.focus({ preventScroll: true });
         try { m.scrollIntoView({ block: 'nearest' }); } catch (e) { /* alte WebView */ }
-      }, function () { if (!ok()) return; liestGerade = false; m.textContent = 'Das hat nicht geklappt. Prüfe deine Internetverbindung und versuch es noch einmal.'; });
+      }, function () { if (!ok()) return; liestGerade = false; m.textContent = 'SoLo konnte das Programm zum Ausfüllen nicht starten. Am Amt liegt es nicht. Schließe SoLo, öffne es neu und versuch es noch einmal. Deine Angaben sind gespeichert.'; });
     }
     h.focus({ preventScroll: true }); try { window.scrollTo(0, 0); } catch (e) { /* alte WebView */ }
     return null;

@@ -108,10 +108,20 @@ async function weitere() {
   ck('[pdfjs] Web lädt dieselbe Version (legacy) von jsDelivr', app.includes("'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_VER + '/legacy/build/'"));
   const tess = [...app.matchAll(/\['(https:\/\/cdn\.jsdelivr\.net\/npm\/[^']+)', '(sha384-[A-Za-z0-9+/]{64})'\]/g)].map((m) => m[1]).filter((u) => /tesseract/.test(u));
   {
-    // Hier: feste Version wie im App-Paket (app/package-lock.json). Die Prüfsummen vergleicht test-pdf-ausfuellen.js mit den Dateien selbst (dort ist app/node_modules da)
-    const schloss = JSON.parse(fs.readFileSync(path.join(ROOT, 'app', 'package-lock.json'), 'utf8')).packages, block = (app.match(/var AW_CDN = \{[\s\S]*?\n {2}\};/) || [''])[0];
-    const teile = [...block.matchAll(/'https:\/\/cdn\.jsdelivr\.net\/npm\/((?:@[^/]+\/)?[^/@]+)@(\d+\.\d+\.\d+)\/([^']+)', '(sha384-[A-Za-z0-9+/]{64})'/g)];
-    ck('[sri] Antrag ausfüllen lassen: pdf-lib, fontkit und Schrift mit Prüfsumme und fester Version wie im App-Paket', teile.length === 3 && (block.match(/https:/g) || []).length === 3 && teile.every(([, paket, ver2]) => (schloss['node_modules/' + paket] || {}).version === ver2) && /s\.integrity = d\[1\]; s\.crossOrigin = 'anonymous'; s\.src = d\[0\]/.test(app), teile.map((x) => x[1] + '@' + x[2]));
+    // PDF ausfüllen ohne Internet (30.12.2026): unveränderte npm-Dateien (Prüfsummen wie vorher bei jsDelivr, am 25.12.2026 berechnet), Versionen wie im App-Paket, gepackt in der Seite
+    const zlib = require('zlib'), schloss = JSON.parse(fs.readFileSync(path.join(ROOT, 'app', 'package-lock.json'), 'utf8')).packages;
+    const TEILE = [
+      ['pdflib', 'pdf-lib.min.js', 'pdf-lib', '1.17.1', 'sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI'],
+      ['fontkit', 'fontkit.umd.min.js', '@pdf-lib/fontkit', '1.1.1', 'sha384-2p6U+1mmqF10USehFeRiyG2ESG9FwIqN+jxULn5w9jjQIihSn9Pt13dVCn/Hawjn'],
+      ['pdfschrift', 'NotoSans_400Regular.ttf', '@expo-google-fonts/noto-sans', '0.4.2', 'sha384-vGsL7WJCR/ohCuK3cVdWNI2hhL5CFlIIGTkIJfH2SzM29B+6MVXVDU72F6+T/AF5']];
+    const sum = (b) => 'sha384-' + crypto.createHash('sha384').update(b).digest('base64');
+    const schlecht = TEILE.filter(([block, datei, paket, ver2, soll]) => {
+      const j = JSON.parse((html.match(new RegExp('id="solo-daten-' + block + '">([^<]*)<')) || ['', '[]'])[1]);
+      const roh = j[2] ? zlib.inflateRawSync(Buffer.from(j[2], 'base64')) : Buffer.alloc(0);
+      return (schloss['node_modules/' + paket] || {}).version !== ver2 || sum(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'src', 'vendor', 'pdf', datei + '.gz')))) !== soll || sum(roh) !== soll || roh.length !== j[1];
+    }).map((x) => x[0]);
+    ck('[pdf-dabei] pdf-lib, fontkit und Schrift: Prüfsumme und Version wie im App-Paket, unverändert in der Web-Datei', schlecht.length === 0, schlecht);
+    ck('[pdf-dabei] src/app.js lädt fürs Ausfüllen nichts aus dem Netz', !/jsdelivr\.net\/npm\/(pdf-lib|@pdf-lib|@expo-google-fonts)/.test(app) && /awSkript\('pdflib', 'PDFLib'\)/.test(app));
   }
   ck('[sri] Texterkennung: Worker, Kern (mit/ohne SIMD) und Sprachdaten mit fester Version und Prüfsumme', tess.length === 4 && tess.every((u) => /@\d+\.\d+\.\d+\//.test(u)) && /fetch\(d\[0\], \{ integrity: d\[1\]/.test(app) && /workerBlobURL: false, cacheMethod: 'none'/.test(app), tess);
   ck('[csp-web] blob: bei den Skripten (pdf.js-Worker aus der geprüften blob-Adresse, Rückfall ohne Worker)', teil(csp, 'script-src').includes('blob:') && teil(csp, 'worker-src').includes('blob:'));

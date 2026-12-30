@@ -119,7 +119,7 @@ var FragenVerzeichnis = (function () {
   function unklar(a) { var P = typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('../personen-stand.js') : null; return !!P && P.unklar(a).length > 0; }
   function erstFragen(N) { var aus = Object.assign({}, N, { roh: N.roh || N }); ['eintraege', 'blatt', 'schreiben', 'beiblatt'].forEach(function (f) { if (typeof N[f] === 'function') aus[f] = function (e) { return unklar(e.a) ? [] : N[f].apply(N, arguments); }; }); return aus; }
   // Aufräumen eines Antrags vor jedem Lesen (T.lauf). Immer hierüber: Was dabei wegfällt, ist kein Eintrag des Nutzers (src/personen-stand.js, vorWechsel)
-  function lauf(T, a, tag, land) { if (!T.lauf) return; (typeof PersonenStand !== 'undefined' ? PersonenStand : require('../personen-stand.js')).mitStand(a, function () { T.lauf(a, tag, land); }); }
+  function lauf(T, a, tag, land, privat) { if (!T.lauf) return; (typeof PersonenStand !== 'undefined' ? PersonenStand : require('../personen-stand.js')).mitStand(a, function () { T.lauf(a, tag, land, privat); }); }
   // ---------- Antwort widerspricht einer Angabe, die SoLo schon kennt (src/leistungen-bekannt.js) ----------
   // Die Frage kommt wieder; bis die Person sie klärt, bleibt die Antwort aus Vordruck, Blatt und Brief. Widerspruch, den der Rechenteil selbst meldet, geht vor
   var LB = function () { return typeof LeistungenBekannt !== 'undefined' ? LeistungenBekannt : node ? require('../leistungen-bekannt.js') : null; };

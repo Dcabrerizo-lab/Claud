@@ -34,6 +34,16 @@ var FormularAnsicht = (function () {
     l.forEach(function (e) { e.stellen.sort(lage); }); var mit = l.filter(function (e) { return e.stellen.length; }).sort(function (a, b) { return lage(a.stellen[0], b.stellen[0]); }), ohne = l.filter(function (e) { return !e.stellen.length; });
     mit.forEach(function (e, i) { e.nr = i + 1; }); ohne.forEach(function (e) { e.nr = e.mit ? e.mit.nr || 0 : 0; e.woanders = !e.nr && !!e.auch && !e.hier; }); return mit.concat(ohne);
   }
+  // Eingetragenes zum Antippen: o = { key, fragen: [{ key, text, felder }] (FormularStellen mit fragen), voll, felder, widgets, belegt: [Widget] } → [{ key, text, stellen }] in Leserichtung.
+  // Hängt ein Feld an mehreren Antworten, gehört es zu der, die am wenigsten anderes ändert. Gleich viele: nur, wenn sie zusammen auf einer Seite stehen („Nachname, Vorname“), sonst bleibt das Feld ohne Tipp
+  function aenderbar(o) {
+    var kern = function (k) { return o.felder ? k : k.replace(/=(ja|nein)$/, ''); }, l = o.fragen.map(function (y) { return { key: y.key, text: y.text, seite: JSON.stringify([(y.x || {}).seite, (y.x || {}).person]), k: (y.felder[o.key] || []).map(kern).filter(function (k, i, z) { return z.indexOf(k) === i; }), stellen: [] }; });
+    o.voll.map(kern).filter(function (k, i, z) { return z.indexOf(k) === i; }).forEach(function (k) {
+      var da = l.filter(function (y) { return y.k.indexOf(k) >= 0; }).sort(function (a, b) { return a.k.length - b.k.length; }), y = da[0]; if (!y || da.some(function (z) { return z.k.length === y.k.length && z.seite !== y.seite; })) return;
+      orte(o, k).forEach(function (w) { if (!w.unterschrift && o.belegt.indexOf(w) < 0 && !l.some(function (z) { return z.stellen.indexOf(w) >= 0; })) y.stellen.push(w); });
+    });
+    l.forEach(function (y) { y.stellen.sort(lage); }); return l.filter(function (y) { return y.stellen.length; }).sort(function (a, b) { return lage(a.stellen[0], b.stellen[0]); });
+  }
   function lage(a, b) { return a.seite - b.seite || (Math.abs(a.y - b.y) > 0.008 ? a.y - b.y : a.x - b.x); }
   // Alle Felder der Datei mit ihrer Lage auf der Seite
   function felderVon(doc) {
@@ -70,7 +80,7 @@ var FormularAnsicht = (function () {
         a.blaetter.forEach(function (b) { if (!w.length || w.some(function (y) { return y.seite === b.nr; })) return; var d = el('details', 'fs-mehr'); d.appendChild(el('summary', '', 'Seite ' + b.nr + ': Hinweise des Amts')); b.kasten.classList.add('fa-hinweis'); b.kasten.insertBefore(d, b.kasten.firstChild); d.appendChild(b.rahmen.parentNode.parentNode); d.addEventListener('toggle', function () { if (d.open) malen(a, b); }); });
         var alle = function () { a.blaetter.forEach(function (b) { if (b.nah || !a.sieht) malen(a, b); }); };
         if (typeof IntersectionObserver !== 'undefined') { a.sieht = new IntersectionObserver(function (l) { l.forEach(function (e) { var b = a.blaetter.filter(function (y) { return y.kasten === e.target; })[0]; b.nah = e.isIntersecting; if (b.nah) malen(a, b); else leeren(b); }); }, { rootMargin: '600px 0px' }); a.blaetter.forEach(function (b) { a.sieht.observe(b.kasten); }); } else alle();
-        return { widgets: w, marken: function (l, gehe) { if (a === offen) marken(a, l, gehe); }, groesser: function (an) { ziel.classList.toggle('fa-gross', an); alle(); } };
+        return { widgets: w, marken: function (l, gehe) { if (a === offen) marken(a, l, gehe); }, aendern: function (l, gehe) { if (a === offen) aendern(a, l, gehe); }, groesser: function (an) { ziel.classList.toggle('fa-gross', an); alle(); } };
       });
     });
   }
@@ -82,7 +92,15 @@ var FormularAnsicht = (function () {
       [['frage', 'Fehlt noch'], ['selbst', 'Das trägst du selbst ein'], ['hand', 'Das machst du von Hand']].forEach(function (g) { var t = hier.filter(function (e) { return e.art === g[0]; }); if (t.length) gruppe(b.liste, g[1], t, gehe && function (e) { gehe(e, b.nr); }); });
     });
   }
+  // Eingetragenes: Tipp aufs Feld öffnet die Frage dazu. Für Tastatur und Vorleser steht dasselbe als zugeklappte Liste unter der Seite
+  function aendern(a, l, gehe) {
+    a.blaetter.forEach(function (b) {
+      var hier = l.filter(function (e) { return e.stellen.some(function (w) { return w.seite === b.nr; }); }); if (!hier.length) return;
+      hier.forEach(function (e) { e.stellen.filter(function (w) { return w.seite === b.nr; }).forEach(function (w) { var s = el('span', 'fa-da'); s.setAttribute('aria-hidden', 'true'); s.title = 'Ändern: ' + e.text; s.setAttribute('data-fa-da', e.key); s.addEventListener('click', function () { gehe(e, b.nr); }); s.style.left = w.x * 100 + '%'; s.style.top = w.y * 100 + '%'; s.style.width = w.b * 100 + '%'; s.style.height = w.h * 100 + '%'; b.rahmen.insertBefore(s, b.rahmen.querySelector('.fa-stelle')); }); });
+      var d = el('details', 'fs-mehr fa-aendern'), u = el('ul', 'fa-punkte'); d.appendChild(el('summary', '', 'Eingetragenes ändern')); hier.forEach(function (e) { var z = el('li'), g = el('button', 'fa-wechsel', e.text); g.type = 'button'; g.setAttribute('data-fa-wechsel', e.key); g.addEventListener('click', function () { gehe(e, b.nr); }); z.appendChild(g); u.appendChild(z); }); d.appendChild(u); b.liste.appendChild(d);
+    });
+  }
   function gruppe(ziel, titel, l, gehe) { ziel.appendChild(el('p', 'fs-titel', titel)); var u = el('ul', 'fa-punkte'); l.forEach(function (e) { var z = el('li', 'fa-' + e.art); if (e.art === 'frage') z.setAttribute('data-fa-frage', e.key || e.text); if (e.nr) { z.setAttribute('data-fa-punkt', e.nr); z.appendChild(el('b', 'fa-nr', zeichen(e))); } if (gehe && e.art === 'frage') { var g = el('button', 'fa-gehe', e.text); g.type = 'button'; g.addEventListener('click', function () { gehe(e); }); z.appendChild(g); } else z.appendChild(el('span', '', e.text)); u.appendChild(z); }); ziel.appendChild(u); }
-  return { plan: plan, felderVon: felderVon, zeigen: zeigen, gruppe: gruppe, schliessen: schliessen, feldVon: function (q) { return FP().feldVon(q); } };
+  return { plan: plan, aenderbar: aenderbar, felderVon: felderVon, zeigen: zeigen, gruppe: gruppe, schliessen: schliessen, feldVon: function (q) { return FP().feldVon(q); } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FormularAnsicht;
