@@ -54,11 +54,9 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   if (APP) await ctx.addInitScript(() => { // App: Android-Ausgabe nach „Downloads“ nachgebildet
     window.Capacitor = { getPlatform: () => 'android', Plugins: { PdfAusgabe: { speichern: (o) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Uint8Array.from(atob(o.data), (c) => c.charCodeAt(0))])); a.download = o.name; document.body.appendChild(a); a.click(); a.remove(); return Promise.resolve({ ort: 'Download', name: o.name }); } } } };
   });
-  let netz = true; const draussen = [];
+  const draussen = []; // seit 30.12.2026 holt auch die Browser-Fassung hier nichts mehr aus dem Netz: jeder Abruf wird abgewiesen und gemeldet
   await ctx.route((u) => u.hostname !== '127.0.0.1' && /^https?:$/.test(u.protocol), (r) => {
-    const u = r.request().url(), m = /cdn\.jsdelivr\.net\/npm\/((?:@[^/]+\/)?[^/@]+)@[^/]+\/(.+)$/.exec(u); draussen.push(u);
-    if (!netz || !m) return r.abort();
-    return r.fulfill({ path: path.join(MOD, m[1], m[2]), headers: { 'access-control-allow-origin': '*' }, contentType: /\.js$/.test(u) ? 'text/javascript' : 'font/ttf' });
+    draussen.push(r.request().url()); return r.abort();
   });
   const p = await ctx.newPage(), err = [], csp = []; p.on('pageerror', (e) => err.push(e.message)); p.on('console', (m) => { if (/Content Security|integrity/i.test(m.text())) csp.push(m.text()); });
   const start = async () => { await p.goto('about:blank'); await p.goto(URL0); await p.waitForFunction(() => window.__solo && window.__solo.set && window.__solo.vgListe().length); };
@@ -130,7 +128,8 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   check('Je Formular ein Link zur Amtsseite', links.length === 5 && links.every((u) => /^https:\/\/www\.arbeitsagentur\.de\/datei\/[a-z0-9_-]+\.pdf$/.test(u)), links);
   await masse('Formulare holen'); 
   const waehle = async (l) => { await p.setInputFiles('#awDateien', l); await p.waitForFunction(() => !/geprüft …/.test(document.querySelector('#aw .aw-meldung').textContent) && document.querySelector('#aw .aw-meldung').textContent, null, { timeout: 60000 }); return p.textContent('#aw .aw-meldung'); };
-  if (!APP) { netz = false; check('Ohne Netz: klare Meldung', /Internet/.test(await waehle([PDF('a.pdf', amt.HA)]))); netz = true; }
+  const stoeren = (id) => p.evaluate((x) => { const e = document.getElementById(x); window.__heil = e.textContent; e.textContent = '['; }, id), heilen = (id) => p.evaluate((x) => { document.getElementById(x).textContent = window.__heil; }, id);
+  if (!APP) { await stoeren('solo-daten-pdflib'); check('Programm lädt nicht: klare Meldung', /nicht starten.*neu.*gespeichert/.test(await waehle([PDF('a.pdf', amt.HA)]))); await heilen('solo-daten-pdflib'); }
   const m1 = await waehle([PDF('antrag.pdf', amt.HA), PDF('benutzt.pdf', benutzt), PDF('fremd.pdf', fremd), PDF('kaputt.pdf', Buffer.from('kein pdf')), PDF('wep.pdf', amt.WEP)]);
   check('Erkannt wird nur der leere Vordruck, der Rest mit Grund abgelehnt', /4 Formulare fehlen/.test(m1) && /benutzt\.pdf“ ist schon ausgefüllt/.test(m1) && /fremd\.pdf“ kennt SoLo nicht/.test(m1) && /kaputt\.pdf“/.test(m1) && /nicht nötig: Anlage WEP/.test(m1) && (await p.locator('#aw .aw-holen li.da').count()) === 1, m1);
   await p.click('#awClose'); check('Zurück von der Formular-Seite: Paket', /Dein Antrag/.test(await h())); await p.click('#aw .aw-unten .aw-weiter');
@@ -215,11 +214,11 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   await p.click('#aw [data-aw-form="HA"] summary'); await p.click('#aw [data-aw-form="HA"] .aw-link'); await p.waitForSelector('#awDateien', { state: 'attached' }); let d3; const waehlt = () => p.setInputFiles('#awDateien', [PDF('HA.pdf', amt.HA)]);
   if (APP) [d3] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), waehlt()]);
   else {
-    await waehle([PDF('fremd.pdf', fremd)]); netz = false; await waehlt(); await p.waitForFunction(() => /geklappt/.test(document.querySelector('#aw .aw-meldung').textContent), null, { timeout: 60000 }); check('Schrift fehlt ohne Netz: Grund genannt', /besondere Buchstaben.*Internet/.test(await p.textContent('#aw .aw-meldung')), await p.textContent('#aw .aw-meldung')); netz = true;
+    await waehle([PDF('fremd.pdf', fremd)]); await stoeren('solo-daten-pdfschrift'); await waehlt(); await p.waitForFunction(() => /geklappt/.test(document.querySelector('#aw .aw-meldung').textContent), null, { timeout: 60000 }); check('Schrift lädt nicht: Grund genannt', /besondere Buchstaben.*nicht eintragen/.test(await p.textContent('#aw .aw-meldung')), await p.textContent('#aw .aw-meldung')); await heilen('solo-daten-pdfschrift');
     await p.click('#aw [data-aw-form="HA"] summary'); [d3] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#aw [data-aw-form="HA"] .aw-link')]);
   }
   check('„Łukasz“ steht im Formular', (await L.PDFDocument.load(fs.readFileSync(await d3.path()))).getForm().getTextField('txtfPersonVorname').getText() === 'Łukasz');
-  check(APP ? 'App: nichts aus dem Netz geladen' : 'Schrift nur bei Bedarf und mit Prüfsumme geladen', APP ? !draussen.length : draussen.some((u) => /NotoSans/.test(u)), draussen);
+  check('[pdf-dabei] nichts aus dem Netz geladen (App und Browser)', !draussen.length, draussen);
 
   // ===== Löschen =====
   await p.evaluate(() => window.__solo.loeschen(false)); await ruhe();

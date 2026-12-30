@@ -605,14 +605,16 @@ function render(opts = {}) {
   if (opts.native && antragswegCode) codeDateien['antragsweg.js'] = antragswegCode;
   // Modul erst bei Bedarf: App <meta name="solo-<name>" content="module/<name>.js">, Web gepackter Datenblock id="solo-daten-<name>"
   const spaeter = (name, code) => !code ? '' : opts.native ? '<meta name="solo-' + name + '" content="module/' + name + '.js">\n' :
-    '<script type="application/json" id="solo-daten-' + name + '">' + (() => { const roh = Buffer.from(code, 'utf8'); return JSON.stringify(['deflate-raw', roh.length, zlib.deflateRawSync(roh, { level: 9 }).toString('base64')]); })() + '</script>\n';
+    '<script type="application/json" id="solo-daten-' + name + '">' + (() => { const roh = Buffer.isBuffer(code) ? code : Buffer.from(code, 'utf8'); return JSON.stringify(['deflate-raw', roh.length, zlib.deflateRawSync(roh, { level: 9 }).toString('base64')]); })() + '</script>\n';
   // Übersetzungen des Antragswegs (src/antrag-sprache.js): eine Liste der deutschen Texte, je Sprache eine Liste in derselben Reihenfolge; geladen erst beim Öffnen
   const awt = antragswegCode ? antragsTexte(vari) : {};
   if (opts.native) Object.keys(awt).forEach((l) => { codeDateien['awt-' + l + '.js'] = 'AntragSprache.dazu(' + JSON.stringify(l) + ', ' + JSON.stringify(awt[l]).replace(/</g, '\\u003c') + ');\n'; });
   const awtTeile = opts.native ? (antragswegCode ? '<meta name="solo-awt" content="module">\n' : '') : Object.keys(awt).map((l) => spaeter('awt-' + l, JSON.stringify(awt[l]))).join('');
   // Repariertes pdf.js (tools/pdfjs-web.js) im Browser selbst ausliefern: gepackte Datenblöcke, src/app.js ladePdfjs() startet sie als blob-Adressen. In der App liegt es in www/pdfjs
   const pdfjsWeb = antragswegCode && !opts.native ? ['pdf.min', 'pdf.worker.min'].map((d) => spaeter(d === 'pdf.min' ? 'pdfjs' : 'pdfjs-worker', require('zlib').gunzipSync(fs.readFileSync(path.join(SRC, 'vendor', 'pdfjs', d + '.js.gz'))).toString('utf8'))).join('') : '';
-  const bloecke = spaeter('ausfuellhilfe', ausfuellhilfeCode) + spaeter('kontoauszug', kontoauszugCode) + spaeter('antragsweg', antragswegCode) + awtTeile + pdfjsWeb + (dabei && dabei.art === 'innen' ? Object.keys(dabei.dateien).map((d) => '<script type="application/json" id="solo-vordruck-' + d + '">"' + dabei.dateien[d].toString('base64') + '"</script>\n').join('') : '') + (sprachTeile.bloecke || '');
+  // PDF ausfüllen im Browser ohne Internet (30.12.2026): pdf-lib, bei besonderen Buchstaben fontkit und Noto Sans. Unveränderte npm-Dateien, Prüfsummen in test/test-sicherheit.js [pdf-dabei]
+  const pdfWeb = antragswegCode && !opts.native ? [['pdflib', 'pdf-lib.min.js'], ['fontkit', 'fontkit.umd.min.js'], ['pdfschrift', 'NotoSans_400Regular.ttf']].map(([n, d]) => spaeter(n, zlib.gunzipSync(fs.readFileSync(path.join(SRC, 'vendor', 'pdf', d + '.gz'))))).join('') : '';
+  const bloecke = spaeter('ausfuellhilfe', ausfuellhilfeCode) + spaeter('kontoauszug', kontoauszugCode) + spaeter('antragsweg', antragswegCode) + awtTeile + pdfjsWeb + pdfWeb + (dabei && dabei.art === 'innen' ? Object.keys(dabei.dateien).map((d) => '<script type="application/json" id="solo-vordruck-' + d + '">"' + dabei.dateien[d].toString('base64') + '"</script>\n').join('') : '') + (sprachTeile.bloecke || '');
   return { html: ohneKommentare(html) + (bloecke ? '\n' + bloecke : ''), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, datenDateien, codeDateien, ausfuellhilfeCode, kontoauszugCode, antragswegCode, vordruckDateien: dabei && dabei.art === 'daneben' ? dabei.dateien : null, variante: vari };
 }
 

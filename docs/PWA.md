@@ -21,7 +21,7 @@ Danach startet SoLo über das Startmenü, das Dock oder den Home-Bildschirm.
 
 **Daten:** Wie in der Web-Version bleiben alle Angaben im Browser auf diesem PC (verschlüsselt). Deinstallieren oder „Website-Daten löschen“ löscht sie. Mehrere Mitarbeitende an einem PC: je ein eigenes Benutzerkonto des Betriebssystems verwenden.
 
-**Ohne Internet:** Alles läuft offline, außer der Texterkennung von Fotos und dem Lesen von PDF-Dateien; diese laden wie in der Web-Version Programmteile von cdnjs/jsDelivr nach und brauchen dafür Internet.
+**Ohne Internet:** Alles läuft offline, außer der Texterkennung von Fotos; sie lädt wie in der Web-Version Programmteile von cdnjs/jsDelivr nach und braucht dafür Internet. PDF-Dateien lesen und ausfüllen geht ohne Internet (seit 30.12.2026).
 
 ## Was gebaut wird
 

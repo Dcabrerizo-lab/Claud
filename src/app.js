@@ -3052,6 +3052,8 @@
   var PDFJS_VER = '4.10.38', PDF_MAX_SEITEN = 12, pdfjsLaden = null;
   var PDFJS_SRI = { lib: 'sha384-z/XbAtvhBXJoK+yvYimnFuTCF6/2wTCDSIFD09/HtIfwFtvDKOMdAe5Z3wOChkmW', worker: 'sha384-vbNBYP03jHFPlgtK4qSXtazEmGfmpTWlSsfq9OiU20MroW/Q9TbaEXiM7PpeWg+6' };
   var TESS_SRI = 'sha512-mpQLT7yiRJ06RkhNTYhVnvvr3c71il3h+wEI16ICc+fnFHxrBRoJrMmDJ8iBY04+U/FgTj7xah5Vbltq5pg+aQ==';
+  // Gepackter Datenblock der Seite (scripts/build.js spaeter) → Bytes
+  function ausBlock(id) { var j = JSON.parse($(id).textContent), bin = atob(j[2]), z = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) z[i] = bin.charCodeAt(i); return SprachLaden.entpacke(z, j[1]); }
   function ladePdfjs() {
     if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
     if (pdfjsLaden) return pdfjsLaden;
@@ -3063,10 +3065,7 @@
       // SoLo Start im Browser: repariertes pdf.js liegt als gepackter Datenblock in der Seite (scripts/build.js, tools/pdfjs-web.js); nichts aus dem Netz.
       // Die Datei von jsDelivr füllt Vordrucke der Familienkasse falsch (scripts/pdfjs-xfa.js)
       if (!NATIVE && $('solo-daten-pdfjs') && $('solo-daten-pdfjs-worker')) {
-        var url = function (id) {
-          var j = JSON.parse($(id).textContent), bin = atob(j[2]), z = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) z[i] = bin.charCodeAt(i);
-          return URL.createObjectURL(new Blob([SprachLaden.entpacke(z, j[1])], { type: 'text/javascript' }));
-        };
+        var url = function (id) { return URL.createObjectURL(new Blob([ausBlock(id)], { type: 'text/javascript' })); };
         try {
           s.src = url('solo-daten-pdfjs');
           s.onload = function () { var P = window.pdfjsLib; if (!P) { weg(new Error('pdfjs')); return; } try { P.GlobalWorkerOptions.workerSrc = url('solo-daten-pdfjs-worker'); res(P); } catch (e) { weg(e); } };
@@ -6360,18 +6359,14 @@
     if (afhZiel) Ausfuellhilfe.einstieg(afhZiel);
   }
   // Antrag ausfüllen lassen (src/antragsweg-app.js, docs/AUSFUELLHILFE.md): Speicher je Vorgang, PDF-Werkzeug, Ausgabe. Nur SoLo Start.
-  // Browser: pdf-lib (MIT) und nur bei Bedarf fontkit (MIT) und Noto Sans (OFL) von jsDelivr mit Prüfsumme (am 25.12.2026 aus den npm-Dateien
-  // berechnet und mit den Dateien von jsDelivr verglichen, gleich); App: www/pdf.js und mitgelieferte Schrift, ohne Netz.
-  var AW_CDN = {
-    pdflib: ['https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', 'sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI', 'PDFLib'],
-    fontkit: ['https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js', 'sha384-2p6U+1mmqF10USehFeRiyG2ESG9FwIqN+jxULn5w9jjQIihSn9Pt13dVCn/Hawjn', 'fontkit'],
-    schrift: ['https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-sans@0.4.2/400Regular/NotoSans_400Regular.ttf', 'sha384-vGsL7WJCR/ohCuK3cVdWNI2hhL5CFlIIGTkIJfH2SzM29B+6MVXVDU72F6+T/AF5']
-  };
-  function awSkript(d) {
-    if (window[d[2]]) return Promise.resolve(window[d[2]]);
+  // Browser: pdf-lib (MIT) und nur bei Bedarf fontkit (MIT) und Noto Sans (OFL) liegen gepackt in der Seite (scripts/build.js, src/vendor/pdf), ohne Netz
+  // (30.12.2026, vorher von jsDelivr); App: www/pdf.js und mitgelieferte Schrift.
+  function awDaten(id) { return ausBlock('solo-daten-' + id); }
+  function awSkript(id, name) {
+    if (window[name]) return Promise.resolve(window[name]);
     return new Promise(function (res, rej) {
-      var s = document.createElement('script'); s.integrity = d[1]; s.crossOrigin = 'anonymous'; s.src = d[0];
-      s.onload = function () { if (window[d[2]]) res(window[d[2]]); else rej(new Error('laden')); };
+      var s = document.createElement('script'), u = URL.createObjectURL(new Blob([awDaten(id)], { type: 'text/javascript' })); s.src = u;
+      s.onload = function () { URL.revokeObjectURL(u); if (window[name]) res(window[name]); else rej(new Error('laden')); };
       s.onerror = function () { s.remove(); rej(new Error('laden')); };
       document.head.appendChild(s);
     });
@@ -6488,11 +6483,11 @@
           try { e.scrollIntoView({ block: 'center' }); } catch (x) { e.scrollIntoView(); } e.focus({ preventScroll: true });
         }
       },
-      lib: function () { return NATIVE ? loadPdfLib().then(function (L) { return L.pdfLib; }) : awSkript(AW_CDN.pdflib); },
+      lib: function () { return NATIVE ? loadPdfLib().then(function (L) { return L.pdfLib; }) : awSkript('pdflib', 'PDFLib'); },
       schrift: function () {
         var datei = function (r) { if (!r.ok) throw new Error('laden'); return r.arrayBuffer(); };
         if (NATIVE) return Promise.all([loadPdfLib(), fetch('fonts/pdf/NotoSans-Regular.ttf').then(datei)]).then(function (x) { return { fontkit: x[0].fontkit, schrift: new Uint8Array(x[1]) }; });
-        return Promise.all([awSkript(AW_CDN.fontkit), geprueftLaden(AW_CDN.schrift)]).then(function (x) { return { fontkit: x[0], schrift: new Uint8Array(x[1]) }; });
+        return awSkript('fontkit', 'fontkit').then(function (f) { return { fontkit: f, schrift: awDaten('pdfschrift') }; });
       },
       ausgeben: awAusgeben, pdfjs: ladePdfjs, drucken: awDrucken, vorab: vorabBrief, laeuft: vorabLaeuft,
       // Absender aller Schreiben aus dem Antrag (Regeln: src/akte.js absenderAbgleich; Fund der Prozesskette [kette-antraege], 25.12.2026)
