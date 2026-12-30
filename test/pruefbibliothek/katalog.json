@@ -10336,6 +10336,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "an-aenderung-wartet",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Geänderte Antwort ohne „Weiter“: vor dem Erstellen und vor dem kurzen Brief fragt SoLo, auch nach dem Neuöffnen; nach einem Umzug nie die alte Anschrift oder das alte Amt im Brief [aenderung-wartet]",
+   "herkunft": "Laientest und Opus-Prüfung 30.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-wartet-app.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "rr-formulare-einstieg",
    "bereich": "Rechnen/Recht",
    "pruefung": "Kasten oben im Ergebnis: ein Hauptknopf „Formulare jetzt ansehen“; „Als Erstes: …“ entfällt nur, wenn es die Überschrift wiederholt, nie wenn es eine andere Leistung nennt [formulare-einstieg]",

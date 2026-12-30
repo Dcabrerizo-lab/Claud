@@ -21,13 +21,13 @@ var FragenHauptantrag = (function () {
     gilt.forEach(function (x) { var o = x[0], k = x[1], v = o._auto[k]; if (x[2]) return; if (o[k] === v) delete o[k]; if (o.jn && o.jn[k] === v) delete o.jn[k]; delete o._auto[k]; if (!Object.keys(o._auto).length) delete o._auto; }); return a;
   }
   function dazu(a, tag) { var l = A().formulare(a, tag).filter(function (x) { return !KENNT.test(x.vordruck); }), N = AN(); return N && N.uh2Liste ? N.uh2Liste(a, l, tag) : l; }
-  function dazuText(r, k) { var t = r.split(':'), p = ((k.a || {}).personen || [])[+t[1]] || {}, wer = String(p.vor || '').trim(); return t[1] === 'M' ? 'Für Mitbewohner: Frag das Jobcenter, welche Anlage nötig ist' : 'Dieses Formular brauchst du auch: ' + (W().ZUSATZ[t[0]] || t[0]) + (wer ? ' (' + wer + ')' : '') + (t[2] ? ', nur ' + t.slice(2).join(':') : '') + '. Du bekommst es beim Jobcenter.'; }
+  function dazuText(r, k) { var t = r.split(':'), p = ((k.a || {}).personen || [])[+t[1]] || {}, wer = String(p.vor || '').trim(), was = [W().ZUSATZ[t[0]] || t[0]].concat(wer ? ['(' + wer + ')'] : []).join(' '); if (t[2]) was += ', nur ' + t.slice(2).join(':'); return t[1] === 'M' ? 'Für Mitbewohner: Frag das Jobcenter, welche Anlage nötig ist' : 'Dieses Formular brauchst du auch: ' + was + '. Du bekommst es beim Jobcenter.'; }
   var MODUL = {
     FASSUNGEN: [], fehlende: function (a, tag, privat) { return A().fehlende(a, tag, privat || null); },
     formulare: function (a, tag) { return A().formulare(a, tag).filter(function (x) { return KENNT.test(x.vordruck); }).map(function (x) { return { vordruck: x.vordruck, person: x.person || 0 }; }); },
     eintraege: function (a, privat, tag, f) { return A().eintraege(a, f.vordruck, f.person || 0, tag).concat(A().privatEintraege(a, privat, f.vordruck, f.person || 0, tag)); },
     // Formulare, die SoLo hier nicht füllt (Anlage MEB, UH1 …): einmal beim Hauptantrag nennen, wie „Diese Formulare brauchst du auch“ im Antrag (Laientest 30.12.2026, Test [formulare-dazu])
-    vonHand: function (a, privat, tag, f) { var l = A().vonHand(a, f.vordruck, f.person || 0, tag, privat); return f.vordruck !== 'HA' || f.person ? l : l.concat(dazu(a, tag).map(function (x) { return 'dazu:' + x.vordruck + ':' + (x.mitbewohner ? 'M' : x.person || 0) + (x.vielleicht ? ':' + x.vielleicht : ''); })); }
+    vonHand: function (a, privat, tag, f) { var l = A().vonHand(a, f.vordruck, f.person || 0, tag, privat); return f.vordruck !== 'HA' || f.person ? l : l.concat(dazu(a, tag).map(function (x) { return ['dazu', x.vordruck, x.mitbewohner ? 'M' : x.person || 0].concat(x.vielleicht || []).join(':'); })); }
   };
   var modul = function () { return MODUL; };
 
