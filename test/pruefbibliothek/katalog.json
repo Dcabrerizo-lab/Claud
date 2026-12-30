@@ -10189,7 +10189,8 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-formular-aendern.js"
+    "test/test-formular-aendern.js",
+    "test/test-formular-aendern-weg.js"
    ],
    "fassungen": [
     "start"

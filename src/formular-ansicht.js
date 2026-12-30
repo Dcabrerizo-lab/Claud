@@ -35,11 +35,11 @@ var FormularAnsicht = (function () {
     mit.forEach(function (e, i) { e.nr = i + 1; }); ohne.forEach(function (e) { e.nr = e.mit ? e.mit.nr || 0 : 0; e.woanders = !e.nr && !!e.auch && !e.hier; }); return mit.concat(ohne);
   }
   // Eingetragenes zum Antippen: o = { key, fragen: [{ key, text, felder }] (FormularStellen mit fragen), voll, felder, widgets, belegt: [Widget] } → [{ key, text, stellen }] in Leserichtung.
-  // Hängt ein Feld an mehreren Antworten, gehört es zu der, die am wenigsten anderes ändert; ein Feld ohne eindeutige Frage bleibt ohne Tipp
+  // Hängt ein Feld an mehreren Antworten, gehört es zu der, die am wenigsten anderes ändert. Gleich viele: nur, wenn sie zusammen auf einer Seite stehen („Nachname, Vorname“), sonst bleibt das Feld ohne Tipp
   function aenderbar(o) {
-    var kern = function (k) { return o.felder ? k : k.replace(/=(ja|nein)$/, ''); }, l = o.fragen.map(function (y) { return { key: y.key, text: y.text, k: (y.felder[o.key] || []).map(kern).filter(function (k, i, z) { return z.indexOf(k) === i; }), stellen: [] }; });
+    var kern = function (k) { return o.felder ? k : k.replace(/=(ja|nein)$/, ''); }, l = o.fragen.map(function (y) { return { key: y.key, text: y.text, seite: JSON.stringify([(y.x || {}).seite, (y.x || {}).person]), k: (y.felder[o.key] || []).map(kern).filter(function (k, i, z) { return z.indexOf(k) === i; }), stellen: [] }; });
     o.voll.map(kern).filter(function (k, i, z) { return z.indexOf(k) === i; }).forEach(function (k) {
-      var da = l.filter(function (y) { return y.k.indexOf(k) >= 0; }).sort(function (a, b) { return a.k.length - b.k.length; }), y = da[0]; if (!y || (da[1] && da[1].k.length === y.k.length)) return;
+      var da = l.filter(function (y) { return y.k.indexOf(k) >= 0; }).sort(function (a, b) { return a.k.length - b.k.length; }), y = da[0]; if (!y || da.some(function (z) { return z.k.length === y.k.length && z.seite !== y.seite; })) return;
       orte(o, k).forEach(function (w) { if (!w.unterschrift && o.belegt.indexOf(w) < 0 && !l.some(function (z) { return z.stellen.indexOf(w) >= 0; })) y.stellen.push(w); });
     });
     l.forEach(function (y) { y.stellen.sort(lage); }); return l.filter(function (y) { return y.stellen.length; }).sort(function (a, b) { return lage(a.stellen[0], b.stellen[0]); });

@@ -51,13 +51,19 @@ var FormularStellen = (function () {
     return { offen: aus, schritt: function () { if (nr >= aufgaben.length) return true; aufgaben[nr++](); return false; } };
   }
   // Schon beantwortete Fragen (o.fragen: [{ key, x }]): Welche Felder ändern sich, wenn die Antwort anders lautet oder fehlt? Zum Antippen und Ändern (Auftrag David 28.12.2026, Stufe 3). Eingetragen wird auch hier nichts
+  // Ein Text gehört nur zu der Frage, deren andere Antwort einen anderen Text hineinschreibt; dass er verschwindet, beweist nichts (Vorfragen). Konto, Nummern und Geschlecht kommen nie von einer Frage hier: ohne Tipp (Prüfer-Fund 30.12.2026)
+  // Andere Fassungen einer Liste: in jeder Zeile je Angabe ein anderer Wert
+  function zeilenAnders(q, k, v) {
+    var l = []; if (q.art !== 'liste' || !Array.isArray(v)) return l; v.slice(0, 4).forEach(function (z, i) { Object.keys(q.felder || {}).forEach(function (f) { if (!da(z[f])) return; var kk = Object.assign({}, k, { eintrag: z }), m; try { m = /^(ag)?plz$/i.test(f) ? ['91054', '80331'] : moeglich(q.felder[f], kk); } catch (_) { return; } m.filter(function (x) { return JSON.stringify(x) !== JSON.stringify(z[f]); }).slice(0, 3).forEach(function (x) { var n = v.map(function (y) { return Object.assign({}, y); }); n[i][f] = x; l.push(n); }); }); }); return l;
+  }
   function beantwortete(o) {
-    var r = { T: o.T, N: o.N || V().fuer(o.T), tabellen: o.tabellen || [] }, e = mit(o.e), nr = 0, aufgaben = []; P().offen(r, e); var basis = P().eintraege(r, e), aus = o.fragen.map(function (y) { return { key: y.key, x: y.x, felder: {} }; });
+    var r = { T: o.T, N: o.N || V().fuer(o.T), tabellen: o.tabellen || [] }, e = mit(o.e), nr = 0, aufgaben = []; P().offen(r, e); var basis = P().eintraege(r, e), ohne = P().eintraege(r, Object.assign(mit(e), { privat: { personen: {} } })), eigen = function (f, k) { return !ohne[f] || ohne[f].feld[k] !== basis[f].feld[k]; }, aus = o.fragen.map(function (y) { return { key: y.key, x: y.x, felder: {} }; });
     aus.forEach(function (y) {
-      var q = P().frage(r.T, y.x, r.tabellen), w = []; if (!q || !q.setz || !q.lies || q.art === 'stand') return; try { var k = P().kontext(mit(e), y.x), v = q.lies(k); w = [Array.isArray(v) ? [] : ''].concat(moeglich(q, k)).filter(function (z) { return JSON.stringify(z) !== JSON.stringify(v); }); } catch (_) { return; }
+      var q = P().frage(r.T, y.x, r.tabellen), w = []; if (!q || !q.setz || !q.lies || q.art === 'stand') return; try { var k = P().kontext(mit(e), y.x), v = q.lies(k); w = [Array.isArray(v) ? [] : ''].concat(moeglich(q, k), zeilenAnders(q, k, v), q.art === 'text' && da(v) ? [v + ' Zzyx'] : []).filter(function (z) { return JSON.stringify(z) !== JSON.stringify(v); }); } catch (_) { return; }
+      var ja = /^(jn|mehr|person)$/.test(q.art); // Ja/Nein und Ankreuzen schreiben keine Texte; sie verschieben höchstens, wer in welcher Zeile steht
       w.forEach(function (v) { aufgaben.push(function () {
         var e1 = mit(e), neu; try { P().antworten(r, e1, y.x, v); if (!geht(r, e1)) return; neu = P().eintraege(r, e1); } catch (_) { return; }
-        Object.keys(basis).forEach(function (f) { if (!neu[f]) return; var b = basis[f].feld, n = neu[f].feld, t = y.felder[f] || []; Object.keys(b).forEach(function (k) { if (b[k] !== n[k] && t.indexOf(k) < 0) t.push(k); }); if (t.length) y.felder[f] = t; });
+        Object.keys(basis).forEach(function (f) { if (!neu[f]) return; var b = basis[f].feld, n = neu[f].feld, t = y.felder[f] || []; Object.keys(b).forEach(function (k) { if (b[k] !== n[k] && t.indexOf(k) < 0 && !eigen(f, k) && (b[k] === 'X' || (!ja && da(n[k])))) t.push(k); }); if (t.length) y.felder[f] = t; });
       }); });
     });
     return { offen: aus, schritt: function () { if (nr >= aufgaben.length) return true; aufgaben[nr++](); return false; } };
