@@ -50,9 +50,11 @@ var FormulareSeite = (function () {
   function wennFertig(fn) { if (stand.fertig) fn(); else stand.dann = fn; }
 
   // ---------- Übersicht ----------
-  function kopfzeile(t, unter) { box.textContent = ''; box.removeAttribute('data-fa'); box.removeAttribute('data-fa-da'); box.className = FS; var u = el('h2', '', t); u.tabIndex = -1; box.appendChild(u); if (unter) box.appendChild(el('p', 'aw-klein', unter)); return u; }
+  // Die Übersicht rechnet noch, wenn „Zurück“ die alte Stelle einsetzt: Solange bleibt sie so hoch wie vorher, sonst landet man auf langsamen Geräten oben (Fund 30.12.2026, Lauf 52760468214)
+  var hoehe = 0;
+  function kopfzeile(t, unter) { box.style.minHeight = ''; box.textContent = ''; box.removeAttribute('data-fa'); box.removeAttribute('data-fa-da'); box.className = FS; var u = el('h2', '', t); u.tabIndex = -1; box.appendChild(u); if (unter) box.appendChild(el('p', 'aw-klein', unter)); return u; }
   function uebersicht(fokus) {
-    von = null; if (h.felder) FormularAnsicht.schliessen(); seite = 'uebersicht'; var u = kopfzeile('Deine Formulare'); if (!wahl.length && !h.ids.length && !h.moeglich.length) { box.appendChild(el('p', '', 'Noch kein Antrag passt zu deinen Angaben.')); return; }
+    von = null; if (h.felder) FormularAnsicht.schliessen(); seite = 'uebersicht'; var u = kopfzeile('Deine Formulare'); if (hoehe) box.style.minHeight = hoehe + 'px'; if (!wahl.length && !h.ids.length && !h.moeglich.length) { box.appendChild(el('p', '', 'Noch kein Antrag passt zu deinen Angaben.')); return; }
     if (h.netz === 'holt') { var qu = el('p', 'aw-klein fs-quelle'); qu.hidden = true; box.appendChild(qu); } var liste = el('div', 'fs-liste'); box.appendChild(liste); h.ids.forEach(function (id) { liste.appendChild(zeile(id)); });
     if (h.moeglich.length) { var d = el('details', 'aw-mehr'); d.open = h.moeglich.some(function (id) { return wahl.indexOf(id) >= 0 || LEBEN.test(id); }); d.appendChild(el('summary', '', 'Auch möglich (' + h.moeglich.length + ')')); h.moeglich.forEach(function (id) { d.appendChild(zeile(id)); }); box.appendChild(d); }
     var su = el('p', 'aw-klein'); su.setAttribute('data-fs', 'summe'); su.hidden = true; box.appendChild(su); var m = el('p', 'aw-meldung'); m.setAttribute('role', 'status'); box.appendChild(m); var k = el('div', 'aw-unten'); k.setAttribute('data-fs', 'knoepfe'); box.appendChild(k);
@@ -73,7 +75,7 @@ var FormulareSeite = (function () {
     l.appendChild(c); l.appendChild(el('b', '', h.name(id))); w.appendChild(l); var s = el('div', 'fs-stand'); w.appendChild(s); return w;
   }
   function zeilenNeu() {
-    if (!box || seite !== 'uebersicht') return; [].slice.call(box.querySelectorAll('[data-fs-antrag]')).forEach(function (w) { var id = w.getAttribute('data-fs-antrag'), s = w.querySelector('.fs-stand'), d = s.querySelector('details'), auf = !!d && d.open; s.textContent = ''; standZeigen(s, id, auf); }); quelleZeigen(); knoepfe();
+    if (!box || seite !== 'uebersicht') return; [].slice.call(box.querySelectorAll('[data-fs-antrag]')).forEach(function (w) { var id = w.getAttribute('data-fs-antrag'), s = w.querySelector('.fs-stand'), d = s.querySelector('details'), auf = !!d && d.open; s.textContent = ''; standZeigen(s, id, auf); }); quelleZeigen(); knoepfe(); if (stand.fertig) { box.style.minHeight = ''; hoehe = box.offsetHeight || 0; }
   }
   // Eine Zählung überall: Angaben = Fragen dieses Antrags, beantwortet (da) oder offen. Was SoLo nie fragt (Unterschrift, Datum …), steht getrennt unter „Das machst du von Hand“
   function daText(o) { return o.da && o.da.length ? o.da.length + ' von ' + (o.da.length + o.offen) + ' Angaben sind da' : ''; }

@@ -1590,6 +1590,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Themen links im Antrag: kein Name doppelt; ein Tippen vor „Weiter“ öffnet das Thema oder sagt, was fehlt; keine Antwort geht verloren (Fund 28.12.2026) | ✓ | `themen-links` |
 | Hauptantrag fragt nach, wenn ein anderer Antrag etwas anderes sagt; beide Wege lösen es (Fund 28.12.2026) | ✓ | `ha-abgleich` |
 | „Formular ansehen“: Nummern an den richtigen Feldern, Steuer-ID und IBAN als „trägst du selbst ein“ erkennbar, Schalter aus geht (28.12.2026) | ✓ | `formular-ansicht` |
+| „Deine Formulare“: Zurück landet sofort an derselben Stelle, auch wenn ein langsames Gerät noch rechnet (30.12.2026) | ✓ | `formulare-sofort` |
 | „Formular ansehen“: „Größer“ verzerrt nicht; Tippen auf einen Punkt oder eine Nummer führt zur Frage und zurück an dieselbe Stelle, auch mit der Zurück-Taste; ohne Netz klarer Satz und „Noch einmal versuchen“ (28.12.2026) | ✓ | `formular-ansicht` |
 | „Formular ansehen“: Eingetragenes antippen öffnet genau die Frage, von der die Angabe kommt, mit der Antwort darin; „Weiter“ führt zurück zum selben Formular. Hängt ein Feld an mehreren Fragen gleich stark, lässt es sich nicht antippen. Konto, Nummern und Geschlecht: kein Tipp. Geänderte Ankreuzliste ohne „Weiter“ verlassen: SoLo fragt „Änderung übernehmen?“, nie steht still das alte Kreuz da (30.12.2026) | ✓ | `formular-aendern` |
 | Leere Formulare in der App: Oben steht vorher, von welchen Seiten SoLo holt; kommt ein Formular verspätet, springt nichts dazwischen (28.12.2026) | ✓ | `formulare-sofort` |
