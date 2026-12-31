@@ -191,7 +191,7 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   // Speicher voll: nie „Alles ist gespeichert“
   await p.waitForFunction(() => /Alles ist gespeichert/.test(document.querySelector('#aw .aw-stand').textContent));
   await p.evaluate(() => { window.__setz = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new Error('QuotaExceededError'); }; });
-  await p.click('#aw >> text="← Angaben ändern"'); await fi('vor', 'Miranda');
+  await p.click('#aw >> text="← Angaben ändern"'); await p.click('#aw [data-aw-thema="haushalt"]'); await fi('vor', 'Miranda');
   check('Speicher voll: ehrliche Meldung', await p.waitForFunction(() => /ließen sich nicht speichern/.test(document.querySelector('#aw .aw-stand').textContent), null, { timeout: 8000 }).then(() => true, () => false));
   await p.evaluate(() => { Storage.prototype.setItem = window.__setz; }); await fi('vor', 'Mira');
   check('Wieder Platz: „Alles ist gespeichert“', await p.waitForFunction(() => /Alles ist gespeichert/.test(document.querySelector('#aw .aw-stand').textContent), null, { timeout: 8000 }).then(() => true, () => false));

@@ -10355,6 +10355,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "an-angaben-aendern",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Jobcenter-Antrag, „← Angaben ändern“: jedes Thema steht zur Wahl, öffnet seine Seite und führt ohne Umweg zurück; Geändertes ist gespeichert [aendern-auswahl]",
+   "herkunft": "Laientest an der fertigen Datei 31.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-angaben-aendern.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "rr-formulare-einstieg",
    "bereich": "Rechnen/Recht",
    "pruefung": "Kasten oben im Ergebnis: ein Hauptknopf „Formulare jetzt ansehen“; „Als Erstes: …“ entfällt nur, wenn es die Überschrift wiederholt, nie wenn es eine andere Leistung nennt [formulare-einstieg]",

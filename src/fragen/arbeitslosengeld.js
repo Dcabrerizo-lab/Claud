@@ -18,7 +18,7 @@ var FragenArbeitslosengeld = (function () {
     personGewechselt: PST.frage(),
     wer: { art: 'wahl', text: 'Für wen ist das Arbeitslosengeld?', hilfe: 'Jede Person stellt ihren eigenen Antrag.', wahl: function (k) { return M().erwachsene(k.a, k.tag).map(function (x) { return [x.p.id, x.i ? txt(x.p.vor) || 'Person ohne Namen' : 'Für mich']; }); },
       lies: function (k) { return (k.a.al || {}).wer; }, setz: function (k, v) { (k.a.al = k.a.al || {}).wer = v; } },
-    stand: { art: 'stand', ersteMalStill: true, text: 'Stimmen diese Angaben noch?', hilfe: 'Sie sind aus einem früheren Monat. Ändere, was nicht mehr stimmt.', zeigt: zeigt, aendern: function (k) { return zeigt(k).map(function (z) { return z[2]; }); }, lies: function (k) { return ((k.p || {}).al || {}).stand; }, setz: function (k) { M().bestaetige(k.a, k.tag, k.i); } },
+    stand: { art: 'stand', ersteMalStill: true, text: 'Stimmen diese Angaben noch?', hilfe: 'Ändere, was nicht mehr stimmt.', zeigt: zeigt, aendern: function (k) { return zeigt(k).map(function (z) { return z[2]; }); }, lies: function (k) { return ((k.p || {}).al || {}).stand; }, setz: function (k) { M().bestaetige(k.a, k.tag, k.i); } },
 
     // ---------- Ende der Arbeit ----------
     zuletzt: feld('zuletzt', { art: 'wahl', text: je('Was endet gerade oder ist zuletzt zu Ende gegangen?', 'Was endet bei {n} gerade oder ist zuletzt zu Ende gegangen?'), hilfe: 'Wir zeigen dir danach, bis wann du dich melden musst.',

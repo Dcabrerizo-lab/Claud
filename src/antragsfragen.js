@@ -451,7 +451,11 @@ var Antragsfragen = (function () {
   }
   // Mehr als fünf Fragen: gleichmäßig teilen (6 → 3 und 3)
   function schritt(n) { return Math.ceil(n / Math.ceil(n / MAX)); }
+  // Straße, Hausnummer, Postleitzahl und Ort einzeln (ein Antrag) und dieselben in „Wo wohnt ihr?“ (ein anderer): nie zweimal auf einer Seite, sonst bleibt beim Ändern unten die alte Anschrift stehen (Laientest 31.12.2026, Test [anschrift-einmal])
+  // getippt: Frage, die die Person angetippt hat; ist es ein einzelnes Feld, bleibt es und die ganze Anschrift fällt weg
+  function ohneDoppelte(l, getippt) { var einzeln = function (e) { return e.x.seite === 'person' && /^(str|nr|plz|ort)$/.test(e.x.id); }; if (getippt && einzeln(getippt)) return l.filter(function (e) { return !(e.x.id === 'anschrift' && anschrift(e.x) && (e.x.person || 0) === (getippt.x.person || 0)); }); var ganz = l.filter(function (e) { return e.x.id === 'anschrift' && anschrift(e.x); }).map(function (e) { return e.x.person || 0; }); return !ganz.length ? l : l.filter(function (e) { return !(einzeln(e) && ganz.indexOf(e.x.person || 0) >= 0); }); }
   function fragenSeite(l0, danach) {
+    l0 = ohneDoppelte(l0);
     var e = l0[0], l = l0.filter(function (y) { return y.seite === e.seite; }), n = schritt(l.length); if (kindFehlt(e)) return { art: 'haushalt', kind: true, t: e.T };
     return { art: e.q && e.q.art === 'stand' ? 'stand' : 'fragen', schluessel: e.seite, seiten: [e.seite], liste: l.slice(0, n), rest: l.slice(n).concat(l0.filter(function (y) { return y.seite !== e.seite; })), bekannt: l.map(function (y) { return y.key; }), danach: danach };
   }
@@ -940,7 +944,7 @@ var e = umgebung(T), N = V().fuer(T), l = gruppen(angaben(T)).reduce(function (l
   }
   // Seite mit dieser Frage öffnen: offene Fragen derselben Seite zusammen, sonst die beantworteten; höchstens fünf
   function bearbeiten(key) {
-    var z = zeilenAlt.filter(function (x) { return x.key === key; })[0]; if (!z) return false; var l = zeilenAlt.filter(function (x) { return x.e.seite === z.e.seite && x.offen === z.offen; }).map(function (x) { return x.e; }), n = schritt(l.length), i = Math.floor(l.indexOf(z.e) / n) * n; delete weg[z.key];
+    var z = zeilenAlt.filter(function (x) { return x.key === key; })[0]; if (!z) return false; var l = zeilenAlt.filter(function (x) { return x.e.seite === z.e.seite && x.offen === z.offen; }).map(function (x) { return x.e; }); l = ohneDoppelte(l, z.e); var n = schritt(l.length), i = Math.floor(l.indexOf(z.e) / n) * n; delete weg[z.key];
     var s = fragenSeite(l.slice(i, i + n)); if (!z.offen && s.bekannt) s.bekannt = zeilenAlt.filter(function (x) { return x.e.seite === z.e.seite; }).map(function (x) { return x.key; }); // Ändern: andere offene Fragen der Seite nicht dazwischenschieben, nur neue Folgefragen
     gehe(s); return true;
   }

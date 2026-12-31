@@ -1601,6 +1601,8 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Geänderte Antwort ohne „Weiter“: vor dem Erstellen fragt SoLo „Änderung übernehmen?“, auch nach dem Neuöffnen der App | ✓ | `aenderung-wartet` |
 | „Deine Formulare“ unterbrochen: Weitermachen führt zur selben Frage derselben Auswahl, von der Übersicht zur Übersicht | ✓ | `spaeter-formulare` |
 | Falsche IBAN oder Nummer: „Fertig“ schließt nicht still, der Hinweis steht am Feld | ✓ | `konto-falsch` |
+| Jobcenter-Antrag: „Angaben ändern“ am Schluss zeigt alle Themen zur Auswahl, nach „Weiter“ ist man wieder am Schluss | ✓ | `aendern-auswahl` |
+| Anschrift ändern, wenn mehrere Anträge sie brauchen: Straße, Hausnummer, Postleitzahl und Ort stehen nur einmal da | ✓ | `anschrift-einmal` |
 | Neuer Bescheid nach einem Widerspruch: gilt als neuer Bescheid, nicht als „Das läuft schon“ | ✓ | `ohne-bescheid` |
 | Ergebnis: kein doppelter Satz unter dem Hauptknopf, andere Leistung bleibt genannt (28.12.2026) | ✓ | `formulare-einstieg` |
 | Arbeitslosengeld: Meldefristen stehen im Blatt, auch wenn „Für wen?“ oder „gemeldet?“ offen oder veraltet ist (28.12.2026) | ✓ | `algantrag` |
