@@ -25,7 +25,7 @@
    "gemeldet": "Nachprüfung der Anträge",
    "was": "Andere Person auf derselben Karte: Konto, Steuer-ID und Antworten der vorigen blieben stehen",
    "fehlerart": "Falsche Person",
-   "beleg": "test/test-andere-person.js",
+   "beleg": "test/test-andere-person.js, test/test-besitz-wechsel.js",
    "nachgestellt": "person"
   },
   {

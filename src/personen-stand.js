@@ -43,8 +43,8 @@ var PersonenStand = (function () {
   // Jeder Teil einzeln: Leeres wird nachgefüllt, Berichtigtes übernommen; Fraglich bleibt beim alten Stand
   function fort(v, p) { var w = teile(p); return !v ? w : zweifel(v, p) ? v : w.map(function (t, i) { return t || (ohneName(v) ? '' : v[i]) || ''; }); }
   // Beim Auto steht „Wem gehört es?“ als Text. Wird ein Name nur berichtigt, zieht er dort mit, sonst nennt Anlage VM den alten (Laientest 31.12.2026, Test [auto-name]). Heißt noch jemand so, bleibt der Text
-  function autoName(a, id, alt, neu) {
-    if (!Array.isArray(a.autos) || !Array.isArray(alt) || ohneName(alt) || !txt(alt[0]) || !txt(neu[0])) return; var voll = function (t) { return txt(txt(t[0]) + ' ' + txt(t[1])); }, klein = function (v) { return txt(v).replace(/\s+/g, ' ').toLowerCase(); };
+  function autoName(a, id, alt, neu, gesagt) {
+    if (!Array.isArray(a.autos) || !Array.isArray(alt) || ohneName(alt) || !txt(alt[0]) || !txt(neu[0])) return; var d = A().datum(alt[2]), e = A().datum(neu[2]); if (!gesagt && d && e && d !== e && glatt(alt[1]) !== glatt(neu[1])) return; /* anderer Nachname und anderes Geburtsdatum: vielleicht jemand anderes mit gleichem Vornamen */ var voll = function (t) { return txt(txt(t[0]) + ' ' + txt(t[1])); }, klein = function (v) { return txt(v).replace(/\s+/g, ' ').toLowerCase(); };
     [[voll(alt), voll(neu)], [txt(alt[1]) + ', ' + txt(alt[0]), txt(neu[1]) + ', ' + txt(neu[0])], [txt(alt[0]), txt(neu[0])]].forEach(function (x, i) {
       if (x[0] === x[1] || (i < 2 && !txt(alt[1])) || (a.personen || []).some(function (p) { return p.id !== id && klein(i === 2 ? p.vor : voll(teile(p))) === klein(i === 2 ? alt[0] : voll(alt)); })) return;
       a.autos.forEach(function (z) { if (z && klein(z.wem) === klein(x[0])) z.wem = x[1]; });
@@ -89,7 +89,7 @@ var PersonenStand = (function () {
   function antworte(a, id, ja, zusatz, frage) {
     var p = (a.personen || []).filter(function (x) { return x.id === id; })[0], ps = a.personenStand = a.personenStand || {};
     if (!p) { Object.keys(ps).forEach(function (b) { if (b === 'karte' || fraglich(a, b, zusatz).indexOf(id) < 0) return; var s = ps[b]; if (ja) (s.anders = s.anders || {})[id] = true; else s.karten[id] = teile(alle(a, zusatz)[id]); }); return; }
-    if (!(ps.karte || {}).karten) kartenMerken(a); if (ja) anders(a, id); else { autoName(a, id, ps.karte.karten[id], teile(p)); ps.karte.karten[id] = teile(p); if (ps.karte.anders) delete ps.karte.anders[id]; if (ps.karte.alt) delete ps.karte.alt[id]; }
+    if (!(ps.karte || {}).karten) kartenMerken(a); if (ja) anders(a, id); else { autoName(a, id, ps.karte.karten[id], teile(p), true); ps.karte.karten[id] = teile(p); if (ps.karte.anders) delete ps.karte.anders[id]; if (ps.karte.alt) delete ps.karte.alt[id]; }
     if (ja) A().menschNeu(a, p); else A().menschGleich(p, frage); // gilt auch für Konto, Nummern, Arbeitsweg und Besitz
   }
   function anders(a, id) { Object.keys(a.personenStand || {}).forEach(function (b) { var s = a.personenStand[b]; (s.anders = s.anders || {})[id] = true; }); }

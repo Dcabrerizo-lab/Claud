@@ -10393,6 +10393,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "an-besitz-wechsel",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Andere Person auf derselben Karte: jede Art Besitz (Konto, Sparbuch …) der vorigen ist weg, auch nach erneutem „Ja“; Eigentum der anderen bleibt, Zurücknehmen holt alles zurück [besitz-wechsel]",
+   "herkunft": "Laientest an der fertigen Datei 31.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-besitz-wechsel.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "rr-formulare-einstieg",
    "bereich": "Rechnen/Recht",
    "pruefung": "Kasten oben im Ergebnis: ein Hauptknopf „Formulare jetzt ansehen“; „Als Erstes: …“ entfällt nur, wenn es die Überschrift wiederholt, nie wenn es eine andere Leistung nennt [formulare-einstieg]",

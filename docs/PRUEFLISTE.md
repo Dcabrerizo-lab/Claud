@@ -1603,6 +1603,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Falsche IBAN oder Nummer: „Fertig“ schließt nicht still, der Hinweis steht am Feld | ✓ | `konto-falsch` |
 | Jobcenter-Antrag: „Angaben ändern“ am Schluss zeigt alle Themen zur Auswahl, nach „Weiter“ ist man wieder am Schluss | ✓ | `aendern-auswahl` |
 | Name nur berichtigt: „Wem gehört es?“ beim Auto nennt den neuen Namen, auch in Anlage VM | ✓ | `auto-name` |
+| Andere Person auf derselben Karte: Konto, Sparbuch und anderer Besitz der vorigen kommen auch nach „Ja“ nicht wieder | ✓ | `besitz-wechsel` |
 | Unterhaltsvorschuss, anderer Elternteil unbekannt: ein vorher eingetippter Name steht nicht mehr daneben | ✓ | `elternteil-unbekannt` |
 | Anschrift ändern, wenn mehrere Anträge sie brauchen: Straße, Hausnummer, Postleitzahl und Ort stehen nur einmal da | ✓ | `anschrift-einmal` |
 | Neuer Bescheid nach einem Widerspruch: gilt als neuer Bescheid, nicht als „Das läuft schon“ | ✓ | `ohne-bescheid` |

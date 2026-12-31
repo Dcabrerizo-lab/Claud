@@ -522,7 +522,7 @@ var Antragsweg = (function () {
   function oeffnen(ziel, ctx, s) { aendern = false; c = ctx; box = ziel; lauf++; privat = c.privat ? JSON.parse(JSON.stringify(c.privat)) : null; if (!c.akte.personen || !c.akte.personen.length) Object.assign(c.akte, A().leer()); A().kennungen(c.akte); if (c.check && !(AN() && AN().hauptOffene(c.akte).length)) A().ausCheck(c.akte, c.check.state, c.check.person, c.check.teile, tag()); A().wohnungOhneMerker(c.akte); weg = null; if (AN()) AN().hauptAufraeumen(c.akte); einstieg = seite = s || naechste(); zeichnen('h'); }
   // Eine Seite zurück; false auf der ersten Seite und auf dem Paket (dann schließt die App das Blatt)
   function zurueck() {
-    if (!c || !box || seite === 'paket') return false; if (aendern) { seite = seite === 'auswahl' ? 'paket' : 'auswahl'; zeichnen('h'); return true; }
+    if (!c || !box || seite === 'paket') return false; if (aendern && !(AN() && AN().hauptOffene(c.akte).length) /* erst klären, wer es ist: sonst käme immer dieselbe Seite, dann schließt „Zurück“ wie bisher */) { seite = seite === 'auswahl' ? 'paket' : 'auswahl'; zeichnen('h'); return true; }
     if (seite === einstieg) return false; // hier kam die Person herein: „Zurück“ führt dorthin, woher sie kam, nicht auf eine Seite davor, die sie nie offen hatte (Fund 28.12.2026)
     var l = sichtbar().map(function (s) { return s[0]; }), i = l.indexOf(seite); if (i < 1) return false;
     seite = l[i - 1]; zeichnen('h'); return true;
