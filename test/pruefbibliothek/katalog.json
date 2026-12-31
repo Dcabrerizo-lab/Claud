@@ -10374,6 +10374,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "an-auto-name",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Name berichtigt: Der Eigentümer beim Auto (Text) zieht mit, Anlage VM nennt nie den alten Namen; Gegenproben andere Person, Gleichnamige, fremder Eigentümer [auto-name]",
+   "herkunft": "Laientest an der fertigen Datei 31.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-auto-name.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "rr-formulare-einstieg",
    "bereich": "Rechnen/Recht",
    "pruefung": "Kasten oben im Ergebnis: ein Hauptknopf „Formulare jetzt ansehen“; „Als Erstes: …“ entfällt nur, wenn es die Überschrift wiederholt, nie wenn es eine andere Leistung nennt [formulare-einstieg]",

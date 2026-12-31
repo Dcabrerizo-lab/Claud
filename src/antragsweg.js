@@ -431,7 +431,7 @@ var Antragsweg = (function () {
   // Freiwillig am Ende: spart das Eintragen von Hand. Falsch getippte Nummern erkennt SoLo an der Prüfziffer
   function ablage() { return { inhaber: privat.inhaber, iban: privat.iban, fuer: privat.fuer, personen: privat.personen }; }
   function privatKarte() {
-    var bl = blaetter(), k = el('details', 'aw-karte aw-privat'); k.appendChild(el('summary', '', 'Konto und Nummern auch eintragen lassen')); if (privat && privat.offen) k.open = true;
+    var gesagt = {}, bl = blaetter(), k = el('details', 'aw-karte aw-privat'); k.appendChild(el('summary', '', 'Konto und Nummern auch eintragen lassen')); if (privat && privat.offen) k.open = true;
     k.addEventListener('toggle', function () { if (privat) privat.offen = k.open; });
     k.appendChild(el('p', 'aw-klein', 'SoLo merkt sie sich verschlüsselt in deinem Ordner auf diesem Gerät, damit du sie für den nächsten Antrag nicht neu eingibst. Was du nicht zur Hand hast, lässt du leer.'));
     privat = privat || { personen: {} }; privat.personen = privat.personen || {};
@@ -457,7 +457,10 @@ var Antragsweg = (function () {
       Object.keys(PRTEXT).forEach(function (x) { var b = knopf('aw-chip', PRTEXT[x], function () { o.geschlecht = o.geschlecht === x ? '' : x; o.fuer = o.fuer || A().wer(p); merken(); [].slice.call(r.children).forEach(function (y) { y.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', String(o.geschlecht === x)); }); b.setAttribute('aria-pressed', String(o.geschlecht === x)); r.appendChild(b); });
       w.appendChild(r); k.appendChild(w);
     });
-    k.appendChild(knopf('aw-chip', 'Übernehmen', function () { privat.offen = false; zeichnen('h'); }));
+    k.appendChild(knopf('aw-chip', 'Übernehmen', function () {
+      // Falsche Nummer: erst am Feld zeigen, der zweite Tipp klappt zu; ins Formular kommt sie nie (Laientest 31.12.2026, Test [konto-falsch])
+      [].slice.call(k.querySelectorAll('input[data-aw-privat]')).forEach(function (y) { y.dispatchEvent(new window.Event('change')); }); var falsch = [].slice.call(k.querySelectorAll('.fehlt input')).filter(function (y) { return gesagt[y.id] !== y.value; })[0]; if (falsch) { gesagt[falsch.id] = falsch.value; falsch.focus(); return; }
+      privat.offen = false; zeichnen('h'); }));
     k.appendChild(knopf('aw-link', 'Konto und Nummern löschen', function () { if (this.textContent !== 'Wirklich löschen?') { this.textContent = 'Wirklich löschen?'; return; } privat = null; if (c.speichernPrivat) c.speichernPrivat(null); zeichnen('h'); })); return k;
   }
   // „← Angaben ändern“ am Schluss: alle Themen zum Antippen. Vorher ging es immer auf die erste Seite, und „Weiter“ sprang gleich zurück zum Schluss: An die Miete kam man nur mit zehnmal „Später“

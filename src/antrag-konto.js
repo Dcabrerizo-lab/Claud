@@ -49,7 +49,7 @@ var AntragKonto = (function () {
     box.appendChild(knopf('aw-link', 'Konto und Nummern löschen', function () { if (this.textContent !== 'Wirklich löschen?') { this.textContent = 'Wirklich löschen?'; return; } o.speichern(null); o.fertig(null); }));
     var u = el('div', 'aw-unten'); u.appendChild(knopf('aw-weiter', 'Fertig', function () {
       // Falsche Nummer: erst am Feld sagen, der zweite Tipp geht weiter (Laientest 30.12.2026: Die Seite ging ohne Hinweis zu, Test [konto-falsch])
-      [].slice.call(box.querySelectorAll('input[data-ak]')).forEach(function (n) { n.dispatchEvent(new Event('change')); }); var f = [].slice.call(box.querySelectorAll('.fehlt input')).filter(function (n) { return gesagt[n.id] !== n.value; })[0]; if (f) { gesagt[f.id] = f.value; f.focus(); return; } // jede falsche Nummer einmal
+      [].slice.call(box.querySelectorAll('input[data-ak]')).forEach(function (n) { n.dispatchEvent(new window.Event('change')); }); var f = [].slice.call(box.querySelectorAll('.fehlt input')).filter(function (n) { return gesagt[n.id] !== n.value; })[0]; if (f) { gesagt[f.id] = f.value; f.focus(); return; } // jede falsche Nummer einmal
       o.fertig(JSON.parse(JSON.stringify(p)));
     })); box.appendChild(u);
     try { h.focus({ preventScroll: true }); window.scrollTo(0, 0); } catch (e) { /* alte WebView */ }

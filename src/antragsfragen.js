@@ -272,6 +272,7 @@ var Antragsfragen = (function () {
       // Offenes, das schon einen (ungültigen oder widersprüchlichen) Wert hat, ebenfalls zeigen
       gueltigOffen(T).forEach(function (e) { try { if (e.q && e.q.art !== 'stand' && e.q.lies && !da[e.key] && !leer(e.q.lies(kontext(c.akte, e.x)))) { da[e.key] = true; aus.push(e); } } catch (_) { /* nichts zu zeigen */ } });
     } finally { privat = alt; }
+    if (T.ruht) aus = aus.filter(function (e) { return !T.ruht(kontext(a0, e.x)); });
     var gleiche = {}; aus = aus.filter(function (e) { if (!e.q.buendel) return true; var k = kontext(a0, e.x), t = e.seite + txt(wert(e.q.text, k)) + JSON.stringify(wert(e.q.wahl, k)); if (gleiche[t]) return false; return (gleiche[t] = true); });
     // „Nein“ weglassen, wenn eine gezeigte Sammelfrage derselben Person genau diese Frage abdeckt; einzeln gegebene „Nein“ bleiben sichtbar
     var einzeln = {}; gemerkt(T).forEach(function (x) { einzeln[kennung(x)] = true; });
@@ -613,7 +614,7 @@ var Antragsfragen = (function () {
     s.liste = s.liste.map(function (e) { var n = auf[e.key]; if (!n) return e; var x = n.x; if (e.x.ids && x.ids && s.neu && s.neu[entwurfKey(e)]) x = Object.assign({}, x, { ids: e.x.ids }); return Object.assign(e, { x: x, fuer: n.fuer }); }); s.liste.forEach(function (e) { if (!auf[e.key] && e.x.grund) { e.x = Object.assign({}, e.x); delete e.x.grund; } });
     // Widerspruch: zeigen, welche anderen Antworten falsch sein können (aendern), falls schon beantwortet
     s.liste.slice().forEach(function (e) { if (e.x.id === 'keinKind') s.haushalt = true; if (!auf[e.key] || !e.x.grund || !e.q || e.q.art === 'stand') return; var m = mitschuld(e, c.akte); if (m.haushalt) s.haushalt = true; m.l.forEach(function (y) { var schon = s.liste.filter(function (z) { return z.key === y.key; })[0]; if (schon) schon.streit = y.streit; else if (s.liste.length < MAX) s.liste.push(y); }); });
-    var da = s.liste.filter(function (e) { if (!gilt(s, e)) return false; if (auf[e.key] || e.frei || (einmalig(e) && s.neu && s.neu[entwurfKey(e)])) return true; if (!e.q || !e.q.lies || hinweis(e)) return false; return beantwortet(e, kontext(c.akte, e.x)); });
+    var da = s.liste.filter(function (e) { if (!gilt(s, e)) return false; if (auf[e.key] || e.frei || (einmalig(e) && s.neu && s.neu[entwurfKey(e)])) return true; if (!e.q || !e.q.lies || hinweis(e) || (e.T.ruht && e.T.ruht(kontext(c.akte, e.x)))) return false; return beantwortet(e, kontext(c.akte, e.x)); });
     l.forEach(function (e) { if (s.seiten.indexOf(e.seite) < 0 || !e.q || e.q.art === 'stand' /* „Stimmt das noch?“ hat eine eigene Seite, hier stünde ein Textfeld mit „false“ */ || s.bekannt.indexOf(e.key) >= 0 || da.filter(function (y) { return !y.unter; }).length >= MAX) return; s.bekannt.push(e.key); s.liste.push(e); entwurfLaden(e); da.push(e); });
     // Mehr als fünf eigene Fragen (z. B. durch Nachgerücktes und Widersprüche): zuletzt Dazugekommenes wartet, Beantwortetes zuerst
     var zuviel = da.filter(function (y) { return !y.unter; }).length - MAX; for (var i = da.length - 1; i >= 0 && zuviel > 0; i--) if (!da[i].unter && !auf[da[i].key]) { da.splice(i, 1); zuviel--; } for (i = da.length - 1; i >= 0 && zuviel > 0; i--) if (!da[i].unter) { da.splice(i, 1); zuviel--; }
