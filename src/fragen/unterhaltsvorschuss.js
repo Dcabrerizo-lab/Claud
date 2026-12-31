@@ -142,7 +142,7 @@ var FragenUnterhaltsvorschuss = (function () {
   fragen.elternteil = {
     art: 'person', text: function (k) { return setze('Wer ist der andere Elternteil von {d}?', k); }, hilfe: 'Einmal reicht: Haben mehrere Kinder denselben anderen Elternteil, musst du alles nur einmal angeben.',
     wahl: function (k) {
-      var e = elternLesen(k.a), l = Object.keys(e).filter(function (id) { return id !== 'keiner' && (txt(e[id].vor) || txt(e[id].nach) || wieBei(k.a, id, k.i) || (k.p.uvg || {}).elternteil === id); }).map(function (id) { var n = txt(txt(e[id].vor) + ' ' + txt(e[id].nach)), w = wieBei(k.a, id, k.i); return [id, n || (w ? 'Der andere Elternteil von ' + w : 'Der andere Elternteil'), n && w ? 'Wie bei ' + w : '']; });
+      var e = elternLesen(k.a), l = Object.keys(e).filter(function (id) { return id !== 'keiner' && (txt(e[id].vor) || txt(e[id].nach) || wieBei(k.a, id, k.i) || (k.p.uvg || {}).elternteil === id); }).map(function (id) { var n = e[id].lage === 'unbekannt' ? '' /* ein vorher eingetippter Name gilt dann nicht */ : txt(txt(e[id].vor) + ' ' + txt(e[id].nach)), w = wieBei(k.a, id, k.i); return [id, n || (w ? 'Der andere Elternteil von ' + w : 'Der andere Elternteil'), n && w ? 'Wie bei ' + w : '']; });
       return l.concat((k.p.uvg || {}).status === 'beantragen' ? [['neu', 'Jemand anderes']] : [['keiner', 'Keine von diesen Personen']]);
     },
     lies: function (k) { var u = k.p.uvg || {}; return u.elternteil !== 'keiner' || (u.status !== 'beantragen' && M().elternteilOk(k.a, u)) ? u.elternteil : undefined; }, // „jemand anderes“ zählt nur, solange kein neuer Elternteil dazukommt
@@ -259,7 +259,7 @@ var FragenUnterhaltsvorschuss = (function () {
     },
     fragen: fragen, freiwillig: freiwillig, hand: hand,
     // „Nein, ich weiß nicht, wer es ist“: Name, Geburtsdatum und „gestorben“ von vorher gelten nicht und stehen auch nicht mehr daneben (Laientest 31.12.2026, Test [elternteil-unbekannt])
-    ruht: function (k) { var x = k.x || {}, id = x.id === 'elternteil' ? ((k.p || {}).uvg || {}).elternteil : /^(vor|nach|geb|tot)$/.test(x.id) ? x.elternteil : ''; return !!id && (((k.a.uvg || {}).eltern || {})[id] || {}).lage === 'unbekannt'; },
+    ruht: function (k) { var x = k.x || {}, id = /^(vor|nach|geb|tot)$/.test(x.id) ? x.elternteil : ''; return !!id && (((k.a.uvg || {}).eltern || {})[id] || {}).lage === 'unbekannt'; },
     gruende: { widerspruch: function (k) { if ((k.x || {}).id === 'personGewechselt') return 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.'; var q = fragen[(k.x || {}).id] || {}, g = typeof q.grund === 'function' ? q.grund(k) : q.grund; return g || 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.'; }, sperre: 'Unterhaltsvorschuss gibt es nur bis zum 18. Geburtstag. Darum ist dieser Antrag so nicht möglich.', veraltet: 'Die Angaben sind aus einem früheren Monat. Bitte prüfe sie kurz.' },
     // Bei keinem beantragten Kind Mutter oder Vater: Den Antrag stellt jemand anderes, also nie „Dein Antrag ist vorbereitet“
     fremd: function (a) { var l = (a.personen || []).filter(function (p) { return p.rolle === 'kind' && (p.uvg || {}).status === 'beantragen'; }); return l.length > 0 && l.every(function (p) { return p.uvg.eigen === 'nein'; }); },
