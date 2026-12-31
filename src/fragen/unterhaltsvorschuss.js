@@ -5,7 +5,7 @@
 // Zusätze zur gemeinsamen Form: freiwillig = Fragen ohne Pflicht (Schlüssel wie in vonHand „offen:<k>“); allein = Antworten, die jede andere ausschließen; grund = Text bei einem Widerspruch an dieser Frage (gruende.widerspruch holt ihn dort).
 var FragenUnterhaltsvorschuss = (function () {
   'use strict';
-  /* global UvgAntrag, Akte, FragenGemeinsam, Gehoert */
+  /* global UvgAntrag, Akte, FragenGemeinsam, Gehoert, PersonenStand */
   var node = typeof require === 'function', M = function () { return typeof UvgAntrag !== 'undefined' ? UvgAntrag : node ? require('../uvg-antrag.js') : null; }, A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('../akte.js') : null; };
   var GE = function () { return typeof Gehoert !== 'undefined' ? Gehoert : node ? require('../gehoert.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, kopie = function (x) { return JSON.parse(JSON.stringify(x)); };
@@ -142,7 +142,7 @@ var FragenUnterhaltsvorschuss = (function () {
   fragen.elternteil = {
     art: 'person', text: function (k) { return setze('Wer ist der andere Elternteil von {d}?', k); }, hilfe: 'Einmal reicht: Haben mehrere Kinder denselben anderen Elternteil, musst du alles nur einmal angeben.',
     wahl: function (k) {
-      var e = elternLesen(k.a), l = Object.keys(e).filter(function (id) { return id !== 'keiner' && (txt(e[id].vor) || txt(e[id].nach) || wieBei(k.a, id, k.i) || (k.p.uvg || {}).elternteil === id); }).map(function (id) { var n = txt(txt(e[id].vor) + ' ' + txt(e[id].nach)), w = wieBei(k.a, id, k.i); return [id, n || (w ? 'Der andere Elternteil von ' + w : 'Der andere Elternteil'), n && w ? 'Wie bei ' + w : '']; });
+      var e = elternLesen(k.a), l = Object.keys(e).filter(function (id) { return id !== 'keiner' && (txt(e[id].vor) || txt(e[id].nach) || wieBei(k.a, id, k.i) || (k.p.uvg || {}).elternteil === id); }).map(function (id) { var n = e[id].lage === 'unbekannt' ? '' /* ein vorher eingetippter Name gilt dann nicht */ : txt(txt(e[id].vor) + ' ' + txt(e[id].nach)), w = wieBei(k.a, id, k.i); return [id, n || (w ? 'Der andere Elternteil von ' + w : 'Der andere Elternteil'), n && w ? 'Wie bei ' + w : '']; });
       return l.concat((k.p.uvg || {}).status === 'beantragen' ? [['neu', 'Jemand anderes']] : [['keiner', 'Keine von diesen Personen']]);
     },
     lies: function (k) { var u = k.p.uvg || {}; return u.elternteil !== 'keiner' || (u.status !== 'beantragen' && M().elternteilOk(k.a, u)) ? u.elternteil : undefined; }, // „jemand anderes“ zählt nur, solange kein neuer Elternteil dazukommt
@@ -189,6 +189,7 @@ var FragenUnterhaltsvorschuss = (function () {
       hilfe: function (k) { var r = bezug(k), t = r ? 'Bisher: ' + (GE().bisher(r) || 'nicht mehr gespeichert') + '. Jetzt: ' + GE().txt(r.text.filter(Boolean).join(' ')) + '.' : ''; return t.length > 140 ? t.slice(0, 137) + '…' : t; },
       lies: function () { return undefined; }, setz: function (k, v) { var r = bezug(k); if (r && v) GE().antwort(r, v === 'andere'); } };
   }
+  gleichFrage('gleich:elternteil', 'Ist das eine andere Person als vorher?', 'Ja, eine andere Person', 'Nein, ich habe nur etwas berichtigt'); fragen['gleich:elternteil'].wahl = [['andere', 'Ja, eine andere Person', 'Dann fragen wir die Angaben dazu neu'], ['gleich', 'Nein, ich habe nur etwas berichtigt', 'Alle Antworten bleiben']];
   gleichFrage('gleich:betreuung', function (k) { return (k.x || {}).bereich === 'elternteil' ? 'Hat die rechtliche Vertretung des anderen Elternteils gewechselt?' : 'Hat deine rechtliche Vertretung gewechselt?'; }, 'Ja, jemand anderes', 'Nein, der Name ist nur anders geschrieben'); gleichFrage('gleich:firma', 'Hat der andere Elternteil die Firma gewechselt?', 'Ja, eine andere Firma', 'Nein, der Name ist nur anders geschrieben'); gleichFrage('gleich:jobcenter', function (k) { return (k.x || {}).bereich === 'elternteil' ? 'Hat das Jobcenter des anderen Elternteils gewechselt?' : 'Hat das Jobcenter gewechselt?'; }, 'Ja, ein anderes Jobcenter', 'Nein, der Name ist nur anders geschrieben');
   gleichFrage('gleich:amt', 'Hat das Sozialamt gewechselt?', 'Ja, ein anderes Sozialamt', 'Nein, der Name ist nur anders geschrieben'); gleichFrage('gleich:jugendamt', 'Hat das Jugendamt gewechselt?', 'Ja, ein anderes Jugendamt', 'Nein, der Name ist nur anders geschrieben'); gleichFrage('gleich:kasse', 'Hat der andere Elternteil die Krankenkasse gewechselt?', 'Ja, eine andere Krankenkasse', 'Nein, der Name ist nur anders geschrieben');
   gleichFrage('gleich:vertretung', 'Hat die Vertretung des Kindes gewechselt?', 'Ja, eine andere Vertretung', 'Nein, der Name ist nur anders geschrieben'); gleichFrage('gleich:titelPerson', 'Hat jetzt eine andere Person das amtliche Papier zum Unterhalt?', 'Ja, eine andere Person', 'Nein, der Name ist nur anders geschrieben');
@@ -237,8 +238,9 @@ var FragenUnterhaltsvorschuss = (function () {
   };
 
   // Vor jedem Lesen: Zuordnung des anderen Elternteils in Ordnung bringen, immer über elternteilWaehlen
+  fragen.personGewechselt = (typeof PersonenStand !== 'undefined' ? PersonenStand : require('../personen-stand.js')).frage(); // anderer Vorname auf derselben Karte: nie still löschen, fragen
   function lauf(a) {
-    if (!Array.isArray(a.personen) || !a.personen.length) return; var U0 = M(), kinder = U0.kinder(a); A().kennungen(a); U0.bezuege(a).forEach(GE().nachfuehren); // legt a.uvg nie selbst an
+    if (!Array.isArray(a.personen) || !a.personen.length) return; var U0 = M(), kinder = U0.kinder(a); A().kennungen(a); U0.aufraeumen(a); // legt a.uvg nie selbst an
     kinder.forEach(function (x) { var u = x.p.uvg; if (!u) return;
       if (u.fuer && u.elternteil && u.fuer !== u.elternteil) U0.elternteilWaehlen(a, x.i, u.elternteil); // direkt geändert: nachholen, sonst kämen dieselben Fragen immer wieder
     });
@@ -256,7 +258,9 @@ var FragenUnterhaltsvorschuss = (function () {
       uvgVater: { titel: 'Geburt und Vaterschaft', hilfe: 'Das Jugendamt braucht diese Angaben für den Unterhalt. Es bewertet dich nicht.' }, uvgTitel: { titel: 'Unterhalt: Was ist festgelegt?', hilfe: '' }, uvgZahlung: { titel: 'Unterhalt: Was wurde gezahlt?', hilfe: '' }, uvgBemuehen: { titel: 'Was du schon versucht hast', hilfe: '' }, uvgAndererGeld: { titel: 'Arbeit und Geld des anderen Elternteils', hilfe: 'Gib nur an, was du weißt.' }, uvgGeschwister: { titel: 'Geschwister', hilfe: '' }
     },
     fragen: fragen, freiwillig: freiwillig, hand: hand,
-    gruende: { widerspruch: function (k) { var q = fragen[(k.x || {}).id] || {}, g = typeof q.grund === 'function' ? q.grund(k) : q.grund; return g || 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.'; }, sperre: 'Unterhaltsvorschuss gibt es nur bis zum 18. Geburtstag. Darum ist dieser Antrag so nicht möglich.', veraltet: 'Die Angaben sind aus einem früheren Monat. Bitte prüfe sie kurz.' },
+    // „Nein, ich weiß nicht, wer es ist“: Name, Geburtsdatum und „gestorben“ von vorher gelten nicht und stehen auch nicht mehr daneben (Laientest 31.12.2026, Test [elternteil-unbekannt])
+    ruht: function (k) { var x = k.x || {}, id = /^(vor|nach|geb|tot)$/.test(x.id) ? x.elternteil : ''; return !!id && (((k.a.uvg || {}).eltern || {})[id] || {}).lage === 'unbekannt'; },
+    gruende: { widerspruch: function (k) { if ((k.x || {}).id === 'personGewechselt') return 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.'; var q = fragen[(k.x || {}).id] || {}, g = typeof q.grund === 'function' ? q.grund(k) : q.grund; return g || 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.'; }, sperre: 'Unterhaltsvorschuss gibt es nur bis zum 18. Geburtstag. Darum ist dieser Antrag so nicht möglich.', veraltet: 'Die Angaben sind aus einem früheren Monat. Bitte prüfe sie kurz.' },
     // Bei keinem beantragten Kind Mutter oder Vater: Den Antrag stellt jemand anderes, also nie „Dein Antrag ist vorbereitet“
     fremd: function (a) { var l = (a.personen || []).filter(function (p) { return p.rolle === 'kind' && (p.uvg || {}).status === 'beantragen'; }); return l.length > 0 && l.every(function (p) { return p.uvg.eigen === 'nein'; }); },
     lauf: lauf

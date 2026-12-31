@@ -145,7 +145,7 @@ const abbild = (A) => { try { return JSON.parse(A.mem['lotse.pruefung']); } catc
     ck('[wg-pruefung] Pflege-Einschätzung abgewählt: ihre Karten und ihr Merker gehen nicht mit, selbst ergänzte bleiben', mit.pf.st.pf.karten.some((k) => k.auto) && !!mit.pf.st.pf.eigen && !ohne.pf.st.pf.karten.some((k) => k.auto) && !ohne.pf.st.pf.eigen && ohne.pf.st.pf.karten.some((k) => k.t === 'Selbst ergänzt.')); }
   const paket = W.vorgangBauen(daten, { pruefung: true }, { name: 'B' }), CODE = W.codeVorschlag(), kode = await W.packen(paket, CODE), aus = await W.auspacken(kode, CODE);
   ck('[wg-pruefung] gepackt und wieder gelesen: gleich', J(aus.daten) === J(paket.daten));
-  { const alt = W.pruefen(Object.assign({}, paket, { fv: 5 })), neu = W.pruefen(Object.assign({}, paket, { fv: 6 })); ck('[wg-pruefung] Formatversion 5 bekannt, 6 nicht', W.FV === 5 && !!alt && !neu); }
+  { const alt = W.pruefen(Object.assign({}, paket, { fv: 6 })), neu = W.pruefen(Object.assign({}, paket, { fv: 7 })); ck('[wg-pruefung] Formatversion 6 bekannt, 7 nicht', W.FV === 6 && !!alt && !neu); }
   for (const [was, j] of [['unbekannter Teil', { v: 1, xy: {}, nk: { f: {} } }], ['falsche Version', { v: 2, nk: { f: {} } }], ['ohne Prüfung', { v: 1 }], ['Feld eines anderen Teils', { v: 1, nk: { f: { 'pf-datum': ['2026-01-01'] } } }], ['Text statt Liste', { v: 1, nk: { f: { 'nk-von': 'x' } } }], ['zu tief', { v: 1, nk: { f: {}, st: { a: { b: { c: { d: { e: { f: { g: { h: { i: 1 } } } } } } } } } } }], ['Prototyp', JSON.parse('{"v":1,"nk":{"f":{},"st":{"__proto__":{"a":1}}}}')]])
     ck(`[wg-pruefung] fremde Datei, ${was}: abgelehnt`, W.pruefen({ s: 1, typ: 'vorgang', name: '', datum: null, daten: { 'lotse.pruefung': J(j) } }) === null);
 
@@ -160,7 +160,7 @@ const abbild = (A) => { try { return JSON.parse(A.mem['lotse.pruefung']); } catc
 
   const R = await app(false, { 'lotse.ack': '1' });
   K.nav(R.s, 'ordner'); await K.warte(30);
-  await R.s.w.Weitergabe.importStart(kode); R.s.$('kwImpPin').value = CODE; K.submit(R.s, R.s.$('kwImpPin').closest('form')); await K.bis(() => R.s.$('kwImpSpeichern'), 40000);
+  await R.s.w.Weitergabe.importStart(kode); R.s.$('kwImpCode').value = CODE; K.submit(R.s, R.s.$('kwImpCode').closest('form')); await K.bis(() => R.s.$('kwImpSpeichern'), 40000);
   const cb = (id) => R.s.d.querySelector(`[data-kwimp="${id}"]`);
   cb('lotse.state').checked = false; K.fire(R.s, cb('lotse.state'), 'change');
   ck('[wg-pruefung] Empfang: ohne „Angaben“ auch „Brief prüfen“ ab', !cb('lotse.pruefung').checked);
@@ -171,7 +171,7 @@ const abbild = (A) => { try { return JSON.parse(A.mem['lotse.pruefung']); } catc
 
   { // Empfänger wählt die Pflege-Einschätzung ab: ihre Karten kommen nicht als Gründe an
     const p2 = W.vorgangBauen(Object.assign({}, daten, { 'lotse.pruefung': pfAbbild }), { pruefung: true }, { name: 'C' }), c2 = W.codeVorschlag(), k2 = await W.packen(p2, c2), X = await app(false, { 'lotse.ack': '1' });
-    K.nav(X.s, 'ordner'); await K.warte(30); await X.s.w.Weitergabe.importStart(k2); X.s.$('kwImpPin').value = c2; K.submit(X.s, X.s.$('kwImpPin').closest('form')); await K.bis(() => X.s.$('kwImpSpeichern'), 40000);
+    K.nav(X.s, 'ordner'); await K.warte(30); await X.s.w.Weitergabe.importStart(k2); X.s.$('kwImpCode').value = c2; K.submit(X.s, X.s.$('kwImpCode').closest('form')); await K.bis(() => X.s.$('kwImpSpeichern'), 40000);
     const e = X.s.d.querySelector('[data-kwimp="lotse.pflegecheck"]'); e.checked = false; K.fire(X.s, e, 'change'); X.k('kwImpSpeichern'); await K.warte(60); X.k('kwImpOeffnen'); await K.warte(100); await X.kachel('pk');
     ck('[wg-pruefung] Empfang ohne Pflege-Einschätzung: nur die selbst ergänzte Karte', X.s.$('pf-wid-liste').children.length === 1 && /Selbst ergänzt/.test(X.karten()), X.karten()); X.s.w.close(); }
 

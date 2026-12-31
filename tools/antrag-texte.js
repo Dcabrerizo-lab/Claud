@@ -5,9 +5,9 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
 // Von diesen Dateien stehen nur die genannten Listen auf dem Bildschirm
-const NUR = { 'akte-anlagen.js': /^(HAND|ABSEHBAR)$/, 'sozialhilfe-antrag.js': /^(FRAGEN|TAGSUEBER|GELD|ABZUG|VERM|ENTHALTEN)$/, 'but-antrag.js': /^(FRAGEN|STELLENTEXT)$/, 'uvg-antrag.js': /^(FRAGEN|TITEL|tag7)$/, 'aenderung.js': /^TEXTE$/, 'aenderung-app.js': /^T$/ };
+const NUR = { 'akte-anlagen.js': /^(HAND|ABSEHBAR)$/, 'sozialhilfe-antrag.js': /^(FRAGEN|TAGSUEBER|GELD|ABZUG|VERM|ENTHALTEN)$/, 'but-antrag.js': /^(FRAGEN|STELLENTEXT)$/, 'uvg-antrag.js': /^(FRAGEN|TITEL|tag7)$/, 'recht-antrag.js': /^FRAGETEXT$/, 'jcmeldung-antrag.js': /^leuteFelder$/, 'aenderung.js': /^TEXTE$/, 'aenderung-app.js': /^T$/ };
 // Bildschirme und Fragen-Tabellen; dazu Rechenteile, deren Sätze auf dem Bildschirm erscheinen
-const DATEIEN = ['antragsfragen.js', 'antragsweg.js', 'antragsweg-app.js', 'antrag-konto.js', 'personen-stand.js', 'antrag-bogen.js', 'wohngeld-eigentum-fragen.js', 'akte-check.js', 'akte-check-app.js', 'belege.js', 'belege-seite.js', 'bescheid-abgleich.js']
+const DATEIEN = ['antragsfragen.js', 'antragsweg.js', 'antragsweg-app.js', 'antrag-konto.js', 'formulare-seite.js', 'formular-ansicht.js', 'hauptantrag-fragen.js', 'personen-stand.js', 'antrag-bogen.js', 'wohngeld-eigentum-fragen.js', 'kiz-weitere-fragen.js', 'kindergeld-weitere-fragen.js', 'frage-bau.js', 'recht-fragen.js', 'akte-check.js', 'akte-check-app.js', 'belege.js', 'belege-seite.js', 'bescheid-abgleich.js', 'fragen-bekannt.js', 'leistungen-bekannt.js']
   .concat(Object.keys(NUR), fs.readdirSync(path.join(ROOT, 'src/fragen')).filter((d) => d.endsWith('.js')).sort().map((d) => 'fragen/' + d));
 const LUECKE = '\u0001';
 const MAX = 40; // Varianten je Ausdruck
@@ -31,6 +31,7 @@ function istText(s) {
   if (!/[A-Za-zÄÖÜäöüß]{2}/.test(t)) return false;
   if (/^(use strict|https?:|aw-|#|\.(?=\S)|\[)|^[\w-]+\.(js|pdf)$|\[data-|querySelector|^[a-z0-9_.:/-]+$|^[a-z][A-Za-z0-9_:.-]*$/.test(t)) return false;
   if (/^[A-Z0-9_-]+$/.test(t) && !/^(IBAN|EU)$/.test(t)) return false;
+  if (/^\*:|^UH\d_\w+$/.test(t)) return false; // Orte in src/fragen-bekannt.js
   return true;
 }
 function muster(s) { // Platzhalter durchzählen: „Hat {n} …“ und 'Hat ' + name + ' …' werden derselbe Schlüssel „Hat {1} …“

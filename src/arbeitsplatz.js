@@ -15,7 +15,7 @@
 /* exported Arbeitsplatz */
 var Arbeitsplatz = (function () {
   'use strict';
-  var ctx = null, tab = 'angaben', thema = '', eigenerOrdner = false, einlesen = false, platz = null, platzFall = '', spaeter = {}, offenKey = '', notizFall = '', breit = null, planung = null, warSicht = '', kopfStand = '', kasten = null, entfernt = null, gespraechZu = null, warLang = '';
+  var ctx = null, tab = 'angaben', thema = '', eigenerOrdner = false, einlesen = false, platz = null, platzFall = '', spaeter = {}, offenKey = '', notizFall = '', breit = null, planung = null, warSicht = '', kopfStand = '', kasten = null, entfernt = null, gespraechZu = null, warLang = '', tabFall = '';
   var REITER = [['angaben', 'Angaben'], ['ergebnis', 'Ergebnis'], ['antraege', 'Anträge'], ['pflege', 'Pflege'], ['briefe', 'Briefe und Bescheide'], ['fristen', 'Fristen'], ['ordner', 'Ordner und Weitergabe']];
   var THEMEN = [['personen', 'Personen'], ['einkommen', 'Einkommen und Ausgaben'], ['wohnen', 'Wohnen'], ['vermoegen', 'Vermögen'], ['lagen', 'Gesundheit und besondere Lagen'], ['antrag', 'Zu den einzelnen Anträgen'], ['stand', 'Stimmt das noch?'], ['konto', 'Konto und Nummern']];
   // Seite einer Frage (src/fragen/*.js) → Thema. Nicht genannte Seiten stehen unter „Zu den einzelnen Anträgen“
@@ -98,7 +98,10 @@ var Arbeitsplatz = (function () {
   // Nach jedem Wechsel (Ansicht, Unterseite, Blatt, Fall, Breite) einmal neu, gesammelt
   function planen() { if (planung) return; planung = setTimeout(function () { planung = null; zeichnen(); }, 0); }
   function zeichnen() {
-    var app = $('app'); if (!ctx || !app || !$('apKopf')) return; var s = an() ? sicht() : ''; if (einlesen && ctx.ansicht() !== 'ordner') einlesen = eigenerOrdner = false; if (!s) { leeren(); return; }
+    var app = $('app'); if (!ctx || !app || !$('apKopf')) return;
+    if (an() && ctx.fall().id !== tabFall) { if (tabFall && tab !== 'angaben') { tab = 'angaben'; warSicht = ''; } tabFall = ctx.fall().id; } // Der nächste Fall beginnt bei „Angaben“, nicht beim Reiter des vorigen (Fund 27.12.2026, Test [ap-reiter-fall])
+    var s = an() ? sicht() : ''; if (einlesen && ctx.ansicht() === 'start') einlesen = eigenerOrdner = false; /* erst auf der Fallliste: Sonst führte „Zurück“ aus Ergebnis oder Briefen in den Reiter „Angaben“ statt in den Ordner (Fund 28.12.2026, Test [klick-ziele]) */ if (!s) { vorher = null; leeren(); return; }
+    if (vorher) { if (s === vorher.r) vorher.da = true; else if (vorher.da) vorher = null; } // woanders hingegangen: gilt nicht mehr
     var f = ctx.fall(), flaeche = s === 'angaben' || s === 'antraege', b = $('apFlaeche'); if (platzFall && platzFall !== f.id) { zu(); thema = ''; spaeter = {}; }
     if (sprachFall && sprachFall !== f.id && spricht() && ctx.gespraech.lang() !== 'de') { sprachFall = f.id; ctx.gespraech.setze('de'); planen(); return; } sprachFall = f.id; // Gesprächssprache gehört zum Fall: Der nächste beginnt deutsch
     var gl = spricht() + ctx.gespraech.lang(); if (warLang !== gl) { warLang = gl; if (warSicht) { zu(); warSicht = ''; } } // Gesprächssprache gewechselt: Fläche neu, Angefangenes bleibt als Entwurf
@@ -132,7 +135,15 @@ var Arbeitsplatz = (function () {
     gespraechZu = function () { aus = true; gespraechZu = null; clearTimeout(uhr); if (obs) obs.disconnect(); if (ende) ende(); k.removeEventListener('input', bald); k.removeEventListener('change', bald); };
     S.laden(l, function (ok) { if (aus) return; if (!ok) { w.classList.add('pc-zs-ohne'); return; } ende = S.anzeigen(k, l, function () { return S.eigene([(platz || {}).akte || {}]); }); obs = new MutationObserver(bald); obs.observe(k, { childList: true, subtree: true, characterData: true, attributes: true }); k.addEventListener('input', bald); k.addEventListener('change', bald); male(); });
   }
+  // „← Zurück“ oben in Fristen, Pflege und Briefe führt in den Fall: zum Reiter, aus dem man kam. Wer anders dorthin kam (Karte im Ordner, Kurzzugriff auf der Fallliste), geht den normalen Weg zurück (28.12.2026, Test [ap-zurueck])
+  var vorher = null; // { fall, von, r, da: dort angekommen }
+  function hoch() {
+    if (!an() || $('app').classList.contains('pm')) return false; var s = sicht(), p = window.Navigation.pfad(), v = vorher; if (!(s === 'fristen' || (s === 'pflege' && p === 'pflegestart') || (s === 'briefe' && p === 'briefe'))) return false;
+    if (!v || v.fall !== ctx.fall().id || v.r !== s) return false;
+    waehlen(v.von); vorher = /^(fristen|pflege|briefe)$/.test(v.von) ? { fall: v.fall, von: 'angaben', r: v.von } : null; return true; // kein Kreis: Das nächste „Zurück“ führt zu „Angaben“
+  }
   function waehlen(r) {
+    var jetzt = sicht(); if (jetzt === 'antragsliste') jetzt = 'antraege'; vorher = jetzt && jetzt !== 'abschluss' && jetzt !== r ? { fall: ctx.fall().id, von: jetzt, r: r } : null;
     if (ctx.blattZu && $('app').classList.contains('pm')) ctx.blattZu(); zu(); warSicht = ''; if (r === 'angaben' || r === 'antraege') { tab = r; eigenerOrdner = false; ctx.gehe('flaeche'); } else { eigenerOrdner = r === 'ordner'; ctx.gehe(r); } planen();
   }
 
@@ -153,7 +164,7 @@ var Arbeitsplatz = (function () {
   function nachSeite() { kopfNeu(); if (tab !== 'angaben' || !platz) return; var k = offenKey; offenKey = ''; if (k && Antragsfragen.zeilen().some(function (z) { return z.key === k && z.offen; })) spaeter[k] = true; angaben(true); }
   // Offene Frage zuerst, darunter die Tabelle; ist nichts offen, steht die Tabelle oben
   function angaben(fokus) {
-    if (!an() || !platz || !platz.meins()) { leeren(); planen(); return; } // Lizenz abgelaufen, Fall gewechselt oder gesperrt: nichts mehr zeichnen
+    if (!an() || !platz || !platz.meins()) { leeren(); planen(); return; } // Lizenz abgelaufen, Fall gewechselt: nichts mehr zeichnen
     var b = $('apFlaeche'), l = Antragsfragen.zeilen(), hh = Antragsfragen.haushaltOffen(), zahl = {}, da = { personen: true, konto: !hh }; b.textContent = ''; b.className = 'pc-spalten pc-drei';
     l.forEach(function (z) { var t = themaVon(z); da[t] = true; if (z.offen && !z.hinweis) zahl[t] = (zahl[t] || 0) + 1; }); if (hh) zahl.personen = 1; if (!da[thema]) thema = 'personen';
     b.appendChild(themen(da, zahl)); var m = el('div', 'pc-mitte'), h = el('h2', 'pc-h2', THEMEN.filter(function (t) { return t[0] === thema; })[0][1]), kz = el('div', 'pc-zeile'); h.tabIndex = -1; h.id = 'apH'; kz.appendChild(h); m.appendChild(kz);
@@ -172,7 +183,11 @@ var Arbeitsplatz = (function () {
     });
     links.addEventListener('keydown', function (e) { pfeile(e, [].slice.call(links.querySelectorAll('.pc-thema')), 'ArrowUp', 'ArrowDown'); }); links.appendChild(el('p', 'pc-klein', 'Einmal erfasst, gilt für alle Anträge dieses Falls.')); return links;
   }
-  function hin() { var h = kasten.querySelector('h2'); if (!h) return; fokusAuf(h); try { kasten.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ohne Fenster */ } }
+  // Nur rollen, wenn die Überschrift nicht ganz zu sehen ist (verdeckt vom festen Fallkopf oder unterhalb des Fensters); sonst sprang die Seite beim Öffnen um 26 px (Fund 27.12.2026, Test [ap-ruhig])
+  function hin() {
+    var h = kasten.querySelector('h2'), k = $('apKopf'), r; if (!h) return; fokusAuf(h); r = h.getBoundingClientRect(); if (r.top >= Math.max(0, k ? k.getBoundingClientRect().bottom : 0) && r.bottom <= window.innerHeight) return;
+    try { h.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ohne Fenster */ }
+  }
   function fertigZeile(zahl, da) {
     if (!platz.ids.length) return; var z = el('div', 'pc-zeile'), n = zahl[thema], w = THEMEN.filter(function (t) { return t[0] !== thema && da[t[0]] && zahl[t[0]]; })[0];
     z.appendChild(el('p', '', n ? 'Verschoben: ' + (n === 1 ? 'Eine Frage ist' : n + ' Fragen sind') + ' noch offen.' : 'Hier ist alles beantwortet.')); if (n) z.appendChild(knopf('pc-knopf', 'Jetzt beantworten', function () { spaeter = {}; angaben(true); }, 'apJetzt'));
@@ -207,7 +222,7 @@ var Arbeitsplatz = (function () {
       wa.appendChild(el('p', '', 'Die Liste unten gilt für die alten Angaben.')); wa.appendChild(knopf('pc-knopf', 'Check anpassen', function () { waehlen('ergebnis'); }, 'apCheckNeu')); r.appendChild(wa);
     }
     if (!e) { r.appendChild(el('p', '', 'Für diesen Fall gibt es noch keinen Leistungs-Check.')); r.appendChild(knopf('pc-knopf', 'Leistungs-Check starten', function () { waehlen('ergebnis'); })); r.appendChild(notiz()); return r; }
-    e.forEach(function (x) { if (!STUFE[x.stufe]) return; if (x.stufe === 'nein') { nein.push(x); return; } var li = el('li'), z = el('div', 'pc-zeile'); z.appendChild(el('b', '', x.name)); z.appendChild(el('span', STUFE[x.stufe][1], STUFE[x.stufe][0])); li.appendChild(z); if (/\d/.test(x.betrag)) li.appendChild(el('span', 'pc-klein', x.betrag)); ul.appendChild(li); });
+    e.forEach(function (x) { if (!STUFE[x.stufe] || x.neben) return; if (x.stufe === 'nein') { nein.push(x); return; } var li = el('li'), z = el('div', 'pc-zeile'); z.appendChild(el('b', '', x.name)); z.appendChild(el('span', STUFE[x.stufe][1], STUFE[x.stufe][0])); li.appendChild(z); if (/\d/.test(x.betrag)) li.appendChild(el('span', 'pc-klein', x.betrag)); ul.appendChild(li); });
     r.appendChild(ul.firstChild ? ul : el('p', '', 'Nach dem Check zurzeit nichts wahrscheinlich oder möglich.'));
     if (nein.length) { var d = el('details', 'pc-mehr'), u2 = el('ul', 'pc-liste'); d.appendChild(el('summary', '', 'Eher nicht: ' + nein.length)); nein.forEach(function (x) { u2.appendChild(el('li', '', x.name)); }); d.appendChild(u2); r.appendChild(d); }
     r.appendChild(el('p', 'pc-klein', live ? 'Neu gerechnet mit den Angaben dieses Falls. Was dort noch fehlt, kommt aus dem Check. Übernehmen: unter „Ergebnis“.' : 'Aus dem Leistungs-Check. Änderungen unter „Angaben“ ändern den Check nicht von selbst.')); r.appendChild(knopf('pc-link', 'Check und Einzelheiten öffnen', function () { waehlen('ergebnis'); })); r.appendChild(notiz()); return r;
@@ -233,6 +248,7 @@ var Arbeitsplatz = (function () {
     if (!an() || !platz || !platz.meins()) { leeren(); planen(); return; }
     var b = $('apFlaeche'), m = el('div', 'pc-mitte'), h = el('h2', 'pc-h2', 'Anträge für diesen Fall'), status = {}, hier = platz.ids.slice(), hh = Antragsfragen.haushaltOffen(), t = tafel(['Antrag', 'Stand', 'Was noch fehlt', '']); b.textContent = ''; b.className = 'pc-spalten pc-zwei'; h.tabIndex = -1; h.id = 'apH'; m.appendChild(h);
     ctx.antraege().forEach(function (x) { status[x.id] = x.text; if (hier.indexOf(x.id) < 0) hier.push(x.id); }); hier = hier.filter(function (x) { return !doppelt(x, hier); });
+    if (hier.some(A.kann) && A.formulare) { var fz = el('div', 'pc-zeile'); fz.appendChild(knopf('pc-knopf', ctx.t ? ctx.t('ant.formulare') : 'Formulare jetzt ansehen', function () { A.formulare(hier.filter(A.kann)); }, 'apFormulare')); m.appendChild(fz); }
     // Nur Aufgenommenes ohne Eintrag in „Meine Anträge“ lässt sich hier entfernen; Antworten bleiben in der Akte (Prüfer-Fund M4)
     var gleich = function (x, id) { return x === id || (id === 'gsa' && x === 'hlu') || (id === 'bafoeg' && x === 'bab'); }, eigen = function (id) { return (platz.akte.fallAntraege || []).some(function (x) { return gleich(x, id); }) && !Object.keys(status).some(function (x) { return gleich(x, id); }); };
     var entfernen = function (id) { var vor = (platz.akte.fallAntraege || []).slice(); platz.akte.fallAntraege = vor.filter(function (x) { return !gleich(x, id); }); platz.speichern(); entfernt = { fall: ctx.fall().id, id: id, vor: vor }; aufbauen('antraege', true); };
@@ -268,10 +284,10 @@ var Arbeitsplatz = (function () {
     new M(planen).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'lang'] }); new M(planen).observe(app, { attributes: true, attributeFilter: ['data-ansicht', 'class'] }); if (o) new M(planen).observe(o, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
     weit(); if (breit && breit.addEventListener) breit.addEventListener('change', planen); planen();
   }
-  // Fall gewechselt, gelöscht oder gesperrt, Ansicht für Ratsuchende, Beratungsmodus aus: sofort leer, danach neu
+  // Fall gewechselt oder gelöscht, Ansicht für Ratsuchende, Beratungsmodus aus: sofort leer, danach neu
   function neu() { if (!ctx) return; tab = 'angaben'; thema = ''; spaeter = {}; entfernt = null; eigenerOrdner = false; leeren(); planen(); }
   // Reiter „Ordner und Weitergabe“ für das, was gleich in „Mein Ordner“ erscheint (Kasten „Von Ratsuchenden bekommen“, src/weitergabe.js). Gilt nur, solange man dort ist; ein: false nach dem Öffnen des eingelesenen Falls
   function ordner(ein) { if (!ctx) return; eigenerOrdner = einlesen = ein !== false; planen(); }
-  return { init: init, an: an, kopfNeu: function () { kopfStand = ''; planen(); }, ordner: ordner, jetzt: zeichnen, zeichnen: planen, neu: neu, THEMEN: THEMEN, ZU: ZU, themaVon: themaVon, abgleich: abgleich, haushaltAkte: haushaltAkte, haushaltText: haushaltText, mieteAkte: mieteAkte, fristText: fristText };
+  return { hoch: hoch, init: init, an: an, kopfNeu: function () { kopfStand = ''; planen(); }, ordner: ordner, jetzt: zeichnen, zeichnen: planen, neu: neu, THEMEN: THEMEN, ZU: ZU, themaVon: themaVon, abgleich: abgleich, haushaltAkte: haushaltAkte, haushaltText: haushaltText, mieteAkte: mieteAkte, fristText: fristText };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Arbeitsplatz;

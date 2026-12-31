@@ -153,13 +153,13 @@ function fristen(n, mitAr) {
       imp.querySelector('summary').textContent === DEB['kw.imp.h.rs'] && B.$('kwAus').hidden && B.$('kwScan').hidden, imp.querySelector('summary').textContent);
     imp.open = true;
     dateiWaehlen(B.w, B.$('kwDateiEin'), datei);
-    await bis(() => B.$('kwImpPin'));
-    B.$('kwImpPin').value = 'falsch'; fire(B.w, B.$('kwImpPin').form, 'submit');
-    check(`[wg-rueckweg] [${fassung}] Falscher Code: Fehler am Feld`, await bis(() => !B.$('kwImpPinFehler').hidden));
-    B.$('kwImpPin').value = code.toLowerCase().replace(/-/g, ' '); fire(B.w, B.$('kwImpPin').form, 'submit');
+    await bis(() => B.$('kwImpCode'));
+    B.$('kwImpCode').value = 'falsch'; fire(B.w, B.$('kwImpCode').form, 'submit');
+    check(`[wg-rueckweg] [${fassung}] Falscher Code: Fehler am Feld`, await bis(() => !B.$('kwImpCodeFehler').hidden));
+    B.$('kwImpCode').value = code.toLowerCase().replace(/-/g, ' '); fire(B.w, B.$('kwImpCode').form, 'submit');
     check(`[wg-rueckweg] [${fassung}] Vorschau nach richtigem Code (Klein-/Leerschreibung egal)`, await bis(() => B.$('kwImpSpeichern')), B.$('kwImpMsg').textContent);
     const box = B.$('kwImpBox').textContent;
-    check(`[wg-rueckweg] [${fassung}] Vorschau: „ausgefüllt auf Arabisch“`, B.$('kwImpFremdSprache') && B.$('kwImpFremdSprache').textContent === DEB['kw.imp.sprache'].replace('{sprache}', DEB['kw.sp.ar']), box);
+    check(`[wg-rueckweg] [${fassung}] Vorschau: „ausgefüllt auf Arabisch“`, B.$('kwImpFremdSprache') && B.$('kwImpFremdSprache').textContent === DEB['kw.imp.sprache.rs'].replace('{sprache}', DEB['kw.sp.ar']), box);
     const fremdT = B.$('kwImpFremd') ? B.$('kwImpFremd').textContent : '';
     check(`[wg-rueckweg] [${fassung}] Hinweis fremde Schrift nennt Name/Anschrift und 1 Frist, zeigt aber nie den fremden Text`,
       fremdT.includes(DEB['kw.ft.p']) && fremdT.includes(DEB['kw.ft.fristliste'].replace('{n}', '1')) && ![AR_NAME, AR_ORT, AR_FRIST].some((x) => box.includes(x)), fremdT);
@@ -186,8 +186,8 @@ function fristen(n, mitAr) {
     B.$('kwHerkunftWeg').click(); await warte(100);
     check(`[wg-rueckweg] [${fassung}] „Hinweis ausblenden“: weg, gemerkt bleibt nur „von Ratsuchenden“ (für den Nummern-Haken)`, B.$('kwHerkunft').hidden && B.store['lotse.herkunft'] === '{"v":1,"von":"rs","weg":true}', B.store['lotse.herkunft']);
     // Gleiche Datei noch einmal: zweiter neuer Vorgang, nichts überschrieben
-    imp.open = true; dateiWaehlen(B.w, B.$('kwDateiEin'), datei); await bis(() => B.$('kwImpPin'));
-    B.$('kwImpPin').value = code; fire(B.w, B.$('kwImpPin').form, 'submit'); await bis(() => B.$('kwImpSpeichern'));
+    imp.open = true; dateiWaehlen(B.w, B.$('kwDateiEin'), datei); await bis(() => B.$('kwImpCode'));
+    B.$('kwImpCode').value = code; fire(B.w, B.$('kwImpCode').form, 'submit'); await bis(() => B.$('kwImpSpeichern'));
     const n2 = vgAnzahl(B);
     B.$('kwImpSpeichern').click(); await bis(() => B.$('kwImpOk'));
     check(`[wg-rueckweg] [${fassung}] Gleiche Datei zweimal → zwei Vorgänge, keiner überschrieben`, await bis(() => vgAnzahl(B) === n2 + 1, 3000), [n2, vgAnzahl(B)]);
@@ -259,15 +259,15 @@ function fristen(n, mitAr) {
     check(`[wg-widerspruch] [${fassung}] Ganzer Vorgang: Haken „Widersprüche (1)“`, !!B.$('kwV-schreiben') && B.$('kwV-schreiben').parentNode.textContent.includes('(1)'));
     const iv = B.w.Klient.inhaltFuerWeitergabe();
     B.aus.geteilt = null; B.$('kwDateiBtn').click(); await bis(() => B.aus.geteilt);
-    const datei = await B.aus.geteilt.files[0].text(), code = B.$('kwPin').textContent;
+    const datei = await B.aus.geteilt.files[0].text(), code = B.$('kwCode').textContent;
     check(`[wg-widerspruch] [${fassung}] Inhalt hat lotse.schreiben`, !!iv && 'lotse.schreiben' in iv.daten);
     check(`[wg-widerspruch] [${fassung}] keine Skriptfehler bei der Beratung`, B.errors.length === 0, B.errors);
     B.w.close();
     // Ratsuchende (Arabisch): öffnen, Widerspruch im Ordner, Text unverändert deutsch
     const R = app(fassung, { 'lotse.ack': '1', 'lotse-lang': 'ar' });
     await warte(400); zuOrdner(R); await warte(200);
-    R.$('kwImport').open = true; dateiWaehlen(R.w, R.$('kwDateiEin'), datei); await bis(() => R.$('kwImpPin'));
-    R.$('kwImpPin').value = code; fire(R.w, R.$('kwImpPin').form, 'submit'); await bis(() => R.$('kwImpSpeichern'));
+    R.$('kwImport').open = true; dateiWaehlen(R.w, R.$('kwDateiEin'), datei); await bis(() => R.$('kwImpCode'));
+    R.$('kwImpCode').value = code; fire(R.w, R.$('kwImpCode').form, 'submit'); await bis(() => R.$('kwImpSpeichern'));
     R.$('kwImpSpeichern').click(); await bis(() => R.$('kwImpOeffnen')); R.$('kwImpOeffnen').click(); await warte(300);
     const zr = R.$('or-schreiben');
     check(`[wg-widerspruch] [${fassung}] Ratsuchende: Zeile in ihrer Sprache`, !!zr && zr.textContent.includes(I18N[fassung].ar['kw.schreiben.h']));
@@ -304,8 +304,8 @@ function fristen(n, mitAr) {
     const code = W.codeVorschlag();
     check('[wg-rs-boese] Name mit Richtungs-Umkehr U+202E wird schon bei der Prüfung abgelehnt', !W.pruefen(mit({ name: 'A‮B' })));
     const datei2 = W.datei(await W.packen(mit({ von: 'rs', name: '<i>A⁧B</i>' }), code));
-    imp(A); dateiWaehlen(A.w, A.$('kwDateiEin'), datei2); await bis(() => A.$('kwImpPin'));
-    A.$('kwImpPin').value = code; fire(A.w, A.$('kwImpPin').form, 'submit'); await bis(() => A.$('kwImpSpeichern'));
+    imp(A); dateiWaehlen(A.w, A.$('kwDateiEin'), datei2); await bis(() => A.$('kwImpCode'));
+    A.$('kwImpCode').value = code; fire(A.w, A.$('kwImpCode').form, 'submit'); await bis(() => A.$('kwImpSpeichern'));
     A.$('kwImpSpeichern').click(); await bis(() => A.$('kwImpOk'));
     check('[wg-rs-boese] HTML im Namen nur als Text, Richtungszeichen entfernt', !A.$('kwImpOk').querySelector('i') && A.$('kwImpOk').textContent.includes('<i>AB</i>'), A.$('kwImpOk').textContent);
     check('[wg-rs-boese] keine Skriptfehler', A.errors.length === 0, A.errors);

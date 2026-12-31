@@ -11,7 +11,7 @@ Erwachsene, Kinder (unter 6 / 6–13 / 14–17, junge Erwachsene), Brutto und Ne
 3. `kizRechnung`: Vermögensgrenze 55.000 € (bis 2 Personen) bzw. 70.000 € + 15.000 € je weitere Person (Merkblatt KiZ 7/2026); Mindesteinkommen brutto 900 € (Paar) / 600 € (allein) (§ 6a Abs. 1 Nr. 2) → sonst nein.
 4. `kizRechnung0`:
    - Bemessungsgrenze der Eltern = Regelbedarf der Eltern + Mehrbedarf Alleinerziehende + Mehrbedarfe der Eltern + Wohnanteil × Miete (Tabelle DA-KiZ C.3.1.2 nach Kinderzahl; allein mit Altersrente: Kopfteil).
-   - Höchstbetrag 297 € je Kind (§ 6a Abs. 2) minus Minderung aus Elterneinkommen (`kizMinderungEltern`: Einkommen nach § 11b SGB II über der Bemessungsgrenze, aus Arbeit zu 45 %, anderes Einkommen voll, § 6a Abs. 6) minus 45 % des Kinder-Einkommens (Unterhalt voll, Lohn über Minijob-Grenze; § 6a Abs. 3).
+   - Höchstbetrag 297 € je Kind, ab 2027 304 € (§ 6a Abs. 2) minus Minderung aus Elterneinkommen (`kizMinderungEltern`: Einkommen nach § 11b SGB II über der Bemessungsgrenze, aus Arbeit zu 45 %, anderes Einkommen voll, § 6a Abs. 6) minus 45 % des Kinder-Einkommens (Unterhalt voll, Lohn über Minijob-Grenze; § 6a Abs. 3).
    - Spanne: zweite Rechnung mit dem höheren Mehrbedarf Alleinerziehende (36 % statt 12 %, Alter der Kinder nur grob bekannt).
    - Schätzung ≤ 0: Sonderfälle „möglich“ (Kind evtl. erst 6, Versicherungspauschale 30 € beim Kinder-Einkommen, Lohn der Kinder mit Freibeträgen), sonst nein.
    - Hilfebedürftigkeit muss enden (§ 6a Abs. 1 Nr. 3): bereinigtes Elterneinkommen + Kindergeld + Kinder-Einkommen + KiZ + vorsichtiges Wohngeld (`wgVorsichtig`, auch fiktiv, DA-KiZ C.4.1 Abs. 7) + erweiterter Zugang 100 € (§ 6a Abs. 1a, nur wenn Freibetrag aus Arbeit ≥ 100 €) < Gesamtbedarf → möglich mit „Einkommen eher zu niedrig“.
@@ -21,7 +21,7 @@ Erwachsene, Kinder (unter 6 / 6–13 / 14–17, junge Erwachsene), Brutto und Ne
 ## Grenzwerte
 | Wert | Betrag | Fundstelle |
 |---|---|---|
-| Höchstbetrag | 297 € je Kind | § 6a Abs. 2 BKGG (2026) |
+| Höchstbetrag | 297 € je Kind bis 31.12.2026, 304 € ab 1.1.2027 (`kizMax`) | § 6a Abs. 2 BKGG; BT-Drs. 21/9545 Übersicht 4; Familienportal, abgerufen 28.12.2026 |
 | Anrechnung | 45 % (Arbeit, Kinder-Einkommen), sonst 100 % | § 6a Abs. 3, 6 BKGG |
 | Mindesteinkommen | 900 € / 600 € brutto | § 6a Abs. 1 Nr. 2 BKGG |
 | Erweiterter Zugang | 100 € | § 6a Abs. 1a BKGG |

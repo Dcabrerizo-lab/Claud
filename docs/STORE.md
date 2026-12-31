@@ -54,7 +54,7 @@ Was die App prüft
 Kindergeld, Elterngeld, Mutterschaftsgeld, Wohngeld, Kinderzuschlag, Grundsicherungsgeld, Arbeitslosengeld I, Krankengeld, Kinderkrankengeld, Bildung und Teilhabe, Unterhaltsvorschuss, Grundsicherung im Alter und bei Erwerbsminderung, BAföG, Berufsausbildungsbeihilfe, Pflegegeld, Entlastungsbetrag, Verhinderungspflege und Pflegehilfsmittel, Bayerisches Landespflegegeld, Hilfe zur Pflege, Leistungen bei Behinderung (Pauschbetrag, Schwerbehindertenausweis, Eingliederungshilfe, Budget für Arbeit, Erwerbsminderungsrente, Altersrente für schwerbehinderte Menschen), Landesblindengeld, Blindenhilfe, Wohnberechtigungsschein, Befreiung vom Rundfunkbeitrag und von Zuzahlungen, Leistungen nach dem Asylbewerberleistungsgesetz.
 
 Mein Ordner
-Speichere deine Angaben als Vorgang, etwa je Haushalt, und öffne sie später wieder. Eine PIN schützt sie. Dazu kommen eine Checkliste der Unterlagen und ein Ergebnisblatt zum Drucken. Die Fristen-Übersicht zeigt, was bis wann zu tun ist.
+Speichere deine Angaben als Vorgang, etwa je Haushalt, und öffne sie später wieder. Dazu kommen eine Checkliste der Unterlagen und ein Ergebnisblatt zum Drucken. Die Fristen-Übersicht zeigt, was bis wann zu tun ist.
 
 Geld und Schulden
 - Es ist dringend: Bei Kontopfändung, Stromsperre, Mahnbescheid oder Kündigung siehst du Frist und ersten Schritt.
@@ -121,7 +121,7 @@ Neu: Pflege in 11 Sprachen (Paschtu und Somali folgen). Die Antragsmappe führt 
 | Erhebt oder teilt die App Nutzerdaten? | **Ab Build 155 (1.11.1, erste gebaute Version mit entferntem Sendeweg, 08.12.2026): Erhebt: Nein. Teilt: Nein.** Begründung: Kein Datum verlässt das Gerät durch SoLo; die Angaben bleiben verschlüsselt auf dem Gerät (Schlüssel im Android-Keystore). Daten verlassen das Gerät nur, wenn der Nutzer selbst teilt (PDF, SoLo-Datei mit Weitergabe-Code, QR-Code) – vom Nutzer veranlasstes Teilen gilt nach der Play-Hilfe nicht als Erhebung. Links öffnen den Browser. |
 | Bisherige Angabe (Build 153 und älter) | „Erhebt: Ja. Teilt: Nein.“ – „App-Informationen und Leistung“ → „Diagnose“ und „Geräte- oder andere IDs“ (Kennung je Installation), Zweck Analyse. Gilt weiter, solange in einem Track noch ein Build ≤ 153 aktiv ist; erst nach dem Wechsel aller Tracks auf ≥ 154 umstellen. |
 | Daten verschlüsselt übertragen? | Es werden keine Daten übertragen. |
-| Können Nutzer das Löschen beantragen? | Ja für die Angaben in der App: „Angaben löschen“ (geöffneter Vorgang), „Alles auf diesem Gerät löschen“ (alle Vorgänge und PIN) oder Deinstallation. Von Builds ≤ 153 früher gesendete Diagnosedaten liegen bei Google und hängen an keinem Konto in SoLo. |
+| Können Nutzer das Löschen beantragen? | Ja für die Angaben in der App: „Angaben löschen“ (geöffneter Vorgang), „Alles auf diesem Gerät löschen“ (alle Vorgänge) oder Deinstallation. Von Builds ≤ 153 früher gesendete Diagnosedaten liegen bei Google und hängen an keinem Konto in SoLo. |
 | Berechtigungen (Android) | `INTERNET` (WebView lädt die App über eine interne Adresse), `POST_NOTIFICATIONS` (erst nach „Ja, erinnern“) und `RECEIVE_BOOT_COMPLETED` (Erinnerungen nach Neustart neu einplanen) vom Plugin für lokale Mitteilungen; `SCHEDULE_EXACT_ALARM` und `WAKE_LOCK` entfernt. Keine Kamera-Berechtigung (System-Kamera), kein Speicherzugriff. Sicherung aus (`allowBackup="false"`), ab Android 12 auch Cloud-Sicherung und Geräteübertragung ausgeschlossen (`dataExtractionRules`). |
 | Quellen (abgerufen am 21.11.2026) | Google, „ML Kit – Android data disclosure“ (developers.google.com/ml-kit/android-data-disclosure, Stand 15.07.2026); Google, „Text recognition v2 (Android)“ (developers.google.com/ml-kit/vision/text-recognition/v2/android: gebündelt = `com.google.mlkit:text-recognition`); Google Play Console-Hilfe, „Provide information for Google Play's Data safety section“ (support.google.com/googleplay/android-developer/answer/10787469). |
 | Werbung | Nein |
@@ -151,7 +151,7 @@ Hilfen finden, Briefe prüfen
 ### Werbetext / Promotional Text (max. 170)
 
 ```
-Welche Hilfen stehen dir zu? Prüfe 32 Sozialleistungen, lass Briefe vom Amt nachrechnen und plane dein Geld. Mit PIN-Sperre, offline, ohne Anmeldung, in 13 Sprachen.
+Welche Hilfen stehen dir zu? Prüfe 32 Sozialleistungen, lass Briefe vom Amt nachrechnen und plane dein Geld. Offline, ohne Anmeldung, in 13 Sprachen.
 ```
 (165 Zeichen)
 
@@ -204,7 +204,7 @@ Die Testschritte passen zur Version 1.10.0 (Antragsmappe als Aufgabenliste mit �
 ```
 Die App läuft vollständig offline. Es gibt keine Anmeldung und kein Konto, ein Demo-Zugang ist nicht nötig. Die App überträgt keine Daten: keine Server, keine Werbung, kein Tracking. Alle Angaben bleiben auf dem Gerät.
 
-Zum Testen: Auf der Startseite „Welche Hilfen stehen mir zu?“ tippen, „Schritt für Schritt“ oder „Alles auf einer Seite“ wählen, einige Fragen beantworten (z. B. 1 Erwachsener, 1 Kind, Miete 600 €), Ergebnisse ansehen, „Antrag vorbereiten“ tippen. Die Antragsmappe führt Schritt für Schritt durch die Aufgaben; im letzten Schritt „Drucken oder teilen“. Auf der Startseite „Ich habe einen Brief bekommen“ → eine Kachel (z. B. „Jobcenter“) → „Werte selbst eingeben“ zeigt die Prüfung eines Bescheids. „Pflegegrad selbst einschätzen“ öffnet sich über die Startkachel „Pflege“ oder den Knopf im Fragebogen unter Gesundheit. „Geld und Schulden“ → „Es ist dringend“ → „Was ist zuerst dran?“ zeigt den Krisen-Check. Die PIN-Sperre unter „Einstellungen“ ist freiwillig und für die Prüfung nicht nötig.
+Zum Testen: Auf der Startseite „Welche Hilfen stehen mir zu?“ tippen, „Schritt für Schritt“ oder „Alles auf einer Seite“ wählen, einige Fragen beantworten (z. B. 1 Erwachsener, 1 Kind, Miete 600 €), Ergebnisse ansehen, „Antrag vorbereiten“ tippen. Die Antragsmappe führt Schritt für Schritt durch die Aufgaben; im letzten Schritt „Drucken oder teilen“. Auf der Startseite „Ich habe einen Brief bekommen“ → eine Kachel (z. B. „Jobcenter“) → „Werte selbst eingeben“ zeigt die Prüfung eines Bescheids. „Pflegegrad selbst einschätzen“ öffnet sich über die Startkachel „Pflege“ oder den Knopf im Fragebogen unter Gesundheit. „Geld und Schulden“ → „Es ist dringend“ → „Was ist zuerst dran?“ zeigt den Krisen-Check.
 
 Brief-Scan: „Diesen Brief scannen“ in der Kachel nutzt die Kamera. Die Texterkennung läuft lokal auf dem Gerät (Apple Vision), das Foto wird nicht gespeichert und nicht übertragen. „PDF wählen“ liest eine PDF-Datei ebenfalls nur auf dem Gerät.
 

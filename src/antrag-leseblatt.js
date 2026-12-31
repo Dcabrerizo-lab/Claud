@@ -10,6 +10,10 @@ var AntragLeseblatt = (function () {
   var AS = function () { return typeof AntragSprache !== 'undefined' ? AntragSprache : require('./antrag-sprache.js'); };
   var ERLEDIGEN = ['lesen', 'hand', 'beilegen', 'falls'], GEHEIM = /IBAN|Steuer-ID|Rentenversicherungsnummer|Kontoinhaber|Konto gehört/;
   var NUR = 'Nur zum Lesen, nicht abgeben', HILFT = 'Dieses Blatt hilft dir, den Antrag zu verstehen. Für das Amt gilt nur der deutsche Antrag.';
+  var AB = 'Blatt zum Abschreiben', ABTEXT = 'Trag diese Antworten in die leeren Formulare ein. Dieses Blatt gibst du nicht ab.', SCHUTZ = 'IBAN, Steuer-ID und Rentenversicherungsnummer stehen zu deinem Schutz nicht auf diesem Blatt.';
+  // Wo der Antrag abgegeben wird: aus dem Wortlaut der Fragen-Tabelle („beim Jobcenter“). Nie die Stelle, von der das leere Formular kommt
+  var STELLEN = { 'beim Jobcenter oder bei der Stadt oder dem Landkreis': 'Jobcenter, Stadt oder Landkreis', 'beim Bayerischen Landesamt für Pflege': 'Bayerisches Landesamt für Pflege' };
+  function abgabe(t) { return STELLEN[t] || txt(t).replace(/(^| oder )(?:beim|bei der) /g, '$1'); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function txt(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
   function deutsch(e) { return txt(AS().deutsch(e)); }
@@ -24,21 +28,29 @@ var AntragLeseblatt = (function () {
     ERLEDIGEN.forEach(function (t) { [].forEach.call(box.querySelectorAll('[data-af-teil="' + t + '"]'), function (k) { var x = karte(k); if (x.punkte.length) l.push(x); }); }); return l;
   }
   // Jobcenter-Antrag: die beantworteten Fragen einer Seite, so wie sie dastehen
-  function seiteLesen(box) {
-    var z = [], da = {}, wert = function (f, a, person) { if (!a || GEHEIM.test(f)) return; f = person && f ? f + ' (' + person + ')' : f || person; var k = f + '|' + a; if (!da[k]) { da[k] = true; z.push([f, a]); } };
+  // Je Frage steht da, für wen Ja, für wen Nein und was offen ist (Prüfer-Fund 28.12.2026: Verneintes und Offenes fehlten; gleiche Angaben zweier Kinder standen nur einmal da)
+  function seiteLesen(box, m, fest) {
+    var z = [], OFFEN = 'Noch offen', wert = function (f, a, person) { if (!GEHEIM.test(f)) z.push([person && f ? /[?.] /.test(f) ? person + ': ' + f : f + ' (' + person + ')' : f || person, a]); }; // zwei Sätze: Name davor, so ist beides übersetzt
     var person = function (x) { var k = x.closest('.aw-karte'), h = k && k.querySelector('h3'); return h ? deutsch(h) : ''; };
-    [].forEach.call(box.querySelectorAll('.aw-feld, fieldset, .aw-zeile'), function (x) {
-      if (x.tagName === 'FIELDSET') { var l = x.querySelector('legend'), an = [].filter.call(x.querySelectorAll('[aria-pressed="true"]'), function (b) { return b.closest('fieldset') === x; }).map(deutsch); wert(l ? deutsch(l) : '', an.join(', '), person(x)); return; }
-      var lab = x.querySelector('label'), n = x.querySelector('input, textarea'); if (lab && n && txt(n.value)) wert(deutsch(lab), txt(n.value) + (x.querySelector('.aw-euro') ? ' €' : ''), person(x));
+    [].forEach.call(box.querySelectorAll('.aw-feld, fieldset'), function (x) {
+      if (x.tagName === 'FIELDSET') { var l = x.querySelector('legend'), kn = [].filter.call(x.querySelectorAll('[aria-pressed]'), function (b) { return b.closest('fieldset') === x; }), an = kn.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; }), rest = kn.filter(function (b) { return an.indexOf(b) < 0; }), t = function (l1) { return l1.map(deutsch).join(', '); }, id = kn[0] ? kn[0].getAttribute('data-aw-id') || '' : '', f = l ? deutsch(l) : '';
+        if (x.hasAttribute('data-aw-frage') && x.getAttribute('data-aw-frage') !== 'personGewechselt') { // Namen zum Antippen, bei „-1“ ein „Ja“ für den ganzen Haushalt
+          var sagt = function (b) { return fest && m.gesagt(b.getAttribute('data-aw-id')); }, nein = rest.filter(sagt), offen = rest.filter(function (b) { return !sagt(b); }); if (/:-1$/.test(id)) { wert(f, an.length ? 'Ja' : nein.length ? 'Nein' : OFFEN); return; }
+          wert(f, [[an, 'Ja'], [nein, 'Nein'], [offen, OFFEN]].filter(function (y) { return y[0].length; }).map(function (y) { return y[1] + ': ' + t(y[0]); })); return;
+        }
+        if (/^versicherungen:/.test(id) && fest && m.gesagt(id)) { wert(f, [t(an), rest.length ? 'Nicht angekreuzt: ' + t(rest) : ''].filter(Boolean)); return; }
+        wert(f, t(an) || OFFEN, person(x)); return; }
+      var lab = x.querySelector('label'), n = x.querySelector('input, textarea'); if (!lab || !n) return; var v = txt(n.value), text = deutsch(lab); if (v && m.istVorschlag(n.getAttribute('data-aw'), n.value)) v = ''; wert(text, v ? v + (x.querySelector('.aw-euro') ? ' €' : '') : /freiwillig|wenn /.test(text) ? 'keine Angabe' : OFFEN, person(x));
     }); return z;
   }
   function sammeln(o) { // o: { box, modul, tabelle (oder null), name, stelle }
-    var m = o.modul, aus = { name: o.name, gruppen: [], tun: [], stelle: o.stelle || '' };
-    if (o.tabelle) { aus.gruppen = m.uebersicht(o.tabelle).map(function (g) { return { titel: g.titel, zeilen: g.zeilen.filter(function (z) { return !GEHEIM.test(z[0]); }) }; }); aus.tun = tunVonSchluss(o.box); }
+    var m = o.modul, aus = { name: o.name, gruppen: [], tun: [], stelle: abgabe(o.stelle), abschreiben: !!o.abschreiben };
+    if (o.tabelle) { aus.gruppen = m.uebersicht(o.tabelle).map(function (g) { return { titel: g.titel, zeilen: g.zeilen.filter(function (z) { return !GEHEIM.test(z[0]); }).map(function (z) { return z.length > 2 ? [z[0], z.slice(1).filter(Boolean)] : z; }) }; }); aus.tun = tunVonSchluss(o.box); }
     else {
       var liste = [].slice.call(o.box.querySelectorAll('.aw-form li')).map(deutsch).filter(function (t, i, l) { return l.indexOf(t) === i; }), offen = [].slice.call(o.box.querySelectorAll('.aw-offen .aw-luecke')).map(deutsch);
-      (m.sichtbar ? m.sichtbar() : []).forEach(function (s) { m.gehe(s); var h = o.box.querySelector('h2'), z = seiteLesen(o.box); if (z.length) aus.gruppen.push({ titel: h ? deutsch(h) : '', zeilen: z }); }); m.gehe('paket');
-      if (offen.length) aus.tun.push({ titel: 'Diese Angaben fehlen noch', punkte: offen }); if (liste.length) aus.tun.push({ titel: 'Das trägst du selbst ein', punkte: liste });
+      var x = m.leseDaten(), un = []; m.sichtbar().forEach(function (s) { m.gehe(s); if (m.seite() !== s) return; /* erst klären, wer auf der Karte steht */ var h = o.box.querySelector('h2'), fest = x.unbestaetigt.indexOf(s) < 0, z = s === 'haushalt' ? x.haushalt : seiteLesen(o.box, m, fest); if (!fest && h) un.push(deutsch(h)); if (z.length) aus.gruppen.push({ titel: h ? deutsch(h) : '', zeilen: z }); }); m.gehe('paket'); if (x.geschlecht.length) aus.gruppen.push({ titel: 'Geschlecht', zeilen: x.geschlecht });
+      if (un.length) aus.tun.push({ titel: un.length === 1 ? 'Eine Seite ist noch nicht bestätigt' : un.length + ' Seiten sind noch nicht bestätigt', punkte: un });
+      if (offen.length) aus.tun.push({ titel: 'Diese Angaben fehlen noch', punkte: offen }); if (o.abschreiben) x.hand.forEach(function (y) { aus.tun.push({ titel: 'Das trägst du selbst ein: ' + y.titel, punkte: y.punkte }); }); else if (liste.length) aus.tun.push({ titel: 'Das trägst du selbst ein', punkte: liste });
     }
     return aus;
   }
@@ -50,8 +62,8 @@ var AntragLeseblatt = (function () {
     if (u && txt(u) !== txt(de)) { var b = el(tag, 'aw-lese-uz', txt(u)); b.lang = l; b.dir = AS().rtl(l) ? 'rtl' : 'ltr'; w.appendChild(b); } return w;
   }
   function blatt(d, l, eigen) {
-    var p = el('div', 'aw-blatt aw-lese'); p.appendChild(paar('p', 'aw-fett', NUR, l, eigen)); p.appendChild(paar('p', 'aw-fett', d.name, l, eigen)); p.appendChild(paar('p', 'aw-klein', HILFT, l, eigen));
-    d.gruppen.forEach(function (g) { if (!g.zeilen.length) return; p.appendChild(paar('h3', '', g.titel, l, eigen)); g.zeilen.forEach(function (z) { var w = el('div', 'aw-lese-zeile'); w.appendChild(paar('p', '', z[0], l, eigen)); w.appendChild(paar('p', 'aw-fett', z[1], l, eigen)); p.appendChild(w); }); });
+    var p = el('div', 'aw-blatt aw-lese'); p.appendChild(paar('p', 'aw-fett', d.abschreiben ? AB : NUR, l, eigen)); p.appendChild(paar('p', 'aw-fett', d.name, l, eigen)); p.appendChild(paar('p', 'aw-klein', d.abschreiben ? ABTEXT : HILFT, l, eigen)); p.appendChild(paar('p', 'aw-klein', SCHUTZ, l, eigen));
+    d.gruppen.forEach(function (g) { if (!g.zeilen.length) return; p.appendChild(paar('h3', '', g.titel, l, eigen)); g.zeilen.forEach(function (z) { var w = el('div', 'aw-lese-zeile'); w.appendChild(paar('p', '', z[0], l, eigen)); [].concat(z[1]).forEach(function (t) { w.appendChild(paar('p', 'aw-fett', t, l, eigen)); }); p.appendChild(w); }); });
     p.appendChild(paar('h3', 'aw-lese-tun', 'Was noch zu tun ist', l, eigen));
     var liste = function (titel, punkte) { p.appendChild(paar('p', 'aw-fett', titel, l, eigen)); punkte.forEach(function (t) { var w = paar('p', 'aw-lese-punkt', t, l, eigen); p.appendChild(w); }); };
     d.tun.forEach(function (x) { liste(x.titel, x.punkte); });
@@ -59,12 +71,12 @@ var AntragLeseblatt = (function () {
   }
   // o: { box, sprachen: [[Kürzel, Name]], sprache (Vorschlag), daten, eigen, drucken(element, titel, sprache), laden(sprache, fertig) }
   function zeigen(o) {
-    var box = o.box, l = o.sprache, nr = 0; box.textContent = ''; box.className = 'aw af'; var h = el('h2', '', 'Lese-Blatt'); h.tabIndex = -1; box.appendChild(h); box.appendChild(el('p', '', HILFT));
+    var box = o.box, l = o.sprache, nr = 0; box.textContent = ''; box.className = 'aw af'; var ab = o.daten.abschreiben, h = el('h2', '', ab ? AB : 'Lese-Blatt'); h.tabIndex = -1; box.appendChild(h); box.appendChild(el('p', '', ab ? ABTEXT : HILFT));
     var w = el('div', 'aw-feld'), lab = el('label', '', 'Sprache des Blatts'), s = el('select', 'aw-lese-wahl'); s.id = 'awLeseSprache'; lab.htmlFor = s.id; o.sprachen.forEach(function (x) { var q = el('option', '', x[1]); q.value = x[0]; q.lang = x[0]; if (x[0] === l) q.selected = true; s.appendChild(q); }); s.setAttribute('data-schon', ''); w.appendChild(lab); w.appendChild(s); box.appendChild(w);
     var platz = el('div'), m = el('p', 'aw-meldung'), u = el('div', 'aw-unten'), los = el('button', 'aw-weiter', 'Drucken'); m.setAttribute('role', 'status'); los.type = 'button'; box.appendChild(platz); box.appendChild(m); u.appendChild(los); box.appendChild(u);
     var neu = function () { var n = ++nr; platz.textContent = ''; los.disabled = true; m.textContent = 'Einen Moment, die Sprache wird geladen …'; o.laden(l, function (ok) { if (n !== nr || !platz.isConnected) return; m.textContent = ok ? '' : 'Diese Sprache ließ sich nicht laden. Versuch es noch einmal.'; if (!ok) return; platz.appendChild(blatt(o.daten, l, o.eigen)); los.disabled = false; }); };
     s.addEventListener('change', function () { l = s.value; neu(); });
-    los.addEventListener('click', function () { var b = platz.firstChild, r; if (!b) return; var schief = function () { m.textContent = 'Drucken geht hier nicht. Du kannst das Blatt vom Bildschirm abschreiben.'; }; try { r = o.drucken(b, 'Lese-Blatt: ' + o.daten.name, l); if (r && r.then) r.then(null, schief); } catch (_) { schief(); } });
+    los.addEventListener('click', function () { var b = platz.firstChild, r; if (!b) return; var schief = function () { m.textContent = 'Drucken geht hier nicht. Du kannst das Blatt vom Bildschirm abschreiben.'; }; try { r = o.drucken(b, (ab ? AB : 'Lese-Blatt') + ': ' + o.daten.name, l); if (r && r.then) r.then(null, schief); } catch (_) { schief(); } });
     neu(); try { h.focus({ preventScroll: true }); window.scrollTo(0, 0); } catch (_) { /* alte WebView */ }
   }
 
@@ -83,6 +95,6 @@ var AntragLeseblatt = (function () {
       pdf.setTitle(titel); return seiten.reduce(function (vor, x) { return vor.then(function () { return pdf.embedJpg(x.toDataURL('image/jpeg', 0.85)); }).then(function (bild) { pdf.addPage([595.28, 841.89]).drawImage(bild, { x: 0, y: 0, width: 595.28, height: 841.89 }); }); }, Promise.resolve()).then(function () { return pdf.save(); });
     });
   }
-  return { sammeln: sammeln, blatt: blatt, zeigen: zeigen, alsPdf: alsPdf };
+  return { abgabe: abgabe, sammeln: sammeln, blatt: blatt, zeigen: zeigen, alsPdf: alsPdf };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = AntragLeseblatt;

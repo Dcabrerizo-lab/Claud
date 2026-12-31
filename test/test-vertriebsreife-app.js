@@ -185,7 +185,7 @@ const oeffnePk = async (a) => { a.$('goBriefe').click(); await warte(10); a.$('b
       ok(N('[vr-solo-offen] alte Datei ohne Verschlüsselung: Warnhinweis in der Vorschau' + (sie ? ' (Sie-Form)' : '')), !!wn && wn.textContent === DE['kw.imp.offen'] && (sie ? /wenn Sie die Datei direkt von Ihrer Beratung haben/.test(wn.textContent) : /wenn du die Datei direkt von deiner Beratung hast/.test(wn.textContent)), wn && wn.textContent);
       const neu = await W.packen(blatt, W.codeVorschlag());
       W.importStart(neu); await warte(20);
-      ok(N('[vr-solo-offen] Gegenprobe: Datei mit Weitergabe-Code ohne Warnung (Code-Abfrage)'), !a.$('kwImpOffen') && !!a.$('kwImpPin'));
+      ok(N('[vr-solo-offen] Gegenprobe: Datei mit Weitergabe-Code ohne Warnung (Code-Abfrage)'), !a.$('kwImpOffen') && !!a.$('kwImpCode'));
       const fehltL = Object.keys(I18N).filter((l2) => !I18N[l2]['kw.imp.offen']);
       ok(N('[vr-solo-offen] Text in allen Sprachen'), fehltL.length === 0 && !!E['kw.imp.offen'], fehltL);
       ok(N('Fund 5: keine Skriptfehler'), a.errors.length === 0, a.errors);

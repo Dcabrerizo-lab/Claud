@@ -57,7 +57,7 @@ const MOCK = () => {
     const f = path.join(WWW, decodeURIComponent(req.url.split('?')[0]).replace(/^\/$/, '/index.html'));
     if (!f.startsWith(WWW) || !fs.existsSync(f)) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
-    fs.createReadStream(f).pipe(res);
+    res.end(require('./pruefung-frei.js').inhalt(f));
   }).listen(0, '127.0.0.1');
   await new Promise((r) => server.once('listening', r));
   const origin = 'http://127.0.0.1:' + server.address().port;
@@ -80,7 +80,7 @@ const MOCK = () => {
   await p.goto(origin + '/index.html');
   await warte(() => !!document.getElementById('v-start') && document.getElementById('v-start').offsetParent !== null && (window.__calls || []).some((c) => c[0] === 'Preferences.remove' && c[1] && c[1].key === 'lotse.fristen'));
   ok('Keine Skriptfehler beim Start', errs.length === 0, errs.join('|'));
-  await p.click('#mnKnopf'); ok('Start: Startseite, Menü mit sechs Punkten', await p.isVisible('#v-start') && (await p.locator('#appnav button:visible').count()) === 6); await p.keyboard.press('Escape');
+  await p.click('#mnKnopf'); ok('Start: Startseite, Menü mit sieben Punkten', await p.isVisible('#v-start') && (await p.locator('#appnav button:visible').count()) === 7 && await p.isVisible('#navFristen')); await p.keyboard.press('Escape');
   ok('Alte Fristen werden über Preferences gelöscht', (await calls('Preferences.remove')).some((c) => c.key === 'lotse.fristen'));
   // Prüfpaket läuft unter der CSP der App
   await menueKlick(p, '#appnav [data-ansicht=start]'); await p.click('#goBriefe'); await kachel(p, '#brief-jc'); await p.click('#elMehr summary'); await p.click('#elSelbst'); await p.evaluate(() => document.querySelector('#p-bescheid [id$="-beispiel"]').click());
@@ -176,7 +176,7 @@ const MOCK = () => {
     ok('[app-start] Foto vom Brief: Kamera ohne Galerie-Speicherung', (await calls('Camera.getPhoto')).slice(vorCam).some((o) => o.saveToGallery === false && o.source === 'CAMERA'));
     ok('[app-start] Foto vom Brief: Texterkennung des Geräts mit Fotopfad', (await calls('TextRecognition.recognize')).some((o) => /foto\.jpg$/.test(o.path)));
     ok('[app-start] Foto danach gelöscht', (await calls('Filesystem.deleteFile')).some((o) => /foto\.jpg$/.test(o.path)));
-    ok('[app-start] Antragsformular erkannt: Karte mit „Antrag vorbereiten“ und „Formular finden“', await p.isVisible('#afStart') && await p.isVisible('#afAntrag') && await p.isVisible('#afFinden'));
+    ok('[app-start] Antragsformular erkannt: Karte mit „Antrag ausfüllen lassen“ und „Formular finden“', await p.isVisible('#afStart') && await p.isVisible('#afAntrag') && await p.isVisible('#afFinden'));
     ok('[app-start] kein Formular-Scan (kein Kamera-Knopf der Kachel Antragsformular sichtbar)', !(await p.isVisible('#sc-take')));
     if (await p.isVisible('#afFinden')) { await p.click('#afFinden'); await warte(() => { const v = document.getElementById('v-leistungen'); return !!v && v.offsetParent !== null; }); }
     ok('[app-start] „Formular finden“ führt zum Leistungs-Check', await p.isVisible('#v-leistungen'));
@@ -336,7 +336,7 @@ const MOCK = () => {
   await ctxI.addInitScript(() => { window.__platform = 'ios'; }); await ctxI.addInitScript(MOCK);
   const pi = await ctxI.newPage(); await pi.addInitScript(SF_ALLES); await pi.goto(origin + '/index.html#leistungen'); await pi.waitForFunction(() => /Natascha/.test(document.getElementById('legal').textContent), null, { timeout: 5000 }).catch(() => {});
   const legalI = await pi.evaluate(() => document.getElementById('legal').textContent);
-  ok('iPhone: Hilfe ohne die Android-Frage zur Datennutzung', (await faqDn(pi)) === '' && (await pi.locator('#hilfeFaq details').count()) === 8);
+  ok('iPhone: Hilfe ohne die Android-Frage zur Datennutzung', (await faqDn(pi)) === '' && (await pi.locator('#hilfeFaq details').count()) === 7);
   ok('iPhone: Anbieter im Impressum Natascha Cabrerizo y Polo, nicht David', /Anbieter: Natascha Cabrerizo y Polo/.test(legalI.replace(/\s+/g, ' ')) && !/David/.test(legalI), legalI.slice(0, 200));
   if (await pi.isVisible('#schritte .sf-w2')) await pi.click('#schritte .sf-w2');
   await pi.evaluate(() => document.getElementById('p1').click()); await setzeFeld(pi, 'p-name', 'Test'); await pi.evaluate(() => { document.getElementById('mappeMake').click(); document.getElementById('aufAbschickenD').open = true; }); await pi.waitForSelector('#mappePrint', { state: 'visible', timeout: 5000 }).catch(() => {});

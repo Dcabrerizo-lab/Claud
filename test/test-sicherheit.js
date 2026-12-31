@@ -108,10 +108,20 @@ async function weitere() {
   ck('[pdfjs] Web lädt dieselbe Version (legacy) von jsDelivr', app.includes("'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_VER + '/legacy/build/'"));
   const tess = [...app.matchAll(/\['(https:\/\/cdn\.jsdelivr\.net\/npm\/[^']+)', '(sha384-[A-Za-z0-9+/]{64})'\]/g)].map((m) => m[1]).filter((u) => /tesseract/.test(u));
   {
-    // Hier: feste Version wie im App-Paket (app/package-lock.json). Die Prüfsummen vergleicht test-pdf-ausfuellen.js mit den Dateien selbst (dort ist app/node_modules da)
-    const schloss = JSON.parse(fs.readFileSync(path.join(ROOT, 'app', 'package-lock.json'), 'utf8')).packages, block = (app.match(/var AW_CDN = \{[\s\S]*?\n {2}\};/) || [''])[0];
-    const teile = [...block.matchAll(/'https:\/\/cdn\.jsdelivr\.net\/npm\/((?:@[^/]+\/)?[^/@]+)@(\d+\.\d+\.\d+)\/([^']+)', '(sha384-[A-Za-z0-9+/]{64})'/g)];
-    ck('[sri] Antrag ausfüllen lassen: pdf-lib, fontkit und Schrift mit Prüfsumme und fester Version wie im App-Paket', teile.length === 3 && (block.match(/https:/g) || []).length === 3 && teile.every(([, paket, ver2]) => (schloss['node_modules/' + paket] || {}).version === ver2) && /s\.integrity = d\[1\]; s\.crossOrigin = 'anonymous'; s\.src = d\[0\]/.test(app), teile.map((x) => x[1] + '@' + x[2]));
+    // PDF ausfüllen ohne Internet (30.12.2026): unveränderte npm-Dateien (Prüfsummen wie vorher bei jsDelivr, am 25.12.2026 berechnet), Versionen wie im App-Paket, gepackt in der Seite
+    const zlib = require('zlib'), schloss = JSON.parse(fs.readFileSync(path.join(ROOT, 'app', 'package-lock.json'), 'utf8')).packages;
+    const TEILE = [
+      ['pdflib', 'pdf-lib.min.js', 'pdf-lib', '1.17.1', 'sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI'],
+      ['fontkit', 'fontkit.umd.min.js', '@pdf-lib/fontkit', '1.1.1', 'sha384-2p6U+1mmqF10USehFeRiyG2ESG9FwIqN+jxULn5w9jjQIihSn9Pt13dVCn/Hawjn'],
+      ['pdfschrift', 'NotoSans_400Regular.ttf', '@expo-google-fonts/noto-sans', '0.4.2', 'sha384-vGsL7WJCR/ohCuK3cVdWNI2hhL5CFlIIGTkIJfH2SzM29B+6MVXVDU72F6+T/AF5']];
+    const sum = (b) => 'sha384-' + crypto.createHash('sha384').update(b).digest('base64');
+    const schlecht = TEILE.filter(([block, datei, paket, ver2, soll]) => {
+      const j = JSON.parse((html.match(new RegExp('id="solo-daten-' + block + '">([^<]*)<')) || ['', '[]'])[1]);
+      const roh = j[2] ? zlib.inflateRawSync(Buffer.from(j[2], 'base64')) : Buffer.alloc(0);
+      return (schloss['node_modules/' + paket] || {}).version !== ver2 || sum(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'src', 'vendor', 'pdf', datei + '.gz')))) !== soll || sum(roh) !== soll || roh.length !== j[1];
+    }).map((x) => x[0]);
+    ck('[pdf-dabei] pdf-lib, fontkit und Schrift: Prüfsumme und Version wie im App-Paket, unverändert in der Web-Datei', schlecht.length === 0, schlecht);
+    ck('[pdf-dabei] src/app.js lädt fürs Ausfüllen nichts aus dem Netz', !/jsdelivr\.net\/npm\/(pdf-lib|@pdf-lib|@expo-google-fonts)/.test(app) && /awSkript\('pdflib', 'PDFLib'\)/.test(app));
   }
   ck('[sri] Texterkennung: Worker, Kern (mit/ohne SIMD) und Sprachdaten mit fester Version und Prüfsumme', tess.length === 4 && tess.every((u) => /@\d+\.\d+\.\d+\//.test(u)) && /fetch\(d\[0\], \{ integrity: d\[1\]/.test(app) && /workerBlobURL: false, cacheMethod: 'none'/.test(app), tess);
   ck('[csp-web] blob: bei den Skripten (pdf.js-Worker aus der geprüften blob-Adresse, Rückfall ohne Worker)', teil(csp, 'script-src').includes('blob:') && teil(csp, 'worker-src').includes('blob:'));
@@ -143,9 +153,9 @@ async function weitere() {
 
   const T = require('../dist/i18n-start.js');
   const LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
-  ck('[texte] neue Texte in allen 13 Sprachen, alte Angabe „4 bis …“ entfernt', LANGS.every((l) => ['vg.pin.einfach', 'vg.lesefehler', 'f.empfSucheOrt'].every((k) => typeof T[l][k] === 'string' && T[l][k].length > 20) && ['vg.pin.label', 'vg.pin.kurz', 'vgp.pinNeu', 'vgp.format'].every((k) => /6/.test(T[l][k]) && !/\b4\b/.test(T[l][k]))));
+  ck('[texte] neue Texte in allen 13 Sprachen', LANGS.every((l) => ['vg.lesefehler', 'f.empfSucheOrt'].every((k) => typeof T[l][k] === 'string' && T[l][k].length > 20)));
   const E = Object.assign({}, ...fs.readdirSync(path.join(ROOT, 'src', 'lang', 'einfach')).filter((x) => x.endsWith('.json')).map((x) => require(path.join(ROOT, 'src', 'lang', 'einfach', x))));
-  ck('[texte] Einfache Sprache für die neuen Texte', ['vg.pin.einfach', 'vg.lesefehler', 'f.empfSucheOrt'].every((k) => typeof E[k] === 'string' && E[k].length > 10));
+  ck('[texte] Einfache Sprache für die neuen Texte', ['vg.lesefehler', 'f.empfSucheOrt'].every((k) => typeof E[k] === 'string' && E[k].length > 10));
 
   // P3: Foto vom QR-Code (Android) und andere Kamerafotos im App-Bilderordner löschen, nur genau diese Dateien
   const Klient = require('../src/klient.js');
@@ -214,23 +224,6 @@ async function weitere() {
     d3.dispatchEvent(new dom3.window.Event('visibilitychange'));
     await warte(400);
     ck('[lesefehler] wieder lesbar: Angaben geladen, Hinweis weg', d3.getElementById('miete').value === '777' && d3.getElementById('p-name').value === 'Echt' && hinweis().hidden, [d3.getElementById('miete').value, hinweis() && hinweis().hidden]);
-    // S7: neue PIN in der Oberfläche: zu leicht → Meldung, nichts gespeichert
-    const sw = d3.getElementById('vgPinSchalter');
-    if (sw) {
-      sw.click();
-      const p1 = d3.getElementById('vgPin1'), p2 = d3.getElementById('vgPin2');
-      if (p1 && p2) {
-        p1.value = '123456'; p2.value = '123456';
-        d3.getElementById('vgPinForm').dispatchEvent(new dom3.window.Event('submit', { bubbles: true, cancelable: true }));
-        await warte(50);
-        ck('[pin-staerke] Oberfläche: 123456 abgelehnt mit verständlicher Meldung, keine PIN gespeichert', d3.getElementById('vgPinForm').textContent.includes('123456') && !/"pin"/.test(mem['lotse.vorgaenge'] || ''));
-        p1.value = '4711'; p2.value = '4711';
-        d3.getElementById('vgPinForm').dispatchEvent(new dom3.window.Event('submit', { bubbles: true, cancelable: true }));
-        await warte(50);
-        ck('[pin-staerke] Oberfläche: 4 Ziffern abgelehnt (mindestens 6)', /6 (bis|to|ile) 12/.test(d3.getElementById('vgPinForm').textContent) && !/"pin"/.test(mem['lotse.vorgaenge'] || ''));
-        const ab2 = d3.getElementById('vgPinAbbr'); if (ab2) ab2.click();
-      } else ck('[pin-staerke] Oberfläche: Feld für neue PIN', false);
-    } else ck('[pin-staerke] Oberfläche: Schalter PIN-Sperre vorhanden', false);
     ck('[lesefehler] keine Skriptfehler', err3.length === 0, err3.join('; '));
     dom3.window.close();
   }

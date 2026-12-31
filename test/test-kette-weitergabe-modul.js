@@ -16,6 +16,11 @@ const ST = (s, p) => J(p ? { s, p } : { s });
 const BLATT = (k) => ({ l: 'de', rtl: false, zwei: false, titel: { art: 'h', k: 'T' }, kopf: { art: 'p', k: 'K' }, abschnitte: [{ teil: 'hilfen', h: { art: 'h', k: k || 'Hilfen' }, zeilen: [] }] });
 const teile = (d) => W0.vorgangTeile(d).map((x) => x.id + (x.ok ? '' : '!')).join();
 
+{ // Was in den Angaben für Anträge über den Check gemerkt ist, geht genau dann mit, wenn auch der Check mitgeht, egal an welcher Stelle er steht (Mutationstest 29.12.2026)
+  const a = { v: 1, checkNeu: ['miete'], personen: [{ id: 'p1', rolle: 'ich', vor: 'Mira', nach: 'Beispiel' }] }, d = { 'lotse.akte': J(a), 'lotse.state': ST({ adults: 1, miete: 500 }, { name: 'Mira' }) };
+  const mit = (w) => { const x = W0.vorgangBauen(d, w, { von: 'beratung', name: 'F', datum: '2026-12-25' }), y = x && x.daten && x.daten['lotse.akte']; return y ? 'checkNeu' in JSON.parse(y) : 'keine Akte'; };
+  ck('Merker zum Check: mit Check dabei, ohne Check weg', mit({ akte: true, state: true, p: true, aufenthalt: true }) === true && mit({ akte: true, state: false, p: true, aufenthalt: true }) === false, [mit({ akte: true, state: true, p: true, aufenthalt: true }), mit({ akte: true, state: false, p: true, aufenthalt: true })]);
+}
 const SEITE = '<details id="kwImport"><summary>x</summary><p class="small"></p><button id="kwScan"></button><button id="kwDatei"></button><input id="kwDateiEin"><input id="kwFotoEin"><p id="kwImpMsg"></p><div id="kwImpBox" hidden></div></details><div id="her"></div>';
 // Frisches Modul mit eigener Seite; ui zeichnet auf
 function modul(opt) {
@@ -124,13 +129,14 @@ function modul(opt) {
   // ---------- 9. Code-Abfrage ----------
   const CODE = 'K7QM-4XTR-9HCW', INH = VG({ 'lotse.haushalt': '{"a":1}' }), ZU = await W0.packen(INH, CODE), ALT = await W0._packenAlt(INH, '482913');
   {
-    const s = modul(); ck('verschlüsselt: Code-Abfrage, Fehler zuerst verborgen', (await s.W.importStart(ZU)) === true && s.$('kwImpPin').type === 'text' && s.$('kwImpPinFehler').hidden && !s.$('kwImpPinZeigen') && !s.box().hidden);
-    const ok = s.$('kwImpPinOk'); s.$('kwImpPin').value = 'AAAA-AAAA-AAAA'; s.senden(); ck('während der Prüfung: Knopf gesperrt', ok.disabled === true); for (let i = 0; i < 200 && ok.disabled; i++) await warte(10);
-    ck('falscher Code: Meldung am Feld, Abfrage bleibt', !s.$('kwImpPinFehler').hidden && s.$('kwImpPinFehler').textContent === 'kw.imp.codeFalsch' && s.$('kwImpPin').getAttribute('aria-invalid') === 'true' && s.msg() === '' && !ok.disabled);
-    s.$('kwImpPin').value = CODE; s.senden(); ck('neuer Versuch: alte Fehlermeldung sofort weg', s.$('kwImpPinFehler').hidden && !s.$('kwImpPin').hasAttribute('aria-invalid')); for (let i = 0; i < 200 && !s.$('kwImpTeile'); i++) await warte(10);
+    const s = modul(); ck('verschlüsselt: Code-Abfrage, Fehler zuerst verborgen', (await s.W.importStart(ZU)) === true && s.$('kwImpCode').type === 'text' && s.$('kwImpCodeFehler').hidden && !s.$('kwImpCodeZeigen') && !s.box().hidden);
+    ck('Knopf heißt „Öffnen“, nicht wie die Meldung nach dem Speichern', s.$('kwImpCodeOk').textContent === 'kw.imp.codeOk'); for (const leer of ['', '   ']) { s.$('kwImpCode').value = leer; s.senden(); ck('leerer Code: Bitte am Feld, Abfrage bleibt stehen', !!s.$('kwImpCode') && !s.box().hidden && !s.$('kwImpCodeOk').disabled && s.$('kwImpCodeFehler').textContent === 'kw.imp.codeLeer' && !s.$('kwImpCodeFehler').hidden && s.$('kwImpCode').getAttribute('aria-invalid') === 'true' && s.msg() === ''); }
+    const ok = s.$('kwImpCodeOk'); s.$('kwImpCode').value = 'AAAA-AAAA-AAAA'; s.senden(); ck('während der Prüfung: Knopf gesperrt', ok.disabled === true); for (let i = 0; i < 200 && ok.disabled; i++) await warte(10);
+    ck('falscher Code: Meldung am Feld, Abfrage bleibt', !s.$('kwImpCodeFehler').hidden && s.$('kwImpCodeFehler').textContent === 'kw.imp.codeFalsch' && s.$('kwImpCode').getAttribute('aria-invalid') === 'true' && s.msg() === '' && !ok.disabled);
+    s.$('kwImpCode').value = CODE; s.senden(); ck('neuer Versuch: alte Fehlermeldung sofort weg', s.$('kwImpCodeFehler').hidden && !s.$('kwImpCode').hasAttribute('aria-invalid')); for (let i = 0; i < 200 && !s.$('kwImpTeile'); i++) await warte(10);
     ck('richtiger Code: Vorschau ohne „nicht verschlüsselt“-Warnung', !!s.$('kwImpTeile') && !s.$('kwImpOffen'));
-    await s.W.importStart(ALT); const i = s.$('kwImpPin'), z = s.$('kwImpPinZeigen'), a = [i.type + z.getAttribute('aria-pressed')]; s.klick(z); a.push(i.type + z.getAttribute('aria-pressed')); s.klick(z); a.push(i.type + z.getAttribute('aria-pressed'));
-    ck('alte Datei mit PIN: verdeckt, zeigen, wieder verdeckt', a.join() === 'passwordfalse,texttrue,passwordfalse', a);
+    await s.W.importStart(ALT); const i = s.$('kwImpCode'), z = s.$('kwImpCodeZeigen'), a = [i.type + z.getAttribute('aria-pressed')]; s.klick(z); a.push(i.type + z.getAttribute('aria-pressed')); s.klick(z); a.push(i.type + z.getAttribute('aria-pressed'));
+    ck('alte Datei mit Ziffern-Code: verdeckt, zeigen, wieder verdeckt', a.join() === 'passwordfalse,texttrue,passwordfalse', a);
     i.value = '000000'; s.senden(); await warte(5); s.W.importLeeren(); await warte(400); ck('inzwischen geschlossen: späte Antwort zeigt nichts', s.box().hidden && s.box().textContent === '' && s.msg() === '');
   }
   {
@@ -141,9 +147,9 @@ function modul(opt) {
   }
   {
     // richtiger Code, aber der Inhalt lässt sich nicht entpacken: das ist kein falscher Code
-    const s = modul(); await s.W.importStart(ZU); s.$('kwImpPin').value = CODE; const echt = globalThis.DecompressionStream; globalThis.DecompressionStream = undefined;
+    const s = modul(); await s.W.importStart(ZU); s.$('kwImpCode').value = CODE; const echt = globalThis.DecompressionStream; globalThis.DecompressionStream = undefined;
     try { s.senden(); for (let i = 0; i < 200 && s.msg() !== 'kw.f.technik'; i++) await warte(10); } finally { globalThis.DecompressionStream = echt; }
-    ck('Code richtig, Gerät kann nicht entpacken: eigene Meldung, Abfrage zu', s.msg() === 'kw.f.technik' && s.box().hidden && !s.$('kwImpPin'), s.msg());
+    ck('Code richtig, Gerät kann nicht entpacken: eigene Meldung, Abfrage zu', s.msg() === 'kw.f.technik' && s.box().hidden && !s.$('kwImpCode'), s.msg());
     const z = (a) => J(W0.fremdStellen({ typ: 'vorgang', name: 'x', daten: { 'lotse.haushalt': J(a) } })); ck('fremde Schrift in Listen: je Eintrag einmal gezählt', z({ a: ['Мама', { b: 'Папа', c: 'Дом' }, 'x'] }) === J([{ id: 'haushalt', n: 2 }]), z({ a: ['Мама', { b: 'Папа', c: 'Дом' }, 'x'] }));
   }
   // ---------- 10. Datei und Foto wählen ----------

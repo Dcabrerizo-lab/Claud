@@ -1225,6 +1225,206 @@
     "wann": null,
     "status": "offen"
    }
+  },
+  {
+   "id": "F905",
+   "kategorie": "Jahreswechsel",
+   "titel": "31. Dezember 2026: Kinderzuschlag noch höchstens 297 € je Kind",
+   "beschreibung": "Familie aus F08 (Merkblatt KiZ, Beispiel 2.2/1: Paar, 3 Kinder, Minderung 155,25 €) am letzten Tag 2026: 3 × 297 − 155,25 = 735,75 €, gerundet 736 €.",
+   "rechentag": 2026.99,
+   "schalter": {
+    "estr2027": false
+   },
+   "eingaben": {
+    "adults": 2,
+    "kids": 3,
+    "kidsAlter": true,
+    "kinder12": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2500,
+      "n": 1963,
+      "p": 1
+     },
+     {
+      "art": "lohn",
+      "b": 750,
+      "n": 583,
+      "p": 2
+     }
+    ],
+    "miete": 900,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true
+    }
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 736,
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €.",
+     "rundung": 10
+    },
+    "but": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "but.inhalt",
+       "feld": "schul",
+       "soll": 195
+      },
+      {
+       "text": "but.inhalt",
+       "feld": "teil",
+       "soll": 15
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-28",
+     "fundstelle": "Abs. 2: Existenzminimum des Kindes ohne Bildung und Teilhabe / 12 minus Kindergeld, mindestens Vorjahr, plus 25 €; Abs. 7: Änderung des Höchstbetrags gilt auch im laufenden Zeitraum"
+    },
+    {
+     "art": "amtliche Angabe",
+     "quelle": "16. Existenzminimumbericht, BT-Drs. 21/9545",
+     "url": "https://dserver.bundestag.de/btd/21/095/2109545.pdf",
+     "abruf": "2026-12-28",
+     "fundstelle": "Übersicht 4: Kinder 2027 6.852 €, davon Bildung und Teilhabe 396 € → 538 − 259 + 25 = 304 €"
+    },
+    {
+     "art": "amtliche Angabe",
+     "quelle": "Familienportal des Bundes, Kinderzuschlag",
+     "url": "https://familienportal.de/familienportal/familienleistungen/kinderzuschlag",
+     "abruf": "2026-12-28",
+     "fundstelle": "ab 1. Januar 2027 pro Kind bis zu 304 Euro im Monat"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz",
+     "but"
+    ],
+    "voll": [
+     "kiz",
+     "but"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F906",
+   "kategorie": "Jahreswechsel",
+   "titel": "1. Januar 2027: Kinderzuschlag höchstens 304 € je Kind",
+   "beschreibung": "Familie aus F08 (Minderung 155,25 €; Regelbedarfe und Wohnkostenanteil 2027 unverändert) am 1. Januar 2027: 3 × 304 − 155,25 = 756,75 €, gerundet 757 €.",
+   "rechentag": 2027.0,
+   "schalter": {
+    "estr2027": false
+   },
+   "eingaben": {
+    "adults": 2,
+    "kids": 3,
+    "kidsAlter": true,
+    "kinder12": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2500,
+      "n": 1963,
+      "p": 1
+     },
+     {
+      "art": "lohn",
+      "b": 750,
+      "n": 583,
+      "p": 2
+     }
+    ],
+    "miete": 900,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true
+    }
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 757,
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €.",
+     "rundung": 10
+    },
+    "but": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "but.inhalt",
+       "feld": "schul",
+       "soll": 195
+      },
+      {
+       "text": "but.inhalt",
+       "feld": "teil",
+       "soll": 15
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-28",
+     "fundstelle": "Abs. 2: Existenzminimum des Kindes ohne Bildung und Teilhabe / 12 minus Kindergeld, mindestens Vorjahr, plus 25 €; Abs. 7: Änderung des Höchstbetrags gilt auch im laufenden Zeitraum"
+    },
+    {
+     "art": "amtliche Angabe",
+     "quelle": "16. Existenzminimumbericht, BT-Drs. 21/9545",
+     "url": "https://dserver.bundestag.de/btd/21/095/2109545.pdf",
+     "abruf": "2026-12-28",
+     "fundstelle": "Übersicht 4: Kinder 2027 6.852 €, davon Bildung und Teilhabe 396 € → 538 − 259 + 25 = 304 €"
+    },
+    {
+     "art": "amtliche Angabe",
+     "quelle": "Familienportal des Bundes, Kinderzuschlag",
+     "url": "https://familienportal.de/familienportal/familienleistungen/kinderzuschlag",
+     "abruf": "2026-12-28",
+     "fundstelle": "ab 1. Januar 2027 pro Kind bis zu 304 Euro im Monat"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz",
+     "but"
+    ],
+    "voll": [
+     "kiz",
+     "but"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
   }
  ]
 }

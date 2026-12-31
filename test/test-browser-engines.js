@@ -73,7 +73,7 @@ async function fenster(browser, f, opt) {
   page.on('pageerror', (e) => fehler.push('Skriptfehler: ' + String(e.message).slice(0, 200)));
   page.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_FILE_NOT_FOUND|net::ERR_FAILED|Failed to load resource/.test(m.text())) fehler.push('Konsole: ' + m.text().slice(0, 200)); });
   page.on('dialog', (d) => d.accept().catch(() => {}));
-  await page.goto(lizenz ? await lizenzUrl(f) : 'file://' + path.join(WURZEL, 'dist', DATEI[f]));
+  await page.goto(lizenz ? await lizenzUrl(f) : require('./pruefbibliothek/seiten.js').freiUrl(f)); // Ablauf mit Brief: Bescheid-Prüfung nur im Test frei (test/pruefung-frei.js)
   await page.waitForTimeout(1500); // Geräteschlüssel anlegen (src/geraet.js)
   await page.evaluate(() => { const b = document.getElementById('firstOk'); if (b && b.getClientRects().length) b.click(); });
   return { ctx, page, fehler };
@@ -170,9 +170,9 @@ async function ablaeufe(engine) {
       await nav(p, 'ordner');
       await p.evaluate(() => { const d = document.getElementById('kwImport'); if (d) { d.open = true; d.dispatchEvent(new Event('toggle')); } });
       await p.setInputFiles('#kwDateiEin', { name: 'vorgang.solo', mimeType: 'text/plain', buffer: Buffer.from(dateien[von].text) });
-      await p.waitForSelector('#kwImpPin', { state: 'attached', timeout: 5000 }).catch(() => {});
-      await p.fill('#kwImpPin', dateien[von].code);
-      await p.locator('#kwImpPin').press('Enter');
+      await p.waitForSelector('#kwImpCode', { state: 'attached', timeout: 5000 }).catch(() => {});
+      await p.fill('#kwImpCode', dateien[von].code);
+      await p.locator('#kwImpCode').press('Enter');
       await p.waitForSelector('#kwImpSpeichern', { state: 'attached', timeout: 8000 }).catch(() => {});
       check(T + 'Datei mit Code geöffnet: Vorschau', await p.locator('#kwImpSpeichern').count() > 0, await p.locator('#kwImpMsg').textContent().catch(() => ''));
       if (await p.locator('#kwImpSpeichern').count()) {

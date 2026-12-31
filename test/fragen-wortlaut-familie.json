@@ -68,6 +68,162 @@
   "personGewechselt": {
    "zeile": "kein Feld",
    "meint": "gelten die Antworten noch für die Person auf dieser Karte"
+  },
+  "pkSeit": {
+   "zeile": "KG 12a (April 2026) Nr. 1",
+   "meint": "seit wann das Kind im Haushalt lebt"
+  },
+  "pkDauer": {
+   "zeile": "KG 12a (April 2026) Nr. 2",
+   "meint": "vorübergehend, längere Zeit, unbestimmte Dauer oder Ziel Adoption"
+  },
+  "pkBis": {
+   "zeile": "KG 12a (April 2026) Nr. 2",
+   "meint": "bis wann (vorübergehend oder voraussichtlich)"
+  },
+  "pkUmfang": {
+   "zeile": "KG 12a (April 2026) Nr. 3",
+   "meint": "ganztägig an allen Wochentagen oder nur teilweise"
+  },
+  "pkErlaubnis": {
+   "zeile": "KG 12a (April 2026) Nr. 4",
+   "meint": "Pflegeerlaubnis des Jugendamts erteilt oder nicht"
+  },
+  "pkAmt": {
+   "zeile": "KG 12a (April 2026) Nr. 4",
+   "meint": "Name und Ort des Jugendamts"
+  },
+  "pkErlaubnisAm": {
+   "zeile": "KG 12a (April 2026) Nr. 4",
+   "meint": "erteilt am"
+  },
+  "pkErlaubnisGrund": {
+   "zeile": "KG 12a (April 2026) Nr. 4",
+   "meint": "nicht erteilt, weil"
+  },
+  "pkEltern": {
+   "zeile": "KG 12a (April 2026) Nr. 5",
+   "meint": "leibliche Eltern bekannt, nicht bekannt, verstorben"
+  },
+  "pkNamen": {
+   "zeile": "KG 12a (April 2026) Nr. 5",
+   "meint": "Familiennamen und Vornamen der leiblichen Eltern"
+  },
+  "pkWo": {
+   "zeile": "KG 12a (April 2026) Nr. 5",
+   "meint": "Anschrift der leiblichen Eltern"
+  },
+  "pkBisher": {
+   "zeile": "KG 12a (April 2026) Nr. 6",
+   "meint": "wer bisher Kindergeld bezogen hat; niemand und unbekannt haben kein Kästchen"
+  },
+  "pkBisherWer": {
+   "zeile": "KG 12a (April 2026) Nr. 6",
+   "meint": "sonstige Person mit Namen"
+  },
+  "pkBisherKasse": {
+   "zeile": "KG 12a (April 2026) Nr. 6",
+   "meint": "Familienkasse mit Name und Anschrift"
+  },
+  "pkBesuch": {
+   "zeile": "KG 12a (April 2026) Nr. 7",
+   "meint": "Mutter und/oder Vater besuchen das Kind, nicht, oder sonstiger Kontakt"
+  },
+  "pkBesuchWie": {
+   "zeile": "KG 12a (April 2026) Nr. 7",
+   "meint": "wann und wie lange"
+  },
+  "pkKontaktWie": {
+   "zeile": "KG 12a (April 2026) Nr. 7",
+   "meint": "Art, Häufigkeit und Umfang"
+  },
+  "euStaat": {
+   "zeile": "KG 1-AnEU (Juli 2026) Kopf",
+   "meint": "Anlage nur bei Staatsangehörigkeit eines anderen EU- oder EWR-Staates"
+  },
+  "euEinreise": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 1",
+   "meint": "Zeitpunkt der Einreise, Monat und Jahr"
+  },
+  "euDauer": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 1",
+   "meint": "Daueraufenthaltsrecht mit Nachweis"
+  },
+  "euAngestellt": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 a",
+   "meint": "derzeit oder seit der Einreise nichtselbständig erwerbstätig"
+  },
+  "euArbeit": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 a",
+   "meint": "Arbeitgeber, Zeitraum, Wochenstunden, Beschäftigungsort"
+  },
+  "euArbeitMehr": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 a",
+   "meint": "weitere Arbeitgeber seit der Einreise; der Vordruck hat Platz für einen"
+  },
+  "euSelbst": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 b",
+   "meint": "derzeit oder seit der Einreise selbständig"
+  },
+  "euBetrieb": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 b",
+   "meint": "Betrieb, Zeitraum, Wochenstunden, Beschäftigungsort"
+  },
+  "euBetriebMehr": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 b",
+   "meint": "weitere Betriebe seit der Einreise; der Vordruck hat Platz für einen"
+  },
+  "euOhne": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 d",
+   "meint": "derzeit oder seit der Einreise weder nichtselbständig noch selbständig erwerbstätig"
+  },
+  "euKv": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1",
+   "meint": "in Deutschland krankenversichert, jetzt oder früher"
+  },
+  "euRv": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1",
+   "meint": "in Deutschland rentenversichert, jetzt oder früher"
+  },
+  "euSvGrund": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1",
+   "meint": "Gründe, wenn nicht versichert"
+  },
+  "euSuche": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 c",
+   "meint": "arbeitsuchend, jetzt oder seit der Einreise"
+  },
+  "euSuchZeit": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 c",
+   "meint": "von und bis"
+  },
+  "euSuchMehr": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 c",
+   "meint": "weitere Zeiten der Arbeitsuche; der Vordruck hat Platz für eine"
+  },
+  "euGemeldet": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 c",
+   "meint": "bei der Arbeitsvermittlung gemeldet"
+  },
+  "euLeben": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.1 d",
+   "meint": "Lebensunterhalt, wenn weder angestellt noch selbständig"
+  },
+  "euPause": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.2",
+   "meint": "Erwerbstätigkeit derzeit vorübergehend unterbrochen; Gründe"
+  },
+  "euGeld": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.2",
+   "meint": "Geldleistung wegen der Unterbrechung"
+  },
+  "euGeldWas": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.2",
+   "meint": "Art, Stelle und Zeitraum der Geldleistung"
+  },
+  "euGeldMehr": {
+   "zeile": "KG 1-AnEU (Juli 2026) Punkt 2.2",
+   "meint": "weitere Geldleistung wegen der Unterbrechung; der Vordruck hat Platz für eine"
   }
  },
  "kinderzuschlag": {
@@ -222,6 +378,122 @@
   "personGewechselt": {
    "zeile": "kein Feld",
    "meint": "gelten die Antworten noch für die Person auf dieser Karte"
+  },
+  "vmArten": {
+   "zeile": "KiZ 6 (September 2024) Punkt 1",
+   "meint": "Art des Vermögens, zu dem ein Nachweis beigelegt wird; alle in der Bedarfsgemeinschaft"
+  },
+  "vmBargeld": {
+   "zeile": "KiZ 6 (September 2024) Punkt 1 Bargeld",
+   "meint": "Eigentümer und Gesamtbetrag in Euro"
+  },
+  "vmBargeldMehr": {
+   "zeile": "KiZ 6 (September 2024) Punkt 1",
+   "meint": "weiteres Bargeld, wenn drei Personen eingetragen sind"
+  },
+  "vmSonst": {
+   "zeile": "KiZ 6 (September 2024) Punkt 3",
+   "meint": "sonstiges Vermögen (Antiquitäten, Gemälde, Edelmetalle, Schmuck) im Haushalt"
+  },
+  "vmSonstWas": {
+   "zeile": "KiZ 6 (September 2024) Punkt 3 Tabelle",
+   "meint": "Bezeichnung und Wert in Euro"
+  },
+  "vmSonstMehr": {
+   "zeile": "KiZ 6 (September 2024) Punkt 3",
+   "meint": "weiteres sonstiges Vermögen, wenn alle drei Zeilen belegt sind"
+  },
+  "vmSchenkung": {
+   "zeile": "KiZ 6 (September 2024) Punkt 4",
+   "meint": "Vermögen im In- oder Ausland verschenkt, gespendet oder übertragen, ohne Zeitraum"
+  },
+  "vmSchenkungWas": {
+   "zeile": "KiZ 6 (September 2024) Punkt 4",
+   "meint": "Empfänger, Wert, Zweck, Zeitpunkt"
+  },
+  "vmSchenkungMehr": {
+   "zeile": "KiZ 6 (September 2024) Punkt 4",
+   "meint": "weitere Schenkung oder Spende; der Vordruck hat Platz für eine"
+  },
+  "vmRente": {
+   "zeile": "KiZ 6 (September 2024) Punkt 2",
+   "meint": "hauptberuflich selbständig ohne Beiträge zu gesetzlicher Rente oder Versorgungswerk, jetzt oder früher"
+  },
+  "vmRenteWer": {
+   "zeile": "KiZ 6 (September 2024) Punkt 2 Tabelle",
+   "meint": "Name und Anzahl der Jahre der Selbständigkeit"
+  },
+  "vmRenteMehr": {
+   "zeile": "KiZ 6 (September 2024) Punkt 2",
+   "meint": "weitere Selbständige, wenn alle drei Zeilen belegt sind"
+  },
+  "uhWie": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 1",
+   "meint": "derselbe andere Elternteil wie bei einem Geschwisterkind; nur für Vorschläge, kein Feld"
+  },
+  "vmRenteWas": {
+   "zeile": "KiZ 6 (September 2024) Punkt 2",
+   "meint": "welche Geldanlagen aus Punkt 1 der Alterssicherung dienen"
+  },
+  "uhWarum": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 2",
+   "meint": "Grund, warum in den letzten sechs Monaten gar kein Unterhalt kam; mehrere möglich"
+  },
+  "uhWarumWenig": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 3",
+   "meint": "Grund, warum weniger als der Betrag für das Alter kam"
+  },
+  "uhAdresse": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 2",
+   "meint": "was zur Ermittlung der Adresse unternommen wurde"
+  },
+  "uhVater": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 2",
+   "meint": "was zur Anerkennung oder Feststellung der Vaterschaft unternommen wurde"
+  },
+  "uhGrund": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 2 und 3",
+   "meint": "Erläuterung der sonstigen Gründe"
+  },
+  "uhSchritte": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 4",
+   "meint": "was beantragt wurde, um (mehr) Unterhalt zu erhalten; mit Nachweis"
+  },
+  "uhAmAnwalt": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 4",
+   "meint": "Datum zum Unterhalt über Rechtsanwalt oder Rechtsanwältin"
+  },
+  "uhAmBeistand": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 4",
+   "meint": "Datum zur Beistandschaft"
+  },
+  "uhAmGericht": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 4",
+   "meint": "Datum zum Antrag beim Familiengericht"
+  },
+  "uhAmZwang": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 4",
+   "meint": "Datum zur Zwangsvollstreckung"
+  },
+  "uhJugendamt": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 4",
+   "meint": "Beistandschaft beim Jugendamt in: Ort"
+  },
+  "uhSchrittText": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 4",
+   "meint": "Erläuterung zu Sonstiges"
+  },
+  "uhVorschuss": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 5",
+   "meint": "Grund, warum in den letzten sechs Monaten kein Unterhaltsvorschuss kam"
+  },
+  "uhKeinGrund": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 5",
+   "meint": "fehlende Voraussetzung; Beispiele des Vordrucks (18 Jahre, verheiratet, Solomutterschaft)"
+  },
+  "uhVorschussText": {
+   "zeile": "KiZ 5c (Februar 2026) Punkt 5",
+   "meint": "Begründung oder Erläuterung sonstiger Gründe"
   }
  },
  "elterngeld": {

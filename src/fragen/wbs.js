@@ -5,13 +5,13 @@
 // verdeckt(k): Kürzel derselben Person, die erst nach diesem Bündel an der Reihe sind (bei Kindern erledigt es Steuern und Beiträge mit). frei(land): Fragen, die der Vordruck freiwillig nennt; fehlende() nennt sie nie.
 var FragenWbs = (function () {
   'use strict';
-  /* global Gleich, WbsAntrag, WohngeldAntrag */
+  /* global PersonenStand, Gleich, WbsAntrag, WohngeldAntrag */
   var node = typeof require === 'function', M = function () { return typeof WbsAntrag !== 'undefined' ? WbsAntrag : node ? require('../wbs-antrag.js') : null; };
   var W = function () { return typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('../wohngeld-antrag.js') : null; };
   var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : node ? require('../gleich.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
   var w = function (k) { return (k.a.wbs = k.a.wbs || {}); }, pw = function (p) { return (p.wbs = p.wbs || {}); }, L = function (k) { return M().LAENDER.indexOf(k.land) >= 0 ? k.land : 'DB'; };
-  var grund = function (k, g) { return (k.x || {}).grund === g; }, streit = function (k) { return grund(k, 'widerspruch'); };
+  var grund = function (k, g) { return (k.x || {}).grund === g; }, streit = function (k) { return grund(k, 'widerspruch') && !k.x.bekannt; };
   // Wie alle() im Rechenteil: Person 1, Partner und Kinder
   function leute(k) { return (k.a.personen || []).map(function (p, i) { return { p: p, i: i }; }).filter(function (x) { return !x.i || x.p.rolle === 'partner' || x.p.rolle === 'kind'; }); }
   function mitName(t, n) { return t.replace(/\{n\}/g, function (m, stelle) { return n === 'Diese Person' && stelle ? 'diese Person' : n; }); }
@@ -23,9 +23,11 @@ var FragenWbs = (function () {
   // Angaben zur jetzigen Wohnung: Anschrift mitspeichern, für die sie gelten
   function merke(k, id) { if (M().WOHNUNG.indexOf(id) >= 0) M().merkeWohnung(k.a, true); }
   function haus(id, q) { q.lies = function (k) { return w(k)[id]; }; q.setz = function (k, v) { w(k); merke(k, id); w(k)[id] = v; }; if (!q.wenn) q.wenn = function (k) { return imLand(id, k); }; return q; }
+  // Bei der Anschrift steht etwas anderes als hier (Widerspruch): Die Antwort darauf gilt für alle Anträge
+  function festeWohnung(q, wohnt) { var hilfe = q.hilfe || '', setz = q.setz; q.hilfe = function (k) { return (k.x || {}).grund !== 'widerspruch' ? hilfe : W().ohneFest(k.a) ? 'Du hast angegeben, dass du keine feste Wohnung hast.' : 'Du hast angegeben, dass du eine feste Wohnung hast.'; }; q.setz = function (k, v) { setz(k, v); if ((k.x || {}).grund === 'widerspruch') k.a.personen[0].jn.keinWohnsitz = wohnt(v) ? 'nein' : 'ja'; }; return q; }
   function jn(id, text, hilfe, mehr) { return haus(id, Object.assign({ art: 'jn', text: text, hilfe: hilfe || '' }, mehr || {})); }
   function person(id, q) { q.lies = function (k) { return pw(k.p)[id]; }; q.setz = function (k, v) { pw(k.p)[id] = v; }; if (!q.wenn) q.wenn = function (k) { return imLand(id, k); }; return q; }
-  function adresse(k) { var p = (k.a.personen || [])[0] || {}; if (p.imAusland === 'ja') return txt(p.auslandAnschrift); return txt(p.str) && txt(p.nr) && txt(p.plz) && txt(p.ort) ? txt(p.str) + ' ' + txt(p.nr) + ', ' + txt(p.plz) + ' ' + txt(p.ort) : ''; }
+  function adresse(k) { var p = (k.a.personen || [])[0] || {}; if ((p.jn || {}).keinWohnsitz === 'ja') return ''; if (p.imAusland === 'ja') return txt(p.auslandAnschrift); return txt(p.str) && txt(p.nr) && txt(p.plz) && txt(p.ort) ? txt(p.str) + ' ' + txt(p.nr) + ', ' + txt(p.plz) + ' ' + txt(p.ort) : ''; }
   var REST = 'Kreuze alles an, was stimmt. Was du nicht ankreuzt, gilt als „nein“.';
   var datum = function (tage, bis) { return function (k, z) { var d = new Date(new Date(k.tag + 'T00:00:00Z').getTime() + z.zahl(tage, bis) * 864e5).toISOString().slice(0, 10); return d.split('-').reverse().join('.'); }; }, frueher = datum(-4000, -1);
   var menge = function (a, b) { return function (k, z) { return String(z.zahl(a, b)) + z.aus(['', ',5']); }; };
@@ -139,7 +141,7 @@ var FragenWbs = (function () {
 
   var fragen = {
     // Wohnung
-    ohneWohnung: jn('ohneWohnung', 'Bist du zurzeit ohne feste Wohnung?', 'Zum Beispiel in einer Notunterkunft oder abwechselnd bei Freunden. Den Antrag kannst du trotzdem stellen.'),
+    ohneWohnung: festeWohnung(jn('ohneWohnung', 'Bist du zurzeit ohne feste Wohnung?', 'Zum Beispiel in einer Notunterkunft oder abwechselnd bei Freunden. Den Antrag kannst du trotzdem stellen.'), function (v) { return v === 'nein'; }),
     imAusland: { art: 'wahl', text: function (k) { return (k.x || {}).grund === 'widerspruch' ? 'Welche Anschrift gilt zurzeit?' : 'Liegt deine jetzige Wohnung in Deutschland?'; }, wahl: function (k) { return (k.x || {}).grund === 'widerspruch' ? [['nein', W().inland(k.a) || 'Eine Anschrift in Deutschland', 'In Deutschland'], ['ja', txt(k.a.personen[0].auslandAnschrift) || 'Eine Anschrift im Ausland', 'Im Ausland']] : [['nein', 'Ja, in Deutschland', 'Dann brauchen wir die vollständige Anschrift.'], ['ja', 'Nein, im Ausland']]; },
       wenn: function (k) { return !!k.a.personen[0].imAusland; }, lies: function (k) { return k.a.personen[0].imAusland; }, setz: function (k, v) { W().auslandWahl(k.a, v); } },
     auslandAnschrift: { art: 'text', text: 'Wie ist deine jetzige Anschrift im Ausland?', hilfe: 'Alles in eine Zeile, so wie auf einem Brief, mit Land. Eine Postleitzahl ist nicht nötig.', wenn: function (k) { return k.a.personen[0].imAusland === 'ja'; }, lies: function (k) { return k.a.personen[0].auslandAnschrift; }, setz: function (k, v) { k.a.personen[0].auslandAnschrift = v; } },
@@ -147,7 +149,7 @@ var FragenWbs = (function () {
       lies: function () { return undefined; }, setz: function (k, v) { if (v === 'ja' || v === 'nein') M().wohnungNeu(k.a, v === 'ja'); } },
     geschwisterArt: { art: 'wahl', text: function (k) { return mitName('Wie ist {n} mit dir verwandt?', k.name); }, wahl: [['geschwister', 'Mein Bruder oder meine Schwester'], ['neffe', 'Mein Neffe oder meine Nichte', 'Ein Kind meines Bruders oder meiner Schwester']], wenn: function (k) { return k.p.beziehung === 'geschwister'; }, lies: function (k) { return k.p.geschwisterArt; }, setz: function (k, v) { k.p.geschwisterArt = v; } },
     alleHier: jn('alleHier', 'Wohnen alle aus deinem Haushalt schon jetzt zusammen mit dir?', 'Gemeint sind alle, die mit in die neue Wohnung ziehen sollen.'),
-    statusBE: haus('statusBE', { art: 'wahl', text: 'Wie wohnst du jetzt?', wahl: [['haupt', 'Zur Miete', 'Der Mietvertrag ist mit dem Vermieter.'], ['unter', 'Zur Untermiete', 'Du mietest von jemandem, der selbst Mieter ist.'], ['eltern', 'Bei den Eltern', 'Die Eltern bleiben in der Wohnung.'], ['eigentum', 'In der eigenen Wohnung oder im eigenen Haus'], ['ohne', 'Ohne feste Wohnung']] }),
+    statusBE: festeWohnung(haus('statusBE', { art: 'wahl', text: 'Wie wohnst du jetzt?', wahl: [['haupt', 'Zur Miete', 'Der Mietvertrag ist mit dem Vermieter.'], ['unter', 'Zur Untermiete', 'Du mietest von jemandem, der selbst Mieter ist.'], ['eltern', 'Bei den Eltern', 'Die Eltern bleiben in der Wohnung.'], ['eigentum', 'In der eigenen Wohnung oder im eigenen Haus'], ['ohne', 'Ohne feste Wohnung']] }), function (v) { return v !== 'ohne'; }),
     hauptmieter: haus('hauptmieter', { art: 'text', text: 'Wer hat den Mietvertrag für diese Wohnung unterschrieben?', hilfe: 'Vorname und Nachname, wie im Mietvertrag. Das kannst auch du selbst sein.', wenn: function (k) { return L(k) === 'BE' && /^(haupt|unter|eltern)$/.test(w(k).statusBE); } }),
     statusBB: haus('statusBB', { art: 'wahl', text: 'Wie wohnst du jetzt?', wahl: [['haupt', 'Zur Miete', 'Der Mietvertrag ist mit dem Vermieter.'], ['unter', 'Zur Untermiete', 'Du mietest von jemandem, der selbst Mieter ist.'], ['elternBB', 'Bei den Eltern'], ['mitwohnend', 'Ich wohne bei jemand anderem mit'], ['heim', 'In einem Wohnheim'], ['keins', 'Nichts davon passt', 'Zum Beispiel in der eigenen Wohnung. Dann bleibt die Stelle im Antrag frei.']] }),
     vermieterArt: haus('vermieterArt', { art: 'wahl', text: 'Wem gehört die Wohnung, in der du jetzt wohnst?', hilfe: 'Der Vermieter steht im Mietvertrag.', wahl: [['privat', 'Einer Person oder einer privaten Firma'], ['kommunal', 'Der Stadt oder Gemeinde'], ['gesellschaft', 'Einer Wohnungsgesellschaft der Stadt oder Gemeinde'], ['genossenschaft', 'Einer Genossenschaft']] }),
@@ -155,7 +157,7 @@ var FragenWbs = (function () {
     wohntSeit: haus('wohntSeit', { art: 'datum', text: 'Seit wann wohnst du in deiner jetzigen Wohnung?', hilfe: 'Der ungefähre Tag steht im Mietvertrag oder auf der Meldebescheinigung.', zufall: frueher }), angemeldetSeit: haus('angemeldetSeit', { art: 'datum', text: 'Seit wann bist du in deiner jetzigen Wohnung angemeldet?', hilfe: 'Der Tag steht auf der Meldebescheinigung vom Einwohnermeldeamt.', zufall: frueher }),
     zimmer: haus('zimmer', { art: 'zahl', text: 'Wie viele Zimmer hat deine jetzige Wohnung?', hilfe: 'Küche, Bad und Flur zählen nicht mit.', zufall: menge(1, 6) }), flaeche: haus('flaeche', { art: 'zahl', text: 'Wie viele Quadratmeter hat deine jetzige Wohnung?', hilfe: 'Die Größe steht im Mietvertrag.', zufall: menge(20, 140) }),
     kaltmiete: haus('kaltmiete', { art: 'betrag', text: 'Wie hoch ist die Kaltmiete im Monat?', hilfe: 'Das ist die Miete ohne Nebenkosten und ohne Heizung.' }), warmmiete: haus('warmmiete', { art: 'betrag', text: 'Wie hoch ist die Warmmiete im Monat?', hilfe: 'Das ist die Miete mit Nebenkosten und Heizung.' }),
-    mieteBW: haus('mieteBW', { art: 'betrag', text: 'Wie viel Miete zahlst du jetzt im Monat, mit Nebenkosten?', wenn: bei('mieteBW', 'sozialwohnung') }),
+    mieteBW: haus('mieteBW', { art: 'betrag', text: 'Wie viel Miete zahlst du jetzt im Monat, mit Nebenkosten?', wenn: function (k) { return imLand('mieteBW', k) && w(k).ohneWohnung !== 'ja' && w(k).sozialwohnung === 'ja'; } }),
     heizung: haus('heizung', { art: 'wahl', text: 'Wie wird deine jetzige Wohnung geheizt?', wahl: [['sammel', 'Mit Heizkörpern', 'Eine Heizung für die ganze Wohnung oder das ganze Haus'], ['ofen', 'Mit Öfen']] }), etage: haus('etage', { art: 'text', text: 'In welchem Stockwerk liegt deine jetzige Wohnung?', hilfe: 'Zum Beispiel 2 oder EG für das Erdgeschoss.' }), aufzug: jn('aufzug', 'Gibt es im Haus einen Aufzug?'),
     // Dieselbe Angabe wie in der Akte (a.personenWohnung); kleiner als der Haushalt nur, wenn jemand erst einzieht
     personenWohnung: { art: 'zahl', text: 'Wie viele Menschen wohnen jetzt in deiner Wohnung?', hilfe: 'Alle zählen mit: du, Kinder und Mitbewohner.', wenn: function (k) { return L(k) === 'BB' && w(k).ohneWohnung !== 'ja'; }, lies: function (k) { return k.a.personenWohnung; }, setz: function (k, v) { k.a.personenWohnung = v; k.a.personenWohnungFuer = { an: GL().text(W().inland(k.a)), zahl: txt(v) }; }, zufall: function (k, z) { return String((k.a.personen || []).length + z.zahl(0, 2)); } },
@@ -290,12 +292,13 @@ var FragenWbs = (function () {
   };
   // Lange Auswahllisten: Das zeigt der Bildschirm zuerst, der Rest steht hinter „Weitere anzeigen“
   fragen.brutto.felder.art.oft = ['Lohn', 'Rente', 'Arbeitslosengeld', 'Grundsicherungsgeld', 'Ausbildungsvergütung', 'Unterhalt']; fragen.einnahmen.felder.b.oft = ['8', '12', '14', '1', '7', '15']; fragen.selbst.oft = ['abgaben', 'kindergeld', 'selbst', 'einmalig', 'vermoegen', 'betreuung'];
+  fragen.personGewechselt = (typeof PersonenStand !== 'undefined' ? PersonenStand : require('../personen-stand.js')).frage(); // anderer Vorname auf derselben Karte: nie still löschen, fragen
   return {
     antrag: 'wbs', name: 'Wohnberechtigungsschein (WBS)', kurz: 'Mit diesem Schein kannst du eine Sozialwohnung mieten.', modul: M, laender: null,
     seiten: { person: { titel: 'Zur Person', hilfe: '' }, familie: { titel: 'Deine Familie', hilfe: '' }, wbsWohnung: { titel: 'Deine jetzige Wohnung', hilfe: '' }, wohnen: { titel: 'Wer in der Wohnung wohnt', hilfe: '' }, wbsNeu: { titel: 'Die Wohnung, die du suchst', hilfe: '' }, wbsHaushalt: { titel: 'Dein Haushalt', hilfe: 'Gemeint sind alle, die mit in die neue Wohnung ziehen.' }, wbsPerson: { titel: 'Einnahmen, Behinderung und Pflege', hilfe: '' }, wbsKreis: { titel: 'Besondere Haushalte', hilfe: '' },
       arbeit: { titel: 'Arbeit und Ausbildung', hilfe: '' }, brutto: { titel: 'Einnahmen', hilfe: '' }, wbsEinkommen: { titel: 'Einnahmen und Ausgaben', hilfe: 'Berlin fragt das für jede Person einzeln, auch für Kinder.' }, kgKinder: { titel: 'Kindergeld', hilfe: '' }, wbsGeld: { titel: 'Weitere Fragen zum Geld', hilfe: 'Die Fragen gelten für alle in deinem Haushalt.' }, wbsStart: { titel: 'Stimmt das noch?', hilfe: '' } },
     fragen: fragen, hand: hand, frei: function (l) { return l === 'BE' ? ['wohntSeit', 'zimmer', 'flaeche', 'heizung', 'etage', 'aufzug'] : l === 'BW' ? ['kreis:BW_allein'] : []; },
-    gruende: { widerspruch: 'Zwei deiner Angaben passen nicht zusammen. Bitte prüfe sie noch einmal.', veraltet: 'Es ist ein neuer Monat, oder bei euch hat sich etwas geändert. Bitte prüfe diese Angaben.' }, lauf: function (a) { M().merkeWohnung(a); }
+    gruende: { widerspruch: function (k) { return ((k || {}).x || {}).id === 'personGewechselt' ? 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.' : 'Zwei deiner Angaben passen nicht zusammen. Bitte prüfe sie noch einmal.'; }, veraltet: 'Es ist ein neuer Monat, oder bei euch hat sich etwas geändert. Bitte prüfe diese Angaben.' }, lauf: function (a) { M().aufraeumen(a); }
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenWbs;

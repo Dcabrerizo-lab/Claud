@@ -794,7 +794,7 @@
   },
   {
    "quelle": "eigen",
-   "mutation": "kizRechnung: <= → < in „const vermGrenze = h.persons <= 2 ? R.kiz.vermZwei : R.kiz.vermDrei + R.kiz.vermJeWeiteres * (h.persons - 3);“",
+   "mutation": "kizRechnung1: <= → < in „const vermGrenze = h.persons <= 2 ? R.kiz.vermZwei : R.kiz.vermDrei + R.kiz.vermJeWeiteres * (h.persons - 3);“",
    "art": "Gleichstand ohne Wirkung",
    "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
   },

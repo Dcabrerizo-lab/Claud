@@ -6,8 +6,9 @@
 // OBERFLÄCHE: Die Stand-Frage („Sind deine Angaben noch aktuell?“, bestaetige()) muss die gespeicherten Beträge und Angaben zeigen; ein bloßes „Ja“ ohne Ansicht bestätigt Ungesehenes.
 var WbsAntrag = (function () {
   'use strict';
-  /* global Akte, WohngeldAntrag, WbsFelder */
+  /* global Akte, PersonenStand, WohngeldAntrag, WbsFelder */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
+  var PS = function () { return typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('./personen-stand.js') : null; };
   var W = function () { return typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('./wohngeld-antrag.js') : null; }, F = function () { return typeof WbsFelder !== 'undefined' ? WbsFelder : node ? require('./wbs-felder.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, jn = function (v) { return v === 'ja' || v === 'nein' ? v : ''; };
   var LAENDER = ['BE', 'BY', 'BB', 'BW', 'RP'], land = function (l) { return LAENDER.indexOf(l) >= 0 ? l : 'DB'; };
@@ -69,7 +70,7 @@ var WbsAntrag = (function () {
     if (art === 'gdb') return /^([5-9]0|100)$/.test(t) ? t : ''; if (art === 'grad') return /^[1-5]$/.test(t) ? t : ''; return t;
   }
   function gilt(q, a, l) { return q[2].split(' ').indexOf(l) >= 0 && (!q[4] || q[4](a, l)) && !(q[1] === 'wbsWohnung' && ohne(a, l) && !/^(ohneWohnung|alleHier|statusBE)$/.test(q[0])); }
-  function hw(a, id, tag) { var q = HAUS.filter(function (x) { return x[0] === id; })[0], w = a.wbs || {}, v = lies(q[3], w[id], tag); if (id === 'vermoegen60' && w.vermoegenN && w.vermoegenN !== alle(a).length) return ''; if (!v && id === 'flaeche' && (a.wg || {}).schonDa === 'ja' && !W().wohnungAb(a)) v = lies('menge', a.wg.flaeche); return v; } // Wohngeld „schon da“ = dieselbe Wohnung
+  function hw(a, id, tag) { var q = HAUS.filter(function (x) { return x[0] === id; })[0], w = a.wbs || {}, v = lies(q[3], w[id], tag); if (id === 'vermoegen60' && w.vermoegenN && w.vermoegenN !== alle(a).length) return ''; return v; } // Größe aus dem Wohngeld: src/fragen-bekannt.js zeigt sie an der Frage, übernommen wird sie erst mit der Bestätigung
   // Hochzeitstag gehört zu einer bestimmten Ehe: eheMit = Kennung der Partnerin/des Partners beim Beantworten
   function eheAlt(a, p) { var m = (p.wbs || {}).eheMit, pa = (a.personen || []).filter(function (y) { return y !== p && (y.rolle === 'partner' || y.rolle === 'ich'); })[0]; return !!m && (!pa || pa.id !== m); }
   function pw(p, id, l, tag) { var q = PERSON.filter(function (x) { return x[0] === id; })[0]; return !q[3] || q[3](p, l) ? lies(q[2], (p.wbs || {})[id], tag) : ''; }
@@ -81,7 +82,7 @@ var WbsAntrag = (function () {
     if (p.beziehung === 'geschwister') return { geschwister: 'Geschwister', neffe: 'Nichte/Neffe' }[p.geschwisterArt] || ''; return { leiblich: 'Kind', partnerkind: 'Kind Partner/in' }[p.beziehung] || '';
   }
   var nachVor = function (p) { return txt(p.nach) && txt(p.vor) ? txt(p.nach) + ', ' + txt(p.vor) : ''; };
-  function anschrift(p) { return p.imAusland === 'ja' ? (txt(p.auslandAnschrift) ? [txt(p.auslandAnschrift), ''] : null) : txt(p.str) && txt(p.nr) && A().plz(p.plz) && txt(p.ort) ? [txt(p.str) + ' ' + txt(p.nr), A().plz(p.plz) + ' ' + txt(p.ort)] : null; }
+  function anschrift(p) { return (p.jn || {}).keinWohnsitz === 'ja' ? null : p.imAusland === 'ja' ? (txt(p.auslandAnschrift) ? [txt(p.auslandAnschrift), ''] : null) : txt(p.str) && txt(p.nr) && A().plz(p.plz) && txt(p.ort) ? [txt(p.str) + ' ' + txt(p.nr), A().plz(p.plz) + ' ' + txt(p.ort)] : null; }
   function bruttoOk(p) { return ein(p) && p.brutto.every(function (x) { return txt(x.art) && A().betrag(W().betragVon(x, true)) && W().TURNUS[W().turnusVon(x, true)]; }); }
   function ekBE(p) { var l = (p.wbs || {}).einnahmen; return Array.isArray(l) ? l : []; }
   function ekOk(x) { return !!ARTEN[x.b - 1] && !!A().betrag(x.jahr) && !!A().betrag(x.monat); }
@@ -108,12 +109,18 @@ var WbsAntrag = (function () {
   var STATUS = /^(beantragen|beziehe|andere|nein)$/, kinderListe = function (a) { return (a.personen || []).filter(function (p, i) { return i && p.rolle === 'kind'; }); };
 
   // ---------- Stand (Muster src/kinderzuschlag-antrag.js) ----------
+  // Anderer Mensch auf derselben Karte (src/personen-stand.js): seine Antworten sind weg, „verheiratet seit“ gehört zu beiden; was für den ganzen Haushalt gilt, erst nach „Stimmen diese Angaben noch?“
+  // Anderer Mensch auf einer Karte: Stehen bleibt nur, was die jetzige oder die gewünschte Wohnung beschreibt. Alles andere kann an einem Menschen hängen (schwanger, Termin, Personenkreise, Rollstuhl, Eigentum, Geld …): weg und neu gefragt (Fund 28.12.2026, test/test-person-felder.js)
+  var ZUR_WOHNUNG = WOHNUNG.concat('stand', 'standFuer', 'zu', 'wohnung', 'ohneWohnung', 'zweckBY', 'aussicht', 'wunschAnschrift', 'wunschVermieter', 'wunschAb', 'wunschZimmer', 'wunschFlaeche').filter(function (k) { return !/^(hauptmieter|alleHier)$/.test(k); }), VON_MIR = ['statusBE', 'statusBB', 'wohntSeit', 'angemeldetSeit'];
+  var BEREICHE = [{ bereich: 'wbs', alt: function (a) { return [a.wbs]; }, weg: function (a, w) { (a.personen || []).forEach(function (p, i) { if (w.karten.indexOf(p.id) >= 0) delete p.wbs; else if (p.wbs && (!i || p.rolle === 'partner') && (w.partner || w.karten.indexOf(a.personen[0].id) >= 0)) delete p.wbs.eheSeit; }); if ((w.karten.length || w.fort) && a.wbs) { var ich = w.karten.indexOf((a.personen[0] || {}).id) >= 0; Object.keys(a.wbs).forEach(function (k) { if (ZUR_WOHNUNG.indexOf(k) < 0 || (ich && VON_MIR.indexOf(k) >= 0)) delete a.wbs[k]; }); if (a.wbs.stand) a.wbs.standFuer = 'anders'; } } }];
+  function aufraeumen(a) { if ((a.personen || []).length) { A().kennungen(a); PS().aufraeumen(a, BEREICHE); } merkeWohnung(a); return a; }
   function bestaetige(a, tag) { var w = a.wbs = a.wbs || {}; w.stand = tag; w.standFuer = W().haushaltKennung(a); } // Oberfläche: „Sind deine Angaben zu Einkommen und Haushalt noch aktuell?“ → ja
   // Kopie ohne Veraltetes: Was nicht da ist, kann nirgends eingetragen werden. Geburtstermin vorbei und nicht bestätigt, dass das Kind noch kommt → auch „schwanger“ gilt nicht mehr
+  // Anderer Haushalt: Auch Gründe (mehr Räume, barrierefrei, dringend) und Personenkreise meinten die alten Menschen. Es bleibt nur „ohne Wohnung“, davon hängt ab, ob eine Anschrift eingetragen wird
   function aktuell(a, tag) {
-    var w = a.wbs || {}, gut = W().standGut(w, a, tag), vorbei = /^(vorbei|frage)$/.test(bauch(a, tag)), ab = wohnungAb(a) || (W().auslandStreit(a) && !ohne(a, 'BE') && !ohne(a, 'DB')), obdach = w.statusBE === 'ohne'; if (gut && !vorbei && !ab) return a;
+    a = PS().passend(a, BEREICHE); var w = a.wbs || {}, neu = W().haushaltNeu(w, a), gut = W().standGut(w, a, tag), vorbei = /^(vorbei|frage)$/.test(bauch(a, tag)), ab = wohnungAb(a) || (W().auslandStreit(a) && !ohne(a, 'BE') && !ohne(a, 'DB')), obdach = w.statusBE === 'ohne'; if (gut && !vorbei && !ab) return a;
     var b = JSON.parse(JSON.stringify(a)), weg = function (o, l) { if (o) l.forEach(function (k) { if (k !== 'statusBE' || !obdach) delete o[k]; }); }; if (ab) { weg(b.wbs, WOHNUNG); delete b.personenWohnung; } if (!gut || vorbei) { weg(b.wbs, ['schwanger', 'entbindung']); weg((b.wbs || {}).kreis, ['BY_schwanger', 'BB_schwanger']); } if (gut) return b; delete b.wg; delete b.personenWohnung;
-    weg(b.wbs, WECHSELND.haushalt.concat(HAUS.filter(function (q) { return q[1] === 'wbsGeld'; }).map(function (q) { return q[0]; }))); (b.personen || []).forEach(function (p) { weg(p, ['brutto', 'bruttoKeine', 'erwerb']); weg(p.wbs, WECHSELND.person); }); return b;
+    weg(b.wbs, WECHSELND.haushalt.concat(HAUS.filter(function (q) { return q[1] === 'wbsGeld'; }).map(function (q) { return q[0]; }))); (b.personen || []).forEach(function (p) { weg(p, ['brutto', 'bruttoKeine', 'erwerb']); weg(p.wbs, WECHSELND.person); if (neu) delete p.wbs; }); if (neu) Object.keys(b.wbs).forEach(function (k) { if (!/^(stand|standFuer|wohnung)$/.test(k) && !(k === 'statusBE' && obdach) && !(k === 'ohneWohnung' && w.ohneWohnung === 'ja')) delete b.wbs[k]; }); return b;
   }
   function wohnungAb(a) { var w = a.wbs || {}; return w.wohnung === '' || ohne(a, 'BE') || ohne(a, 'DB') ? false : w.wohnung ? !W().gleich(w.wohnung, W().akteAnschrift(a)) : WOHNUNG.some(function (k) { return w[k] !== undefined; }); }
   function merkeWohnung(a, neu) { var w = a.wbs || {}; if (w.wohnung === '' || (neu && w.wohnung === undefined && !wohnungAb(a))) w.wohnung = W().akteAnschrift(a); }
@@ -123,7 +130,7 @@ var WbsAntrag = (function () {
 
   // ---------- Was noch fehlt: [{ id, seite, person?, grund? }]; land ohne Vordruck → Fragen für das Datenblatt ----------
   function fehlende(a, tag, l) {
-    l = land(l); var aus = [], K = A(), pp = a.personen || [], dazu = function (id, seite, i, grund) { var x = { id: id, seite: seite }; if (i != null) x.person = i; if (grund) x.grund = grund; aus.push(x); };
+    l = land(l); var aus = PS().offene(a, BEREICHE); a = PS().passend(a, BEREICHE, true); var K = A(), pp = a.personen || [], dazu = function (id, seite, i, grund) { var x = { id: id, seite: seite }; if (i != null) x.person = i; if (grund) x.grund = grund; aus.push(x); };
     alle(a).forEach(function (p) {
       var i = Math.max(0, pp.indexOf(p)); ['vor', 'nach'].forEach(function (k) { if (!txt(p[k])) dazu(k, 'person', i); }); if (!K.datumLage(p.geb, 'vor', tag)) dazu('geb', 'person', i);
       if ((l !== 'BY' || !i) && !txt(p.staat)) dazu('staat', 'person', i); if (l === 'BB' && i && !txt(p.geburtsort)) dazu('geburtsort', 'person', i);
@@ -134,7 +141,8 @@ var WbsAntrag = (function () {
         var bez = kinderListe(a), kg = (p.wbs || {}).kindergeld; if (!i && kg === 'nein' && bez.some(function (y) { return (y.kg || {}).status === 'beziehe'; })) { dazu('kindergeld', 'wbsEinkommen', i, 'widerspruch'); bez.forEach(function (y) { if ((y.kg || {}).status === 'beziehe') dazu('status', 'kgKinder', pp.indexOf(y), 'widerspruch'); }); } if (!i && kg === 'ja') bez.forEach(function (y) { if (!STATUS.test((y.kg || {}).status)) dazu('status', 'kgKinder', pp.indexOf(y)); }); }
       PERSON.forEach(function (q) { if (q[1].split(' ').indexOf(l) >= 0 && (q[0] !== 'einkuenfte' || i || l !== 'BY') && (!q[3] || q[3](p, l)) && (!pw(p, q[0], l, tag) || (q[0] === 'eheSeit' && eheAlt(a, p)))) dazu(q[0], EKBE.indexOf(q[0]) >= 0 ? 'wbsEinkommen' : 'wbsPerson', i, q[0] === 'gdb' && /^[1-4]?\d$/.test(txt(p.wbs.gdb)) ? 'widerspruch' : ''); }); // schwerbehindert = ab 50 (§ 2 Abs. 2 SGB IX)
     });
-    var ich = pp[0] || {}; if (!ohne(a, l) && W().auslandStreit(a)) dazu('imAusland', 'wbsWohnung', 0, 'widerspruch'); else if (!ohne(a, l) && W().imAusland(a)) { if (!txt(ich.auslandAnschrift)) dazu('auslandAnschrift', 'wbsWohnung', 0); } else { var teile = ['str', 'nr', 'plz', 'ort'].filter(function (k) { return !ohne(a, l) && (k === 'plz' ? !K.plz(ich.plz) : !txt(ich[k])); }); teile.forEach(function (k) { dazu(k, 'person', 0); }); if (teile.length && !jn(ich.imAusland)) dazu('imAusland', 'wbsWohnung', 0); }
+    var ich = pp[0] || {}, fremd = !ohne(a, l) && W().ohneFest(a), hierOhne = l === 'BE' ? (a.wbs || {}).statusBE : jn((a.wbs || {}).ohneWohnung); if (hierOhne && (fremd || (ohne(a, l) && (ich.jn || {}).keinWohnsitz === 'nein'))) dazu(l === 'BE' ? 'statusBE' : 'ohneWohnung', 'wbsWohnung', null, 'widerspruch'); // hier steht etwas anderes als bei der Anschrift
+    if (fremd) { /* keine Anschrift verlangen */ } else if (!ohne(a, l) && W().auslandStreit(a)) dazu('imAusland', 'wbsWohnung', 0, 'widerspruch'); else if (!ohne(a, l) && W().imAusland(a)) { if (!txt(ich.auslandAnschrift)) dazu('auslandAnschrift', 'wbsWohnung', 0); } else { var teile = ['str', 'nr', 'plz', 'ort'].filter(function (k) { return !ohne(a, l) && (k === 'plz' ? !K.plz(ich.plz) : !txt(ich[k])); }); teile.forEach(function (k) { dazu(k, 'person', 0); }); if (teile.length && !jn(ich.imAusland)) dazu('imAusland', 'wbsWohnung', 0); }
     HAUS.forEach(function (q) { if (gilt(q, a, l) && ((q[5] || {}).frei !== l) && !hw(a, q[0], tag)) dazu(q[0], q[1], null, q[0] === 'entbindung' && K.datum((a.wbs || {}).entbindung) ? 'veraltet' : ''); });
     if (bauch(a, tag) === 'frage') dazu('nochNichtGeboren', 'wbsHaushalt'); if (bauch(a, tag) === 'vorbei' && lies('termin', (a.wbs || {}).entbindung, tag)) dazu('schwanger', 'wbsHaushalt', null, 'veraltet'); // geboren: Kind im Haushalt eintragen
     ['alleinKind', 'alleinErwerb'].forEach(function (k) { if (HAUS.some(function (q) { return q[0] === k && gilt(q, a, l); }) && (a.wbs || {})[k] === 'ja' && streit(a, k, tag)) dazu(k, 'wbsHaushalt', null, 'widerspruch'); });
@@ -260,7 +268,7 @@ var WbsAntrag = (function () {
     if (!fassung) return P; var vor = {}, weg = [], feld = {}; (fassung.vor || []).forEach(function (x) { vor[x[0]] = x[1]; });
     return { soloXfa: P.soloXfa, getDocument: function (o) { return { promise: P.getDocument(o).promise.then(function (doc) { return { numPages: doc.numPages, annotationStorage: { setValue: function (id, v) { var w = feld[id]; doc.annotationStorage.setValue(id, w && !v.soloPfad && w.multiLine && !(w.defaultAppearanceData || {}).fontSize && v.value ? { value: v.value, formattedValue: bild(w, v.value) } : v); } },
       getPage: function (n) { return doc.getPage(n).then(function (pg) { return { getAnnotations: function () { return pg.getAnnotations().then(function (l) { return l.map(function (w) { if (w.subtype !== 'Widget') return w; feld[w.id] = w; if ((fassung.leeren || []).indexOf(w.fieldName) >= 0 && weg.indexOf(w.id) < 0) weg.push(w.id); if (vor[w.fieldName] === undefined || txt(w.fieldValue) !== vor[w.fieldName]) return w; var k = {}; Object.keys(w).forEach(function (y) { k[y] = w[y]; }); k.fieldValue = ''; return k; }); }); } }; }); },
-      saveDocument: function () { weg.forEach(function (id) { doc.annotationStorage.setValue(id, { value: '' }); }); return doc.saveDocument(); } }; }) }; } };
+      saveDocument: function () { weg.forEach(function (id) { doc.annotationStorage.setValue(id, { value: '' }); }); return doc.saveDocument(); }, destroy: function () { return doc.destroy(); } }; }) }; } };
   }
   // Zusammengehöriges nie halb: Zeile einer Person, ihre Einnahmen, Begründung über mehrere Zeilen, Zeile zur Schwerbehinderung.
   // Passt in der Einkommenserklärung (504, III b) der Name nicht, bleibt das ganze Blatt leer: Ein Blatt ohne Namen gehört zu niemandem
@@ -278,9 +286,9 @@ var WbsAntrag = (function () {
         return lauf(raus(l, Object.keys(sicht)));
       });
     }, fassung = null;
-    return W().lesen(P, bytes, F().FASSUNGEN).then(function (r) { fassung = r.fassung; return lauf(liste.slice()); }).then(function (y) { y.behoerde = fassung.behoerde || ''; return y; }, // behoerde: Datei gehört zu dieser Stelle, bei anderen nicht verwenden
+    return W().lesen(P, bytes, F().FASSUNGEN).then(function (r) { try { r.doc.destroy(); } catch (e) { /* schon zu */ } fassung = r.fassung; return lauf(liste.slice()); }).then(function (y) { y.behoerde = fassung.behoerde || ''; return y; }, // behoerde: Datei gehört zu dieser Stelle, bei anderen nicht verwenden
       function (x) { if (x && x.code === 'fassung') x.datenblatt = true; throw x; }); // unbekannte Datei: Datenblatt anbieten
   }
-  return { LAENDER: LAENDER, HAUS: HAUS, KREISE: KREISE, PERSON: PERSON, ARTEN: ARTEN, WECHSELND: WECHSELND, WOHNUNG: WOHNUNG, wohnungAb: wohnungAb, merkeWohnung: merkeWohnung, wohnungNeu: wohnungNeu, bestaetige: bestaetige, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt, fuellen: fuellen };
+  return { LAENDER: LAENDER, HAUS: HAUS, KREISE: KREISE, PERSON: PERSON, ARTEN: ARTEN, WECHSELND: WECHSELND, WOHNUNG: WOHNUNG, wohnungAb: wohnungAb, merkeWohnung: merkeWohnung, wohnungNeu: wohnungNeu, bestaetige: bestaetige, aufraeumen: aufraeumen, gueltige: aktuell, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt, fuellen: fuellen };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = WbsAntrag;

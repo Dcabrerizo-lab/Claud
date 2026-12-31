@@ -18,7 +18,7 @@ var StatBeratung = (function () {
   var FELDER = { themen: 'Themen', dauer: 'Dauer', alter: 'Alter', art: 'Art der Beratung' };
   var DAUERN = [15, 30, 45, 60, 90];
   // Was im Fall benutzt wurde → Thema. Jede Leistung aus src/rules.js und jeder Antrag des Antragswegs braucht einen Eintrag (Wächter [stat-beratung])
-  var LEISTUNG = { wohngeld: 'wo', wbs: 'wo', ggeld: 'jc', wba: 'jc', anlagen: 'jc', rundfunk: 'rf', kindergeld: 'fa', kiz: 'fa', but: 'fa', uvg: 'fa', elterngeld: 'fa', mutter: 'fa', kkg: 'fa', kgBeh: 'fa', gsa: 'sh', hlu: 'sh', asylblg: 'so', bafoeg: 'au', bab: 'au',
+  var LEISTUNG = { wohngeld: 'wo', wbs: 'wo', ggeld: 'jc', wba: 'jc', anlagen: 'jc', vaem: 'jc', beratungshilfe: 'so', pkh: 'so', rundfunk: 'rf', kindergeld: 'fa', kiz: 'fa', kizkurz: 'fa', but: 'fa', uvg: 'fa', elterngeld: 'fa', mutter: 'fa', kkg: 'fa', kgBeh: 'fa', gsa: 'sh', hlu: 'sh', asylblg: 'so', bafoeg: 'au', bab: 'au',
     pflege: 'pf', pflegeplus: 'pf', hzp: 'pf', lpg: 'pf', alg1: 'ar', krankengeld: 'ge', zuzahl: 'ge', emrente: 're', srente: 're', eingl: 'be', pausch: 'be', ausweis: 'be', blindengeld: 'be', blh: 'be', arbeit: 'be' };
   var BRIEF = { jc: ['jc', 'br'], sa: ['sh', 'br'], wg: ['wo', 'br'], fk: ['fa', 'br'], pk: ['pf', 'br'], vm: ['wo', 'br'], an: ['br'], af: ['an'], rv: ['re', 'br'], va: ['be', 'br'], kk: ['ge', 'br'] };
   var WIDER = { bs: ['jc', 'wi'], ga: ['sh', 'wi'], wg: ['wo', 'wi'], kz: ['fa', 'wi'], pf: ['pf', 'wi'] };

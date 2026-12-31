@@ -1,0 +1,497 @@
+{
+ "mit Partner und Kind, vorwärts, a": {
+  "anlagen": [],
+  "arbeitslosengeld": [ "wer", "zuletzt:0", "ende:0", "kuendigung:0", "gemeldet:0", "alo:0", "zeiten:0", "kann:0", "neben:0", "kindergeldKind:0", "klasse:0", "leistungen:0"
+  ],
+  "asylbewerberleistungen": [ "wer", "vertreter", "geburtsort:0", "beruf:0", "einreise:0", "status:0", "kv:0", "antraege:0", "arbeit:0", "gelder:0", "verDe:0", "verAus:0", "vermoegen:0", "geburtsort:1", "beruf:1", "einreise:1", "status:1", "kv:1", "antraege:1", "antraegeBei:1", "arbeit:1", "ag:1", "gelder:1", "verDe:1", "verAus:1", "vermoegen:1", "geburtsort:2", "verwandt:2"
+  ],
+  "ausweis": [ "art:0", "ausweis:0", "lage:0", "stoerungen:0", "diabetes:0", "hausarzt:0", "aerzte:0", "kliniken:0", "pflege:0", "rente:0", "vertretung:0"
+  ],
+  "bafoeg": [ "werWill", "will:1", "stand:0", "schulart:0", "staette:0", "klasse:0", "abschluss:0", "ausland:0", "vollzeit:0", "frueher:0", "amt:0", "nummer:0", "unterbrochen:0", "kinder:0", "beiEltern:0", "ausbAnschrift:0", "bescheid:0", "kv:0", "pvSelbst:0", "zeitraum:0", "unabhaengig:0", "abschnittAb:0", "riester:0", "sorge:0", "ausAdresse:0", "konkurrenz:0", "beantragt:0", "einnahmen:0", "wenigVermoegen:0", "verm:0", "werdegang:0", "elternteil:0", "elternEhe:0", "ausfuellen:0", "stand:1", "massnahme:1", "betrieb:1", "beginn:1", "ende:1", "studium:1", "berufsabschluss:1", "jugendhilfe:1", "unfall:1", "frueher:1", "kinder:1", "wohnsitz:1", "beiEltern:1", "ausbAnschrift:1", "wertmarke:1", "konto:1", "zeitraum:1", "ausAdresse:1", "fahrten:1", "bahncard:1", "bahncardPreis:1", "bahncardBis:1", "werdegang:1", "elternteil:1"
+  ],
+  "bildung": [ "folge:2", "sgb2:2", "sgb12:2", "asylblg:2", "wohngeld:2", "kiz:2", "leistungen:2", "einrichtung:2", "ausflugWas:2", "ausflugAm:2", "ausflugKosten:2", "stelleWahl:2", "einrName:2", "einrAnschrift:2", "schulart:2", "verguetung:2", "teilhabeArt:2", "teilhabeWas:2", "teilhabeAnbieter:2", "teilhabeAb:2", "teilhabeKosten:2", "teilhabeTurnus:2"
+  ],
+  "elterngeld": [ "kind"
+  ],
+  "jcmeldung": [ "jc", "was", "konto_ab", "konto_neu", "umzug_ab", "umzug_anschrift", "auszug_leute", "kosten_ab", "schwanger_wer", "schwanger_termin", "kasse_wer", "kasse_name", "kasse_ab", "einkommen_wer", "einkommen_art", "einkommen_ab"
+  ],
+  "kindergeld": [ "familienstandSeit:0", "zuMir:2", "zuPartner:2", "beiMir:2", "anderer:2", "vorher:2", "oeffentlich:2", "auslandGeld:2", "arbeitAusland:2", "stelleAusland:2", "entsandt:2"
+  ],
+  "kinderzuschlag": [ "frueher:0", "frueherName:0", "ausbildung:0", "stationaer:0", "auslandGeld:0", "ein:0", "aus:0", "frueher:1", "ausbildung:1", "stationaer:1", "auslandGeld:1", "ein:1", "aus:1", "km:1", "tage:1", "laeuft", "kgAn:2", "staendig:2", "lage:2", "mehrbedarf:2", "ein:2", "aus:2", "lohnNachweis:2", "ferienjob:2", "elternteil:2", "belege", "vermoegen", "mehrbedarf"
+  ],
+  "kizkurz": [ "laeuft", "groesse", "vermoegen", "einkommen", "wohnkosten", "letzter"
+  ],
+  "landespflegegeld": [ "jahr:0", "bayern:0", "schon:0", "pflegegrad:0", "seit:0", "schreibt:0", "konto:0", "vertreter:0"
+  ],
+  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "versicherung:0", "schreibt:0", "wo:0", "leistungen:0", "vertreter:0"
+  ],
+  "rundfunk": [ "wer", "grund", "nachweis", "inWohnung", "stand", "nichtInWohnung", "angemeldet"
+  ],
+  "sozialhilfe": [ "leistung", "stand", "alle:frueher:0", "alle:wohnen:0", "angehoerige100000:0", "alle:gesundheit:0", "unterbringung:0", "kvArt:0", "alle:rente:0", "geld:betriebsrente:0", "alle:familie:0", "geld:kindergeld:0", "geld:mutterschaft:0", "alle:amt:0", "geld:uvg:0", "alle:arbeit:0", "geld:gewerbe:0", "geld:ehrenamt:0", "geld:sonstTaetig:0", "alle:sonst:0", "geld:steuer:0", "geld:versorgung:0", "geld:lastenausgleich:0", "geld:online:0", "alle:beruf:0", "alle:versicherung:0", "abzug:hausrat:0", "abzug:sterbe:0", "abzug:kfz:0", "abzug:unfall:0", "abzug:versicherung:0", "svPruefen:0", "abzug:sv:0", "alle:frueher:1", "alle:wohnen:1", "angehoerige100000:1", "alle:gesundheit:1", "gdb:1", "behindert:1", "fremdverschulden:1", "unterbringung:1", "kvArt:1", "alle:rente:1", "geld:emrente:1", "geld:witwenrente:1", "geld:betriebsrente:1", "geld:sonstrente:1", "alle:familie:1", "geld:kindergeld:1", "geld:kinderzuschlag:1", "geld:elterngeld:1", "alle:amt:1", "geld:bafoeg:1", "geld:unterhalt:1", "alle:arbeit:1", "geld:wfbm:1", "alle:sonst:1", "geld:asylblg:1", "alle:beruf:1", "alle:versicherung:1", "svPruefen:1", "stationaer:2", "mit:1", "mit:2", "wohnart"
+  ],
+  "unterhaltsvorschuss": [ "stand", "lebt:2", "betreut:2", "std1:2", "std2:2", "std3:2", "std4:2", "std5:2", "std6:2", "std7:2", "geheim:2", "geheimGrund:e1", "vertretung:2", "sozial:2", "sozialB:2", "kindergeld:2", "kgAn:2", "kgAusland:2", "verstorben:2", "frueherUV:2", "fuvBis:2", "anrede", "vertreter", "partnerHeim", "lage:e1", "ehelich:2", "titel:2", "titelAntrag:2", "vergleich:2", "gezahlt:2", "voraus:2", "vorausAm:2", "vorausHoehe:2", "vorausVon:2", "vorausBis:2", "bemueht:2", "zahlungen:2"
+  ],
+  "wbs": [ "einkuenfte:1", "ohneWohnung", "sozialwohnung", "angemeldetSeit", "zimmer", "flaeche", "aussicht", "raumbedarf", "behindertengerecht", "behindertengerechtGrund", "dringend", "dringendGrund", "zweckBY", "dauerhaft", "nebenwohnsitz", "wohneigentum", "eigentumSeit", "eigentumOrt", "schwanger", "stand", "kreis:BY_kinder3", "kreis:BY_alt"
+  ],
+  "weiterbewilligung": [ "anschrift:0"
+  ],
+  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "freibetrag:0", "freibetrag:1", "wohnArt", "verwandtHaus", "mieteGemindert", "gefoerdert", "mietzuschussBY", "wohnrecht", "flaeche", "gesamtmiete", "enthalten:heizung"
+  ],
+  "*nochmal": []
+ },
+ "mit Partner und Kind, vorwärts, b": {
+  "anlagen": [],
+  "arbeitslosengeld": [ "wer", "zuletzt:0", "ende:0", "kuendigung:0", "gemeldet:0", "alo:0", "zeiten:0", "kann:0", "neben:0", "nebenStunden:0", "nebenArt:0", "nebenLohn:0", "kindergeldKind:0", "klasse:0", "leistungen:0"
+  ],
+  "asylbewerberleistungen": [ "wer", "vertreter", "vertretung", "geburtsort:0", "beruf:0", "einreise:0", "status:0", "kv:0", "antraege:0", "antraegeBei:0", "arbeit:0", "ag:0", "gelder:0", "verDe:0", "verAus:0", "vermoegen:0", "geburtsort:1", "beruf:1", "einreise:1", "status:1", "kv:1", "antraege:1", "arbeit:1", "ag:1", "gelder:1", "verDe:1", "verAus:1", "vermoegen:1", "geburtsort:2", "verwandt:2"
+  ],
+  "ausweis": [ "art:0", "ausweis:0", "lage:0", "stoerungen:0", "diabetes:0", "hausarzt:0", "aerzte:0", "kliniken:0", "pflege:0", "rente:0", "vertretung:0"
+  ],
+  "bafoeg": [ "werWill", "will:1", "stand:0", "schulart:0", "staette:0", "klasse:0", "abschluss:0", "ausland:0", "vollzeit:0", "frueher:0", "kinder:0", "beiEltern:0", "ausbAnschrift:0", "bescheid:0", "kv:0", "pvSelbst:0", "zeitraum:0", "unabhaengig:0", "abschnittAb:0", "riester:0", "sorge:0", "ausAdresse:0", "konkurrenz:0", "beantragt:0", "einnahmen:0", "wenigVermoegen:0", "verm:0", "werdegang:0", "elternteil:0", "ausfuellen:0", "eBeruf:0", "nichtSeit:0", "inAusbildung:0", "ausbildungArt:0", "behFreibetrag:0", "pflege:0", "unterhaltPersonen:0", "geschwister:0", "eKeine:0", "eAls:0", "eSteuer:0", "eVl:0", "eNebenbei:0", "eAbzuege:0", "eEinkuenfte:0", "eRenten:0", "eAusland:0", "eUnterhalt:0", "eVerordnung:0", "stand:1", "schulart:1", "staette:1", "klasse:1", "abschluss:1", "ausland:1", "vollzeit:1", "frueher:1", "amt:1", "nummer:1", "unterbrochen:1", "kinder:1", "wohnsitz:1", "beiEltern:1", "ausbAnschrift:1", "bescheid:1", "konto:1", "kv:1", "pvSelbst:1", "zeitraum:1", "unabhaengig:1", "riester:1", "sorge:1", "konkurrenz:1", "beantragt:1", "einnahmen:1", "wenigVermoegen:1", "verm:1", "werdegang:1", "elternteil:1", "ausfuellen:1"
+  ],
+  "bildung": [ "folge:2", "sgb2:2", "sgb12:2", "asylblg:2", "wohngeld:2", "kiz:2", "leistungen:2", "einrichtung:2", "einrName:2", "einrAnschrift:2", "schulart:2", "verguetung:2", "ausflugWas:2", "ausflugAm:2", "ausflugKosten:2", "fahrtWas:2", "fahrtVon:2", "fahrtBis:2", "fahrtKosten:2", "stelleWahl:2"
+  ],
+  "elterngeld": [ "kind"
+  ],
+  "jcmeldung": [ "jc", "was", "konto_ab", "konto_neu", "umzug_ab", "einzug_leute", "sb_wer", "werbung_wer", "werbung_ab", "einkommen_wer", "einkommen_art", "einkommen_ab"
+  ],
+  "kindergeld": [ "familienstandSeit:0", "zuMir:2", "zuPartner:2", "beiMir:2", "anderer:2", "vorher:2", "oeffentlich:2", "auslandGeld:2", "arbeitAusland:2", "stelleAusland:2", "entsandt:2"
+  ],
+  "kinderzuschlag": [ "frueher:0", "ausbildung:0", "stationaer:0", "auslandGeld:0", "ein:0", "aus:0", "frueher:1", "frueherName:1", "ausbildung:1", "stationaer:1", "auslandGeld:1", "ein:1", "aus:1", "km:1", "tage:1", "laeuft", "kgAn:2", "staendig:2", "lage:2", "mehrbedarf:2", "ein:2", "aus:2", "elternteil:2", "kgAn", "familienstandSeit:1", "belege", "vermoegen", "mehrbedarf", "schwanger"
+  ],
+  "kizkurz": [ "laeuft", "groesse", "vermoegen", "einkommen", "wohnkosten", "letzter"
+  ],
+  "landespflegegeld": [ "jahr:0", "bayern:0", "schon:0", "pflegegrad:0", "seit:0", "schreibt:0", "konto:0"
+  ],
+  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "pflegegrad:0", "versicherung:0"
+  ],
+  "rundfunk": [ "wer", "grund", "nachweis", "inWohnung", "stand", "angemeldet", "beitragsnummer"
+  ],
+  "sozialhilfe": [ "leistung", "stand", "alle:frueher:0", "alle:wohnen:0", "angehoerige100000:0", "alle:gesundheit:0", "emDauer:0", "fremdverschulden:0", "kvArt:0", "alle:rente:0", "geld:landwirt:0", "geld:betriebsrente:0", "alle:familie:0", "alle:amt:0", "alle:arbeit:0", "geld:gewerbe:0", "alle:sonst:0", "geld:steuer:0", "geld:asylblg:0", "alle:beruf:0", "alle:versicherung:0", "alle:frueher:1", "alle:wohnen:1", "angehoerige100000:1", "alle:gesundheit:1", "emDauer:1", "fremdverschulden:1", "kvArt:1", "alle:rente:1", "geld:landwirt:1", "geld:sonstrente:1", "alle:familie:1", "alle:amt:1", "geld:wohngeld:1", "geld:krankenkasse:1", "geld:uebergangsgeld:1", "alle:arbeit:1", "alle:sonst:1", "geld:usg:1", "geld:online:1", "alle:beruf:1", "abzug:steuern:1", "alle:versicherung:1", "abzug:haftpflicht:1", "abzug:sterbe:1", "abzug:kfz:1", "abzug:unfall:1", "stationaer:2", "alle:rente:2", "geld:emrente:2", "geld:privatrente:2", "alle:familie:2", "geld:kindergeld:2", "alle:amt:2", "alle:arbeit:2", "alle:sonst:2", "geld:vermietung:2", "geld:steuer:2", "geld:geldwert:2", "geld:usg:2", "alle:beruf:2", "abzug:arbeitsmittel:2", "alle:versicherung:2", "abzug:hausrat:2", "abzug:kfz:2", "svPruefen:2", "mit:1", "mit:2", "wohnart", "wohnen"
+  ],
+  "unterhaltsvorschuss": [ "stand", "lebt:2", "personSeit:2", "betreut:2", "std1:2", "std2:2", "std3:2", "std4:2", "std5:2", "std6:2", "std7:2", "geheim:2", "geheimGrund:e1", "vertretung:2", "beistandUnterhalt:2", "sozial:2", "sozialB:2", "kindergeld:2", "kgAntrag:2", "kgAusland:2", "verstorben:2", "frueherUV:2", "fuvBis:2", "anrede", "vertreter", "partnerHeim", "lage:e1", "ehe:e1", "zusammen:e1", "vor:e1", "nach:e1", "tot:e1", "sterbe:e1", "letzterOrt:e1", "staat:e1", "ehelich:2", "titel:2", "titelAntrag:2", "vergleich:2", "vergleichArt:2", "gezahlt:2", "voraus:2", "bemueht:2", "gemeinsame:e1", "waise:2", "schaden:2"
+  ],
+  "wbs": [ "einkuenfte:1", "ohneWohnung", "sozialwohnung", "angemeldetSeit", "zimmer", "flaeche", "aussicht", "wunschAnschrift", "wunschVermieter", "wunschZimmer", "wunschFlaeche", "raumbedarf", "raumGrund", "behindertengerecht", "dringend", "zweckBY", "dauerhaft", "nebenwohnsitz", "wohneigentum", "eigentumSeit", "eigentumOrt", "schwanger", "stand", "kreis:BY_kinder3", "kreis:BY_schwanger"
+  ],
+  "weiterbewilligung": [ "anschrift:0"
+  ],
+  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "wohnArt", "andereWohnung", "transfer", "werbungskosten", "einmalig", "vermoegenHoch", "flaeche", "gefoerdertEigen", "eAllein", "eMit", "eLast", "eKredit", "eAufwand", "eZuschuss", "eGarage", "eGaragen:gs", "eAendert", "eNutzung", "eFlaechen:beruf", "eFlaechen:mit", "eEntgelt"
+  ],
+  "*nochmal": []
+ },
+ "mit Partner und Kind, vorwärts, c": {
+  "anlagen": [],
+  "arbeitslosengeld": [ "wer", "zuletzt:1", "ende:1", "kuendigung:1", "gemeldet:1", "alo:1", "zeiten:1", "kann:1", "neben:1", "nebenStunden:1", "nebenArt:1", "nebenLohn:1", "kindergeldKind:1", "klasse:1", "leistungen:1"
+  ],
+  "asylbewerberleistungen": [ "wer", "vertreter", "vertretung", "geburtsort:0", "beruf:0", "einreise:0", "status:0", "kv:0", "antraege:0", "antraegeBei:0", "arbeit:0", "ag:0", "gelder:0", "verDe:0", "verAus:0", "vermoegen:0", "geburtsort:1", "beruf:1", "einreise:1", "status:1", "kv:1", "antraege:1", "arbeit:1", "ag:1", "gelder:1", "verDe:1", "verAus:1", "vermoegen:1", "geburtsort:2", "verwandt:2"
+  ],
+  "ausweis": [ "art:0", "ausweis:0", "lage:0", "stoerungen:0", "diabetes:0", "hausarzt:0", "aerzte:0", "kliniken:0", "pflege:0", "rente:0", "vertretung:0", "vertretungPerson:0"
+  ],
+  "bafoeg": [ "werWill", "will:1", "stand:0", "schulart:0", "staette:0", "klasse:0", "abschluss:0", "ausland:0", "vollzeit:0", "frueher:0", "amt:0", "nummer:0", "unterbrochen:0", "kinder:0", "beiEltern:0", "eigentumEltern:0", "ausbAnschrift:0", "bescheid:0", "kv:0", "pvSelbst:0", "zeitraum:0", "unabhaengig:0", "riester:0", "sorge:0", "ausAdresse:0", "konkurrenz:0", "beantragt:0", "einnahmen:0", "wenigVermoegen:0", "werdegang:0", "kindDabei:0", "elternteil:0", "ausfuellen:0", "eFamilienstand:0", "eBeruf:0", "inAusbildung:0", "ausbildungArt:0", "behFreibetrag:0", "pflege:0", "unterhaltPersonen:0", "geschwister:0", "eKeine:0", "stand:1", "massnahme:1", "betrieb:1", "beginn:1", "ende:1", "studium:1", "berufsabschluss:1", "jugendhilfe:1", "unfall:1", "frueher:1", "amt:1", "kinder:1", "wohnsitz:1", "beiEltern:1", "ausbAnschrift:1", "wohntBei:1", "wohntSeit:1", "ueber2h:1", "wohnheim:1", "wertmarke:1", "konto:1", "zeitraum:1", "wohnsitzAdresse:1", "fahrten:1", "bahncard:1", "werdegang:1", "elternteil:1"
+  ],
+  "bildung": [ "folge:2", "sgb2:2", "sgb12:2", "asylblg:2", "wohngeld:2", "kiz:2", "leistungen:2", "einrichtung:2", "einrName:2", "einrAnschrift:2", "lernFach:2", "lernJugendamt:2", "wegKosten:2", "wegZuschuss:2", "teilhabeArt:2", "teilhabeWas:2", "teilhabeAnbieter:2", "teilhabeAb:2", "teilhabeKosten:2", "teilhabeTurnus:2", "ausflugWas:2", "ausflugAm:2", "ausflugKosten:2"
+  ],
+  "elterngeld": [ "kind"
+  ],
+  "jcmeldung": [ "jc", "was", "stationaer_wer", "stationaer_art", "stationaer_von", "stationaer_bis", "kasse_wer", "kasse_name", "kasse_ab", "arbeitEnde_wer", "arbeitEnde_ab", "arbeitEnde_ag", "werbung_wer", "werbung_ab"
+  ],
+  "kindergeld": [ "familienstandSeit:0", "zuMir:2", "zuPartner:2", "beiMir:2", "anderer:2", "vorher:2", "oeffentlich:2", "bund:2", "ba:2", "auslandGeld:2", "arbeitAusland:2", "stelleAusland:2", "entsandt:2"
+  ],
+  "kinderzuschlag": [ "frueher:0", "frueherName:0", "ausbildung:0", "stationaer:0", "auslandGeld:0", "ein:0", "aus:0", "frueher:1", "frueherName:1", "ausbildung:1", "stationaer:1", "auslandGeld:1", "ein:1", "aus:1", "laeuft", "kgAn:2", "staendig:2", "lage:2", "mehrbedarf:2", "ein:2", "aus:2", "elternteil:2", "kgAn", "familienstandSeit:1", "belege", "vermoegen", "mehrbedarf", "schwanger", "entbindung", "uhWarum:2", "uhVater:2", "uhGrund:2", "uhSchritte:2", "uhJugendamt:2", "uhAmAnwalt:2", "uhAmBeistand:2", "uhAmGericht:2", "uhVorschuss:2", "uhVorschussText:2"
+  ],
+  "kizkurz": [ "groesse", "vermoegen", "einkommen", "wohnkosten", "letzter"
+  ],
+  "landespflegegeld": [ "jahr:0", "bayern:0", "schon:0", "pflegegrad:0", "seit:0", "schreibt:0", "konto:0", "vertreter:0"
+  ],
+  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "versicherung:0"
+  ],
+  "rundfunk": [ "wer", "grund", "nachweis", "inWohnung", "stand", "nichtInWohnung", "angemeldet", "beitragsnummer"
+  ],
+  "sozialhilfe": [ "leistung", "stand", "alle:frueher:0", "alle:wohnen:0", "angehoerige100000:0", "alle:gesundheit:0", "kvArt:0", "alle:rente:0", "geld:auslandsrente:0", "geld:privatrente:0", "alle:familie:0", "alle:amt:0", "geld:uvg:0", "alle:arbeit:0", "alle:sonst:0", "geld:lastenausgleich:0", "geld:online:0", "geld:sonst:0", "alle:beruf:0", "abzug:verbaende:0", "alle:versicherung:0", "abzug:sterbe:0", "abzug:kfz:0", "abzug:unfall:0", "abzug:versicherung:0", "abzug:abzugSonst:0", "alle:frueher:1", "alle:wohnen:1", "angehoerige100000:1", "alle:gesundheit:1", "gdb:1", "behindert:1", "fremdverschulden:1", "kvArt:1", "alle:rente:1", "geld:emrente:1", "alle:familie:1", "alle:amt:1", "geld:pflegekasse:1", "geld:uvg:1", "geld:unterhalt:1", "alle:arbeit:1", "geld:lohn:1", "geld:ehrenamt:1", "alle:sonst:1", "geld:versorgung:1", "geld:lastenausgleich:1", "alle:beruf:1", "abzug:arbeitsmittel:1", "alle:versicherung:1", "abzug:sterbe:1", "abzug:kfz:1", "abzug:versicherung:1", "stationaer:2", "alle:rente:2", "geld:emrente:2", "geld:landwirt:2", "geld:witwenrente:2", "geld:sonstrente:2", "alle:familie:2", "alle:amt:2", "geld:pflegekasse:2", "geld:alg:2", "alle:arbeit:2", "alle:sonst:2", "geld:kapital:2", "geld:geldwert:2", "geld:usg:2", "alle:beruf:2", "alle:versicherung:2", "abzug:altersvorsorge:2", "abzug:unfall:2", "abzug:versicherung:2", "svPruefen:2", "mit:1", "mit:2", "wohnart", "personenWohnung", "flaeche", "sonstigeKosten", "sonstigerBetrag", "alle:miete", "heizmittel", "heizart"
+  ],
+  "unterhaltsvorschuss": [ "stand", "lebt:2", "betreut:2", "std1:2", "std2:2", "std3:2", "std4:2", "std5:2", "std6:2", "std7:2", "geheim:2", "geheimGrund:e1", "vertretung:2", "sozial:2", "sozialB:2", "kindergeld:2", "kgAn:2", "kgAusland:2", "verstorben:2", "waise:2", "schaden:2", "frueherUV:2", "anrede", "vertreter", "partnerHeim", "lage:e1", "ehe:e1", "tot:e1", "sterbe:e1", "letzterOrt:e1", "ehelich:2", "titel:2", "titelAntrag:2", "vergleich:2", "vergleichArt:2", "gezahlt:2", "voraus:2", "bemueht:2", "gemeinsame:e1"
+  ],
+  "wbs": [ "einkuenfte:1", "ohneWohnung", "sozialwohnung", "angemeldetSeit", "zimmer", "flaeche", "aussicht", "raumbedarf", "raumGrund", "behindertengerecht", "behindertengerechtGrund", "dringend", "zweckBY", "dauerhaft", "nebenwohnsitz", "wohneigentum", "eigentumSeit", "eigentumOrt", "schwanger", "entbindung", "stand", "kreis:BY_kinder3"
+  ],
+  "weiterbewilligung": [ "anschrift:0"
+  ],
+  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "verwandtHaus", "mieteGemindert", "gefoerdert", "mietzuschussBY", "wohnrecht", "einnahmenAendern", "freibetrag:0", "freibetrag:1", "ichBin", "flaeche", "gesamtmiete", "enthalten:heizung"
+  ],
+  "*nochmal": [ "bafoeg: kindDabei:1 kinder:1"
+  ]
+ },
+ "mit Partner und Kind, rückwärts, a": {
+  "wohngeld": [ "geburtsort:0", "geburtsland:0", "staat:0", "familienstand:0", "erwerb:0", "brutto:0", "geburtsort:1", "geburtsland:1", "staat:1", "familienstand:1", "erwerb:1", "brutto:1", "geburtsort:2", "geburtsland:2", "staat:2", "beziehung:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "wohnArt", "verwandtHaus", "mieteGemindert", "gefoerdert", "mietzuschussBY", "wohnrecht", "dritterZahlt", "flaeche", "gesamtmiete", "enthalten:heizung"
+  ],
+  "weiterbewilligung": [ "anschrift:0"
+  ],
+  "wbs": [ "einkuenfte:1", "ohneWohnung", "sozialwohnung", "angemeldetSeit", "zimmer", "flaeche", "aussicht", "raumbedarf", "behindertengerecht", "behindertengerechtGrund", "dringend", "dringendGrund", "zweckBY", "dauerhaft", "nebenwohnsitz", "wohneigentum", "eigentumSeit", "eigentumOrt", "schwanger", "stand", "kreis:BY_kinder3", "kreis:BY_alt"
+  ],
+  "unterhaltsvorschuss": [ "stand", "aufenthalt:2", "lebt:2", "betreut:2", "std1:2", "std2:2", "std3:2", "std4:2", "std5:2", "std6:2", "std7:2", "geheim:2", "geheimGrund:e1", "vertretung:2", "sozial:2", "sozialB:2", "kindergeld:2", "kgAn:2", "kgAusland:2", "verstorben:2", "frueherUV:2", "fuvBis:2", "aufenthalt", "anrede", "vertreter", "partnerHeim", "lage:e1", "ehelich:2", "titel:2", "titelAntrag:2", "vergleich:2", "gezahlt:2", "voraus:2", "vorausAm:2", "vorausHoehe:2", "vorausVon:2", "vorausBis:2", "bemueht:2", "zahlungen:2"
+  ],
+  "sozialhilfe": [ "leistung", "alle:frueher:0", "alle:wohnen:0", "angehoerige100000:0", "alle:gesundheit:0", "unterbringung:0", "kasse:0", "kvArt:0", "alle:rente:0", "geld:betriebsrente:0", "alle:familie:0", "geld:kindergeld:0", "geld:mutterschaft:0", "alle:amt:0", "geld:uvg:0", "alle:arbeit:0", "geld:gewerbe:0", "geld:ehrenamt:0", "geld:sonstTaetig:0", "alle:sonst:0", "geld:steuer:0", "geld:versorgung:0", "geld:lastenausgleich:0", "geld:online:0", "alle:beruf:0", "alle:versicherung:0", "abzug:hausrat:0", "abzug:sterbe:0", "abzug:kfz:0", "abzug:unfall:0", "abzug:versicherung:0", "svPruefen:0", "abzug:sv:0", "alle:frueher:1", "alle:wohnen:1", "angehoerige100000:1", "alle:gesundheit:1", "gdb:1", "behindert:1", "fremdverschulden:1", "unterbringung:1", "kasse:1", "kvArt:1", "alle:rente:1", "geld:emrente:1", "geld:witwenrente:1", "geld:betriebsrente:1", "geld:sonstrente:1", "alle:familie:1", "geld:kindergeld:1", "geld:kinderzuschlag:1", "geld:elterngeld:1", "alle:amt:1", "geld:bafoeg:1", "geld:unterhalt:1", "alle:arbeit:1", "geld:wfbm:1", "alle:sonst:1", "geld:asylblg:1", "alle:beruf:1", "alle:versicherung:1", "svPruefen:1", "stationaer:2", "mit:1", "mit:2", "familienstand:1"
+  ],
+  "rundfunk": [ "wer", "grund", "nachweis", "inWohnung", "stand", "nichtInWohnung", "angemeldet"
+  ],
+  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "versicherung:0", "schreibt:0", "wo:0", "leistungen:0", "vertreter:0"
+  ],
+  "landespflegegeld": [ "jahr:0", "bayern:0", "schon:0", "pflegegrad:0", "seit:0", "schreibt:0", "konto:0", "vertreter:0"
+  ],
+  "kizkurz": [ "laeuft", "groesse", "vermoegen", "einkommen", "wohnkosten", "letzter", "wer", "zwei", "frueher:0", "frueherName:0"
+  ],
+  "kinderzuschlag": [ "familienstandSeit:0", "ausbildung:0", "stationaer:0", "auslandGeld:0", "ein:0", "aus:0", "frueher:1", "ausbildung:1", "stationaer:1", "auslandGeld:1", "ein:1", "aus:1", "km:1", "tage:1", "laeuft", "zuMir:2", "zuPartner:2", "kgAn:2", "staendig:2", "lage:2", "mehrbedarf:2", "ein:2", "aus:2", "lohnNachweis:2", "ferienjob:2", "wohnen", "belege", "warmwasser", "kurzDa", "vermoegen", "mehrbedarf"
+  ],
+  "kindergeld": [ "beiMir:2", "vorher:2", "oeffentlich:2", "auslandGeld:2", "arbeitAusland:2", "stelleAusland:2", "entsandt:2"
+  ],
+  "jcmeldung": [ "jc", "was", "konto_ab", "konto_neu", "umzug_ab", "umzug_anschrift", "auszug_leute", "kosten_ab", "schwanger_wer", "schwanger_termin", "kasse_wer", "kasse_name", "kasse_ab", "einkommen_wer", "einkommen_art", "einkommen_ab"
+  ],
+  "elterngeld": [ "kind"
+  ],
+  "bildung": [ "folge:2", "sgb2:2", "sgb12:2", "asylblg:2", "wohngeld:2", "kiz:2", "leistungen:2", "einrichtung:2", "ausflugWas:2", "ausflugAm:2", "ausflugKosten:2", "stelleWahl:2", "einrName:2", "einrAnschrift:2", "schulart:2", "verguetung:2", "teilhabeArt:2", "teilhabeWas:2", "teilhabeAnbieter:2", "teilhabeAb:2", "teilhabeKosten:2", "teilhabeTurnus:2"
+  ],
+  "bafoeg": [ "werWill", "will:1", "stand:0", "schulart:0", "staette:0", "klasse:0", "abschluss:0", "ausland:0", "vollzeit:0", "frueher:0", "amt:0", "nummer:0", "unterbrochen:0", "kinder:0", "beiEltern:0", "ausbAnschrift:0", "bescheid:0", "kv:0", "pvSelbst:0", "zeitraum:0", "unabhaengig:0", "abschnittAb:0", "riester:0", "sorge:0", "ausAdresse:0", "konkurrenz:0", "beantragt:0", "einnahmen:0", "wenigVermoegen:0", "verm:0", "werdegang:0", "elternteil:0", "elternEhe:0", "ehepartner:0", "ausfuellen:0", "stand:1", "massnahme:1", "betrieb:1", "beginn:1", "ende:1", "studium:1", "berufsabschluss:1", "jugendhilfe:1", "unfall:1", "asyl:1", "duldung:1", "frueher:1", "kinder:1", "wohnsitz:1", "beiEltern:1", "ausbAnschrift:1", "wertmarke:1", "konto:1", "zeitraum:1", "ausAdresse:1", "fahrten:1", "bahncard:1", "bahncardPreis:1", "bahncardBis:1", "werdegang:1", "elternteil:1"
+  ],
+  "ausweis": [ "art:0", "ausweis:0", "lage:0", "stoerungen:0", "diabetes:0", "hausarzt:0", "aerzte:0", "kliniken:0", "pflege:0", "rente:0", "vertretung:0"
+  ],
+  "asylbewerberleistungen": [ "wer", "vertreter", "beruf:0", "einreise:0", "status:0", "kv:0", "antraege:0", "arbeit:0", "gelder:0", "verDe:0", "verAus:0", "vermoegen:0", "beruf:1", "einreise:1", "status:1", "kv:1", "antraege:1", "antraegeBei:1", "arbeit:1", "ag:1", "gelder:1", "verDe:1", "verAus:1", "vermoegen:1", "verwandt:2"
+  ],
+  "arbeitslosengeld": [ "wer", "zuletzt:0", "ende:0", "kuendigung:0", "gemeldet:0", "alo:0", "zeiten:0", "kann:0", "neben:0", "kindergeldKind:0", "klasse:0", "leistungen:0"
+  ],
+  "anlagen": [ "VE_ueberEinJahr:1", "VE_gemeinsamesKind:1", "VE_versorgen:1", "VE_verfuegen:1"
+  ],
+  "*nochmal": [ "wohngeld: freibetrag:0 freibetrag:1", "kizkurz: laeuft"
+  ]
+ },
+ "mit Partner und Kind, rückwärts, b": {
+  "wohngeld": [ "geburtsort:0", "geburtsland:0", "staat:0", "familienstand:0", "erwerb:0", "brutto:0", "geburtsort:1", "geburtsland:1", "staat:1", "familienstand:1", "erwerb:1", "brutto:1", "geburtsort:2", "geburtsland:2", "staat:2", "beziehung:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "wohnArt", "andereWohnung", "dritterZahlt", "transfer", "werbungskosten", "einmalig", "vermoegenHoch", "flaeche", "gefoerdertEigen", "eAllein", "eMit", "eLast", "eKredit", "eAufwand", "eZuschuss", "eGarage", "eGaragen:gs", "eAendert", "eNutzung", "eFlaechen:beruf", "eFlaechen:mit", "eEntgelt"
+  ],
+  "weiterbewilligung": [ "anschrift:0"
+  ],
+  "wbs": [ "einkuenfte:1", "ohneWohnung", "sozialwohnung", "angemeldetSeit", "zimmer", "flaeche", "aussicht", "wunschAnschrift", "wunschVermieter", "wunschZimmer", "wunschFlaeche", "raumbedarf", "raumGrund", "behindertengerecht", "dringend", "zweckBY", "dauerhaft", "nebenwohnsitz", "wohneigentum", "eigentumSeit", "eigentumOrt", "schwanger", "stand", "kreis:BY_kinder3", "kreis:BY_schwanger"
+  ],
+  "unterhaltsvorschuss": [ "stand", "aufenthalt:2", "lebt:2", "personSeit:2", "betreut:2", "std1:2", "std2:2", "std3:2", "std4:2", "std5:2", "std6:2", "std7:2", "geheim:2", "geheimGrund:e1", "vertretung:2", "beistandUnterhalt:2", "sozial:2", "sozialB:2", "kindergeld:2", "kgAntrag:2", "kgAusland:2", "verstorben:2", "frueherUV:2", "fuvBis:2", "aufenthalt", "anrede", "vertreter", "lpGetrennt", "partnerHeim", "lage:e1", "ehe:e1", "zusammen:e1", "vor:e1", "nach:e1", "tot:e1", "sterbe:e1", "letzterOrt:e1", "staat:e1", "ehelich:2", "titel:2", "titelAntrag:2", "vergleich:2", "vergleichArt:2", "gezahlt:2", "voraus:2", "bemueht:2", "gemeinsame:e1", "waise:2", "schaden:2"
+  ],
+  "sozialhilfe": [ "leistung", "alle:frueher:0", "alle:wohnen:0", "angehoerige100000:0", "alle:gesundheit:0", "emDauer:0", "fremdverschulden:0", "kasse:0", "kvArt:0", "alle:rente:0", "geld:landwirt:0", "geld:betriebsrente:0", "alle:familie:0", "alle:amt:0", "alle:arbeit:0", "geld:gewerbe:0", "alle:sonst:0", "geld:steuer:0", "geld:asylblg:0", "alle:beruf:0", "alle:versicherung:0", "alle:frueher:1", "alle:wohnen:1", "angehoerige100000:1", "alle:gesundheit:1", "emDauer:1", "fremdverschulden:1", "kasse:1", "kvArt:1", "alle:rente:1", "geld:landwirt:1", "geld:sonstrente:1", "alle:familie:1", "alle:amt:1", "geld:wohngeld:1", "geld:krankenkasse:1", "geld:uebergangsgeld:1", "alle:arbeit:1", "alle:sonst:1", "geld:usg:1", "geld:online:1", "alle:beruf:1", "abzug:steuern:1", "alle:versicherung:1", "abzug:haftpflicht:1", "abzug:sterbe:1", "abzug:kfz:1", "abzug:unfall:1", "stationaer:2", "verhaeltnis:2", "alle:rente:2", "geld:emrente:2", "geld:privatrente:2", "alle:familie:2", "geld:kindergeld:2", "alle:amt:2", "alle:arbeit:2", "alle:sonst:2", "geld:vermietung:2", "geld:steuer:2", "geld:geldwert:2", "geld:usg:2", "alle:beruf:2", "abzug:arbeitsmittel:2", "alle:versicherung:2", "abzug:hausrat:2", "abzug:kfz:2", "svPruefen:2", "mit:1", "mit:2", "familienstand:1"
+  ],
+  "rundfunk": [ "wer", "grund", "nachweis", "inWohnung", "stand", "angemeldet", "beitragsnummer"
+  ],
+  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "pflegegrad:0", "versicherung:0"
+  ],
+  "landespflegegeld": [ "jahr:0", "bayern:0", "schon:0", "pflegegrad:0", "seit:0", "schreibt:0", "konto:0"
+  ],
+  "kizkurz": [ "laeuft", "groesse", "vermoegen", "einkommen", "wohnkosten", "letzter", "wer", "zwei", "frueher:0"
+  ],
+  "kinderzuschlag": [ "familienstandSeit:0", "ausbildung:0", "stationaer:0", "auslandGeld:0", "ein:0", "aus:0", "frueher:1", "frueherName:1", "ausbildung:1", "stationaer:1", "auslandGeld:1", "ein:1", "aus:1", "km:1", "tage:1", "laeuft", "zuMir:2", "zuPartner:2", "kgAn:2", "staendig:2", "lage:2", "mehrbedarf:2", "ein:2", "aus:2", "kgAn", "familienstandSeit:1", "wohnen", "vermoegen", "mehrbedarf", "schwanger"
+  ],
+  "kindergeld": [ "beiMir:2", "vorher:2", "oeffentlich:2", "auslandGeld:2", "arbeitAusland:2", "stelleAusland:2", "entsandt:2"
+  ],
+  "jcmeldung": [ "jc", "was", "konto_ab", "konto_neu", "umzug_ab", "einzug_leute", "sb_wer", "werbung_wer", "werbung_ab", "einkommen_wer", "einkommen_art", "einkommen_ab"
+  ],
+  "elterngeld": [ "kind"
+  ],
+  "bildung": [ "folge:2", "sgb2:2", "sgb12:2", "asylblg:2", "wohngeld:2", "kiz:2", "leistungen:2", "einrichtung:2", "einrName:2", "einrAnschrift:2", "schulart:2", "verguetung:2", "ausflugWas:2", "ausflugAm:2", "ausflugKosten:2", "fahrtWas:2", "fahrtVon:2", "fahrtBis:2", "fahrtKosten:2", "stelleWahl:2"
+  ],
+  "bafoeg": [ "werWill", "will:1", "stand:0", "schulart:0", "staette:0", "klasse:0", "abschluss:0", "ausland:0", "vollzeit:0", "frueher:0", "kinder:0", "beiEltern:0", "ausbAnschrift:0", "bescheid:0", "kv:0", "pvSelbst:0", "zeitraum:0", "unabhaengig:0", "abschnittAb:0", "riester:0", "sorge:0", "ausAdresse:0", "konkurrenz:0", "beantragt:0", "einnahmen:0", "wenigVermoegen:0", "verm:0", "werdegang:0", "elternteil:0", "ehepartner:0", "ausfuellen:0", "eBeruf:0", "nichtSeit:0", "inAusbildung:0", "ausbildungArt:0", "behFreibetrag:0", "pflege:0", "unterhaltPersonen:0", "geschwister:0", "eKeine:0", "eAls:0", "eSteuer:0", "eVl:0", "eNebenbei:0", "eAbzuege:0", "eEinkuenfte:0", "eRenten:0", "eAusland:0", "eUnterhalt:0", "eVerordnung:0", "stand:1", "schulart:1", "staette:1", "klasse:1", "abschluss:1", "ausland:1", "vollzeit:1", "frueher:1", "amt:1", "nummer:1", "unterbrochen:1", "kinder:1", "wohnsitz:1", "beiEltern:1", "ausbAnschrift:1", "bescheid:1", "konto:1", "kv:1", "pvSelbst:1", "zeitraum:1", "unabhaengig:1", "riester:1", "sorge:1", "konkurrenz:1", "beantragt:1", "einnahmen:1", "wenigVermoegen:1", "verm:1", "werdegang:1", "elternteil:1", "ehepartner:1", "ausfuellen:1"
+  ],
+  "ausweis": [ "art:0", "ausweis:0", "lage:0", "stoerungen:0", "diabetes:0", "hausarzt:0", "aerzte:0", "kliniken:0", "pflege:0", "rente:0", "vertretung:0"
+  ],
+  "asylbewerberleistungen": [ "wer", "vertreter", "vertretung", "beruf:0", "einreise:0", "status:0", "kv:0", "antraege:0", "antraegeBei:0", "arbeit:0", "ag:0", "gelder:0", "verDe:0", "verAus:0", "vermoegen:0", "beruf:1", "einreise:1", "status:1", "kv:1", "antraege:1", "arbeit:1", "ag:1", "gelder:1", "verDe:1", "verAus:1", "vermoegen:1", "verwandt:2"
+  ],
+  "arbeitslosengeld": [ "wer", "zuletzt:0", "ende:0", "kuendigung:0", "gemeldet:0", "alo:0", "zeiten:0", "kann:0", "neben:0", "nebenStunden:0", "nebenArt:0", "nebenLohn:0", "kindergeldKind:0", "klasse:0", "leistungen:0"
+  ],
+  "anlagen": [ "VE_ueberEinJahr:1", "VE_gemeinsamesKind:1", "VE_versorgen:1", "VE_verfuegen:1"
+  ],
+  "*nochmal": [ "kizkurz: laeuft"
+  ]
+ },
+ "mit Partner und Kind, rückwärts, c": {
+  "wohngeld": [ "geburtsort:0", "geburtsland:0", "staat:0", "familienstand:0", "erwerb:0", "brutto:0", "geburtsort:1", "geburtsland:1", "staat:1", "familienstand:1", "erwerb:1", "brutto:1", "geburtsort:2", "geburtsland:2", "staat:2", "beziehung:2", "brutto:2", "stand", "schonDa", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "wohnArt"
+  ],
+  "weiterbewilligung": [ "anschrift:0"
+  ],
+  "wbs": [ "einkuenfte:1", "ohneWohnung", "sozialwohnung", "angemeldetSeit", "zimmer", "flaeche", "aussicht", "raumbedarf", "raumGrund", "behindertengerecht", "behindertengerechtGrund", "dringend", "zweckBY", "dauerhaft", "nebenwohnsitz", "wohneigentum", "eigentumSeit", "eigentumOrt", "schwanger", "entbindung", "stand", "kreis:BY_kinder3"
+  ],
+  "unterhaltsvorschuss": [ "stand", "aufenthalt:2", "lebt:2", "betreut:2", "std1:2", "std2:2", "std3:2", "std4:2", "std5:2", "std6:2", "std7:2", "geheim:2", "geheimGrund:e1", "vertretung:2", "sozial:2", "sozialB:2", "kindergeld:2", "kgAn:2", "kgAusland:2", "verstorben:2", "waise:2", "schaden:2", "frueherUV:2", "aufenthalt", "anrede", "vertreter", "lpGetrennt", "partnerHeim", "lage:e1", "ehe:e1", "tot:e1", "sterbe:e1", "letzterOrt:e1", "ehelich:2", "titel:2", "titelAntrag:2", "vergleich:2", "vergleichArt:2", "gezahlt:2", "voraus:2", "bemueht:2", "gemeinsame:e1"
+  ],
+  "sozialhilfe": [ "leistung", "alle:frueher:0", "alle:wohnen:0", "angehoerige100000:0", "alle:gesundheit:0", "kasse:0", "kvArt:0", "alle:rente:0", "geld:auslandsrente:0", "geld:privatrente:0", "alle:familie:0", "alle:amt:0", "geld:uvg:0", "alle:arbeit:0", "alle:sonst:0", "geld:lastenausgleich:0", "geld:online:0", "geld:sonst:0", "alle:beruf:0", "abzug:verbaende:0", "alle:versicherung:0", "abzug:sterbe:0", "abzug:kfz:0", "abzug:unfall:0", "abzug:versicherung:0", "abzug:abzugSonst:0", "familienstandSeit:1", "unterhaltEx:1", "alle:frueher:1", "alle:wohnen:1", "angehoerige100000:1", "alle:gesundheit:1", "gdb:1", "behindert:1", "fremdverschulden:1", "kasse:1", "kvArt:1", "alle:rente:1", "geld:emrente:1", "alle:familie:1", "alle:amt:1", "geld:pflegekasse:1", "geld:uvg:1", "geld:unterhalt:1", "alle:arbeit:1", "geld:lohn:1", "geld:ehrenamt:1", "alle:sonst:1", "geld:versorgung:1", "geld:lastenausgleich:1", "alle:beruf:1", "abzug:arbeitsmittel:1", "alle:versicherung:1", "abzug:sterbe:1", "abzug:kfz:1", "abzug:versicherung:1", "stationaer:2", "alle:rente:2", "geld:emrente:2", "geld:landwirt:2", "geld:witwenrente:2", "geld:sonstrente:2", "alle:familie:2", "alle:amt:2", "geld:pflegekasse:2", "geld:alg:2", "alle:arbeit:2", "alle:sonst:2", "geld:kapital:2", "geld:geldwert:2", "geld:usg:2", "alle:beruf:2", "alle:versicherung:2", "abzug:altersvorsorge:2", "abzug:unfall:2", "abzug:versicherung:2", "svPruefen:2", "mit:1", "mit:2", "familienstand:1"
+  ],
+  "rundfunk": [ "wer", "grund", "nachweis", "inWohnung", "stand", "nichtInWohnung", "angemeldet", "beitragsnummer"
+  ],
+  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "versicherung:0"
+  ],
+  "landespflegegeld": [ "jahr:0", "bayern:0", "schon:0", "pflegegrad:0", "seit:0", "schreibt:0", "konto:0", "vertreter:0"
+  ],
+  "kizkurz": [ "laeuft", "groesse", "vermoegen", "einkommen", "wohnkosten", "letzter", "wer", "zwei", "frueher:1", "frueherName:1"
+  ],
+  "kinderzuschlag": [ "ausbildung:1", "stationaer:1", "auslandGeld:1", "ein:1", "aus:1", "frueher:0", "frueherName:0", "ausbildung:0", "stationaer:0", "auslandGeld:0", "ein:0", "aus:0", "laeuft", "zuPartner:2", "zuMir:2", "kgAn:2", "staendig:2", "lage:2", "mehrbedarf:2", "ein:2", "aus:2", "wohnen", "belege", "warmwasser", "kurzDa", "einzug", "vermoegen", "mehrbedarf", "schwanger", "entbindung"
+  ],
+  "kindergeld": [ "familienstandSeit:0", "beiMir:2", "vorher:2", "oeffentlich:2", "bund:2", "ba:2", "auslandGeld:2", "arbeitAusland:2", "stelleAusland:2", "entsandt:2"
+  ],
+  "jcmeldung": [ "jc", "was", "stationaer_wer", "stationaer_art", "stationaer_von", "stationaer_bis", "kasse_wer", "kasse_name", "kasse_ab", "arbeitEnde_wer", "arbeitEnde_ab", "arbeitEnde_ag", "werbung_wer", "werbung_ab"
+  ],
+  "elterngeld": [ "kind"
+  ],
+  "bildung": [ "folge:2", "sgb2:2", "sgb12:2", "asylblg:2", "wohngeld:2", "kiz:2", "leistungen:2", "einrichtung:2", "einrName:2", "einrAnschrift:2", "lernFach:2", "lernJugendamt:2", "wegKosten:2", "wegZuschuss:2", "teilhabeArt:2", "teilhabeWas:2", "teilhabeAnbieter:2", "teilhabeAb:2", "teilhabeKosten:2", "teilhabeTurnus:2", "ausflugWas:2", "ausflugAm:2", "ausflugKosten:2"
+  ],
+  "bafoeg": [ "werWill", "will:1", "stand:0", "schulart:0", "staette:0", "klasse:0", "abschluss:0", "ausland:0", "vollzeit:0", "frueher:0", "amt:0", "nummer:0", "unterbrochen:0", "kinder:0", "beiEltern:0", "eigentumEltern:0", "ausbAnschrift:0", "bescheid:0", "kv:0", "pvSelbst:0", "zeitraum:0", "unabhaengig:0", "riester:0", "sorge:0", "ausAdresse:0", "konkurrenz:0", "beantragt:0", "einnahmen:0", "wenigVermoegen:0", "werdegang:0", "kindDabei:0", "elternteil:0", "ehepartner:0", "ausfuellen:0", "eFamilienstand:0", "eBeruf:0", "inAusbildung:0", "ausbildungArt:0", "behFreibetrag:0", "pflege:0", "unterhaltPersonen:0", "geschwister:0", "eKeine:0", "stand:1", "massnahme:1", "betrieb:1", "beginn:1", "ende:1", "studium:1", "berufsabschluss:1", "jugendhilfe:1", "unfall:1", "asyl:1", "duldung:1", "frueher:1", "amt:1", "kinder:1", "wohnsitz:1", "beiEltern:1", "ausbAnschrift:1", "wohntBei:1", "wohntSeit:1", "ueber2h:1", "wohnheim:1", "wertmarke:1", "konto:1", "zeitraum:1", "wohnsitzAdresse:1", "fahrten:1", "bahncard:1", "werdegang:1", "kindDabei:1", "elternteil:1"
+  ],
+  "ausweis": [ "art:0", "ausweis:0", "lage:0", "stoerungen:0", "diabetes:0", "hausarzt:0", "aerzte:0", "kliniken:0", "pflege:0", "rente:0", "vertretung:0", "vertretungPerson:0"
+  ],
+  "asylbewerberleistungen": [ "wer", "vertreter", "vertretung", "beruf:0", "einreise:0", "status:0", "kv:0", "antraege:0", "antraegeBei:0", "arbeit:0", "ag:0", "gelder:0", "verDe:0", "verAus:0", "vermoegen:0", "beruf:1", "einreise:1", "status:1", "kv:1", "antraege:1", "arbeit:1", "ag:1", "gelder:1", "verDe:1", "verAus:1", "vermoegen:1", "verwandt:2"
+  ],
+  "arbeitslosengeld": [ "wer", "zuletzt:1", "ende:1", "kuendigung:1", "gemeldet:1", "alo:1", "zeiten:1", "kann:1", "neben:1", "nebenStunden:1", "nebenArt:1", "nebenLohn:1", "kindergeldKind:1", "klasse:1", "leistungen:1"
+  ],
+  "anlagen": [ "UH1_scheidungAm:1", "UH1_exVerstorben:1", "UH1_ex:1", "UH1_unterhalt:1", "UH1_vereinbarung:1", "UH1_vertretung:1", "UH1_vertreter:1", "VE_ueberEinJahr:1", "VE_gemeinsamesKind:1", "VE_versorgen:1", "VE_verfuegen:1"
+  ],
+  "*nochmal": []
+ },
+ "allein mit zwei Kindern, Daten fehlen noch, vorwärts, a": {
+  "anlagen": [],
+  "arbeitslosengeld": [ "nach:0", "zuletzt:0", "ende:0", "kuendigung:0", "gemeldet:0", "alo:0", "zeiten:0", "kann:0", "neben:0", "kindergeldKind:0", "klasse:0", "leistungen:0"
+  ],
+  "asylbewerberleistungen": [ "vertreter", "geburtsort:0", "beruf:0", "einreise:0", "status:0", "kv:0", "antraege:0", "arbeit:0", "gelder:0", "verDe:0", "verAus:0", "vermoegen:0", "geb:1", "geburtsort:1", "familienstand:1", "beruf:1", "verwandt:1", "geburtsort:2", "verwandt:2"
+  ],
+  "ausweis": [ "art:0", "ausweis:0", "lage:0", "stoerungen:0", "diabetes:0", "hausarzt:0", "aerzte:0", "kliniken:0", "pflege:0", "rente:0", "vertretung:0"
+  ],
+  "bafoeg": [ "werWill", "will:1", "stand:0", "schulart:0", "staette:0", "klasse:0", "abschluss:0", "ausland:0", "vollzeit:0", "frueher:0", "amt:0", "nummer:0", "unterbrochen:0", "kinder:0", "beiEltern:0", "ausbAnschrift:0", "bescheid:0", "kv:0", "pvSelbst:0", "zeitraum:0", "unabhaengig:0", "abschnittAb:0", "riester:0", "sorge:0", "ausAdresse:0", "konkurrenz:0", "beantragt:0", "einnahmen:0", "wenigVermoegen:0", "verm:0", "werdegang:0", "kindDabei:0", "elternteil:0", "elternEhe:0", "stand:1", "massnahme:1", "betrieb:1", "beginn:1", "ende:1", "studium:1", "berufsabschluss:1", "jugendhilfe:1", "unfall:1", "frueher:1", "kinder:1", "wohnsitz:1", "beiEltern:1", "ausbAnschrift:1", "wertmarke:1", "konto:1", "zeitraum:1", "ausAdresse:1", "fahrten:1", "bahncard:1", "bahncardPreis:1", "bahncardBis:1", "werdegang:1", "elternteil:1"
+  ],
+  "bildung": [ "folge:1", "sgb2:1", "sgb12:1", "asylblg:1", "wohngeld:1", "kiz:1", "leistungen:1", "einrichtung:1", "einrName:1", "einrAnschrift:1", "mittagOrt:1", "mittagAb:1", "mittagZuschuss:1", "mittagBetrag:1", "folge:2", "sgb2:2", "sgb12:2", "asylblg:2", "wohngeld:2", "kiz:2", "leistungen:2", "einrichtung:2", "ausflugWas:2", "ausflugAm:2", "ausflugKosten:2", "stelleWahl:2", "einrName:2", "einrAnschrift:2", "schulart:2", "verguetung:2", "teilhabeArt:2", "teilhabeWas:2", "teilhabeAnbieter:2", "teilhabeAb:2", "teilhabeKosten:2", "teilhabeTurnus:2"
+  ],
+  "elterngeld": [ "kind"
+  ],
+  "jcmeldung": [ "jc", "was", "konto_ab", "konto_neu", "umzug_ab", "umzug_anschrift", "auszug_leute", "kosten_ab", "schwanger_wer", "schwanger_termin", "kasse_wer", "kasse_name", "kasse_ab", "einkommen_wer", "einkommen_art", "einkommen_ab"
+  ],
+  "kindergeld": [ "zuMir:1", "beiMir:1", "anderer:1", "vorher:1", "oeffentlich:1", "bund:1", "ba:1", "auslandGeld:1", "arbeitAusland:1", "stelleAusland:1", "entsandt:1", "zuMir:2", "beiMir:2", "anderer:2", "vorher:2", "oeffentlich:2", "auslandGeld:2", "arbeitAusland:2", "stelleAusland:2", "entsandt:2", "pkSeit:1", "pkDauer:1", "pkBis:1", "pkUmfang:1", "pkErlaubnis:1", "pkErlaubnisGrund:1", "pkEltern:1", "pkNamen:1", "pkWo:1", "pkBisher:1", "pkBisherWer:1", "pkBisherKasse:1", "pkBesuch:1", "pkKontaktWie:1"
+  ],
+  "kinderzuschlag": [ "frueher:0", "frueherName:0", "ausbildung:0", "stationaer:0", "auslandGeld:0", "ein:0", "aus:0", "laeuft", "status:1", "staendig:2", "lage:2", "mehrbedarf:2", "ein:2", "aus:2", "lohnNachweis:2", "ferienjob:2", "elternteil:2", "belege", "vermoegen", "mehrbedarf"
+  ],
+  "kizkurz": [ "laeuft", "groesse", "vermoegen", "einkommen", "wohnkosten", "letzter"
+  ],
+  "landespflegegeld": [ "jahr:0", "bayern:0", "schon:0", "pflegegrad:0", "seit:0", "schreibt:0", "konto:0", "vertreter:0"
+  ],
+  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "versicherung:0", "schreibt:0", "wo:0", "leistungen:0", "vertreter:0"
+  ],
+  "rundfunk": [ "wer", "grund", "nachweis", "inWohnung", "stand", "nichtInWohnung", "angemeldet"
+  ],
+  "sozialhilfe": [ "leistung", "stand", "alle:frueher:0", "alle:wohnen:0", "angehoerige100000:0", "alle:gesundheit:0", "unterbringung:0", "kvArt:0", "alle:rente:0", "geld:betriebsrente:0", "alle:familie:0", "geld:kindergeld:0", "geld:mutterschaft:0", "alle:amt:0", "geld:uvg:0", "alle:arbeit:0", "geld:gewerbe:0", "geld:ehrenamt:0", "geld:sonstTaetig:0", "alle:sonst:0", "geld:steuer:0", "geld:versorgung:0", "geld:lastenausgleich:0", "geld:online:0", "alle:beruf:0", "alle:versicherung:0", "abzug:hausrat:0", "abzug:sterbe:0", "abzug:kfz:0", "abzug:unfall:0", "abzug:versicherung:0", "svPruefen:0", "abzug:sv:0", "stationaer:1", "stationaer:2", "mit:1", "mit:2", "wohnart"
+  ],
+  "unterhaltsvorschuss": [ "stand", "status:1", "elternteil:2", "lebt:2", "betreut:2", "std1:2", "std2:2", "std3:2", "std4:2", "std5:2", "std6:2", "std7:2", "geheim:2", "geheimGrund:e2", "vertretung:2", "sozial:2", "sozialB:2", "kindergeld:2", "kgAn:2", "kgAusland:2", "verstorben:2", "frueherUV:2", "fuvBis:2", "anrede", "vertreter", "heirat", "lage:e2", "ehelich:2", "titel:2", "titelAntrag:2", "vergleich:2", "gezahlt:2", "voraus:2", "vorausAm:2", "vorausHoehe:2", "vorausVon:2", "vorausBis:2", "bemueht:2", "zahlungen:2"
+  ],
+  "wbs": [ "einkuenfte:1", "ohneWohnung", "sozialwohnung", "angemeldetSeit", "zimmer", "flaeche", "aussicht", "raumbedarf", "behindertengerecht", "behindertengerechtGrund", "dringend", "dringendGrund", "zweckBY", "dauerhaft", "nebenwohnsitz", "wohneigentum", "eigentumSeit", "eigentumOrt", "schwanger", "stand", "kreis:BY_kinder3", "kreis:BY_alt"
+  ],
+  "weiterbewilligung": [ "anschrift:0"
+  ],
+  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "freibetrag:0", "wohnArt", "verwandtHaus", "mieteGemindert", "gefoerdert", "mietzuschussBY", "wohnrecht", "flaeche", "gesamtmiete", "enthalten:heizung"
+  ],
+  "*nochmal": [ "anlagen: HG_hilfe:1 HG_hilfeWer:1 HG_hilfeBetrag:1 HG_hilfeWann:1 HG_wohnungInhaber:1 HG_wohntKostenlos:1", "arbeitslosengeld: wer"
+  ]
+ },
+ "allein mit zwei Kindern, Daten fehlen noch, vorwärts, b": {
+  "anlagen": [],
+  "arbeitslosengeld": [ "nach:0", "zuletzt:0", "ende:0", "kuendigung:0", "gemeldet:0", "alo:0", "zeiten:0", "kann:0", "neben:0", "nebenStunden:0", "nebenArt:0", "nebenLohn:0", "kindergeldKind:0", "klasse:0", "leistungen:0"
+  ],
+  "asylbewerberleistungen": [ "vertreter", "vertretung", "geburtsort:0", "beruf:0", "einreise:0", "status:0", "kv:0", "antraege:0", "antraegeBei:0", "arbeit:0", "ag:0", "gelder:0", "verDe:0", "verAus:0", "vermoegen:0", "geb:1", "geburtsort:1", "familienstand:1", "beruf:1", "verwandt:1", "geburtsort:2", "verwandt:2"
+  ],
+  "ausweis": [ "art:0", "ausweis:0", "lage:0", "stoerungen:0", "diabetes:0", "hausarzt:0", "aerzte:0", "kliniken:0", "pflege:0", "rente:0", "vertretung:0"
+  ],
+  "bafoeg": [ "werWill", "will:1", "stand:0", "schulart:0", "staette:0", "klasse:0", "abschluss:0", "ausland:0", "vollzeit:0", "frueher:0", "kinder:0", "beiEltern:0", "ausbAnschrift:0", "bescheid:0", "kv:0", "pvSelbst:0", "zeitraum:0", "unabhaengig:0", "abschnittAb:0", "riester:0", "sorge:0", "ausAdresse:0", "konkurrenz:0", "beantragt:0", "einnahmen:0", "wenigVermoegen:0", "verm:0", "werdegang:0", "kindDabei:0", "elternteil:0", "stand:1", "schulart:1", "staette:1", "klasse:1", "abschluss:1", "ausland:1", "vollzeit:1", "frueher:1", "amt:1", "nummer:1", "unterbrochen:1", "kinder:1", "wohnsitz:1", "beiEltern:1", "ausbAnschrift:1", "bescheid:1", "konto:1", "kv:1", "pvSelbst:1", "zeitraum:1", "unabhaengig:1", "riester:1", "sorge:1", "konkurrenz:1", "beantragt:1", "einnahmen:1", "wenigVermoegen:1", "verm:1", "werdegang:1", "elternteil:1", "ehepartner:1", "ausfuellen:1"
+  ],
+  "bildung": [ "folge:1", "sgb2:1", "sgb12:1", "asylblg:1", "wohngeld:1", "kiz:1", "leistungen:1", "einrichtung:1", "einrName:1", "einrAnschrift:1", "ausflugWas:1", "ausflugAm:1", "ausflugKosten:1", "folge:2", "sgb2:2", "sgb12:2", "asylblg:2", "wohngeld:2", "kiz:2", "leistungen:2", "einrichtung:2", "einrName:2", "einrAnschrift:2", "schulart:2", "verguetung:2", "ausflugWas:2", "ausflugAm:2", "ausflugKosten:2", "fahrtWas:2", "fahrtVon:2", "fahrtBis:2", "fahrtKosten:2", "stelleWahl:2"
+  ],
+  "elterngeld": [ "kind"
+  ],
+  "jcmeldung": [ "jc", "was", "konto_ab", "konto_neu", "umzug_ab", "einzug_leute", "sb_wer", "werbung_wer", "werbung_ab", "einkommen_wer", "einkommen_art", "einkommen_ab"
+  ],
+  "kindergeld": [ "zuMir:1", "beiMir:1", "anderer:1", "vorher:1", "oeffentlich:1", "auslandGeld:1", "arbeitAusland:1", "stelleAusland:1", "entsandt:1", "zuMir:2", "beiMir:2", "anderer:2", "vorher:2", "oeffentlich:2", "auslandGeld:2", "arbeitAusland:2", "stelleAusland:2", "entsandt:2"
+  ],
+  "kinderzuschlag": [ "frueher:0", "ausbildung:0", "stationaer:0", "auslandGeld:0", "ein:0", "aus:0", "laeuft", "status:1", "staendig:2", "lage:2", "status:2", "mehrbedarf:2", "ein:2", "aus:2", "elternteil:2", "status"
+  ],
+  "kizkurz": [ "laeuft", "groesse", "vermoegen", "einkommen", "wohnkosten", "letzter"
+  ],
+  "landespflegegeld": [ "jahr:0", "bayern:0", "schon:0", "pflegegrad:0", "seit:0", "schreibt:0", "konto:0"
+  ],
+  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "pflegegrad:0", "versicherung:0"
+  ],
+  "rundfunk": [ "wer", "grund", "nachweis", "inWohnung", "stand", "angemeldet", "beitragsnummer"
+  ],
+  "sozialhilfe": [ "leistung", "stand", "alle:frueher:0", "alle:wohnen:0", "angehoerige100000:0", "alle:gesundheit:0", "emDauer:0", "fremdverschulden:0", "kvArt:0", "alle:rente:0", "geld:landwirt:0", "geld:betriebsrente:0", "alle:familie:0", "alle:amt:0", "alle:arbeit:0", "geld:gewerbe:0", "alle:sonst:0", "geld:steuer:0", "geld:asylblg:0", "alle:beruf:0", "alle:versicherung:0", "stationaer:1", "stationaer:2", "alle:rente:2", "geld:emrente:2", "geld:privatrente:2", "alle:familie:2", "geld:kindergeld:2", "alle:amt:2", "alle:arbeit:2", "alle:sonst:2", "geld:vermietung:2", "geld:steuer:2", "geld:geldwert:2", "geld:usg:2", "alle:beruf:2", "abzug:arbeitsmittel:2", "alle:versicherung:2", "abzug:hausrat:2", "abzug:kfz:2", "svPruefen:2", "mit:1", "mit:2", "wohnart", "wohnen"
+  ],
+  "unterhaltsvorschuss": [ "stand", "status:1", "elternteil:2", "lebt:2", "personSeit:2", "betreut:2", "std1:2", "std2:2", "std3:2", "std4:2", "std5:2", "std6:2", "std7:2", "geheim:2", "geheimGrund:e2", "vertretung:2", "beistandUnterhalt:2", "sozial:2", "sozialB:2", "kindergeld:2", "kgAntrag:2", "kgAusland:2", "verstorben:2", "frueherUV:2", "fuvBis:2", "anrede", "vertreter", "heirat", "lage:e2", "ehelich:2", "titel:2", "titelAntrag:2", "vergleich:2", "vergleichArt:2", "gezahlt:2", "voraus:2", "bemueht:2"
+  ],
+  "wbs": [ "einkuenfte:1", "ohneWohnung", "sozialwohnung", "angemeldetSeit", "zimmer", "flaeche", "aussicht", "wunschAnschrift", "wunschVermieter", "wunschZimmer", "wunschFlaeche", "raumbedarf", "raumGrund", "behindertengerecht", "dringend", "zweckBY", "dauerhaft", "nebenwohnsitz", "wohneigentum", "eigentumSeit", "eigentumOrt", "schwanger", "stand", "kreis:BY_kinder3", "kreis:BY_schwanger"
+  ],
+  "weiterbewilligung": [ "anschrift:0"
+  ],
+  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "wohnArt", "andereWohnung", "transfer", "werbungskosten", "einmalig", "vermoegenHoch", "flaeche", "gefoerdertEigen", "eAllein", "eMit", "eLast", "eKredit", "eAufwand", "eZuschuss", "eGarage", "eGaragen:gs", "eAendert", "eNutzung", "eFlaechen:beruf", "eFlaechen:mit", "eEntgelt"
+  ],
+  "*nochmal": [ "anlagen: HG_hilfe:1 HG_hilfeWer:1 HG_hilfeBetrag:1 HG_hilfeWann:1 HG_wohnungInhaber:1 HG_wirKostenlos:1", "arbeitslosengeld: wer"
+  ]
+ },
+ "allein mit zwei Kindern, Daten fehlen noch, vorwärts, c": {
+  "anlagen": [],
+  "arbeitslosengeld": [ "nach:0", "zuletzt:0", "ende:0", "kuendigung:0", "alo:0", "zeiten:0", "kann:0", "neben:0", "nebenStunden:0", "nebenArt:0", "nebenEin:0", "nebenKosten:0", "kindergeldKind:0", "klasse:0", "leistungen:0"
+  ],
+  "asylbewerberleistungen": [ "vertreter", "vertretung", "geburtsort:0", "beruf:0", "einreise:0", "status:0", "kv:0", "antraege:0", "antraegeBei:0", "arbeit:0", "ag:0", "gelder:0", "verDe:0", "verAus:0", "vermoegen:0", "geb:1", "geburtsort:1", "familienstand:1", "beruf:1", "verwandt:1", "geburtsort:2", "verwandt:2"
+  ],
+  "ausweis": [ "art:0", "ausweis:0", "lage:0", "stoerungen:0", "diabetes:0", "hausarzt:0", "aerzte:0", "kliniken:0", "pflege:0", "rente:0", "vertretung:0", "vertretungPerson:0"
+  ],
+  "bafoeg": [ "werWill", "will:1", "stand:0", "schulart:0", "staette:0", "klasse:0", "abschluss:0", "ausland:0", "vollzeit:0", "frueher:0", "amt:0", "nummer:0", "unterbrochen:0", "kinder:0", "beiEltern:0", "eigentumEltern:0", "ausbAnschrift:0", "bescheid:0", "kv:0", "pvSelbst:0", "zeitraum:0", "unabhaengig:0", "riester:0", "sorge:0", "ausAdresse:0", "konkurrenz:0", "beantragt:0", "einnahmen:0", "wenigVermoegen:0", "werdegang:0", "kindDabei:0", "elternteil:0", "ausfuellen:0", "eFamilienstand:0", "eBeruf:0", "inAusbildung:0", "ausbildungArt:0", "behFreibetrag:0", "pflege:0", "unterhaltPersonen:0", "geschwister:0", "eKeine:0", "stand:1", "massnahme:1", "betrieb:1", "beginn:1", "ende:1", "studium:1", "berufsabschluss:1", "jugendhilfe:1", "unfall:1", "frueher:1", "amt:1", "kinder:1", "wohnsitz:1", "beiEltern:1", "ausbAnschrift:1", "wohntBei:1", "wohntSeit:1", "ueber2h:1", "wohnheim:1", "wertmarke:1", "konto:1", "zeitraum:1", "wohnsitzAdresse:1", "fahrten:1", "bahncard:1", "werdegang:1", "elternteil:1"
+  ],
+  "bildung": [ "folge:1", "sgb2:1", "sgb12:1", "asylblg:1", "wohngeld:1", "kiz:1", "leistungen:1", "einrichtung:1", "einrName:1", "einrAnschrift:1", "wegKosten:1", "wegZuschuss:1", "wegBetrag:1", "teilhabeArt:1", "teilhabeWas:1", "teilhabeAnbieter:1", "teilhabeAb:1", "teilhabeKosten:1", "teilhabeTurnus:1", "mittagOrt:1", "mittagAb:1", "mittagZuschuss:1", "folge:2", "sgb2:2", "sgb12:2", "asylblg:2", "wohngeld:2", "kiz:2", "leistungen:2", "einrichtung:2", "einrName:2", "einrAnschrift:2", "lernFach:2", "lernJugendamt:2", "wegKosten:2", "wegZuschuss:2", "teilhabeArt:2", "teilhabeWas:2", "teilhabeAnbieter:2", "teilhabeAb:2", "teilhabeKosten:2", "teilhabeTurnus:2", "ausflugWas:2", "ausflugAm:2", "ausflugKosten:2"
+  ],
+  "elterngeld": [ "kind"
+  ],
+  "jcmeldung": [ "jc", "was", "stationaer_wer", "stationaer_art", "stationaer_von", "stationaer_bis", "kasse_wer", "kasse_name", "kasse_ab", "arbeitEnde_wer", "arbeitEnde_ab", "arbeitEnde_ag", "werbung_wer", "werbung_ab"
+  ],
+  "kindergeld": [ "zuMir:1", "beiMir:1", "anderer:1", "vorher:1", "oeffentlich:1", "auslandGeld:1", "arbeitAusland:1", "stelleAusland:1", "entsandt:1", "zuMir:2", "beiMir:2", "anderer:2", "vorher:2", "oeffentlich:2", "bund:2", "ba:2", "auslandGeld:2", "arbeitAusland:2", "stelleAusland:2", "entsandt:2"
+  ],
+  "kinderzuschlag": [ "frueher:0", "frueherName:0", "ausbildung:0", "stationaer:0", "auslandGeld:0", "ein:0", "aus:0", "laeuft", "status:1", "staendig:2", "lage:2", "mehrbedarf:2", "ein:2", "aus:2", "elternteil:2", "belege", "vermoegen", "mehrbedarf", "schwanger", "entbindung"
+  ],
+  "kizkurz": [ "groesse", "vermoegen", "einkommen", "wohnkosten", "letzter"
+  ],
+  "landespflegegeld": [ "jahr:0", "bayern:0", "schon:0", "pflegegrad:0", "seit:0", "schreibt:0", "konto:0", "vertreter:0"
+  ],
+  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "versicherung:0"
+  ],
+  "rundfunk": [ "wer", "grund", "nachweis", "inWohnung", "stand", "nichtInWohnung", "angemeldet", "beitragsnummer"
+  ],
+  "sozialhilfe": [ "leistung", "stand", "alle:frueher:0", "alle:wohnen:0", "angehoerige100000:0", "alle:gesundheit:0", "kvArt:0", "alle:rente:0", "geld:auslandsrente:0", "geld:privatrente:0", "alle:familie:0", "alle:amt:0", "geld:uvg:0", "alle:arbeit:0", "alle:sonst:0", "geld:lastenausgleich:0", "geld:online:0", "geld:sonst:0", "alle:beruf:0", "abzug:verbaende:0", "alle:versicherung:0", "abzug:sterbe:0", "abzug:kfz:0", "abzug:unfall:0", "abzug:versicherung:0", "abzug:abzugSonst:0", "stationaer:1", "stationaer:2", "alle:rente:1", "geld:emrente:1", "alle:familie:1", "alle:amt:1", "geld:pflegekasse:1", "geld:uvg:1", "geld:unterhalt:1", "alle:arbeit:1", "geld:lohn:1", "geld:ehrenamt:1", "alle:sonst:1", "geld:versorgung:1", "geld:lastenausgleich:1", "alle:beruf:1", "abzug:arbeitsmittel:1", "alle:versicherung:1", "abzug:sterbe:1", "abzug:kfz:1", "abzug:versicherung:1", "alle:rente:2", "geld:emrente:2", "geld:landwirt:2", "geld:witwenrente:2", "geld:sonstrente:2", "alle:familie:2", "alle:amt:2", "geld:pflegekasse:2", "geld:alg:2", "alle:arbeit:2", "alle:sonst:2", "geld:kapital:2", "geld:geldwert:2", "geld:usg:2", "alle:beruf:2", "alle:versicherung:2", "abzug:altersvorsorge:2", "abzug:unfall:2", "abzug:versicherung:2", "svPruefen:2", "mit:1", "mit:2", "wohnart", "personenWohnung", "flaeche", "sonstigeKosten", "sonstigerBetrag", "alle:miete", "heizmittel", "heizart"
+  ],
+  "unterhaltsvorschuss": [ "stand", "status:1", "elternteil:2", "lebt:2", "betreut:2", "std1:2", "std2:2", "std3:2", "std4:2", "std5:2", "std6:2", "std7:2", "geheim:2", "geheimGrund:e1", "vertretung:2", "sozial:2", "sozialB:2", "kindergeld:2", "kgAn:2", "kgAusland:2", "verstorben:2", "waise:2", "schaden:2", "frueherUV:2", "anrede", "vertreter", "heirat", "lage:e1", "paar:e1", "zusammen:e1", "tot:e1", "sterbe:e1", "letzterOrt:e1", "ehelich:2", "titel:2", "titelAntrag:2", "vergleich:2", "vergleichArt:2", "gezahlt:2", "voraus:2", "bemueht:2", "geschwister:1", "gemeinsame:e1"
+  ],
+  "wbs": [ "einkuenfte:1", "ohneWohnung", "sozialwohnung", "angemeldetSeit", "zimmer", "flaeche", "aussicht", "raumbedarf", "raumGrund", "behindertengerecht", "behindertengerechtGrund", "dringend", "zweckBY", "dauerhaft", "nebenwohnsitz", "wohneigentum", "eigentumSeit", "eigentumOrt", "schwanger", "entbindung", "stand", "kreis:BY_kinder3"
+  ],
+  "weiterbewilligung": [ "anschrift:0"
+  ],
+  "wohngeld": [ "geburtsland:0", "erwerb:0", "brutto:0", "geburtsland:1", "erwerb:1", "brutto:1", "geburtsland:2", "brutto:2", "stand", "schonDa", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "verwandtHaus", "mieteGemindert", "gefoerdert", "mietzuschussBY", "wohnrecht", "einnahmenAendern", "freibetrag:0", "ichBin", "flaeche", "gesamtmiete", "enthalten:heizung"
+  ],
+  "*nochmal": [ "anlagen: HG_hilfe:1 HG_hilfeWer:1 HG_hilfeBetrag:1 HG_hilfeWann:1 HG_wohnungInhaber:1 HG_wirKostenlos:1", "arbeitslosengeld: wer zuletzt:1 ende:1 kuendigung:1 gemeldet:1 alo:1 zeiten:1 kann:1 neben:1 nebenStunden:1 nebenArt:1 nebenLohn:1 kindergeldKind:1 klasse:1 leistungen:1"
+  ]
+ },
+ "allein mit zwei Kindern, Daten fehlen noch, rückwärts, a": {
+  "wohngeld": [ "nach:0", "geburtsort:0", "geburtsland:0", "staat:0", "familienstand:0", "erwerb:0", "brutto:0", "geb:1", "geburtsort:1", "geburtsland:1", "staat:1", "familienstand:1", "beziehung:1", "erwerb:1", "brutto:1", "geburtsort:2", "geburtsland:2", "staat:2", "beziehung:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "wohnArt", "verwandtHaus", "mieteGemindert", "gefoerdert", "mietzuschussBY", "wohnrecht", "dritterZahlt", "flaeche", "gesamtmiete", "enthalten:heizung"
+  ],
+  "weiterbewilligung": [ "anschrift:0"
+  ],
+  "wbs": [ "einkuenfte:1", "ohneWohnung", "sozialwohnung", "angemeldetSeit", "zimmer", "flaeche", "aussicht", "raumbedarf", "behindertengerecht", "behindertengerechtGrund", "dringend", "dringendGrund", "zweckBY", "dauerhaft", "nebenwohnsitz", "wohneigentum", "eigentumSeit", "eigentumOrt", "schwanger", "stand", "kreis:BY_kinder3", "kreis:BY_alt"
+  ],
+  "unterhaltsvorschuss": [ "stand", "status:1", "elternteil:2", "aufenthalt:2", "lebt:2", "betreut:2", "std1:2", "std2:2", "std3:2", "std4:2", "std5:2", "std6:2", "std7:2", "geheim:2", "geheimGrund:e2", "vertretung:2", "sozial:2", "sozialB:2", "kindergeld:2", "kgAn:2", "kgAusland:2", "verstorben:2", "frueherUV:2", "fuvBis:2", "aufenthalt", "anrede", "vertreter", "partnerHeim", "lage:e2", "ehelich:2", "titel:2", "titelAntrag:2", "vergleich:2", "gezahlt:2", "voraus:2", "vorausAm:2", "vorausHoehe:2", "vorausVon:2", "vorausBis:2", "bemueht:2", "zahlungen:2"
+  ],
+  "sozialhilfe": [ "leistung", "alle:frueher:0", "alle:wohnen:0", "angehoerige100000:0", "alle:gesundheit:0", "unterbringung:0", "kasse:0", "kvArt:0", "alle:rente:0", "geld:betriebsrente:0", "alle:familie:0", "geld:kindergeld:0", "geld:mutterschaft:0", "alle:amt:0", "geld:uvg:0", "alle:arbeit:0", "geld:gewerbe:0", "geld:ehrenamt:0", "geld:sonstTaetig:0", "alle:sonst:0", "geld:steuer:0", "geld:versorgung:0", "geld:lastenausgleich:0", "geld:online:0", "alle:beruf:0", "alle:versicherung:0", "abzug:hausrat:0", "abzug:sterbe:0", "abzug:kfz:0", "abzug:unfall:0", "abzug:versicherung:0", "svPruefen:0", "abzug:sv:0", "stationaer:1", "stationaer:2", "mit:1", "mit:2", "wohnart"
+  ],
+  "rundfunk": [ "wer", "grund", "nachweis", "inWohnung", "stand", "nichtInWohnung", "angemeldet"
+  ],
+  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "versicherung:0", "schreibt:0", "wo:0", "leistungen:0", "vertreter:0"
+  ],
+  "landespflegegeld": [ "jahr:0", "bayern:0", "schon:0", "pflegegrad:0", "seit:0", "schreibt:0", "konto:0", "vertreter:0"
+  ],
+  "kizkurz": [ "laeuft", "groesse", "vermoegen", "einkommen", "wohnkosten", "letzter", "frueher:0", "frueherName:0"
+  ],
+  "kinderzuschlag": [ "familienstandSeit:0", "ausbildung:0", "stationaer:0", "auslandGeld:0", "ein:0", "aus:0", "laeuft", "zuMir:1", "status:1", "zuMir:2", "staendig:2", "lage:2", "mehrbedarf:2", "ein:2", "aus:2", "lohnNachweis:2", "ferienjob:2", "elternteil:2", "wohnen", "belege", "warmwasser", "kurzDa", "vermoegen", "mehrbedarf"
+  ],
+  "kindergeld": [ "beiMir:1", "anderer:1", "vorher:1", "oeffentlich:1", "bund:1", "ba:1", "auslandGeld:1", "arbeitAusland:1", "stelleAusland:1", "entsandt:1", "zuMir:2", "beiMir:2", "anderer:2", "vorher:2", "oeffentlich:2", "auslandGeld:2", "arbeitAusland:2", "stelleAusland:2", "entsandt:2"
+  ],
+  "jcmeldung": [ "jc", "was", "konto_ab", "konto_neu", "umzug_ab", "umzug_anschrift", "auszug_leute", "kosten_ab", "schwanger_wer", "schwanger_termin", "kasse_wer", "kasse_name", "kasse_ab", "einkommen_wer", "einkommen_art", "einkommen_ab"
+  ],
+  "elterngeld": [ "kind"
+  ],
+  "bildung": [ "folge:1", "sgb2:1", "sgb12:1", "asylblg:1", "wohngeld:1", "kiz:1", "leistungen:1", "einrichtung:1", "einrName:1", "einrAnschrift:1", "mittagOrt:1", "mittagAb:1", "mittagZuschuss:1", "mittagBetrag:1", "folge:2", "sgb2:2", "sgb12:2", "asylblg:2", "wohngeld:2", "kiz:2", "leistungen:2", "einrichtung:2", "ausflugWas:2", "ausflugAm:2", "ausflugKosten:2", "stelleWahl:2", "einrName:2", "einrAnschrift:2", "schulart:2", "verguetung:2", "teilhabeArt:2", "teilhabeWas:2", "teilhabeAnbieter:2", "teilhabeAb:2", "teilhabeKosten:2", "teilhabeTurnus:2"
+  ],
+  "bafoeg": [ "werWill", "will:1", "stand:0", "schulart:0", "staette:0", "klasse:0", "abschluss:0", "ausland:0", "vollzeit:0", "frueher:0", "amt:0", "nummer:0", "unterbrochen:0", "kinder:0", "beiEltern:0", "ausbAnschrift:0", "bescheid:0", "kv:0", "pvSelbst:0", "zeitraum:0", "unabhaengig:0", "abschnittAb:0", "riester:0", "sorge:0", "ausAdresse:0", "konkurrenz:0", "beantragt:0", "einnahmen:0", "wenigVermoegen:0", "verm:0", "werdegang:0", "kindDabei:0", "elternteil:0", "elternEhe:0", "ehepartner:0", "ausfuellen:0", "stand:1", "massnahme:1", "betrieb:1", "beginn:1", "ende:1", "studium:1", "berufsabschluss:1", "jugendhilfe:1", "unfall:1", "asyl:1", "duldung:1", "frueher:1", "kinder:1", "wohnsitz:1", "beiEltern:1", "ausbAnschrift:1", "wertmarke:1", "konto:1", "zeitraum:1", "ausAdresse:1", "fahrten:1", "bahncard:1", "bahncardPreis:1", "bahncardBis:1", "werdegang:1", "elternteil:1"
+  ],
+  "ausweis": [ "art:0", "ausweis:0", "lage:0", "stoerungen:0", "diabetes:0", "hausarzt:0", "aerzte:0", "kliniken:0", "pflege:0", "rente:0", "vertretung:0"
+  ],
+  "asylbewerberleistungen": [ "vertreter", "beruf:0", "einreise:0", "status:0", "kv:0", "antraege:0", "arbeit:0", "gelder:0", "verDe:0", "verAus:0", "vermoegen:0", "beruf:1", "verwandt:1", "verwandt:2"
+  ],
+  "arbeitslosengeld": [ "wer", "zuletzt:0", "ende:0", "kuendigung:0", "gemeldet:0", "alo:0", "zeiten:0", "kann:0", "neben:0", "kindergeldKind:0", "klasse:0", "leistungen:0"
+  ],
+  "anlagen": [ "VE_partner:1", "VE_ueberEinJahr:1", "VE_gemeinsamesKind:1", "VE_versorgen:1", "VE_verfuegen:1"
+  ],
+  "*nochmal": [ "wohngeld: freibetrag:0", "kizkurz: laeuft groesse vermoegen einkommen"
+  ]
+ },
+ "allein mit zwei Kindern, Daten fehlen noch, rückwärts, b": {
+  "wohngeld": [ "nach:0", "geburtsort:0", "geburtsland:0", "staat:0", "familienstand:0", "erwerb:0", "brutto:0", "geb:1", "geburtsort:1", "geburtsland:1", "staat:1", "familienstand:1", "beziehung:1", "erwerb:1", "brutto:1", "geburtsort:2", "geburtsland:2", "staat:2", "beziehung:2", "brutto:2", "stand", "schonDa", "neuStr", "neuNr", "neuOrt", "neuPlz", "einzug", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "wohnArt", "andereWohnung", "dritterZahlt", "transfer", "werbungskosten", "einmalig", "vermoegenHoch", "flaeche", "gefoerdertEigen", "eAllein", "eMit", "eLast", "eKredit", "eAufwand", "eZuschuss", "eGarage", "eGaragen:gs", "eAendert", "eNutzung", "eFlaechen:beruf", "eFlaechen:mit", "eEntgelt"
+  ],
+  "weiterbewilligung": [ "anschrift:0"
+  ],
+  "wbs": [ "einkuenfte:1", "ohneWohnung", "sozialwohnung", "angemeldetSeit", "zimmer", "flaeche", "aussicht", "wunschAnschrift", "wunschVermieter", "wunschZimmer", "wunschFlaeche", "raumbedarf", "raumGrund", "behindertengerecht", "dringend", "zweckBY", "dauerhaft", "nebenwohnsitz", "wohneigentum", "eigentumSeit", "eigentumOrt", "schwanger", "stand", "kreis:BY_kinder3", "kreis:BY_schwanger"
+  ],
+  "unterhaltsvorschuss": [ "stand", "status:1", "elternteil:2", "aufenthalt:2", "lebt:2", "personSeit:2", "betreut:2", "std1:2", "std2:2", "std3:2", "std4:2", "std5:2", "std6:2", "std7:2", "geheim:2", "geheimGrund:e2", "vertretung:2", "beistandUnterhalt:2", "sozial:2", "sozialB:2", "kindergeld:2", "kgAntrag:2", "kgAusland:2", "verstorben:2", "frueherUV:2", "fuvBis:2", "aufenthalt", "anrede", "vertreter", "lpGetrennt", "partnerHeim", "lage:e2", "ehelich:2", "titel:2", "titelAntrag:2", "vergleich:2", "vergleichArt:2", "gezahlt:2", "voraus:2", "bemueht:2"
+  ],
+  "sozialhilfe": [ "leistung", "alle:frueher:0", "alle:wohnen:0", "angehoerige100000:0", "alle:gesundheit:0", "emDauer:0", "fremdverschulden:0", "kasse:0", "kvArt:0", "alle:rente:0", "geld:landwirt:0", "geld:betriebsrente:0", "alle:familie:0", "alle:amt:0", "alle:arbeit:0", "geld:gewerbe:0", "alle:sonst:0", "geld:steuer:0", "geld:asylblg:0", "alle:beruf:0", "alle:versicherung:0", "stationaer:1", "stationaer:2", "verhaeltnis:2", "alle:rente:2", "geld:emrente:2", "geld:privatrente:2", "alle:familie:2", "geld:kindergeld:2", "alle:amt:2", "alle:arbeit:2", "alle:sonst:2", "geld:vermietung:2", "geld:steuer:2", "geld:geldwert:2", "geld:usg:2", "alle:beruf:2", "abzug:arbeitsmittel:2", "alle:versicherung:2", "abzug:hausrat:2", "abzug:kfz:2", "svPruefen:2", "mit:1", "mit:2", "wohnart", "personenWohnung", "flaeche", "heizart"
+  ],
+  "rundfunk": [ "wer", "grund", "nachweis", "inWohnung", "stand", "angemeldet", "beitragsnummer"
+  ],
+  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "pflegegrad:0", "versicherung:0"
+  ],
+  "landespflegegeld": [ "jahr:0", "bayern:0", "schon:0", "pflegegrad:0", "seit:0", "schreibt:0", "konto:0"
+  ],
+  "kizkurz": [ "laeuft", "groesse", "vermoegen", "einkommen", "wohnkosten", "letzter", "frueher:0"
+  ],
+  "kinderzuschlag": [ "familienstandSeit:0", "ausbildung:0", "stationaer:0", "auslandGeld:0", "ein:0", "aus:0", "laeuft", "zuMir:1", "status:1", "zuMir:2", "staendig:2", "lage:2", "status:2", "mehrbedarf:2", "ein:2", "aus:2", "elternteil:2", "status"
+  ],
+  "kindergeld": [ "beiMir:1", "anderer:1", "vorher:1", "oeffentlich:1", "auslandGeld:1", "arbeitAusland:1", "stelleAusland:1", "entsandt:1", "beiMir:2", "anderer:2", "vorher:2", "oeffentlich:2", "auslandGeld:2", "arbeitAusland:2", "stelleAusland:2", "entsandt:2"
+  ],
+  "jcmeldung": [ "jc", "was", "konto_ab", "konto_neu", "umzug_ab", "einzug_leute", "sb_wer", "werbung_wer", "werbung_ab", "einkommen_wer", "einkommen_art", "einkommen_ab"
+  ],
+  "elterngeld": [ "kind"
+  ],
+  "bildung": [ "folge:1", "sgb2:1", "sgb12:1", "asylblg:1", "wohngeld:1", "kiz:1", "leistungen:1", "einrichtung:1", "einrName:1", "einrAnschrift:1", "ausflugWas:1", "ausflugAm:1", "ausflugKosten:1", "folge:2", "sgb2:2", "sgb12:2", "asylblg:2", "wohngeld:2", "kiz:2", "leistungen:2", "einrichtung:2", "einrName:2", "einrAnschrift:2", "schulart:2", "verguetung:2", "ausflugWas:2", "ausflugAm:2", "ausflugKosten:2", "fahrtWas:2", "fahrtVon:2", "fahrtBis:2", "fahrtKosten:2", "stelleWahl:2"
+  ],
+  "bafoeg": [ "werWill", "will:1", "stand:0", "schulart:0", "staette:0", "klasse:0", "abschluss:0", "ausland:0", "vollzeit:0", "frueher:0", "kinder:0", "beiEltern:0", "ausbAnschrift:0", "bescheid:0", "kv:0", "pvSelbst:0", "zeitraum:0", "unabhaengig:0", "abschnittAb:0", "riester:0", "sorge:0", "ausAdresse:0", "konkurrenz:0", "beantragt:0", "einnahmen:0", "wenigVermoegen:0", "verm:0", "werdegang:0", "kindDabei:0", "elternteil:0", "ehepartner:0", "ausfuellen:0", "eBeruf:0", "nichtSeit:0", "inAusbildung:0", "ausbildungArt:0", "behFreibetrag:0", "pflege:0", "unterhaltPersonen:0", "geschwister:0", "eKeine:0", "eAls:0", "eSteuer:0", "eVl:0", "eNebenbei:0", "eAbzuege:0", "eEinkuenfte:0", "eRenten:0", "eAusland:0", "eUnterhalt:0", "eVerordnung:0", "stand:1", "schulart:1", "staette:1", "klasse:1", "abschluss:1", "ausland:1", "vollzeit:1", "frueher:1", "amt:1", "nummer:1", "unterbrochen:1", "kinder:1", "wohnsitz:1", "beiEltern:1", "ausbAnschrift:1", "bescheid:1", "konto:1", "kv:1", "pvSelbst:1", "zeitraum:1", "unabhaengig:1", "riester:1", "sorge:1", "konkurrenz:1", "beantragt:1", "einnahmen:1", "wenigVermoegen:1", "verm:1", "werdegang:1", "elternteil:1", "ehepartner:1", "ausfuellen:1"
+  ],
+  "ausweis": [ "art:0", "ausweis:0", "lage:0", "stoerungen:0", "diabetes:0", "hausarzt:0", "aerzte:0", "kliniken:0", "pflege:0", "rente:0", "vertretung:0"
+  ],
+  "asylbewerberleistungen": [ "vertreter", "vertretung", "beruf:0", "einreise:0", "status:0", "kv:0", "antraege:0", "antraegeBei:0", "arbeit:0", "ag:0", "gelder:0", "verDe:0", "verAus:0", "vermoegen:0", "beruf:1", "verwandt:1", "verwandt:2"
+  ],
+  "arbeitslosengeld": [ "wer", "zuletzt:0", "ende:0", "kuendigung:0", "gemeldet:0", "alo:0", "zeiten:0", "kann:0", "neben:0", "nebenStunden:0", "nebenArt:0", "nebenLohn:0", "kindergeldKind:0", "klasse:0", "leistungen:0"
+  ],
+  "anlagen": [ "HG_hilfe:1", "HG_hilfeWer:1", "HG_hilfeBetrag:1", "HG_hilfeWann:1", "HG_wohnungInhaber:1", "HG_wirKostenlos:1"
+  ],
+  "*nochmal": [ "kizkurz: laeuft"
+  ]
+ },
+ "allein mit zwei Kindern, Daten fehlen noch, rückwärts, c": {
+  "wohngeld": [ "nach:0", "geburtsort:0", "geburtsland:0", "staat:0", "familienstand:0", "erwerb:0", "brutto:0", "geb:1", "geburtsort:1", "geburtsland:1", "staat:1", "familienstand:1", "beziehung:1", "erwerb:1", "brutto:1", "geburtsort:2", "geburtsland:2", "staat:2", "beziehung:2", "brutto:2", "stand", "schonDa", "wohngeldVor12", "anzahlAendert", "gesetzlicheBetreuung", "nichtHaushalt", "betreuungGeteilt", "transferBY", "ausgeschlossenAndere", "leistungBY", "einmaligVor", "einmaligNach", "sonderzahlung", "vermoegenBY", "unterhaltOffen", "kindergeld", "unterhaltZahlen", "einnahmenAendern", "wohnArt"
+  ],
+  "weiterbewilligung": [ "anschrift:0"
+  ],
+  "wbs": [ "einkuenfte:1", "ohneWohnung", "sozialwohnung", "angemeldetSeit", "zimmer", "flaeche", "aussicht", "raumbedarf", "raumGrund", "behindertengerecht", "behindertengerechtGrund", "dringend", "zweckBY", "dauerhaft", "nebenwohnsitz", "wohneigentum", "eigentumSeit", "eigentumOrt", "schwanger", "entbindung", "stand", "kreis:BY_kinder3"
+  ],
+  "unterhaltsvorschuss": [ "stand", "status:1", "elternteil:2", "aufenthalt:2", "lebt:2", "betreut:2", "std1:2", "std2:2", "std3:2", "std4:2", "std5:2", "std6:2", "std7:2", "geheim:2", "geheimGrund:e1", "vertretung:2", "sozial:2", "sozialB:2", "kindergeld:2", "kgAn:2", "kgAusland:2", "verstorben:2", "waise:2", "schaden:2", "frueherUV:2", "aufenthalt", "anrede", "vertreter", "lpGetrennt", "partnerHeim", "lage:e1", "ehe:e1", "tot:e1", "sterbe:e1", "letzterOrt:e1", "ehelich:2", "titel:2", "titelAntrag:2", "vergleich:2", "vergleichArt:2", "gezahlt:2", "voraus:2", "bemueht:2", "geschwister:1", "gemeinsame:e1"
+  ],
+  "sozialhilfe": [ "leistung", "alle:frueher:0", "alle:wohnen:0", "angehoerige100000:0", "alle:gesundheit:0", "kasse:0", "kvArt:0", "alle:rente:0", "geld:auslandsrente:0", "geld:privatrente:0", "alle:familie:0", "alle:amt:0", "geld:uvg:0", "alle:arbeit:0", "alle:sonst:0", "geld:lastenausgleich:0", "geld:online:0", "geld:sonst:0", "alle:beruf:0", "abzug:verbaende:0", "alle:versicherung:0", "abzug:sterbe:0", "abzug:kfz:0", "abzug:unfall:0", "abzug:versicherung:0", "abzug:abzugSonst:0", "stationaer:1", "stationaer:2", "alle:rente:1", "geld:emrente:1", "alle:familie:1", "alle:amt:1", "geld:pflegekasse:1", "geld:uvg:1", "geld:unterhalt:1", "alle:arbeit:1", "geld:lohn:1", "geld:ehrenamt:1", "alle:sonst:1", "geld:versorgung:1", "geld:lastenausgleich:1", "alle:beruf:1", "abzug:arbeitsmittel:1", "alle:versicherung:1", "abzug:sterbe:1", "abzug:kfz:1", "abzug:versicherung:1", "alle:rente:2", "geld:emrente:2", "geld:landwirt:2", "geld:witwenrente:2", "geld:sonstrente:2", "alle:familie:2", "alle:amt:2", "geld:pflegekasse:2", "geld:alg:2", "alle:arbeit:2", "alle:sonst:2", "geld:kapital:2", "geld:geldwert:2", "geld:usg:2", "alle:beruf:2", "alle:versicherung:2", "abzug:altersvorsorge:2", "abzug:unfall:2", "abzug:versicherung:2", "svPruefen:2", "mit:1", "mit:2", "wohnart", "stationaer:0", "unterbringung:0"
+  ],
+  "rundfunk": [ "wer", "grund", "nachweis", "inWohnung", "stand", "nichtInWohnung", "angemeldet", "beitragsnummer"
+  ],
+  "pflegegrad": [ "stand:0", "vnr:0", "art:0", "versicherung:0"
+  ],
+  "landespflegegeld": [ "jahr:0", "bayern:0", "schon:0", "pflegegrad:0", "seit:0", "schreibt:0", "konto:0", "vertreter:0"
+  ],
+  "kizkurz": [ "laeuft", "groesse", "vermoegen", "einkommen", "wohnkosten", "letzter", "frueher:0", "frueherName:0"
+  ],
+  "kinderzuschlag": [ "familienstandSeit:0", "ausbildung:0", "stationaer:0", "auslandGeld:0", "ein:0", "aus:0", "laeuft", "zuMir:1", "status:1", "zuMir:2", "staendig:2", "lage:2", "mehrbedarf:2", "ein:2", "aus:2", "elternteil:2", "wohnen", "belege", "warmwasser", "kurzDa", "einzug", "vermoegen", "mehrbedarf", "schwanger", "entbindung"
+  ],
+  "kindergeld": [ "beiMir:1", "anderer:1", "vorher:1", "oeffentlich:1", "auslandGeld:1", "arbeitAusland:1", "stelleAusland:1", "entsandt:1", "zuMir:2", "beiMir:2", "anderer:2", "vorher:2", "oeffentlich:2", "bund:2", "ba:2", "auslandGeld:2", "arbeitAusland:2", "stelleAusland:2", "entsandt:2"
+  ],
+  "jcmeldung": [ "jc", "was", "stationaer_wer", "stationaer_art", "stationaer_von", "stationaer_bis", "kasse_wer", "kasse_name", "kasse_ab", "arbeitEnde_wer", "arbeitEnde_ab", "arbeitEnde_ag", "werbung_wer", "werbung_ab"
+  ],
+  "elterngeld": [ "kind"
+  ],
+  "bildung": [ "folge:1", "sgb2:1", "sgb12:1", "asylblg:1", "wohngeld:1", "kiz:1", "leistungen:1", "einrichtung:1", "einrName:1", "einrAnschrift:1", "wegKosten:1", "wegZuschuss:1", "wegBetrag:1", "teilhabeArt:1", "teilhabeWas:1", "teilhabeAnbieter:1", "teilhabeAb:1", "teilhabeKosten:1", "teilhabeTurnus:1", "mittagOrt:1", "mittagAb:1", "mittagZuschuss:1", "folge:2", "sgb2:2", "sgb12:2", "asylblg:2", "wohngeld:2", "kiz:2", "leistungen:2", "einrichtung:2", "einrName:2", "einrAnschrift:2", "lernFach:2", "lernJugendamt:2", "wegKosten:2", "wegZuschuss:2", "teilhabeArt:2", "teilhabeWas:2", "teilhabeAnbieter:2", "teilhabeAb:2", "teilhabeKosten:2", "teilhabeTurnus:2", "ausflugWas:2", "ausflugAm:2", "ausflugKosten:2"
+  ],
+  "bafoeg": [ "werWill", "will:1", "stand:0", "schulart:0", "staette:0", "klasse:0", "abschluss:0", "ausland:0", "vollzeit:0", "frueher:0", "amt:0", "nummer:0", "unterbrochen:0", "kinder:0", "beiEltern:0", "eigentumEltern:0", "ausbAnschrift:0", "bescheid:0", "kv:0", "pvSelbst:0", "zeitraum:0", "unabhaengig:0", "riester:0", "sorge:0", "ausAdresse:0", "konkurrenz:0", "beantragt:0", "einnahmen:0", "wenigVermoegen:0", "werdegang:0", "kindDabei:0", "elternteil:0", "ehepartner:0", "ausfuellen:0", "eFamilienstand:0", "eBeruf:0", "inAusbildung:0", "ausbildungArt:0", "behFreibetrag:0", "pflege:0", "unterhaltPersonen:0", "geschwister:0", "eKeine:0", "stand:1", "massnahme:1", "betrieb:1", "beginn:1", "ende:1", "studium:1", "berufsabschluss:1", "jugendhilfe:1", "unfall:1", "asyl:1", "duldung:1", "frueher:1", "amt:1", "kinder:1", "wohnsitz:1", "beiEltern:1", "ausbAnschrift:1", "wohntBei:1", "wohntSeit:1", "ueber2h:1", "wohnheim:1", "wertmarke:1", "konto:1", "zeitraum:1", "wohnsitzAdresse:1", "fahrten:1", "bahncard:1", "werdegang:1", "elternteil:1"
+  ],
+  "ausweis": [ "art:0", "ausweis:0", "lage:0", "stoerungen:0", "diabetes:0", "hausarzt:0", "aerzte:0", "kliniken:0", "pflege:0", "rente:0", "vertretung:0", "vertretungPerson:0"
+  ],
+  "asylbewerberleistungen": [ "vertreter", "vertretung", "beruf:0", "einreise:0", "status:0", "kv:0", "antraege:0", "antraegeBei:0", "arbeit:0", "ag:0", "gelder:0", "verDe:0", "verAus:0", "vermoegen:0", "beruf:1", "verwandt:1", "verwandt:2"
+  ],
+  "arbeitslosengeld": [ "wer", "zuletzt:1", "ende:1", "kuendigung:1", "gemeldet:1", "alo:1", "zeiten:1", "kann:1", "neben:1", "nebenStunden:1", "nebenArt:1", "nebenLohn:1", "kindergeldKind:1", "klasse:1", "kasse:1", "leistungen:1"
+  ],
+  "anlagen": [ "HG_mitWem:1", "HG_verhaeltnis:1", "HG_hilfe:1", "HG_hilfeWer:1", "HG_hilfeBetrag:1", "HG_hilfeWann:1", "HG_wohnungInhaber:1", "HG_wirKostenlos:1"
+  ],
+  "*nochmal": [ "kizkurz: groesse vermoegen einkommen"
+  ]
+ }
+}

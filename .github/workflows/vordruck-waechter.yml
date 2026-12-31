@@ -1,6 +1,6 @@
 # Vordruck-Wächter: prüft wöchentlich, ob es neue Fassungen der amtlichen Vordrucke gibt, die SoLo ausfüllt (Wunsch David 25.12.2026).
 # Danach der Ausfüll-Nachweis (tools/ausfuell-nachweis.js): Jeder Vordruck wird mit erfundenen Haushalten ausgefüllt und zurückgelesen; auch bei Änderungen an den Rechenteilen.
-# Mittwochs 04:47 UTC und von Hand. Werkzeug tools/vordruck-waechter.js, Ablauf docs/PRUEFUNGEN.md, Abschnitt „Vordruck-Wächter“.
+# Täglich 04:47 UTC und von Hand; Ausfüll-Nachweis und Mitliefern mittwochs. Werkzeug tools/vordruck-waechter.js, Ablauf docs/PRUEFUNGEN.md, Abschnitt „Vordruck-Wächter“.
 # Befund: ein offenes Issue mit Label „pruefung-vordrucke“ wird angelegt bzw. aktualisiert. Die PDFs werden nie gespeichert.
 # docs/vordruck-stand.json ändert der Workflow nie selbst: Artefakt „vordruck-pruefung“, Datei vordruck-stand.json, nach dem Abarbeiten übernehmen.
 name: Vordruck-Wächter
@@ -8,11 +8,13 @@ name: Vordruck-Wächter
 on:
   schedule:
     - cron: '47 4 * * 3'
+    # täglich nur der Vergleich der leeren Vordrucke (28.12.2026: drei neue Fassungen der Familienkasse fielen erst einem anderen Test auf); ausfüllen und mitliefern bleiben mittwochs (Rücksicht auf die Server)
+    - cron: '47 4 * * 0,1,2,4,5,6'
   workflow_dispatch:
-  # Auf Arbeitszweigen: Änderung am Werkzeug startet einen Probelauf ohne Issue
+  # Auf Arbeitszweigen: Änderung am Werkzeug oder am Antragscode startet einen Lauf; ein Befund wird auch dann als Issue gemeldet (28.12.2026). Auch Merge-Commits: paths vergleicht mit dem Stand vor dem Push
   push:
     branches-ignore: ['main']
-    paths: ['tools/vordruck-waechter.js', 'tools/vordruck-seiten.json', 'tools/ausfuell-*', 'tools/vordrucke-mitliefern.js', 'test/test-vordrucke-mitliefern-browser.js', 'src/antragsweg-app.js', '.github/workflows/vordruck-waechter.yml', 'src/*-antrag.js', 'src/*-felder.js', 'src/akte.js', 'src/akte-anlagen.js', 'src/antrag-bogen.js', 'src/pdf-ausfuellen.js', 'src/schriftzug.js', 'src/fragen/**', 'scripts/pdfjs-xfa.js']
+    paths: ['tools/vordruck-waechter.js', 'tools/vordruck-seiten.json', 'tools/ausfuell-*', 'tools/vordrucke-mitliefern.js', 'test/test-vordrucke-mitliefern-browser.js', 'test/test-formulare-*.js', 'src/formulare-*.js', 'src/hauptantrag-fragen.js', 'src/antragsweg-app.js', '.github/workflows/vordruck-waechter.yml', 'src/*-antrag.js', 'src/*-felder.js', 'src/akte.js', 'src/akte-anlagen.js', 'src/antrag-bogen.js', 'src/pdf-ausfuellen.js', 'src/schriftzug.js', 'src/fragen/**', 'scripts/pdfjs-xfa.js']
 
 permissions:
   contents: read
@@ -24,7 +26,6 @@ concurrency:
 
 jobs:
   pruefen:
-    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Merge')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -54,7 +55,7 @@ jobs:
         if: always()
         with: { name: vordruck-pruefung, path: ergebnis/, if-no-files-found: ignore, retention-days: 90 }
       - name: Issue anlegen oder aktualisieren
-        if: always() && github.event_name != 'push'
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -66,6 +67,9 @@ jobs:
           nr=$(gh issue list --label pruefung-vordrucke --state open --json number --jq '.[0].number // empty')
           titel="Vordruck-Wächter: neue oder verschobene Vordrucke ($(date -u +%d.%m.%Y))"
           if [ -n "$nr" ]; then
+            # Täglicher Lauf: nur melden, wenn sich der Befund geändert hat (Tag und Lauf zählen nicht)
+            ohne() { tr -d '\r' | sed -E 's/[0-9]{2}\.[0-9]{2}\.[0-9]{4}//g; /^Lauf: /d; /^[[:space:]]*$/d'; }
+            if [ "$(gh issue view "$nr" --json body --jq .body | ohne | sha256sum)" = "$(ohne < /tmp/issue.md | sha256sum)" ]; then echo "Befund unverändert, kein neuer Kommentar."; exit 0; fi
             gh issue edit "$nr" --title "$titel" --body-file /tmp/issue.md
             gh issue comment "$nr" --body "Neuer Lauf am $(date -u +%d.%m.%Y): Befund aktualisiert (siehe Beschreibung). $LAUF"
           else
@@ -77,7 +81,7 @@ jobs:
         run: '[ "$(cat ergebnis/bericht.md.status 2>/dev/null)" = ok ] || { echo "::error::Vordruck-Wächter mit Befund, siehe Zusammenfassung"; exit 1; }'
 
   ausfuellen:
-    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Merge')
+    if: github.event_name != 'schedule' || github.event.schedule == '47 4 * * 3'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -119,7 +123,7 @@ jobs:
   # Vordrucke mitliefern (Schalter VORDRUCKE_MITLIEFERN, Standard aus): holen, prüfen, im echten Browser am PC ausfüllen, Schalter an und aus.
   # Die PDFs bleiben im temporären Ordner des Laufs: kein Artefakt, kein Cache, keine Veröffentlichung.
   mitliefern:
-    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Merge')
+    if: github.event_name != 'schedule' || github.event.schedule == '47 4 * * 3'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -143,3 +147,11 @@ jobs:
       - name: Jeden Vordruck am PC ausfüllen, Schalter an und aus
         env: { VORDRUCKE_PFLICHT: '1', TEIL: '${{ matrix.teil }}/2' }
         run: VORDRUCKE_ORDNER="$RUNNER_TEMP/vordrucke" node test/test-vordrucke-mitliefern-browser.js
+      # „Formulare jetzt ansehen“: gespeichert nach höchstens zwei Klicks ab dem Ergebnis, mit den echten Vordrucken (Auftrag David 28.12.2026); dazu mehr Zufallshaushalte für „teilweise = Teilmenge“
+      - name: Formulare sofort, höchstens zwei Klicks
+        if: matrix.teil == 1
+        env: { VORDRUCKE_PFLICHT: '1' }
+        run: VORDRUCKE_ORDNER="$RUNNER_TEMP/vordrucke" node test/test-formulare-sofort-browser.js
+      - name: Teilweise gefüllt ist eine Teilmenge (viele Haushalte)
+        if: matrix.teil == 2
+        run: N=60 node test/test-formulare-paket.js

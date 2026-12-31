@@ -163,8 +163,8 @@ const M = [
   ['Wohngeld läuft: Grundsicherung, Grundsicherungsgeld, Hilfe zum Lebensunterhalt bleiben „wahrscheinlich“ (wgBezugAnwenden)', "      if (r.level === 'ja') { r.level = 'vielleicht'; if (r.hl === 'ja') r.hl = 'vielleicht'; }\n      r.tx = [['weg.wgBezug']]", "      r.tx = [['weg.wgBezug']]"],
   ['Wohngeld läuft: kein Hinweis „nur statt Wohngeld“ (wgBezugAnwenden fehlt)', '    wgBezugAnwenden(h, [gg, gsa, hlu]);\n', ''],
   ['Kinderzuschlag läuft: Grundsicherungsgeld bleibt „wahrscheinlich“ (kizBezugAnwenden)', "if (gg.level === 'ja' && (!(rest > R.kiz.restSicher) || vorrang))", "if (false)"],
-  ['Kinderzuschlag läuft: Höchstbetrag des Kinderzuschlags nicht abgezogen', 'rest = betrag - R.kiz.max * Math.max(1, h.children || 0) - wgLo;', 'rest = betrag - wgLo;'],
-  ['Kinderzuschlag läuft: Wohngeld-Schätzung nicht abgezogen', 'rest = betrag - R.kiz.max * Math.max(1, h.children || 0) - wgLo;', 'rest = betrag - R.kiz.max * Math.max(1, h.children || 0);'],
+  ['Kinderzuschlag läuft: Höchstbetrag des Kinderzuschlags nicht abgezogen', 'rest = betrag - kizMax(h.heute) * Math.max(1, h.children || 0) - wgLo;', 'rest = betrag - wgLo;'],
+  ['Kinderzuschlag läuft: Wohngeld-Schätzung nicht abgezogen', 'rest = betrag - kizMax(h.heute) * Math.max(1, h.children || 0) - wgLo;', 'rest = betrag - kizMax(h.heute) * Math.max(1, h.children || 0);'],
   ['Werkstatt: Erwerbsminderungsrente erst nach 21 statt 20 Jahren (ohne Angabe zur Arbeitszeit)', 'if (!h.emStd && h.wfbm) return h.wfbmJahre >= 20 ?', 'if (!h.emStd && h.wfbm) return h.wfbmJahre >= 21 ?'],
   ['Werkstatt: Erwerbsminderungsrente schon nach 19 Jahren (mit „weniger als 3 Stunden“)', '    if (h.wfbm) return h.wfbmJahre >= 20 ?', '    if (h.wfbm) return h.wfbmJahre >= 19 ?']
 ];
@@ -179,9 +179,9 @@ const TEIL = +SHARD[1], ANZAHL = +SHARD[2];
 const MEINE = M.filter((_, i) => i % ANZAHL === TEIL - 1);
 if (ANZAHL > 1) console.log('Teil ' + TEIL + '/' + ANZAHL + ': ' + MEINE.length + ' von ' + M.length + ' Mutationen');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mut-'));
-for (const d of ['src', 'test', 'docs', 'dist', 'erweiterungen', 'tools/amtliche-rechner']) fs.cpSync(path.join(ROOT, d), path.join(tmp, d), { recursive: true });
+for (const d of ['src', 'scripts', 'test', 'docs', 'dist', 'erweiterungen', 'tools/amtliche-rechner']) fs.cpSync(path.join(ROOT, d), path.join(tmp, d), { recursive: true });
 // Einzelne Dateien, die die Tests zusätzlich lesen (Name der App, Webseite)
-for (const f of ['tools/amtlich-vergleich-wohngeld-kern.js', 'site', 'datenschutz.html', 'README.md', 'app/capacitor.config.json', 'app/android/app/src/main/res/values/strings.xml', 'app/android/app/build.gradle', 'app/android/app/src/debug/res/values/strings.xml', 'app/android/app/src/main/AndroidManifest.xml', 'app/ios/App/App/Info.plist', 'app/ios/App/App.xcodeproj/project.pbxproj']) {
+for (const f of ['package.json', 'tools/amtlich-vergleich-wohngeld-kern.js', 'site', 'datenschutz.html', 'README.md', 'app/capacitor.config.json', 'app/android/app/src/main/res/values/strings.xml', 'app/android/app/build.gradle', 'app/android/app/src/debug/res/values/strings.xml', 'app/android/app/src/main/AndroidManifest.xml', 'app/ios/App/App/Info.plist', 'app/ios/App/App.xcodeproj/project.pbxproj']) {
   fs.mkdirSync(path.dirname(path.join(tmp, f)), { recursive: true });
   fs.cpSync(path.join(ROOT, f), path.join(tmp, f), { recursive: true });
 }

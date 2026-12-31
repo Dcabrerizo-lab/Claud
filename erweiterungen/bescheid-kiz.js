@@ -1,6 +1,6 @@
 // Bescheid-Check Kinderzuschlag – Erweiterung, nicht Teil der App 1.2.0
 // Vergleicht den Bescheid der Familienkasse mit der Rechnung nach § 6a BKGG, mit denselben Werten und demselben Rechenweg wie die App
-// (src/rules.js: Regelbedarfe, Wohnkostenanteil der Eltern nach DA-KiZ, Freibetrag § 11b SGB II, 45 % Anrechnung, 297 € je Kind).
+// (src/rules.js: Regelbedarfe, Wohnkostenanteil der Eltern nach DA-KiZ, Freibetrag § 11b SGB II, 45 % Anrechnung, Höchstbetrag Rules.kizMax).
 // Rechtsgrundlagen: § 6a BKGG (Abs. 2 Höchstbetrag, Abs. 3 Einkommen des Kindes, Abs. 5 Bedarf der Eltern, Abs. 6 Anrechnung, Abs. 8 Bemessungszeitraum).
 const BescheidKiZ = (function () {
   'use strict';
@@ -16,11 +16,26 @@ const BescheidKiZ = (function () {
   //  - Bescheid Februar bis Dezember 2027: Monate aus 2026 und 2027 möglich -> Spanne 603 bis 633 € (gerechnet wird mit 603 €; ein Bescheid
   //    bis zum Ergebnis mit 633 € gilt als „passt“, nie als Fehler)
   //  - Bescheid ab 2028: 633 €
-  const minijobSpanne = (f, R) => {
+  const tag = (f) => {
     const d = /^(\d{4})-(\d{2})/.exec(String((f && f.datum) || '')), jetzt = new Date();
-    const t = d ? +d[1] + (+d[2] - 1) / 12 : f && f.heute != null ? +f.heute : jetzt.getFullYear() + jetzt.getMonth() / 12;
+    return d ? +d[1] + (+d[2] - 1) / 12 : f && f.heute != null ? +f.heute : jetzt.getFullYear() + jetzt.getMonth() / 12;
+  };
+  const minijobSpanne = (f, R) => {
+    const t = tag(f);
     if (!(t >= 2027 + 1 / 12 - 1e-6)) return { von: R.minijob, bis: R.minijob };
     return t < 2028 ? { von: R.minijob, bis: R.minijob2027 } : { von: R.minijob2027, bis: R.minijob2027 };
+  };
+
+  // Höchstbetrag je Kind: 297 € bis Dezember 2026, 304 € ab Januar 2027 (Rules.kizMax). Eine Änderung gilt auch im laufenden Zeitraum (§ 6a Abs. 7 Satz 3 BKGG): Antrag im Dezember → Dezember
+  // 297 €, ab Januar 304 €. Entschieden wird nach den Monaten im Bescheid (f.zeit = { von, bis }, von der Person ausgewählt), nie nach seinem Datum: nur Monate ab Januar 2027 → 304 €, 297 € ist zu
+  // wenig; auch Monate aus 2026 → beide Beträge sind richtig, auch wenn der Bescheid erst später kommt. Steht der Zeitraum nicht fest (offen), sind beide nur möglich: „bitte prüfen“, nie „passt“.
+  // Vor Dezember 2026 kann kein Zeitraum erst im Januar beginnen (Antrag frühestens im letzten Monat davor, § 6a Abs. 7 Satz 2)
+  // Auswahl „Für welche Monate gilt der Bescheid?“ (immer selbst gewählt, nie aus dem Brief) → Zeitraum für maxSpanne; leer = nicht bekannt
+  const zeitAus = (w) => ({ 2026: { von: '2026-07-01', bis: '2026-12-31' }, beide: { von: '2026-12-01', bis: '2027-05-31' }, 2027: { von: '2027-01-01', bis: '2027-06-30' } }[w] || null);
+  const maxSpanne = (f, Rules) => {
+    const alt = Rules.kizMax(2026.5), neu = Rules.kizMax(2027), t = tag(f), m = (d) => { const x = /^(\d{4})-(\d{2})/.exec(String(d || '')); return x ? +x[1] + (+x[2] - 1) / 12 : null; }, z0 = f && f.zeit, von = m(z0 && z0.von), bis = z0 && m(z0.bis) != null ? m(z0.bis) : von == null ? null : von + 5 / 12;
+    if (von != null) return von >= 2027 - 1e-6 ? { von: Rules.kizMax(von), bis: Rules.kizMax(von) } : { von: alt, bis: bis >= 2027 - 1e-6 ? neu : alt };
+    return t < 2026.5 - 1e-6 ? { von: alt, bis: alt } : t >= 2028 ? { von: Rules.kizMax(t), bis: Rules.kizMax(t) } : { von: alt, bis: neu, offen: t >= 2026 + 11 / 12 - 1e-6 };
   };
 
   // f = { eltern: [{brutto, netto, sonstiges}], kinder: [{alter, unterhalt, eigenes}], wohnkosten (Miete + Heizung im Monat) }
@@ -56,14 +71,14 @@ const BescheidKiZ = (function () {
     const minderung = c2(anderes > bedarf ? anderes - bedarf + R.kiz.anrechnung * arbeit : R.kiz.anrechnung * ueber);
     // Minijob-Grenze nach dem Bemessungszeitraum (siehe minijobSpanne): gerechnet wird mit der kleineren Grenze (kleinerer Kinderzuschlag),
     // kizBis ist das Ergebnis mit der größeren Grenze
-    const mjS = minijobSpanne(f, R), minijob = mjS.von;
-    const jeKindMit = (mj) => kinder.map((k) => { const anr = z(k.unterhalt) + Math.max(0, z(k.eigenes) - mj); return c2(Math.max(0, R.kiz.max - R.kiz.anrechnung * anr) / (f.wechselHalb === true ? 2 : 1)); }); // ggf. nur anteilig (DA-KiZ C.4.1 Abs. 3)
-    const jeKind = jeKindMit(minijob);
+    const mjS = minijobSpanne(f, R), minijob = mjS.von, mxS = maxSpanne(f, Rules);
+    const jeKindMit = (mj, mx) => kinder.map((k) => { const anr = z(k.unterhalt) + Math.max(0, z(k.eigenes) - mj); return c2(Math.max(0, mx - R.kiz.anrechnung * anr) / (f.wechselHalb === true ? 2 : 1)); }); // ggf. nur anteilig (DA-KiZ C.4.1 Abs. 3)
+    const jeKind = jeKindMit(minijob, mxS.von);
     const summeKinder = c2(jeKind.reduce((s, x) => s + x, 0));
     const kiz = c2(Math.max(0, summeKinder - minderung));
-    const kizBis = mjS.bis === mjS.von ? kiz : c2(Math.max(0, jeKindMit(mjS.bis).reduce((s, x) => s + x, 0) - minderung));
+    const bis = (mj, mx) => c2(Math.max(0, jeKindMit(mj, mx).reduce((s, x) => s + x, 0) - minderung)), kizBisLohn = bis(mjS.bis, mxS.von), kizBis = bis(mjS.bis, mxS.bis);
     const minEink = ad === 2 ? R.kiz.minPaar : R.kiz.minAlleinerziehend;
-    return { eltern: ad, kinder: nk, regel, mehrAE, wohnanteil: anteil, wohnEltern, bedarf, einkEltern, arbeit: c2(arbeit), anderes: c2(anderes), minderung, ueber, jeKind, summeKinder, kiz, kizBis, minijob, minijobBis: mjS.bis, mindestOk: brutto >= minEink, minEink, max: R.kiz.max };
+    return { eltern: ad, kinder: nk, regel, mehrAE, wohnanteil: anteil, wohnEltern, bedarf, einkEltern, arbeit: c2(arbeit), anderes: c2(anderes), minderung, ueber, jeKind, summeKinder, kiz, kizBis, kizBisLohn, minijob, minijobBis: mjS.bis, mindestOk: brutto >= minEink, minEink, max: mxS.von, maxBis: mxS.bis, maxOffen: !!mxS.offen };
   }
 
   // e = { ...f, bescheid: { bedarf, einkommen, kiz, wohnkosten } } (Monat; kiz = Kinderzuschlag aller Kinder zusammen)
@@ -111,6 +126,9 @@ const BescheidKiZ = (function () {
       posten.push({ key: 'kiz', name: 'Kinderzuschlag im Monat (alle Kinder)', erwartet: kizE, bescheid: z(b.kiz), diff, wirkung: w, recht: '§ 6a Abs. 2, 3, 6 BKGG',
         grund: w === 'zuWenig' && !posten.some((p) => p.grund) ? `Nach der Rechnung stehen ${eur(kizE)} im Monat zu (höchstens ${eur(r.max)} je Kind, gemindert um 45 % des Einkommens der Kinder und um ${eur(r.minderung)} wegen des Elterneinkommens über dem Bedarf von ${eur(r.bedarf)}: Arbeitseinkommen zählt dabei zu 45 %, anderes Einkommen voll). Bewilligt sind ${eur(z(b.kiz))}.` : null });
     }
+    // Zeitraum nicht bekannt: Beträge zwischen altem und neuem Höchstbetrag sind möglich, aber nicht sicher richtig
+    const kzM = posten.find((p) => p.key === 'kiz');
+    if (kzM && kzM.wirkung === 'passt' && r.maxOffen && euro(r.kizBis) > euro(r.kiz)) Object.assign(kzM, { wirkung: 'pruefen', erwartetAlt: euro(r.kizBis), grund: null, frageRs: 'kizmax', fragen: [`Für welche Monate gilt der Bescheid? Bis Dezember 2026 sind es höchstens ${eur(r.max)} je Kind, ab Januar 2027 ${eur(r.maxBis)}.`] });
     // Ohne das angerechnete Einkommen aus dem Bescheid (Seite 1 nennt nur den Betrag) ist zu wenig nicht sicher: Die Familienkasse rechnet mit dem
     // Durchschnitt der sechs Monate vor der Bewilligung (§ 6a Abs. 8 BKGG), SoLo mit dem Einkommen von heute. Test [r9-kizseite1]
     const kz = posten.find((p) => p.key === 'kiz');
@@ -129,7 +147,9 @@ const BescheidKiZ = (function () {
     // Stufe, höchstens 164 €; DA-KiZ C.2.2.1 Abs. 3 Satz 9-11). SoLo zieht nur die Minijob-Grenze ab (45 % von 164 € = 73,80 € je Kind mit Lohn).
     const mj = r.minijob;
     const mitLohn = (e.kinder || []).filter((x) => x && z(x.eigenes) > mj).length;
-    if (r.minijobBis > r.minijob && mitLohn) hinweise.push(`Lohn der Kinder: Bis Dezember 2026 bleiben ${eur(r.minijob)} im Monat frei, seit Januar 2027 sind es ${eur(r.minijobBis)}. Die Familienkasse rechnet mit den sechs Monaten vor dem Beginn der Bewilligung. Diese Rechnung nimmt vorsichtig ${eur(r.minijob)}. Deshalb kann der Kinderzuschlag bis zu ${eur(euro(r.kizBis))} betragen.`);
+    if (r.minijobBis > r.minijob && mitLohn) hinweise.push(`Lohn der Kinder: Bis Dezember 2026 bleiben ${eur(r.minijob)} im Monat frei, seit Januar 2027 sind es ${eur(r.minijobBis)}. Die Familienkasse rechnet mit den sechs Monaten vor dem Beginn der Bewilligung. Diese Rechnung nimmt vorsichtig ${eur(r.minijob)}. Deshalb kann der Kinderzuschlag bis zu ${eur(euro(r.kizBisLohn))} betragen.`);
+    // Höchstbetrag wechselt zum 1. Januar 2027, auch mitten im Bewilligungszeitraum (§ 6a Abs. 7 Satz 3 BKGG)
+    if (r.maxBis > r.max && k && r.kiz > 0) hinweise.push(`Der Höchstbetrag je Kind ist bis Dezember 2026 ${eur(r.max)}. Für Monate ab Januar 2027 müssen es ${eur(r.maxBis)} sein; nach dieser Rechnung sind das bis zu ${eur(euro(r.kizBis))} im Monat. Bei älteren Bescheiden kommt dafür ein Änderungsbescheid. Kommt keiner, frag nach.`);
     const lohnFrei = Rules.sgb2Freibetrag(1200, false) - Rules.sgb2Freibetrag(520, false);
     if (k && k.wirkung === 'zuViel' && mitLohn) hinweise.push(`Verdient ein Kind eigenes Geld (zum Beispiel in der Ausbildung), zieht die Familienkasse außer ${eur(mj)} noch einen Freibetrag ab (bis zu ${eur(lohnFrei)}). Dann kann ein um bis zu ${eur(R.kiz.anrechnung * lohnFrei * mitLohn)} höherer Kinderzuschlag herauskommen.`);
     return zeitVorbehalt({ rechnung: r, posten, hinweise, gruende: posten.filter((p) => p.grund), zuWenigImMonat: k && k.wirkung === 'zuWenig' ? k.diff : 0,
@@ -137,6 +157,6 @@ const BescheidKiZ = (function () {
   }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }
-  return { rechne, euro, pruefe };
+  return { rechne, euro, pruefe, zeitAus };
 })();
 if (typeof module !== 'undefined') module.exports = BescheidKiZ;

@@ -1,4 +1,4 @@
-// Fristen in „Mein Ordner“: Liste je Vorgang (lotse.fristliste in Vorgaenge.DATEN, mit PIN verschlüsselt, mitkopiert, mitgelöscht).
+// Fristen in „Mein Ordner“: Liste je Vorgang (lotse.fristliste in Vorgaenge.DATEN, verschlüsselt, mitkopiert, mitgelöscht).
 // Kein eigener Bereich, kein Kalender. Erinnerung als ruhiger Hinweis beim Öffnen, höchstens einmal am Tag; in der App zusätzlich freiwillig
 // als Mitteilung des Geräts (Benchmark 01.12.2026, siehe „Erinnerung auf dem Handy“ unten).
 // Fristen aus „Brief prüfen“ kommen NUR auf Knopfdruck („Frist merken“) in die Liste. (Bis 1.8: Folgeanträge aus „Bewilligt bis“ im Haushaltsplan;
@@ -235,7 +235,9 @@ var FristenOrdner = (function () {
     if (typeof x.schluessel === 'string' && /^[a-z0-9-]{1,40}$/.test(x.schluessel)) e.schluessel = x.schluessel;
     if (/^[0-9a-f]{8}$/.test(x.brief || '')) e.brief = x.brief; // Prüfsumme des Briefs (briefSumme), nie der Text
     if (e.art === 'eigen' && !e.titel) return null;
-    var r = rechne(e); e.bis = r.bis; e.wort = r.wort;
+    // Ratsuchende: das gespeicherte Datum zeigen, nicht selbst rechnen (Prüfer 29.12.2026, Test [ohne-bescheid]); fehlt es, steht dort „offen“
+    var r = frei() || e.basis.fest ? rechne(e) : tagOderNull(x.bis) ? { bis: x.bis, wort: WORTE.indexOf(x.wort) >= 0 ? x.wort : 'gerechnet' } : { bis: null, wort: 'offen' };
+    e.bis = r.bis; e.wort = r.wort;
     return e;
   }
   // Laden mit Prüfung: Unbekanntes weg, erledigte nach 30 Tagen weg, höchstens 50 Einträge (zuerst erledigte kürzen, sonst die ältesten)
@@ -316,7 +318,11 @@ var FristenOrdner = (function () {
   // Text zu einem gespeicherten Textschlüssel (tk/nk) in der aktuellen Sprache; fehlt die Übersetzung (t liefert den Schlüssel), null
   function schluesselText(k) { var s = k ? t(k) : ''; return s && s !== k ? s : null; }
   function notizVon(e) { return (e.nk && schluesselText(e.nk)) || e.notiz || ''; }
+  // Bescheid-Prüfung und Fristberechnung nur für Beratungsstellen (src/app.js bescheidFrei, Test [ohne-bescheid]); ohne App (Node-Tests): ja
+  function frei() { var B = typeof window !== 'undefined' ? window.SoloBeratung : null; return !B || !B.bescheid || B.bescheid(); }
   function titelVon(e) {
+    // Ohne Bescheid-Prüfung nie „Widerspruch“, „Klage“ oder „Einspruch“ im Titel: nur, zu welcher Stelle der Termin gehört
+    if (!frei() && (wieWid(e.art) || e.art === 'mb' || e.art === 'vb')) return t('fri.titel.bescheid', { stelle: e.stelle && e.stelle !== 'andere' ? t('fri.stelle.' + e.stelle) : '\u0000' }).replace(/\s*[(（]\s*\u0000\s*[)）]/g, '').trim();
     if (e.art === 'frist' && e.tk) { var st = schluesselText(e.tk); if (st) return st; }
     if (e.art === 'eigen' || (e.art === 'frist' && e.titel)) return e.titel;
     // Rechtsweg je Stelle: Wohngeld Verwaltungsrechtsweg (Widerspruch § 70 VwGO, je Land abgeschafft: dann Klage, § 68 Abs. 1 Satz 2, § 74 VwGO);
@@ -520,16 +526,20 @@ var FristenOrdner = (function () {
     var kopf = el('h3', 'fri-titel', titelVon(e)); kopf.setAttribute('data-eingabe', ''); art.appendChild(kopf); // Name von Nutzern: Notumbruch überlanger Wörter erlaubt (tools/bildvergleich.js)
     var z = el('p', 'fri-bis');
     // Abzeichen „Gerechnet“: aus dem Tag, an dem der Brief kam (Zugang/Erhalt), oder aus dem Datum des Briefs (Prüfrunde 6 F3)
+    var nur = !frei(), fremd = nur && e.art !== 'eigen'; // Ratsuchende: nur das Datum. Alles außer „eigen“ kommt von der Beratungsstelle oder aus einer früheren Version: neutraler Hinweis, kein Rechenweg, kein neues Rechnen
     var wt = wortErklaerung(e);
     var w = el('span', 'pill ' + PILL[e.wort], t('fri.wort.' + e.wort)); w.title = t(wt);
     if (e.bis) { var bb = el('b', null, t('fri.bis', { datum: datumText(e.bis), rest: restText(e.bis, h) })); z.appendChild(bb); z.appendChild(document.createTextNode(' ')); }
-    z.appendChild(w); z.appendChild(el('span', 'small muted fri-wort-t', ' ' + t(wt))); art.appendChild(z); // Abzeichen gleich erklärt (UX-Audit B)
-    if (e.art !== 'eigen') art.appendChild(el('p', 'small', t(widOffen(e) ? 'fri.wid.offen' : 'fri.art.' + e.art + '.t')));
-    if (e.art === 'wid' && e.stelle === 'wg') art.appendChild(el('p', 'small', t('fri.wid.wg')));
+    if (!nur) { z.appendChild(w); z.appendChild(el('span', 'small muted fri-wort-t', ' ' + t(wt))); } // Abzeichen gleich erklärt (UX-Audit B)
+    else if (!e.bis) z.appendChild(document.createTextNode(t('fri.wort.offen')));
+    art.appendChild(z);
+    if (fremd) art.appendChild(el('p', 'small fri-von-beratung', t('fri.vonBeratung')));
+    else if (e.art !== 'eigen') art.appendChild(el('p', 'small', t(widOffen(e) ? 'fri.wid.offen' : 'fri.art.' + e.art + '.t')));
+    if (!nur && e.art === 'wid' && e.stelle === 'wg') art.appendChild(el('p', 'small', t('fri.wid.wg')));
     var nz = notizVon(e); if (nz) art.appendChild(el('p', 'small fri-notiz', nz)); // nur als Text
     var ab = ctx.ablauf ? ctx.ablauf() : null;
     if (ab && e.bis) { var abTag = ab.getFullYear() + '-' + zwei(ab.getMonth() + 1) + '-' + zwei(ab.getDate()); if (abTag < e.bis) art.appendChild(el('p', 'small warn', t('fri.vorgangWeg', { datum: datumText(abTag), bis: datumText(e.bis) }))); }
-    if (e.art !== 'eigen') {
+    if (e.art !== 'eigen' && !nur) {
       var d = el('details', 'fri-det mehr'), su = el('summary', null, t('fri.rechnung')); d.appendChild(su);
       if (e.wort !== 'fest' && e.wort !== 'offen') d.appendChild(el('p', null, rechnungText(e)));
       else if (e.wort === 'fest') d.appendChild(el('p', null, t('fri.rechnung.fest')));
@@ -545,7 +555,7 @@ var FristenOrdner = (function () {
       meldung($('friMsg'), t('fri.erledigt.ok'), function () { setzeZustand(e, 'erledigt', null); aendern(); });
       var hh = $('friH'); if (hh) hh.focus();
     }));
-    btns.appendChild(knopfEl('btn ghost klein', t('fri.aendern'), function (ev) { aendernForm(art, e, ev.currentTarget); }));
+    if (!fremd) btns.appendChild(knopfEl('btn ghost klein', t('fri.aendern'), function (ev) { aendernForm(art, e, ev.currentTarget); }));
     btns.appendChild(knopfEl('linkbtn fri-weg', t('fri.loeschen'), function () {
       var alt = JSON.parse(JSON.stringify(findeId(e.id)));
       entfernen(e.id);
@@ -677,7 +687,7 @@ var FristenOrdner = (function () {
   // Offene Fristen der übrigen Vorgänge, nur für Ratsuchende (ctx.andere): In der Beratung sind das andere Personen, dort zeigt sie die Fallliste
   function andereOffene(h) {
     if (!ctx.andere || !ctx.andere() || !ctx.alle) return [];
-    var out = []; ctx.alle().forEach(function (v) { if (!v.aktiv && !v.zu) offeneSortiert(normiere(v.fristliste, h).e).forEach(function (e) { out.push({ e: e, vg: v }); }); });
+    var out = []; ctx.alle().forEach(function (v) { if (!v.aktiv) offeneSortiert(normiere(v.fristliste, h).e).forEach(function (e) { out.push({ e: e, vg: v }); }); });
     return offeneSortiert(out.map(function (x) { return x.e; })).map(function (e) { return out.filter(function (x) { return x.e === e; })[0]; });
   }
   // Für die Karte in „Mein Ordner“: nächste offene Frist (oder null, wenn keine offen ist)
@@ -779,26 +789,21 @@ var FristenOrdner = (function () {
   // kein Push-Dienst. Zustimmung erst beim ersten „Frist merken“ (oder über den Schalter in Einstellungen → Erinnerungen).
   // Termine: 7 und 2 Tage vor dem Ende und am letzten Tag, jeweils 9 Uhr; höchstens EINE Mitteilung je Tag (mehrere Fristen zusammengefasst),
   // höchstens 60 geplante (iOS erlaubt 64). Der Text nennt nur Anzahl und Datum, nie Art, Stelle oder Inhalt (Sperrbildschirm).
-  // Gerätespeicher (ctx.roh, nicht je Vorgang): lotse.fristPush '1' an, '0' aus, fehlt = nie gefragt; lotse.fristPushTage { Vorgang: [Tage] } nur die
-  // Enddaten (ohne Inhalt) gesperrter Vorgänge, damit ihre Erinnerungen bleiben, solange sie zu sind. Geplant wird nach jeder Änderung neu.
+  // Gerätespeicher (ctx.roh, nicht je Vorgang): lotse.fristPush '1' an, '0' aus, fehlt = nie gefragt. Geplant wird nach jeder Änderung neu.
+  // lotse.fristPushTage (Enddaten einzeln gesperrter Vorgänge) gibt es seit 28.12.2026 nicht mehr; ein alter Eintrag wird beim Planen gelöscht.
   var PUSH_VORHER = [7, 2, 0], PUSH_STUNDE = 9, PUSH_MAX = 60;
-  var pushAn = null, pushCache = {}, pushUhr = null, pushHoerer = false;
+  var pushAn = null, pushUhr = null, pushHoerer = false;
   function pushPlugin() { try { return ctx && ctx.mitteilung ? ctx.mitteilung() : null; } catch (e) { return null; } }
-  // Alle offenen Enddaten aller Vorgänge (gesperrte aus dem Merker) → { tage: [JJJJ-MM-TT], cache }
+  // Alle offenen Enddaten aller Vorgänge: [JJJJ-MM-TT]
   function pushEnden() {
     var vg = []; try { vg = ctx.geraetAlle ? ctx.geraetAlle() : ctx.alle ? ctx.alle() : []; } catch (e) { vg = []; } // alle Vorgänge des Geräts, auch in der Ansicht für Ratsuchende (Texte ohne Namen)
-    var tage = [], cache = {};
+    var tage = [];
     if (!vg.length && daten) vg = [{ id: '', aktiv: true }];
     vg.forEach(function (v) {
-      var liste;
-      if (v.aktiv && daten) liste = daten.e;
-      else if (v.zu) { (Array.isArray(pushCache[v.id]) ? pushCache[v.id] : []).forEach(function (x) { if (gueltigerTag(x)) tage.push(x); }); cache[v.id] = pushCache[v.id] || []; return; }
-      else liste = normiere(v.fristliste).e;
-      var eig = liste.filter(function (e) { return !e.erledigt && e.bis; }).map(function (e) { return e.bis; });
-      if (v.id) cache[v.id] = eig;
-      tage = tage.concat(eig);
+      var liste = v.aktiv && daten ? daten.e : normiere(v.fristliste).e;
+      tage = tage.concat(liste.filter(function (e) { return !e.erledigt && e.bis; }).map(function (e) { return e.bis; }));
     });
-    return { tage: tage, cache: cache };
+    return tage;
   }
   // Geplante Mitteilungen aus den Enddaten (rein, für Tests): [{ id, tag, body }], jetzt = Date (Uhrzeit zählt nur für heute)
   function pushTermine(enden, jetzt) {
@@ -823,11 +828,8 @@ var FristenOrdner = (function () {
   function pushJetzt() {
     var P = pushPlugin(); if (!P || !ctx) return;
     var plan = [];
-    if (pushAn === '1' && bereit()) {
-      var r = pushEnden(); pushCache = r.cache;
-      if (ctx.roh) ctx.roh.set('lotse.fristPushTage', JSON.stringify(r.cache));
-      plan = pushTermine(r.tage, new Date());
-    } else if (pushAn !== '1' && ctx.roh && ctx.roh.remove) { pushCache = {}; ctx.roh.remove('lotse.fristPushTage'); } // aus: Enddaten nicht aufbewahren (Datenschutzerklärung)
+    if (ctx.roh && ctx.roh.remove) ctx.roh.remove('lotse.fristPushTage');
+    if (pushAn === '1' && bereit()) plan = pushTermine(pushEnden(), new Date());
     var weg = function () {
       return Promise.resolve(P.getPending ? P.getPending() : null).then(function (x) {
         var alt = (x && x.notifications || []).map(function (n) { return { id: n.id }; });
@@ -907,8 +909,7 @@ var FristenOrdner = (function () {
     var mitPush = function () {
       if (!ctx.roh) { pushSchalter(); weiter(); return; }
       ctx.roh.get('lotse.fristPush', function (v) {
-        pushAn = v === '1' || v === '0' ? v : null; pushSchalter();
-        ctx.roh.get('lotse.fristPushTage', function (c) { try { var o = JSON.parse(c || '{}'); pushCache = o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { pushCache = {}; } weiter(); });
+        pushAn = v === '1' || v === '0' ? v : null; pushSchalter(); weiter();
       });
     };
     if (ctx.roh) ctx.roh.get('lotse.fristHinweis', function (v) { erlaubt = v !== '0'; schalterSetzen(); mitPush(); });
@@ -917,7 +918,7 @@ var FristenOrdner = (function () {
   // „Alles auf diesem Gerät löschen“: Einstellungen der Erinnerungen auf den Anfang (Hinweis beim Öffnen an, Push nie gefragt) und gespeicherte
   // Enddaten weg; geplante Benachrichtigungen werden beim nächsten Planen entfernt (pushAn null: kein Plan)
   function zuruecksetzen() {
-    erlaubt = true; pushAn = null; pushCache = {};
+    erlaubt = true; pushAn = null;
     if (ctx && ctx.roh && ctx.roh.remove) ['lotse.fristHinweis', 'lotse.fristPush', 'lotse.fristPushTage'].forEach(function (k) { ctx.roh.remove(k); });
     schalterSetzen(); pushSchalter(); pushPlanen();
   }

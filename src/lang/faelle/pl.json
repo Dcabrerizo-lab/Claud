@@ -21,9 +21,8 @@
  "bw.geaendert": "Zmieniono:",
  "bw.heuteUm": "dziś, {zeit}",
  "bw.keine": "brak",
- "bw.gesp": "najpierw odblokuj",
  "bw.st.neu": "Nowa",
- "bw.st.gesp": "Zablokowana",
+ "bw.st.arbeit": "W toku",
  "bw.plus": "+{n}",
  "bw.f.heute": "dziś",
  "bw.f.in1": "za 1 dzień",
@@ -49,7 +48,6 @@
  "bw.neu.ok": "Utwórz",
  "bw.neu.abbr": "Anuluj",
  "bw.ohneName": "Sprawa bez nazwy",
- "bw.gespName": "Zablokowana sprawa",
  "bw.oeffnen": "Otwórz sprawę: {name}",
  "bw.set.kuerzel": "Pokazuj na liście spraw tylko inicjały",
  "bw.set.kuerzel.t": "Do pomieszczeń, w których inni widzą ekran. Pełne nazwy zostają w „Mój folder”.",
@@ -63,5 +61,6 @@
  "bw.m.pflege": "Opieka",
  "bw.m.bescheid": "Decyzja",
  "bw.nurFristen": "Tylko sprawy z otwartym terminem",
+ "bw.ohneFrist": "Żadna sprawa nie ma otwartego terminu.",
  "bw.alle": "Pokaż wszystkie sprawy"
 }

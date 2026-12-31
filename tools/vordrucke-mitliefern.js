@@ -1,5 +1,5 @@
 // Leere amtliche Vordrucke für „Vordrucke mitliefern“ holen (Auftrag David 25.12.2026, Anleitung docs/VORDRUCKE-LAENDER.md, Abschnitt „Mitliefern“).
-// Die PDFs kommen NIE ins Repo und nicht in Artefakte: Ziel ist ein Ordner außerhalb des Projekts. Veröffentlichen erst, wenn der Anwalt zustimmt.
+// Die PDFs kommen NIE ins Repo und nicht in Artefakte: Ziel ist ein Ordner außerhalb des Projekts. Mitliefern ist erlaubt (David 30.12.2026); veröffentlichen erst, wenn die Datenschutzerklärung ergänzt ist (E28).
 //   node tools/vordrucke-mitliefern.js --nach <Ordner> [--lager <Ordner mit <Kennung>.pdf>] [--nur WG-BY,KG1]   holen, prüfen, ablegen (liste.json + <Prüfwert>.pdf)
 //   node tools/vordrucke-mitliefern.js --zahlen <Ordner>                                                       Größe gesamt und je Bundesland
 // Danach bauen: VORDRUCKE_MITLIEFERN=daneben VORDRUCKE_ORDNER=<Ordner> [VORDRUCKE_LAND=BY] UMFANG=start node scripts/build.js (innen statt daneben: in die Datei)
@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
 const ROOT = path.join(__dirname, '..'), LAENDER = ['BW', 'BY', 'BE', 'BB', 'HB', 'HH', 'HE', 'MV', 'NI', 'NW', 'RP', 'SL', 'SN', 'ST', 'SH', 'TH'];
-const AGS = ['', 'SH', 'HH', 'NI', 'HB', 'NW', 'HE', 'RP', 'BW', 'BY', 'SL', 'BE', 'BB', 'MV', 'SN', 'ST', 'TH'], FEST = { 'SGB12-H': 'NI', 'SGB12-SR': 'BY' };
+const AGS = ['', 'SH', 'HH', 'NI', 'HB', 'NW', 'HE', 'RP', 'BW', 'BY', 'SL', 'BE', 'BB', 'MV', 'SN', 'ST', 'TH'], FEST = { 'SGB12-H': 'NI', 'SGB12-SR': 'BY', LPG: 'BY', 'VAEM-K': 'NW', 'VAEM-S': 'BW' };
 // Eine mitgelieferte Datei kann veralten: höchstens TAGE nach dem Abruf benutzen, bei bekanntem Enddatum des Vordrucks nur bis dahin. Danach gilt in der App der Weg ohne sie
 const TAGE = 60, ENDE = { 'WG-BY': '2027-02-28' /* Bekanntmachung BayMBl. 2022 Nr. 166, docs/VORDRUCKE-LAENDER.md; nach Prüfung der neuen Fassung anpassen */ };
 const giltBis = (id, abruf) => { const d = new Date(abruf + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + TAGE); return [d.toISOString().slice(0, 10), ENDE[id.split('#')[0]]].filter(Boolean).sort()[0]; };
@@ -16,7 +16,7 @@ const abrufVon = (f) => { const t = fs.existsSync(f + '.abruf') ? fs.readFileSyn
 const ausserhalb = (o) => path.relative(ROOT, path.resolve(o)).startsWith('..');
 // Kürzel (abrufId in src/antragsweg-app.js) → Länder, in denen SoLo die Datei anbietet; null = bundesweit
 function laender(id, D) {
-  const n = id.split('#')[0], x = (D[n] || [])[+id.split('#')[1]] || {}, m = /^(?:WGL?|WBS|SB)-([A-Z]{2})(?:_|$)/.exec(n);
+  const n = id.split('#')[0], x = (D[n] || [])[parseInt(id.split('#')[1], 10)] || {}, m = /^(?:WGL?|WBS|SB)-([A-Z]{2})(?:_|$)/.exec(n);
   if (x.kreis) return [...new Set(x.kreis.map((k) => AGS[+k.slice(0, 2)]))]; if (x.land) return x.land; if (FEST[n]) return [FEST[n]]; if (m) return [m[1]];
   if (n === 'EG-BUND') return LAENDER.filter((l) => !['BY', 'BW'].concat(x.ohne || []).includes(l)); // Bayern und Baden-Württemberg haben eigene Vordrucke
   return null;
@@ -60,7 +60,7 @@ async function main(a) {
     console.log('✓ ' + id + ' ' + e.fassung + (s && s.text ? '' : ' (kein Vergleichsstand für den Text)'));
   }
   fs.writeFileSync(path.join(nach, 'liste.json'), JSON.stringify(liste, null, 1) + '\n');
-  console.log('\n' + Object.keys(liste).length + ' von ' + (Object.keys(liste).length + ohne.length) + ' Vordrucken bereit in ' + nach + '. Nicht veröffentlichen, bis der Anwalt zugestimmt hat.' + (ohne.length ? '\nIn der App weiter mit eigenem Herunterladen:\n' + ohne.join('\n') : ''));
+  console.log('\n' + Object.keys(liste).length + ' von ' + (Object.keys(liste).length + ohne.length) + ' Vordrucken bereit in ' + nach + '. Nicht veröffentlichen, bis die Datenschutzerklärung ergänzt ist (E28).' + (ohne.length ? '\nIn der App weiter mit eigenem Herunterladen:\n' + ohne.join('\n') : ''));
   return 0;
 }
 module.exports = { abrufVon, TAGE, ENDE, giltBis, lade, laender, passt, zahlen, ausserhalb, LAENDER };

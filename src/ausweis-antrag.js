@@ -13,8 +13,9 @@
 //   „str“ bei Ärzten und Kliniken enthält die Hausnummer. nr: Kennungen der Krankheiten (['s1']); ältere Akten: Zeilennummern ([1]). anschriftUnbekannt: true → nur der Name wird eingetragen, vonHand meldet 'anschriftPraxis'
 var AusweisAntrag = (function () {
   'use strict';
-  /* global Akte, WohngeldAntrag */
+  /* global Akte, PersonenStand, WohngeldAntrag */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; }, W = function () { return typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('./wohngeld-antrag.js') : null; };
+  var PS = function () { return typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('./personen-stand.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, jn = function (v) { return v === 'ja' || v === 'nein' ? v : ''; };
   var MERK = ['G', 'aG', 'B', 'H', 'Bl', 'RF', 'Gl', 'TBl'], LAGE = ['G', 'aG1', 'aG2', 'B', 'H', 'Bl', 'RF1', 'Gl', 'TBl', 'RF2'], URSACHE = { '01': 'angeboren', '02': 'Arbeitsunfall oder Berufskrankheit', '04': 'Verkehrsunfall', '05': 'häuslicher Unfall', '06': 'sonstiger Unfall', '07': 'Kriegs-, Wehr- oder Zivildienst, Gewalttat', '09': 'sonstige Krankheit', '10': 'sonstige Ursache' };
   // Was der Vordruck fragt (fehlende) und wie viele Zeilen er hat. DB = Datenblatt für alle übrigen Länder
@@ -63,13 +64,20 @@ var AusweisAntrag = (function () {
     if (formulare(a, 'DB').every(function (f) { return frisch(a.personen[f.person].sb.stand, tag); })) return a; var b = JSON.parse(JSON.stringify(a));
     formulare(b, 'DB').forEach(function (f) { var p = b.personen[f.person]; if (frisch(p.sb.stand, tag)) return; ['lage', 'diabetes', 'erwerb', 'hausarzt', 'aerzte', 'aerzteKeine', 'kliniken', 'klinikenKeine', 'pflege', 'rente', 'vertretung', 'vertretung2'].forEach(function (k) { delete p.sb[k]; }); delete p.arbeit; if (p.jn) delete p.jn.selbstJetzt; }); return b;
   }
+  // Anderer Mensch auf derselben Karte: seine Gesundheitsangaben sind weg. Andere Person auf der ersten Karte: „Bist du der Vormund?“ und das Sorgerecht der Eltern ohne eigenen Namen meinten den alten Menschen
+  var BEREICHE = [{ bereich: 'sb', alt: function (a) { return (a.personen || []).map(function (p) { return p.sb; }); }, weg: function (a, w) {
+    var ich = (a.personen || [])[0] || {}, neu = w.karten.indexOf(ich.id) >= 0;
+    (a.personen || []).forEach(function (p) { var v = (p.sb || {}).vertretung; if (w.karten.indexOf(p.id) >= 0) delete p.sb; else if (neu && v) { delete v.ich; if (v.art === 'eltern' && !txt(v.nach) && !txt(v.vor)) { delete v.sorge; delete p.sb.vertretung2; } } });
+  } }];
+  function aufraeumen(a) { return PS().aufraeumen(a, BEREICHE); }
+  function gueltige(a, tag) { return aktuell(PS().passend(a, BEREICHE), tag); }
   function ohneWohnung(a) { return (((a.personen || [])[0] || {}).jn || {}).keinWohnsitz === 'ja'; }
 
   function artOk(g, land) { return g.art === 'erst' || g.art === 'aenderung' || (g.art === 'merkzeichen' && land === 'BB'); }
 
   // ---------- Was noch fehlt: [{ id, seite, person, grund? }] ----------
   function fehlende(a, tag, land) {
-    var F = LAND[form(land)], K = A(), aus = [], l = formulare(a, land); if (!l.length) return [{ id: 'antrag', seite: 'sbWer' }];
+    var aus = PS().offene(a, BEREICHE); a = PS().passend(a, BEREICHE, true); var F = LAND[form(land)], K = A(), l = formulare(a, land); if (!l.length) return aus.concat({ id: 'antrag', seite: 'sbWer' });
     l.forEach(function (f) {
       var i = f.person, p = a.personen[i], g = p.sb, x = K.alter(p.geb, tag), dazu = function (id, seite, grund) { var y = { id: id, seite: seite, person: i }; if (grund) y.grund = grund; aus.push(y); };
       ['nach', 'vor', 'staat'].forEach(function (k) { if (!txt(p[k])) dazu(k, 'person'); }); if (!K.datumLage(p.geb, 'vor', tag)) dazu('geb', 'person'); if (!haus(a) && !ohneWohnung(a)) dazu('anschrift', 'person'); if (!frisch(g.stand, tag)) dazu('stand', 'sbAntrag', g.stand ? 'veraltet' : '');
@@ -90,7 +98,7 @@ var AusweisAntrag = (function () {
   // ---------- Einträge: { k, wert } Text, { k } Kreuz ----------
   // Zusammengehöriges trägt denselben Kopf vor „_“ (a1_, k1_, h_, v_ …): Passt ein Teil nicht, lässt fuellen() die ganze Gruppe leer
   function eintraege(a, privat, tag, land, i) {
-    a = aktuell(a, tag);
+    a = gueltige(a, tag);
     var L = form(land), F = LAND[L], K = A(), aus = [], p = (a.personen || [])[i], g = (p || {}).sb || {}; aus.art = 'SB-' + L; if (!p || g.antrag !== 'ja' || L === 'DB') return aus;
     var t = function (k, v) { v = txt(v); if (v) aus.push({ k: k, wert: v }); }, x = function (k, an) { if (an !== false) aus.push({ k: k }); }, ja = function (k, v) { if (jn(v)) x(k + (v === 'ja' ? 'j' : 'n')); };
     var pr = K.privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || { personen: {} }, q = (pr.personen || {})[p.id] || {}, an = haus(a), erst = g.art === 'erst', aend = g.art === 'aenderung', s = stoer(g);
@@ -104,6 +112,9 @@ var AusweisAntrag = (function () {
       if (!(L === 'BY' && gv) && !(L === 'BE' && v.art === 'eltern')) x(kopf + 'art_' + v.art);
       if (L === 'BE' && v.sorge === 'gemeinsam' && vertreterOk(g.vertretung2 || {})) t('e2_voll', vertreterText(g.vertretung2));
     }
+    // Bayern: Neben den Feldern für die Unterschrift steht, wer unterschreibt. „Ich selbst“ ist beantwortet → Kreuz; Unterschrift und Datum bleiben leer (Zweitprüfung 28.12.2026)
+    if (L === 'BY' && (g.vertretung || {}).art === 'keine' && K.alter(p.geb, tag) >= 18) { // Minderjährige unterschreiben nicht selbst
+      x('un_ich'); x('un_ich2'); }
     (F.lage ? wahl(g.lage, LAGE) : wahl(g.merk, MERK)).forEach(function (m) { if (m !== 'keine') x('mk_' + m); }); x('awj', g.ausweis === 'ja'); x('awn', g.ausweis === 'nein'); if (jn(g.diabetes)) ja('db', g.diabetes);
     s.slice(0, F.s).forEach(function (y, n) { var z = 's' + (n + 1) + '_'; t((L === 'BB' ? (erst ? 'e' : aend ? 'n' : '') : '') + z + 'text', L === 'BB' && !erst && !aend ? '' : y.text); x(z + 'neu', y.neu === 'neu'); x(z + 'schlimmer', y.neu === 'verschlimmert'); if (URSACHE[y.ursache]) t(z + 'ursache', y.ursache); });
     var h = g.hausarzt || {}; if (voll(h)) person('h_', h); if (voll(h)) t('h_besuch', h.besuch);
@@ -126,7 +137,7 @@ var AusweisAntrag = (function () {
     BB: ['aktenzeichen', 'titel', 'email', 'informationsmaterial', 'beigefuegt', 'einschraenkungAuskunft'], HE: ['einschraenkungErklaerung', 'email', 'bemerkungen', 'amtWaehlen', 'tagebuecher', 'sehhilfe', 'blindengeld', 'beigefuegt', 'datenweitergabe'], NI: ['weitereStoerungen', 'blindengeld', 'tagebuecher', 'unterlagenHausarzt', 'beigefuegt', 'datenweitergabe', 'einschraenkungAuskunft'], DB: [] };
   function v0(a, i) { var v = vertretung(a, i); return !!v && !v.ok; }
   function vonHand(a, privat, tag, land, i, ergebnis) {
-    a = aktuell(a, tag); var L = form(land), F = LAND[L], p = a.personen[i], g = p.sb || {}, aus = ['unterschrift', 'schweigepflicht', 'steuerId', 'rueckwirkend', 'ausschluss', 'andereStellen'].concat(IMMER[L]), l = eintraege(a, privat, tag, land, i), K = A(), dazu = function (k) { if (aus.indexOf(k) < 0) aus.push(k); };
+    a = gueltige(a, tag); var L = form(land), F = LAND[L], p = a.personen[i], g = p.sb || {}, aus = ['unterschrift', 'schweigepflicht', 'steuerId', 'rueckwirkend', 'ausschluss', 'andereStellen'].concat(IMMER[L]), l = eintraege(a, privat, tag, land, i), K = A(), dazu = function (k) { if (aus.indexOf(k) < 0) aus.push(k); };
     var pr = K.privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || {}; if (!/^[wmdk]$/.test(((pr.personen || {})[p.id] || {}).geschlecht || '') ) dazu('geschlecht'); if (!haus(a)) dazu('anschrift'); if (v0(a, i)) dazu('vertretungPerson'); if (!txt(p.geburtsname)) dazu('geburtsname'); if (!txt(p.tel)) dazu('telefon');
     if (txt(p.staat) && !/^deutsch/i.test(txt(p.staat))) dazu('aufenthaltstitel'); if (/^(aenderung|merkzeichen)$/.test(g.art) || g.frueher === 'ja') { if (!txt(g.behoerde) && L !== 'BY') dazu('offen:behoerde'); if (!txt(g.az)) dazu('offen:az'); } if (L === 'HE' && (/^(aenderung|merkzeichen)$/.test(g.art) || g.frueher === 'ja')) dazu('bisherigerGdb');
     if ((g.vertretung || {}).art === 'anders') dazu('vertretungKlaeren'); if (g.art === 'merkzeichen') dazu('merkzeichenNur');
@@ -147,7 +158,7 @@ var AusweisAntrag = (function () {
 
   // ---------- Datenblatt für alle Länder: { zeilen: [{ gruppe, name, wert }], fehlt } ----------
   function datenblatt(a, privat, tag, land) {
-    var roh = a; a = aktuell(a, tag); var z = [], K = A(), pr = K.privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || { personen: {} }, an = haus(a), gruppe = '', t = function (n, v) { v = txt(v); if (v) z.push({ gruppe: gruppe, name: n, wert: v }); }, alleF = formulare(a, 'DB');
+    var roh = a; a = gueltige(a, tag); var z = [], K = A(), pr = K.privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || { personen: {} }, an = haus(a), gruppe = '', t = function (n, v) { v = txt(v); if (v) z.push({ gruppe: gruppe, name: n, wert: v }); }, alleF = formulare(a, 'DB');
     alleF.forEach(function (f) {
       var p = a.personen[f.person], g = p.sb, zu = alleF.length > 1 ? ' (' + txt(txt(p.vor) + ' ' + txt(p.nach)) + ')' : '', q = (pr.personen || {})[p.id] || {}, v = vertretung(a, f.person), m = wahl(g.merk, MERK);
       gruppe = 'Antragstellende Person' + zu; t('Nachname', p.nach); t('Vorname', p.vor); t('Geburtsname', p.geburtsname); t('Geburtsdatum', K.datumLage(p.geb, 'vor', tag)); t('Geschlecht', { w: 'weiblich', m: 'männlich', d: 'divers', k: 'keine Angabe' }[q.geschlecht]); t('Staatsangehörigkeit', p.staat); if (an) t('Anschrift', an.str + ' ' + an.nr + ', ' + an.plz + ' ' + an.ort); t('Telefon', p.tel); t('Erwerbstätig', erwerb(p));
@@ -170,7 +181,7 @@ var AusweisAntrag = (function () {
   function by() {
     var f = { nach: 'A1_Name_surname_nom', vor: 'A1_Vorname_first_name_prénom', geb: 'A1_Geburtsdatum', gebname: 'A1_Geburtsname_abweichend', g_w: 'A2_Geschlecht_weiblich', g_m: 'A2_Geschlecht_männlich', g_d: 'A2_Geschlecht_divers', g_k: 'A2_Geschlecht_kA', tel: 'A2_Telefon_tagsüber', strnr: 'A2_Straße_Hausnummer', plzort: 'A2_PLZ_Ort', staat: 'A3_Staatsangehörigkeit',
       v_art_bevollmaechtigt: 'A7_Art_Vertretung_1', v_art_betreuung: 'A7_Art_Vertretung_2', mk_G: 'B2_Beeinträchtigung_G', mk_aG1: 'B2_Beeinträchtigung_aG_1', mk_aG2: 'B2_Beeinträchtigung_aG_2', mk_B: 'B2_Beeinträchtigung_B', mk_H: 'B2_Beeinträchtigung_H', mk_Bl: 'B2_Beeinträchtigung_BI', mk_RF1: 'B2_Beeinträchtigung_RF_1', mk_Gl: 'B2_Beeinträchtigung_GI', mk_TBl: 'B2_Beeinträchtigung_TBI', mk_RF2: 'B2_Beeinträchtigung_RF_2',
-      dbj: 'E_ja_1', dbn: 'E_nein_1', h_voll: 'F1_Name_Anschrift_Arzt', traeger: 'F2_Kostenträger_Rehabehandlung', traegerNr: 'F2_Versicherungsnummer_Anschrift', awn: 'Verzicht auf Schwerbehindertenausweis', name: 'Vor-Nachname', anschrift: 'Anschrift',
+      dbj: 'E_ja_1', dbn: 'E_nein_1', h_voll: 'F1_Name_Anschrift_Arzt', traeger: 'F2_Kostenträger_Rehabehandlung', traegerNr: 'F2_Versicherungsnummer_Anschrift', awn: 'Verzicht auf Schwerbehindertenausweis', un_ich: 'Unterschrift_Antragsteller', un_ich2: 'Unterschrift_Antragsteller_2', name: 'Vor-Nachname', anschrift: 'Anschrift',
       rt_kein: 'G1_RV_kein_Antrag', rt_laeuft: 'G1_RV_läuft', rt_abgelehnt: 'G1_RV_abgelehnt', rt_bewilligt: 'G1_RV_bewilligt', rt_untersuchung: 'G1_RV_Text_1', rt_ab: 'G1_RV_Text_2', rt_traeger: 'G1_RVträger_Name', rt_vnr: 'G1_RV_Versicherungsnummer',
       pf_kein: 'G1_PK_kein_Antrag', pf_laeuft: 'G1_PK_läuft', pf_abgelehnt: 'G1_PK_abgelehnt', pf_bewilligt: 'G1_PK_Pflegegrad', pf_untersuchung: 'G1_PK_Text_1', pf_grad: 'G1_PK_Text_2', pf_ab: 'G1_PK_Text_3', pf_kasse: 'G1_PK_Name', pf_vnr: 'G1_PK_Versicherungsnummer' };
     [['e_', 'A6_'], ['v_', 'A7_']].forEach(function (q) { f[q[0] + 'nach'] = q[1] + 'Name_Vertreter'; f[q[0] + 'vor'] = q[1] + 'Vorname_Vertreter'; f[q[0] + 'tel'] = q[1] + 'Telefon_tagsüber_Vertreter'; f[q[0] + 'strnr'] = q[1] + 'Straße_Hausnummer_Vertreter'; f[q[0] + 'plzort'] = q[1] + 'PLZ_Ort_Vertreter'; });
@@ -254,12 +265,12 @@ var AusweisAntrag = (function () {
   function zusatz(P, r, ziele, leeren) {
     if (!ziele.length && !leeren.length) return Promise.resolve(r);
     return P.getDocument({ data: new Uint8Array(r.bytes).slice(), isEvalSupported: false, verbosity: 0 }).promise.then(function (doc) {
-      var n = [], l = [], i; for (i = 1; i <= doc.numPages; i++) n.push(i);
+      var n = [], l = [], i, zu = function () { try { doc.destroy(); } catch (e) { /* schon zu */ } }; for (i = 1; i <= doc.numPages; i++) n.push(i);
       return n.reduce(function (p, x) { return p.then(function () { return doc.getPage(x); }).then(function (g) { return g.getAnnotations(); }).then(function (z) { l = l.concat(z.filter(function (w) { return w.subtype === 'Widget'; })); }); }, Promise.resolve()).then(function () {
         ziele.forEach(function (z) { var t = l.filter(function (w) { return w.fieldName === z[0]; }); if (!t.length || t.some(function (w) { return w.fieldType === 'Ch' && !w.options.some(function (o) { return o.exportValue === z[1]; }); })) throw new Error('feld: ' + z[0]); t.forEach(function (w) { doc.annotationStorage.setValue(w.id, { value: z[1] }); }); });
         l.forEach(function (w) { if (leeren.indexOf(w.fieldName) >= 0) doc.annotationStorage.setValue(w.id, { value: '' }); });
         return doc.saveDocument();
-      }).then(function (b) { r.bytes = b; return r; });
+      }).then(function (b) { zu(); r.bytes = b; return r; }, function (e) { zu(); throw e; });
     });
   }
   // Nie halbe Zeilen: Passt ein Teil einer Gruppe nicht ins Feld, bleibt die ganze Gruppe leer und steht in zuLang. Passt der Name der Person nicht, bleibt das ganze Blatt leer (nameZuLang)
@@ -275,6 +286,6 @@ var AusweisAntrag = (function () {
       return los(raus);
     });
   }
-  return { FASSUNGEN: FASSUNGEN, LAND: LAND, MERK: MERK, LAGE: LAGE, URSACHE: URSACHE, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt, bestaetige: bestaetige, kennungen: kennungen, fuellen: fuellen, sonderziel: function (art, e) { return nach(art).ziel(e); } };
+  return { FASSUNGEN: FASSUNGEN, LAND: LAND, MERK: MERK, LAGE: LAGE, URSACHE: URSACHE, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt, gueltige: gueltige, aufraeumen: aufraeumen, bestaetige: bestaetige, kennungen: kennungen, fuellen: fuellen, sonderziel: function (art, e) { return nach(art).ziel(e); } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = AusweisAntrag;

@@ -11,7 +11,7 @@ wenn nicht anders genannt.
 | Kindergeld | 259 € je Kind (`R.kindergeld`) | § 66 EStG | gesetze-im-internet.de/estg/__66.html |
 | Kindergeld EU-Bürger | erste 3 Monate nur mit inländischen Einkünften; danach nur mit Recht nach § 2 Abs. 2 oder 3 FreizügG/EU, nicht allein zur Arbeitsuche | § 62 Abs. 1a EStG | gesetze-im-internet.de/estg/__62.html |
 | Kindergeld Drittstaaten | nur mit bestimmten Titeln (Niederlassungserlaubnis, Erwerbstitel; Ausschlüsse §§ 16b, 16e, 23 Abs. 1, 23a, 25 Abs. 3–5 AufenthG) | § 62 Abs. 2 EStG | wie oben |
-| Kinderzuschlag | höchstens 297 € je Kind; Mindesteinkommen 900 € (Paar) / 600 € (allein); Vermögen 40.000 € + 15.000 € je weitere Person; Einkommen des Kindes mindert zu 45 % | § 6a BKGG | gesetze-im-internet.de/bkgg_1996/__6a.html |
+| Kinderzuschlag | höchstens 297 € je Kind, ab 1.1.2027 304 € (BT-Drs. 21/9545, abgerufen 28.12.2026); Mindesteinkommen 900 € (Paar) / 600 € (allein); Vermögen 40.000 € + 15.000 € je weitere Person; Einkommen des Kindes mindert zu 45 % | § 6a BKGG | gesetze-im-internet.de/bkgg_1996/__6a.html |
 | Kinderzuschlag Mindesteinkommen | Unterhalt für Elternteil und Kind zählt zusammen; reiner Kindesunterhalt nicht; Selbstständige: Betriebseinnahmen vor Ausgaben | DA-KiZ Stand 20.02.2026, C.1 Abs. 2 | arbeitsagentur.de/datei/fw-bkgg_ba023130.pdf |
 | Kinderzuschlag Lohn des Kindes | 603 € frei (2027: 633 €) und Freibetrag § 11b Abs. 3 SGB II ohne erste Stufe (30 % 520–1.000 €, 10 % bis 1.200 €) | DA-KiZ C.2.2.1 Abs. 3 Satz 9–11 | wie oben |
 | Kinderzuschlag Wechselmodell | nur der Elternteil mit Kindergeld; Kind ggf. anteilig (Tage) | DA-KiZ C.3.1.1 Abs. 2, S. 50 (temporäre BG) | wie oben |

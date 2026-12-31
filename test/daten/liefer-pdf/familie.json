@@ -1,0 +1,203 @@
+{
+ "kinderzuschlag": {
+  "Antrag-auf-Kinderzuschlag-KiZ-1.pdf": [
+   "Familienname und Vorname der kindergeldbeziehenden Person @S2 51,797 = Muster, Sina",
+   "Familienname und Vorname der antragstellenden Person. @S2 51,537 = Muster, Sina",
+   "Geburtsdatum der antragstellenden Person. @S2 510,537 = 12.07.1988",
+   "Anschrift bestehend aus Straße, Platz, Hausnummer, Postleitzahl, Wohnort. @S2 51,481 = Lindenallee 17, 99084 Erfurt",
+   "Geschlecht der antragstellenden Person. @S2 51,452 = weiblich",
+   "Staatsangehörigkeit der antragstellenden Person. @S2 150,452 = deutsch",
+   "Ankreuzen, wenn Sie verheiratet sind. @S2 150,419 = x",
+   "Der angekreuzte Familienstand ist gültig seit, bitte Datum eintragen. @S2 510,401 = 15.08.2014",
+   "Familienname und Vorname des Partners beziehungsweise d … alt lebt. Gegebenenfalls abweichender Geburtsname. @S2 51,339 = Muster, Paul",
+   "Staatsangehörigkeit des im Haushalt lebenden Partners oder der Partnerin. @S2 391,339 = deutsch",
+   "Geburtsdatum des im Haushalt lebenden Partners oder der Partnerin. @S2 510,339 = 03.11.1986",
+   "IBAN Nummer zur Kontoverbindung @S2 51,282 = DE02120300000000202051",
+   "Name des Kontoinhabers, der Kontoinhaberin. @S2 207,254 = Sina Muster",
+   "Name und Vorname des Kinder, für das Kinderzuschlag beantragt wird. @S2 51,163 = Muster, Emil",
+   "Geburtsdatum des Kinder, für das Kinderzuschlag beantragt wird. @S2 476,163 = 09.09.2016",
+   "Zelle1 @S2 51,143 = Muster, Ida",
+   "Geburtsdatum des Kinder, für das Kinderzuschlag beantragt wird. @S2 476,143 = 20.01.2022"
+  ],
+  "Anlage-Antragsteller-in-und-Partner-in-KiZ-1-AnA.pdf": [
+   "Familienname und Vorname der kindergeldbeziehenden Person @S1 54,760 = Muster, Sina",
+   "Wir wohnen zur Miete. Folgende Nachweise für den Antragsmonat füge ich bei: @S1 57,338 = x",
+   "Mietvertrag beziehungsweise aktuelle Mietbescheinigung. @S1 72,315 = x",
+   "Das Warmwasser wird mit einer zentralen Heizungsanlage erzeugt. @S1 221,134 = x",
+   "Ankreuzen, wenn nein. @S2 517,770 = x",
+   "Ankreuzen, wenn für mich zutreffend. @S2 480,372 = x"
+  ],
+  "Anlage-Kind-KiZ-1-AnK-fuer-Emil.pdf": [
+   "Familienname und Vorname der kindergeldbeziehenden Person @S1 54,774 = Muster, Sina",
+   "Familienname und Vorname des Kindes @S1 54,567 = Muster, Emil",
+   "Staatsangehörigkeit des Kindes. @S1 366,567 = deutsch",
+   "Geburtsdatum des Kindes. @S1 507,567 = 09.09.2016",
+   "Ankreuzen, wenn das Kind das leibliche Kind des Antragstellers ist. @S1 313,534 = x",
+   "Ankreuzen, wenn das Kind das leibliche Kind des Partners oder der Partnerin ist. @S1 479,534 = x",
+   "Ankreuzen, wenn keine der Angaben zutrifft. @S1 408,390 = x"
+  ],
+  "Anlage-Kind-KiZ-1-AnK-fuer-Ida.pdf": [
+   "Familienname und Vorname der kindergeldbeziehenden Person @S1 54,774 = Muster, Sina",
+   "Familienname und Vorname des Kindes @S1 54,567 = Muster, Ida",
+   "Staatsangehörigkeit des Kindes. @S1 366,567 = deutsch",
+   "Geburtsdatum des Kindes. @S1 507,567 = 20.01.2022",
+   "Ankreuzen, wenn das Kind das leibliche Kind des Antragstellers ist. @S1 313,534 = x",
+   "Ankreuzen, wenn das Kind das leibliche Kind des Partners oder der Partnerin ist. @S1 479,534 = x",
+   "Ankreuzen, wenn keine der Angaben zutrifft. @S1 408,390 = x"
+  ],
+  "von Hand ergänzen": [
+   {
+    "zeile": "Datum und Unterschrift",
+    "weil": "Unterschreiben kann nur der Mensch; Unterschrift und Datum sind im leeren Vordruck Pflicht"
+   },
+   {
+    "zeile": "Datum des Antrags",
+    "weil": "Kopf der Anlagen „zum Antrag vom“: Datum steht erst beim Unterschreiben fest"
+   },
+   {
+    "zeile": "Deine Kindergeldnummer (steht im Kindergeldbescheid und auf dem Kontoauszug)",
+    "weil": "Feld im Vordruck; Sina hat noch keine Nummer eingegeben"
+   },
+   {
+    "zeile": "Antrag auf Kinderzuschlag (KiZ 1)",
+    "weil": "Überschrift: zu welchem Vordruck die nächsten Punkte gehören"
+   },
+   {
+    "zeile": "Telefonnummer für Rückfragen",
+    "weil": "freiwilliges Feld im Vordruck"
+   },
+   {
+    "zeile": "BIC der Bank",
+    "weil": "Feld im Vordruck, nach der Bank wurde nicht gefragt"
+   },
+   {
+    "zeile": "Akademischer Titel, zum Beispiel Dr. (nur wenn vorhanden)",
+    "weil": "Feld im Vordruck, nur wenn vorhanden; nicht gefragt"
+   }
+  ]
+ },
+ "wohngeld": {
+  "Antrag-auf-Wohngeld-Mietzuschuss.pdf": [
+   "Erstantrag @S2 63,759 = x",
+   "Familienname @S2 85,582 = Muster",
+   "Vorname(n) @S2 330,582 = Sina",
+   "Geburtsort (zusätzlich Land, wenn nicht Deutschland) @S2 330,560 = Gera",
+   "Geburtsdatum @S2 85,537 = 12.07.1988",
+   "Staatsangehörigkeit(en) @S2 330,537 = deutsch",
+   "weiblich @S2 171,509 = x",
+   "verheiratet @S2 171,424 = x",
+   "Arbeitnehmer/in @S2 85,372 = x",
+   "Straße @S2 85,235 = Lindenallee",
+   "Hausnummer (ggf. weitere Zusätze) @S2 330,235 = 17",
+   "Postleitzahl @S2 85,213 = 99084",
+   "Ort @S2 330,213 = Erfurt",
+   "Nein @S2 85,65 = x",
+   "Nein @S3 85,765 = x",
+   "Nein @S3 85,720 = x",
+   "Familienname @S3 85,554 = Muster",
+   "Vorname(n) @S3 330,554 = Paul",
+   "Geburtsort (zusätzlich Land, wenn nicht Deutschland) @S3 330,531 = Kassel",
+   "Geburtsdatum @S3 85,509 = 03.11.1986",
+   "Staatsangehörigkeit(en) @S3 330,509 = deutsch",
+   "Familienstand (Beispiele siehe Frage 1) @S3 85,457 = verheiratet",
+   "Verhältnis zu Ihnen (z. B. (Ehe-)Partner/in, (Pflege-)Kind) @S3 85,435 = Ehepartner/in",
+   "Erwerbsstatus (Beispiele siehe Frage 1) @S3 330,435 = sonstige Nichterwerbsperson",
+   "Familienname @S3 85,389 = Muster",
+   "Vorname(n) @S3 330,389 = Emil",
+   "Geburtsort (zusätzlich Land, wenn nicht Deutschland) @S3 330,366 = Erfurt",
+   "Geburtsdatum @S3 85,344 = 09.09.2016",
+   "Staatsangehörigkeit(en) @S3 330,344 = deutsch",
+   "Familienstand (Beispiele siehe Frage 1) @S3 85,292 = ledig",
+   "Verhältnis zu Ihnen (z. B. (Ehe-)Partner/in, (Pflege-)Kind) @S3 85,270 = Kind",
+   "Erwerbsstatus (Beispiele siehe Frage 1) @S3 330,270 = sonstige Nichterwerbsperson",
+   "Familienname @S3 85,224 = Muster",
+   "Vorname(n) @S3 330,224 = Ida",
+   "Geburtsort (zusätzlich Land, wenn nicht Deutschland) @S3 330,201 = Erfurt",
+   "Geburtsdatum @S3 85,179 = 20.01.2022",
+   "Staatsangehörigkeit(en) @S3 330,179 = deutsch",
+   "Familienstand (Beispiele siehe Frage 1) @S3 85,127 = ledig",
+   "Verhältnis zu Ihnen (z. B. (Ehe-)Partner/in, (Pflege-)Kind) @S3 85,105 = Kind",
+   "Erwerbsstatus (Beispiele siehe Frage 1) @S3 330,105 = sonstige Nichterwerbsperson",
+   "Nein @S4 85,387 = x",
+   "Nein @S4 85,216 = x",
+   "Nein @S5 85,731 = x",
+   "Nein @S5 85,384 = x",
+   "Nein @S6 85,594 = x",
+   "Familienname @S6 85,270 = Muster",
+   "Vorname(n) @S6 330,270 = Sina",
+   "1. Art der Einnahme bzw. keine Einnahmen @S6 85,247 = Lohn",
+   "Brutto in EUR @S6 330,247 = 1.100,00",
+   "Turnus @S6 455,247 = monatlich",
+   "Familienname @S6 85,105 = Muster",
+   "Vorname(n) @S6 330,105 = Paul",
+   "1. Art der Einnahme bzw. keine Einnahmen @S6 85,82 = keine Einnahmen",
+   "Familienname @S7 85,691 = Muster",
+   "Vorname(n) @S7 330,691 = Emil",
+   "1. Art der Einnahme bzw. keine Einnahmen @S7 85,668 = keine Einnahmen",
+   "Familienname @S7 85,526 = Muster",
+   "Vorname(n) @S7 330,526 = Ida",
+   "1. Art der Einnahme bzw. keine Einnahmen @S7 85,503 = keine Einnahmen",
+   "Nein @S8 85,731 = x",
+   "Nein @S8 85,577 = x",
+   "Nein @S8 85,390 = x",
+   "Nein @S8 85,162 = x",
+   "Nein @S9 85,515 = x",
+   "Nein @S9 85,310 = x",
+   "Nein @S10 85,731 = x",
+   "Nein @S10 85,361 = x",
+   "Hauptmieter / Hauptmieterin @S11 85,765 = x",
+   "Nein @S11 85,663 = x",
+   "Fläche (in Quadratmeter) @S11 85,617 = 84",
+   "Betrag in EUR/Monat @S11 85,566 = 780,00",
+   "Ja @S11 171,503 = x",
+   "Betrag in EUR/Monat @S11 256,503 = 90,00",
+   "Nein @S11 85,464 = x",
+   "Nein @S11 85,424 = x",
+   "Nein @S11 85,372 = x",
+   "Nein @S11 85,321 = x",
+   "Nein @S11 85,270 = x",
+   "Nein @S11 85,219 = x",
+   "Nein @S11 85,111 = x",
+   "an mich @S12 85,483 = x",
+   "IBAN (deutsch) @S12 85,378 = DE02120300000000202051"
+  ],
+  "von Hand ergänzen": [
+   {
+    "zeile": "Ort, Datum und Unterschrift",
+    "weil": "Unterschreiben kann nur der Mensch; Unterschrift und Datum sind im leeren Vordruck Pflicht"
+   },
+   {
+    "zeile": "Oben im Antrag: ab welchem Monat du Wohngeld möchtest",
+    "weil": "Beginn oben im Vordruck, nicht gefragt"
+   },
+   {
+    "zeile": "Bei jeder Person mit Einnahmen: ob Steuern, Krankenversicherung und Rentenversicherung bezahlt werden",
+    "weil": "Kreuze je Einnahme im Vordruck, nicht gefragt"
+   },
+   {
+    "zeile": "Name der Bank",
+    "weil": "Feld im Vordruck, nach der Bank wurde nicht gefragt"
+   },
+   {
+    "zeile": "Ob die Wohngeldstelle deine Kontoauszüge behalten darf. Das entscheidest du selbst.",
+    "weil": "Einwilligung am Ende des Vordrucks, entscheidet nur der Mensch"
+   },
+   {
+    "zeile": "Das Geschlecht der Personen, bei denen es noch fehlt",
+    "weil": "Feld im Vordruck; das Geschlecht wurde nicht für alle eingegeben"
+   },
+   {
+    "zeile": "Falls ihr in den nächsten 12 Monaten umzieht: der geplante Tag",
+    "weil": "Feld zu Nr. 9, nur bei Umzug"
+   },
+   {
+    "zeile": "Geburtsname, wenn er anders ist als der heutige Name",
+    "weil": "Feld im Vordruck, nur wenn vorhanden; nicht gefragt"
+   },
+   {
+    "zeile": "Falls du untervermietest, jemand mitwohnt oder du dort beruflich arbeitest: Fläche und Einnahmen daraus",
+    "weil": "Abschnitt im Vordruck, nur wenn zutreffend"
+   }
+  ]
+ }
+}

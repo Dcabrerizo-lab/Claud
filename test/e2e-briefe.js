@@ -2,6 +2,7 @@
 // Prüft: drei Bereiche (keine Fristen mehr), jede Kachel öffnet den richtigen Teil, Zurück führt zur Auswahl, Widerspruchsfrist steht im Schreiben,
 // alte gespeicherte Fristen werden gelöscht, kein seitliches Scrollen, keine Skriptfehler, Hinweis bei fremder Sprache.
 'use strict';
+require('./pruefung-frei.js').an(); // prüft auch die Bescheid-Prüfung; Ansicht ohne Prüfung: test/test-ohne-bescheid.js
 const menueKlick = require('./menue-klick.js');
 const { kachel, wahlAuf } = require('./brief-wahl.js');
 const chromium = require('playwright')[process.env.BROWSER || 'chromium']; // BROWSER=firefox oder webkit (test/test-browser-engines.js)
@@ -25,7 +26,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   ok('Ohne Adresszusatz öffnet die Startseite', await p.isVisible('#v-start') && !(await p.isVisible('#v-leistungen')));
   // Sichtbare Knöpfe zählen: „Hilfe“ (#navHilfe) steht seit der Berater-Startseite (13.12.2026) im Menü, ist aber nur im Beratungsmodus
   // am PC sichtbar (html.ber-an); Ratsuchende sehen genau drei Bereiche.
-  await p.click('#mnKnopf'); ok('Menü: Start, Mein Ordner, Suchen, Sprache, Hilfe, Einstellungen; keine Fristen', (await p.locator('#appnav button:visible').count()) === 6 && await p.isVisible('#navHilfe') && !(await p.isVisible('#navFristen')) && (await p.locator('#v-fristen, [data-ansicht=fristen], #startFristen').count()) === 0); await p.keyboard.press('Escape');
+  await p.click('#mnKnopf'); ok('Menü: Start, Mein Ordner, Suchen, Sprache, Hilfe, Einstellungen, Alle Fristen', (await p.locator('#appnav button:visible').count()) === 7 && await p.isVisible('#navHilfe') && await p.isVisible('#navFristen') && (await p.locator('#v-fristen, [data-ansicht=fristen], #startFristen').count()) === 0); await p.keyboard.press('Escape');
   ok('Alte gespeicherte Fristen werden gelöscht', (await p.evaluate(() => localStorage.getItem('lotse.fristen'))) === null);
   await p.goto(APP + '#fristen'); await p.waitForTimeout(200);
   ok('Alter Link #fristen führt zur Startseite', await p.isVisible('#v-start'));
@@ -129,7 +130,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   await p.click('#briefZurueck');
   // Antragsformular: die Auslieferfassung erklärt keine einzelnen Felder, sie führt zum Ausfüllen (keine Sackgasse)
   await kachel(p, '#brief-ab'); await kachel(p, '#brief-af');
-  ok('Kachel Antragsformular: sagt, wie es weitergeht, mit Knopf „Antrag vorbereiten“; kein altes Formular-Scannen', await p.locator('#v-briefe button:visible', { hasText: 'Antrag vorbereiten' }).count() === 1 && !(await p.isVisible('#scan')) && !(await p.isVisible('#einlesen')));
+  ok('Kachel Antragsformular: sagt, wie es weitergeht, mit Knopf „Antrag ausfüllen lassen“; kein altes Formular-Scannen', await p.locator('#v-briefe button:visible', { hasText: 'Antrag ausfüllen lassen' }).count() === 1 && !(await p.isVisible('#scan')) && !(await p.isVisible('#einlesen')));
   ok('Antragsformular: kein seitliches Scrollen', await breit());
   await p.click('#briefZurueck');
   ok('Zurück aus dem Antragsformular: eine Ebene hoch zur Kachel „Anderer Brief oder Formular“', await p.isVisible('#brief-af') && !(await p.isVisible('#briefKacheln')));

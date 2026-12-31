@@ -57,7 +57,7 @@ Verbindlich: `docs/ABGABE-PRUEFUNG.md` (fünf Tore, David 27.12.2026). Stufe 1 =
 | montags | Sicherheit der Abhängigkeiten (02:41), Link-Prüfung (03:41), Gesetzes-Wächter (04:23) | je eigener Workflow |
 | mittwochs 03:17 | Bildvergleich 13 Sprachen | `bildvergleich.yml` |
 | monatlich (3.) | amtliche Rechner unverändert? Zuständige Stellen neu abrufen | `amtliche-rechner.yml`, `behoerden-pvog.yml` |
-| mittwochs 04:47 (sobald auf main) | Vordruck-Wächter und Ausfüll-Nachweis | `vordruck-waechter.yml` |
+| täglich 04:47 (sobald auf main) | Vordruck-Wächter; mittwochs dazu Ausfüll-Nachweis | `vordruck-waechter.yml` |
 | vor jeder Abgabe (ein Knopfdruck) | Tor 1: alle Prüfläufe auf genau einem Stand | `abgabe.yml` |
 
 Der Wochenlauf **wiederholt keine Tests**: Hat der letzte vollständige CI-Lauf auf main denselben Code geprüft, ist grün und höchstens 7 Tage alt, zählt
@@ -105,7 +105,7 @@ Auftrag David: Qualitätstor Punkte 3 und 9 (CLAUDE.md). Alles läuft auf GitHub
 **Bewertung seit 14.12.2026 (Entscheidung David):** Gemessen wird die **Gesamtquote eines Laufs über alle Teile (mindestens 90 %)**, nicht jeder Teil einzeln; dafür größere Probe: **128 Fehler je Lauf** (4 Teile × 32, vorher 64; seit 27.12.2026 dazu der Satz „Anträge“ mit 200 Fehlern und eigener Quote). Die Teile schreiben `mutation-ablaeufe-<n>.json` (`MUT_JSON`, Teilquote ohne Bewertung, `MUT_MINDEST=0`); der Job „Gesamtquote“ fasst sie mit `MUT_GESAMT=<ordner>` zusammen (rot, wenn ein Teil fehlt oder die Gesamtquote unter 90 % liegt) und liefert den Bericht fürs Issue.
 
 **Seit 14.12.2026 (Issue #357):**
-- Testsatz: neben `test-kette-*`, `test-weitergabe-*`, Zufallsreisen und Grundregeln auch die Oberflächen-Tests genau dieser Module (`test-fristen-dom`, `test-vorgaenge-app`, `test-vorgang-pin-dom`, `test-vorgang-wechsel-dom`, `test-klient-dom`, `test-gespraech-dom`, `test-profi-dom`, `test-statistik-dom`, `test-ansicht-ratsuchende`, `test-ansicht-rs-leck`) und die schnellen Modultests `test-fristen`, `test-fristen-sprachneutral`, `test-vorgaenge`, `test-vorgang-pin`.
+- Testsatz: neben `test-kette-*`, `test-weitergabe-*`, Zufallsreisen und Grundregeln auch die Oberflächen-Tests genau dieser Module (`test-fristen-dom`, `test-vorgaenge-app`, `test-vorgang-wechsel-dom`, `test-klient-dom`, `test-gespraech-dom`, `test-profi-dom`, `test-statistik-dom`, `test-ansicht-ratsuchende`, `test-ansicht-rs-leck`) und die schnellen Modultests `test-fristen`, `test-fristen-sprachneutral`, `test-vorgaenge`.
 - Ein roter Test wird **allein bestätigt** (ohne Last). Ist er dann grün, war er nur wackelig (feste Wartezeiten) und zählt nicht als „entdeckt“; der Grundlauf bricht deshalb auch nicht mehr grundlos ab.
 - **Gleichwertige Fehler** stehen mit Begründung in `tools/mutation-ablaeufe-gleichwertig.json` (Datei, Zeilentext statt Zeilennummer, Fehlerart, Nr. der Stelle in der Zeile). Sie werden nicht gezogen. Veraltete Einträge meldet das Werkzeug.
 - Lokal nachstellen ohne Stunden Rechenzeit: `MUT_NUR="src/fristen.js:723:18" MUT_TESTS=test-kette-fristen.js MUT_PARALLEL=2 node tools/mutation-ablaeufe.js` (Spalte aus `MUT_LISTE=1`, nur die genannten Tests). Volle Läufe nur auf GitHub (Actions → „Mutationstest Abläufe“).

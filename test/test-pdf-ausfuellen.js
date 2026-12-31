@@ -57,7 +57,7 @@ const PERSON = { name: 'Maria Muster', geb: '01.02.1980', strasse: 'Hauptstr. 1a
 
 (async () => {
   // ===== Fingerabdruck und Daten =====
-  ck('zwölf Fassungen (HA, KDU, EK, VM, KI, WEP, WBA, UH3, VE, HG, UH1, SV), jede mit Quelle, Abrufdatum, Stand und nur Feldern aus der Feldliste', P.FASSUNGEN.length === 12 && P.FASSUNGEN.every((f) => {
+  ck('vierzehn Fassungen (HA, KDU, EK, VM, KI, WEP, WBA, UH3, VE, HG, UH1, SV, UH2, BB), jede mit Quelle, Abrufdatum, Stand und nur Feldern aus der Feldliste', P.FASSUNGEN.length === 14 && P.FASSUNGEN.every((f) => {
     const fx = FIX.vordrucke[f.vordruck], namen = fx ? fx.felder.filter((x) => x[1] === 'T').map((x) => x[0]) : [];
     return (f.q ? A.DATEN.QUELLEN[f.q] : f.url === fx.url) && /^\d{2}\.\d{2}\.\d{4}$/.test(f.abgerufen) && f.stand === fx.stand && f.sicher.length && f.sicher.every((s) => namen.includes(s));
   }));
@@ -225,10 +225,9 @@ const PERSON = { name: 'Maria Muster', geb: '01.02.1980', strasse: 'Hauptstr. 1a
     ck('Antragsweg: Liste im Lader = Einträge im Modul', kann.length > 0 && JSON.stringify(kann.sort()) === JSON.stringify(da.sort()), [kann, da]);
   }
   {
-    const block = (fs.readFileSync(path.join(ROOT, 'src', 'app.js'), 'utf8').match(/var AW_CDN = \{[\s\S]*?\n {2}\};/) || [''])[0], MODA = path.join(ROOT, 'app', 'node_modules');
-    const teile = [...block.matchAll(/npm\/((?:@[^/]+\/)?[^/@]+)@(\d+\.\d+\.\d+)\/([^']+)', '(sha384-[^']+)'/g)];
-    ck('[sri] Browser-Fassung: Prüfsummen von pdf-lib, fontkit und Schrift stimmen mit den Dateien des App-Pakets', teile.length === 3 && teile.every(([, paket, ver, datei, sri]) => JSON.parse(fs.readFileSync(path.join(MODA, paket, 'package.json'), 'utf8')).version === ver &&
-      'sha384-' + require('crypto').createHash('sha384').update(fs.readFileSync(path.join(MODA, paket, datei))).digest('base64') === sri), teile.map((x) => x[1]));
+    const MODA = path.join(ROOT, 'app', 'node_modules'), zlib = require('zlib');
+    const teile = [['pdf-lib/dist', 'pdf-lib.min.js'], ['@pdf-lib/fontkit/dist', 'fontkit.umd.min.js'], ['@expo-google-fonts/noto-sans/400Regular', 'NotoSans_400Regular.ttf']];
+    ck('[pdf-dabei] Browser-Fassung: pdf-lib, fontkit und Schrift sind die Dateien des App-Pakets', teile.every(([ordner, datei]) => fs.readFileSync(path.join(MODA, ordner, datei)).equals(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'src', 'vendor', 'pdf', datei + '.gz'))))));
   }
   ck('App-Modul pdf.js gibt pdf-lib und fontkit weiter', /pdfLib, fontkit/.test(fs.readFileSync(path.join(ROOT, 'app', 'pdf', 'pdf-entry.js'), 'utf8')));
 

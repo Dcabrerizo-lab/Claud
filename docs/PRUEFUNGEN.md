@@ -300,6 +300,10 @@ Workflow: `.github/workflows/schwer.yml`, Job „Android-Emulator API 35“ (son
 
 **Erste Läufe (03.12.2026, Läufe 47159635851 und 47173461669): Befund**, Issue #256. Die App (WebView im App-Prozess) hat Abfragen an `content-autofill.googleapis.com` geschickt (Autofill-Vorhersagen von Chromium zu Formularfeldern), ca. 8–10 s nach dem Start; Autofill-Dienst im Emulator: „Autofill mit Google“. ML Kit/Datatransport hat nichts gesendet (6 Ereignisse verworfen). Abhilfe (PR #258): Netzsperre für die WebView der App (androidx.webkit `ProxyController`); die Autofill-Ausnahme allein reichte nicht (Lauf 47176659015). Danach **kein Befund** (Lauf 47182100355, Testlauf auf dem Branch). Siehe `docs/PLAY-DATENSICHERHEIT.md`, Abschnitt 7.
 
+## Werte-Wächter
+
+`tools/werte-waechter.js` läuft mit dem Gesetzes-Wächter (montags, von Hand) und meldet ins selbe Issue `pruefung-gesetze`. Er vergleicht Beträge auf dem Familienportal des Bundes mit `src/rules.js`: Kinderzuschlag und Unterhaltsvorschuss. Grund: Der Höchstbetrag beim Kinderzuschlag steht nicht im Gesetz, er folgt aus Existenzminimum und Kindergeld. Der Gesetzes-Wächter kann ihn deshalb nicht sehen (28.12.2026: SoLo rechnete für 2027 noch mit 297 € statt 304 €). „nicht prüfbar“ heißt: Seite nicht erreichbar oder umgebaut. Zweimal hintereinander ist das ein Befund, dann von Hand ansehen. Das Issue entsteht auch, wenn der Gesetzes-Wächter abbricht. Test: `test/test-werte-waechter.js`.
+
 ## Vordruck-Wächter
 
 Stand 25.12.2026 (Wunsch David: „man muss überprüfen, ob es neue Anträge gibt“). Merkt jede Woche, ob ein Amt einen Vordruck geändert, verschoben oder ersetzt hat, den SoLo ausfüllt.
@@ -310,7 +314,7 @@ Stand 25.12.2026 (Wunsch David: „man muss überprüfen, ob es neue Anträge gi
 | Adressen und Fassungen | dort, wo die App sie liest: `src/antragsweg-app.js` (DATEIEN), `src/pdf-ausfuellen.js`, `src/ausfuellhilfe-daten.js`, Listen `FASSUNGEN` der Rechenteile |
 | Amtliche Seite je Vordruck | `tools/vordruck-seiten.json` (nur Seite und Suchwort, keine Datei-Adressen) |
 | Vergleichsstand (Felder, Text je Seite, Dateien auf der Amtsseite) | `docs/vordruck-stand.json`, vom Werkzeug erzeugt |
-| Workflow | `.github/workflows/vordruck-waechter.yml`: mittwochs 04:47 UTC und von Hand |
+| Workflow | `.github/workflows/vordruck-waechter.yml`: täglich 04:47 UTC und von Hand; Ausfüll-Nachweis und Mitliefern mittwochs. Ein Befund wird immer als Issue gemeldet, auch nach einem Push; bleibt er gleich, kommt kein neuer Kommentar. Rechnername nicht gefunden: erst nach dem zweiten Versuch „tot“ |
 | Meldung | ein offenes Issue mit Label `pruefung-vordrucke` (wird aktualisiert, nie doppelt; schließt sich nicht von selbst) |
 | Offline-Test | `test/test-vordruck-waechter.js`: Jede Fassung braucht Adresse, amtliche Seite (oder Grund) und Feldliste |
 
@@ -354,6 +358,21 @@ Stand 25.12.2026 (Frage David: „Wie können wir sicherstellen, dass die angege
 **Grenzen:** Ob ein Feld dasselbe fragt wie SoLo, sieht das Werkzeug nur bei Namen, Geburtsdatum, Anschrift, Telefon, IBAN und Ja/Nein an der Beschriftung. Alles andere sichert der Prüfwert der Zuordnung: Sie wurde einmal am Bild geprüft und darf sich nicht unbemerkt ändern. Umrisse für fremde Buchstaben sind kein lesbarer Text (`test/test-schriftzug.js`).
 
 **Mitgelieferte Vordrucke** (Schalter, Standard aus; docs/VORDRUCKE-LAENDER.md „Mitliefern“): Job `mitliefern` in `vordruck-waechter.yml` holt die Dateien in einen temporären Ordner und lässt `test/test-vordrucke-mitliefern-browser.js` jeden Vordruck im echten Browser am PC ausfüllen, Schalter an und aus, Feld für Feld gleich wie der Ausfüll-Nachweis. Bei der Familienkasse vergleicht er auch die eingebetteten Daten (XFA). Rot: gleiche Datei zuerst mit `tools/ausfuell-nachweis.js --nur ID` prüfen; ist sie dort grün, liegt es am Weg in der App. Örtlich: `VORDRUCKE_ORDNER=<Ordner> NUR=WG-BY node test/test-vordrucke-mitliefern-browser.js`. Ohne Dateien prüft `test/test-vordrucke-mitliefern.js` den Bau.
+
+## Teilweise gefüllte Formulare
+
+Eine einfache Regel (`src/formulare-paket.js`, Entscheidung 28.12.2026):
+
+| Stand des Antrags | Was SoLo einträgt |
+|---|---|
+| Alle Fragen beantwortet | alles, genau über den normalen Weg |
+| Noch etwas offen | nur Name, Geburtsdatum, Anschrift und Telefon der antragstellenden Person, in den Feldern der Liste `FEST`, und nur, wenn der Wert wörtlich die eigene Angabe ist |
+| Vordruck steht noch nicht fest (`KLAEREN`, z. B. Miete oder Eigentum, für welches Kind) | nichts; SoLo nennt die klärende Frage |
+| Formular hätte noch keinen einzigen Eintrag | keine Datei, „Noch keine Datei“ |
+
+„Formular ansehen“ (`src/formular-ansicht.js`) zeigt dieselbe Datei als Bild mit Nummern. Welche Frage zu welchem Feld gehört, sagt `src/formular-stellen.js`: nur Anzeige, nie zum Eintragen. Test `[formular-ansicht]`. Abschalten: `ANSICHT` in `src/antragsweg-app.js`.
+
+Neuer Vordruck: Felder erst in `FEST` eintragen, wenn sie am Vordruck geprüft sind. Test `[paket-teil]` (`test/test-formulare-paket.js`) vergleicht jeden Eintrag mit vollständigen Fortsetzungen zufälliger Haushalte; der Startwert wechselt täglich. Meldet er etwas: ernster Fehler, mit `S=… NUR=… SPUR=1` wiederholen. Die Tabelle der Abhängigkeiten (feinere Regel) liegt abgeschaltet auf dem Zweig `claude/formular-tabelle`.
 
 ## Gesetzes-Wächter
 
@@ -717,9 +736,13 @@ Auftrag David 12.12.2026 (Prüfpyramide Stufe 1: automatische, kostenlose Prüfu
 
 ## Mutationstest Abläufe (Qualitätstor Punkt 3)
 
-Qualitätstor Punkt 3 (13.12.2026, Bewertung geändert durch David am 14.12.2026). `tools/mutation-ablaeufe.js` baut Fehler in die Abläufe (Weitergabe, Klient-Blatt, Vorschau/Bescheid- und Pflege-Prüfung, Widerspruch, Fristen, Vorgänge) und prüft, ob die Ablauf-Tests sie finden. Workflow `mutation-ablaeufe.yml` (sonntags und auf Knopfdruck): **128 Fehler je Lauf** (Stichprobe, 4 Teile × 32), **bewertet wird die Gesamtquote des Laufs über alle Teile: mindestens 90 %** (Job „Gesamtquote“, Bericht `mutation-ablaeufe-gesamt.md`). Ein einzelner Teil entscheidet nicht (mit 32 Fehlern schwankt seine Quote stark); Teile liefern ihr Ergebnis als `mutation-ablaeufe-<n>.json`. Issue `pruefung-mutation-ablaeufe` bei Gesamtquote unter 90 % (oder rotem Zufallsreisen-/Grundregeln-Lauf), mit allen Überlebenden (Datei:Zeile). Abarbeiten: Ablauf-Tests für ganze Module (`test/test-kette-bild-*.js`, Bild je Schritt gegen geprüfte Referenz, `test/kette-bild/hilfe.js`) statt einzelner Nachzügler; gleichwertige Fehler mit Begründung in `tools/mutation-ablaeufe-gleichwertig.json`. Lokal: `tools/mutation-schnell.js` (Fehler direkt in dist, `MUT_STELLEN` = Liste von Überlebenden), `tools/abdeckung-ablaeufe.js` (nie ausgeführte Zeilen). Gesamtquote aus vorhandenen Teil-Ergebnissen: `MUT_GESAMT=<ordner> node tools/mutation-ablaeufe.js`. Katalog `qt-mutation-ablaeufe`; Einzelheiten `docs/PRUEFBIBLIOTHEK.md`.
+Qualitätstor Punkt 3 (13.12.2026, Bewertung geändert durch David am 14.12.2026). `tools/mutation-ablaeufe.js` baut Fehler in die Abläufe (Weitergabe, Klient-Blatt, Vorschau/Bescheid- und Pflege-Prüfung, Widerspruch, Fristen, Vorgänge) und prüft, ob die Ablauf-Tests sie finden. Workflow `mutation-ablaeufe.yml` (sonntags und auf Knopfdruck): **128 Fehler je Lauf** (Stichprobe, 8 Teile × 16), **bewertet wird die Gesamtquote des Laufs über alle Teile: mindestens 90 %** (Job „Gesamtquote“, Bericht `mutation-ablaeufe-gesamt.md`). Ein einzelner Teil entscheidet nicht (mit 16 Fehlern schwankt seine Quote stark); Teile liefern ihr Ergebnis als `mutation-ablaeufe-<n>.json`. Issue `pruefung-mutation-ablaeufe` bei Gesamtquote unter 90 % (oder rotem Zufallsreisen-/Grundregeln-Lauf), mit allen Überlebenden (Datei:Zeile). Abarbeiten: Ablauf-Tests für ganze Module (`test/test-kette-bild-*.js`, Bild je Schritt gegen geprüfte Referenz, `test/kette-bild/hilfe.js`) statt einzelner Nachzügler; gleichwertige Fehler mit Begründung in `tools/mutation-ablaeufe-gleichwertig.json`. Lokal: `tools/mutation-schnell.js` (Fehler direkt in dist, `MUT_STELLEN` = Liste von Überlebenden), `tools/abdeckung-ablaeufe.js` (nie ausgeführte Zeilen). Gesamtquote aus vorhandenen Teil-Ergebnissen: `MUT_GESAMT=<ordner> node tools/mutation-ablaeufe.js`. Katalog `qt-mutation-ablaeufe`; Einzelheiten `docs/PRUEFBIBLIOTHEK.md`.
 
 **Zweiter Satz „Anträge“ (27.12.2026):** `MUT_SATZ=antraege` baut Fehler in die Teile, die Anträge ausfüllen (Haushaltsakte, Fragen, Rechenteil je Antrag, PDF, Antrag ohne Vordruck). Eigene Jobs im selben Workflow, 200 Fehler je Lauf (8 Teile), eigene Gesamtquote mindestens 90 %. Je Datei laufen zuerst die schnellen Modultests, dann die Ketten des Antragswegs in der gebauten Start-Fassung. Die PDF-Tests brauchen `cd app && npm ci`, sonst überspringen sie. Auf einem Zweig startet eine Änderung an `tools/mutation-ablaeufe-auftrag.txt` den Lauf. Katalog `qt-mutation-antraege`.
+
+**Breite und Herkunft (28.12.2026):** `test/test-antrag-breite.js` vergleicht feste Zufallshaushalte je Antrag mit Prüfzahlen (`test/daten/antrag-breite.json`). Er zeigt, DASS sich etwas ändert. Bei Rot: `node test/test-antrag-breite.js <Einheit> --gegen <Commit davor>` zeigt die geänderten Zeilen; erst ansehen, dann `--neu`. `test/test-antrag-herkunft.js` prüft, ob der Eintrag RICHTIG ist: Jede Eingabe ist einmalig, Mensch, Sorte, Frage und Ja/Nein müssen passen. Schnelle Messung aller Fehler dieser Dateien: Workflow `mutation-breite.yml` (startet durch Änderung an `tools/mutation-breite-auftrag.txt`, 16 Teile), Überlebende je Teil als Artefakt.
+
+**Angaben-Abgleich (28.12.2026):** `test/test-angaben-abgleich.js` prüft jedes Paar „bekannte Leistung × Frage“ über alle Anträge, mit Zufallshaushalten und Gegenprobe. Regeln und Matrix: `docs/ANGABEN-ABGLEICH.md`.
 
 **Vollerhebung je Datei (Freigabe 15.12.2026):** Workflow `mutation-voll.yml` (nur auf Knopfdruck; Eingaben Datei und Zahl der Teile) prüft ALLE eingebauten Fehler einer Datei mit demselben Werkzeug (`MUT_DATEI`, gleiche Fehlerarten, Ablauf-Tests und Ausnahmeliste). Ergebnis: Quote der Datei und `ueberlebende.txt` (Artefakt `mutation-voll-<datei>`, je Zeile `datei:zeile:spalte`, nutzbar für `tools/mutation-schnell.js` mit `MUT_STELLEN`). Grund: Die Stichprobe von 128 Fehlern zieht jeden Lauf neue Stellen; gezielt erledigte Überlebende kommen selten wieder vor, die Quote zeigt so nur die Gesamtabdeckung (Läufe 14./15.12.2026: 76,6–86,7 %). Abarbeiten blockweise nach Funktion (Tests der ganzen Funktion, App-Code nur bei echten Fehlern).
 
@@ -732,11 +755,38 @@ Qualitätstor Punkt 3 (13.12.2026, Bewertung geändert durch David am 14.12.2026
 
 **Hängende Tests (19.12.2026):** `test/haenger.js` ist jedem Test vorgeschaltet (`tools/tests.js`, Mutationswerkzeuge). Endet ein Test, ohne ein Ergebnis zu melden, ist er rot; vorher galt er als grün, weil Node sich beim Warten auf ein nie kommendes Versprechen mit 0 beendet. Ein neuer Test muss deshalb am Ende ein Ergebnis ausgeben (z. B. „… bestanden“).
 
+## Klick-Ziele
+
+Auftrag David 27.12.2026: Jeder Klick führt dorthin, wo er soll. `test/test-klick-ziele.js` (Marke `[klick-ziele]`), Ablauf `klick-ziele.yml` (zwanzig Teile, bei Änderungen an der Oberfläche). Jeder verschiedene Knopf mindestens einmal, am Handy und am PC (David 28.12.2026); jede Antwort im Antrag und im Check: ausgewählt, weiter, „Zurück“ mit behaltener Antwort. Die Auswertung nennt „verschiedene Knöpfe / geklickt / nie geklickt“ und ist rot, wenn etwas ohne begründete Ausnahme (`ausnahmen` in der Tabelle) ungeklickt bleibt.
+
+| Datei | Inhalt |
+|---|---|
+| `test/daten/klick-ziele.json` | Zieltabelle: welches Ziel die Beschriftung verspricht (Seite, Überschrift, Adresse), Ziele der Suche, bekannte Funde mit Grund |
+| `test/klick-lagen.js` | Lagen: in welchem Zustand die App steht (leer, Antrag angefangen, drei Fälle …) |
+
+**Rot, was tun?** „ohne Eintrag“: neuer Knopf. Erst aus der Beschriftung aufschreiben, wohin er führen soll, dann in die Tabelle eintragen. „Ziel“, „Überschrift“, „Zurück“, „Suche“: Der Knopf führt woanders hin; App reparieren, nicht die Tabelle. „ohne Wirkung“: Knopf tut nichts.
+Lokal nur ein Stück: `node test/test-klick-ziele.js --lage check --breite 390 --zeit 200`, mit `KZ_LOG=1` jeder Klick einzeln; Suche allein: `--lage keine --suche 1`.
+
 ## Browser-Technik WebKit und Firefox
 
 Qualitätstor Punkt 7 (13.12.2026). `test/test-browser-engines.js` (Marke `[engines]`), Liste `test/listen/browser-engines.txt`, Workflow `browser-engines.yml` (Matrix webkit, firefox; bei Code-PRs als eigener Check, nicht Pflicht; sonntags; Issue `pruefung-engines` bei Rot auf main). Drei Teile: `seiten` (jede Seite der Seitenkarte, alle drei Fassungen: erreichbar, keine Fehler, nichts Kaputtes, kein seitliches Scrollen, kein Netz), `ablaeufe` (Check → Ergebnis → Antragsmappe → Brief „Text einfügen“ → Frist → Mein Ordner → „An meine Beratungsstelle geben“ → Beratungsmodus → Datei mit Code empfangen; Pflege-Datei nimmt die Vollversion an), `e2e` (e2e-rundgang, -briefe, -pflege, -variante-kinder mit `BROWSER=…`). Befund abarbeiten: lokal `npx playwright install webkit firefox`, dann `BROWSER=webkit node test/test-browser-engines.js --teil ablaeufe`; Werkzeug-Effekt (Zeitablauf) oder echter Engine-Unterschied? Echte Funde in `src/` beheben, Test bleibt.
 
 **Erster Lauf (13.12.2026, lokal):** WebKit alle drei Teile grün (172 Seiten); Firefox Seiten und Abläufe grün, `e2e-rundgang` rot: zwei Klicks im selben Augenblick („Start“ und gleich „Leistungs-Check“) – Firefox meldet den Verlaufsschritt von „Start“ (`history.go`, `src/navigation.js`) erst danach und führt zurück auf Start. Ab 30 ms Abstand (Menschen) nicht nachstellbar: Werkzeug-Effekt, im Test 80 ms Abstand.
+
+## Liefer-Test (die fertige Datei wie ein Mensch benutzen)
+
+Liefer-Tor L3 bis L5 und L7 (David 27.12.2026, `docs/ABGABE-PRUEFUNG.md`). Katalog `be-liefer-reisen` und `be-liefer-selbstprobe`.
+
+| Was | Wo |
+|---|---|
+| Workflow | `.github/workflows/liefer-test.yml`: bei jeder Änderung an App-Dateien auf `main` und den Arbeitszweigen, sonntags 02:37 UTC, von Hand (mit Commit der zuletzt gelieferten Datei). Ein neuer Lauf bricht den alten desselben Zweigs ab |
+| Werkzeug | `tools/liefer-test.js` (Reisen in `tools/liefer/reisen.js`, erfundene Personen in `tools/liefer/personen.js`) |
+| Rot | jeder ernste Fund, jede Frage, die der Test nicht kennt, und jede bekannte Schwäche, die die Selbstprobe nicht sieht |
+| Befund abarbeiten | Zusammenfassung des Laufs lesen (Reise, letzte Klicks, Bild im Artefakt); Fehler in der App beheben oder neue Frage in `personen.js` beantworten |
+| Reisen | Anträge bis zur PDF (`allein`, `paar`, `rente`), `pause`, `zahlen`, `person`, `update`, `zurueck`, `sprache` (alle Sprachen), `bescheid` (Kürzungen, richtiger Bescheid ohne erfundenen Grund, Frist, Widerspruch, Ordner), `gutachten`, Beratung (`beratung`, `rueckweg`, `zweifaelle`, `weitergabe`, `abschluss`). In jeder Reise auf jeder Seite: kein kaputter Text, nirgends eine PIN der App |
+| Selbstprobe | jede Reise muss an einem eingebauten Fehler rot werden: `test/daten/liefer-fehler.json`, `node tools/liefer/selbstprobe.js` |
+| Zweitprüfung ohne SoLo | alle Eingaben je Person und die Adressen der Vordrucke: `test/daten/liefer-personen/` |
+| Fertige PDF | erwartete Einträge je Person in `test/daten/liefer-pdf/`; neu schreiben mit `LIEFER_PDF_NEU=1`, dann jede Zeile gegen die Person prüfen. Amtliche PDFs kommen nie ins Repo oder ins Artefakt |
 
 ## Layout-Wächter
 

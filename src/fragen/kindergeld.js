@@ -4,7 +4,7 @@
 // Zusätze zur Form: liste mit max 1 = ein zusammengehöriger Satz Angaben; Unterfrage frei: true = darf leer bleiben; gruende auch als function (k).
 var FragenKindergeld = (function () {
   'use strict';
-  /* global Akte, PersonenStand, KindergeldAntrag */
+  /* global Akte, PersonenStand, KindergeldAntrag, KindergeldWeitereFragen */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('../akte.js') : null; };
   var modul = function () { return typeof KindergeldAntrag !== 'undefined' ? KindergeldAntrag : node ? require('../kindergeld-antrag.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
@@ -59,7 +59,8 @@ var FragenKindergeld = (function () {
     anderer: { art: 'liste', max: 1, text: function (k) { return (/^(enkel|pflege)$/.test((k.p.kg || {}).zuMir) ? 'Was weißt du über einen Elternteil von ' : 'Was weißt du über den anderen Elternteil von ') + kind(k) + '?'; }, hilfe: 'Der Vordruck braucht diese Angaben in jedem Fall. Trage ein, was du weißt.',
       felder: {
         lage: { art: 'wahl', text: 'Was trifft zu?', wahl: function (k) { return [['angaben', 'Ich kenne die Person'], ['verstorben', 'Die Person ist verstorben'], ['unbekannt', 'Die Person ist unbekannt', 'Auch, wenn die Vaterschaft nicht festgestellt ist']].concat((k.p.kg || {}).zuMir === 'adoptiv' ? [['keine', 'Ich habe das Kind allein adoptiert']] : []); } },
-        vor: { art: 'text', text: 'Wie heißt die Person mit Vornamen?', wenn: bekannt, frei: true }, nach: { art: 'text', text: 'Wie heißt die Person mit Nachnamen?', wenn: bekannt, frei: true },
+        // Ein Name genügt (src/kindergeld-antrag.js): „(freiwillig)“ steht erst am zweiten, wenn der andere da ist; bei „verstorben“ sind beide freiwillig
+        vor: { art: 'text', text: 'Wie heißt die Person mit Vornamen?', wenn: bekannt, frei: function (k) { return einNameDa(k, 'nach'); } }, nach: { art: 'text', text: 'Wie heißt die Person mit Nachnamen?', wenn: bekannt, frei: function (k) { return einNameDa(k, 'vor'); } },
         zu: { art: 'wahl', text: function (k) { return 'Was ist ' + kind(k) + ' für diese Person?'; }, wenn: bekannt, wahl: [['leiblich', 'Leibliches Kind'], ['adoptiv', 'Adoptivkind'], ['stief', 'Stiefkind'], ['pflege', 'Pflegekind'], ['enkel', 'Enkelkind']] },
         geb: { art: 'datum', text: 'Wann ist die Person geboren?', wenn: bekannt, frei: true }, staat: { art: 'text', text: 'Welche Staatsangehörigkeit hat oder hatte die Person?', wenn: bekannt, frei: true },
         anschrift: { art: 'text', text: 'Was ist die letzte Anschrift, die du kennst?', hilfe: 'Straße, Hausnummer, Postleitzahl und Ort. Im Ausland auch das Land.', wenn: bekannt, frei: true }
@@ -78,10 +79,13 @@ var FragenKindergeld = (function () {
     stelleAusland: jaNein('stelleAusland', 'Hast du in den letzten 5 Jahren in Deutschland für einen anderen Staat gearbeitet oder zu den NATO-Streitkräften gehört?', 'Hat jemand von euch in den letzten 5 Jahren in Deutschland für einen anderen Staat gearbeitet oder zu den NATO-Streitkräften gehört?', 'Zum Beispiel in einer Botschaft oder einem Konsulat.'),
     entsandt: jaNein('entsandt', 'Hast du in den letzten 5 Jahren in Deutschland im Auftrag eines Arbeitgebers mit Sitz im Ausland gearbeitet?', 'Hat jemand von euch in den letzten 5 Jahren in Deutschland im Auftrag eines Arbeitgebers mit Sitz im Ausland gearbeitet?', 'Zum Beispiel von der Firma hierher geschickt.')
   };
+  // Pflegekind (KG 12a) und Anlage EU: src/kindergeld-weitere-fragen.js
+  var WF = (typeof KindergeldWeitereFragen !== 'undefined' ? KindergeldWeitereFragen : node ? require('../kindergeld-weitere-fragen.js') : null).teil({ kind: kind, txt: txt }); Object.assign(fragen, WF.fragen);
+  function einNameDa(k, f) { return k.eintrag.lage !== 'angaben' || !!txt(k.eintrag[f]); }
   function bekannt(k) { return /^(angaben|verstorben)$/.test(k.eintrag.lage); }
 
   // Feldschlüssel → Bezeichnung für „zu lang“ und „kein Feld“
-  var FELD = { nach: 'Nachname', vor: 'Vorname', gebort: 'Geburtsort', anschrift: 'Anschrift', staat: 'Staatsangehörigkeit', tel: 'Telefonnummer', kontoName: 'Name zum Konto', antragName: 'dein Name', p_nach: 'Nachname der Partnerin oder des Partners', p_vor: 'Vorname der Partnerin oder des Partners', p_staat: 'Staatsangehörigkeit der Partnerin oder des Partners', o_nach: 'Nachname des anderen Elternteils', o_vor: 'Vorname des anderen Elternteils', o_anschrift: 'Anschrift des anderen Elternteils', o_staat: 'Staatsangehörigkeit des anderen Elternteils' };
+  var FELD = { nach: 'Nachname', vor: 'Vorname', gebort: 'Geburtsort', anschrift: 'Anschrift', staat: 'Staatsangehörigkeit', tel: 'Telefonnummer', kontoName: 'Name zum Konto', antragName: 'dein Name', p_nach: 'Nachname der Partnerin oder des Partners', p_vor: 'Vorname der Partnerin oder des Partners', p_staat: 'Staatsangehörigkeit der Partnerin oder des Partners', o_nach: 'Nachname des anderen Elternteils', o_vor: 'Vorname des anderen Elternteils', o_anschrift: 'Anschrift des anderen Elternteils', o_staat: 'Staatsangehörigkeit des anderen Elternteils' }; Object.assign(FELD, WF.feld);
   function feld(rest) { return FELD[rest] || (/^[kz]\dvor$/.test(rest) ? 'Name eines weiteren Kindes' : 'eine Angabe'); }
 
   function wert(k) { return txt((k || {}).wert) ? ' (' + txt(k.wert) + ')' : ''; } // k.wert setzt der Bildschirm ein, wenn er ihn kennt
@@ -90,12 +94,12 @@ var FragenKindergeld = (function () {
     antrag: 'kindergeld', name: 'Kindergeld', kurz: 'Monatliches Geld für dein Kind, egal wie viel du verdienst.', modul: modul, laender: null,
     seiten: {
       haushalt: { titel: 'Kinder', hilfe: '' },
-      kgKinder: { titel: 'Zu diesem Kind', hilfe: '' }, kgFragen: { titel: 'Arbeit und Geld der Eltern', hilfe: 'Die Familienkasse fragt das bei jedem Kind.' }
+      kgKinder: { titel: 'Zu diesem Kind', hilfe: '' }, kgFragen: { titel: 'Arbeit und Geld der Eltern', hilfe: 'Die Familienkasse fragt das bei jedem Kind.' }, kgPflege: WF.seiten.kgPflege, kgEu: WF.seiten.kgEu
     },
     fragen: fragen,
-    hand: {
+    hand: Object.assign({}, WF.hand, { keinWohnsitz: 'Du hast zurzeit keine feste Wohnung. Kläre mit der Stelle, wie sie dich erreicht.',
       titel: 'Akademischer Titel, zum Beispiel Dr. (nur wenn vorhanden)', kindergeldnummer: 'Deine Kindergeldnummer (nur wenn du schon eine hast)', unterschrift: 'Datum und Unterschrift', unterschriftPartner: 'Datum und Unterschrift der Partnerin oder des Partners', anschriftPartner: 'Punkt 2: Anschrift der Partnerin oder des Partners, nur wenn sie anders ist als deine',
-      steuer: 'Steuer-Identifikationsnummer (11 Ziffern, steht zum Beispiel im Steuerbescheid)', geschlecht: 'Geschlecht', geburtsname: 'Geburtsname, wenn er anders ist als der Nachname', bank: 'Name der Bank', konto: 'IBAN des Kontos für das Kindergeld',
+      steuer: 'Steuer-Identifikationsnummer (11 Ziffern, steht zum Beispiel im Steuerbescheid)', geschlecht: 'Geschlecht', geburtsname: 'Geburtsname, wenn er anders ist als der Nachname', fruehereEhe: 'Familienname aus einer früheren Ehe, wenn es einen gibt', bank: 'Name der Bank', konto: 'IBAN des Kontos für das Kindergeld',
       bescheidAnAndere: 'Punkt 4: nur ausfüllen, wenn eine andere Person den Bescheid bekommen soll', ehepartner: 'Punkt 2: Angaben zu der Person, mit der du verheiratet oder verpartnert bist', familienstandSeit: 'Beim Familienstand das Datum bei „seit“',
       kindergeldnummerKinder: 'Kindergeldnummer bei den Kindern, für die du schon Kindergeld bekommst', kinderAusserhalb: 'Punkt 6: Hast du weitere eigene Kinder, die nicht bei dir leben und für die jemand anderes Kindergeld bekommt? Trage sie dort ein', pflegekindPruefen: 'Punkt 6: Für ein Pflegekind bekommt jemand anderes Kindergeld. Frage bei der Familienkasse, ob du es dort eintragen sollst', werBezieht: 'Bei den Kindern, für die jemand anderes Kindergeld bekommt: Name der Person und ihre Kindergeldnummer', mehrKinder: 'Mehr als fünf Kinder in einer Liste: Schreibe sie auf ein Extrablatt',
       staatEuOderTitel: 'Bei Staatsangehörigkeit eines EU- oder EWR-Staates: „Anlage EU“ ausfüllen. Außerhalb von EU, EWR und Schweiz: Aufenthaltstitel als Kopie beilegen',
@@ -105,8 +109,8 @@ var FragenKindergeld = (function () {
       'zu:dienst': 'Punkt 5: Name und Geburtsdatum der Person im öffentlichen Dienst', 'zu:auslandGeld': 'Punkt 6: wer das Geld bekommen hat, Art, Höhe, Zeitraum und Stelle', 'zu:ausland': 'Punkt 7: wer gearbeitet hat, Zeitraum, Arbeitgeber mit Anschrift und Ort',
       anlageAusland: 'Zusätzlich die „Anlage Ausland“ der Familienkasse ausfüllen', weiterePerson: 'Es gibt noch einen weiteren Elternteil, die Zeile reicht nur für eine Person: Schreibe die Angaben auf ein Extrablatt', annahmebeschluss: 'Bei einem Adoptivkind: Beschluss des Familiengerichts über die Adoption beilegen',
       'zuLang:': function (rest, k) { return 'Zu lang für das Feld, bitte klein von Hand eintragen: ' + feld(rest) + wert(k); }, 'feld:': function (rest, k) { return 'Bitte selbst eintragen: ' + feld(rest) + wert(k); }
-    },
-    gruende: { widerspruch: function (k) { return (k.x || {}).id === 'personGewechselt' ? 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.' : 'Bisher steht bei keinem Kind, dass du Kindergeld beantragen möchtest. Ohne Kind gibt es keinen Antrag.'; } },
+    }),
+    gruende: { veraltet: 'Diese Angaben sind aus einem früheren Monat.', widerspruch: function (k) { return WF.gruende[(k.x || {}).id] ? WF.gruende[k.x.id] : (k.x || {}).id === 'personGewechselt' ? 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.' : 'Bisher steht bei keinem Kind, dass du Kindergeld beantragen möchtest. Ohne Kind gibt es keinen Antrag.'; } },
     lauf: function (a) { A().kennungen(a); modul().aufraeumen(a); } // neue Partnerin, neuer Partner, anderes Kind auf derselben Karte: alte Antworten weg
   };
 })();

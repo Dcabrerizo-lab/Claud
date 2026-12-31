@@ -24,6 +24,7 @@ async function app(check, p, werte, nach) {
   k('goBriefe'); if (s.$('elPasteBox').hidden) k('elPaste');
   const text = B[ART[p]](werte).split(B.DATUM.de).join(dat.split('-').reverse().join('.')); s.$('elText').value = text; k('elLesen'); k('elJa');
   const u = s.$(p + '-erk-unten'); if (u && !u.hidden) k(p + '-erk-ok');
+  if (p === 'kz') { const m = s.$('kz-b-jahre'); m.value = 'beide'; m.dispatchEvent(new s.w.Event('input', { bubbles: true })); m.dispatchEvent(new s.w.Event('change', { bubbles: true })); } // Monate liest SoLo nicht, die Person wählt sie ([kiz-monate])
   if (nach) nach(s);
   if (nach && nach.zweimal) { const t = s.$('elText').value || text; k('goBriefe'); if (s.$('elPasteBox').hidden) k('elPaste'); s.$('elText').value = t; k('elLesen'); k('elJa'); const v = s.$(p + '-erk-unten'); if (v && !v.hidden) k(p + '-erk-ok'); }
   const c = s.$(p + '-ungepr-ok'); if (c && !c.checked) { c.checked = true; K.fire(s, c, 'change'); }

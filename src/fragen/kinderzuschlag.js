@@ -4,7 +4,7 @@
 // Zusätze zur Form: liste mit max 1 = ein zusammengehöriger Satz Angaben; gruende auch als function (k); bei „widerspruch“ nennt aendern: [Kürzel], was außer der Frage selbst falsch sein kann.
 var FragenKinderzuschlag = (function () {
   'use strict';
-  /* global Akte, PersonenStand, KinderzuschlagAntrag */
+  /* global Akte, PersonenStand, KinderzuschlagAntrag, KizWeitereFragen */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('../akte.js') : null; };
   var modul = function () { return typeof KinderzuschlagAntrag !== 'undefined' ? KinderzuschlagAntrag : node ? require('../kinderzuschlag-antrag.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
@@ -160,7 +160,7 @@ var FragenKinderzuschlag = (function () {
     verhPartner: feld('verhPartner', { art: 'text', text: function (k) { return 'Wie ist ' + name(k) + ' mit ' + pName(k.a) + ' verwandt?'; }, hilfe: 'Zum Beispiel: Schwiegermutter, Schwager oder nicht verwandt.' })
   };
   fragen.wenigUnterhalt.text = function (k) { var g = modul().unterhaltGrenze(k.p || {}, k.tag); return (partner(k.a) ? 'Bekommt ihr für ' : 'Bekommst du für ') + name(k) + ' weniger als ' + (g || 394) + ' Euro Unterhalt im Monat?'; };
-  fragen.wenigUnterhalt.hilfe = 'Wenn ja, will die Familienkasse einen weiteren Vordruck. Möglicherweise gibt es dann Unterhaltsvorschuss vom Jugendamt.';
+  fragen.wenigUnterhalt.hilfe = 'Wenn ja, will die Familienkasse einen weiteren Vordruck, den SoLo mit ausfüllt. Möglicherweise gibt es Unterhaltsvorschuss vom Jugendamt.';
   // Anlage AnA Punkt 3 (Auto oder Motorrad „mit einem Verkaufswert über 15.000 Euro“ steht wörtlich dort); „mehr als“ nach § 6a Abs. 3 BKGG („übersteigt“). 55.000 Euro bei 2 Personen, 70.000 bei 3, je weitere 15.000. Wer genau zählt, ist nur klar, wenn für alle Kinder Kinderzuschlag beantragt wird
   fragen.vermoegen.text = function (k) {
     var l = kinder(k.a), klar = l.length && l.every(function (x) { var n = A().alter(x.p.geb, k.tag); return kz(x.p).status === 'beantragen' && n !== null && n < 25; }) && !(k.a.personen || []).some(function (p, i) { return i && p.rolle !== 'kind' && p.rolle !== 'partner'; }), n = 1 + (partner(k.a) ? 1 : 0) + l.length;
@@ -200,13 +200,17 @@ var FragenKinderzuschlag = (function () {
     alles(k, function (z, i, kk) { var t = antwort(kk, z[0]); if (t) aus.push([(i == null ? '' : (i ? txt(kk.p.vor) || 'Weitere Person' : 'Du') + ': ') + z[2], t]); }); return aus;
   }
 
+  // Anlagen KiZ 5c (Unterhalt) und KiZ 6 (Vermögen): src/kiz-weitere-fragen.js
+  var WF = (typeof KizWeitereFragen !== 'undefined' ? KizWeitereFragen : node ? require('../kiz-weitere-fragen.js') : null).teil({ modul: modul, name: name, txt: txt, partner: partner, alter: function (g, tag) { return A().alter(g, tag); } });
+  Object.assign(fragen, WF.fragen);
+
   // Alte Antwort als Satz im Grund: nichts wird vorbelegt, aber man sieht, was man zuletzt gesagt hat
   function frueherText(k, id) { var o = kz(k.p || k.a), alt = o.alt || {}, a = k.a, kk = k, t; if (alt[id] !== undefined) { a = JSON.parse(JSON.stringify(k.a)); kk = { a: a, tag: k.tag, i: k.i, p: k.p ? a.personen[k.i] : null, x: k.x }; ((kk.p || a).kiz = (kk.p || a).kiz || {})[id] = alt[id]; } t = antwort(kk, id); return t ? ' Deine letzte Antwort: ' + t + '.' : ''; }
 
   // Texte „von Hand“: Stellt die zweite Person den Antrag, ist im Vordruck sie gemeint; {n} = ihr Name
   function von(ohne, mit) { return function (rest, k) { return k && k.a && steller(k.a) ? mit.replace(/\{n\}/g, pName(k.a)) : ohne; }; }
-  var FELD = { kopf: 'dein Name', name: 'Name', frueher: 'früherer Nachname', anschrift: 'Anschrift', staat: 'Staatsangehörigkeit', tel: 'Telefonnummer', inhaber: 'Name zum Konto', p_name: 'Name der Partnerin oder des Partners', p_staat: 'Staatsangehörigkeit der Partnerin oder des Partners', ferienZeit: 'Zeitraum des Ferienjobs', km: 'Kilometer zur Arbeit', i_km: 'Kilometer zur Arbeit', p_km: 'Kilometer zur Arbeit' };
-  function feldName(r) { return FELD[r] || (/^k\dname$/.test(r) ? 'Name eines Kindes' : /^a\d/.test(r) ? 'Punkt 5: Kind, das nicht ständig bei dir ist' : /^z\d/.test(r) ? 'Punkt 6: Kind, das zeitweise bei dir ist' : /^w\d/.test(r) ? 'Punkt 7: weitere Person im Haushalt' : 'eine Angabe'); }
+  var FELD = { kopf: 'dein Name', name: 'Name', frueher: 'früherer Nachname', anschrift: 'Anschrift', staat: 'Staatsangehörigkeit', tel: 'Telefonnummer', inhaber: 'Name zum Konto', p_name: 'Name der Partnerin oder des Partners', p_staat: 'Staatsangehörigkeit der Partnerin oder des Partners', ferienZeit: 'Zeitraum des Ferienjobs', km: 'Kilometer zur Arbeit', i_km: 'Kilometer zur Arbeit', p_km: 'Kilometer zur Arbeit' }; Object.assign(FELD, WF.feld);
+  function feldName(r) { return FELD[r] || (/^r\dname$/.test(r) ? 'Punkt 2: Name' : /^s\dwas$/.test(r) ? 'Punkt 3: sonstiges Vermögen' : '') || (/^k\dname$/.test(r) ? 'Name eines Kindes' : /^a\d/.test(r) ? 'Punkt 5: Kind, das nicht ständig bei dir ist' : /^z\d/.test(r) ? 'Punkt 6: Kind, das zeitweise bei dir ist' : /^w\d/.test(r) ? 'Punkt 7: weitere Person im Haushalt' : 'eine Angabe'); }
 
   function wert(k) { return txt((k || {}).wert) ? ' (' + txt(k.wert) + ')' : ''; } // k.wert setzt der Bildschirm ein, wenn er ihn kennt
 
@@ -217,28 +221,29 @@ var FragenKinderzuschlag = (function () {
     seiten: {
       kizStart: { titel: 'Zum Antrag', hilfe: '' }, kizPerson: { titel: 'Weitere Angaben', hilfe: '' },
       kizKinder: { titel: 'Zu diesem Kind', hilfe: '' }, kizAndere: { titel: 'Wer wohnt noch bei dir?', hilfe: '' }, kizKind: { titel: 'Lage des Kindes', hilfe: '' }, kizEinnahmen: { titel: 'Einnahmen', hilfe: 'Es geht nur um die Art. Die Beträge stehen in den Nachweisen.' }, kizAusgaben: { titel: 'Ausgaben', hilfe: 'Es geht nur um die Art. Die Beträge stehen in den Nachweisen.' },
-      kizWohnen: { titel: 'Nachweise zur Wohnung', hilfe: '' }, kizVermoegen: { titel: 'Vermögen', hilfe: '' }, kizMehrbedarf: { titel: 'Mehrbedarf', hilfe: '' }
+      kizWohnen: { titel: 'Nachweise zur Wohnung', hilfe: '' }, kizVermoegen: { titel: 'Vermögen', hilfe: '' }, kizMehrbedarf: { titel: 'Mehrbedarf', hilfe: '' }, kizVermoegenMehr: WF.seiten.kizVermoegenMehr, kizUnterhalt: WF.seiten.kizUnterhalt
     },
     fragen: fragen,
     ende: { kgAn: '' }, // kein Ende: Bekommt die andere Person das Kindergeld, stellt sie den Antrag (Frage kgAn ohne Person)
-    hand: {
+    hand: Object.assign({}, WF.hand, { keinWohnsitz: 'Du hast zurzeit keine feste Wohnung. Kläre mit der Stelle, wie sie dich erreicht.',
       unterschrift: von('Datum und Unterschrift', 'Datum und Unterschrift von {n}'), unterschriftPartner: von('Unterschrift der Partnerin oder des Partners', 'Deine Unterschrift als zweite Person'), datum: 'Datum des Antrags', kindergeldnummer: von('Deine Kindergeldnummer (steht im Kindergeldbescheid und auf dem Kontoauszug)', 'Kindergeldnummer von {n} (steht im Kindergeldbescheid und auf dem Kontoauszug)'), kindergeldnummerPartner: von('Kindergeldnummer der Partnerin oder des Partners', 'Deine Kindergeldnummer'),
       titel: 'Akademischer Titel, zum Beispiel Dr. (nur wenn vorhanden)', geschlecht: von('Geschlecht', 'Geschlecht von {n}'), telefon: 'Telefonnummer für Rückfragen', telefonSteller: von('Telefonnummer für Rückfragen', 'Telefonnummer von {n} für Rückfragen'), bic: 'BIC der Bank', konto: von('Kontoverbindung: am besten das Konto, auf das auch das Kindergeld kommt', 'Kontoverbindung von {n}: am besten das Konto, auf das auch das Kindergeld kommt'), kontoPartner: 'Konto der zweiten Person. Nur nötig, wenn die Familienkasse nicht das Konto vom Kindergeld nehmen soll',
-      familienstandSeit: 'Beim Familienstand das Datum bei „seit“', kurzantrag: 'Hat sich in den letzten 6 Monaten bei Familie und Einkommen nichts Wesentliches geändert? Dann reicht möglicherweise der kürzere „Kurzantrag“ der Familienkasse',
+      familienstandSeit: 'Beim Familienstand das Datum bei „seit“', kurzantrag: 'Hat sich in den letzten 6 Monaten bei Familie und Einkommen nichts Wesentliches geändert? Dann reicht möglicherweise der kürzere „Kurzantrag“ der Familienkasse. SoLo füllt ihn unter „Antrag ausfüllen“ aus',
       mehrKinder: 'Mehr als sechs Kinder: Schreibe sie auf ein Extrablatt (Punkt 4)', mehrAbwesend: 'Mehr als drei Kinder, die nicht ständig bei dir sind: Schreibe sie auf ein Extrablatt (Punkt 5)', mehrZeitweise: 'Mehr als drei Kinder, die zeitweise bei dir sind: Schreibe sie auf ein Extrablatt (Punkt 6)', mehrPersonen: 'Mehr als vier weitere Personen im Haushalt: Schreibe sie auf ein Extrablatt (Punkt 7)',
       kindAnders: 'Bei einem Kind passt keine der Möglichkeiten. Trage dieses Kind selbst ein. Lebt es zeitweise in deinem Haushalt und ist unter 25, kann auch eine „Anlage Kind“ nötig sein', anderePerson: 'In der Wohnung leben noch Personen, die hier nicht erfasst sind: Trage sie unter Punkt 7 ein',
       'aufenthaltstitel:nichtEU': 'Nur ohne Staatsangehörigkeit eines EU- oder EWR-Staates oder der Schweiz: Aufenthaltstitel als Kopie beilegen (nicht nötig, wenn die Familienkasse ihn schon hat)', 'zu:wohnen': 'Punkt 2: Angaben zur Wohnung. Frage bei der Familienkasse, welche Nachweise sie braucht',
-      'anlage:vermoegen': 'Zusätzlich die „Anlage zum erheblichen Vermögen“ ausfüllen', 'anlage:selbst': 'Zusätzlich die „Anlage zum Einkommen aus selbständiger Tätigkeit“ ausfüllen', 'anlage:kiz7': 'Nur bei teurer Ernährung wegen einer Krankheit: Vordruck KiZ 7 mit ärztlicher Bescheinigung', 'anlage:unterhalt': 'Zusätzlich die „Anlage zu Unterhalt und Unterhaltsvorschuss“ ausfüllen',
+      'anlage:selbst': 'Zusätzlich die „Anlage zum Einkommen aus selbständiger Tätigkeit“ ausfüllen', 'anlage:kiz7': 'Nur bei teurer Ernährung wegen einer Krankheit: Vordruck KiZ 7 mit ärztlicher Bescheinigung', 'anlage:unterhalt': 'Zusätzlich die „Anlage zu Unterhalt und Unterhaltsvorschuss“ ausfüllen',
       'nachweis:mehrbedarf': 'Nachweis über den Mehrbedarf beilegen, zum Beispiel Mutterpass oder Schwerbehindertenausweis. Nur alleinerziehend: kein Nachweis nötig', 'nachweis:person': 'Nachweis über Ausbildung, stationäre Einrichtung oder das Geld aus dem Ausland beilegen', 'nachweis:lohn': 'Lohn- oder Gehaltsabrechnungen der 6 Monate besorgen und das Kästchen dazu selbst ankreuzen. Fehlendes kannst du nachreichen', auslandKlaeren: 'Du wohnst im Ausland: Bitte bei der Familienkasse klären, ob Kinderzuschlag möglich ist', 'nachweis:lage': 'Nachweis über Schule, Studium, Wohnheim oder stationäre Einrichtung des Kindes beilegen',
       verwandtschaft: 'Punkt 1 der Anlage Kind: Der Vordruck hat nur Kästchen für leibliche Kinder und Stiefkinder. Schreibe das Verhältnis dazu, zum Beispiel Adoptivkind', 'pruefen:unterhalt': 'Frage bei der Familienkasse, ob du die „Anlage zu Unterhalt und Unterhaltsvorschuss“ brauchst',
       'zuLang:': function (rest, k) { return 'Zu lang für das Feld, bitte klein von Hand eintragen: ' + feldName(rest) + wert(k); }, 'feld:': function (rest, k) { return 'Bitte selbst eintragen: ' + feldName(rest) + wert(k); }
-    },
+    }),
     gruende: {
       hinweis: 'Für Pflegekinder und Enkelkinder gibt es in der Regel keinen Kinderzuschlag. Frag die Familienkasse, bevor du den Antrag stellst. Du kannst hier trotzdem weitermachen.', // § 6a Abs. 1 BKGG nennt nur Haushalt, Alter, unverheiratet und Kindergeld: kein harter Abbruch (Rechtsprüfung 25.12.2026)
-      veraltet: function (k) { var id = (k.x || {}).id; return id === 'stand' ? 'Der Antrag fragt nach deiner Lage jetzt. Deine Antworten sind aus einem früheren Monat.' : id === 'belege' ? 'Deine Antwort ist aus einem früheren Monat. Schau kurz, ob sie noch stimmt.' : id === 'wenigUnterhalt' ? 'Der Betrag im Vordruck hat sich geändert, zum Beispiel durch das Alter. Deine letzte Antwort galt für ' + (kz(k.p).wenigGrenze || 'einen anderen Betrag') + (kz(k.p).wenigGrenze ? ' Euro.' : '.') : 'Es zählen jetzt andere 6 Monate.' + frueherText(k, id); },
+      veraltet: function (k) { var id = (k.x || {}).id; return id === 'stand' ? 'Der Antrag fragt nach deiner Lage jetzt. Deine Antworten sind aus einem früheren Monat.' : /^(uh|vm)/.test(id) ? 'Deine Antwort ist aus einem früheren Monat. Bitte antworte noch einmal.' : id === 'belege' ? 'Deine Antwort ist aus einem früheren Monat. Schau kurz, ob sie noch stimmt.' : id === 'wenigUnterhalt' ? 'Der Betrag im Vordruck hat sich geändert, zum Beispiel durch das Alter. Deine letzte Antwort galt für ' + (kz(k.p).wenigGrenze || 'einen anderen Betrag') + (kz(k.p).wenigGrenze ? ' Euro.' : '.') : 'Es zählen jetzt andere 6 Monate.' + frueherText(k, id); },
       vergangen: 'Dieser Termin ist mehr als 3 Wochen vorbei. Ist das Baby da, ändere die Antwort zur Schwangerschaft und trage das Kind ein.',
       widerspruch: function (k) {
         var id = (k.x || {}).id, p = k.p;
+        if (WF.gruende[id]) return WF.gruende[id];
         if (id === 'personGewechselt') return 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.';
         if (id === 'status' && !p) return 'Bisher steht bei keinem Kind, dass du Kinderzuschlag beantragen möchtest. Ohne Kind gibt es keinen Antrag.';
         if (id === 'status') return A().alter(p.geb, k.tag) >= 25 ? 'Ab 25 gibt es für ein Kind keinen Kinderzuschlag mehr.' : /^(verheiratet|eingetragen|getrennt)$/.test(p.familienstand) || (kz(p).lage || []).indexOf('verheiratet') >= 0 ? 'Für ein verheiratetes Kind gibt es keinen Kinderzuschlag.' : 'Für ein verheiratetes Kind gibt es keinen Kinderzuschlag.';

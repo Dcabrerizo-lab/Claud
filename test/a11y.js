@@ -1,4 +1,5 @@
 // Barrierefreiheit (axe-core, WCAG 2.2 AA + Best Practice; Tippflächen mind. 44 px nach Apple/Google): Startseite, Brief prüfen, ausführliche Version (leer, mit Beispiel, Arabisch), Antragsmappe, einfache Version
+require('./pruefung-frei.js').an(); // prüft auch die Bescheid-Prüfung; Ansicht ohne Prüfung: test/test-ohne-bescheid.js
 const menueKlick = require('./menue-klick.js');
 const { kachel } = require('./brief-wahl.js');
 const { chromium } = require('playwright');
@@ -31,7 +32,9 @@ const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'dist', 
     // Ergebnisseite (#63): Textlink zurück in den Leistungs-Check, dort öffnet sich die Pflege-Karte; Erklärseite über deren Link
     await p.click('#pflegeAssist .pa-links button:has-text("Zurück zum Leistungs-Check")'); await p.evaluate(() => { localStorage.removeItem('lotse.pflegecheck'); });
     await p.evaluate(() => document.querySelector('#c-pflege .pi-link').click()); await pruefe('Erklärseite Pflege'); await p.click('#piZurueck');
-    await p.evaluate(() => document.getElementById('p1').click());
+    // Der Rückweg stellt die alte Stelle der Seite nach 60 ms her (src/app.js ergebnisStelle). Gemessen wird von oben, sonst liegt je nach Zeitpunkt ein Feld halb unter der festen Leiste
+    await p.waitForTimeout(150); // testguete: ok wartet auf den festen Zeitgeber des Rückwegs
+    await p.evaluate(() => { document.getElementById('p1').click(); window.scrollTo(0, 0); });
     await pruefe('Beispiel 1 mit Ergebnis');
     await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, 'ar'); await pruefe('Arabisch'); await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, 'de');
     await p.click('#mappeMake'); await pruefe('Antragsmappe'); await p.click('#mappeClose');

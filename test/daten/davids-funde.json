@@ -1,0 +1,50 @@
+{
+ "hinweis": "Liefer-Tor L7: Fehler, die in einer an David gelieferten Fassung waren, mit Nachstellung. Neuer Fund: hier eintragen, eine Reise in tools/liefer/reisen.js ergänzen, erst dann beheben. Keine persönlichen Daten. gemeldet: „David“ nur, wenn es belegt ist, sonst die Quelle. nachgestellt: Reise in tools/liefer/reisen.js oder „offen“.",
+ "funde": [
+  {
+   "id": "weitermachen-leer",
+   "datum": "2026-12-27",
+   "gemeldet": "Durchgang zur PC-Fassung nach Davids Hinweis auf Fehler",
+   "was": "Antrag angefangen, „Später weitermachen“, neu geöffnet: Man landete woanders, zum Teil im leeren Ordner",
+   "fehlerart": "Rückkehr an die falsche Stelle",
+   "beleg": "Commit 5a4b86a3c",
+   "nachgestellt": "pause"
+  },
+  {
+   "id": "zahl-der-hilfen",
+   "datum": "2026-12-27",
+   "gemeldet": "Durchgang zur PC-Fassung nach Davids Hinweis auf Fehler",
+   "was": "Ergebnis nennt 7 mögliche Hilfen, Startseite und Ordner 8",
+   "fehlerart": "Gleiche Angabe an zwei Stellen verschieden",
+   "beleg": "Commit c43bf99c2, test/test-pc-handy-funde.js; Beratung am PC („Was möglich ist“): test/test-bescheid-neuladen.js",
+   "nachgestellt": "zahlen"
+  },
+  {
+   "id": "person-wechsel",
+   "datum": "2026-12-27",
+   "gemeldet": "Nachprüfung der Anträge",
+   "was": "Andere Person auf derselben Karte: Konto, Steuer-ID und Antworten der vorigen blieben stehen",
+   "fehlerart": "Falsche Person",
+   "beleg": "test/test-andere-person.js, test/test-besitz-wechsel.js",
+   "nachgestellt": "person"
+  },
+  {
+   "id": "bescheid-ueberschreibt",
+   "datum": "2026-12-13",
+   "gemeldet": "Vorgabe „Prozessketten“ in CLAUDE.md nennt den Fund",
+   "was": "Ein eingelesener Bescheid überschrieb eigene Angaben",
+   "fehlerart": "Eigene Eingabe still ersetzt",
+   "beleg": "CLAUDE.md, Abschnitt Prozessketten",
+   "nachgestellt": "bescheid"
+  },
+  {
+   "id": "rueckweg-gesperrt",
+   "datum": "2026-12-28",
+   "gemeldet": "Liefer-Test, Reise „rueckweg“",
+   "was": "Beratung mit einem Fall ohne PIN: „Mit Klient ansehen“, SoLo schließen und neu öffnen, dann ist „Zurück zur Beratungsansicht“ gesperrt und verlangt eine PIN, die es nicht gibt",
+   "fehlerart": "Sackgasse",
+   "beleg": "test/daten/liefer-fehler.json, Eintrag rueckweg-gesperrt",
+   "nachgestellt": "rueckweg"
+  }
+ ]
+}

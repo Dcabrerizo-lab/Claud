@@ -24,14 +24,19 @@ PDFs nie ins Repo. Mitliefern neben der App: Abschnitt „Mitliefern“. Vor dem
 | SH | B | B | F | V | B | B | B |
 | TH | V | B | B | V | B | B | B |
 
-Bundesweit gleich in allen 16 Ländern: Grundsicherungsgeld (12 Formulare) **V**, Kindergeld **V**, Kinderzuschlag **V**, BAföG **V**. Ohne Vordruck: Arbeitslosengeld und Rundfunkbeitrag (nur online, SoLo gibt Blatt oder Brief), Pflegegrad (Brief), Asylbewerberleistungen (Blatt). Lastenzuschuss: eigener Zweig.
+Bundesweit gleich in allen 16 Ländern: Grundsicherungsgeld (14 Formulare, seit 27.12.2026 mit UH2 und BB) **V**, Kindergeld (mit KG 12a Pflegekind und Anlage EU) **V**, Kinderzuschlag (mit Kurzantrag KiZ 1-K, KiZ 5c Unterhalt, KiZ 6 Vermögen) **V**, BAföG **V**. Bewusst nicht (27.12.2026): KiZ 5a und Anlage EKS (Selbständige: fast nur Monatstabellen), Anlage UF (Unfall, 7 Seiten) und KG 51 (Ausland, 150 Felder), fast alles von Hand; KiZ 5, KG 54 (Arbeitgeber) und KiZ 7, MEB (Arzt). Ohne Vordruck: Arbeitslosengeld und Rundfunkbeitrag (nur online, SoLo gibt Blatt oder Brief), Pflegegrad (Brief), Asylbewerberleistungen (Blatt). Lastenzuschuss: eigener Zweig.
+
+**Familienkasse, Fassung Januar 2027** (von arbeitsagentur.de geladen und verglichen am 28.12.2026): KG 1 Vorblatt 01.27 (der Antrag selbst bleibt 01.25, Stand September 2025), KiZ 1-AnA 01.27, KiZ 1-K 01.27. Alle Felder sind gleich geblieben, SoLo nimmt deshalb die alte und die neue Datei an. Geändert ist nur Text: Kinderzuschlag höchstens 304 € statt 297 €, „Kinderkrankengeld“ ausgeschrieben. Ob die Familienkasse die alte Fassung 2027 noch annimmt, steht dort nicht. Eine früher auf dem Gerät behaltene alte KiZ 1-AnA oder KiZ 1-K nimmt SoLo nicht mehr, es holt sie einmal neu (`ab` in `DATEIEN`, `src/antragsweg-app.js`).
+
+**Reine Textänderungen erkennt nur der Vordruck-Wächter,** nicht die App: Die App vergleicht die Felder, nicht den Text. Der Wächter läuft deshalb täglich.
+
 Elterngeld „V“: bundeseinheitlicher Antrag April 2025, Datei des Landkreises Zwickau; dass jedes dieser Länder ihn annimmt, ist nicht je Land belegt.
 
 - **Schleswig-Holstein, Wohngeld:** Das Bundesportal nennt für SH nur das „Formular Ihrer zuständigen Behörde“, keinen Landesvordruck (https://verwaltung.bund.de/leistungsverzeichnis/de/leistung/99107023037001/herausgeber/SH-279169726/region/010000000000, gelesen 25.12.2026). schleswig-holstein.de war hier nicht erreichbar → Blatt und zuständige Stelle.
 - **Bayern, Wohngeld:** Es gilt der eigene Vordruck mit 8 Seiten, Stand Januar 2023. Das Ministerium verlinkt am 25.12.2026 genau diese Datei (https://www.stmb.bayern.de/wohnen/wohnraum_nutzen/wohngeld/index.php). Die Bekanntmachung vom 17.02.2022 (BayMBl. Nr. 166) macht die Vordrucke auf der Seite des Ministeriums verbindlich; Behörden dürfen Name und Wappen einfügen, inhaltlich nichts ändern, andere Vordrucke nur mit Zulassung im Einzelfall. Sie gilt bis 28.02.2027: danach prüfen (https://www.gesetze-bayern.de/Content/Document/BayVV_2330_B_12834/true). Eine Fassung 2024 mit 11 Seiten fand sich bei keiner amtlichen Stelle in Bayern; 11 Seiten hat das Bundesmuster. Neu seit Februar 2024 ist nur der Online-Antrag.
 
 ## Mitliefern (Auftrag David 25.12.2026, Schalter Standard AUS)
-Am PC füllt SoLo die Formulare ohne Herunterladen aus: Die leeren Dateien liegen neben der App und werden erst beim Ausfüllen geladen. **Nicht veröffentlichen, bis der Anwalt zustimmt.** Aus = Weg wie bisher.
+Am PC füllt SoLo die Formulare ohne Herunterladen aus: Die leeren Dateien liegen neben der App und werden erst beim Ausfüllen geladen. **Mitliefern ist erlaubt** (David 30.12.2026 zur Auskunft des Anwalts). **Veröffentlichen erst, wenn der Absatz „Mitgelieferte leere Formulare“ in der Datenschutzerklärung steht** (Anwaltsliste E28). Aus = Weg wie bisher.
 
 | Schritt | Befehl |
 |---|---|
@@ -47,7 +52,7 @@ Am PC füllt SoLo die Formulare ohne Herunterladen aus: Die leeren Dateien liege
 - **Abrufdatum:** Beim Holen steht der Tag in `liste.json`. Örtliche Dateien (`--lager`) brauchen daneben `<Kennung>.pdf.abruf` mit dem Tag des Herunterladens (jjjj-mm-tt), sonst bleiben sie draußen. Geht die Uhr des Geräts mehr als einen Tag vor dem Abrufdatum, nimmt die App die Datei nicht.
 - Aufgenommen wird nur eine Datei, deren Felder SoLo kennt und deren Text dem gespeicherten Stand entspricht. Neue Fassung oder geänderter Text: bleibt draußen, bis der Vordruck-Wächter abgearbeitet ist. Sperren werden nicht umgangen.
 - Die App prüft jede Datei beim Laden (Prüfwert) und noch einmal am Fingerabdruck der Felder. Fehlt sie oder ist sie verändert: Seite „Formulare vom Amt holen“.
-- Kein Vordruck am Wohnort: Blatt zum Abschreiben und zuständige Stelle, nie der Vordruck eines anderen Landes oder Kreises. Ausnahme bundesweites Muster (HB, HE, SN, Elterngeld): Die App nennt vor dem Ausfüllen die Herkunft („Bundesweites Muster, Datei von …“, Karlsbad: „Datei der Gemeinde Karlsbad“) und „gilt möglicherweise nicht überall“.
+- Kein Vordruck am Wohnort: Blatt zum Abschreiben und zuständige Stelle, nie der Vordruck eines anderen Landes oder Kreises. Ausnahme bundesweites Muster (HB, NW, HE, SN, Elterngeld): Die App nennt vor dem Ausfüllen die Herkunft („Bundesweites Muster, Datei von …“, Karlsbad: „Datei der Gemeinde Karlsbad“) und „gilt möglicherweise nicht überall“ (nicht beim Mietzuschuss NRW, dort ist die Datei bytegleich).
 - Die Apps für Android und iPhone holen die Formulare weiter selbst beim Amt; der Schalter wirkt dort nicht. Ohne Internet: Beim ersten Mal muss die Datei von der Website geladen werden, der Service Worker speichert sie nicht.
 
 **Zahlen (26.12.2026, mit Lastenzuschuss):** 69 Einträge, 56 verschiedene Dateien.
@@ -63,7 +68,7 @@ Startgrenze 4 MB: daneben gelegt nicht berührt. Browser-Datei höchstens 12 MB 
 
 **Nachweis (26.12.2026):** Jeder Eintrag „vorhanden“ mit Datei-Adresse entsteht am PC im echten Browser ohne eigene Datei, Feld für Feld wie im Ausfüll-Nachweis; bei der Familienkasse stimmen auch die eingebetteten Daten (XFA), die Acrobat zeigt. Die Sperre `nurApp` in `src/wohngeld-antrag.js` greift nur noch mit unrepariertem pdf.js und bleibt als Schutz. Saarland: saarland.de antwortete auf GitHub mal mit einer Sperre (403), mal mit der Datei (zuletzt 26.12.2026, 69 von 69 geholt). Fehlt sie beim Holen, gilt dort der Weg mit eigenem Herunterladen.
 
-**Für den Anwalt:** Dürfen wir die leeren amtlichen Vordrucke unverändert auf unserer Website bereitstellen (§ 5 UrhG, je Behörde)? Reicht die Angabe der Herkunft? **Rechtsgrundlage** für das Laden der mitgelieferten Formulare von GitHub Pages: Bereitstellung der gewünschten Funktion (Art. 6 Abs. 1 lit. b DSGVO, wie bei „Leere Formulare vom Amt“) oder berechtigtes Interesse (lit. f, wie bei „Diese Website“)? Bundes- und Landesbehörden stehen in `liste.json`. Dateien von Gemeinden und Kreisen einzeln:
+**Für den Anwalt:** Mitliefern ist beantwortet: erlaubt (David 30.12.2026). Noch offen: Reicht die Angabe der Herkunft? **Rechtsgrundlage** für das Laden der mitgelieferten Formulare von GitHub Pages: Bereitstellung der gewünschten Funktion (Art. 6 Abs. 1 lit. b DSGVO, wie bei „Leere Formulare vom Amt“) oder berechtigtes Interesse (lit. f, wie bei „Diese Website“)? Bundes- und Landesbehörden stehen in `liste.json`. Dateien von Gemeinden und Kreisen einzeln:
 
 | Datei von | Vordruck | SoLo bietet sie an in |
 |---|---|---|
@@ -76,7 +81,7 @@ Startgrenze 4 MB: daneben gelegt nicht berührt. Browser-Datei höchstens 12 MB 
 | Landkreis Heilbronn | Bildung und Teilhabe (BUT) | nur dort |
 | Region Hannover, Landkreis Straubing-Bogen | Sozialhilfe (SGB12-H, SGB12-SR) | nur dort |
 
-Dazu Bremen: Datei des Landes Baden-Württemberg (WG-HB, WGL-HB).
+Dazu Bremen und Nordrhein-Westfalen: Datei des Landes Baden-Württemberg (WG-HB, WGL-HB, WG-NW, WGL-NW).
 
 **Entwurf für die Datenschutzerklärung (erst beim Einschalten; die öffentliche Erklärung ist unverändert):**
 1. In „Kurz gesagt“ **ergänzen**: „Nur wenn du es antippst, holt die App ein leeres Antragsformular von der Internetseite der Behörde oder, im Browser, von derselben Internetseite wie SoLo, ohne Angaben aus deinem Fall (siehe „Leere Formulare vom Amt“ und „Mitgelieferte leere Formulare“).“
@@ -89,7 +94,7 @@ Fast überall das „Bundesmuster“ mit 11 Seiten und denselben Fragen, technis
 
 | Fassung | Länder, Datei selbst geprüft | Vermutlich gleich, Datei hier nicht abrufbar | Felder |
 |---|---|---|---|
-| A1 (Bundesmuster barrierefrei v2.3) | BW, BB, SL; dazu HB und HH: Datei geprüft (von David geschickt, 25.12.2026) | NW: vermutlich gleich (gleicher Dateiname wie BW), Datei nicht gesehen | 434 |
+| A1 (Bundesmuster barrierefrei v2.3) | BW, BB, SL; dazu HB und HH: Datei geprüft (von David geschickt, 25.12.2026); NW: Datei geprüft (von David geschickt, 29.12.2026) | | 434 |
 | A2 (Bundesmuster, Namen `MZ1.3-…`) | BE, SN (Dresden) | | 434 |
 | B (Bundesmuster 01/2023, Feldnamen nur Zahlen) | HE, MV, RP (Datei bitgleich) | | 408 |
 | C (Formularservice) | NI, TH | | 404 |
@@ -98,7 +103,7 @@ Fast überall das „Bundesmuster“ mit 11 Seiten und denselben Fragen, technis
 
 - HB: bytegleich mit BW. Dass die Datei aus Bremen kommt, ist aus dem Dateinamen geschlossen („Antrag auf Mietzuschuss“ steht laut Suche auf bau.bremen.de; der Abruf dort wird mit 403 abgelehnt). SoLo holt deshalb das bundesweite Muster von der Adresse Baden-Württembergs und sagt das.
 - HH (GS-4090-1, 07.24): gleicher Prüfwert wie A1, alle 434 Felder an derselben Stelle. Abweichend nur der letzte Hinweis (Absätze zum Datenschutz, Link statt Text) und die Formularnummer. hamburg.de war hier nicht erreichbar → SoLo nennt nur die Seite des Amts, die Person lädt die Datei selbst herunter.
-- NW: aktuelle Datei nicht gesehen, mhkbd.nrw hier nicht erreichbar → nur die Seite des Amts, die Person wählt die Datei aus, der Prüfwert entscheidet.
+- NW: Datei von der Landesseite (von David, 29.12.2026) bytegleich mit BW (3.169.350 Bytes, SHA-256 38b27b1bab4e…; BW am selben Tag neu geladen und verglichen). mhkbd.nrw ist von hier nicht erreichbar, deshalb holt SoLo die Datei von der Adresse Baden-Württembergs und nennt diese Herkunft, ohne „gilt möglicherweise nicht überall“.
 - Seiten laut Suche 25.12.2026:
   - NW https://www.mhkbd.nrw/themenportal/wohngeld (Datei dort: mietzuschuss-nach-dem-wohngeldgesetz-bund-bf-v2.3.pdf)
   - HB https://bau.bremen.de/bau/wohngeld-plus/antraege-anlagen-3573 (Datei: Antrag auf Mietzuschuss.pdf)
@@ -114,7 +119,7 @@ Fragen 1 bis 20 wie beim Mietzuschuss, 21 bis 33 zum Eigentum (`src/wohngeld-eig
 
 | Fassung | Länder | Felder | Von Hand |
 |---|---|---|---|
-| LAST-1 (Bundesmuster barrierefrei) | BW, BB (geladen); HB, HH, NW (Dateien von David, gleicher Fingerabdruck): HB nutzt die Datei von BW, HH und NW verlinken die Seite des Amts | 477 | |
+| LAST-1 (Bundesmuster barrierefrei) | BW, BB (geladen); HB, HH, NW (Dateien von David, gleicher Fingerabdruck): HB und NW nutzen die Datei von BW mit „gilt möglicherweise nicht überall“ (Text der Landesdateien nicht verglichen), HH verlinkt die Seite des Amts | 477 | |
 | LAST-2 | BE, SN (Datei der Stadt Dresden → „möglich“) | 477 | Frage 27 „ja“, Frage 30 Garage aus Kredit „ja“, Familienstand Person 1 und 4 (Felder doppelt benannt) |
 | LAST-3 (01/2023, Feldnamen nur Zahlen) | RP, MV | 450 | |
 | Blatt zum Abschreiben | BY (Datei hat keine ausfüllbaren Felder), ST (404), SL (403), HE, NI, TH, SH (keine amtliche Adresse gefunden) | | alles |
@@ -355,3 +360,53 @@ Kein Landesvordruck gefunden; Städte und Landkreise haben eigene. SoLo liefert 
 | Bremen, AntragAsylbLG.pdf | unbekannt | Server lehnt ab (403): Datei nachreichen, prüfen, ob sie landesweit gilt |
 | Potsdam 2024 | unbekannt | Verbindung abgebrochen: Datei nachreichen |
 | Berlin (service.berlin.de/dienstleistung/324475) | – | nicht geöffnet, offen |
+
+# Bayerisches Landespflegegeld (Stand 27.12.2026)
+Ein Vordruck für ganz Bayern: „Antrag auf Landespflegegeld“, Landesamt für Pflege, 46 Felder, Datei vom 03.09.2026. `src/lpg-antrag.js`, Fragen `src/fragen/landespflegegeld.js`, Test am Original: `LPG_PDF=<Datei> node test/test-lpg-antrag.js`.
+
+- Quellen (geladen 27.12.2026): Datei https://www.lfp.bayern.de/wp-content/uploads/2024/01/Antrag_Landespflegegeld.pdf (verlinkt im BayernPortal, https://www.bayernportal.de/dokumente/leistung/012516151850); lfp.bayern.de/landespflegegeld führt über bestellen.bayern.de zur bytegleichen Datei. Gesetz: https://www.gesetze-bayern.de/Content/Document/BayLPflGG/true (Fassung ab 01.01.2026).
+- Angeboten nur bei Meldung in Bayern (Frage), ab Pflegegrad 2 und wenn es noch nicht bewilligt ist (der Antrag wirkt fort, Art. 3 Abs. 1 Satz 3).
+- 31 Felder füllt SoLo, 12 stehen in „selbst eintragen“, 3 haben einen Grund (BIC nur Ausland, Kreuze zu den Anlagen).
+- Fallen: Das Feld für die E-Mail der vertretenden Person heißt wie die Einwilligung zum KI-Training. Feldhilfe „Wohnort“ steht am Feld Straße. Felder in Kästchen: Nachname, Vorname höchstens 30, Straße und Ort höchstens 21 Zeichen; längeres steht in „selbst eintragen“.
+
+# Beratungshilfe und Prozess- oder Verfahrenskostenhilfe (Stand 27.12.2026, Anwaltsprüfung steht aus)
+**Schalter:** `GERICHT` in `src/antragsweg-app.js`, seit 27.12.2026 **aus**, bis der Anwalt zustimmt (die Browser-Tests überspringen beide dann mit Hinweis). `false` nimmt beide Vordrucke, ihre Einträge und Adressen weg (Test `test/test-gericht-schalter.js`). `src/recht-antrag.js` (Rechenteil), `src/recht-fragen.js` (ein Wortlaut für beide), `src/fragen/beratungshilfe.js`, `src/fragen/prozesskostenhilfe.js`. Test am Original: `RECHT_PDF=<Ordner mit BH-BY.pdf, PKH.pdf> node test/test-recht-antrag.js`.
+
+| Vordruck | Geltung | Datei | Felder | SoLo füllt | selbst | Quelle, geladen 27.12.2026 |
+|---|---|---|---|---|---|---|
+| Antrag auf Bewilligung von Beratungshilfe (AVR 070, 07.26) | Formular nach Anlage 1 BerHFV, bundesweit vorgeschrieben; SoLo nimmt die Datei nur in Bayern | 05.11.2026 | 121 | 96 | 18 (7 füllt das Gericht) | https://www.justiz.bayern.de/media/pdf/lebenslagen/bayernportal/antrag_auf_bewilligung_von_beratungshilfe.pdf, verlinkt auf https://www.bayernportal.de/dokumente/leistung/765535030442 |
+| Erklärung über die persönlichen und wirtschaftlichen Verhältnisse | bundesweit, § 1 PKHFV | 08.07.2026 | 286 (2 Unterschriftsfelder) | 208 | 78 | https://service.justiz.de/Erklaerung_Prozesskostenhilfe.pdf (gleiche Felder: mv-justiz.de) |
+
+Beratungshilfe, andere Dateien (geladen 27.12.2026), bewusst nicht aufgenommen → Blatt, Hinweis auf Amtsgericht und service.justiz.de:
+
+| Land | Datei | Grund |
+|---|---|---|
+| NI | JV 200, Amtsgerichte Northeim (113 Felder, 2021) und Bersenbrück (114, 2020) | Text veraltet („Arbeitslosengeld II“) |
+| NI | JV 200, Amtsgericht Hannover (64, 2008) | Fassung vor der Verordnung von 2014 |
+| SN | Amtsgericht Leipzig (186) | vier Personenzeilen teilen einen Feldnamen; Knopf „Absenden“ und Adressen eines Testservers in der Datei |
+| SN | Amtsgericht Marienberg | ausgefülltes Muster, kein leerer Vordruck |
+| NW | justiz.nrw | Verbindung abgebrochen: Datei nachreichen |
+| HH, HB | – | öffentliche Rechtsberatung statt Beratungshilfe (§ 12 Abs. 1 BerHG) |
+
+- Offen für den Anwalt: Darf die Datei aus Bayern bundesweit angeboten werden? Das Formular ist nach § 1 Nr. 1 BerHFV überall dasselbe.
+- Fallen: Die Schrift der Felder ist nach MacRoman kodiert, Umlaute stünden falsch im Ausdruck; zwei Felder der Beratungshilfe sind niedriger als ihre Schrift, der Eintrag wäre unsichtbar. `FrageBau.fuellen` behebt beides vor dem Füllen. Feldnamen der Erklärung sind nach 100 Zeichen abgeschnitten. „Raten laufen bis“ fasst zwei Zeichen, „Ich zahle davon“ (D) höchstens zwei Ziffern → von Hand.
+- Recht (gelesen 27.12.2026, gesetze-im-internet.de): §§ 1, 2 BerHFV, §§ 6, 12 BerHG, §§ 114, 117 ZPO, § 1 PKHFV, § 113 FamFG. Nicht abrufbar: § 2 PKHFV (die Regel zur Sozialhilfe steht im Vordruck selbst).
+
+# Änderung beim Jobcenter mitteilen (Stand 27.12.2026)
+`src/jcmeldung-antrag.js`, Fragen `src/fragen/jcmeldung.js`, Test am Original: `VAEM_PDF=<Ordner mit VAEM-K.pdf, VAEM-S.pdf> node test/test-jcmeldung-antrag.js`. Einstieg: Auswahl der Anträge und Seite „Hat sich etwas geändert?“ beim Grundsicherungsgeld.
+
+| Jobcenter | Vordruck | Felder | SoLo füllt | selbst | Quelle, geladen 27.12.2026 |
+|---|---|---|---|---|---|
+| Köln | Jobcenter-VÄM - 04/2026 | 105 | 103 | 2 (Datum der Unterschriften) | https://www.jobcenterkoeln.de/wp-content/uploads/2026/06/veraenderungsmitteilung-sgb2.pdf |
+| Stuttgart | Jobcenter VÄM 07/26 | 89 | 86 | 3 (dazu das Aktenzeichen) | https://www.stuttgart.de/medien/ibs/antrag_vaem.pdf |
+| alle anderen | Brief mit denselben Angaben | | | Anschrift des Jobcenters | § 60 Abs. 1 Satz 1 Nr. 2 und Abs. 2 SGB I |
+
+- Welches Jobcenter zahlt, wählt die Person selbst. Aus dem Wohnort wird nichts abgeleitet: Nach einem Umzug wäre das neue Jobcenter falsch.
+- Der Kölner Vordruck sieht aus wie ein bundesweites Muster der Bundesagentur für Arbeit. Die Bundesagentur veröffentlicht ihn aber nicht: „Das PDF-Formular … erhalten Sie bei Bedarf bei Ihrem Jobcenter“ (https://www.arbeitsagentur.de/arbeitslos-arbeit-finden/downloads-arbeitslos-arbeit-finden, gelesen 27.12.2026). Deshalb gilt er in SoLo nur für Köln.
+- Falle Stuttgart: Spalten der Tabelle „Einzug“ heißen `TextField`, `TextField_1` …, die letzte Spalte der ersten Zeile heißt `Person`. Kein Kreuz für „Anspruch gegenüber Dritten“ und „Unfall“ → Hinweis.
+
+# Zuzahlungsbefreiung der Krankenkasse: nicht gebaut (geprüft 27.12.2026)
+§ 62 SGB V (docs/gesetze-stand.json, Abruf 03.12.2026) nennt keine Form. Trotzdem kein eigenes Schreiben:
+- Abs. 1 und 2: Die Kasse rechnet mit den Bruttoeinnahmen des ganzen Jahres aller Angehörigen im Haushalt, Freibeträgen und den gezahlten Zuzahlungen. SoLo kennt diese Jahreswerte und Quittungen nicht, sie müssten ganz neu gefragt werden. Bei schwerer chronischer Krankheit braucht die Kasse zusätzlich den Nachweis der Dauerbehandlung (Abs. 1 Satz 6).
+- § 60 Abs. 2 SGB I: Vorgesehene Vordrucke sollen benutzt werden, jede Kasse hat ihren eigenen.
+- Die Karte „Zuzahlungen“ nennt Grenze, Stelle und Quittungen schon; ein Brief ohne diese Angaben brächte nur den Vordruck der Kasse ins Haus.

@@ -1,5 +1,5 @@
 // Vorgänge in der Oberfläche: nur in „Mein Ordner“ (Liste wie eine Profilauswahl, „+ Neuen Vorgang anlegen“, Bearbeiten),
-// Beispiel überschreibt keinen gespeicherten Vorgang, Wechseln mit einem Tipp, Kopie, PIN-Sperre mit Sperrbildschirm, falsche PIN, Speicherfehler, Wort „Profil“ nie sichtbar.
+// Beispiel überschreibt keinen gespeicherten Vorgang, Wechseln mit einem Tipp, Kopie, automatisch löschen, Speicherfehler, Wort „Profil“ nie sichtbar.
 'use strict';
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
@@ -43,7 +43,7 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
   ck('[vorgaenge] alter Speicherstand übernommen', d.getElementById('miete').value === '640' && d.getElementById('p-name').value === 'Erika Muster');
   ck('[vorgaenge] Vorgänge nur in „Mein Ordner“: kein Kürzel-Schild im Kopf, kein Kasten beim Ergebnis, keine Liste in den Einstellungen', !d.getElementById('vgChip') && !d.getElementById('vgMenu') && !d.getElementById('vgRes') && !d.querySelector('#v-einst .vg-liste') && !!d.getElementById('setHaushalte').closest('#ordnerHaupt') && !d.getElementById('setHaushalte').closest('.unterseite') && !d.getElementById('vgSperre'));
   ck('[vorgaenge] ein Vorgang: keine Liste, kein „Bearbeiten“, nur „+ Neuen Vorgang anlegen“ (einheitlich seit 13.12.2026)', !d.querySelector('#setHaushalte .vg-zeile[data-vg-name]') && !d.getElementById('vgBearb') && /Neuen Vorgang anlegen/.test(d.getElementById('vgPlus').textContent) && d.getElementById('vgH').classList.contains('vh'));
-  ck('[vorgaenge] PIN-Sperre und automatisch löschen in den Einstellungen unter „Sicherheit und Daten“, kein Link mehr aus „Mein Ordner“ (13.12.2026)', !!d.querySelector('#es-sicher #setSicher #vgTage') && /PIN-Sperre/.test(d.getElementById('setSicher').textContent) && !!d.querySelector('#es-sicher #loeschListe #vgAlle') && !/niemand die Angaben wiederherstellen/.test(d.getElementById('setSicher').textContent) && !d.querySelector('#setHaushalte #vgTage') && !d.getElementById('vgZuSicher'));
+  ck('[vorgaenge] Automatisch löschen in den Einstellungen unter „Sicherheit und Daten“, kein Link mehr aus „Mein Ordner“ (13.12.2026)', !!d.querySelector('#es-sicher #setSicher #vgTage') && !/PIN/.test(d.getElementById('setSicher').textContent) && !!d.querySelector('#es-sicher #loeschListe #vgAlle') && !/niemand die Angaben wiederherstellen/.test(d.getElementById('setSicher').textContent) && !d.querySelector('#setHaushalte #vgTage') && !d.getElementById('vgZuSicher'));
 
   // Weiteren Vorgang anlegen: neuer leerer Vorgang, die bisherigen Angaben bleiben im ersten
   anlegen(s, '  Leer  ');
@@ -82,8 +82,8 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
   wechsel(s, 'Familie M.'); await new Promise((r) => setTimeout(r, 50)); // testguete: ok wie oben
   // Löschen: zwei klare Zeilen in Einstellungen → Sicherheit und Daten, jede sagt, was weg ist
   const c2 = d.getElementById('clear2'), va = d.getElementById('vgAlle');
-  ck('[vorgaenge] Löschen: „Nur „Familie M.“ löschen“ nennt, was weg ist', /Nur „Familie M\.“ löschen/.test(c2.textContent) && /Fristen/.test(c2.textContent) && /Andere Vorgänge bleiben/.test(c2.textContent), c2.textContent);
-  ck('[vorgaenge] Löschen: „Alles auf diesem Gerät löschen“ nennt Vorgänge und PIN, Sprache bleibt', /Alles auf diesem Gerät löschen/.test(va.textContent) && /PIN/.test(va.textContent) && /Sprache/.test(va.textContent));
+  ck('[vorgaenge] Löschen: „Nur „Familie M.“ löschen“ nennt, was weg ist', /Nur „Familie M\.“ löschen/.test(c2.textContent) && /Termine/.test(c2.textContent) && /Andere Vorgänge bleiben/.test(c2.textContent), c2.textContent);
+  ck('[vorgaenge] Löschen: „Alles auf diesem Gerät löschen“ nennt die Vorgänge, Sprache bleibt', /Alles auf diesem Gerät löschen/.test(va.textContent) && !/PIN/.test(va.textContent) && /Vorgänge/.test(va.textContent) && /Sprache/.test(va.textContent));
   ck('[vorgaenge] im Leistungs-Check nur der Textknopf „Angaben löschen“ oben (mit Rückfrage)', !d.getElementById('clearBtn') && !!d.getElementById('clearLink'));
   [...d.querySelectorAll('[data-pick]')].slice(0, 1).forEach((cb) => { cb.checked = true; cb.dispatchEvent(new s.w.Event('change', { bubbles: true })); });
   d.getElementById('mappeMake').click(); // Haken gibt es nur in der Antragsmappe
@@ -93,7 +93,7 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
   d.querySelector('#appnav [data-ansicht="einst"]').click(); d.querySelector('#einstListe .zeile[data-seite="sicher"]').click();
   d.getElementById('clear2').click();
   const fr = d.getElementById('loeschFrage');
-  ck('[vorgaenge] Rückfrage nennt, was weg ist, Knöpfe „Behalten“ und „Löschen“ (rot), keiner vorgewählt, Hinweis auf Rückgängig', fr && /Nur „Familie M\.“ löschen\?/.test(fr.textContent) && /Fristen/.test(fr.textContent) && /10 Sekunden/.test(fr.textContent) && d.activeElement === d.getElementById('loeschFrageT') && d.getElementById('loeschNein').textContent === 'Behalten' && d.getElementById('loeschJa').classList.contains('loesch-ja') && d.getElementById('loeschJa').textContent === 'Löschen', [fr && fr.textContent, d.activeElement && d.activeElement.id]);
+  ck('[vorgaenge] Rückfrage nennt, was weg ist, Knöpfe „Behalten“ und „Löschen“ (rot), keiner vorgewählt, Hinweis auf Rückgängig', fr && /Nur „Familie M\.“ löschen\?/.test(fr.textContent) && /Termine/.test(fr.textContent) && /10 Sekunden/.test(fr.textContent) && d.activeElement === d.getElementById('loeschFrageT') && d.getElementById('loeschNein').textContent === 'Behalten' && d.getElementById('loeschJa').classList.contains('loesch-ja') && d.getElementById('loeschJa').textContent === 'Löschen', [fr && fr.textContent, d.activeElement && d.activeElement.id]);
   d.getElementById('loeschNein').click();
   ck('[vorgaenge] „Behalten“ löscht nichts', !d.getElementById('loeschFrage') && !!mem['lotse.haken'] && d.getElementById('miete').value === '640');
   d.getElementById('miete').value = '640'; d.getElementById('miete').dispatchEvent(new s.w.Event('change'));
@@ -115,109 +115,7 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
   const sel = d.getElementById('vgTage'); sel.value = '30'; sel.dispatchEvent(new s.w.Event('change'));
   ck('[vorgaenge] automatisches Löschen: Datum „wird am … gelöscht“ sichtbar', d.querySelectorAll('#setHaushalte .vg-ablauf').length === 3 && /Wird am \d\d\.\d\d\.\d{4} gelöscht/.test(d.getElementById('setHaushalte').textContent));
 
-  // PIN einschalten und abbrechen: Feld zu, Schalter bleibt bzw. springt zurück auf „aus“, nichts gespeichert (Fehler 1.8.0: Schalter „festgeklemmt“)
-  {
-    const sw = () => d.getElementById('vgPinSchalter');
-    sw().click();
-    ck('[vorgaenge] PIN ein: Feld zum Festlegen mit „Abbrechen“', !!d.getElementById('vgPin1') && !!d.getElementById('vgPinAbbr'));
-    d.getElementById('vgPin1').value = '9999';
-    d.getElementById('vgPinAbbr').click();
-    ck('[vorgaenge] PIN ein abbrechen: Feld weg, Schalter aus, keine PIN', !d.getElementById('vgPinForm') && sw().getAttribute('aria-checked') === 'false' && !/"pin"/.test(mem['lotse.vorgaenge'] || '') && d.activeElement === sw());
-    sw().click(); sw().click();
-    ck('[vorgaenge] PIN ein: erneutes Tippen auf den Schalter schließt das Feld (Schalter aus)', !d.getElementById('vgPinForm') && sw().getAttribute('aria-checked') === 'false');
-  }
-  // PIN setzen
-  d.getElementById('vgPinSchalter').click();
-  { // Kurze Erklärung direkt unter dem Feld „Neue PIN“: dezente Hinweiszeile, mit dem Feld verknüpft, höchstens 3 kurze Sätze
-    const hw = d.getElementById('vgPinHinweis'), p1 = d.getElementById('vgPin1');
-    ck('[vorgaenge] PIN festlegen: Erklärung direkt unter dem Feld (Hinweiszeile, kein Kasten)', hw && p1.nextElementSibling === hw && hw.className === 'hint' && p1.getAttribute('aria-describedby') === 'vgPinHinweis');
-    ck('[vorgaenge] PIN-Erklärung: ganze App gesperrt, Verschlüsselung, vergessen = kein Zugang, Sichtschutz (kein Versprechen „auch wir nicht“)', hw && /sperrt die ganze App/.test(hw.textContent) && /verschlüsselt/.test(hw.textContent) && /Vergisst du sie, kommst du nicht mehr an deine Angaben/.test(hw.textContent) && /Sichtschutz, kein Schutz gegen Fachleute/.test(hw.textContent) && !/auch wir nicht|niemand/.test(hw.textContent));
-    ck('[vorgaenge] PIN-Erklärung nicht dauerhaft in Sicherheit sichtbar', !/Vergisst du sie, kommst du/.test(d.getElementById('setSicher').textContent.replace(d.getElementById('vgPinForm').textContent, '')));
-    const I = require('../dist/i18n-start.js'), texte = Object.keys(I).map((l) => [l, I[l]['vg.pin.erkl']]);
-    texte.push(['einfach', JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'lang', 'einfach', 'e.json'), 'utf8'))['vg.pin.erkl']]);
-    texte.forEach(([l, tx]) => {
-      const sae = String(tx || '').split(/(?<=[.!?])\s+/);
-      ck('[vorgaenge] PIN-Erklärung kurz (max. 3 Sätze, je ≤ 12 Wörter): ' + l, !!tx && sae.length <= 3 && sae.every((x) => x.split(/\s+/).length <= 12), tx);
-    });
-  }
-  d.getElementById('vgPin1').value = '12'; d.getElementById('vgPin2').value = '12';
-  submit(s, d.getElementById('vgPinForm'));
-  ck('[vorgaenge] zu kurze PIN abgelehnt', /6 bis 12 Ziffern/.test(d.getElementById('vgPinForm').textContent));
-  d.getElementById('vgPin1').value = '258013'; d.getElementById('vgPin2').value = '258014';
-  submit(s, d.getElementById('vgPinForm'));
-  ck('[vorgaenge] verschiedene PINs abgelehnt', /verschieden/.test(d.getElementById('vgPinForm').textContent));
-  d.getElementById('vgPin2').value = '258013';
-  submit(s, d.getElementById('vgPinForm'));
-  for (let i = 0; i < 100 && mem['lotse.state']; i++) await warte(50);
-  // Geheimtext (Base64) und Zeitstempel (zuletzt, bis) nicht durchsuchen: Zufallsfolgen wie „640“ wären sonst falscher Alarm
-  // Zusätzlich „640“ nur als eigenes Wort (Base64-sicher, wie test-fristen-dom.js): falls weiterer Geheimtext im Speicher steht
-  const neutral = (vg) => Object.assign({}, vg, { pin: { geheim: !!(vg.pin || {}).ct }, zuletzt: vg.zuletzt ? 1 : 0, bis: vg.bis ? 1 : 0 });
-  ck('[vorgaenge] Testhilfe: Zeitstempel mit „640“ neutralisiert', !/640/.test(JSON.stringify(neutral({ zuletzt: 1764064000000, bis: 1766406400000, pin: { ct: 'x640' } }))));
-  const roh = JSON.stringify(Object.assign({}, mem, { 'lotse.vorgaenge': JSON.stringify(neutral(JSON.parse(mem['lotse.vorgaenge'] || '{}'))) }));
-  ck('[vorgaenge] mit PIN: nichts Lesbares im Speicher, PIN nicht gespeichert', !/Erika|Muster|Familie|(?<![A-Za-z0-9+/=])640(?![A-Za-z0-9+/=])|miete/.test(roh) && !roh.includes('258013') && !mem['lotse.state'] && !mem['lotse.haushalt'] && !mem['lotse.haken'] && !mem['lotse.ausziehen'], roh.slice(0, 300));
   { const V = require('../src/vorgaenge.js'); ck('[vorgaenge] Korrektur 6: Haken, Haushalt und Ausziehen gehören zum Vorgang (DATEN), Beratungsmodus nicht', ['lotse.haken', 'lotse.haushalt', 'lotse.ausziehen'].every((k) => V.DATEN.includes(k)) && !V.DATEN.includes('lotse.beratung')); }
-  ck('[vorgaenge] PIN-Sperre als „an“ angezeigt', /PIN-Sperre ist an/.test(d.getElementById('setSicher').textContent));
-  ck('[vorgaenge] PIN: mindestens 6 Ziffern, Selbstsperre ehrlich im Text', /6 bis 12 Ziffern/.test(require('../dist/i18n-start.js').de['vg.pin.label']) && /2 Minuten im Hintergrund/.test(d.getElementById('setSicher').textContent));
-  // PIN ändern und ausschalten fragen die bisherige PIN ab
-  knopf(s, d.getElementById('setSicher'), 'PIN ändern').click();
-  ck('[vorgaenge] PIN ändern: Feld „Bisherige PIN“', !!d.getElementById('vgPin0'));
-  d.getElementById('vgPin0').value = '1111'; d.getElementById('vgPin1').value = '135792'; d.getElementById('vgPin2').value = '135792';
-  submit(s, d.getElementById('vgPinForm'));
-  for (let i = 0; i < 200 && !/bisherige PIN stimmt nicht/.test(d.getElementById('vgPinForm').textContent); i++) await warte(50);
-  ck('[vorgaenge] PIN ändern: falsche bisherige PIN abgelehnt', /bisherige PIN stimmt nicht/.test(d.getElementById('vgPinForm').textContent));
-  d.getElementById('vgPinSchalter').click();
-  ck('[vorgaenge] PIN ausschalten: nur mit bisheriger PIN', !!d.getElementById('vgPin0') && !d.getElementById('vgPin1'));
-  d.getElementById('vgPinForm').remove();
-  // Automatisch sperren nach etwa 2 Minuten im Hintergrund
-  let neuStart = 0, vs = 'visible'; const echtNow = s.w.Date.now; let versatz = 0;
-  s.w.__soloNeuStart = () => { neuStart++; };
-  Object.defineProperty(d, 'visibilityState', { get: () => vs, configurable: true });
-  s.w.Date.now = () => echtNow.call(s.w.Date) + versatz;
-  const sicht = (x) => { vs = x; d.dispatchEvent(new s.w.Event('visibilitychange')); };
-  sicht('hidden'); versatz = 30000; sicht('visible'); await warte(100);
-  ck('[vorgaenge] kurz im Hintergrund (30 s): bleibt offen', neuStart === 0);
-  sicht('hidden'); versatz += 130000; sicht('visible'); for (let i = 0; i < 100 && !neuStart; i++) await warte(50);
-  ck('[vorgaenge] über 2 Minuten im Hintergrund: speichert und sperrt (neu laden)', neuStart === 1);
-  s.w.Date.now = echtNow; versatz = 0;
-
-  // Neustart: Sperrbildschirm
-  const s2 = seite(mem);
-  const sp = s2.d.getElementById('vgSperre');
-  ck('[vorgaenge] Sperrbildschirm: App dahinter inert', s2.d.getElementById('app').inert === true);
-  ck('[vorgaenge] Neustart mit PIN: Sperrbildschirm, keine Angaben geladen', sp && !sp.hidden && s2.d.getElementById('miete').value === '' && s2.errors.length === 0, s2.errors.join(' | '));
-  s2.d.getElementById('vgPinEin').value = '0000';
-  submit(s2, s2.d.getElementById('vgPinEin').form);
-  for (let i = 0; i < 100 && !/stimmt nicht/.test(s2.d.getElementById('vgSperreMsg').textContent); i++) await warte(50);
-  ck('[vorgaenge] falsche PIN: Meldung, bleibt gesperrt', /stimmt nicht/.test(s2.d.getElementById('vgSperreMsg').textContent) && !sp.hidden);
-  s2.d.getElementById('vgPinEin').value = '258013';
-  submit(s2, s2.d.getElementById('vgPinEin').form);
-  for (let i = 0; i < 100 && !sp.hidden; i++) await warte(50);
-  ck('[vorgaenge] richtige PIN: entsperrt, Angaben des Vorgangs geladen', sp.hidden && s2.d.getElementById('miete').value === '640' && s2.d.getElementById('p-name').value === 'Erika Muster');
-  ck('[vorgaenge] nach dem Entsperren: App wieder bedienbar', s2.d.getElementById('app').inert === false);
-  ck('[vorgaenge] nach dem Entsperren: „Familie M.“ in „Mein Ordner“ geöffnet', offenName(s2) === 'Familie M.');
-  // Ausschalten nach dem Neustart (wie in der installierten App): falsche PIN -> bleibt an; Abbrechen -> bleibt an; richtige PIN -> aus
-  const memMitPin = Object.assign({}, mem); // danach wiederherstellen: „PIN vergessen“ weiter unten braucht den Stand mit PIN
-  {
-    const sw = () => s2.d.getElementById('vgPinSchalter');
-    ck('[vorgaenge] nach Neustart: Schalter „an“', sw().getAttribute('aria-checked') === 'true');
-    sw().click();
-    ck('[vorgaenge] PIN aus: Feld „Bisherige PIN“ mit „Abbrechen“', !!s2.d.getElementById('vgPin0') && !!s2.d.getElementById('vgPinAbbr'));
-    s2.d.getElementById('vgPinAbbr').click();
-    ck('[vorgaenge] PIN aus abbrechen: Feld weg, Schalter bleibt an', !s2.d.getElementById('vgPinForm') && sw().getAttribute('aria-checked') === 'true');
-    sw().click(); sw().click();
-    ck('[vorgaenge] PIN aus: erneutes Tippen schließt das Feld, Schalter bleibt an', !s2.d.getElementById('vgPinForm') && sw().getAttribute('aria-checked') === 'true');
-    sw().click();
-    s2.d.getElementById('vgPin0').value = '1111'; submit(s2, s2.d.getElementById('vgPinForm'));
-    for (let i = 0; i < 200 && !/bisherige PIN stimmt nicht/.test(s2.d.getElementById('vgPinForm').textContent); i++) await warte(50);
-    ck('[vorgaenge] PIN aus mit falscher PIN: Meldung, bleibt an, weiter verschlüsselt', /bisherige PIN stimmt nicht/.test(s2.d.getElementById('vgPinForm').textContent) && sw().getAttribute('aria-checked') === 'true' && /"ct"/.test(mem['lotse.vorgaenge']) && !mem['lotse.state']);
-    s2.d.getElementById('vgPin0').value = '258013'; submit(s2, s2.d.getElementById('vgPinForm'));
-    for (let i = 0; i < 200 && s2.d.getElementById('vgPinForm'); i++) await warte(50);
-    await warte(50);
-    ck('[vorgaenge] PIN aus mit richtiger PIN: Schalter aus, Angaben wieder unverschlüsselt, keine PIN gespeichert', sw().getAttribute('aria-checked') === 'false' && /PIN-Sperre ist aus/.test(s2.d.body.textContent) && !/"pin"/.test(mem['lotse.vorgaenge']) && /640/.test(mem['lotse.state'] || ''), [sw().getAttribute('aria-checked'), s2.d.getElementById('setSicher').textContent.slice(0, 300), (mem['lotse.state'] || '').slice(0, 80)]);
-    const s5 = seite(mem); await warte(100);
-    ck('[vorgaenge] nach PIN aus und Neustart: kein Sperrbildschirm, Schalter aus', (!s5.d.getElementById('vgSperre') || s5.d.getElementById('vgSperre').hidden) && s5.d.getElementById('vgPinSchalter').getAttribute('aria-checked') === 'false' && s5.d.getElementById('miete').value === '640');
-  }
-  await warte(100); Object.keys(mem).forEach((k) => delete mem[k]); Object.assign(mem, memMitPin);
 
   // Automatisch löschen umstellen, geöffneter Vorgang ist abgelaufen: Rückfrage mit Anzahl, keine fremden Daten überschreiben
   {
@@ -269,11 +167,6 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
     e.d.getElementById('loeschJa').click(); await warte(50);
     ck('[vorgaenge] „Alles löschen“: alle Vorgänge weg, App leer, Meldung, Sprache bleibt', e.d.getElementById('miete').value === '' && !/"A"/.test(m9['lotse.vorgaenge'] || '') && /Alles ist gelöscht/.test(e.d.getElementById('loeschMsg').textContent) && m9['lotse-lang'] === 'de');
   }
-
-  // PIN vergessen: alles löschen
-  const s3 = seite(mem);
-  knopf(s3, s3.d.getElementById('vgSperre'), 'Alles löschen und neu beginnen').click();
-  ck('[vorgaenge] PIN vergessen: alles gelöscht, App leer und bedienbar', s3.d.getElementById('vgSperre').hidden && !mem['lotse.vorgaenge'] && s3.d.getElementById('miete').value === '');
 
   // Speicher voll oder gesperrt
   const s4 = seite({ 'lotse.ack': '1', 'lotse-lang': 'de' }, { voll: true });

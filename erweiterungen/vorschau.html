@@ -520,6 +520,7 @@
           <div><label for="kz-b-bedarf">Bedarf der Eltern</label><input type="number" id="kz-b-bedarf" step="0.01" inputmode="decimal"></div>
           <div><label for="kz-b-eink">Einkommen der Eltern</label><input type="number" id="kz-b-eink" step="0.01" inputmode="decimal"></div>
           <div><label for="kz-b-kiz">Kinderzuschlag aller Kinder zusammen</label><input type="number" id="kz-b-kiz" step="0.01" inputmode="decimal"></div>
+          <div><label for="kz-b-jahre" data-t="bp.kz.mon">Für welche Monate gilt der Bescheid? (freiwillig)</label><select id="kz-b-jahre"><option value="" data-t="bp.kz.mon.0">Nicht bekannt</option><option value="2026" data-t="bp.kz.mon.alt">Nur Monate bis Dezember 2026</option><option value="beide" data-t="bp.kz.mon.beide">Monate in beiden Jahren</option><option value="2027" data-t="bp.kz.mon.neu">Nur Monate ab Januar 2027</option></select></div>
         </div>
       </fieldset>
     </form>
@@ -649,12 +650,14 @@
     </div>
     <div class="card">
       <h2>Kostenlose Hilfe</h2>
+      <details><summary>Mehr dazu</summary>
       <ul>
         <li><strong>Schuldnerberatung</strong> von Stadt, Landkreis oder Wohlfahrtsverband: bei Schulden, Inkasso, Mahnbescheid, Pfändung.</li>
         <li><strong>Sozialberatung</strong> eines Wohlfahrtsverbands: bei Briefen von Ämtern.</li>
         <li><strong>Migrationsberatung</strong>: wenn du wenig Deutsch sprichst.</li>
       </ul>
       <p class="small muted">Die Beratung bei diesen Stellen ist meist kostenlos. Frag bei der Terminvereinbarung nach.</p>
+      </details>
       <div class="btns"><button type="button" class="btn ghost" id="an-pfaendung">Pfändung: Was muss mir bleiben? (Rechner)</button></div>
     </div>
   </section>

@@ -1,0 +1,9 @@
+{
+ "hinweis": "Selbstprobe des Liefer-Tests: An der Datei aus diesem Commit muss er diese Fehler sehen (gemeldet und gefunden am 27.12.2026, inzwischen behoben). Sieht er einen nicht, ist der Test nicht gut genug.",
+ "commit": "bf7266ee1",
+ "funde": [
+  { "reise": "pause", "muster": "Mitten im Antrag Kindergeld: „Weitermachen“ führt nicht zurück", "was": "Weitermachen führt nicht in den angefangenen Antrag" },
+  { "reise": "zahlen", "muster": "Mein Ordner sagt „6 wahrscheinlich · 2 möglich“, das Ergebnis „6 wahrscheinlich · 1 möglich“", "was": "Zahl der Hilfen im Ordner anders als im Ergebnis" },
+  { "reise": "person", "muster": "Nummern der vorigen Person stehen bei der neuen", "was": "Konto und Nummern nach Personenwechsel noch da" }
+ ]
+}

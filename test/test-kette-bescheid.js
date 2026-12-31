@@ -245,6 +245,7 @@ async function andereLauf(html, fassung, rolle, lic) {
     if (rolle === 'profi') await A.profiAn(lic);
     A.w.__solo.set({ adults: 2, kids: 2, kidsU6: 1, kids14: 0, kidsAlter: true, ek1Art: 'lohn', ek1Brutto: 2500, ek1Netto: 1900, brutto: 2500, netto: 1900, ek2Art: 'ohne', miete: 1000, heizkosten: 130, mietstufe: '3', vermoegen: 2000, gebJahr: 1988 });
     A.lies(B.kz({ wohn: 1000, bedarf: 1722, eink: 1522, kiz: 594 })); A.bestaetige('kz');
+    { const m = A.$('kz-b-jahre'); m.value = 'beide'; m.dispatchEvent(new A.w.Event('input', { bubbles: true })); m.dispatchEvent(new A.w.Event('change', { bubbles: true })); } // Monate liest SoLo nicht, die Person wählt sie ([kiz-monate])
     const ok = A.txt('kz-erg');
     check(`[kb3] ${tagR} Kinderzuschlag: Kinder aus dem Check, Alter nicht neu abgefragt`, A.$('kz-kinder').children.length === 2 && !/Alter jedes Kindes|genaues Alter/.test(ok) && !A.$('kz-alter-info').hidden, ok.slice(0, 200));
     check(`${tagR} Kinderzuschlag Gegenprobe: keine Abweichung`, rolle === 'privat' ? /stimmt mit der allgemeinen Rechnung überein/.test(ok) : /Keine Abweichung zu deinen Lasten/.test(ok), ok.slice(0, 300));

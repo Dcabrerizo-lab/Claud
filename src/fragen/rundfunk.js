@@ -3,7 +3,7 @@
 // grund 'sperre' (k.x.grund): So ist kein Antrag möglich. Warum, steht dann in der Hilfe der Frage. Vierter Wert einer Auswahl (wahl) = Überschrift, unter der sie steht. „Du“ = Person 1 der Akte.
 var FragenRundfunk = (function () {
   'use strict';
-  /* global RundfunkAntrag */
+  /* global PersonenStand, RundfunkAntrag */
   var node = typeof require === 'function', M = function () { return typeof RundfunkAntrag !== 'undefined' ? RundfunkAntrag : node ? require('../rundfunk-antrag.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, rf = function (k) { return (k.a.rf = k.a.rf || {}); }, sperre = function (k) { return (k.x || {}).grund === 'sperre'; };
   // Wer beantragt (wie wer() im Rechenteil): allein ist es klar, sonst die gewählte Person; −1 = noch offen
@@ -59,7 +59,7 @@ var FragenRundfunk = (function () {
         t('Bescheid oder Ausweis', name(r.grund), 'grund'); if (grundIst(['verzicht'])(k)) t('Verzicht auf', name(r.leistung), 'leistung'); if (grundIst(['studium'])(k)) t('Kein BAföG, weil', (STUDIUM.filter(function (y) { return y[0] === r.studGrund; })[0] || [])[1], 'studGrund'); if (i >= 0) t('Ausgestellt auf', i ? k.namen(i) : 'dich', 'wer');
         j('Bescheid oder Ausweis liegt vor', 'nachweis'); j('Wohnt selbst in der Wohnung', 'inWohnung'); j('Wohnt bei den Eltern', 'beiEltern'); j('Einkommen nur knapp über der Grenze', 'knapp'); j('Wohnt in einer Einrichtung der Jugendhilfe', 'stationaer45'); j('Schriftlich verzichtet', 'verzicht'); j('Sehr wenig Geld nach Miete und Krankenkasse', 'beduerftig'); j('Beim Beitragsservice angemeldet', 'angemeldet'); if (r.angemeldet === 'ja') t('Beitragsnummer', r.nummerUnbekannt === true ? 'nicht bekannt' : txt(r.beitragsnummer).replace(/\s/g, ''), 'beitragsnummer');
         // Alles, was sonst noch in den Antrag kommt. Vierter Wert: Person
-        if (z.length) { var pp = k.a.personen || [], p = pp[i >= 0 ? i : 0] || {}, h = pp[0] || {}, x = function (n, v, id, j) { if (txt(v)) z.push([n, txt(v), id, j]); }; if (i >= 0) { x('Name', txt(p.vor) + ' ' + txt(p.nach), 'vor', i); x('Geburtsdatum', p.geb, 'geb', i); }
+        if (z.length) { var pp = k.a.personen || [], p = pp[i >= 0 ? i : 0] || {}, h = ((pp[0] || {}).jn || {}).keinWohnsitz === 'ja' ? {} : pp[0] || {}, x = function (n, v, id, j) { if (txt(v)) z.push([n, txt(v), id, j]); }; if (i >= 0) { x('Name', txt(p.vor) + ' ' + txt(p.nach), 'vor', i); x('Geburtsdatum', p.geb, 'geb', i); }
           x('Anschrift', txt(txt(h.str) + ' ' + txt(h.nr)) + (txt(h.plz) || txt(h.ort) ? ', ' : '') + txt(txt(h.plz) + ' ' + txt(h.ort)), 'str', 0); x('Adresszusatz', r.zusatz, 'str', 0); pp.forEach(function (y, j) { var u = alter(y, k.tag); if (j !== i && hier(y) && u !== null && u >= 18) x('Weitere erwachsene Person in der Wohnung', txt(y.vor) + ' ' + txt(y.nach), 'vor', j); }); }
         return z;
       }, lies: function (k) { return rf(k).stand === k.tag; }, setz: function (k) { M().bestaetige(k.a, k.tag); } }
@@ -71,6 +71,7 @@ var FragenRundfunk = (function () {
   };
   // Lange Auswahllisten: Das zeigt der Bildschirm zuerst, der Rest steht hinter „Weitere anzeigen“
   ['grund', 'leistung'].forEach(function (id) { fragen[id].oft = ['ggeld', 'gsa', 'hlu', 'asylblg', 'bafoeg', 'bab']; });
+  fragen.personGewechselt = (typeof PersonenStand !== 'undefined' ? PersonenStand : require('../personen-stand.js')).frage(); // anderer Vorname auf derselben Karte: nie still löschen, fragen
   return {
     antrag: 'rundfunk', name: 'Befreiung vom Rundfunkbeitrag', kurz: 'Mit bestimmten Bescheiden zahlst du keinen Rundfunkbeitrag oder weniger.', modul: M, laender: null,
     seiten: { rfGrund: { titel: 'Dein Bescheid', hilfe: 'Der Antrag geht erst, wenn der Bescheid da ist.' }, person: { titel: 'Zur Person', hilfe: '' }, rfKonto: { titel: 'Beitragsservice', hilfe: '' } },
@@ -81,7 +82,7 @@ var FragenRundfunk = (function () {
       nachweisBedarf: 'Nachweise über Einkommen, Miete und Krankenkasse dazulegen', anrede: 'Im Formular die Anrede wählen', familienstand: 'Familienstand, freiwillig', mitbewohner: 'Namen der anderen Erwachsenen in der Wohnung dazuschreiben. SoLo kennt nicht alle.',
       'hinweis:': function (r) { return HINWEIS[r]; }
     },
-    gruende: { sperre: 'So ist kein Antrag möglich.', veraltet: 'Diese Angaben sind aus einem früheren Monat.' }, lauf: function (a) { M().ausgezogen(a); M().aufraeumen(a); }
+    gruende: { widerspruch: 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.', sperre: 'So ist kein Antrag möglich.', veraltet: 'Diese Angaben sind aus einem früheren Monat.' }, lauf: function (a) { M().ausgezogen(a); M().aufraeumen(a); }
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenRundfunk;

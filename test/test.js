@@ -288,7 +288,8 @@ const deKeys = Object.keys(I18N.de);
 // vom 21.11.2026 „Pflege bleibt Deutsch bis Muttersprachler“ für SoLo auf). SoLo Pflege & Rente: test/test-umfang-start-dom.js, test/test-sprachen-zahlen.js.
 const PFLEGE_KEYS = Object.keys(require('../src/lang/pflege/de.json'));
 const FALLBACK_DE = {}, NUR_DEUTSCH = require('../scripts/build.js').NUR_DEUTSCH;
-check('Nur auf Deutsch: genau die Statistik der Beratungsstelle, in keiner anderen Sprache übersetzt', NUR_DEUTSCH.every((k) => /^st\.|^bw\.(kz\.ende|kpi\.beratungen)$/.test(k) && k in I18N.de && LANGS.every((l) => l === 'de' || !(k in I18N[l]))));
+const NAMEN_DE = require('../src/lang/ohne-namen/de.json'); // „Frist“ → „Termin“ für Ratsuchende: reine deutsche Umbenennung (29.12.2026)
+check('Nur auf Deutsch: genau die Statistik der Beratungsstelle und die Umbenennung „Termin“, in keiner anderen Sprache übersetzt', NUR_DEUTSCH.every((k) => (/^st\.|^bw\.(kz\.ende|kpi\.beratungen)$/.test(k) || k in NAMEN_DE) && k in I18N.de && LANGS.every((l) => l === 'de' || !(k in I18N[l]))));
 LANGS.forEach((l) => {
   const ks = Object.keys(I18N[l]);
   if (l !== 'de') check(l + ': alle ' + PFLEGE_KEYS.length + ' Pflege-Texte vorhanden und übersetzt (nicht deutsch)', PFLEGE_KEYS.every((k) => k in I18N[l]) && PFLEGE_KEYS.filter((k) => I18N[l][k] === I18N.de[k] && /[a-zäöüß]{4} [a-zäöüß]{4}/.test(I18N.de[k])).length === 0, PFLEGE_KEYS.filter((k) => !(k in I18N[l]) || I18N[l][k] === I18N.de[k]).slice(0, 5).join(','));

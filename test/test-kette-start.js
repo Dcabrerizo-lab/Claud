@@ -210,7 +210,7 @@ async function antraegeUndLoeschen() {
     s.$('antDatum-wohngeld').value = datum;
     art().querySelector('form button[type="submit"]').click(); await K.warte(30);
   };
-  ck('[ks-antraege] Meine Anträge: Wohngeld vorbereitet', !!art() && /Vorbereitet/.test(art().textContent));
+  ck('[ks-antraege] Meine Anträge: Wohngeld ausgewählt (vorbereitet erst, wenn ein Formular erzeugt ist)', !!art() && /Ausgewählt/.test(art().textContent));
   // Gegenprobe: vor 2 Monaten abgeschickt → noch keine Warnung (Wohngeld: 3 Monate, § 75 VwGO)
   const d2 = tagIn(-60);
   await stand('ab', d2);
@@ -272,10 +272,10 @@ async function code() {
   const ein = Bs.$('kwDateiEin');
   Object.defineProperty(ein, 'files', { value: [{ name: 'x.solo', type: 'text/plain', size: datei.length, text: () => Promise.resolve(datei) }], configurable: true });
   K.fire(Bs, ein, 'change');
-  await K.bis(() => Bs.$('kwImpPin'));
-  Bs.$('kwImpPin').value = c1; K.fire(Bs, Bs.$('kwImpPin').form, 'submit');
-  ck('[ks-code] Fehler: alter Code öffnet die Datei nicht', await K.bis(() => !Bs.$('kwImpPinFehler').hidden) && !Bs.$('kwImpSpeichern'));
-  Bs.$('kwImpPin').value = c2; K.fire(Bs, Bs.$('kwImpPin').form, 'submit');
+  await K.bis(() => Bs.$('kwImpCode'));
+  Bs.$('kwImpCode').value = c1; K.fire(Bs, Bs.$('kwImpCode').form, 'submit');
+  ck('[ks-code] Fehler: alter Code öffnet die Datei nicht', await K.bis(() => !Bs.$('kwImpCodeFehler').hidden) && !Bs.$('kwImpSpeichern'));
+  Bs.$('kwImpCode').value = c2; K.fire(Bs, Bs.$('kwImpCode').form, 'submit');
   ck('[ks-code] Gegenprobe: neuer Code öffnet die Vorschau', await K.bis(() => !!Bs.$('kwImpSpeichern')), Bs.$('kwImpMsg') && Bs.$('kwImpMsg').textContent);
   ck('[ks-code] keine Skriptfehler', R.errors.length + Bs.errors.length === 0, R.errors.concat(Bs.errors));
 }

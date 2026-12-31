@@ -1,0 +1,271 @@
+{
+ "landespflegegeld": {
+  "Antrag-auf-Landespflegegeld-Bayerisches-Landesamt-fuer-Pflege.pdf": [
+   "1 1 Herr Frau Keine Angabe Titel: @S1 138,696 = Winter",
+   "ohne Beschriftung @S1 138,672 = Helga",
+   "seit @S1 138,648 = 07",
+   "ohne Beschriftung @S1 183,648 = 03",
+   "ohne Beschriftung @S1 227,648 = 1950",
+   "Bitte tragen Sie den beim Einwohnermeldeamt gemeldeten Hauptwohnsitz ein @S1 138,624 = 2",
+   "ITJITJIII @S1 183,624 = 01",
+   "ITJITJIII @S1 227,624 = 09",
+   "ohne Beschriftung @S1 271,624 = 2025",
+   "Wohnort @S1 138,576 = Rosengasse",
+   "Hausnummer @S1 538,576 = 12",
+   "ohne Beschriftung @S1 138,552 = 90402",
+   "1 1 1 Hausnummer*: @S1 271,552 = Nürnberg",
+   "oder @S1 138,455 = Winter",
+   "ohne Beschriftung @S1 138,431 = Helga",
+   "ohne Beschriftung @S1 138,407 = DE75",
+   "ohne Beschriftung @S1 212,407 = 5121",
+   "ohne Beschriftung @S1 286,407 = 0800",
+   "ohne Beschriftung @S1 360,407 = 1245",
+   "ohne Beschriftung @S1 434,407 = 1261",
+   "ohne Beschriftung @S1 508,407 = 99",
+   "auf mein Konto (Anspruchsberechtigte/ - r) oder @S1 20,486 = x"
+  ],
+  "von Hand ergänzen": [
+   {
+    "zeile": "Datum und Unterschrift",
+    "weil": "Unterschreiben kann nur der Mensch; Unterschrift und Datum sind im leeren Vordruck Pflicht"
+   },
+   {
+    "zeile": "Anrede und, falls vorhanden, Titel",
+    "weil": "Feld im Vordruck, nur wenn vorhanden; nicht gefragt"
+   },
+   {
+    "zeile": "Kreuz zur Einwilligung, dass deine Daten zum Üben eines Computerprogramms genutzt werden. Das ist freiwillig. Ohne Kreuz hast du keine Nachteile.",
+    "weil": "freiwillige Einwilligung, entscheidet nur der Mensch"
+   },
+   {
+    "zeile": "Telefonnummer (freiwillig)",
+    "weil": "freiwilliges Feld im Vordruck"
+   },
+   {
+    "zeile": "E-Mail-Adresse (freiwillig)",
+    "weil": "freiwilliges Feld im Vordruck"
+   },
+   {
+    "zeile": "Schick den Antrag per Post, Fax oder E-Mail an das Landesamt für Pflege. Die Anschrift steht im Formular. Er muss spätestens drei Monate nach Ende des Jahres dort sein. Fehlt noch etwas, schick ihn trotzdem ab und reiche es nach.",
+    "weil": "freiwilliges Feld im Vordruck"
+   },
+   {
+    "zeile": "Kopie des Bescheids der Pflegekasse (oder des Sozialamts) über den Pflegegrad. Das Gutachten reicht nicht.",
+    "weil": "Vordruck verlangt den Nachweis der Pflegekasse"
+   }
+  ]
+ },
+ "ausweis": {
+  "Antrag-auf-Feststellung-einer-Behinderung-ZBFS-Nr-1700.pdf": [
+   "Name (surname, nom) @S1 90,516 = Winter",
+   "Vorname (first name, prénom) @S1 90,491 = Helga",
+   "Geburtsdatum @S1 333,467 = 07.03.1950",
+   "Geschlecht der antragstellenden Person: weiblich @S1 91,445 = x",
+   "Straße, Hausnummer @S1 91,413 = Rosengasse 12",
+   "PLZ, Ort @S1 90,389 = 90402 Nürnberg",
+   "Staatsangehörigkeit @S1 91,366 = deutsch",
+   "Beeinträchtigung: Zu Fuß kann ich längere Strecken (übl … keiten oder gar nicht zurücklegen. (Merkzeichen G) @S2 62,699 = x",
+   "Gesundheitsstörung(en)/Behinderung(en) Nummer 1 @S2 87,359 = Arthrose in beiden Knien",
+   "Ursache Nummer 1 @S2 474,360 = 09",
+   "Name und Anschrift der Hausärztin/des Hausarztes: @S3 90,591 = Praxis Dr. Sommer, Sommerstraße 3, 90402 Nürnberg",
+   "ohne Beschriftung @S3 85,526 = Orthopädie am Stadtpark",
+   "Nummer aus C @S3 385,503 = 1",
+   "Unterlagen beim Hausarzt? ja @S3 497,508 = x",
+   "Antrag auf Rente wegen Erwerbsminderung aus der gesetzlichen Rentenversicherung wurde nicht gestellt @S4 62,746 = x",
+   "Es wurde ein Pflegegrad zuerkannt @S4 226,620 = x",
+   "Pflegegrad @S4 296,619 = 2",
+   "Unterschrift: Antragsteller @S4 146,32 = x",
+   "Vor- und Nachname des Antragstellers @S5 220,686 = Helga Winter",
+   "Anschrift @S5 220,642 = Rosengasse 12, 90402 Nürnberg",
+   "Unterschrift: Antragsteller @S5 195,190 = x"
+  ],
+  "von Hand ergänzen": [
+   {
+    "zeile": "Datum und Unterschrift",
+    "weil": "Unterschreiben kann nur der Mensch; Unterschrift und Datum sind im leeren Vordruck Pflicht"
+   },
+   {
+    "zeile": "Letztes Blatt lesen und selbst entscheiden: Mit der zweiten Unterschrift dort dürfen Praxen, Kliniken und andere Stellen dem Amt Auskunft geben. Ohne Zustimmung entscheidet das Amt nach den Unterlagen, die es hat.",
+    "weil": "zweite Unterschrift (Schweigepflicht) entscheidet nur der Mensch"
+   },
+   {
+    "zeile": "Gibt es Krankheiten, die das Amt nicht berücksichtigen soll? Dann dort eintragen, wenn der Vordruck danach fragt.",
+    "weil": "Feld oder Kreuz im Vordruck, nicht gefragt"
+   },
+   {
+    "zeile": "Gibt es Bescheide oder Gutachten anderer Stellen, zum Beispiel nach einem Arbeitsunfall? Dann dort eintragen.",
+    "weil": "Feld oder Kreuz im Vordruck, nicht gefragt"
+   },
+   {
+    "zeile": "Ankreuzen, ob es ein Schmerztagebuch oder einen Migränekalender gibt",
+    "weil": "Feld oder Kreuz im Vordruck, nicht gefragt"
+   },
+   {
+    "zeile": "Bei schlechtem Hören ankreuzen, ob es einen Hörtest vom Hörakustiker gibt",
+    "weil": "Feld oder Kreuz im Vordruck, nicht gefragt"
+   },
+   {
+    "zeile": "Ankreuzen, ob bald ein Krankenhausaufenthalt oder eine Reha geplant ist",
+    "weil": "Feld oder Kreuz im Vordruck, nicht gefragt"
+   },
+   {
+    "zeile": "Passfoto beilegen und entscheiden, ob das Amt es 5 Jahre speichern darf",
+    "weil": "Kreuz „Foto 5 Jahre speichern“ im Vordruck; Foto ist beizulegen"
+   },
+   {
+    "zeile": "Fehlende Anschriften von Praxen und Kliniken ergänzen",
+    "weil": "Anschrift, Fachgebiet oder letzter Besuch der Orthopädie wurden nicht eingegeben"
+   },
+   {
+    "zeile": "Fehlende Angaben zu Praxen und Kliniken ergänzen",
+    "weil": "Anschrift, Fachgebiet oder letzter Besuch der Orthopädie wurden nicht eingegeben"
+   },
+   {
+    "zeile": "Fehlende Angaben zum Pflegegrad ergänzen",
+    "weil": "Name, Anschrift und Nummer der Pflegekasse wurden nicht eingegeben"
+   },
+   {
+    "zeile": "Anschrift der Pflegekasse eintragen",
+    "weil": "Name, Anschrift und Nummer der Pflegekasse wurden nicht eingegeben"
+   },
+   {
+    "zeile": "Steuer-ID nur eintragen, wenn das Amt den Grad der Behinderung an das Finanzamt melden soll. Das ist für den Steuer-Pauschbetrag nötig.",
+    "weil": "Feld im Vordruck, nur wenn zutreffend oder freiwillig"
+   },
+   {
+    "zeile": "Soll die Feststellung schon für frühere Zeit gelten? Dann Datum und Grund eintragen, zum Beispiel wegen der Steuer.",
+    "weil": "Feld im Vordruck, nur wenn zutreffend oder freiwillig"
+   },
+   {
+    "zeile": "Freiwillig: welchen Grad der Behinderung du erwartest",
+    "weil": "Feld im Vordruck, nur wenn zutreffend oder freiwillig"
+   },
+   {
+    "zeile": "Gehhilfen ankreuzen, zum Beispiel Rollator oder Rollstuhl, wenn du welche nutzt",
+    "weil": "Feld im Vordruck, nur wenn zutreffend oder freiwillig"
+   },
+   {
+    "zeile": "Nur bei Blindheit oder sehr starker Sehbehinderung: Angaben zum Blindengeld",
+    "weil": "Feld im Vordruck, nur wenn zutreffend oder freiwillig"
+   },
+   {
+    "zeile": "Nur wenn du im Ausland wohnst und in Bayern arbeitest: Name und Anschrift des Arbeitgebers",
+    "weil": "Feld im Vordruck, nur wenn zutreffend oder freiwillig"
+   },
+   {
+    "zeile": "Freiwillig: ankreuzen, ob du arbeitest",
+    "weil": "Feld im Vordruck, nur wenn zutreffend oder freiwillig"
+   },
+   {
+    "zeile": "Sollen einzelne Praxen oder Unterlagen nicht abgefragt werden? Dann bei der Erklärung zur Schweigepflicht eintragen.",
+    "weil": "Feld im Vordruck, nur wenn zutreffend oder freiwillig"
+   },
+   {
+    "zeile": "Geburtsname, wenn er anders ist als der Nachname",
+    "weil": "Feld im Vordruck, nur wenn vorhanden; nicht gefragt"
+   },
+   {
+    "zeile": "Freiwillig: Telefon",
+    "weil": "freiwilliges Feld im Vordruck"
+   }
+  ]
+ },
+ "wohngeld": {
+  "Antrag-auf-Wohngeld-Mietzuschuss.pdf": [
+   "Erstantrag @S1 63,763 = x",
+   "Name Antragstellerin/Antragsteller @S1 58,463 = Winter",
+   "Vorname Antragstellerin/Antragsteller @S1 321,463 = Helga",
+   "weiblich @S1 460,480 = x",
+   "Geburtsdatum @S1 263,428 = 07.03.1950",
+   "Geburtsort @S1 334,428 = Fürth",
+   "Staatsangehörigkeit @S1 453,429 = deutsch",
+   "Anschrift (Straße, Hausnr., ggf. Wohnungsnr., Postleitzahl, Ort) @S1 58,369 = Rosengasse 12, 90402 Nürnberg",
+   "verwitwet @S1 445,356 = x",
+   "Rentner/in oder Pensionär/in @S1 62,305 = x",
+   "nein @S1 510,278 = x",
+   "nein @S1 510,238 = x",
+   "nein @S1 510,182 = x",
+   "nein @S2 511,519 = x",
+   "nein @S2 511,460 = x",
+   "nein @S2 511,381 = x",
+   "nein @S2 511,297 = x",
+   "nein @S2 511,205 = x",
+   "nein @S3 510,801 = x",
+   "nein @S3 509,632 = x",
+   "nein @S3 509,406 = x",
+   "nein @S3 510,293 = x",
+   "ja @S3 467,260 = x",
+   "Antragsteller / Antragstellerin @S4 63,534 = Winter, Helga",
+   "Art der Einnahmen @S4 157,564 = Rente (monatlich)",
+   "Bruttoeinnahmen in Euro @S4 291,564 = 900,00",
+   "nein @S4 511,221 = x",
+   "nein @S4 511,148 = x",
+   "nein @S4 511,116 = x",
+   "nein @S5 509,789 = x",
+   "ja @S5 474,683 = x",
+   "nein @S5 511,557 = x",
+   "Name, Vorname @S5 58,401 = Winter, Helga",
+   "welcher Pflegegrad @S5 376,401 = 2",
+   "nein @S5 511,341 = x",
+   "nein @S5 511,205 = x",
+   "Hauptmieter(in) @S6 63,762 = x",
+   "nein @S6 510,649 = x",
+   "Gesamtfläche des Wohnraums m² @S6 467,605 = 48",
+   "Warmmiete mit Nebenkosten/Euro @S6 467,545 = 450,00",
+   "Kosten für Heizung und Warmwasser @S6 63,492 = x",
+   "Kosten in Euro @S6 447,486 = 60,00",
+   "nein @S6 511,371 = x",
+   "nein @S6 509,90 = x",
+   "nein @S7 511,795 = x",
+   "nein @S7 511,700 = x",
+   "mich @S7 63,465 = x",
+   "IBAN @S7 57,391 = DE75512108001245126199"
+  ],
+  "von Hand ergänzen": [
+   {
+    "zeile": "Ort, Datum und Unterschrift",
+    "weil": "Unterschreiben kann nur der Mensch; Unterschrift und Datum sind im leeren Vordruck Pflicht"
+   },
+   {
+    "zeile": "Welche Arbeit du und die anderen gerade machen, wenn der Platz dafür da ist",
+    "weil": "Spalte „derzeit ausgeübte Tätigkeit“, der Beruf wurde nicht eingegeben"
+   },
+   {
+    "zeile": "Bei jeder Person mit Einnahmen: ob Steuern, Krankenversicherung und Rentenversicherung bezahlt werden",
+    "weil": "Kreuze je Einnahme im Vordruck, nicht gefragt"
+   },
+   {
+    "zeile": "Name und Anschrift des Vermieters",
+    "weil": "Pflichtfeld Vermieter im Vordruck, nicht gefragt"
+   },
+   {
+    "zeile": "Kosten für Wärme, wenn eine eigene Firma sie liefert",
+    "weil": "Zeile „eigenständig gewerbliche Lieferung von Wärme“, nicht gefragt"
+   },
+   {
+    "zeile": "In welcher Wohnung du hauptsächlich lebst",
+    "weil": "Frage im Vordruck Seite 1, nicht gefragt"
+   },
+   {
+    "zeile": "Wer die andere Leistung bekommt oder beantragt hat und welche es ist",
+    "weil": "Frage 12 „ja“: wer und welche Leistung ist Pflicht und wurde nicht eingegeben"
+   },
+   {
+    "zeile": "Welches Vermögen da ist und wie viel es ungefähr wert ist",
+    "weil": "Liste mit Wertangaben im Vordruck; eingegeben ist nur, dass es Vermögen gibt"
+   },
+   {
+    "zeile": "Geburtsname, wenn er anders ist als der heutige Name",
+    "weil": "Feld im Vordruck, nur wenn vorhanden; nicht gefragt"
+   },
+   {
+    "zeile": "Nummer 19: Schwerbehinderung, Pflegegrad und wo gepflegt wird, oder Verfolgung in der Zeit des Nationalsozialismus, wenn das auf jemanden zutrifft",
+    "weil": "Abschnitt im Vordruck, nur wenn zutreffend"
+   },
+   {
+    "zeile": "Falls du untervermietest, jemand mitwohnt oder du dort beruflich arbeitest: Fläche und Einnahmen daraus",
+    "weil": "Abschnitt im Vordruck, nur wenn zutreffend"
+   }
+  ]
+ }
+}

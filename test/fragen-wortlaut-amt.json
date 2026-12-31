@@ -1,5 +1,6 @@
 {
  "sozialhilfe": {
+  "personGewechselt": {"vordruck":"SoLo","zeile":"kein Feld","sinn":"gelten die Antworten noch für die Person auf dieser Karte","geprueft":"2026-12-28","summe":"1f9bba1e1a"},
   "geld:emrente": {"vordruck":"H = Region Hannover 09-2026, SR = Straubing-Bogen 03-2020","zeile":"H 804; SR 5 Renten","sinn":"Rente wegen Erwerbsminderung, Betrag im Monat","geprueft":"2026-12-25","summe":"94dc789571"},
   "geld:altersrente": {"vordruck":"H = Region Hannover 09-2026, SR = Straubing-Bogen 03-2020","zeile":"H 805; SR 5 Renten","sinn":"Altersrente oder Pension","geprueft":"2026-12-25","summe":"e3e9b0d4ed"},
   "geld:grundrente": {"vordruck":"H = Region Hannover 09-2026, SR = Straubing-Bogen 03-2020","zeile":"H 806","sinn":"Zuschlag zur Grundrente wird schon gezahlt","geprueft":"2026-12-25","summe":"188963dff0"},
@@ -140,6 +141,7 @@
   "gleich:kasse": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"60f2cc6e2e"}
  },
  "unterhaltsvorschuss": {
+  "personGewechselt": {"vordruck":"SoLo","zeile":"kein Feld","sinn":"gelten die Antworten noch für die Person auf dieser Karte","geprueft":"2026-12-28","summe":"8a58cb2537"},
   "eigen": {"vordruck":"SoLo","zeile":"SoLo, wer den Antrag stellen darf","sinn":"leiblicher oder rechtlicher Elternteil des Kindes","geprueft":"2026-12-25","summe":"16b79ceda8"},
   "aufenthalt": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"1.1, 2.1, 3.1","sinn":"Niederlassungserlaubnis oder anderer Aufenthaltstitel","geprueft":"2026-12-25","summe":"c63a47c673"},
   "lebt": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"1.2","sinn":"wo das Kind ganz oder überwiegend lebt","geprueft":"2026-12-25","summe":"033127e514"},
@@ -197,6 +199,7 @@
   "gemeinsame": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"6","sinn":"weitere gemeinsame Kinder mit dem anderen Elternteil","geprueft":"2026-12-25","summe":"a952727d61"},
   "weitere": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"3.7","sinn":"Kinder des anderen Elternteils mit jemand anderem, soweit bekannt","geprueft":"2026-12-25","summe":"4e6dd3055a"},
   "gleich:betreuung": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"c1e162f60b"},
+  "gleich:elternteil": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder Geburtsdatum des anderen Elternteils","sinn":"wirklich eine andere Person oder nur etwas berichtigt","geprueft":"2026-12-28","summe":"9a3cc45009"},
   "gleich:firma": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"aac0554024"},
   "gleich:jobcenter": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"636ad26404"},
   "gleich:amt": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"ad401d30a8"},
@@ -206,6 +209,7 @@
   "gleich:titelPerson": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"231aedb971"}
  },
  "bildung": {
+  "personGewechselt": {"vordruck":"SoLo","zeile":"kein Feld","sinn":"gelten die Antworten noch für die Person auf dieser Karte","geprueft":"2026-12-28","summe":"8a58cb2537"},
   "folge": {"vordruck":"Landkreis Heilbronn 07-2025, Stadt Bielefeld 02-2021, Landkreis Freising","zeile":"Heilbronn Seite 1","sinn":"erster Antrag oder Folgeantrag","geprueft":"2026-12-25","summe":"e27c529190"},
   "sgb2": {"vordruck":"Landkreis Heilbronn 07-2025, Stadt Bielefeld 02-2021, Landkreis Freising","zeile":"Bielefeld 16; Freising","sinn":"Kind erhält Leistungen vom Jobcenter","geprueft":"2026-12-25","summe":"4da5072256"},
   "sgb12": {"vordruck":"Landkreis Heilbronn 07-2025, Stadt Bielefeld 02-2021, Landkreis Freising","zeile":"Heilbronn Seite 1; Bielefeld 17; Freising","sinn":"Kind erhält Sozialhilfe oder Grundsicherung","geprueft":"2026-12-25","summe":"a42fa88510"},

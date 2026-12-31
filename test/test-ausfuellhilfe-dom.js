@@ -1,7 +1,7 @@
 // Ausfüllhilfe in der Oberfläche (JSDOM; src/ausfuellhilfe.js), geprüft an der ausgelieferten Fassung SoLo Start (Eine App, 13.12.2026):
 //  - SoLo Start: Knopf je Antrag in der Antragsmappe, Blatt über der Mappe, „Das zählt jetzt“, Abschnitte zum Aufklappen,
 //    Werte aus dem Check mit Kopier-Knopf (Zwischenablage), Quelle an jeder Frage, Zurück führt in die Mappe
-//  - Brief-Karte „Antragsformular“ (#afStart): Knopf „Antragsformular ausfüllen“ → Auswahl der 5 Anträge
+//  - Brief-Karte „Antragsformular“ (#afStart): Knopf „Selbst ausfüllen, SoLo erklärt das Formular“ → Auswahl der 5 Anträge
 //  - Einfache Sprache und andere App-Sprache (deutscher Text mit Hinweis „nur auf Deutsch“)
 //  - Prozesskette Check → Antragsmappe → Ausfüllhilfe → zurück, mit eingebauten Fehlern: fehlender Wert wird nicht erfunden, geänderter Wert
 //    erscheint neu (nichts Veraltetes); ohne Lizenz sichtbar, ohne Berater-Inhalte ([ansicht-rs]); SoLo Pflege & Rente: aus
@@ -113,7 +113,7 @@ function person(a) {
   w.__solo.set(FALL); await warte(10);
   // Brief-Karte „Antragsformular“ → Auswahl
   const ein = $('afStart').querySelector('[data-afh-einstieg]');
-  check('Brief „Antragsformular“ (#afStart): Knopf „Antragsformular ausfüllen“', !!ein && ein.textContent === I18N.de['briefe.formular']);
+  check('Brief „Antragsformular“ (#afStart): Knopf „Selbst ausfüllen, SoLo erklärt das Formular“', !!ein && ein.textContent === I18N.de['af.start.selbst']);
   ein.click(); await warte(10);
   const wahl = [...afh.querySelectorAll('[data-afh-wahl]')].map((b) => b.getAttribute('data-afh-wahl'));
   check('Auswahl: alle 5 Anträge', wahl.length === 5 && ['ggeld', 'wohngeld', 'kiz', 'pflege', 'gsa'].every((x) => wahl.includes(x)), wahl);

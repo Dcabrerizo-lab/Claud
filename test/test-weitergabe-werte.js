@@ -70,15 +70,19 @@ const GUT = { adults: 2, kids: 2, kidsU6: 1, kids14: 0, young: 1, gebJahr: 1988,
 const art = (p) => p.then(() => 'ok', (e) => (e && e.art) || 'ausnahme');
 const offen = (o) => 'SOLO:' + W.b64url(Uint8Array.from([1, 0, ...Buffer.from(J(o), 'utf8')]));
 const vg = (s, extra) => ({ s: 1, typ: 'vorgang', name: 'Familie A', datum: '2026-12-14', daten: { 'lotse.state': J({ s, p: { name: 'Anna' } }) }, ...extra });
-// Was FV 5 kennt (5: Merkmal og, Wohnort geheim). Wird hier etwas rot, hat sich das Format geändert: FV in src/weitergabe.js erhöhen und diese Liste anpassen.
-const FORMAT_5 = { FELDER: ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.antraege', 'lotse.schreiben', 'lotse.pruefung', 'lotse.akte', 'lotse.akte-privat'], SCHREIBEN_ARTEN: ['bs', 'ga', 'wg', 'kz', 'pf', 'pfh'], LANGS: ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'] };
+// Was FV 6 kennt (6: Kindergeldnummer im privaten Teil, 5: Merkmal og, Wohnort geheim). Wird hier etwas rot, hat sich das Format geändert: FV in src/weitergabe.js erhöhen und diese Liste anpassen.
+const FORMAT_6 = { FELDER: ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.antraege', 'lotse.schreiben', 'lotse.pruefung', 'lotse.akte', 'lotse.akte-privat'], SCHREIBEN_ARTEN: ['bs', 'ga', 'wg', 'kz', 'pf', 'pfh'], LANGS: ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'] };
 
 (async () => {
-  ck('[wg-fv] Wächter: Formatänderung nur mit höherer Formatversion (FV)', W.FV === 5 && Object.keys(FORMAT_5).every((k) => J(W[k]) === J(FORMAT_5[k])));
-  for (const [name, o, soll] of [['ohne fv', vg(GUT), 'ok'], ['fv 1', vg(GUT, { fv: 1 }), 'ok'], ['fv 2', vg(GUT, { fv: 2 }), 'ok'], ['fv 3', vg(GUT, { fv: 3 }), 'ok'], ['fv 4', vg(GUT, { fv: 4 }), 'ok'], ['fv 5', vg(GUT, { fv: 5 }), 'ok'], ['fv 5 mit neuem Feld', vg(GUT, { fv: 5, neu: 1 }), 'schema'], ['fv 6', vg(GUT, { fv: 6 }), 'neuer'], ['fv 6 mit neuem Feld', vg(GUT, { fv: 6, neu: 1 }), 'neuer'], ['s 2', { s: 2, typ: 'x' }, 'neuer'],
+  ck('[wg-fv] Wächter: Formatänderung nur mit höherer Formatversion (FV)', W.FV === 6 && Object.keys(FORMAT_6).every((k) => J(W[k]) === J(FORMAT_6[k])));
+  for (const [name, o, soll] of [['ohne fv', vg(GUT), 'ok'], ['fv 1', vg(GUT, { fv: 1 }), 'ok'], ['fv 2', vg(GUT, { fv: 2 }), 'ok'], ['fv 3', vg(GUT, { fv: 3 }), 'ok'], ['fv 4', vg(GUT, { fv: 4 }), 'ok'], ['fv 5', vg(GUT, { fv: 5 }), 'ok'], ['fv 5 mit neuem Feld', vg(GUT, { fv: 5, neu: 1 }), 'schema'], ['fv 6', vg(GUT, { fv: 6 }), 'ok'], ['fv 7', vg(GUT, { fv: 7 }), 'neuer'], ['fv 7 mit neuem Feld', vg(GUT, { fv: 7, neu: 1 }), 'neuer'], ['s 2', { s: 2, typ: 'x' }, 'neuer'],
     ['fv 0', vg(GUT, { fv: 0 }), 'schema'], ['fv 1.5', vg(GUT, { fv: 1.5 }), 'schema'], ['fv als Text', vg(GUT, { fv: '2' }), 'schema'], ['neues Feld ohne fv', vg(GUT, { neu: 1 }), 'schema']]) {
     const ist = await art(W.auspacken(offen(o))); ck('[wg-fv] Inhalt ' + name + ' → ' + soll, ist === soll, ist);
   }
+  { // Kindergeldnummer: ältere Fassungen lehnen das Feld ab → fv 6, damit sie „Bitte SoLo aktualisieren“ sagen; ohne sie bleibt die Datei für sie lesbar
+    const roh = async (z, og) => { const o = vg(GUT, { von: 'rs', ...(og ? { og: 'ja' } : {}) }); o.daten['lotse.akte'] = J({ v: 1, personen: [{ id: 'p1', rolle: 'ich' }] }); o.daten['lotse.akte-privat'] = J({ personen: { p1: z } }); const c = W.codeVorschlag(), p = await W.packenProbe(o), b = Buffer.from(W.unb64url(p.slice(5)).subarray(2)); let t; try { t = require('zlib').inflateRawSync(b).toString(); } catch (_) { t = b.toString(); } const zur = await W.auspacken(await W.packen(o, c), c); return [JSON.parse(t).fv, JSON.parse(zur.daten['lotse.akte-privat']).personen.p1]; };
+    const mit = await roh({ kgnr: '123FK456789' }), og = await roh({ kgnr: '123FK456789' }, true), ohne = await roh({ steuer: '12345678911' }); ck('[wg-kgnr] Kindergeldnummer: fv 6 und kommt an, ohne sie fv 4', mit[0] === 6 && mit[1].kgnr === '123FK456789' && og[0] === 6 && ohne[0] === 4, [mit, og, ohne]);
+    const L = require('fs').readdirSync(require('path').join(__dirname, '../src/lang/klient')); ck('[wg-kgnr] Haken und Vorschau nennen die Kindergeldnummer in jeder Sprache', L.length === 13 && L.every((f) => { const l = require('../src/lang/klient/' + f); return ['kw.teil.nummern', 'kw.imp.nummern', 'kw.teil.akteT'].every((k) => /Kindergeld/.test(l[k])); })); }
   const cv = W.codeVorschlag(), kode = await W.packen(vg(GUT), cv), zur = await W.auspacken(kode, cv);
   ck('[wg-fv] Export bleibt für Fassungen ohne fv lesbar (fv nur, wenn der Inhalt sie braucht)', zur.fv === undefined && !Buffer.from(W.unb64url((await W.packenProbe(vg(GUT))).slice(5)).subarray(2)).toString('latin1').includes('"fv"'));
   { const mitH = vg(GUT); mitH.daten['lotse.schreiben'] = J({ v: 1, e: [{ art: 'pf', text: 'Widerspruch', datum: '2026-12-19' }, { art: 'pfh', text: 'Antrag auf Höherstufung', datum: '2026-12-19' }] });
@@ -95,7 +99,7 @@ const FORMAT_5 = { FELDER: ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck',
     const mem = { 'lotse.ack': '1', 'lotse-lang': 'de' }, P = K.seite(mem, { fassung: 'start' });
     await K.warte(60); K.nav(P, 'ordner'); await K.warte(30);
     await oeffnen(P, W.datei(await W.packen(vg(s), cv)));
-    await K.bis(() => P.$('kwImpPin'), 4000); P.$('kwImpPin').value = cv; P.$('kwImpPinOk').click();
+    await K.bis(() => P.$('kwImpCode'), 4000); P.$('kwImpCode').value = cv; P.$('kwImpCodeOk').click();
     await K.bis(() => P.$('kwImpSpeichern'), 8000);
     const h = P.$('kwImpGekappt');
     ck('[wg-kappen] ' + name + ': Hinweis in der Vorschau ' + (teile ? 'mit Haushalt und Wohnen' : 'fehlt'), teile ? !!h && h.textContent === DE['kw.imp.gekappt'].replace('{teile}', 'Haushalt, Wohnen') : !h, h && h.textContent);
@@ -145,7 +149,7 @@ const FORMAT_5 = { FELDER: ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck',
   {
     const P = K.seite({ 'lotse.ack': '1', 'lotse-lang': 'de' }, { fassung: 'start' });
     await K.warte(60); K.nav(P, 'ordner'); await K.warte(30);
-    for (const [name, text] of [['Datei', J({ format: 'solo', v: 2, code: 'x' })], ['Kode', kopf(2)], ['Inhalt', offen(vg(GUT, { fv: 6 }))]]) {
+    for (const [name, text] of [['Datei', J({ format: 'solo', v: 2, code: 'x' })], ['Kode', kopf(2)], ['Inhalt', offen(vg(GUT, { fv: 7 }))]]) {
       P.$('kwImpMsg').textContent = ''; await oeffnen(P, text);
       ck('[wg-fv] App, neuere ' + name + ': „Bitte SoLo aktualisieren“, keine Vorschau', await K.bis(() => P.$('kwImpMsg').textContent === DE['kw.imp.f.neuer'], 4000) !== false && P.$('kwImpMsg').textContent === DE['kw.imp.f.neuer'] && !P.$('kwImpTeile'), P.$('kwImpMsg').textContent);
     }

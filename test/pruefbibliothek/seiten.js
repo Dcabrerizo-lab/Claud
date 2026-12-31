@@ -44,7 +44,7 @@ const ZUSATZ = [
   { seite: '+ Berater: Fälle (50)', hash: 'start', lizenz: true, speicher: faelleSpeicher(50), nur: ['start'] },
   { seite: '+ Berater: Mein Ordner (50)', hash: 'start', lizenz: true, speicher: faelleSpeicher(50), klick: ['#appnav [data-ansicht="ordner"]'], nur: ['start'] }
 ];
-// 50 Fälle (Namen, Fristen in -2 … 70 Tagen, Anträge mit Status), Speicherform wie src/vorgaenge.js ohne PIN (geöffneter Fall zusätzlich klar)
+// 50 Fälle (Namen, Fristen in -2 … 70 Tagen, Anträge mit Status), Speicherform wie src/vorgaenge.js (geöffneter Fall zusätzlich klar)
 function faelleSpeicher(n) {
   const NAMEN = ['Familie Yilmaz', 'Herr Petrov', 'Frau Haddad', 'M. Nowak', 'Familie Okafor', 'Frau Schulz', 'Herr Demir', 'A. Rahimi', 'Familie Kovač', 'Frau Ionescu'];
   const FR = [3, 9, null, 21, null, 6, 40, null, 14, -2], ST = ['wid', 'bescheid', null, 'ab', null, 'vor'];
@@ -71,6 +71,12 @@ async function lizenzUrl(f) {
   const ziel = path.join(dir, FASSUNGEN[f].datei);
   fs.writeFileSync(ziel, LIZ.html(fs.readFileSync(appDatei(f), 'utf8')));
   return (LIZ_URL[f] = 'file://' + ziel);
+}
+
+let FREI = '';
+function freiUrl(f) {
+  if (FREI) return FREI; const ziel = path.join(WURZEL, 'dist', 'solo-start.frei-pb-' + process.pid + '.html'); fs.writeFileSync(ziel, require('../pruefung-frei.js').ersetzt(fs.readFileSync(appDatei(f), 'utf8')));
+  process.on('exit', () => { try { fs.unlinkSync(ziel); } catch (e) { /* schon weg */ } }); return (FREI = 'file://' + ziel);
 }
 
 const lies = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -167,7 +173,7 @@ function findeSchritt(d) {
   return true;
 }
 
-const AM_PC = { goLeistungen: 'pcLos', goBriefe: 'pc-goBriefe', goPflege: 'pc-goPflege', dwAntrag: 'pc-dwAntrag', startSicher: 'pc-startSicher', hilfeStart: 'navHilfe' };
+const AM_PC = { goLeistungen: 'pcLos', goBriefe: 'pc-goBriefe', goPflege: 'pc-goPflege', goStelle: 'pc-goStelle', dwAntrag: 'pc-dwAntrag', startSicher: 'pc-startSicher', hilfeStart: 'navHilfe' };
 async function klick(s, d) {
   // Absender-Liste auf der Brief-Startseite ist zugeklappt [brief-wahl-zu]: wie ein Nutzer erst aufklappen
   if (/^brief-/.test(d.id || '')) await s.page.evaluate(() => { const b = document.getElementById('briefWahlBtn'); if (b && b.getClientRects().length && b.getAttribute('aria-expanded') !== 'true') b.click(); });
@@ -220,7 +226,9 @@ async function geheZu(s, seite, versuch) {
     // dasselbe noch einmal im Dokument der App vor ihrem Code (Init-Skript in sitzung, über window.name)
     window.name = 'PBSET:' + JSON.stringify(Object.assign({}, basis, extra || {}, { 'pb.gesetzt': '1' }));
   }, [s.basis, seite.speicher || {}]);
-  await page.goto((seite.lizenz ? await lizenzUrl(s.f) : s.url) + (seite.hash ? '#' + seite.hash : ''));
+  // Seiten der Bescheid-Prüfung gibt es nur im Beratungsmodus; ihr Aussehen wird hier in der einfachen Oberfläche geprüft (test/pruefung-frei.js)
+  const nurFrei = seite.frei || seite.quelle === 'karte' && /^briefe/.test(seite.seite);
+  await page.goto((seite.lizenz ? await lizenzUrl(s.f) : nurFrei ? freiUrl(s.f) : s.url) + (seite.hash ? '#' + seite.hash : ''));
   if (seite.lizenz) {
     // Lizenz einlesen (Testlizenz) und Beratungsmodus an, dann zur Seite der Adresse
     const ok = await page.evaluate(async ([liz, hash]) => {
@@ -517,4 +525,4 @@ function sammler(marke, titel) {
 }
 
 const zeit = (t0) => Math.round((Date.now() - t0) / 1000) + ' s';
-module.exports = { ENGINE, FASSUNGEN, RTL, HH, MIT_HH, ZUSATZ, KARTE_DATEI, FUNDE_DATEI, karte, seiten, fassungenAusArgs, appDatei, pruefeDist, starte, sitzung, geheZu, geheZuUmweg, klick, findeSchritt, pruefeSeite, fokusPruefen, axe, bild, sammler, zeit, lies, WURZEL };
+module.exports = { freiUrl, ENGINE, FASSUNGEN, RTL, HH, MIT_HH, ZUSATZ, KARTE_DATEI, FUNDE_DATEI, karte, seiten, fassungenAusArgs, appDatei, pruefeDist, starte, sitzung, geheZu, geheZuUmweg, klick, findeSchritt, pruefeSeite, fokusPruefen, axe, bild, sammler, zeit, lies, WURZEL };

@@ -21,9 +21,8 @@
  "bw.geaendert": "Geändert:",
  "bw.heuteUm": "heute, {zeit}",
  "bw.keine": "keine",
- "bw.gesp": "erst entsperren",
  "bw.st.neu": "Neu",
- "bw.st.gesp": "Gesperrt",
+ "bw.st.arbeit": "In Arbeit",
  "bw.plus": "+{n}",
  "bw.f.heute": "heute",
  "bw.f.in1": "in 1 Tag",
@@ -50,7 +49,6 @@
  "bw.neu.ok": "Anlegen",
  "bw.neu.abbr": "Abbrechen",
  "bw.ohneName": "Fall ohne Namen",
- "bw.gespName": "Gesperrter Fall",
  "bw.oeffnen": "Fall öffnen: {name}",
  "bw.set.kuerzel": "In der Fallübersicht nur Kürzel zeigen",
  "bw.set.kuerzel.t": "Für Räume, in denen andere mitsehen. Die vollen Namen bleiben in „Mein Ordner“.",
@@ -65,5 +63,6 @@
  "bw.m.pflege": "Pflege",
  "bw.m.bescheid": "Bescheid",
  "bw.nurFristen": "Nur Fälle mit offener Frist",
+ "bw.ohneFrist": "Kein Fall hat eine offene Frist.",
  "bw.alle": "Alle Fälle zeigen"
 }

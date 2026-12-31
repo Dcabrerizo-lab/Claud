@@ -1,0 +1,20 @@
+[
+  {"fragen": ["ausweis:art", "pflegegrad:art"], "grund": "Zwei verschiedene Anträge: hier erster Antrag oder Änderung beim Ausweis, dort erster Pflegegrad, höherer Pflegegrad oder Leistung."},
+  {"fragen": ["landespflegegeld:vertreter"], "grund": "Zeigt schon die Vertretung aus dem Antrag auf einen Pflegegrad (pgPasst in src/fragen/landespflegegeld.js), wenn dieselbe Art gewählt ist."},
+  {"fragen": ["landespflegegeld:seit"], "grund": "Fragt nach dem Datum, die anderen nach der Höhe des Pflegegrads."},
+  {"fragen": ["weiterbewilligung:person"], "grund": "Rückfrage nach einem geänderten Namen beim Jobcenter: beide Tabellen nutzen dieselbe Ablage (AkteAnlagen.dieselbePerson)."},
+  {"fragen": ["kinderzuschlag:umgezogen", "wbs:umgezogen", "weiterbewilligung:umgezogen"], "grund": "Umzugsfrage: eine Antwort gilt für alle Anträge mit derselben alten Anschrift (FragenVerzeichnis.umzug)."},
+  {"fragen": ["weiterbewilligung:selbstJetzt", "weiterbewilligung:unfall"], "grund": "Dieselbe Angabe p.jn in der Akte; die eine Tabelle fragt für alle, die andere für eine Person."},
+  {"fragen": ["ausweis:anschrift", "bafoeg:anschrift"], "grund": "Dieselbe Anschrift der Akte bei Person 1 (str, nr, plz, ort und keinWohnsitz), nur als Zeile mit mehreren Feldern gefragt."},
+  {"fragen": ["asylbewerberleistungen:vertreter", "elterngeld:wer"], "grund": "Welcher Elternteil oder wer im Haushalt den Antrag stellt, wird je Antrag neu entschieden."},
+  {"fragen": ["asylbewerberleistungen:verwandt", "anlagen:HG_verhaeltnis", "wbs:geschwisterArt"], "grund": "Verwandtschaft anderer Personen im Haushalt: Jeder Vordruck hat andere Stufen und einen anderen Bezug (zu mir oder zu jemandem von uns)."},
+  {"fragen": ["bafoeg:wohntSeit", "elterngeld:anschrift"], "grund": "Meint die Wohnung während der Ausbildung oder die Anschrift selbst, nicht den Tag des Einzugs in die jetzige Wohnung."},
+  {"fragen": ["bafoeg:eFamilienstand", "elterngeld:familienstand"], "grund": "Meint die Eltern der Person in Ausbildung oder nutzt den Familienstand der Akte; „Familienname“ klingt nur ähnlich."},
+  {"fragen": ["unterhaltsvorschuss:bvTel", "unterhaltsvorschuss:bvMail", "bafoeg:ehe_mail"], "grund": "Telefon und E-Mail einer anderen Person (rechtliche Vertretung, Ehepartner), nicht der antragstellenden."},
+  {"fragen": ["kinderzuschlag:anwesend", "unterhaltsvorschuss:sonstWas"], "grund": "Klingt nur ähnlich: Zeiten der Anwesenheit eines Kindes oder Geld des anderen Elternteils."},
+  {"fragen": ["kinderzuschlag:zuMir"], "grund": "Derselbe Speicher wie beim Kindergeld (p.kg.zuMir); von dort geht die Angabe in die übrigen Anträge."},
+  {"fragen": ["wbs:status"], "grund": "Dieselbe Frage wie beim Kindergeld (p.kg.status); die Sozialhilfe fragt dagegen nach dem Betrag."},
+  {"fragen": ["sozialhilfe:geld:ehrenamt", "sozialhilfe:abzug:steuern"], "grund": "Die Sozialhilfe fragt hier nach dem Betrag; ob es ein Ehrenamt oder Steuern gibt, kommt über die Sammelfragen „alle:arbeit“ und „alle:beruf“."},
+  {"fragen": ["wbs:wunschAnschrift", "wbs:wunschFlaeche"], "grund": "Meint die neue Wohnung, für die der Schein gebraucht wird, nicht die jetzige."},
+  {"fragen": ["wohngeld:eAllein"], "grund": "Fragt, ob das Eigentum allein gehört, nicht ob es Eigentum gibt oder seit wann."}
+]

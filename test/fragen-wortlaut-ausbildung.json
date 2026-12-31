@@ -1,11 +1,14 @@
 {
  "hinweis": "Vergleich Frage → Stelle im Vordruck, durchgesehen am 25.12.2026. Wer einen Fragetext ändert, vergleicht ihn neu mit dieser Stelle (nicht enger, nicht weiter) und passt „frage“ hier an. FB = Formblatt BAföG „Stand 2025“, BAB = Vordruck BAB01neu 06/2021. Quellen: docs/VORDRUCKE-LAENDER.md",
  "pflegegrad": {
-  "antrag": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"für wen","frage":"Für wen möchtest du einen Pflegegrad beantragen?"},
+  "personGewechselt": {"vordruck":"–","bedeutung":"kein Feld: gelten die Antworten noch für die Person auf dieser Karte","frage":"Ist das ein anderes Kind als vorher?"},
+  "antrag": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"für wen","frage":"Für wen ist der Antrag?"},
   "anschrift": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"Absender","frage":"Wo wohnt ihr?"},
   "post": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"Postanschrift ohne feste Wohnung","frage":"An welche Anschrift soll die Post gehen?"},
   "kasse": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"Empfänger: Pflegekasse bei dieser Krankenkasse","frage":"Bei welcher Krankenkasse ist Leo?"},
-  "art": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"erster Pflegegrad oder Höherstufung","frage":"Geht es für Leo um den ersten Pflegegrad oder um einen höheren?"},
+  "art": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"erster Pflegegrad, Höherstufung oder Leistung bei vorhandenem Pflegegrad","frage":"Worum geht es bei dem Antrag für Leo?"},
+  "pflegegrad": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"vorhandener Pflegegrad, nur beim Antrag auf die Leistung","frage":"Welchen Pflegegrad hat Leo?"},
+  "pg1Bestand": {"vordruck":"§ 144 Abs. 8 SGB XI (Fassung ab 01.01.2027)","bedeutung":"Pflegegrad 1 am 31.12.2026: davon hängt der Entlastungsbetrag ab","frage":"Hatte Leo den Pflegegrad 1 schon am 31. Dezember 2026?"},
   "versicherung": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"soziale oder private Pflegeversicherung","frage":"Wie ist Leo krankenversichert?"},
   "gesetzlich": {"vordruck":"Hauptantrag Jobcenter Nr. 76","bedeutung":"gesetzlich pflicht-, freiwillig- oder familienversichert","frage":"Ist Leo in der gesetzlichen Krankenversicherung?"},
   "vnr": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"Versichertennummer","frage":"Welche Versichertennummer hat Leo?"},
@@ -24,6 +27,7 @@
   "termin": {"vordruck":"Schreiben von SoLo, kein Vordruck","bedeutung":"Kontakt für den Termin der Begutachtung","frage":"Wer soll wegen des Termins zur Begutachtung angerufen werden?"}
  },
  "ausweis": {
+  "personGewechselt": {"vordruck":"–","bedeutung":"kein Feld: gelten die Antworten noch für die Person auf dieser Karte","frage":"Ist das ein anderes Kind als vorher?"},
   "antrag": {"vordruck":"–","bedeutung":"für wen","frage":"Für wen möchtest du eine Behinderung feststellen lassen?"},
   "anschrift": {"vordruck":"BY A2, BE I, BB 1, HE A, NI 1","bedeutung":"Meldeanschrift","frage":"Wo wohnt ihr?"},
   "art": {"vordruck":"BE, NI: Erst- oder Änderungsantrag","bedeutung":"erste Feststellung oder verschlimmert/neu; BB auch nur Merkzeichen","frage":"Worum geht es bei dem Antrag für Leo?"},
@@ -51,6 +55,7 @@
   "vertretung2": {"vordruck":"BE II","bedeutung":"Elternteil 2","frage":"Wer ist der andere Elternteil mit Sorgerecht?"}
  },
  "bafoeg": {
+  "personGewechselt": {"vordruck":"–","bedeutung":"kein Feld: gelten die Antworten noch für die Person auf dieser Karte","frage":"Ist das ein anderes Kind als vorher?"},
   "werWill": {"vordruck":"–","bedeutung":"für wen","frage":"Für wen soll Geld für eine Ausbildung beantragt werden?"},
   "will": {"vordruck":"–","bedeutung":"BAföG, BAB oder Ausbildungsgeld","frage":"Welche Ausbildung macht Leo oder hat Leo vor?"},
   "stand": {"vordruck":"–","bedeutung":"Bestätigung","frage":"Stimmen die Angaben von Leo noch?"},

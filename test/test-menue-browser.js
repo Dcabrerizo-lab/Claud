@@ -28,7 +28,7 @@ let n = 0, fehler = 0; const ck = (name, ok, info) => { n++; if (!ok) { fehler++
         return { k: r('mnKnopf'), o: r('mnLogo'), n: r('appnav'), kopf: r('mnKopf'), wort: document.getElementById('mnWort').textContent, zeilen, b: innerWidth, quer: document.documentElement.scrollWidth }; });
       const wo = l + ' ' + w + ' px' + (gross ? ' 200 %' : '');
       ck(wo + ': Kopfzeile passt, Knopf und Logo mindestens 44 px, überdecken sich nicht', [m.k, m.o].every((x) => x[0] >= -0.5 && x[1] <= m.b + 0.5 && x[2] >= 44 && x[3] >= 44) && (m.k[1] <= m.o[0] + 0.5 || m.o[1] <= m.k[0] + 0.5) && !!m.wort && m.quer <= m.b + 1, m);
-      ck(wo + ': Menü ' + (RTL.includes(l) ? 'rechts' : 'links') + ', unter der Kopfzeile, sechs Punkte, nichts abgeschnitten', (RTL.includes(l) ? Math.abs(m.n[1] - m.b) < 1.5 : Math.abs(m.n[0]) < 1.5) && Math.abs(m.n[4] - m.kopf[5]) <= 1.5 && m.zeilen.length === 6 && m.zeilen.every((z) => z.t && z.breit && z.h >= 44), m);
+      ck(wo + ': Menü ' + (RTL.includes(l) ? 'rechts' : 'links') + ', unter der Kopfzeile, sieben Punkte, nichts abgeschnitten', (RTL.includes(l) ? Math.abs(m.n[1] - m.b) < 1.5 : Math.abs(m.n[0]) < 1.5) && Math.abs(m.n[4] - m.kopf[5]) <= 1.5 && m.zeilen.length === 7 && m.zeilen.every((z) => z.t && z.breit && z.h >= 44), m);
       await p.keyboard.press('Escape');
     }
     ck(w + ' px: keine Skriptfehler (Sprachen)', !p.fehler.length, p.fehler); await p.context().close();
@@ -63,16 +63,23 @@ let n = 0, fehler = 0; const ck = (name, ok, info) => { n++; if (!ok) { fehler++
     await antrag(); await auf(p); await p.click('#navEinst'); await p.waitForTimeout(300); ck(wo + 'Einstellungen offen', (await ans(p)) === 'einst'); // testguete: ok kurze Pause nach echter Eingabe im Browser
     await zurueck(); await p.waitForFunction(() => window.AntragswegApp.offen(), null, { timeout: 5000 }).catch(() => {}); ck(wo + 'aus den Einstellungen zurück in denselben Antrag', (await offen()) === 'wohngeld', [await ans(p), await offen()]);
     await auf(p); await p.click('#navSprache'); await p.waitForFunction(() => document.getElementById('lang').getClientRects().length, null, { timeout: 5000 }).catch(() => {}); ck(wo + 'Sprache aus dem Antrag offen', await sicht(p, '#lang')); await zurueck(); await zurueck(); await p.waitForFunction(() => window.AntragswegApp.offen(), null, { timeout: 5000 }).catch(() => {}); ck(wo + 'aus der Sprachwahl über die Einstellungen zurück in denselben Antrag', (await offen()) === 'wohngeld', [await ans(p), await offen()]);
+    // [zurueck-gleichzeitig] „Zurück“, während die neue Seite gerade ihren Eintrag im Verlauf bekommt: der Browser springt zwei weit, SoLo geht trotzdem nur eine Ebene hoch. Gegenprobe: später sind zwei Schritte zwei Ebenen
+    for (const spaeter of [false, true]) {
+      await auf(p); await p.evaluate((s) => new Promise((r) => { document.getElementById('navSprache').click(); const los = () => { window.history.go(-2); r(); }, w = () => (window.Navigation.tiefe() === 2 ? (s ? setTimeout(los, 700) : los()) : setTimeout(w, 1)); w(); }), spaeter);
+      await p.waitForFunction((s) => (s ? window.AntragswegApp.offen() : window.Navigation.pfad() === 'einst'), spaeter, { timeout: 5000 }).catch(() => {}); ck(wo + 'Zurück im selben Augenblick wie die neue Seite: ' + (spaeter ? 'Gegenprobe, zwei Ebenen' : 'nur eine Ebene'), spaeter ? (await offen()) === 'wohngeld' : (await ans(p)) === 'einst' && !(await offen()), [await ans(p), await offen()]);
+      if (!spaeter) { await zurueck(); await p.waitForFunction(() => window.AntragswegApp.offen(), null, { timeout: 5000 }).catch(() => {}); ck(wo + 'danach zurück in denselben Antrag', (await offen()) === 'wohngeld', await offen()); }
+    }
     ck(wo + 'keine Skriptfehler', !p.fehler.length, p.fehler); await p.context().close();
   }
-  { // [ohne-einzelpin] Einzelne Vorgänge lassen sich nicht mehr mit eigener PIN sperren, die PIN der ganzen App bleibt (David 26.12.2026)
+  { // [ohne-einzelpin] Nirgends eine PIN: weder für einzelne Vorgänge noch für die ganze App (David 28.12.2026)
     const p = await neu(390, 844); await p.evaluate(() => { window.__solo.vgAnlegen('Eins'); }); await p.waitForTimeout(200); await p.evaluate(() => { window.__solo.vgAnlegen('Zwei'); }); await p.waitForTimeout(200); await auf(p); await p.click('#appnav [data-ansicht="ordner"]'); await p.click('#vgBearb'); // testguete: ok kurze Pause nach echter Eingabe im Browser
     const tx = await p.evaluate(() => document.getElementById('setHaushalte').innerText); ck('Bearbeiten: Umbenennen und Löschen ja, „Mit PIN sperren“ nein', /Umbenennen/.test(tx) && /Löschen/.test(tx) && !/PIN/.test(tx), tx.slice(0, 200));
-    ck('PIN der ganzen App bleibt in den Einstellungen', await p.evaluate(() => !!document.getElementById('vgPinSchalter'))); await p.context().close(); }
+    ck('Einstellungen ohne PIN', await p.evaluate(() => !/PIN/.test(document.getElementById('v-einst').textContent))); await p.context().close(); }
   {
     const p = await neu(390, 844, true), da = () => p.evaluate(() => { const e = document.getElementById('auftakt'), c = getComputedStyle(e); return c.display !== 'none' && c.visibility !== 'hidden' && Number(c.opacity) > 0; });
     ck('Auftakt: fängt keine Klicks ab, nicht für Vorleseprogramme', await p.evaluate(() => getComputedStyle(document.getElementById('auftakt')).pointerEvents === 'none' && document.getElementById('auftakt').getAttribute('aria-hidden') === 'true' && getComputedStyle(document.getElementById('auftakt')).display !== 'none'));
-    await p.waitForTimeout(1200); ck('Auftakt steht 2 Sekunden (David 27.12.2026): nach gut einer Sekunde noch ganz da', await p.evaluate(() => Number(getComputedStyle(document.getElementById('auftakt')).opacity) === 1 && document.getElementById('auftakt').getAnimations()[0].effect.getTiming().delay === 2000)); // testguete: ok kurze Pause nach echter Eingabe im Browser
+    // Zeit der Animation selbst stellen: Auf einem langsamen Rechner sind beim ersten Blick schon mehr als zwei Sekunden um (Fund 28.12.2026)
+    ck('Auftakt steht 2 Sekunden (David 27.12.2026): kurz davor noch ganz da', await p.evaluate(() => { const e = document.getElementById('auftakt'), a = e.getAnimations()[0]; if (!a) return false; a.pause(); a.currentTime = 1950; const ok = Number(getComputedStyle(e).opacity) === 1 && a.effect.getTiming().delay === 2000; a.play(); return ok; }));
     await p.waitForTimeout(2500); ck('Auftakt verschwindet von selbst', !(await da())); // testguete: ok kurze Pause nach echter Eingabe im Browser
     await p.reload(); await p.waitForFunction(() => window.__solo); ck('Neuladen: kein zweiter Auftakt', await p.evaluate(() => getComputedStyle(document.getElementById('auftakt')).display === 'none')); await p.context().close();
     const q = await neu(390, 844); ck('Auftakt im Druck und in den Tests aus', await q.evaluate(() => getComputedStyle(document.getElementById('auftakt')).display === 'none')); await q.context().close();

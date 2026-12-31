@@ -1,27 +1,29 @@
 // Mitgelieferte Vordrucke am PC, Marke [vordrucke-mit]. Echter Browser (Chromium), installierbare Web-App, 1280 px. Auftrag David 25.12.2026.
 //  Schalter an: jeder Vordruck entsteht mit erfundenen Haushalten ohne eigene Datei; jedes Feld gleich wie beim Ausfüll-Nachweis (tools/ausfuell-nachweis.js prüft dort jeden Eintrag am Original);
-//   bei den Dateien der Familienkasse auch die eingebetteten Daten (XFA), die Acrobat zeigt. Nichts geht an fremde Rechner außer den Programmteilen.
+//   bei den Dateien der Familienkasse auch die eingebetteten Daten (XFA), die Acrobat zeigt. Nichts wird aus dem Netz geholt (Programme zum Ausfüllen liegen in der Seite).
 //  Schalter aus: Seite „Formulare vom Amt holen“ wie bisher, kein Zugriff auf vordrucke/, dieselbe Datei nach dem Auswählen.
 //  Datei fehlt oder ist verändert: der Weg ohne mitgelieferte Dateien, nie ein falsches Formular.
 // Die PDFs liegen nie im Repo: VORDRUCKE_ORDNER=<Ordner aus tools/vordrucke-mitliefern.js>. NUR=WG-BY,KG1  TEIL=1/4  HAUSHALTE=2  CHROME_PFAD=…
 'use strict';
-const fs = require('fs'), path = require('path'), os = require('os'), ROOT = path.join(__dirname, '..'), MOD = path.join(ROOT, 'app', 'node_modules'), ORDNER = process.env.VORDRUCKE_ORDNER || '';
+const fs = require('fs'), path = require('path'), os = require('os'), ORDNER = process.env.VORDRUCKE_ORDNER || '';
 let n = 0, rot = 0; const ck = (t, ok, info) => { n++; if (!ok) { rot++; console.log('FAIL [vordrucke-mit] ' + t + (info === undefined ? '' : ' -> ' + JSON.stringify(info).slice(0, 900))); } return ok; };
 if (!ORDNER || !fs.existsSync(path.join(ORDNER, 'liste.json'))) { if (process.env.VORDRUCKE_PFLICHT) { console.log('FAIL [vordrucke-mit] VORDRUCKE_ORDNER fehlt'); process.exit(1); } console.log('Mitgelieferte Vordrucke im Browser: ÜBERSPRUNGEN (VORDRUCKE_ORDNER, siehe tools/vordrucke-mitliefern.js)'); process.exit(0); }
 const { chromium } = require('playwright'), B = require('../scripts/build.js'), PWA = require('../scripts/build-pwa.js'), H = require('../tools/ausfuell-haushalte.js'), N = require('../tools/ausfuell-nachweis.js'), XFA = require('./pdfjs-xfa-laden.js');
 // Wohnort je Vordruck: Dort muss SoLo genau diese Datei nehmen
-const LANDORT = { BW: ['70173', 'Stuttgart'], BB: ['14467', 'Potsdam'], HB: ['28195', 'Bremen'], SL: ['66111', 'Saarbrücken'], BE: ['10115', 'Berlin'], SN: ['01067', 'Dresden'], RP: ['55116', 'Mainz'], MV: ['19053', 'Schwerin'], HE: ['60311', 'Frankfurt'], NI: ['31134', 'Hildesheim'], TH: ['99084', 'Erfurt'], BY: ['80331', 'München'], ST: ['39104', 'Magdeburg'] };
-const ORT = { 'WBS-RP#1': ['55743', 'Idar-Oberstein'], 'UVG#1': LANDORT.NI, 'UVG#2': ['73033', 'Göppingen'], 'UVG#3': ['73728', 'Esslingen'], 'UVG#4': ['83022', 'Rosenheim'], 'BUT#1': ['74172', 'Neckarsulm'], 'SGB12-H#1': ['30159', 'Hannover'], 'SGB12-SR#1': ['94327', 'Bogen'], 'EG-BUND#2': LANDORT.SN };
-const ANTRAG = [[/^KG/, 'kindergeld'], [/^KIZ/, 'kiz'], [/^EG/, 'elterngeld'], [/^BAF/, 'bafoeg'], [/^WG/, 'wohngeld'], [/^WBS/, 'wbs'], [/^UVG/, 'uvg'], [/^BUT/, 'but'], [/^SGB12/, 'gsa'], [/^SB/, 'ausweis'], [/^JC-(HA|WEP|KI|KDU|EK|VM)$/, 'ggeld'], [/^(WBA|VM)#/, 'wba'], [/^(UH3|UH1|VE|HG|SV)#/, 'anlagen']];
-const ort = (id) => ORT[id] || LANDORT[(/^(?:WGL?|WBS|SB)-([A-Z]{2})/.exec(id) || [])[1]] || LANDORT.NI;
+const LANDORT = { BW: ['70173', 'Stuttgart'], BB: ['14467', 'Potsdam'], HB: ['28195', 'Bremen'], SL: ['66111', 'Saarbrücken'], BE: ['10115', 'Berlin'], SN: ['01067', 'Dresden'], RP: ['55116', 'Mainz'], MV: ['19053', 'Schwerin'], HE: ['60311', 'Frankfurt'], NI: ['31134', 'Hildesheim'], TH: ['99084', 'Erfurt'], BY: ['80331', 'München'], ST: ['39104', 'Magdeburg'], NW: ['40213', 'Düsseldorf'] };
+const ORT = { 'WBS-RP#1': ['55743', 'Idar-Oberstein'], 'UVG#1': LANDORT.NI, 'UVG#2': ['73033', 'Göppingen'], 'UVG#3': ['73728', 'Esslingen'], 'UVG#4': ['83022', 'Rosenheim'], 'BUT#1': ['74172', 'Neckarsulm'], 'SGB12-H#1': ['30159', 'Hannover'], 'SGB12-SR#1': ['94327', 'Bogen'], 'EG-BUND#2': LANDORT.SN, 'LPG#1': LANDORT.BY };
+const ANTRAG = [[/^KG/, 'kindergeld'], [/^KIZ1K/, 'kizkurz'], [/^KIZ/, 'kiz'], [/^EG/, 'elterngeld'], [/^BAF/, 'bafoeg'], [/^WG/, 'wohngeld'], [/^WBS/, 'wbs'], [/^UVG/, 'uvg'], [/^BUT/, 'but'], [/^SGB12/, 'gsa'], [/^SB/, 'ausweis'], [/^LPG/, 'lpg'], [/^BH-/, 'beratungshilfe'], [/^PKH/, 'pkh'], [/^VAEM-/, 'vaem'], [/^JC-(HA|WEP|KI|KDU|EK|VM)$/, 'ggeld'], [/^(WBA|VM)#/, 'wba'], [/^(UH3|UH2|UH1|VE|HG|SV|BB)#/, 'anlagen']];
+// Fehlt der Ort eines Landes, laut abbrechen: Sonst wohnt die Person still in Niedersachsen, und das Formular fehlt zu Recht (Fund 29.12.2026, NRW)
+const ort = (id) => { if (ORT[id]) return ORT[id]; const l = (/^(?:WGL?|WBS|SB|BH)-([A-Z]{2})/.exec(id) || [])[1]; if (l && !LANDORT[l]) throw new Error('LANDORT: Ort fehlt für ' + l + ' (' + id + ')'); return LANDORT[l || 'NI']; };
 
 // Hauptantrag beim Jobcenter: Die Haushalte des Ausfüll-Nachweises enthalten absichtlich Widersprüche, bei denen die App (richtig) nichts ausfüllt. Hier ohne Widerspruch
 function jobcenter(v) {
-  const A = global.Akte, P = require('../src/pdf-ausfuellen.js'), W = require('../src/antragsweg.js'), aus = [];
+  const A = global.Akte, P = require('../src/pdf-ausfuellen.js'), W = require('../src/antragsweg.js'), LB = require('../src/leistungen-bekannt.js'), aus = [];
   for (const [name, a, tag] of require('./haushalt-jobcenter.js').faelle()) {
     if (!/^(einfach|voll)$/.test(name)) continue; const [plz, o] = LANDORT.NI; a.personen.forEach((q) => { if (q.plz && q.rolle === 'ich') Object.assign(q, { plz, ort: o }); if (q.arbeit === 'ja' && q.jn) q.jn.angestellt5Jahre = 'ja'; });
     A.kennungen(a); A.wohnungOhneMerker(a); const privat = H.privat(a); if (name === 'einfach') delete privat.iban;
     for (let i = 0; i < 2; i++) W.SEITEN.forEach((s) => { if (s[0] === 'wohnen') A.wohnungBestaetigt(a); A.bestaetige(a, s[0], tag); }); A.folgern(a, tag, privat);
+    for (let i = 0; i < 4; i++) A.fehlende(a, tag, privat).filter((x) => /^abgleich:/.test(x.fakt || '') && x.bekannt).forEach((x) => LB.bestaetigt(a, x.bekannt)); // Rückfrage „In einem anderen Antrag steht …“ (src/leistungen-bekannt.js): „Meine Antwort hier stimmt“
     ck('JC-' + v + ' (' + name + '): Haushalt ohne Widerspruch', !A.fehlende(a, tag, privat).some((x) => x.grund), A.fehlende(a, tag, privat));
     A.formulare(a, tag).filter((x) => x.vordruck === v).slice(0, 1).forEach((x) => { const i = x.person || 0, l = A.eintraege(a, v, i, tag).concat(A.privatEintraege(a, privat, v, i, tag)); aus.push({ name, a, privat, tag, liste: l, fuellen: (w, b) => P.fuellen(w.L, b, P.FASSUNGEN.find((f) => f.vordruck === v).id, l, w.schrift || {}).then((bytes) => ({ bytes })) }); });
   }
@@ -43,7 +45,7 @@ function jobcenter(v) {
   async function seite() {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, locale: 'de-DE', acceptDownloads: true, serviceWorkers: 'block' });
     await ctx.addInitScript(() => { window.__SOLO_TEST__ = true; try { localStorage.setItem('lotse.ack', '1'); localStorage.setItem('lotse.checkWeg', 'alles'); } catch (e) { /* ohne Speicher */ } });
-    await ctx.route((u) => u.hostname !== '127.0.0.1' && /^https?:$/.test(u.protocol), (r) => { const u = r.request().url(), m = /cdn\.jsdelivr\.net\/npm\/((?:@[^/]+\/)?[^/@]+)@[^/]+\/(.+)$/.exec(u); if (!m) fremd.push(u); return m ? r.fulfill({ path: path.join(MOD, m[1], m[2]), headers: { 'access-control-allow-origin': '*' }, contentType: /\.js$/.test(u) ? 'text/javascript' : 'font/ttf' }) : r.abort(); });
+    await ctx.route((u) => u.hostname !== '127.0.0.1' && /^https?:$/.test(u.protocol), (r) => { fremd.push(r.request().url()); return r.abort(); });
     const p = await ctx.newPage(); p.on('pageerror', (e) => err.push(e.message)); p.on('console', (m) => { if (/Content Security/i.test(m.text())) err.push(m.text()); }); return p;
   }
   // Schluss-Seite an einem Ort ohne Vordruck: Angeboten wird nur der Antrag ohne Formular. Kein Formular in der Liste „Das macht SoLo“, kein Knopf zum Ausfüllen, keine Herkunft und kein Name eines anderen Landes
@@ -91,7 +93,9 @@ function jobcenter(v) {
   }
   const nur = (process.env.NUR || '').split(',').filter(Boolean), teil = /^(\d+)\/(\d+)$/.exec(process.env.TEIL || ''), wieviele = +(process.env.HAUSHALTE || 2);
   // JC-HA … und WBA#1/VM#1: gleiche Datei, zwei Anträge. Anlagen kommen über „Weitere Anlagen“ (Kürzel ohne JC-); die JC-Kürzel dafür nutzt der Hauptantrag nicht
-  const ids = Object.keys(liste).filter((id) => ANTRAG.some(([re]) => re.test(id))).filter((id, i) => (!nur.length || nur.includes(id.split('#')[0]) || nur.includes(id)) && (!teil || i % +teil[2] === +teil[1] - 1)); let ok = 0;
+  const ohneGericht = /var GERICHT = false;/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'antragsweg-app.js'), 'utf8')); // Schalter aus: Beratungshilfe und Prozesskostenhilfe gibt es in der App nicht
+  if (ohneGericht) console.log('Beratungshilfe und Prozesskostenhilfe: ausgeschaltet (GERICHT), nicht im Browser geprüft');
+  const ids = Object.keys(liste).filter((id) => !(ohneGericht && /^(BH-|PKH)/.test(id)) && ANTRAG.some(([re]) => re.test(id))).filter((id, i) => (!nur.length || nur.includes(id.split('#')[0]) || nur.includes(id)) && (!teil || i % +teil[2] === +teil[1] - 1)); let ok = 0;
   for (const id of ids) {
     const vorher = rot, antrag = ANTRAG.find(([re]) => re.test(id))[1], n0 = id.split('#')[0].replace(/^JC-/, ''), wid = /^(ggeld|wba|anlagen)$/.test(antrag) ? 'ggeld-' + n0 : n0; H.wohnt(...ort(id)); let l = antrag === 'ggeld' ? jobcenter(n0) : H.faelle(wid);
     if (antrag === 'wba') l = l.filter((f) => !f.tag); l = l.slice(0, wieviele); ck(id + ': Haushalt vorhanden', l.length > 0);

@@ -91,12 +91,14 @@ const STELLE = /(^|\D)\d{5} [A-ZÄÖÜ][a-zäöüß]|@\w|\bTel(efon|\.|:)|\bFax\
 // Druckvermerk des Vordrucks (Formularnummer der Vordruckstelle, z. B. Sachsen-Anhalt „vdr“): gehört zum Blatt, keine Behörde und kein Konto
 const DRUCKVERMERK = (x) => x.name === 'vdr' && /Vordruckstelle/.test(x.wert);
 const fremdeStelle = (x, liste) => x.art === 'T' && !DRUCKVERMERK(x) && x.vorher && x.wert === x.vorher && STELLE.test(x.wert) && !(liste && liste.dresden && /\bDresden\b/.test(x.wert));
+// Ausnahme: Kästchen „Antragsteller“ neben der Unterschrift (ZBFS Nr. 1700). Es sagt, wer unterschreibt, und wird nur bei „Ich selbst“ angekreuzt
+const WER_UNTERSCHREIBT = /^Unterschrift_Antragsteller(_2)?$/;
 const UNTERSCHRIFT = /unterschrift|signatur|ort,? ?datum|datum,? ?ort/i;
 
 // ---------------------------------------------------------------- Ein ausgefülltes Blatt prüfen
 // leer, voll: felder(); blatt: Wörter; f: Haushalt; erg: Rückgabe von fuellen(); hand: [[Kürzel, Text]] → { fehler: [], gefuellt: Set('Name=Kreuz'), sicher, unklar }
 // Felder ohne eigene Beschriftung, deren Name täuscht: am Bild angesehen (RP: Tabelle, unter „Name“ steht „Vorname“; 25.12.2026)
-const ANGESEHEN = { 'RP-2025-05': ['Name-2', 'Name-4', 'Name-6'] };
+const ANGESEHEN = { 'RP-2025-05': ['Name-2', 'Name-4', 'Name-6'], 'LPG-2026-09': ['Straße', 'Straße_2'] }; // LPG: Die Feldhilfe sagt „Wohnort“, davor steht „Straße“ (am Bild geprüft 27.12.2026)
 function pruefe(fa, art, leer, voll, wLeer, wVoll, f, erg, hand) {
   const fehler = [], gefuellt = new Map(), weg = new Set([].concat(erg.zuLang || [], erg.ohneFeld || [])), kennung = (x) => x.name + (x.art === 'K' ? '=' + x.aus : ''), kuerzel = hand.map((h) => h[0]), melde = (t) => fehler.push(t);
   const war = new Map(leer.felder.map((x) => [kennung(x) + '@' + x.seite + '/' + x.rect.map(Math.round), x.wert])); voll.felder.forEach((x) => { x.vorher = war.get(kennung(x) + '@' + x.seite + '/' + x.rect.map(Math.round)); }); const an = voll.felder.filter((x) => x.wert && x.wert !== war.get(kennung(x) + '@' + x.seite + '/' + x.rect.map(Math.round)));
@@ -124,7 +126,7 @@ function pruefe(fa, art, leer, voll, wLeer, wVoll, f, erg, hand) {
   }
   an.filter((x) => !gefuellt.has(x)).forEach((x) => melde('nicht geplant, aber eingetragen: „' + kurz(kennung(x)) + '“ = ' + kurz(x.wert, 40)));
   voll.felder.filter((x) => fremdeStelle(x, f.liste)).forEach((x) => melde('vorgedruckte Behörde, Nummer oder Konto blieb stehen: „' + kurz(kennung(x)) + '“ = ' + kurz(x.wert, 80)));
-  an.filter((x) => UNTERSCHRIFT.test(x.name + ' ' + x.tip + ' ' + (x.art === 'T' ? neben(leer, x) : ''))).forEach((x) => melde('Unterschrift oder ihr Datum ausgefüllt: „' + kurz(kennung(x)) + '“'));
+  an.filter((x) => !(x.art === 'K' && WER_UNTERSCHREIBT.test(x.name)) && UNTERSCHRIFT.test(x.name + ' ' + x.tip + ' ' + (x.art === 'T' ? neben(leer, x) : ''))).forEach((x) => melde('Unterschrift oder ihr Datum ausgefüllt: „' + kurz(kennung(x)) + '“'));
   // Nicht eingetragen → der Mensch muss es erfahren
   if (blattLeer) { if (!hand.length) melde('Blatt leer, aber keine Liste „selbst eintragen“'); }
   else weg.forEach((k) => { if (!kuerzel.some((h) => h === k || h.endsWith(':' + k) || /^zuLang/.test(h)) && !(erg.ohneFeld || []).includes(k)) melde('„' + k + '“ passte nicht ins Feld und steht nicht in „selbst eintragen“'); });
@@ -154,7 +156,7 @@ function koennen(fa) {
   Object.keys(fa.felder || {}).forEach((k) => dazu(k === 'iban' && Array.isArray(fa.felder[k]) ? { felder: fa.felder[k] } : fa.felder[k])); Object.values(fa.kopf || {}).forEach(dazu); return s;
 }
 // Regeln tools/ausfuell-felder.json: { Fassung oder Art: [[Muster, Kürzel aus „selbst eintragen“ oder „=Grund“ oder „~“], …] }. Muster gegen „Name=Kreuz | Feldhilfe | Beschriftung“. Grund: GRUND
-const GRUND = { '=amt': 'füllt das Amt aus', '=technik': 'technisches Feld, für Menschen nicht zu sehen', '=vorgedruckt': 'schon vorgedruckt', '=folge': 'nur nötig nach einer Antwort, bei der SoLo die Einzelheiten schon in „selbst eintragen“ nennt', '=summe': 'Summe, die das Amt ausrechnet', '=weiterantrag': 'nur bei einem Weiterleistungs- oder Erhöhungsantrag oder mit schon vorhandener Nummer', '=behoerde': 'Briefkopf mit der Anschrift der Stelle, keine Angabe zur Person', '=freiwillig': 'freiwillige Angabe', '=anderesKonto': 'nur, wenn das Geld an jemand anderen gehen soll', '=auslandskonto': 'nur für ein Konto im Ausland', '=zweck': 'Zweck der Erklärung: SoLo füllt sie nur zum Wohnberechtigungsschein aus', '=nachweis': 'Ankreuzen, was beigelegt wird: erst beim Einpacken bekannt', '=rvnr': 'nur ohne Rentenversicherungsnummer: Die Nummer steht in „selbst eintragen“, wenn sie fehlt', '=weiterePerson': 'Platz für weitere Personen oder Zeilen: leer, solange es sie nicht gibt; sonst nennt SoLo sie' };
+const GRUND = { '=ohneja': 'mit „Ja“ geht der Kurzantrag nach dem Vordruck nicht, dann füllt SoLo ihn nicht aus', '=amt': 'füllt das Amt aus', '=technik': 'technisches Feld, für Menschen nicht zu sehen', '=vorgedruckt': 'schon vorgedruckt', '=folge': 'nur nötig nach einer Antwort, bei der SoLo die Einzelheiten schon in „selbst eintragen“ nennt', '=summe': 'Summe, die das Amt ausrechnet', '=weiterantrag': 'nur bei einem Weiterleistungs- oder Erhöhungsantrag oder mit schon vorhandener Nummer', '=behoerde': 'Briefkopf mit der Anschrift der Stelle, keine Angabe zur Person', '=freiwillig': 'freiwillige Angabe', '=anderesKonto': 'nur, wenn das Geld an jemand anderen gehen soll', '=auslandskonto': 'nur für ein Konto im Ausland', '=zweck': 'Zweck der Erklärung: SoLo füllt sie nur zum Wohnberechtigungsschein aus', '=nachweis': 'Ankreuzen, was beigelegt wird: erst beim Einpacken bekannt', '=rvnr': 'nur ohne Rentenversicherungsnummer: Die Nummer steht in „selbst eintragen“, wenn sie fehlt', '=weiterePerson': 'Platz für weitere Personen oder Zeilen: leer, solange es sie nicht gibt; sonst nennt SoLo sie' };
 function einteilen(fa, art, leer, gefuellt, hand, regeln) {
   const kann = koennen(fa), l = (regeln[fa.id] || []).concat(regeln[art || fa.vordruck] || [], regeln['*'] || []).map((r) => [new RegExp(r[0], 'i'), r[1]]), aus = { gesamt: 0, gefuellt: 0, selbst: 0, grund: 0, nie: [], ungeklaert: [] };
   const dazu = (x, ziel) => { if (ziel[0] === '=') aus.grund++; else aus.selbst++; }, sicher = [], nah = [], mitte = (x) => (x.rect[1] + x.rect[3]) / 2;

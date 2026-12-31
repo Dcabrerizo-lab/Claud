@@ -16,7 +16,7 @@ function seite(mem, opt) {
   const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + (opt.html || roh(opt.fassung)) + '</body></html>', {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://solo.test/',
     beforeParse(w) {
-      w.__SOLO_TEST__ = true; if (process.env.SOLO_EINZELPIN) w.__SOLO_EINZELPIN__ = true; w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {};
+      w.__SOLO_TEST__ = true; w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {};
       w.confirm = () => (typeof opt.confirm === 'function' ? opt.confirm() : opt.confirm !== false);
       w.print = () => { aus.druck++; };
       const breite = opt.breite || 390;

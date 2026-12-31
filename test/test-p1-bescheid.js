@@ -7,6 +7,7 @@
 // Aufruf: UMFANG=start node scripts/build.js && node test/test-p1-bescheid.js
 'use strict';
 process.env.TZ = process.env.TZ || 'Europe/Berlin';
+process.env.KETTE_HEUTE = '2026-12-28'; // Briefdatum damit fest 19.12.2026, einen Tag vor der Uhr der App (DAT)
 const K = require('./kette-hilfe.js'), T = require('./profi-testlizenz.js'), B = require('./kette-bescheid/briefe.js'), R = require('../src/rules.js');
 const L = require('../erweiterungen/brief-lesen.js'), S2 = require('../erweiterungen/bescheid-sgb2.js'), KZ = require('../erweiterungen/bescheid-kiz.js'), W = require('../erweiterungen/bescheid-wg.js');
 const WS = require('../erweiterungen/widerspruch.js');
@@ -25,7 +26,7 @@ async function app(check, p, text, o) {
   const k = (id) => s.$(id).dispatchEvent(new s.w.MouseEvent('click', { bubbles: true, cancelable: true }));
   if (o.profi) { await T.lizenzEinlesen(s.w, lic.gueltig); await K.bis(() => s.$('beratungBtn')); if (!s.w.SoloBeratung.an()) k('beratungBtn'); await K.warte(30); }
   s.w.__solo.set(Object.assign({ adults: 1, kids: 0, mietstufe: '3', gebJahr: 1985, vermoegen: 100, heizkosten: 100 }, check));
-  const lies = (t) => { k('goBriefe'); if (s.$('elPasteBox').hidden) k('elPaste'); s.$('elText').value = t; k('elLesen'); k('elJa'); const u = s.$(p + '-erk-unten'); if (u && !u.hidden) k(p + '-erk-ok'); };
+  const lies = (t) => { k('goBriefe'); if (s.$('elPasteBox').hidden) k('elPaste'); s.$('elText').value = t; k('elLesen'); k('elJa'); const u = s.$(p + '-erk-unten'); if (u && !u.hidden) k(p + '-erk-ok'); if (p === 'kz') { s.$('kz-b-jahre').value = 'beide'; K.fire(s, s.$('kz-b-jahre'), 'input'); K.fire(s, s.$('kz-b-jahre'), 'change'); } };
   lies(text);
   const haken = () => { const c = s.$(p + '-ungepr-ok'); if (c && !c.checked) { c.checked = true; K.fire(s, c, 'change'); } };
   if (o.haken !== false) haken();
@@ -264,7 +265,7 @@ async function lauf() {
     ck('[p1-tats] Kürzung im Satz, Gesamtbedarf mit 600 → nicht 700', k(`Tatsächliche Kosten der Unterkunft 700,00\nGesamtbedarf ${eu(RB + 600)}\nZahlbetrag ${eu(RB + 600)}`) !== 700); }
 
   // ---------- 6: Kinderzuschlag auf volle Euro (§ 11 Abs. 2 BKGG) ----------
-  { const f = { eltern: [{ brutto: 1500, netto: 1130 }], kinder: [{ alter: 8, unterhalt: 0 }, { alter: 10, unterhalt: 0 }], wohnkosten: 700, datum: '2026-12-10' }, roh = KZ.rechne(f, R).kiz;
+  { const f = { eltern: [{ brutto: 1500, netto: 1130 }], kinder: [{ alter: 8, unterhalt: 0 }, { alter: 10, unterhalt: 0 }], wohnkosten: 700, datum: '2026-10-10' }, roh = KZ.rechne(f, R).kiz;
     const p = KZ.pruefe(Object.assign({}, f, { bescheid: { kiz: Math.round(roh) } }), R), kp = p.posten.find((x) => x.key === 'kiz');
     ck('[p1-kiz-rund] Vergleich mit dem auf Euro gerundeten Betrag, passt', kp.erwartet === Math.round(roh) && kp.wirkung === 'passt', [roh, kp]);
     ck('[p1-kiz-rund] kaufmännisch: 0,50 nach oben, 0,49 nach unten', KZ.euro(735.5) === 736 && KZ.euro(735.49) === 735);

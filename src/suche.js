@@ -17,12 +17,14 @@ var Suche = (function () {
     A: ['az.kachel', '<path d="M4 11l8-6 8 6v9H4z"/><path d="M10 20v-5h4v5"/><path d="M17 3l2 2-2 2"/>'],
     M: ['su.b.mappe', '<path d="M4 7a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 13h6"/>'],
     E: ['nav.einst', '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'],
+    H: ['hilfe.beratung.h', '<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'],
     O: ['nav.ordner', '<path d="M3 6h7l2 2h9v11H3z"/>']
   };
   // Ziele: [ID, Bereich, Titel-Schlüssel]. „N:<id>“ = Name der Leistung (Rules.NAMES bzw. n.<id>). Reihenfolge = Rang bei gleicher Güte.
   var LEISTUNGEN = ['wohngeld', 'ggeld', 'kiz', 'kindergeld', 'but', 'uvg', 'gsa', 'pflege', 'ausweis', 'rundfunk', 'alg1', 'bafoeg', 'bab', 'elterngeld',
     'mutter', 'krankengeld', 'kkg', 'zuzahl', 'wbs', 'emrente', 'eingl', 'pausch', 'blindengeld', 'blh', 'hzp', 'lpg', 'pflegeplus', 'arbeit', 'srente', 'kgBeh', 'asylblg', 'hlu'];
   var ZIELE = [['check', 'L', 'home.leistungen']].concat(LEISTUNGEN.map(function (id) { return ['l-' + id, 'L', 'N:' + id]; })).concat([
+    ['bescheid', 'H', 'bb.h'], // nur ohne Bescheid-Prüfung (o.erlaubt): „Bescheid“, „Widerspruch“, „Mahnung“ führen dann zur Beratungsstelle
     ['brief', 'B', 'home.brief'], ['b-jc', 'B', 'briefe.jobcenter'], ['b-sa', 'B', 'briefe.sozialamt'], ['b-wg', 'B', 'briefe.wohngeld'],
     ['b-fk', 'B', 'briefe.familienkasse'], ['b-pk', 'B', 'briefe.pflegekasse'], ['b-vm', 'B', 'briefe.vermieter'], ['b-ab', 'B', 'briefe.ab'],
     ['b-an', 'B', 'briefe.andere'], ['b-af', 'B', 'briefe.formular'],
@@ -105,20 +107,23 @@ var Suche = (function () {
     return { n: n, w: n.split(' '), z: n.replace(/ /g, ''), g: gewicht };
   }
 
+  // Ohne Bescheid-Prüfung fallen „brief“ und „b-…“ weg; ihre Suchwörter gelten dann für diese Ziele
+  var STATT = { bescheid: ['brief', 'b-jc', 'b-sa', 'b-wg', 'b-fk', 'b-pk', 'b-an', 'b-vm', 'p-gutachten'], 'o-ausfuellen': ['b-af'] };
   // ---------- Index ----------
   // o: { lang, titel(ziel) Seitentitel in der Sprache, titelDe(ziel) deutscher Standardtitel, woerter: optional (Tests) }
   function index(o) {
     var wb = o.woerter || WOERTER || {};
     var eigene = wb[o.lang] || {}, de = wb.de || {}, nah = o.lang === 'fa-AF' ? (wb.fa || {}) : o.lang === 'fa' ? (wb['fa-AF'] || {}) : {};
+    var ohne = !!o.erlaubt && !o.erlaubt('brief'), wo = function (l, id) { return (l[id] || []).concat(ohne && STATT[id] ? STATT[id].reduce(function (a, k) { return a.concat(l[k] || []); }, []) : []); };
     // o.erlaubt(id): Variante der App (z. B. „SoLo Pflege“) blendet Ziele aus, die es dort nicht gibt
     return ZIELE.filter(function (z) { return !o.erlaubt || o.erlaubt(z[0]); }).map(function (z, i) {
       var id = z[0], titel = o.titel(z), terme = [];
       var dazu = function (text, g) { var b = begriff(text, g); if (b && !terme.some(function (x) { return x.n === b.n && x.g >= g; })) terme.push(b); };
       dazu(titel, 1);
       if (o.titelDe) dazu(o.titelDe(z), o.lang === 'de' ? 0.98 : 0.9);
-      (eigene[id] || []).forEach(function (w) { dazu(w, 0.96); });
-      (nah[id] || []).forEach(function (w) { dazu(w, 0.9); });
-      if (o.lang !== 'de') (de[id] || []).forEach(function (w) { dazu(w, 0.86); }); // deutsche Amtswörter kennen viele auch in anderen Sprachen
+      wo(eigene, id).forEach(function (w) { dazu(w, 0.96); });
+      wo(nah, id).forEach(function (w) { dazu(w, 0.9); });
+      if (o.lang !== 'de') wo(de, id).forEach(function (w) { dazu(w, 0.86); }); // deutsche Amtswörter kennen viele auch in anderen Sprachen
       if (id === 'e-sprache') SPRACH_WOERTER.forEach(function (w) { dazu(w, 0.97); });
       return { id: id, bereich: z[1], titel: titel, rang: i, terme: terme };
     });
@@ -155,7 +160,7 @@ var Suche = (function () {
     v.hidden = !an; if (!an || v.firstChild) return;
     var p = document.createElement('p'); p.id = 'suVorschlagH'; p.textContent = app.t('su.haeufig'); v.appendChild(p);
     var c = document.createElement('div'); c.className = 'chips'; c.setAttribute('role', 'group'); c.setAttribute('aria-labelledby', 'suVorschlagH');
-    VORSCHLAEGE.forEach(function (w) {
+    VORSCHLAEGE.filter(function (w) { return w !== 'Mahnung' || !app.erlaubt || app.erlaubt('brief'); }).forEach(function (w) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.lang = 'de'; b.textContent = w;
       b.addEventListener('click', function () { var f = $('suFeld'); f.value = w; zeigen(); f.focus(); });
       c.appendChild(b);
@@ -246,6 +251,7 @@ var Suche = (function () {
   return { ZIELE: ZIELE, BEREICHE: BEREICHE, LEISTUNGEN: LEISTUNGEN, WOERTER: WOERTER, norm: norm, dist: dist, toleranz: toleranz, wortGuete: wortGuete, index: index, suche: suche,
     init: init, zeigen: zeigen, sprache: sprache, fokus: fokus, offen: offen, oeffnen: oeffnen, schliessen: schliessen,
     // Für die Kacheln des Testdesigns (src/design.js): Ziel öffnen wie ein Treffer; gibt es das Ziel in dieser Fassung?
-    gehe: function (id) { if (app) gehe(id); }, erlaubt: function (id) { return !!app && (!app.erlaubt || !!app.erlaubt(id)); } };
+    gehe: function (id) { if (offen()) schliessen(false); if (app) app.gehe(id, true); }, // von einer Kachel (src/design.js): „Zurück“ führt nicht in die Suche (Fund 27.12.2026: Kachel „Nächste Frist“)
+    erlaubt: function (id) { return !!app && (!app.erlaubt || !!app.erlaubt(id)); } };
 })();
 if (typeof module !== 'undefined') module.exports = Suche;

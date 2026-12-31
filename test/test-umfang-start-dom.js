@@ -96,7 +96,8 @@ function app(html, store, hash) {
 const warte = (ms) => new Promise((r) => setTimeout(r, (ms || 5) * 6));
 // Wartet, bis die Bedingung erfüllt ist (höchstens ms). Feste Pausen von 5–10 ms reichen unter Last nicht (Mutationstest 6.12.2026).
 const warteBis = async (fn, ms = 3000) => { const ende = Date.now() + ms; while (Date.now() < ende) { try { if (fn()) return true; } catch (e) { /* noch nicht da */ } await new Promise((r) => setTimeout(r, 20)); } return false; };
-const sichtbar = (el) => !!el && !el.hidden && !el.closest('[hidden], .umfang-aus, .var-aus');
+// .or-klient: ohne Beratungsmodus per CSS weg (src/template.html, html:not(.ber-an)); jsdom rechnet das nicht, die Regel selbst wird unten geprüft
+const sichtbar = (el) => !!el && !el.hidden && !el.closest('[hidden], .umfang-aus, .var-aus') && !(el.closest('.or-klient') && !el.ownerDocument.documentElement.classList.contains('ber-an'));
 // Wege in die ausgeblendeten Bereiche: Knöpfe/Links mit diesen Namen oder Kennungen
 const WEG_TEXT = /Geld und Schulden|Schulden-Liste|Haushaltsplan|Haushaltsbuch|Pfändung|P-Konto|ziehe aus|Spartipp|Sparen im Alltag|Geld sparen|Krisen-Check/i;
 const WEG_ID = /^(goGeld|goAusziehen|an-pfaendung|or-haushalt|or-schulden|or-pfaendung|or-ausziehen|sl-|hb-|gs-|az-)/;
@@ -172,7 +173,7 @@ const PFLEGE = { 'lotse.pflegecheck': JSON.stringify({ antworten: {}, schaetzung
   const kacheln = [...d.querySelectorAll('#v-start .start-raster > .sk')].filter(sichtbar).map((b) => b.id);
   // Stil 4 (14.12.2026) mit Davids Vorgabe vom 13.12.2026 „Pflege vor Brief“: Check, Pflege einschätzen, Brief verstehen, Antrag ausfüllen (Frist nur mit Frist)
   check('[start-reihenfolge] Start: Startkacheln Check, Pflege, Brief, Antrag (Stil 4)', JSON.stringify(kacheln) === JSON.stringify(['goLeistungen', 'goPflege', 'goBriefe', 'dwAntrag']), kacheln);
-  check('[start-reihenfolge] Start: Raster wie Vollversion (keine eigenen Regeln .umfang-start im Startraster; Stil 4: Check volle Breite, Antrag am Handy volle Breite)', !/\.umfang-start[^{]*\.start-raster/.test(start.html) && /html\.design-weich \.start-raster \.sk-haupt \{ grid-column: 1 \/ -1;/.test(start.html) && /html\.design-weich \.start-raster > \.sk-antrag \{ grid-column: 1 \/ -1;/.test(start.html) && $('goBriefe') === $('goPflege').nextElementSibling);
+  check('[start-reihenfolge] Start: Raster wie Vollversion (keine eigenen Regeln .umfang-start im Startraster; Stil 4: Check volle Breite, Antrag am Handy volle Breite, ohne Bescheid-Prüfung steht dort „Bescheid bekommen?“)', !/\.umfang-start[^{]*\.start-raster/.test(start.html) && /html\.design-weich \.start-raster \.sk-haupt \{ grid-column: 1 \/ -1;/.test(start.html) && /html\.design-weich:not\(\.ohne-bescheid\) \.start-raster > \.sk-antrag, html\.design-weich \.start-raster > \.sk-stelle \{ grid-column: 1 \/ -1;/.test(start.html) && $('goBriefe') === $('goPflege').nextElementSibling);
   check('Start: kein Hinweis „Behalten/Löschen“ trotz alter Daten', !$('umfDaten'));
   check('Start: Name „Mein Ordner“ im Reiter und in der Überschrift, mit Untertitel', d.querySelector('#appnav button[data-ansicht="ordner"]').textContent.trim() === 'Mein Ordner' && $('h-ordner').textContent.trim() === 'Mein Ordner' && $('ordnerUnter').textContent.trim().length > 5, d.querySelector('#appnav button[data-ansicht="ordner"]').textContent);
   check('Start: Kacheln Geld und Ausziehen nicht im Raster (versteckt im Dokument)', !!$('goGeld') && !!$('goAusziehen') && !sichtbar($('goGeld')) && !sichtbar($('goAusziehen')) && !$('goGeld').closest('.start-raster'));
@@ -217,7 +218,7 @@ const PFLEGE = { 'lotse.pflegecheck': JSON.stringify({ antworten: {}, schaetzung
   }
 
   // Formular-Hilfe (Entscheidung David 02.12.2026): „Formular erklären lassen“ ist in der Start-Version ausgeblendet. Ein Antragsformular
-  // (erkannt oder gewählt) führt zu einer kurzen Karte „Antrag vorbereiten“ / „Amtliches Formular und zuständige Stelle finden“; #scan → Brief-Startseite.
+  // (erkannt oder gewählt) führt zu einer kurzen Karte „Antrag ausfüllen lassen“ / „Formular und Amt finden“; #scan → Brief-Startseite.
   {
     const f = app(start.html, {});
     await warte(30); f.w.__solo.lang('de'); await warte(5);
@@ -227,7 +228,7 @@ const PFLEGE = { 'lotse.pflegecheck': JSON.stringify({ antworten: {}, schaetzung
     check('Formular aus: keine Feld-Erklärungen, kein „Formular scannen“', !f.d.querySelector('#sc-out .sc-row') && !sichtbar(f.$('sc-take')) && !sichtbar(f.$('sc-file')));
     check('Formular aus: Unterkarte heißt „Antragsformular“', f.$('brief-af').textContent.includes(I18N.de['briefe.formular']) && I18N.de['briefe.formular'] === 'Antragsformular');
     f.$('afFinden').click(); await warte(10);
-    check('Formular aus: „Amtliches Formular und zuständige Stelle finden“ öffnet den Check', f.ansicht() === 'leistungen', f.ansicht());
+    check('Formular aus: „Formular und Amt finden“ öffnet den Check', f.ansicht() === 'leistungen', f.ansicht());
     f.d.querySelector('#appnav button[data-ansicht="start"]').click(); await warte(5); f.$('goBriefe').click(); await warte(5);
     if (sichtbar(f.$('briefZurueck'))) { f.$('briefZurueck').click(); await warte(3); }
     if (sichtbar(f.$('briefZurueck'))) { f.$('briefZurueck').click(); await warte(3); }
@@ -243,7 +244,7 @@ const PFLEGE = { 'lotse.pflegecheck': JSON.stringify({ antworten: {}, schaetzung
     const v2 = app(voll.html, {}); await warte(25);
     check('Voll: „Formular erklären lassen“ unverändert (Abschnitt da, keine Karte afStart)', !!v2.$('scan') && !v2.$('afStart') && !v2.$('scan').classList.contains('umfang-aus'));
     v2.zu();
-    LANGS.forEach((l) => ['af.start.h', 'af.start.t', 'af.start.antrag', 'af.start.finden', 'briefe.formular.t'].forEach((k) => check('Texte ' + l + ': ' + k + ' gefüllt', typeof I18N[l][k] === 'string' && I18N[l][k].trim().length > 3)));
+    LANGS.forEach((l) => ['af.start.h', 'af.start.t', 'af.start.antrag', 'af.start.finden', 'af.start.selbst', 'briefe.formular.t'].forEach((k) => check('Texte ' + l + ': ' + k + ' gefüllt', typeof I18N[l][k] === 'string' && I18N[l][k].trim().length > 3)));
   }
 
   // Neue Instanz für die Seiten
@@ -339,9 +340,10 @@ const PFLEGE = { 'lotse.pflegecheck': JSON.stringify({ antworten: {}, schaetzung
     check('Ordner (leer): Überschrift „Gespeichert“ ausgeblendet', !sichtbar(O('orInhaltH')));
     check('Ordner: „Frist eintragen“ bleibt', sichtbar(O('orFristNeu')));
     check('Ordner: „Von der Beratung bekommen“ bleibt (Weitergabe)', sichtbar(O('kwImport')));
-    // Erlaubte Bedienelemente in der Übersicht: nur Fristen, Anträge, „Als Nächstes“, Frist eintragen, Weitergabe-Empfang, Link zu PIN/Löschen
-    const ERLAUBT = /^(or-fristliste|or-antraege|or-fristen|or-ant-naechst|or-ergebnis|or-pflege|orFristNeu|kwDatei|kwScan)$/; // Link „PIN-Sperre …“ im Ordner entfällt (13.12.2026)
+    // Erlaubte Bedienelemente in der Übersicht: nur Fristen, Anträge, „Als Nächstes“, Frist eintragen, Weitergabe-Empfang
+    const ERLAUBT = /^(or-fristliste|or-antraege|or-fristen|or-ant-naechst|or-ergebnis|or-pflege|orFristNeu|kwDatei|kwScan)$/;
     const knoepfe = () => [...O('ordnerHaupt').querySelectorAll('button, a, summary')].filter((b) => sichtbar(b) && !b.closest('#kwImport, #kwAus') || b.id === 'kwDatei' || b.id === 'kwScan').filter((b) => !ERLAUBT.test(b.id)).map((b) => (b.id || b.className) + ': ' + b.textContent.trim().slice(0, 40));
+    check('„Für Klient zusammenstellen“: ohne Beratungsmodus ausgeblendet', !O('orKlient') || (!!O('orKlient').closest('.or-klient') && !OD.documentElement.classList.contains('ber-an') && [...OD.querySelectorAll('style')].some((x) => /html:not\(\.ber-an\) \.or-klient\s*\{\s*display:\s*none/.test(x.textContent))));
     check('Ordner (leer): keine Knöpfe zu ausgeblendeten Teilen', knoepfe().length === 0, knoepfe());
     O('or-fristliste').click(); await warte(5);
     check('Zeile Fristen öffnet die Unterseite Fristen', sichtbar(O('ordnerFristen')) && !sichtbar(O('ordnerHaupt')));
@@ -428,7 +430,7 @@ const PFLEGE = { 'lotse.pflegecheck': JSON.stringify({ antworten: {}, schaetzung
     await warteBis(() => sichtbar(g.$('setHaushalte')) && sichtbar(g.$('orInhaltH')) && /Klient B/.test(g.$('orInhaltH').textContent));
     check('Gegenprobe zwei Vorgänge: Liste bleibt sichtbar (Wechseln, Löschen)', sichtbar(g.$('setHaushalte')) && g.d.querySelectorAll('#setHaushalte .vg-liste li').length >= 3, g.d.querySelectorAll('#setHaushalte .vg-liste li').length);
     check('Gegenprobe zwei Vorgänge: Überschrift mit Namen', sichtbar(g.$('orInhaltH')) && /Klient B/.test(g.$('orInhaltH').textContent), g.$('orInhaltH').textContent);
-    check('Gegenprobe: Einstellungen „Sicherheit“ mit PIN-Schalter', (g.w.__solo.unterseite('einst', 'sicher'), !!g.$('vgPinSchalter')));
+    check('Gegenprobe: Einstellungen „Sicherheit“ mit automatisch löschen', (g.w.__solo.unterseite('einst', 'sicher'), !!g.$('vgTage')));
     check('Gegenprobe: keine Skriptfehler', g.errors.length === 0, g.errors);
     g.zu();
   }

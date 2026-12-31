@@ -80,7 +80,7 @@ function seite(o) {
   w.Antraege.speicherOrt({ laden: (cb) => cb(mem['lotse.antraege'] || null), schreiben: (x, cb) => { mem['lotse.antraege'] = x; cb(null); } });
   w.Antraege.uhr(o.heute || '2026-12-01');
   w.Antraege.init({ t, datum, neu: () => { st.neu++; }, gewaehlt: () => st.gew, altAbgeschickt: () => !!st.haken['mappe|abschicken'],
-    mappeBegonnen: () => Object.keys(st.haken).length > 0, name: (id) => o.name || NAMES[id] || id, nameDe: (id) => NAMES[id] || id,
+    erstellt: (id) => (o.erstellt || []).includes(id), mappeBegonnen: () => Object.keys(st.haken).length > 0, name: (id) => o.name || NAMES[id] || id, nameDe: (id) => NAMES[id] || id,
     empfaenger: () => ['Landratsamt Muster', '____________________'], absender: () => ({ zeilen: ['Maria Muster'], ort: 'Musterstadt' }),
     textAusgeben: (text, titel) => { st.aus = { text, titel }; }, mappe: (id) => { st.mappe = id; } });
   const $ = (id) => w.document.getElementById(id);
@@ -93,11 +93,16 @@ function seite(o) {
   // ----- B) Meine Anträge -----
   {
     const s = seite();
-    ck('[ant] Kurzstand: gewählte Leistungen gelten als „Vorbereitet“', s.w.Antraege.stand().text === 'Vorbereitet: 2' && s.w.Antraege.stand().n === 2);
+    ck('[vorbereitet-echt] Kurzstand: nur gewählt zählt nicht als „Vorbereitet“, dort steht „2 ausgewählt“', s.w.Antraege.stand().text === '2 ausgewählt' && s.w.Antraege.stand().n === 2 && s.w.Antraege.liste().every((x) => x.fertig === false), s.w.Antraege.stand());
+    { const e = seite({ erstellt: ['wohngeld'] }); ck('[vorbereitet-echt] Formular oder Schreiben erzeugt: genau dieser Antrag zählt', e.w.Antraege.stand().text === 'Vorbereitet: 1' && e.w.Antraege.liste().find((x) => x.id === 'wohngeld').fertig === true, e.w.Antraege.stand()); }
+    { const e = seite({ mem: { 'lotse.antraege': JSON.stringify({ v: 1, a: { ggeld: { s: 'ab', ab: '2026-11-01' } } }) } }); ck('[vorbereitet-echt] abgeschickt zählt weiter, nur Gewähltes daneben nicht', e.w.Antraege.stand().text === 'Abgeschickt: 1', e.w.Antraege.stand()); }
     ck('[ant] „Als Nächstes“: ohne begonnene Mappe nichts', s.w.Antraege.naechstes() === null);
     s.w.Antraege.render();
     const arts = s.d.querySelectorAll('#antListe .ant-e');
-    ck('[ant] Liste: eine Karte je Leistung, Fortschritt in 4 Schritten, aktueller Schritt markiert', arts.length === 2 && arts[0].querySelectorAll('.ant-schritte li').length === 4 && arts[0].querySelector('li[aria-current="step"]').textContent.includes('Vorbereitet'));
+    ck('[ant] Liste: eine Karte je Leistung, Fortschritt in 4 Schritten, aktueller Schritt markiert', arts.length === 2 && arts[0].querySelectorAll('.ant-schritte li').length === 4 && arts[0].querySelector('li[aria-current="step"]').textContent.includes('Ausgewählt'));
+    // Ordner und Seite „Meine Anträge“ sagen dasselbe (Prüferfund 28.12.2026: Ordner „ausgewählt“, Seite „Vorbereitet … Antrag abschicken“)
+    for (const [was, o, soll] of [['nur gewählt', {}, [0, 0]], ['einer erzeugt', { erstellt: ['wohngeld'] }, [1, 0]], ['Stand selbst gesetzt', { mem: { 'lotse.antraege': JSON.stringify({ v: 1, a: { ggeld: { s: 'vor' } } }) } }, [0, 1]]]) { const e = seite(o); e.w.Antraege.render(); const karte = (id) => { const k = e.$('ant-' + id), vor = /Vorbereitet/.test(k.querySelector('li[aria-current="step"]').textContent), st = k.querySelector('.ant-stand').textContent; return [vor, st === TEXTE[vor ? 'ant.st.vor' : 'ant.st.gew']]; }, zahl = +(/Vorbereitet: (\d)/.exec(e.w.Antraege.stand().text) || [0, 0])[1], k = ['wohngeld', 'ggeld'].map(karte);
+      ck('[vorbereitet-echt] ' + was + ': Ordner und Seite sagen dasselbe', k.every((x) => x[1]) && k.map((x) => +x[0]).join() === soll.join() && zahl === soll[0] + soll[1], [k, zahl]); }
     ck('[ant] Vorbereitet: Knopf „Zur Antragsmappe“ öffnet die Mappe mit dieser Leistung', (s.klick(s.knopf(arts[0], 'Zur Antragsmappe')), s.st.mappe === 'wohngeld'));
     ck('[ant] Ohne eigenen Stand kein „Aus der Liste nehmen“', !s.knopf(arts[0], 'Aus der Liste nehmen'));
     // Stand ändern → abgeschickt (Datum in der Zukunft wird abgelehnt)
@@ -146,7 +151,7 @@ function seite(o) {
     ck('[ant] „Frist merken“: Widerspruch Wohngeld (Stelle wg), Ende 24.12.2026, Quelle antrag', fl.length === 1 && fl[0].art === 'wid' && fl[0].stelle === 'wg' && fl[0].bis === '2026-12-24' && fl[0].quelle === 'antrag', fl);
     // Entfernen mit Rückgängig
     s.klick(s.knopf(s.$('ant-wohngeld'), 'Aus der Liste nehmen'));
-    ck('[ant] Aus der Liste nehmen: eigener Stand weg, gewählte Leistung wieder „Vorbereitet“', !JSON.parse(s.mem['lotse.antraege']).a.wohngeld && s.$('ant-wohngeld').querySelector('.ant-stand').textContent === TEXTE['ant.st.vor']);
+    ck('[ant] Aus der Liste nehmen: eigener Stand weg, gewählte Leistung wieder „Ausgewählt“', !JSON.parse(s.mem['lotse.antraege']).a.wohngeld && s.$('ant-wohngeld').querySelector('.ant-stand').textContent === TEXTE['ant.st.gew']);
     s.klick(s.knopf(s.$('antMsg'), TEXTE['fri.rueck']));
     ck('[ant] Rückgängig stellt den Stand wieder her', JSON.parse(s.mem['lotse.antraege']).a.wohngeld.s === 'bescheid');
     // Stand bleibt auch, wenn die Leistung nicht mehr gewählt ist
@@ -160,7 +165,7 @@ function seite(o) {
     s.w.Antraege.render();
     ck('[ant] Abgeschickt ohne Datum: Bitte um das Datum, kein Klage-Datum', s.$('ant-ggeld').querySelector('.ant-stand').textContent === TEXTE['ant.st.ab.ohne'] && !/frühestens/.test(s.$('ant-ggeld').textContent));
     const s2 = seite({ haken: { 'wohngeld|u.miete': true } });
-    ck('[ant] „Als Nächstes“ bei begonnener Mappe: Antrag abschicken', s2.w.Antraege.naechstes().titel === 'Antrag abschicken: Wohngeld');
+    ck('[ant] „Als Nächstes“ bei begonnener Mappe, nur ausgewählt: Antrag ausfüllen', s2.w.Antraege.naechstes().titel === 'Antrag ausfüllen: Wohngeld'); { const e = seite({ haken: { 'wohngeld|u.miete': true }, erstellt: ['ggeld'] }); ck('[ant] „Als Nächstes“: Erzeugtes zuerst abschicken', e.w.Antraege.naechstes().titel === 'Antrag abschicken: Grundsicherungsgeld'); }
     const s3 = seite({ gew: ['kindergeld'], mem: { 'lotse.antraege': JSON.stringify({ v: 1, a: { kindergeld: { s: 'ab', ab: '2026-01-01' } } }) } });
     s3.w.Antraege.render();
     ck('[ant] Kindergeld (anderer Rechtsweg): kein Klage-Datum, Hinweis auf Beratung', !s3.$('ant-kindergeld').querySelector('.ant-ut-jetzt') && s3.$('ant-kindergeld').textContent.includes(TEXTE['ant.ut.offen']) && s3.w.Antraege.naechstes() === null);
@@ -215,7 +220,6 @@ function seite(o) {
     s.klick(s.$('friPushBtn'));
     await warte(400);
     ck('[push] Schalter aus: alles gelöscht, nichts neu geplant, gespeichert', s.roh['lotse.fristPush'] === '0' && seiteCalls(s).filter((c) => c[0] === 'schedule').length === nSch && s.w.__plugin.pending.length === 0);
-    ck('[push] Schalter aus: Enddaten-Merker (außerhalb der PIN) gelöscht', !('lotse.fristPushTage' in s.roh), s.roh['lotse.fristPushTage']);
   }
   {
     // Erlaubnis verweigert
@@ -236,15 +240,15 @@ function seite(o) {
     ck('[push] „Nein, danke“: gespeichert (0), Frage weg, keine Erlaubnis geholt', s2.roh['lotse.fristPush'] === '0' && !s2.$('box').querySelector('.fri-push-frage') && !seiteCalls(s2).some((c) => c[0] === 'req'));
   }
   {
-    // Gesperrter Vorgang: Enddaten aus dem Merker (ohne Inhalt), geöffneter Vorgang aus der Liste
+    // Mehrere Vorgänge: Erinnerungen für alle; der frühere Merker mit Enddaten (lotse.fristPushTage) wird gelöscht
     const zu = tagIn(30);
     const s = seite({ plugin: plugin(true), roh: { 'lotse.fristPush': '1', 'lotse.fristPushTage': JSON.stringify({ b: [zu] }) },
       mem: { 'lotse.fristliste': JSON.stringify({ v: 1, e: [{ id: 'e1', art: 'eigen', titel: 'T', basis: { fest: tagIn(15) }, quelle: 'hand', neu: 1 }] }) },
-      alle: () => [{ id: 'a', name: 'A', aktiv: true }, { id: 'b', name: 'B', aktiv: false, zu: true, fristliste: null }] });
+      alle: () => [{ id: 'a', name: 'A', aktiv: true }, { id: 'b', name: 'B', aktiv: false, fristliste: JSON.stringify({ v: 1, e: [{ id: 'e2', art: 'eigen', titel: 'U', basis: { fest: zu }, quelle: 'hand', neu: 1 }] }) }] });
     await warte(500);
     const sch = seiteCalls(s).filter((c) => c[0] === 'schedule').pop();
     const tage = sch ? sch[1].map((x) => x.id) : [];
-    ck('[push] Beim Start geplant, auch für den gesperrten Vorgang (Merker), Merker ohne Inhalt', sch && sch[1].length === 6 && tage.includes(Number(zu.replace(/-/g, ''))) && JSON.parse(s.roh['lotse.fristPushTage']).a.length === 1 && !/T"/.test(s.roh['lotse.fristPushTage']), [tage, s.roh['lotse.fristPushTage']]);
+    ck('[push] Beim Start geplant, auch für den anderen Vorgang; alter Merker mit Enddaten weg', sch && sch[1].length === 6 && tage.includes(Number(zu.replace(/-/g, ''))) && !('lotse.fristPushTage' in s.roh), [tage, s.roh['lotse.fristPushTage']]);
     ck('[push] Tippen auf die Mitteilung öffnet die Fristen', seiteCalls(s).some((c) => c[0] === 'listen' && c[1] === 'localNotificationActionPerformed'));
   }
   {

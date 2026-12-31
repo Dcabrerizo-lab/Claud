@@ -1,0 +1,993 @@
+{
+ "hinweis": "Erfundene Person. Alles, was sie in SoLo eingegeben hat, in der Reihenfolge der Seiten, dazu die Adressen der leeren amtlichen Vordrucke mit einer Prüfzahl aus gedrucktem Text und Feldern (inhalt). Zweitprüfung ohne SoLo: Vordruck laden, aus diesen Eingaben von Hand ableiten, was in jedes Feld gehört, erst danach mit test/daten/liefer-pdf/<Person>.json vergleichen. Gleiches gilt für spätere Anträge: Angaben aus früheren Abschnitten sind bekannt und werden nicht noch einmal gefragt. nr: die wievielte Karte mit derselben Überschrift. Wo nichts eingegeben wurde, darf im Vordruck nichts stehen, außer es folgt zwingend.",
+ "check": {
+  "eingaben": [
+   {
+    "seite": "Dein Check / Lebst du allein oder mit Partner oder Partnerin?",
+    "wer": "",
+    "frage": "Lebst du allein oder mit Partner oder Partnerin?",
+    "antwort": "Mit Partner oder Partnerin"
+   },
+   {
+    "seite": "Dein Check / Wie viele Kinder unter 18 leben bei dir?",
+    "wer": "",
+    "frage": "Wie viele Kinder unter 18 leben bei dir?",
+    "antwort": "Eins mehr"
+   },
+   {
+    "seite": "Dein Check / Wie viele davon sind jünger als 6 Jahre?",
+    "wer": "",
+    "frage": "Wie viele davon sind jünger als 6 Jahre?",
+    "antwort": "Eins mehr"
+   },
+   {
+    "seite": "Dein Check / Trifft etwas davon zu?",
+    "wer": "",
+    "frage": "Trifft etwas davon zu?",
+    "antwort": "nicht angetippt: Jemand ist schwanger, oder ein Baby ist da oder kommt bald · Der andere Elternteil zahlt keinen oder zu wenig Unterhalt oder ist gestorben · Ein Kind ist gerade krank, und ich kann deshalb nicht arbeiten gehen · Ein Kind bekommt Unterhalt oder Waisenrente oder hat eigenes Einkommen · Weitere Erwachsene wohnen bei dir (zum Beispiel Kinder ab 18, Verwandte, WG) · Jemand hat einen Pflegegrad oder hat ihn beantragt · Jemand hat eine Behinderung · Jemand kann wegen Krankheit oder Behinderung nur eingeschränkt arbeiten · Jemand braucht wegen einer Krankheit eine teure Ernährung · Jemand ist arbeitslos, bald arbeitslos oder krankgeschrieben · Jemand ist in Ausbildung oder Studium · Jemand hat ein zweites Einkommen (zum Beispiel einen Minijob neben Lohn oder Rente) · Du wohnst im eigenen Haus oder in der eigenen Wohnung · Das Warmwasser kommt aus einem Boiler oder Durchlauferhitzer in der Wohnung · Du zahlst Unterhalt an Menschen außerhalb des Haushalts · Im Haushalt gibt es ein Auto · Du kommst aus einem anderen EU-Land, bist im Asylverfahren oder geduldet · Nichts davon",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Dein Check / In welchem Jahr ist die älteste erwachsene Person im Haushalt geboren?",
+    "frage": "In welchem Jahr ist die älteste erwachsene Person im Haushalt geboren?",
+    "antwort": "1986"
+   },
+   {
+    "seite": "Dein Check / Wie hoch ist deine Miete im Monat insgesamt (warm)?",
+    "frage": "Wie hoch ist deine Miete im Monat insgesamt (warm)?",
+    "antwort": "780"
+   },
+   {
+    "seite": "Dein Check / Wie viel davon sind Heizkosten im Monat?",
+    "frage": "Wie viel davon sind Heizkosten im Monat?",
+    "antwort": "90"
+   },
+   {
+    "seite": "Dein Check / Wie ist die Postleitzahl deines Wohnorts?",
+    "frage": "Wie ist die Postleitzahl deines Wohnorts?",
+    "antwort": "99084"
+   },
+   {
+    "seite": "Dein Check / Stimmt dein Wohnort?",
+    "wer": "",
+    "frage": "Stimmt dein Wohnort?",
+    "antwort": "Ja, stimmt"
+   },
+   {
+    "seite": "Dein Check / Was ist dein Einkommen im Monat?",
+    "wer": "",
+    "frage": "Was ist dein Einkommen im Monat?",
+    "antwort": "Lohn oder Gehalt"
+   },
+   {
+    "seite": "Dein Check / Wie hoch ist der Lohn im Monat vor Abzügen (brutto)?",
+    "frage": "Wie hoch ist der Lohn im Monat vor Abzügen (brutto)?",
+    "antwort": "1100"
+   },
+   {
+    "seite": "Dein Check / Wie viel kommt davon im Monat auf dem Konto an?",
+    "frage": "Wie viel kommt davon im Monat auf dem Konto an?",
+    "antwort": "880"
+   },
+   {
+    "seite": "Dein Check / Was ist das Einkommen deines Partners oder deiner Partnerin im Monat?",
+    "wer": "",
+    "frage": "Was ist das Einkommen deines Partners oder deiner Partnerin im Monat?",
+    "antwort": "Kein Einkommen"
+   },
+   {
+    "seite": "Dein Check / Wie viel Erspartes gibt es im Haushalt zusammen?",
+    "frage": "Wie viel Erspartes gibt es im Haushalt zusammen?",
+    "antwort": "900"
+   },
+   {
+    "seite": "Dein Check / Was bekommt ihr schon?",
+    "wer": "",
+    "frage": "Was bekommt ihr schon?",
+    "antwort": "Nichts davon"
+   }
+  ]
+ },
+ "kinderzuschlag": {
+  "eingaben": [
+   {
+    "seite": "Wer lebt bei dir? / Du",
+    "wer": "Du",
+    "frage": "Vorname",
+    "antwort": "Sina"
+   },
+   {
+    "seite": "Wer lebt bei dir? / Du",
+    "wer": "Du",
+    "frage": "Nachname",
+    "antwort": "Muster"
+   },
+   {
+    "seite": "Wer lebt bei dir? / Du",
+    "wer": "Du",
+    "frage": "Geburtsdatum",
+    "antwort": "12.07.1988"
+   },
+   {
+    "seite": "Wer lebt bei dir? / Du",
+    "wer": "Partnerin oder Partner",
+    "frage": "Vorname",
+    "antwort": "Paul"
+   },
+   {
+    "seite": "Wer lebt bei dir? / Du",
+    "wer": "Partnerin oder Partner",
+    "frage": "Nachname",
+    "antwort": "Muster"
+   },
+   {
+    "seite": "Wer lebt bei dir? / Du",
+    "wer": "Partnerin oder Partner",
+    "frage": "Geburtsdatum",
+    "antwort": "03.11.1986"
+   },
+   {
+    "seite": "Wer lebt bei dir? / Du",
+    "wer": "Kind",
+    "nr": 1,
+    "frage": "Vorname",
+    "antwort": "Emil"
+   },
+   {
+    "seite": "Wer lebt bei dir? / Du",
+    "wer": "Kind",
+    "nr": 1,
+    "frage": "Nachname",
+    "antwort": "Muster"
+   },
+   {
+    "seite": "Wer lebt bei dir? / Du",
+    "wer": "Kind",
+    "nr": 1,
+    "frage": "Geburtsdatum",
+    "antwort": "09.09.2016"
+   },
+   {
+    "seite": "Wer lebt bei dir? / Du",
+    "wer": "Kind",
+    "nr": 2,
+    "frage": "Vorname",
+    "antwort": "Ida"
+   },
+   {
+    "seite": "Wer lebt bei dir? / Du",
+    "wer": "Kind",
+    "nr": 2,
+    "frage": "Nachname",
+    "antwort": "Muster"
+   },
+   {
+    "seite": "Wer lebt bei dir? / Du",
+    "wer": "Kind",
+    "nr": 2,
+    "frage": "Geburtsdatum",
+    "antwort": "20.01.2022"
+   },
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "frage": "Straße",
+    "antwort": "Lindenallee"
+   },
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "frage": "Hausnummer",
+    "antwort": "17"
+   },
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "frage": "Postleitzahl",
+    "antwort": "99084"
+   },
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "frage": "Wohnort",
+    "antwort": "Erfurt"
+   },
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "wer": "Angaben zu dir",
+    "frage": "Staatsangehörigkeit",
+    "antwort": "deutsch"
+   },
+   {
+    "seite": "Fragen zu Paul / Name und Herkunft",
+    "wer": "Name und Herkunft",
+    "frage": "Staatsangehörigkeit",
+    "antwort": "deutsch"
+   },
+   {
+    "seite": "Fragen zu Paul / Name und Herkunft",
+    "wer": "Weitere Angaben",
+    "frage": "Ist Paul mit einem anderen Nachnamen geboren?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Fragen zu Paul / Name und Herkunft",
+    "frage": "Macht Paul gerade eine Schul- oder Berufsausbildung oder ein Studium?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Fragen zu Paul / Name und Herkunft",
+    "frage": "Ist Paul gerade in einer stationären Einrichtung?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Fragen zu Paul / Name und Herkunft",
+    "frage": "Bekommt Paul statt Kindergeld Geld aus einem anderen Land für ein Kind, oder ist das beantragt?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Fragen zu dir / Dein Familienstand",
+    "wer": "Ausgaben",
+    "frage": "Welche dieser Ausgaben hattest du in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "Weitere anzeigen (5)"
+   },
+   {
+    "seite": "Fragen zu dir / Dein Familienstand",
+    "wer": "Ausgaben",
+    "frage": "Welche dieser Ausgaben hattest du in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "Keine davon"
+   },
+   {
+    "seite": "Fragen zu dir / Dein Familienstand",
+    "wer": "Dein Familienstand",
+    "frage": "Wie ist dein Familienstand?",
+    "antwort": "verheiratet"
+   },
+   {
+    "seite": "Fragen zu dir / Dein Familienstand",
+    "frage": "Seit wann bist du verheiratet?",
+    "antwort": "15.08.2014"
+   },
+   {
+    "seite": "Fragen zu dir / Dein Familienstand",
+    "wer": "Warmes Wasser",
+    "frage": "Woher kommt das warme Wasser?",
+    "antwort": "Über die Heizung im Haus"
+   },
+   {
+    "seite": "Fragen zu dir / Dein Familienstand",
+    "wer": "Dein Familienstand",
+    "frage": "Wie ist dein Familienstand?",
+    "antwort": "nicht angetippt: ledig nie verheiratet · Weiß ich nicht · eingetragene Lebenspartnerschaft · getrennt lebend noch verheiratet, aber dauerhaft getrennt · geschieden · verwitwet · eingetragene Lebenspartnerschaft aufgehoben",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Fragen zu dir / Dein Familienstand",
+    "wer": "Ausgaben",
+    "frage": "Welche dieser Ausgaben hattest du in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "nicht angetippt: Fahrkarten für den Weg zur Arbeit Bus und Bahn · Fahrten zur Arbeit mit dem Auto Auch Motorrad · Haftpflicht für Auto oder Motorrad Ohne Vollkasko und Teilkasko · Private Altersvorsorge Zum Beispiel Riester-Rente · Kinderbetreuung Zum Beispiel Kita oder Tagesmutter, ohne Essensgeld · Unterhalt, der gezahlt wurde · Zweite Wohnung wegen der Arbeit · Essen unterwegs bei langen Arbeitstagen Mindestens 12 Stunden weg von Wohnung und Arbeitsort · Andere Ausgaben für die Arbeit Zum Beispiel Beitrag zur Gewerkschaft · Beiträge zu Kranken-, Pflege- oder Rentenversicherung Nur wer nicht gesetzlich pflichtversichert ist",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Kinderzuschlag: Weitere Fragen / Zum Antrag",
+    "wer": "Nachweise zur Wohnung",
+    "frage": "Welche Nachweise zu deiner Mietwohnung legst du bei?",
+    "antwort": "Mietvertrag oder aktuelle Mietbescheinigung Die Bescheinigung ist nötig, wenn die Miete heute anders ist als im Vertrag"
+   },
+   {
+    "seite": "Kinderzuschlag: Weitere Fragen / Zum Antrag",
+    "wer": "Vermögen",
+    "frage": "Habt ihr mit allen Kindern hier zusammen viel Vermögen? 2 Personen: mehr als 55.000 Euro, 3 Personen: mehr als 70.000 Euro, je weitere Person 15.000 Euro mehr.",
+    "antwort": "Nein, so viel ist es nicht"
+   },
+   {
+    "seite": "Kinderzuschlag: Weitere Fragen / Zum Antrag",
+    "wer": "Zum Antrag",
+    "frage": "Bekommt ihr gerade schon Kinderzuschlag?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Kinderzuschlag: Weitere Fragen / Zum Antrag",
+    "wer": "Mehrbedarf",
+    "frage": "Hat jemand von euch beiden einen Mehrbedarf, der zählen soll?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Kinderzuschlag: Weitere Fragen / Zum Antrag",
+    "wer": "Nachweise zur Wohnung",
+    "frage": "Welche Nachweise zu deiner Mietwohnung legst du bei?",
+    "antwort": "nicht angetippt: Kontoauszug mit der Miete Nötig, wenn Vertrag oder Bescheinigung älter als ein Jahr ist · Belege über Heizkosten Bei Miete nur nötig, wenn sie nicht im Mietvertrag stehen · Belege über Nebenkosten Zum Beispiel Wasser und Müll. Bei Miete nur nötig, wenn sie nicht im Mietvertrag stehen · Wohngeldbescheid Alle Seiten, auch bei Ablehnung · Bescheid über einen Mietzuschuss der Stadt oder Gemeinde · Ich habe gerade nichts davon",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Weitere Angaben / Hattest du früher einen anderen Nachnamen?",
+    "wer": "Weitere Angaben",
+    "frage": "Hattest du früher einen anderen Nachnamen?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Weitere Angaben / Hattest du früher einen anderen Nachnamen?",
+    "frage": "Machst du gerade eine Schul- oder Berufsausbildung oder ein Studium?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Weitere Angaben / Hattest du früher einen anderen Nachnamen?",
+    "frage": "Bist du gerade in einer stationären Einrichtung?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Weitere Angaben / Hattest du früher einen anderen Nachnamen?",
+    "frage": "Bekommst du statt Kindergeld Geld aus einem anderen Land für ein Kind, oder hast du das beantragt?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Emil: Zu diesem Kind / Was trifft auf Emil zu?",
+    "wer": "Emil: Zu diesem Kind",
+    "frage": "Was trifft auf Emil zu?",
+    "antwort": "Ich möchte Kinderzuschlag beantragen Auch, wenn das Kind einen Teil des Monats woanders ist"
+   },
+   {
+    "seite": "Emil: Zu diesem Kind / Was trifft auf Emil zu?",
+    "frage": "Was ist Emil für Paul?",
+    "antwort": "Leibliches Kind"
+   },
+   {
+    "seite": "Emil: Zu diesem Kind / Was trifft auf Emil zu?",
+    "frage": "Wer bekommt das Kindergeld für Emil?",
+    "antwort": "Ich"
+   },
+   {
+    "seite": "Emil: Zu diesem Kind / Was trifft auf Emil zu?",
+    "frage": "Was ist Emil für dich?",
+    "antwort": "Leibliches Kind"
+   },
+   {
+    "seite": "Emil: Zu diesem Kind / Was trifft auf Emil zu?",
+    "frage": "Lebt Emil immer bei dir?",
+    "antwort": "Ja"
+   },
+   {
+    "seite": "Emil: Zu diesem Kind / Was trifft auf Emil zu?",
+    "wer": "Emil: Zu diesem Kind",
+    "frage": "Was trifft auf Emil zu?",
+    "antwort": "nicht angetippt: Wohnt ständig hier, aber ohne Kinderzuschlag Zum Beispiel Kinder ab 25 oder Kinder, für die ihr kein Kindergeld bekommt · Ist nur manchmal hier, ohne Kindergeld für uns Zum Beispiel, wenn der andere Elternteil das Kindergeld bekommt · Ist nur manchmal hier, mit Kindergeld für uns, aber ohne Kinderzuschlag Oder nichts davon passt · Lebt nicht bei mir",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Emil: Zu diesem Kind / Was trifft auf Emil zu?",
+    "frage": "Was ist Emil für dich?",
+    "antwort": "nicht angetippt: Adoptivkind · Stiefkind Kind aus einer anderen Beziehung · Pflegekind · Enkelkind · Bruder oder Schwester · Nicht verwandt",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Emil: Zu diesem Kind / Was trifft auf Emil zu?",
+    "frage": "Was ist Emil für Paul?",
+    "antwort": "nicht angetippt: Adoptivkind · Stiefkind Kind aus einer anderen Beziehung · Pflegekind · Enkelkind · Bruder oder Schwester · Nicht verwandt",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Fragen zu Emil / Name und Herkunft",
+    "wer": "Name und Herkunft",
+    "frage": "Staatsangehörigkeit",
+    "antwort": "deutsch"
+   },
+   {
+    "seite": "Fragen zu Emil / Name und Herkunft",
+    "wer": "Lage des Kindes",
+    "frage": "Was trifft auf Emil gerade zu?",
+    "antwort": "Nichts davon"
+   },
+   {
+    "seite": "Fragen zu Emil / Name und Herkunft",
+    "frage": "Hat Emil einen Mehrbedarf, der zählen soll?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Fragen zu Emil / Name und Herkunft",
+    "wer": "Lage des Kindes",
+    "frage": "Was trifft auf Emil gerade zu?",
+    "antwort": "nicht angetippt: Ist verheiratet · Hat selbst ein Kind · Lebt mit Partnerin oder Partner zusammen · Besucht eine berufsbildende Schule oder studiert Berufsbildend ist zum Beispiel eine Berufsschule oder Berufsfachschule · Ist während der Ausbildung im Wohnheim oder Internat untergebracht Auch in einer Einrichtung für Menschen mit Behinderung, beim Ausbilder mit vollem Essen oder anderswo, wenn Unterkunft und Essen erstattet werden · Lebt in einer stationären Einrichtung Zum Beispiel Klinik oder Heim",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Ida: Zu diesem Kind / Was trifft auf Ida zu?",
+    "wer": "Ida: Zu diesem Kind",
+    "frage": "Was trifft auf Ida zu?",
+    "antwort": "Ich möchte Kinderzuschlag beantragen Auch, wenn das Kind einen Teil des Monats woanders ist"
+   },
+   {
+    "seite": "Ida: Zu diesem Kind / Was trifft auf Ida zu?",
+    "frage": "Was ist Ida für Paul?",
+    "antwort": "Leibliches Kind"
+   },
+   {
+    "seite": "Ida: Zu diesem Kind / Was trifft auf Ida zu?",
+    "frage": "Wer bekommt das Kindergeld für Ida?",
+    "antwort": "Ich"
+   },
+   {
+    "seite": "Ida: Zu diesem Kind / Was trifft auf Ida zu?",
+    "frage": "Was ist Ida für dich?",
+    "antwort": "Leibliches Kind"
+   },
+   {
+    "seite": "Ida: Zu diesem Kind / Was trifft auf Ida zu?",
+    "frage": "Lebt Ida immer bei dir?",
+    "antwort": "Ja"
+   },
+   {
+    "seite": "Ida: Zu diesem Kind / Was trifft auf Ida zu?",
+    "wer": "Ida: Zu diesem Kind",
+    "frage": "Was trifft auf Ida zu?",
+    "antwort": "nicht angetippt: Wohnt ständig hier, aber ohne Kinderzuschlag Zum Beispiel Kinder ab 25 oder Kinder, für die ihr kein Kindergeld bekommt · Ist nur manchmal hier, ohne Kindergeld für uns Zum Beispiel, wenn der andere Elternteil das Kindergeld bekommt · Ist nur manchmal hier, mit Kindergeld für uns, aber ohne Kinderzuschlag Oder nichts davon passt · Lebt nicht bei mir",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Ida: Zu diesem Kind / Was trifft auf Ida zu?",
+    "frage": "Was ist Ida für dich?",
+    "antwort": "nicht angetippt: Adoptivkind · Stiefkind Kind aus einer anderen Beziehung · Pflegekind · Enkelkind · Bruder oder Schwester · Nicht verwandt",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Ida: Zu diesem Kind / Was trifft auf Ida zu?",
+    "frage": "Was ist Ida für Paul?",
+    "antwort": "nicht angetippt: Adoptivkind · Stiefkind Kind aus einer anderen Beziehung · Pflegekind · Enkelkind · Bruder oder Schwester · Nicht verwandt",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Fragen zu Ida / Name und Herkunft",
+    "wer": "Name und Herkunft",
+    "frage": "Staatsangehörigkeit",
+    "antwort": "deutsch"
+   },
+   {
+    "seite": "Fragen zu Ida / Name und Herkunft",
+    "wer": "Lage des Kindes",
+    "frage": "Was trifft auf Ida gerade zu?",
+    "antwort": "Nichts davon"
+   },
+   {
+    "seite": "Fragen zu Ida / Name und Herkunft",
+    "frage": "Hat Ida einen Mehrbedarf, der zählen soll?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Fragen zu Ida / Name und Herkunft",
+    "wer": "Lage des Kindes",
+    "frage": "Was trifft auf Ida gerade zu?",
+    "antwort": "nicht angetippt: Ist verheiratet · Hat selbst ein Kind · Lebt mit Partnerin oder Partner zusammen · Besucht eine berufsbildende Schule oder studiert Berufsbildend ist zum Beispiel eine Berufsschule oder Berufsfachschule · Ist während der Ausbildung im Wohnheim oder Internat untergebracht Auch in einer Einrichtung für Menschen mit Behinderung, beim Ausbilder mit vollem Essen oder anderswo, wenn Unterkunft und Essen erstattet werden · Lebt in einer stationären Einrichtung Zum Beispiel Klinik oder Heim",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Einnahmen / Welche Einnahmen hattest du in den letzten 6 Monaten vor dem Antragsmonat?",
+    "wer": "Einnahmen",
+    "frage": "Welche Einnahmen hattest du in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "Lohn oder Gehalt Auch Minijob, Nebenjob, Ausbildungsvergütung und der Zuschuss vom Arbeitgeber zum Mutterschaftsgeld"
+   },
+   {
+    "seite": "Einnahmen / Welche Einnahmen hattest du in den letzten 6 Monaten vor dem Antragsmonat?",
+    "frage": "Womit weist du deinen Lohn nach?",
+    "antwort": "Lohn- oder Gehaltsabrechnungen"
+   },
+   {
+    "seite": "Einnahmen / Welche Einnahmen hattest du in den letzten 6 Monaten vor dem Antragsmonat?",
+    "wer": "Einnahmen",
+    "frage": "Welche Einnahmen hattest du in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "nicht angetippt: Einkommen aus selbständiger Arbeit · Arbeitslosengeld · Grundsicherungsgeld, Sozialhilfe oder Geld für Asylbewerber Grundsicherungsgeld hieß früher Bürgergeld · Elterngeld · Unterhalt für dich selbst Ohne den Unterhalt für die Kinder · Freiwilligendienst oder Ehrenamt Zum Beispiel Jugendfreiwilligendienst (FSJ), Bundesfreiwilligendienst oder eine andere gemeinnützige Tätigkeit · Krankengeld, Verletztengeld oder Übergangsgeld Auch Kinderkrankengeld · Rente Auch Halbwaisenrente · BAföG, Stipendium oder Berufsausbildungsbeihilfe · Andere Leistungen vom Staat Zum Beispiel Mutterschaftsgeld oder Insolvenzgeld · Miete oder Pacht aus eigenem Besitz · Andere Einnahmen Zum Beispiel Zinsen, Steuererstattung, Abfindung, Trinkgeld · Keine Einnahmen",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Einnahmen / Welche Einnahmen hattest du in den letzten 6 Monaten vor dem Antragsmonat?",
+    "frage": "Womit weist du deinen Lohn nach?",
+    "antwort": "nicht angetippt: Bescheinigung vom Arbeitgeber Vordruck „Verdienstbescheinigung“ der Familienkasse · Habe ich noch nicht Du kannst sie nachreichen",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Paul: Einnahmen / Welche Einnahmen hatte Paul in den letzten 6 Monaten vor dem Antragsmonat?",
+    "wer": "Paul: Einnahmen",
+    "frage": "Welche Einnahmen hatte Paul in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "Weitere anzeigen (8)"
+   },
+   {
+    "seite": "Paul: Einnahmen / Welche Einnahmen hatte Paul in den letzten 6 Monaten vor dem Antragsmonat?",
+    "wer": "Paul: Einnahmen",
+    "frage": "Welche Einnahmen hatte Paul in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "Keine Einnahmen"
+   },
+   {
+    "seite": "Paul: Einnahmen / Welche Einnahmen hatte Paul in den letzten 6 Monaten vor dem Antragsmonat?",
+    "wer": "Paul: Einnahmen",
+    "frage": "Welche Einnahmen hatte Paul in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "nicht angetippt: Lohn oder Gehalt Auch Minijob, Nebenjob, Ausbildungsvergütung und der Zuschuss vom Arbeitgeber zum Mutterschaftsgeld · Einkommen aus selbständiger Arbeit · Arbeitslosengeld · Grundsicherungsgeld, Sozialhilfe oder Geld für Asylbewerber Grundsicherungsgeld hieß früher Bürgergeld · Elterngeld · Unterhalt für die Person selbst Ohne den Unterhalt für die Kinder · Freiwilligendienst oder Ehrenamt Zum Beispiel Jugendfreiwilligendienst (FSJ), Bundesfreiwilligendienst oder eine andere gemeinnützige Tätigkeit · Krankengeld, Verletztengeld oder Übergangsgeld Auch Kinderkrankengeld · Rente Auch Halbwaisenrente · BAföG, Stipendium oder Berufsausbildungsbeihilfe · Andere Leistungen vom Staat Zum Beispiel Mutterschaftsgeld oder Insolvenzgeld · Miete oder Pacht aus eigenem Besitz · Andere Einnahmen Zum Beispiel Zinsen, Steuererstattung, Abfindung, Trinkgeld",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Fragen zu Emil / Einnahmen",
+    "wer": "Einnahmen",
+    "frage": "Welche Einnahmen hatte Emil in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "Weitere anzeigen (8)"
+   },
+   {
+    "seite": "Fragen zu Emil / Einnahmen",
+    "wer": "Einnahmen",
+    "frage": "Welche Einnahmen hatte Emil in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "Keine Einnahmen"
+   },
+   {
+    "seite": "Fragen zu Emil / Einnahmen",
+    "wer": "Ausgaben",
+    "frage": "Welche dieser Ausgaben hatte Emil in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "Weitere anzeigen (5)"
+   },
+   {
+    "seite": "Fragen zu Emil / Einnahmen",
+    "wer": "Ausgaben",
+    "frage": "Welche dieser Ausgaben hatte Emil in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "Keine davon"
+   },
+   {
+    "seite": "Fragen zu Emil / Einnahmen",
+    "wer": "Einnahmen",
+    "frage": "Welche Einnahmen hatte Emil in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "nicht angetippt: Lohn oder Gehalt Auch Minijob, Nebenjob, Ausbildungsvergütung und der Zuschuss vom Arbeitgeber zum Mutterschaftsgeld · Einkommen aus selbständiger Arbeit · Arbeitslosengeld · Grundsicherungsgeld, Sozialhilfe oder Geld für Asylbewerber Grundsicherungsgeld hieß früher Bürgergeld · Unterhalt vom anderen Elternteil · Freiwilligendienst oder Ehrenamt Zum Beispiel Jugendfreiwilligendienst (FSJ), Bundesfreiwilligendienst oder eine andere gemeinnützige Tätigkeit · Krankengeld, Verletztengeld oder Übergangsgeld Auch Kinderkrankengeld · Rente Auch Halbwaisenrente · BAföG, Stipendium oder Berufsausbildungsbeihilfe · Andere Leistungen vom Staat Zum Beispiel Mutterschaftsgeld oder Insolvenzgeld · Unterhaltsvorschuss vom Jugendamt · Andere Einnahmen Zum Beispiel Zinsen, Steuererstattung, Abfindung, Trinkgeld",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Fragen zu Emil / Einnahmen",
+    "wer": "Ausgaben",
+    "frage": "Welche dieser Ausgaben hatte Emil in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "nicht angetippt: Fahrkarten für den Weg zur Arbeit Bus und Bahn · Fahrten zur Arbeit mit dem Auto Auch Motorrad · Haftpflicht für Auto oder Motorrad Ohne Vollkasko und Teilkasko · Private Altersvorsorge Zum Beispiel Riester-Rente · Unterhalt, der gezahlt wurde · Zweite Wohnung wegen der Arbeit · Essen unterwegs bei langen Arbeitstagen Mindestens 12 Stunden weg von Wohnung und Arbeitsort · Andere Ausgaben für die Arbeit Zum Beispiel Beitrag zur Gewerkschaft · Beiträge zu Kranken-, Pflege- oder Rentenversicherung Nur wer nicht gesetzlich pflichtversichert ist",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Fragen zu Ida / Einnahmen",
+    "wer": "Einnahmen",
+    "frage": "Welche Einnahmen hatte Ida in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "Weitere anzeigen (8)"
+   },
+   {
+    "seite": "Fragen zu Ida / Einnahmen",
+    "wer": "Einnahmen",
+    "frage": "Welche Einnahmen hatte Ida in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "Keine Einnahmen"
+   },
+   {
+    "seite": "Fragen zu Ida / Einnahmen",
+    "wer": "Ausgaben",
+    "frage": "Welche dieser Ausgaben hatte Ida in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "Weitere anzeigen (5)"
+   },
+   {
+    "seite": "Fragen zu Ida / Einnahmen",
+    "wer": "Ausgaben",
+    "frage": "Welche dieser Ausgaben hatte Ida in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "Keine davon"
+   },
+   {
+    "seite": "Fragen zu Ida / Einnahmen",
+    "wer": "Einnahmen",
+    "frage": "Welche Einnahmen hatte Ida in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "nicht angetippt: Lohn oder Gehalt Auch Minijob, Nebenjob, Ausbildungsvergütung und der Zuschuss vom Arbeitgeber zum Mutterschaftsgeld · Einkommen aus selbständiger Arbeit · Arbeitslosengeld · Grundsicherungsgeld, Sozialhilfe oder Geld für Asylbewerber Grundsicherungsgeld hieß früher Bürgergeld · Unterhalt vom anderen Elternteil · Freiwilligendienst oder Ehrenamt Zum Beispiel Jugendfreiwilligendienst (FSJ), Bundesfreiwilligendienst oder eine andere gemeinnützige Tätigkeit · Krankengeld, Verletztengeld oder Übergangsgeld Auch Kinderkrankengeld · Rente Auch Halbwaisenrente · BAföG, Stipendium oder Berufsausbildungsbeihilfe · Andere Leistungen vom Staat Zum Beispiel Mutterschaftsgeld oder Insolvenzgeld · Unterhaltsvorschuss vom Jugendamt · Andere Einnahmen Zum Beispiel Zinsen, Steuererstattung, Abfindung, Trinkgeld",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Fragen zu Ida / Einnahmen",
+    "wer": "Ausgaben",
+    "frage": "Welche dieser Ausgaben hatte Ida in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "nicht angetippt: Fahrkarten für den Weg zur Arbeit Bus und Bahn · Fahrten zur Arbeit mit dem Auto Auch Motorrad · Haftpflicht für Auto oder Motorrad Ohne Vollkasko und Teilkasko · Private Altersvorsorge Zum Beispiel Riester-Rente · Unterhalt, der gezahlt wurde · Zweite Wohnung wegen der Arbeit · Essen unterwegs bei langen Arbeitstagen Mindestens 12 Stunden weg von Wohnung und Arbeitsort · Andere Ausgaben für die Arbeit Zum Beispiel Beitrag zur Gewerkschaft · Beiträge zu Kranken-, Pflege- oder Rentenversicherung Nur wer nicht gesetzlich pflichtversichert ist",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Paul: Ausgaben / Welche dieser Ausgaben hatte Paul in den letzten 6 Monaten vor dem Antragsmonat?",
+    "wer": "Paul: Ausgaben",
+    "frage": "Welche dieser Ausgaben hatte Paul in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "Weitere anzeigen (5)"
+   },
+   {
+    "seite": "Paul: Ausgaben / Welche dieser Ausgaben hatte Paul in den letzten 6 Monaten vor dem Antragsmonat?",
+    "wer": "Paul: Ausgaben",
+    "frage": "Welche dieser Ausgaben hatte Paul in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "Keine davon"
+   },
+   {
+    "seite": "Paul: Ausgaben / Welche dieser Ausgaben hatte Paul in den letzten 6 Monaten vor dem Antragsmonat?",
+    "wer": "Paul: Ausgaben",
+    "frage": "Welche dieser Ausgaben hatte Paul in den letzten 6 Monaten vor dem Antragsmonat?",
+    "antwort": "nicht angetippt: Fahrkarten für den Weg zur Arbeit Bus und Bahn · Fahrten zur Arbeit mit dem Auto Auch Motorrad · Haftpflicht für Auto oder Motorrad Ohne Vollkasko und Teilkasko · Private Altersvorsorge Zum Beispiel Riester-Rente · Kinderbetreuung Zum Beispiel Kita oder Tagesmutter, ohne Essensgeld · Unterhalt, der gezahlt wurde · Zweite Wohnung wegen der Arbeit · Essen unterwegs bei langen Arbeitstagen Mindestens 12 Stunden weg von Wohnung und Arbeitsort · Andere Ausgaben für die Arbeit Zum Beispiel Beitrag zur Gewerkschaft · Beiträge zu Kranken-, Pflege- oder Rentenversicherung Nur wer nicht gesetzlich pflichtversichert ist",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Konto und Nummern / Konto",
+    "wer": "Konto",
+    "frage": "IBAN",
+    "antwort": "DE02 1203 0000 0000 2020 51"
+   },
+   {
+    "seite": "Konto und Nummern / Konto",
+    "wer": "Sina",
+    "frage": "Geschlecht",
+    "antwort": "weiblich"
+   }
+  ],
+  "vordrucke": [
+   {
+    "name": "Antrag auf Kinderzuschlag (KiZ 1)",
+    "url": "https://www.arbeitsagentur.de/datei/kiz1-antrag_ba036540.pdf",
+    "inhalt": "089871e375b8016ba52590e62e9e1b47971e003646837a2fa9b7a317a9e578e6"
+   },
+   {
+    "name": "Anlage Antragsteller (KiZ 1-AnA)",
+    "url": "https://www.arbeitsagentur.de/datei/kiz1-ana_ba034980.pdf",
+    "inhalt": "301daa73f3d4714d50ba48fcc144195fb2bbe339b224c9a5bc81881ca584a5e9"
+   },
+   {
+    "name": "Anlage Kind (KiZ 1-AnK)",
+    "url": "https://www.arbeitsagentur.de/datei/kiz1-ank_ba035005.pdf",
+    "inhalt": "d387bf64ee17361d18cb912ae8d6459e6b1d59e7d039dcdc1b208a54a984ee1c"
+   }
+  ]
+ },
+ "wohngeld": {
+  "eingaben": [
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "wer": "Angaben zu dir",
+    "frage": "Geburtsort",
+    "antwort": "Gera"
+   },
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "wer": "Angaben zu dir",
+    "frage": "Geburtsland",
+    "antwort": "Deutschland"
+   },
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "wer": "Arbeit und Ausbildung",
+    "frage": "Was trifft zurzeit auf dich zu?",
+    "antwort": "Angestellt auch Teilzeit oder Minijob"
+   },
+   {
+    "seite": "Fragen zu dir / Angaben zu dir",
+    "wer": "Arbeit und Ausbildung",
+    "frage": "Was trifft zurzeit auf dich zu?",
+    "antwort": "nicht angetippt: Verbeamtet · Selbständig · In Ausbildung oder im Studium · In Rente oder Pension · Arbeitslos · Nichts davon zum Beispiel Schulkind oder Hausfrau, Hausmann",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Fragen zu Paul / Name und Herkunft",
+    "wer": "Familie",
+    "frage": "Wie ist der Familienstand von Paul?",
+    "antwort": "verheiratet"
+   },
+   {
+    "seite": "Fragen zu Paul / Name und Herkunft",
+    "wer": "Arbeit und Ausbildung",
+    "frage": "Was trifft zurzeit auf Paul zu?",
+    "antwort": "Nichts davon zum Beispiel Schulkind oder Hausfrau, Hausmann"
+   },
+   {
+    "seite": "Fragen zu Paul / Name und Herkunft",
+    "wer": "Name und Herkunft",
+    "frage": "Geburtsort",
+    "antwort": "Kassel"
+   },
+   {
+    "seite": "Fragen zu Paul / Name und Herkunft",
+    "wer": "Name und Herkunft",
+    "frage": "Geburtsland",
+    "antwort": "Deutschland"
+   },
+   {
+    "seite": "Fragen zu Paul / Name und Herkunft",
+    "wer": "Familie",
+    "frage": "Wie ist der Familienstand von Paul?",
+    "antwort": "nicht angetippt: ledig nie verheiratet · eingetragene Lebenspartnerschaft · getrennt lebend noch verheiratet, aber dauerhaft getrennt · geschieden · verwitwet · eingetragene Lebenspartnerschaft aufgehoben",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Fragen zu Paul / Name und Herkunft",
+    "wer": "Arbeit und Ausbildung",
+    "frage": "Was trifft zurzeit auf Paul zu?",
+    "antwort": "nicht angetippt: Angestellt auch Teilzeit oder Minijob · Verbeamtet · Selbständig · In Ausbildung oder im Studium · In Rente oder Pension · Arbeitslos",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Fragen zu Emil / Name und Herkunft",
+    "wer": "Name und Herkunft",
+    "frage": "Geburtsort",
+    "antwort": "Erfurt"
+   },
+   {
+    "seite": "Fragen zu Emil / Name und Herkunft",
+    "wer": "Name und Herkunft",
+    "frage": "Geburtsland",
+    "antwort": "Deutschland"
+   },
+   {
+    "seite": "Fragen zu Emil / Name und Herkunft",
+    "wer": "Familie",
+    "frage": "Wie bist du mit Emil verwandt?",
+    "antwort": "Mein leibliches oder adoptiertes Kind"
+   },
+   {
+    "seite": "Fragen zu Emil / Name und Herkunft",
+    "wer": "Familie",
+    "frage": "Wie bist du mit Emil verwandt?",
+    "antwort": "nicht angetippt: Kind meiner Partnerin oder meines Partners · Mein Bruder, meine Schwester oder deren Kind · Anders zum Beispiel Enkel oder Pflegekind",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Fragen zu Ida / Name und Herkunft",
+    "wer": "Name und Herkunft",
+    "frage": "Geburtsort",
+    "antwort": "Erfurt"
+   },
+   {
+    "seite": "Fragen zu Ida / Name und Herkunft",
+    "wer": "Name und Herkunft",
+    "frage": "Geburtsland",
+    "antwort": "Deutschland"
+   },
+   {
+    "seite": "Fragen zu Ida / Name und Herkunft",
+    "wer": "Familie",
+    "frage": "Wie bist du mit Ida verwandt?",
+    "antwort": "Mein leibliches oder adoptiertes Kind"
+   },
+   {
+    "seite": "Fragen zu Ida / Name und Herkunft",
+    "wer": "Familie",
+    "frage": "Wie bist du mit Ida verwandt?",
+    "antwort": "nicht angetippt: Kind meiner Partnerin oder meines Partners · Mein Bruder, meine Schwester oder deren Kind · Anders zum Beispiel Enkel oder Pflegekind",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Einkommen / Welche Einnahmen hast du?",
+    "frage": "Welche Art von Einnahme?",
+    "antwort": "Lohn oder Gehalt Auch Minijob oder Nebenjob"
+   },
+   {
+    "seite": "Einkommen / Welche Einnahmen hast du?",
+    "frage": "Welche Einnahmen hast du?: Wie hoch ist die Einnahme in Euro?",
+    "antwort": "1100"
+   },
+   {
+    "seite": "Einkommen / Welche Einnahmen hast du?",
+    "frage": "Für welchen Zeitraum gilt der Betrag?",
+    "antwort": "im Monat"
+   },
+   {
+    "seite": "Einkommen / Welche Einnahmen hast du?",
+    "frage": "Für welchen Zeitraum gilt der Betrag?",
+    "antwort": "nicht angetippt: in der Woche · am Tag · im Jahr",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Paul: Einkommen / Welche Einnahmen hat Paul?",
+    "wer": "Paul: Einkommen",
+    "frage": "Welche Einnahmen hat Paul?",
+    "antwort": "Keine Einnahmen"
+   },
+   {
+    "seite": "Emil: Einkommen / Welche Einnahmen hat Emil?",
+    "wer": "Emil: Einkommen",
+    "frage": "Welche Einnahmen hat Emil?",
+    "antwort": "Keine Einnahmen"
+   },
+   {
+    "seite": "Ida: Einkommen / Welche Einnahmen hat Ida?",
+    "wer": "Ida: Einkommen",
+    "frage": "Welche Einnahmen hat Ida?",
+    "antwort": "Keine Einnahmen"
+   },
+   {
+    "seite": "Wohngeld: Weitere Fragen / Deine Wohnung",
+    "wer": "Deine Wohnung",
+    "frage": "Wohnst du schon in der Wohnung, für die du Wohngeld möchtest?",
+    "antwort": "Ja"
+   },
+   {
+    "seite": "Wohngeld: Weitere Fragen / Deine Wohnung",
+    "wer": "Dein Haushalt",
+    "frage": "Was davon trifft zu?",
+    "antwort": "Nichts davon"
+   },
+   {
+    "seite": "Wohngeld: Weitere Fragen / Deine Wohnung",
+    "frage": "Wohnen bei dir noch Menschen, die nicht zu deinem Haushalt gehören?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Wohngeld: Weitere Fragen / Deine Wohnung",
+    "frage": "Zieht in den nächsten Monaten jemand ein oder aus, oder kommt ein Baby?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Wohngeld: Weitere Fragen / Deine Wohnung",
+    "frage": "Geht es bei jemandem von euch um Geld vom Amt zum Leben?",
+    "antwort": "Nein Auch kein Verletztengeld, keine Kriegsopferhilfe und kein Vorschuss auf die Rente in Höhe von Grundsicherungsgeld."
+   },
+   {
+    "seite": "Wohngeld: Weitere Fragen / Deine Wohnung",
+    "wer": "Dein Haushalt",
+    "frage": "Was davon trifft zu?",
+    "antwort": "nicht angetippt: Ich bekomme Wohngeld für eine andere Wohnung oder habe es dafür beantragt · Ich habe noch eine zweite Wohnung · Jemand aus dem Haushalt ist in den letzten 12 Monaten gestorben · Das Jobcenter oder Sozialamt hat uns aufgefordert, Wohngeld zu beantragen",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Dein Haushalt / Ist deine Wohnung eine Sozialwohnung mit einer begrenzten Miete?",
+    "wer": "Dein Haushalt",
+    "frage": "Ist deine Wohnung eine Sozialwohnung mit einer begrenzten Miete?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Was davon trifft auf dich oder jemanden in deinem Haushalt zu?",
+    "wer": "Weitere Fragen zum Geld",
+    "frage": "Was davon trifft auf dich oder jemanden in deinem Haushalt zu?",
+    "antwort": "Nichts davon"
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Was davon trifft auf dich oder jemanden in deinem Haushalt zu?",
+    "frage": "Zahlst du oder jemand anderes aus deinem Haushalt Unterhalt?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Was davon trifft auf dich oder jemanden in deinem Haushalt zu?",
+    "frage": "Müsste jemand an euch Unterhalt zahlen, zahlt aber nicht oder zu wenig?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Was davon trifft auf dich oder jemanden in deinem Haushalt zu?",
+    "wer": "Weitere Fragen zum Geld",
+    "frage": "Was davon trifft auf dich oder jemanden in deinem Haushalt zu?",
+    "antwort": "nicht angetippt: Hohe Kosten für die Arbeit Zum Beispiel Fahrten: mehr als der jährliche Pauschbetrag vom Finanzamt. Beim Minijob: alle Ausgaben für die Arbeit. · Wir bezahlen Kinderbetreuung Zum Beispiel für den Kindergarten · Schwerbehinderung oder Pflegegrad Oder Opfer der Verfolgung in der Zeit des Nationalsozialismus",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Gab es in den letzten 12 Monaten einmalig Geld, oder kommt in den nächsten 12 Monaten welches?",
+    "frage": "Wie viel Vermögen habt ihr zusammen?",
+    "antwort": "Höchstens 150.000 Euro"
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Gab es in den letzten 12 Monaten einmalig Geld, oder kommt in den nächsten 12 Monaten welches?",
+    "frage": "Ändern sich eure Einnahmen in den nächsten 12 Monaten?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Gab es in den letzten 12 Monaten einmalig Geld, oder kommt in den nächsten 12 Monaten welches?",
+    "wer": "Weitere Fragen zum Geld",
+    "frage": "Gab es in den letzten 12 Monaten einmalig Geld, oder kommt in den nächsten 12 Monaten welches?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Weitere Fragen zum Geld / Gab es in den letzten 12 Monaten einmalig Geld, oder kommt in den nächsten 12 Monaten welches?",
+    "frage": "Ändern sich eure Einnahmen in den nächsten 12 Monaten?",
+    "antwort": "nicht angetippt: Ja, es wird weniger · Ja, es wird mehr",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Deine Miete / Bist du mit deinem Vermieter oder deiner Vermieterin verwandt?",
+    "frage": "Ändert sich deine Miete in den nächsten 12 Monaten?",
+    "antwort": "Nein, sie bleibt gleich"
+   },
+   {
+    "seite": "Deine Miete / Bist du mit deinem Vermieter oder deiner Vermieterin verwandt?",
+    "frage": "Wie wohnst du in dieser Wohnung?",
+    "antwort": "Zur Miete Der Mietvertrag ist mit dem Vermieter."
+   },
+   {
+    "seite": "Deine Miete / Bist du mit deinem Vermieter oder deiner Vermieterin verwandt?",
+    "wer": "Deine Miete",
+    "frage": "Bist du mit deinem Vermieter oder deiner Vermieterin verwandt?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Deine Miete / Bist du mit deinem Vermieter oder deiner Vermieterin verwandt?",
+    "frage": "Bekommst du von jemandem oder einer Stelle einen Teil der Miete?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Deine Miete / Bist du mit deinem Vermieter oder deiner Vermieterin verwandt?",
+    "frage": "Ändert sich deine Miete in den nächsten 12 Monaten?",
+    "antwort": "nicht angetippt: Ja, sie wird niedriger · Ja, sie wird höher",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Deine Miete / Bist du mit deinem Vermieter oder deiner Vermieterin verwandt?",
+    "frage": "Wie wohnst du in dieser Wohnung?",
+    "antwort": "nicht angetippt: Zur Untermiete Du mietest von jemandem, der selbst Mieter ist. · In einem Heim oder einer besonderen Wohnform · Anders Zum Beispiel Genossenschaftswohnung oder Dauerwohnrecht",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Deine Miete / Was ist in deiner Miete schon enthalten?",
+    "wer": "Deine Miete",
+    "frage": "Wie viele Quadratmeter hat deine Wohnung?",
+    "antwort": "84"
+   },
+   {
+    "seite": "Deine Miete / Was ist in deiner Miete schon enthalten?",
+    "wer": "Deine Miete",
+    "frage": "Wie viel Miete zahlst du im Monat insgesamt?",
+    "antwort": "780"
+   },
+   {
+    "seite": "Deine Miete / Was ist in deiner Miete schon enthalten?",
+    "frage": "Heizung",
+    "antwort": "Enthalten, der Betrag ist bekannt"
+   },
+   {
+    "seite": "Deine Miete / Was ist in deiner Miete schon enthalten?",
+    "wer": "Heizung",
+    "frage": "Was ist in deiner Miete schon enthalten?: Wie viel Euro im Monat?",
+    "antwort": "90"
+   },
+   {
+    "seite": "Deine Miete / Was ist in deiner Miete schon enthalten?",
+    "wer": "Heizung",
+    "frage": "Warmes Wasser",
+    "antwort": "Nicht enthalten"
+   },
+   {
+    "seite": "Deine Miete / Was ist in deiner Miete schon enthalten?",
+    "wer": "Warmes Wasser",
+    "frage": "Strom oder Gas im Haushalt",
+    "antwort": "Nicht enthalten"
+   },
+   {
+    "seite": "Deine Miete / Was ist in deiner Miete schon enthalten?",
+    "wer": "Strom oder Gas im Haushalt",
+    "frage": "Garage oder Stellplatz",
+    "antwort": "Nicht enthalten"
+   },
+   {
+    "seite": "Deine Miete / Was ist in deiner Miete schon enthalten?",
+    "wer": "Garage oder Stellplatz",
+    "frage": "Servicepauschale",
+    "antwort": "Nicht enthalten"
+   },
+   {
+    "seite": "Deine Miete / Was ist in deiner Miete schon enthalten?",
+    "frage": "Zahlst du an andere?",
+    "antwort": "Nein"
+   },
+   {
+    "seite": "Deine Miete / Was ist in deiner Miete schon enthalten?",
+    "frage": "Heizung",
+    "antwort": "nicht angetippt: Nicht enthalten · Enthalten, aber ohne eigenen Betrag Im Mietvertrag steht dafür kein eigener Betrag.",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Deine Miete / Was ist in deiner Miete schon enthalten?",
+    "wer": "Heizung",
+    "frage": "Warmes Wasser",
+    "antwort": "nicht angetippt: Enthalten, der Betrag ist bekannt · Enthalten, aber ohne eigenen Betrag Im Mietvertrag steht dafür kein eigener Betrag.",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Deine Miete / Was ist in deiner Miete schon enthalten?",
+    "wer": "Warmes Wasser",
+    "frage": "Strom oder Gas im Haushalt",
+    "antwort": "nicht angetippt: Enthalten, der Betrag ist bekannt · Enthalten, aber ohne eigenen Betrag Im Mietvertrag steht dafür kein eigener Betrag.",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Deine Miete / Was ist in deiner Miete schon enthalten?",
+    "wer": "Strom oder Gas im Haushalt",
+    "frage": "Garage oder Stellplatz",
+    "antwort": "nicht angetippt: Enthalten, der Betrag ist bekannt · Enthalten, aber ohne eigenen Betrag Im Mietvertrag steht dafür kein eigener Betrag.",
+    "bestaetigt": true
+   },
+   {
+    "seite": "Deine Miete / Was ist in deiner Miete schon enthalten?",
+    "wer": "Garage oder Stellplatz",
+    "frage": "Servicepauschale",
+    "antwort": "nicht angetippt: Enthalten, der Betrag ist bekannt · Enthalten, aber ohne eigenen Betrag Im Mietvertrag steht dafür kein eigener Betrag.",
+    "bestaetigt": true
+   }
+  ],
+  "vordrucke": [
+   {
+    "name": "Antrag auf Wohngeld (Mietzuschuss)",
+    "url": "https://thformular.thueringen.de/thueform/cfs/eject/pdf/4366.pdf?MANDANTID=18&FORMUID=WOHNG-113-DE-FL",
+    "inhalt": "ef6f1625d8309734fd18371f73d24813f4a740a731f46ab352413cb8b0d25777"
+   }
+  ]
+ }
+}

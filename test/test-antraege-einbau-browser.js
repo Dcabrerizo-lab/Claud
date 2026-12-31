@@ -35,12 +35,19 @@ const FAELLE = [
   { id: 'uvg', check: BABY, personen: ELTERN, plz: HN, weg: 'offen', antworten: { beantragen: 'ja' } },
   { id: 'but', check: FAM, personen: MUTTER, plz: ER, weg: 'blatt', antworten: { beantragen: 'ja' } },
   { id: 'wba', check: Object.assign({}, FAM, { bezug: { grundsicherungsgeld: true } }), personen: MUTTER, plz: ER, weg: 'vordruck' }, // Weiterbewilligung: kein Eintrag in der Mappe, Einstieg über die Auswahl
+  { id: 'vaem', check: Object.assign({}, FAM, { bezug: { grundsicherungsgeld: true } }), personen: MUTTER, plz: ER, weg: 'vordruck', antworten: { jc: 'koeln' } }, // Änderung mitteilen: Köln mit Vordruck, sonst Brief
+  { id: 'vaem', fall: 'vaem-brief', check: Object.assign({}, FAM, { bezug: { grundsicherungsgeld: true } }), personen: MUTTER, plz: ER, weg: 'brief', antworten: { jc: 'anderes' } },
+  { id: 'beratungshilfe', check: FAM, personen: MUTTER, plz: ER, weg: 'vordruck', antworten: { rsv: 'nein', andere: 'nein', bisher: 'nein', verfahren: 'nein' } },
+  { id: 'pkh', check: FAM, personen: MUTTER, plz: ER, weg: 'vordruck' },
   { id: 'bafoeg', check: AZUBI, personen: JUNG, plz: ['10115', 'Berlin'], weg: 'offen', antworten: { will: 'bafoeg' } },
   { id: 'ausweis', check: Object.assign({}, ALT, { pflegegrad: 2 }), personen: RENTE, plz: HN, weg: 'vordruck', antworten: { antrag: 'ja' } },
   { id: 'pflege', check: Object.assign({}, ALT, { pflegegrad: 'antrag' }), personen: RENTE, plz: HN, weg: 'offen', antworten: { antrag: 'ja' } },
   { id: 'alg1', check: Object.assign({}, AZUBI, { ausbildung: '', arbeitSit: 'arbeitslos' }), personen: JUNG, plz: ['10115', 'Berlin'], weg: 'blatt' },
+  { id: 'lpg', check: Object.assign({}, ALT, { pflegegrad: 3, bundesland: 'BY', plz: '91054' }), personen: RENTE, plz: ER, weg: 'vordruck', antworten: { bayern: 'ja', schon: 'nein', pflegegrad: '3' } },
   { id: 'asylblg', check: Object.assign({}, AZUBI, { ausbildung: '', aufenthalt: 'asyl' }), personen: JUNG, plz: ['10115', 'Berlin'], weg: 'blatt', antworten: { staat: 'syrisch' } }
 ];
+// Schalter GERICHT aus (Anwaltsprüfung steht aus): die zwei Gerichts-Vordrucke gibt es in der App nicht; geht er an, laufen sie hier von selbst wieder mit
+if (/var GERICHT = false;/.test(fs.readFileSync(path.join(ROOT, 'src', 'antragsweg-app.js'), 'utf8'))) { for (let i = FAELLE.length - 1; i >= 0; i--) if (/^(beratungshilfe|pkh)$/.test(FAELLE[i].id)) FAELLE.splice(i, 1); console.log('Beratungshilfe und Prozesskostenhilfe: ausgeschaltet (GERICHT), nicht im Browser geprüft'); }
 
 (async () => {
   if (!fs.existsSync(DATEI)) { console.log('FAIL [antraege-einbau] dist/solo-start.html fehlt (UMFANG=start node scripts/build.js)'); process.exit(1); }
@@ -67,7 +74,7 @@ const FAELLE = [
   }));
   const weg = async (id) => {
     await p.evaluate(() => { location.hash = '#leistungen'; }); await p.waitForFunction(() => document.getElementById('app').getAttribute('data-ansicht') === 'leistungen'); await p.evaluate((x) => window.SoloMappe.oeffnenMit(x), id);
-    if (id === 'wba') { await p.evaluate(() => window.AntragswegApp.oeffnen('wba')); await p.waitForSelector('#aw .aw h2'); return true; } const k = p.locator('#mappe [data-aw-start="' + id + '"]'); if (!(await k.count())) return false;
+    if (/^(wba|vaem|beratungshilfe|pkh)$/.test(id)) { await p.evaluate((x) => window.AntragswegApp.oeffnen(x), id); await p.waitForSelector('#aw .aw h2'); return true; } const k = p.locator('#mappe [data-aw-start="' + id + '"]'); if (!(await k.count())) return false;
     await k.first().evaluate((e) => { for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; }); await k.first().click(); await p.waitForSelector('#aw .aw h2'); return true;
   };
   const fahren = (f, start1) => p.evaluate('(' + fahre.toString() + ')(' + JSON.stringify({ start: start1, personen: f.personen, antworten: Object.assign(ADR(f.plz[0], f.plz[1]), f.antworten) }) + ')');
@@ -124,7 +131,7 @@ const FAELLE = [
     const vorher = await p.evaluate(() => window.Antragsfragen.offen(window.__awCtx.antraege[0]).map((e) => e.key)); ck('keine Frage nach Name, Geburtsdatum, Anschrift', !vorher.some((k) => /#(vor|nach|geb|str|nr|plz|ort|anschrift)$/.test(k)), vorher);
     const r2 = await fahren(KI, START + 6), doppelt = r2.gefragt.filter((k) => /^(person|familie|kasse|wohnen)\//.test(k) && r1.gefragt.includes(k)); ck('Kinderzuschlag danach vollständig', !r2.fehler.length, r2); ck('keine gemeinsame Frage doppelt', !doppelt.length, doppelt);
     // ---------- Konto ----------
-    const kn = p.locator('#aw button', { hasText: 'Konto, Steuer-ID' }); ck('Knopf „Konto“ im Kinderzuschlag', !!(await kn.count()));
+    const kn = p.locator('#aw button', { hasText: 'Konto und Nummern' }); ck('Knopf „Konto“ im Kinderzuschlag', !!(await kn.count()));
     if (await kn.count()) {
       await kn.click(); ck('Seite „Konto und Nummern“', /Konto und Nummern/.test(await h())); await p.fill('#aw [data-ak="iban"]', 'DE89370400440532013001'); await p.locator('#aw [data-ak="iban"]').blur(); ck('falsche IBAN wird erklärt', /IBAN stimmt nicht/.test(await p.textContent('#aw .aw')));
       await p.fill('#aw [data-ak="iban"]', 'DE89370400440532013000'); await masse('Konto'); await bild('Konto'); await p.click('#awClose'); ck('Zurück von der Konto-Seite: wieder der Antrag', /Dein Antrag|Fast fertig|Noch nicht/.test(await h()), await h());
@@ -156,7 +163,7 @@ const FAELLE = [
     // ---------- Neuladen, „Meine Anträge“ ----------
     await start(); await modul(); if ((await p.evaluate(() => window.__solo.aktiv())) !== 'Anderer Fall') await oeffne('Anderer Fall'); await weg('gsa'); ck('nach dem Neuladen: Entwurf wieder da', /Halbfertig/.test(await p.evaluate(() => [...document.querySelectorAll('#aw input')].map((i) => i.value).join())), await h()); await zu();
     await p.evaluate(() => { document.getElementById('mappe').hidden = true; document.getElementById('app').classList.remove('pm'); window.__solo.unterseite('ordner', 'antraege'); }); await p.click('#antAlle summary');
-    const alle = await p.$$eval('#antAlle [data-aw-alle]', (l) => l.map((x) => x.getAttribute('data-aw-alle'))); ck('„Meine Anträge“: alle 15 Anträge auch ohne Check', alle.length === 15, alle); await masse('Meine Anträge'); await bild('Meine Anträge');
+    const alle = await p.$$eval('#antAlle [data-aw-alle]', (l) => l.map((x) => x.getAttribute('data-aw-alle'))); ck('„Meine Anträge“: alle 16 Anträge auch ohne Check', alle.length === 16, alle); await masse('Meine Anträge'); await bild('Meine Anträge');
     await p.click('#antAlle [data-aw-alle="rundfunk"]'); await p.waitForSelector('#aw .aw h2'); for (let i = 0; i < 5 && await p.isVisible('#aw'); i++) await p.click('#awClose'); ck('Zurück führt zu „Meine Anträge“', await p.isVisible('#antAlle'));
     // ---------- Andere Sprache: übersetzter Hinweis, kein Skriptfehler ----------
     await p.evaluate(() => window.__solo.lang('ar')); await p.waitForTimeout(600); await p.evaluate(() => { window.__solo.unterseite('ordner', 'antraege'); document.getElementById('antAlle').open = true; }); await p.click('#antAlle [data-aw-alle="gsa"]'); await p.waitForSelector('#aw .aw-nurde'); // testguete: ok (Browser: warten, dass NICHTS mehr passiert bzw. Downloads und Sprachwechsel ankommen)

@@ -1,0 +1,283 @@
+{
+ "kindergeld": {
+  "Antrag-auf-Kindergeld-KG-1.pdf": [
+   "Kindergeldnummer. Diese besteht aus drei Ziffern, dann  … en F und K, dann kommen noch einmal sechs Ziffern. @S2 60,788 = 123FK456789",
+   "Anzahl der beigefügten \"Anlage Kind\": @S2 295,647 = 1",
+   "Steuerliche Identifikationsnummer, Teil 1 @S2 60,569 = 86",
+   "Steuerliche Identifikationsnummer, Teil 2 @S2 102,569 = 095",
+   "Steuerliche Identifikationsnummer, Teil 3 @S2 161,569 = 742",
+   "Steuerliche Identifikationsnummer, Teil 4 @S2 220,569 = 719",
+   "Familienname der antragstellenden Person @S2 60,538 = Beispiel",
+   "Vorname der antragstellenden Person @S2 60,506 = Mira",
+   "Geburtsdatum der antragstellenden Person @S2 60,475 = 04.05.1990",
+   "Geburtsort der antragstellenden Person @S2 133,475 = Erlangen",
+   "Geschlecht der antragstellenden Person @S2 320,475 = w",
+   "Staatsangehörigkeit der antragstellenden Person @S2 371,475 = deutsch",
+   "Anschrift der antragstellenden Person, bestehend aus Straße, Platz, Hausnummer, Postleitzahl, Wohnort, Staat. @S2 60,421 = Musterweg 4, 91054 Erlangen",
+   "Ankreuzen, wenn ledig. @S2 62,374 = x",
+   "IBAN @S2 60,120 = DE89370400440532013000",
+   "Kontoinhaber, Kontoinhaberin ist antragstellende Person, wie unter Nummer 1 @S2 61,59 = x"
+  ],
+  "Anlage-Kind-KG-1-AnK-fuer-Leo.pdf": [
+   "Kindergeldnummer, bestehend aus drei Ziffern, dann die Buchstaben F und K, dann noch einmal sechs Ziffern. @S1 62,746 = 123FK456789",
+   "Familienname und Vorname der antragstellenden Person @S1 62,774 = Beispiel, Mira",
+   "Laufende Nummer @S1 122,642 = 1",
+   "Steuerliche Identifikationsnummer, Teil 1 @S1 60,549 = 57",
+   "Steuerliche Identifikationsnummer, Teil 2 @S1 102,549 = 549",
+   "Steuerliche Identifikationsnummer, Teil 3 @S1 161,549 = 285",
+   "Steuerliche Identifikationsnummer, Teil 4 @S1 220,549 = 017",
+   "Familienname des Kindes @S1 60,516 = Beispiel",
+   "Vorname des Kindes @S1 60,482 = Leo",
+   "Geburtsdatum des Kindes @S1 60,449 = 14.03.2018",
+   "Geburtsort des Kindes @S1 136,449 = Erlangen",
+   "Staatsangehörigkeit des Kindes @S1 371,449 = deutsch",
+   "leibliches Kind der antragstellenden Person @S1 248,276 = x",
+   "leibliches Kind einer anderen Person (zum Beispiel anderer Elternteil) @S1 248,218 = x",
+   "Familienname der anderen Person @S1 79,143 = Kraus",
+   "Vorname der anderen Person @S1 292,143 = Tom",
+   "Geburtsdatum der anderen Person @S1 505,143 = 01.02.1988",
+   "nein @S3 292,630 = x",
+   "nein @S3 292,458 = x",
+   "nein @S3 292,274 = x",
+   "nein @S4 507,733 = x",
+   "nein @S4 507,711 = x",
+   "nein @S4 507,688 = x"
+  ],
+  "von Hand ergänzen": [
+   {
+    "zeile": "Datum und Unterschrift",
+    "weil": "Unterschreiben kann nur der Mensch; Unterschrift und Datum sind im leeren Vordruck Pflicht"
+   },
+   {
+    "zeile": "Antrag auf Kindergeld (KG 1)",
+    "weil": "Überschrift: zu welchem Vordruck die nächsten Punkte gehören"
+   },
+   {
+    "zeile": "Name der Bank",
+    "weil": "Feld im Vordruck, nach der Bank wurde nicht gefragt"
+   },
+   {
+    "zeile": "Punkt 6: Hast du weitere eigene Kinder, die nicht bei dir leben und für die jemand anderes Kindergeld bekommt? Trage sie dort ein",
+    "weil": "Tabelle im Vordruck Punkt 6; nach Kindern außerhalb wurde nicht gefragt"
+   },
+   {
+    "zeile": "Anlage Kind (KG 1 AnK) für Leo",
+    "weil": "Überschrift: zu welchem Vordruck die nächsten Punkte gehören"
+   },
+   {
+    "zeile": "Oben auf der Anlage Kind: Datum des Antrags",
+    "weil": "Kopf der Anlagen „zum Antrag vom“: Datum steht erst beim Unterschreiben fest"
+   },
+   {
+    "zeile": "Geschlecht",
+    "weil": "Feld im Vordruck; das Geschlecht wurde nicht für alle eingegeben"
+   },
+   {
+    "zeile": "Fehlende Angaben zum anderen Elternteil",
+    "weil": "Staatsangehörigkeit und letzte Anschrift von Tom Kraus wurden nicht eingegeben"
+   },
+   {
+    "zeile": "Akademischer Titel, zum Beispiel Dr. (nur wenn vorhanden)",
+    "weil": "Feld im Vordruck, nur wenn vorhanden; nicht gefragt"
+   },
+   {
+    "zeile": "Geburtsname, wenn er anders ist als der Nachname",
+    "weil": "Feld im Vordruck, nur wenn vorhanden; nicht gefragt"
+   },
+   {
+    "zeile": "Punkt 4: nur ausfüllen, wenn eine andere Person den Bescheid bekommen soll",
+    "weil": "Abschnitt „Empfangsbevollmächtigte“ bleibt leer, nur wenn gewünscht"
+   }
+  ]
+ },
+ "kinderzuschlag": {
+  "Antrag-auf-Kinderzuschlag-KiZ-1.pdf": [
+   "Familienname und Vorname der kindergeldbeziehenden Person @S2 51,797 = Beispiel, Mira",
+   "Kindergeldnummer. Diese besteht aus drei Ziffern, dann die Buchstaben F und K, dann noch einmal sechs Ziffern. @S2 51,768 = 123FK456789",
+   "Familienname und Vorname der antragstellenden Person. @S2 51,537 = Beispiel, Mira",
+   "Geburtsdatum der antragstellenden Person. @S2 510,537 = 04.05.1990",
+   "Anschrift bestehend aus Straße, Platz, Hausnummer, Postleitzahl, Wohnort. @S2 51,481 = Musterweg 4, 91054 Erlangen",
+   "Geschlecht der antragstellenden Person. @S2 51,452 = weiblich",
+   "Staatsangehörigkeit der antragstellenden Person. @S2 150,452 = deutsch",
+   "Ankreuzen, wenn Sie ledig sind. @S2 150,436 = x",
+   "IBAN Nummer zur Kontoverbindung @S2 51,282 = DE89370400440532013000",
+   "Name des Kontoinhabers, der Kontoinhaberin. @S2 207,254 = Mira Beispiel",
+   "Name und Vorname des Kinder, für das Kinderzuschlag beantragt wird. @S2 51,163 = Beispiel, Leo",
+   "Geburtsdatum des Kinder, für das Kinderzuschlag beantragt wird. @S2 476,163 = 14.03.2018"
+  ],
+  "Anlage-Antragsteller-in-und-Partner-in-KiZ-1-AnA.pdf": [
+   "Familienname und Vorname der kindergeldbeziehenden Person @S1 54,760 = Beispiel, Mira",
+   "Kindergeldnummer. Diese besteht aus drei Ziffern, dann die Buchstaben F und K, dann noch einmal sechs Ziffern. @S1 54,731 = 123FK456789",
+   "Wir wohnen zur Miete. Folgende Nachweise für den Antragsmonat füge ich bei: @S1 57,338 = x",
+   "Mietvertrag beziehungsweise aktuelle Mietbescheinigung. @S1 72,315 = x",
+   "Das Warmwasser wird mit einer zentralen Heizungsanlage erzeugt. @S1 221,134 = x",
+   "Ankreuzen, wenn nein. @S2 517,770 = x",
+   "Ankreuzen, wenn für mich zutreffend. @S2 480,372 = x",
+   "Ankreuzen, wenn für mich zutreffend. @S3 480,677 = x"
+  ],
+  "Anlage-Kind-KiZ-1-AnK-fuer-Leo.pdf": [
+   "Familienname und Vorname der kindergeldbeziehenden Person @S1 54,774 = Beispiel, Mira",
+   "Kindergeldnummer. Diese besteht aus drei Ziffern, dann die Buchstaben F und K, dann noch einmal sechs Ziffern. @S1 54,746 = 123FK456789",
+   "Familienname und Vorname des Kindes @S1 54,567 = Beispiel, Leo",
+   "Staatsangehörigkeit des Kindes. @S1 366,567 = deutsch",
+   "Geburtsdatum des Kindes. @S1 507,567 = 14.03.2018",
+   "Ankreuzen, wenn das Kind das leibliche Kind des Antragstellers ist. @S1 313,534 = x",
+   "Ankreuzen, wenn keine der Angaben zutrifft. @S1 408,390 = x",
+   "Ankreuzen, wenn zutreffend. @S2 531,508 = x"
+  ],
+  "Anlage-zu-Unterhalt-und-Unterhaltsvorschuss-KiZ-5c-fuer-Leo.pdf": [
+   "Familienname und Vorname der kindergeldbeziehenden Person @S1 54,779 = Beispiel, Mira",
+   "Kindergeldnummer. Diese besteht aus drei Ziffern, dann die Buchstaben F und K, dann folgen sechs Ziffern. @S1 54,750 = 123FK456789",
+   "Familienname und Vorname des Kindes @S1 54,378 = Beispiel, Leo",
+   "Geburtsdatum des Kindes @S1 473,378 = 14.03.2018",
+   "ankreuzen, wenn er beziehungsweise sie nicht leistungsfähig ist. @S1 72,316 = x",
+   "ankreuzen, wenn eine Beistandschaft beim Jugendamt beantragt wurde. @S2 63,585 = x",
+   "in: @S2 243,581 = Erlangen",
+   "am: @S2 455,581 = 02.11.2026",
+   "ankreuzen, wenn die Unterhaltsvorschussstelle über meinen Antrag noch nicht entschieden hat. @S2 63,386 = x"
+  ],
+  "von Hand ergänzen": [
+   {
+    "zeile": "Datum und Unterschrift",
+    "weil": "Unterschreiben kann nur der Mensch; Unterschrift und Datum sind im leeren Vordruck Pflicht"
+   },
+   {
+    "zeile": "Datum des Antrags",
+    "weil": "Kopf der Anlagen „zum Antrag vom“: Datum steht erst beim Unterschreiben fest"
+   },
+   {
+    "zeile": "Antrag auf Kinderzuschlag (KiZ 1)",
+    "weil": "Überschrift: zu welchem Vordruck die nächsten Punkte gehören"
+   },
+   {
+    "zeile": "Telefonnummer für Rückfragen",
+    "weil": "freiwilliges Feld im Vordruck"
+   },
+   {
+    "zeile": "BIC der Bank",
+    "weil": "Feld im Vordruck, nach der Bank wurde nicht gefragt"
+   },
+   {
+    "zeile": "Beilegen: Nachweise zu Punkt 4, zum Beispiel Schreiben vom Anwalt, Jugendamt oder Gericht",
+    "weil": "Abschnitt „Empfangsbevollmächtigte“ bleibt leer, nur wenn gewünscht"
+   },
+   {
+    "zeile": "Akademischer Titel, zum Beispiel Dr. (nur wenn vorhanden)",
+    "weil": "Feld im Vordruck, nur wenn vorhanden; nicht gefragt"
+   }
+  ]
+ },
+ "wohngeld": {
+  "Antrag-auf-Wohngeld-Mietzuschuss.pdf": [
+   "Erstantrag @S1 63,763 = x",
+   "Name Antragstellerin/Antragsteller @S1 58,463 = Beispiel",
+   "Vorname Antragstellerin/Antragsteller @S1 321,463 = Mira",
+   "weiblich @S1 460,480 = x",
+   "Geburtsdatum @S1 263,428 = 04.05.1990",
+   "Geburtsort @S1 334,428 = Erlangen",
+   "Staatsangehörigkeit @S1 453,429 = deutsch",
+   "Anschrift (Straße, Hausnr., ggf. Wohnungsnr., Postleitzahl, Ort) @S1 58,369 = Musterweg 4, 91054 Erlangen",
+   "ledig @S1 189,356 = x",
+   "Arbeitnehmer/in @S1 63,321 = x",
+   "nein @S1 510,278 = x",
+   "nein @S1 510,238 = x",
+   "nein @S1 510,182 = x",
+   "Name, Vorname, ggf. Geburtsname @S2 59,700 = Beispiel, Leo",
+   "Geburtsdatum @S2 171,723 = 14.03.2018",
+   "Geburtsort @S2 170,700 = Erlangen",
+   "Familienstand @S2 256,722 = ledig",
+   "Staatsangehörigkeit @S2 342,700 = deutsch",
+   "Verhältnis zur antragstellenden Person @S2 397,700 = Kind",
+   "Derzeit ausgeübte Tätigkeit @S2 464,700 = nicht erwerbstätig",
+   "nein @S2 511,519 = x",
+   "nein @S2 511,460 = x",
+   "nein @S2 511,381 = x",
+   "nein @S2 511,297 = x",
+   "nein @S2 511,205 = x",
+   "nein @S3 510,801 = x",
+   "nein @S3 509,632 = x",
+   "nein @S3 509,406 = x",
+   "nein @S3 510,293 = x",
+   "ja @S3 467,260 = x",
+   "Antragsteller / Antragstellerin @S4 63,534 = Beispiel, Mira",
+   "Art der Einnahmen @S4 157,564 = Lohn (monatlich)",
+   "Bruttoeinnahmen in Euro @S4 291,564 = 1.900,00",
+   "Haushaltsmitglied (Name, Vorname) @S4 63,476 = Beispiel, Leo",
+   "Art der Einnahmen @S4 157,508 = keine Einnahmen",
+   "nein @S4 511,221 = x",
+   "nein @S4 511,148 = x",
+   "nein @S4 511,116 = x",
+   "nein @S5 509,789 = x",
+   "ja @S5 474,683 = x",
+   "ja @S5 475,557 = x",
+   "nein @S5 511,341 = x",
+   "nein @S5 511,205 = x",
+   "Hauptmieter(in) @S6 63,762 = x",
+   "nein @S6 510,649 = x",
+   "Gesamtfläche des Wohnraums m² @S6 467,605 = 62",
+   "Warmmiete mit Nebenkosten/Euro @S6 467,545 = 720,00",
+   "Kosten für Heizung und Warmwasser @S6 63,492 = x",
+   "Kosten in Euro @S6 447,486 = 80,00",
+   "nein @S6 511,371 = x",
+   "nein @S6 509,90 = x",
+   "nein @S7 511,795 = x",
+   "nein @S7 511,700 = x",
+   "mich @S7 63,465 = x",
+   "IBAN @S7 57,391 = DE89370400440532013000"
+  ],
+  "von Hand ergänzen": [
+   {
+    "zeile": "Ort, Datum und Unterschrift",
+    "weil": "Unterschreiben kann nur der Mensch; Unterschrift und Datum sind im leeren Vordruck Pflicht"
+   },
+   {
+    "zeile": "Welche Arbeit du und die anderen gerade machen, wenn der Platz dafür da ist",
+    "weil": "Spalte „derzeit ausgeübte Tätigkeit“, der Beruf wurde nicht eingegeben"
+   },
+   {
+    "zeile": "Bei jeder Person mit Einnahmen: ob Steuern, Krankenversicherung und Rentenversicherung bezahlt werden",
+    "weil": "Kreuze je Einnahme im Vordruck, nicht gefragt"
+   },
+   {
+    "zeile": "Name und Anschrift des Vermieters",
+    "weil": "Pflichtfeld Vermieter im Vordruck, nicht gefragt"
+   },
+   {
+    "zeile": "Kosten für Wärme, wenn eine eigene Firma sie liefert",
+    "weil": "Zeile „eigenständig gewerbliche Lieferung von Wärme“, nicht gefragt"
+   },
+   {
+    "zeile": "In welcher Wohnung du hauptsächlich lebst",
+    "weil": "Frage im Vordruck Seite 1, nicht gefragt"
+   },
+   {
+    "zeile": "Wer die andere Leistung bekommt oder beantragt hat und welche es ist",
+    "weil": "Frage 12 „ja“: wer und welche Leistung ist Pflicht und wurde nicht eingegeben"
+   },
+   {
+    "zeile": "Wer Unterhalt bekommen müsste und wie viel. Bist du unsicher, leg einen Zettel mit dem Grund dazu",
+    "weil": "Frage 18 „ja“: welcher Anspruch, für wen und Monatsbetrag stehen im Vordruck, nicht eingegeben"
+   },
+   {
+    "zeile": "Welches Vermögen da ist und wie viel es ungefähr wert ist",
+    "weil": "Liste mit Wertangaben im Vordruck; eingegeben ist nur, dass es Vermögen gibt"
+   },
+   {
+    "zeile": "Das Geschlecht der Personen, bei denen es noch fehlt",
+    "weil": "Feld im Vordruck; das Geschlecht wurde nicht für alle eingegeben"
+   },
+   {
+    "zeile": "Geburtsname, wenn er anders ist als der heutige Name",
+    "weil": "Feld im Vordruck, nur wenn vorhanden; nicht gefragt"
+   },
+   {
+    "zeile": "Nummer 19: Schwerbehinderung, Pflegegrad und wo gepflegt wird, oder Verfolgung in der Zeit des Nationalsozialismus, wenn das auf jemanden zutrifft",
+    "weil": "Abschnitt im Vordruck, nur wenn zutreffend"
+   },
+   {
+    "zeile": "Falls du untervermietest, jemand mitwohnt oder du dort beruflich arbeitest: Fläche und Einnahmen daraus",
+    "weil": "Abschnitt im Vordruck, nur wenn zutreffend"
+   }
+  ]
+ }
+}

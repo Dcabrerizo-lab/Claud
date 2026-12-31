@@ -26,7 +26,7 @@ node test/test-frisch-dom.js
 node test/test-profi-dom.js
 node test/test-klient-dom.js
 node test/test-suche.js
-node test/test-vorgang-pin-dom.js
+node test/test-ohne-pin-dom.js
 node test/test-vorgang-wechsel-dom.js
 node test/test-denetz-dom.js
 node test/test-cache-reste.js
@@ -95,9 +95,13 @@ node test/test-kette-tresor.js
 node test/test-kette-leeren.js
 node test/test-kette-start.js
 node test/test-kette-antraege.js
+node test/test-kette-quelle-gilt.js
+node test/test-reise-eingaben.js
 node test/test-kette-absender.js
 node test/test-kette-bescheid-abgleich.js
 node test/test-formular-stand.js
+node test/test-kette-antragsweg-app.js
+node test/test-kette-antragsweg-dateien.js
 node test/test-ort-geheim.js
 node test/test-kette-antraege-haushalt.js
 node test/test-kette-antraege-stoerung.js
@@ -110,6 +114,9 @@ node test/test-berater-faelle.js
 node test/test-arbeitsplatz.js
 node test/test-fachsprache.js
 node test/test-pc-ansicht.js
+node test/test-rs-leerer-vorgang.js
+node test/test-rs-meldungen.js
+node test/test-check-rueckwege.js
 node test/test-kinderzahl.js
 node test/test-ausfuellhilfe-dom.js
 node test/test-kontoauszug-dom.js
@@ -127,7 +134,6 @@ node test/test-pflege-27.js
 node test/test-pflege-r8.js
 node test/test-recht-27.js
 node test/test-fri-wort.js
-node test/test-sperre-sprache.js
 node test/test-fri-aendern-wirkt.js
 node test/test-runde9.js
 node test/test-runde9-bescheid.js 1
@@ -140,8 +146,15 @@ node test/test-p4-kleine-listen.js
 node test/test-kleine-listen-2.js
 node test/test-kleine-listen-3.js
 node test/test-akte-check-app.js
+node test/test-aenderung-wartet-app.js
+node test/test-fehltipp-speicher.js
 node test/test-rechenweg-dom.js
 node test/test-weitergabe-akte.js
 node test/test-pflege-schreiben-alt.js
 node test/test-rechtslinks.js
 node test/test-zusatzangaben.js
+node test/test-pc-handy-funde.js
+node test/test-bescheid-neuladen.js
+node test/test-nackte-textnamen.js
+node test/test-fachkraft-sie.js
+node test/test-ohne-bescheid.js

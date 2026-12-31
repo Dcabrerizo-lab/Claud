@@ -11,6 +11,8 @@
 .aw-chip span { overflow-wrap: anywhere; }
 .aw-chip small { display: block; font-size: var(--fs-s); font-weight: 400; color: inherit; }
 .aw .aw-teil { font-weight: 470; color: var(--muted); padding-top: 8px; }
+.aw-bekannt { display: grid; gap: 8px; background: var(--accent-soft); border-radius: var(--r-ctl); padding: 10px 14px; }
+.aw-bekannt .aw-klein { color: var(--ink); }
 .aw .aw-falsch:empty { display: none; }
 .aw .aw-streit { border: 2px solid var(--warn, var(--field)); border-radius: var(--r-ctl); padding: 12px; } /* beide Seiten eines Widerspruchs gleich umrandet */
 .aw .aw-warum { background: var(--warn-bg); color: var(--ink); border-radius: var(--r-ctl); padding: 12px 14px; font-weight: 470; }
@@ -126,3 +128,41 @@
 .aw-lese-wahl { box-sizing: border-box; width: 100%; max-width: 22em; min-height: 52px; border: 2px solid var(--field); border-radius: var(--r-ctl); padding: 0 14px; background: var(--surface); color: var(--ink); font: inherit; }
 @media (min-width: 700px) { .aw-lese-paar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 @media print { .aw-lese-paar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); break-inside: avoid; } }
+/* „Formulare jetzt ansehen“ (src/formulare-seite.js) */
+.fs .fs-liste { display: grid; gap: 10px; }
+.fs .fs-zeile { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--surface); display: grid; gap: 4px; min-width: 0; }
+.fs details .fs-zeile { margin-top: 10px; }
+.fs .fs-wahl { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; margin: 0; }
+.fs .fs-wahl input { width: 22px; height: 22px; flex: none; margin: 0; appearance: none; -webkit-appearance: none; border: 2px solid var(--muted); border-radius: 5px; background: var(--surface); display: grid; place-content: center; cursor: pointer; }
+.fs .fs-wahl input:checked { background: var(--accent); border-color: var(--accent); }
+.fs .fs-wahl input:checked::after { content: ""; width: 6px; height: 11px; border: solid var(--accent-ink); border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); }
+@media (forced-colors: active) { .fs .fs-wahl input { appearance: auto; -webkit-appearance: auto; } }
+.fs .fs-stand { display: grid; gap: 4px; }
+.fs .fs-stand p, .fs .fs-zeile p { margin: 0; }
+.fs .fs-voll { color: var(--accent); }
+.fs .fs-gegen { color: var(--ink); }
+.fs .fs-mehr > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--accent); }
+.fs .fs-form { padding: 8px 0; border-top: 1px solid var(--line); }
+.fs .fs-luecken { margin: 4px 0 0; padding-inline-start: 20px; }
+.fs .fs-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.fs .fs-rest { font-weight: 600; }
+.fs .fs-netz { margin-top: 12px; }
+.fs-ergebnis { margin: 0 0 14px; } .naechst .fs-ergebnis { margin: 4px 0; } .erg-fest .btn.ghost { background: var(--surface); }
+.fs .fs-titel { font-weight: 600; margin: 8px 0 0; }
+.fs .aw-unten .aw-zwei { flex: 0 1 auto; }
+@media (min-width: 1024px) { .fs .aw-unten .aw-zwei { border-radius: 10px; min-height: 48px; padding-inline: 32px; } }
+@media (max-width: 599px) { .fs .aw-unten .aw-zwei { flex: 1 1 100%; } }
+/* Der feste Knopf unten verdeckt nie das Feld mit dem Cursor (dazu src/antragsweg-app.js freiHalten) */
+.aw input, .aw textarea, .aw select { scroll-margin-bottom: 110px; scroll-margin-top: 80px; }
+/* Formular ansehen (src/formular-ansicht.js): Seite als Bild, Marken darüber; am PC die Liste links, das Formular rechts */
+.fa .fa-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .fa .fa-kopf p { margin: 0; } .fa .fa-kopf .aw-link { flex: none; white-space: nowrap; }
+.fa .fa-blatt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 20px; }
+.fa .fa-rollt { direction: ltr; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.fa .fa-seite { position: relative; width: 100%; height: 0; direction: ltr; } .fa .fa-gross .fa-weite { width: 220%; }
+.fa .fa-seite canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fa .fa-stelle { position: absolute; box-sizing: border-box; min-width: 8px; min-height: 8px; border: 2px solid #b45309; background: rgba(245, 158, 11, .22); border-radius: 3px; pointer-events: none; } .fa .fa-stelle.fa-tippt { pointer-events: auto; cursor: pointer; } .af .fa-gemeint { outline: 2px solid #1d4ed8; outline-offset: 6px; border-radius: 4px; } .fa .fa-da { position: absolute; box-sizing: border-box; min-width: 8px; min-height: 8px; border-bottom: 2px dotted #1d4ed8; cursor: pointer; } .fa .fa-da::before { content: ''; position: absolute; inset: -5px 0; } .fa .fa-da.fa-klein::before { inset: -6px; } .fa .fa-da:hover { background: rgba(29, 78, 216, .12); } .fa .fa-gehe, .fa .fa-wechsel { background: none; border: 0; padding: 10px 0; margin: -10px 0; min-height: 44px; font: inherit; color: inherit; text-align: start; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .fa .fa-punkte li.fa-frage { align-items: center; } .fa .fa-stelle.fa-hand, .fa .fa-stelle.fa-selbst { border: 2px dashed #1d4ed8; background: rgba(37, 99, 235, .12); }
+.fa .fa-stelle b, .fa .fa-nr { display: grid; place-content: center; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 4px; border-radius: 10px; background: #92400e; color: #fff; font: 600 12px/1 system-ui, sans-serif; } .fa .fa-stelle b { position: absolute; top: 50%; left: 3px; transform: translateY(-50%); width: max-content; } .fa .fa-stelle.fa-klein b { left: auto; right: calc(100% + 2px); } .fa .fa-stelle.fa-hand b, .fa .fa-stelle.fa-selbst b, .fa li.fa-hand .fa-nr, .fa li.fa-selbst .fa-nr { background: #1d4ed8; }
+.fa .fa-punkte { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; } .fa .fa-punkte li { display: flex; gap: 10px; align-items: flex-start; } .fa .fa-nr { flex: none; margin-top: 2px; }
+@media (min-width: 1024px) { #aw .aw.fa { max-width: 1240px; } .fa .fa-blatt { grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 28px; } .fa .fa-liste { order: -1; } .fa .fa-hinweis { grid-template-columns: minmax(0, 1fr); } .fa .fa-hinweis .fa-liste { display: none; } .fa .fa-gross .fa-weite { width: 150%; } }
+/* „← Angaben ändern“ im Jobcenter-Antrag: ein Thema je Zeile */
+.aw ul.aw-auswahl { list-style: none; padding: 0; margin-top: 8px; } .aw .aw-auswahl li + li { margin-top: 0; border-top: 1px solid var(--line); } .aw .aw-auswahl .aw-thema::before { display: none; } .aw .aw-auswahl .aw-thema { display: block; width: 100%; min-height: 48px; padding-block: 10px; text-align: start; }

@@ -17,7 +17,7 @@ const FAELLE = [['kindergeld', KIND, { beantragen: 'ja' }], ['kiz', KIND], ['woh
 // Check wie in test-antraege-einbau-browser.js: Kind laut Check, damit der Haushalt weitergeht
 const CHECK = { adults: 1, kids: 1, ek1Art: 'lohn', ek1Brutto: 1900, ek1Netto: 1450, miete: 620, plz: '91054', bundesland: 'BY', mietstufe: '3', gebJahr: '1990', bezug: {} };
 // Kein Fall für die Übersetzung: selbst Eingetragenes (auch zusammengesetzt, z. B. Straße mit Nummer) und amtliche Namen der Vordrucke
-const AMTLICH = /^((Bayern: |Formblatt \d+ – )[^:]*|Anlage .*\(KiZ 1-An[AK]\))$/;
+const AMTLICH = /^((Bayern: |Formblatt \d+ – )[^:]*|Anlage .*\(KiZ [^)]+\)( für .+)?)$/;
 const eigenerText = (akte) => { const e = AS.eigene(akte), w = new Set((JSON.stringify(akte).match(/[\p{L}\d.-]+/gu) || [])); return { e, ist: (t) => !!e[t] || AMTLICH.test(t) || t.split(/[\s,]+/).every((x) => !x || w.has(x)) }; };
 const VOLL = ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps', 'so'].filter((l) => { const o = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/lang/antragsweg', l + '.json'), 'utf8')); AS.dazu(l, o); return [...alle().keys()].filter((d) => !o[d]).length <= 5; }); // einzelne Sätze dürfen bis zur Prüfung durch Muttersprachler deutsch bleiben
 
@@ -58,7 +58,7 @@ const VOLL = ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps
     await los.click(); await p.waitForSelector('#aw .aw-lese'); await bild(id + '-ar'); const t = await p.evaluate(() => { const x = document.querySelector('#aw .aw-lese'), q = (s) => [...x.querySelectorAll(s)].map((e) => e.textContent); return { de: q('.aw-lese-de'), uz: q('.aw-lese-uz'), rtl: [...x.querySelectorAll('.aw-lese-uz')].every((e) => e.dir === 'rtl' && e.lang === 'ar'), ohne: [...x.querySelectorAll('.aw-lese-paar')].filter((e) => e.children.length === 1).map((e) => e.textContent) }; });
     ck(id + ': Lese-Blatt mit Hinweis, Unterschrift, beide Sprachen', t.de[0] === 'Nur zum Lesen, nicht abgeben' && /[؀-ۿ]/.test(t.uz[0] || '') && t.de.includes('Unterschrift') && t.de.includes('Was noch zu tun ist') && t.uz.length > 8 && t.rtl, [t.de.slice(0, 4), t.uz.slice(0, 3)]);
     const ohne = t.ohne.filter((x) => /[a-zäöüß]{3}/.test(x) && !ist(x) && AS.uebersetze('ar', x, eigen) === null); ck(id + ': auf dem Lese-Blatt fehlt keine Übersetzung', !ohne.length, ohne);
-    ck(id + ': Konto und Nummern nicht auf dem Blatt', !/IBAN|Steuer-ID|DE\d{10}/.test(t.de.filter((x) => !/trag|eintragen|Konto/i.test(x)).join('|')));
+    ck(id + ': Konto und Nummern nicht auf dem Blatt', !t.de.some((x) => /DE ?\d{2}[\d ]{10,}|(^|[^\d])\d{2} ?\d{3} ?\d{3} ?\d{3}($|[^\d])/.test(x)) && t.de.some((x) => /zu deinem Schutz nicht auf diesem Blatt/.test(x)), t.de.filter((x) => /IBAN|Steuer|\d{8}/.test(x))); // die Wörter dürfen dastehen (Hinweis, „machst du von Hand“), die Nummern nie
     ck(id + ': nicht seitlich scrollen', (await breit()) <= 0, await breit());
     if (id === 'kindergeld') {
       await p.setViewportSize({ width: 1280, height: 900 }); ck('Lese-Blatt am PC: nicht seitlich scrollen', (await breit()) <= 0); await bild(id + '-ar-pc');

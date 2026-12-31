@@ -535,7 +535,7 @@
 -     button#bs-erk-ok.btn.primary data-t="bp.erk.ok"
 -       "Werte stimmen"
 +   div#bs-erk-unten.btns.pp-erk-unten [versteckt]
-@@ 367 -2 +9
+@@ 367 -2 +7
 -     p.pp-erk-warte data-t="bp.erk.warte"
 -       "Bitte zuerst die erkannten Werte prüfen."
 +     p.pb-h
@@ -543,8 +543,6 @@
 +     div.btns
 +       a#bs-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
 +         "Beratungsstelle finden"
-+     p.muted.small
-+       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +     p.muted.small
 +       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 @@ 391 -6 +1
@@ -564,14 +562,14 @@
 -             "BG-Nummer: 73514//0012345"
 +         input#bs-bg data-hilfe="1" data-aus-brief="1" ="73514//0012345"
 === privat/Grundsicherungsgeld 3: Widerspruch zur Gegenprobe
-@@ 361 -1 +2
+@@ 359 -1 +2
 -     p#bs-frist.small role="status"
 +     p#bs-frist.frist.small role="status"
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027."
-@@ 364 -1 +1
+@@ 362 -1 +1
 -     textarea#bs-wid-text readonly [versteckt]
 +     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 05.12.2026\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0012345\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 366 -2 +11
+@@ 364 -2 +11
 -       button#bs-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#bs-wid-copy.btn
@@ -615,7 +613,8 @@
 @@ 320 -0 +2
 +       button#bs-ber-mach.btn.primary
 +         "Liste für die Beratung"
-@@ 324 -0 +18
+@@ 323 -0 +20
++       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +     div#bs-mf.mf-karte role="group" tabindex="-1"
 +       h3#bs-mf-h data-t="mf.h"
 +         "Fragen zur Miete"
@@ -634,14 +633,15 @@
 +             "Nichts davon"
 +           button#bs-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
 +             "Weiß ich nicht"
-@@ 361 -2 +1
++     p.muted.small
+@@ 359 -2 +1
 -     p#bs-frist.frist.small role="status"
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027."
 +     p#bs-frist.small role="status"
-@@ 365 -1 +1
+@@ 363 -1 +1
 -     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 05.12.2026\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0012345\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#bs-wid-text readonly [versteckt]
-@@ 367 -11 +2
+@@ 365 -11 +2
 -       button#bs-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -2358,7 +2358,7 @@
 +             span
 +               "Im Brief gelesen:"
 +             q.pp-hk-q lang="de"
-+               "Zahlbetrag Rechtsbehelfsbelehrung 13,00"
++               "Zahlbetrag 13,00"
 +           details#ga-b-zahl-hilfe.feld-hilfe.mehr [zu]
 @@ 317 -2 +4
 -   div#bs-erk-unten.btns.pp-erk-unten [versteckt]
@@ -2544,14 +2544,14 @@
 -             span
 -               "Im Brief gelesen:"
 -             q.pp-hk-q lang="de"
--               "Zahlbetrag Rechtsbehelfsbelehrung 13,00"
+-               "Zahlbetrag 13,00"
 +           input#ga-b-zahl data-hilfe="1" data-aus-brief="1" ="13"
 @@ 257 -3 +1
 -   div#ga-erk-unten.btns.pp-erk-unten
 -     button#ga-erk-ok.btn.primary data-t="bp.erk.ok"
 -       "Werte stimmen"
 +   div#ga-erk-unten.btns.pp-erk-unten [versteckt]
-@@ 263 -2 +9
+@@ 263 -2 +7
 -     p.pp-erk-warte data-t="bp.erk.warte"
 -       "Bitte zuerst die erkannten Werte prüfen."
 +     p.pb-h
@@ -2559,8 +2559,6 @@
 +     div.btns
 +       a#ga-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
 +         "Beratungsstelle finden"
-+     p.muted.small
-+       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +     p.muted.small
 +       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 @@ 287 -6 +1
@@ -2580,14 +2578,14 @@
 -             "Aktenzeichen: 50-GSiA-4711"
 +         input#ga-az data-hilfe="1" data-aus-brief="1" ="50-GSiA-4711"
 === privat/Grundsicherung im Alter 3: Widerspruch zur Gegenprobe
-@@ 270 -1 +2
+@@ 268 -1 +2
 -     p#ga-frist.small role="status"
 +     p#ga-frist.frist.small role="status"
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027."
-@@ 273 -1 +1
+@@ 271 -1 +1
 -     textarea#ga-wid-text readonly [versteckt]
 +     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 05.12.2026\nAktenzeichen: 50-GSiA-4711\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 275 -2 +11
+@@ 273 -2 +11
 -       button#ga-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#ga-wid-copy.btn
@@ -2641,7 +2639,8 @@
 @@ 229 -0 +2
 +       button#ga-ber-mach.btn.primary
 +         "Liste für die Beratung"
-@@ 233 -0 +20
+@@ 232 -0 +22
++       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +     div#ga-mf.mf-karte role="group" tabindex="-1"
 +       h3#ga-mf-h data-t="mf.h"
 +         "Fragen zur Miete"
@@ -2662,14 +2661,15 @@
 +             "Nichts davon"
 +           button#ga-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
 +             "Weiß ich nicht"
-@@ 270 -2 +1
++     p.muted.small
+@@ 268 -2 +1
 -     p#ga-frist.frist.small role="status"
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027."
 +     p#ga-frist.small role="status"
-@@ 274 -1 +1
+@@ 272 -1 +1
 -     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 05.12.2026\nAktenzeichen: 50-GSiA-4711\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#ga-wid-text readonly [versteckt]
-@@ 276 -11 +2
+@@ 274 -11 +2
 -       button#ga-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -4185,7 +4185,7 @@
 -     button#wg-erk-ok.btn.primary data-t="bp.erk.ok"
 -       "Werte stimmen"
 +   div#wg-erk-unten.btns.pp-erk-unten [versteckt]
-@@ 218 -2 +9
+@@ 218 -2 +7
 -     p.pp-erk-warte data-t="bp.erk.warte"
 -       "Bitte zuerst die erkannten Werte prüfen."
 +     p.pb-h
@@ -4193,8 +4193,6 @@
 +     div.btns
 +       a#wg-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
 +         "Beratungsstelle finden"
-+     p.muted.small
-+       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +     p.muted.small
 +       "Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind)."
 @@ 242 -6 +1
@@ -4214,14 +4212,14 @@
 -             "Aktenzeichen: WG-2026/0815"
 +         input#wg-az data-hilfe="1" data-aus-brief="1" ="WG-2026/0815"
 === privat/Wohngeld 3: Widerspruch zur Gegenprobe
-@@ 232 -1 +2
+@@ 230 -1 +2
 -     p#wg-frist.small role="status"
 +     p#wg-frist.frist.small role="status"
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027. Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
-@@ 235 -1 +1
+@@ 233 -1 +1
 -     textarea#wg-wid-text readonly [versteckt]
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 05.12.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 237 -2 +11
+@@ 235 -2 +11
 -       button#wg-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#wg-wid-copy.btn
@@ -4294,14 +4292,17 @@
 @@ 191 -0 +2
 +       button#wg-ber-mach.btn.primary
 +         "Liste für die Beratung"
-@@ 232 -2 +1
+@@ 194 -0 +2
++       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++     p.muted.small
+@@ 230 -2 +1
 -     p#wg-frist.frist.small role="status"
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027. Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
 +     p#wg-frist.small role="status"
-@@ 236 -1 +1
+@@ 234 -1 +1
 -     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 05.12.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly [versteckt]
-@@ 238 -11 +2
+@@ 236 -11 +2
 -       button#wg-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -5541,11 +5542,15 @@
 +             q.pp-hk-q lang="de"
 +               "Kinderzuschlag monatlich insgesamt 594,00 Euro"
 +           details#kz-b-kiz-hilfe.feld-hilfe.mehr [zu]
-@@ 187 -3 +5
+@@ 187 -3 +9
 -               "Auf der ersten Seite: das Wohngeld im Monat."
 -   div#wg-erk-unten.btns.pp-erk-unten [versteckt]
 -   div#wg-erg.card aria-live="polite"
 +               "Auf der ersten Seite: der Kinderzuschlag im Monat für alle Kinder zusammen."
++         div
++           label data-t="bp.kz.mon"
++             "Für welche Monate gilt der Bescheid? (freiwillig)"
++           select#kz-b-jahre =""
 +   div#kz-erk-unten.btns.pp-erk-unten
 +     button#kz-erk-ok.btn.primary data-t="bp.erk.ok"
 +       "Werte stimmen"
@@ -5703,24 +5708,26 @@
 -             q.pp-hk-q lang="de"
 -               "Kinderzuschlag monatlich insgesamt 594,00 Euro"
 +           input#kz-b-kiz data-hilfe="1" data-aus-brief="1" ="594"
-@@ 214 -3 +1
+@@ 217 -4 +2
+-           select#kz-b-jahre =""
 -   div#kz-erk-unten.btns.pp-erk-unten
 -     button#kz-erk-ok.btn.primary data-t="bp.erk.ok"
 -       "Werte stimmen"
++           select#kz-b-jahre ="beide"
 +   div#kz-erk-unten.btns.pp-erk-unten [versteckt]
-@@ 220 -2 +9
+@@ 224 -2 +9
 -     p.pp-erk-warte data-t="bp.erk.warte"
 -       "Bitte zuerst die erkannten Werte prüfen."
++     p.note
++       "Der Höchstbetrag je Kind ist bis Dezember 2026 297,00 €. Für Monate ab Januar 2027 müssen es 304,00 € sein; nach dieser Rechnung sind das bis zu 608,00 € im Monat. Bei älteren Bescheiden kommt dafür ein Änderungsbescheid. Kommt keiner, frag nach."
 +     p.pb-h
 +       "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
 +     div.btns
 +       a#kz-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
 +         "Beratungsstelle finden"
 +     p.muted.small
-+       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
-+     p.muted.small
 +       "Die Familienkasse rechnet mit dem Durchschnitt der sechs Monate vor Beginn des Bewilligungszeitraums (§ 6a Abs. 8 BKGG). Er steht im Bescheid und beginnt meist mit dem Monat, in dem du den Antrag gestellt hast (§ 6a Abs. 7 BKGG). Bitte diese Beträge eintragen. Nicht geprüft: Vermögen, Mehrbedarfe außer Alleinerziehenden, Selbständige, Wohngeld als Einkommen, Bildung und Teilhabe."
-@@ 244 -6 +1
+@@ 248 -6 +1
 -         input#kz-kgnr.pp-erkannt data-hilfe="1" data-aus-brief="1" ="123FK456789"
 -         p#kz-kgnr-hk.pp-hk.small
 -           span
@@ -5729,14 +5736,14 @@
 -             "Kindergeldnummer: 123FK456789"
 +         input#kz-kgnr data-hilfe="1" data-aus-brief="1" ="123FK456789"
 === privat/Kinderzuschlag 3: Widerspruch zur Gegenprobe
-@@ 233 -1 +2
+@@ 237 -1 +2
 -     p#kz-frist.small role="status"
 +     p#kz-frist.frist.small role="status"
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027."
-@@ 236 -1 +1
+@@ 240 -1 +1
 -     textarea#kz-wid-text readonly [versteckt]
 +     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über den Kinderzuschlag vom 05.12.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 238 -2 +11
+@@ 242 -2 +11
 -       button#kz-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#kz-wid-copy.btn
@@ -5790,7 +5797,10 @@
 @@ 183 -1 +1
 -           input#kz-b-kiz data-hilfe="1" data-aus-brief="1" ="594"
 +           input#kz-b-kiz data-hilfe="1" data-aus-brief="1" ="200"
-@@ 194 -1 +33
+@@ 192 -1 +1
+-           select#kz-b-jahre ="beide"
++           select#kz-b-jahre =""
+@@ 200 -1 +33
 -       "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
 +       strong
 +         "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
@@ -5825,17 +5835,20 @@
 +         "Allgemeine Rechnung: 594,00 €"
 +     p.note.pb-eigen data-t="pb.eigen.t"
 +       "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung."
-@@ 196 -0 +2
+@@ 202 -0 +2
 +       button#kz-ber-mach.btn.primary
 +         "Liste für die Beratung"
-@@ 233 -2 +1
+@@ 205 -0 +2
++       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++     p.muted.small
+@@ 237 -2 +1
 -     p#kz-frist.frist.small role="status"
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027."
 +     p#kz-frist.small role="status"
-@@ 237 -1 +1
+@@ 241 -1 +1
 -     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über den Kinderzuschlag vom 05.12.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#kz-wid-text readonly [versteckt]
-@@ 239 -11 +2
+@@ 243 -11 +2
 -       button#kz-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -5850,14 +5863,14 @@
 +       button#kz-wid-copy.btn [versteckt]
 +     div.schreiben-aus [versteckt]
 === privat/Kinderzuschlag 5.0: Widerspruch Wohnkosten zu niedrig, Einkommen zu hoch
-@@ 267 -1 +2
+@@ 273 -1 +2
 -     p#kz-frist.small role="status"
 +     p#kz-frist.frist.small role="status"
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027."
-@@ 270 -1 +1
+@@ 276 -1 +1
 -     textarea#kz-wid-text readonly [versteckt]
 +     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über den Kinderzuschlag vom 05.12.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 272 -2 +11
+@@ 278 -2 +11
 -       button#kz-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#kz-wid-copy.btn
@@ -5872,7 +5885,7 @@
 +       p.note.schreiben-hinweis data-t="bp.abgeben.amt"
 +         "So geht es weiter: ausdrucken, unterschreiben und vor Ablauf der Frist abgeben, persönlich mit Eingangsstempel auf deiner Kopie oder per Post, am besten als Einwurf-Einschreiben. Eine einfache E-Mail reicht in der Regel nicht."
 === privat/Kinderzuschlag 6.0: Liste für die Beratung
-@@ 238 -1 +17
+@@ 244 -1 +17
 -   div#kz-ber.pp-ber [versteckt]
 +   div#kz-ber.pp-ber
 +     label.vh data-t="pb.ber.label"
@@ -5892,7 +5905,7 @@
 +         "So geht es weiter: Nimm die Liste und den Bescheid mit zur Beratungsstelle. Dort kann man prüfen, was die Abweichungen bedeuten. Achte auf die Frist für den Widerspruch."
 +     p#kz-ber-msg.small role="status"
 === privat/Kinderzuschlag 7: kz-b-wohn + 1
-@@ 1 -193 +8
+@@ 1 -199 +10
 - section#p-kiz.pp-teil data-offen="1"
 -   div.card
 -     h2 tabindex="-1" data-t="bp.kz.h"
@@ -6081,20 +6094,28 @@
 -               "Wo steht das?"
 -             p
 -               "Auf der ersten Seite: der Kinderzuschlag im Monat für alle Kinder zusammen."
+-         div
+-           label data-t="bp.kz.mon"
+-             "Für welche Monate gilt der Bescheid? (freiwillig)"
+-           select#kz-b-jahre =""
 -   div#kz-erk-unten.btns.pp-erk-unten [versteckt]
 -   div#kz-erg.card aria-live="polite"
 -     h2
 -       "Ergebnis"
+-     p.note
+-       "Der Höchstbetrag je Kind ist bis Dezember 2026 297,00 €. Für Monate ab Januar 2027 müssen es 304,00 € sein; nach dieser Rechnung sind das bis zu 608,00 € im Monat. Bei älteren Bescheiden kommt dafür ein Änderungsbescheid. Kommt keiner, frag nach."
 -     p.pb-h
 + div#kz-erg.card aria-live="polite"
 +   h2
 +     "Ergebnis"
++   p.note
++     "Der Höchstbetrag je Kind ist bis Dezember 2026 297,00 €. Für Monate ab Januar 2027 müssen es 304,00 € sein; nach dieser Rechnung sind das bis zu 608,00 € im Monat. Bei älteren Bescheiden kommt dafür ein Änderungsbescheid. Kommt keiner, frag nach."
 +   p.pb-h
 +     strong
 +       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
 +   ul.pb-liste
 +     li
-@@ 195 -45 +30
+@@ 201 -45 +30
 -         "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
 -     ul.pb-liste
 -       li
@@ -6170,7 +6191,7 @@
 +     "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung."
 +   div.btns
 +     button#kz-ber-mach.btn.primary
-@@ 241 -62 +6
+@@ 247 -62 +6
 -     textarea#kz-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Kinderzuschlag, vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Bedarf der Eltern: im Bescheid 1.651,00 €, allgemeine Rechnung 1.722,00 € (§ 6a Abs. 5 BKGG)\n2. Wohnkosten (Miete mit Heizung): im Bescheid 900,00 €, meine Angabe 1.000,00 € (§ 6a Abs. 5 BKGG)\n3. Einkommen der Eltern: im Bescheid 1.700,00 €, allgemeine Rechnung 1.522,00 € (§ 6a Abs. 6 BKGG, § 11b SGB II)\n4. Kinderzuschlag im Monat (alle Kinder): im Bescheid 200,00 €, allgemeine Rechnung 594,00 € (§ 6a Abs. 2, 3, 6 BKGG)\n\nAlle verglichenen Posten:\n\n1. Bedarf der Eltern: im Bescheid 1.651,00 €, allgemeine Rechnung 1.722,00 € (§ 6a Abs. 5 BKGG)\n2. Wohnkosten (Miete mit Heizung): im Bescheid 900,00 €, meine Angabe 1.000,00 € (§ 6a Abs. 5 BKGG)\n3. Einkommen der Eltern: im Bescheid 1.700,00 €, allgemeine Rechnung 1.522,00 € (§ 6a Abs. 6 BKGG, § 11b SGB II)\n4. Kinderzuschlag im Monat (alle Kinder): im Bescheid 200,00 €, allgemeine Rechnung 594,00 € (§ 6a Abs. 2, 3, 6 BKGG)\n\nDie Familienkasse rechnet mit dem Durchschnitt der sechs Monate vor Beginn des Bewilligungszeitraums (§ 6a Abs. 8 BKGG). Er steht im Bescheid und beginnt meist mit dem Monat, in dem du den Antrag gestellt hast (§ 6a Abs. 7 BKGG). Bitte diese Beträge eintragen. Nicht geprüft: Vermögen, Mehrbedarfe außer Alleinerziehenden, Selbständige, Wohngeld als Einkommen, Bildung und Teilhabe.\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
 -     div.btns
 -       button#kz-ber-copy.btn
@@ -6240,31 +6261,33 @@
 +   p.muted.small
 +     "Die Familienkasse rechnet mit dem Durchschnitt der sechs Monate vor Beginn des Bewilligungszeitraums (§ 6a Abs. 8 BKGG). Er steht im Bescheid und beginnt meist mit dem Monat, in dem du den Antrag gestellt hast (§ 6a Abs. 7 BKGG). Bitte diese Beträge eintragen. Nicht geprüft: Vermögen, Mehrbedarfe außer Alleinerziehenden, Selbständige, Wohngeld als Einkommen, Bildung und Teilhabe."
 === privat/Kinderzuschlag 7: kz-b-bedarf + 1
-@@ 12 -1 +1
+@@ 14 -1 +1
 -       "Im Bescheid: 1.651,00 €"
 +       "Im Bescheid: 1.652,00 €"
-@@ 19 -1 +1
+@@ 21 -1 +1
 -       "Im Bescheid: 901,00 €"
 +       "Im Bescheid: 900,00 €"
 === privat/Kinderzuschlag 7: kz-b-eink + 1
-@@ 12 -1 +1
+@@ 14 -1 +1
 -       "Im Bescheid: 1.652,00 €"
 +       "Im Bescheid: 1.651,00 €"
-@@ 26 -1 +1
+@@ 28 -1 +1
 -       "Im Bescheid: 1.700,00 €"
 +       "Im Bescheid: 1.701,00 €"
 === privat/Kinderzuschlag 7: kz-b-kiz + 1
-@@ 26 -1 +1
+@@ 28 -1 +1
 -       "Im Bescheid: 1.701,00 €"
 +       "Im Bescheid: 1.700,00 €"
-@@ 33 -1 +1
+@@ 35 -1 +1
 -       "Im Bescheid: 200,00 €"
 +       "Im Bescheid: 201,00 €"
 === privat/Kinderzuschlag 8: Frist vorbei
-@@ 1 -8 +216
+@@ 1 -10 +222
 - div#kz-erg.card aria-live="polite"
 -   h2
 -     "Ergebnis"
+-   p.note
+-     "Der Höchstbetrag je Kind ist bis Dezember 2026 297,00 €. Für Monate ab Januar 2027 müssen es 304,00 € sein; nach dieser Rechnung sind das bis zu 608,00 € im Monat. Bei älteren Bescheiden kommt dafür ein Änderungsbescheid. Kommt keiner, frag nach."
 -   p.pb-h
 -     strong
 -       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
@@ -6481,12 +6504,18 @@
 +               "Wo steht das?"
 +             p
 +               "Auf der ersten Seite: der Kinderzuschlag im Monat für alle Kinder zusammen."
++         div
++           label data-t="bp.kz.mon"
++             "Für welche Monate gilt der Bescheid? (freiwillig)"
++           select#kz-b-jahre =""
 +   div#kz-erk-unten.btns.pp-erk-unten [versteckt]
 +   div#kz-erg.card aria-live="polite"
 +     h2
 +       "Ergebnis"
++     p.note
++       "Der Höchstbetrag je Kind ist bis Dezember 2026 297,00 €. Für Monate ab Januar 2027 müssen es 304,00 € sein; nach dieser Rechnung sind das bis zu 608,00 € im Monat. Bei älteren Bescheiden kommt dafür ein Änderungsbescheid. Kommt keiner, frag nach."
 +     p.pb-h
-@@ 10 -37 +82
+@@ 12 -37 +82
 -         "Bedarf der Eltern"
 -       br
 -       "Im Bescheid: 1.651,00 €"
@@ -6607,14 +6636,14 @@
 +     p.muted.rb-satz.rb-schreiben.small data-t="rb.satz"
 +       "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 === privat/Kinderzuschlag 9: Überprüfungsantrag
-@@ 290 -1 +2
+@@ 296 -1 +2
 -     p#kz-frist.small role="status"
 +     p#kz-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
-@@ 293 -1 +1
+@@ 299 -1 +1
 -     textarea#kz-wid-text readonly [versteckt]
 +     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Bescheid über den Kinderzuschlag vom 05.10.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 295 -2 +11
+@@ 301 -2 +11
 -       button#kz-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#kz-wid-copy.btn
@@ -6672,18 +6701,18 @@
 +             p#friMerkenT4.muted.small
 +               "Die Frist kommt in „Mein Ordner“."
 +             p.msg role="status"
-@@ 288 -2 +2
+@@ 294 -2 +2
 -       button#kz-wid-mach.btn
 -         "Trotzdem Widerspruch schreiben"
 +       button#kz-wid-mach.btn.primary
 +         "Widerspruch erstellen"
-@@ 291 -1 +1
+@@ 297 -1 +1
 -       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 04.01.2027."
-@@ 294 -1 +1
+@@ 300 -1 +1
 -     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Bescheid über den Kinderzuschlag vom 05.10.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über den Kinderzuschlag vom 05.10.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 298 -9 +1
+@@ 304 -9 +1
 -     div.schreiben-aus
 -       div.btns
 -         button.btn.primary data-t="f.print" data-aus="drucken"
@@ -7004,12 +7033,15 @@
 +             "Mehrbedarf Schwangerschaft"
 +           input#bs-b-schw data-hilfe="1" =""
 +           details#bs-b-schw-hilfe.feld-hilfe.mehr [zu]
-@@ 192 -3 +91
+@@ 192 -1 +1
 -               "Auf der ersten Seite: der Kinderzuschlag im Monat für alle Kinder zusammen."
++               "Im Berechnungsbogen bei „Mehrbedarf“ für Schwangerschaft. Steht dort nichts, leer lassen."
+@@ 194 -5 +89
+-           label data-t="bp.kz.mon"
+-             "Für welche Monate gilt der Bescheid? (freiwillig)"
+-           select#kz-b-jahre =""
 -   div#kz-erk-unten.btns.pp-erk-unten [versteckt]
 -   div#kz-erg.card aria-live="polite"
-+               "Im Berechnungsbogen bei „Mehrbedarf“ für Schwangerschaft. Steht dort nichts, leer lassen."
-+         div
 +           label
 +             "Mehrbedarf Warmwasser"
 +           input#bs-b-ww data-hilfe="1" =""
@@ -7099,7 +7131,9 @@
 +     button#bs-erk-ok.btn.primary data-t="bp.erk.ok"
 +       "Werte stimmen"
 +   div#bs-erg.card aria-live="polite"
-@@ 197 -43 +2
+@@ 201 -45 +2
+-     p.note
+-       "Der Höchstbetrag je Kind ist bis Dezember 2026 297,00 €. Für Monate ab Januar 2027 müssen es 304,00 € sein; nach dieser Rechnung sind das bis zu 608,00 € im Monat. Bei älteren Bescheiden kommt dafür ein Änderungsbescheid. Kommt keiner, frag nach."
 -     p.pb-h
 -       strong
 -         "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
@@ -7145,19 +7179,19 @@
 -       "Die Familienkasse rechnet mit dem Durchschnitt der sechs Monate vor Beginn des Bewilligungszeitraums (§ 6a Abs. 8 BKGG). Er steht im Bescheid und beginnt meist mit dem Monat, in dem du den Antrag gestellt hast (§ 6a Abs. 7 BKGG). Bitte diese Beträge eintragen. Nicht geprüft: Vermögen, Mehrbedarfe außer Alleinerziehenden, Selbständige, Wohngeld als Einkommen, Bildung und Teilhabe."
 +     p.pp-erk-warte data-t="bp.erk.warte"
 +       "Bitte zuerst die erkannten Werte prüfen."
-@@ 242 -1 +1
+@@ 248 -1 +1
 -   div#kz-ber.pp-ber [versteckt]
 +   div#bs-ber.pp-ber [versteckt]
-@@ 250 -1 +1
+@@ 256 -1 +1
 -         input#kz-name =""
 +         input#bs-name =""
-@@ 254 -1 +1
+@@ 260 -1 +1
 -         input#kz-anschrift =""
 +         input#bs-anschrift =""
-@@ 258 -1 +1
+@@ 264 -1 +1
 -         input#kz-ort =""
 +         input#bs-ort =""
-@@ 261 -3 +17
+@@ 267 -3 +17
 -           "Kindergeldnummer"
 -         input#kz-kgnr data-hilfe="1" data-aus-brief="1" ="123FK456789"
 -         details#kz-kgnr-hilfe.feld-hilfe.mehr [zu]
@@ -7178,24 +7212,24 @@
 +           q.pp-hk-q lang="de"
 +             "BG-Nummer: 73514//0012345"
 +         details#bs-bg-hilfe.feld-hilfe.mehr [zu]
-@@ 267 -1 +1
+@@ 273 -1 +1
 -             "Oben im Brief, zum Beispiel 123FK456789. Steht auch auf jedem Brief zum Kindergeld."
 +             "Oben im Brief, zum Beispiel 123A4567890 (auch „BG-Nummer“)."
-@@ 269 -1 +1
+@@ 275 -1 +1
 -       button#kz-wid-mach.btn.primary
 +       button#bs-wid-mach.btn.primary
-@@ 271 -2 +1
+@@ 277 -2 +1
 -     p#kz-frist.frist.small role="status"
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 04.01.2027."
 +     p#bs-frist.small role="status"
-@@ 275 -1 +1
+@@ 281 -1 +1
 -     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über den Kinderzuschlag vom 05.10.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#bs-wid-text readonly [versteckt]
-@@ 277 -2 +1
+@@ 283 -2 +1
 -       button#kz-wid-copy.btn
 -         "Text kopieren"
 +       button#bs-wid-copy.btn [versteckt]
-@@ 280 -1 +1
+@@ 286 -1 +1
 -     p#kz-copy-msg.small role="status"
 +     p#bs-copy-msg.small role="status"
 === profi/Grundsicherungsgeld 2: Gegenprobe bestätigt
@@ -9825,7 +9859,7 @@
 +             span
 +               "Im Brief gelesen:"
 +             q.pp-hk-q lang="de"
-+               "Zahlbetrag Rechtsbehelfsbelehrung 13,00"
++               "Zahlbetrag 13,00"
 +           details#ga-b-zahl-hilfe.feld-hilfe.mehr [zu]
 @@ 314 -2 +4
 -   div#bs-erk-unten.btns.pp-erk-unten [versteckt]
@@ -10118,7 +10152,7 @@
 -             span
 -               "Im Brief gelesen:"
 -             q.pp-hk-q lang="de"
--               "Zahlbetrag Rechtsbehelfsbelehrung 13,00"
+-               "Zahlbetrag 13,00"
 +           input#ga-b-zahl data-hilfe="1" data-aus-brief="1" ="13"
 @@ 257 -3 +1
 -   div#ga-erk-unten.btns.pp-erk-unten
@@ -14282,11 +14316,15 @@
 +             q.pp-hk-q lang="de"
 +               "Kinderzuschlag monatlich insgesamt 594,00 Euro"
 +           details#kz-b-kiz-hilfe.feld-hilfe.mehr [zu]
-@@ 187 -3 +5
+@@ 187 -3 +9
 -               "Auf der ersten Seite: das Wohngeld im Monat."
 -   div#wg-erk-unten.btns.pp-erk-unten [versteckt]
 -   div#wg-erg.card aria-live="polite"
 +               "Auf der ersten Seite: der Kinderzuschlag im Monat für alle Kinder zusammen."
++         div
++           label data-t="bp.kz.mon"
++             "Für welche Monate gilt der Bescheid? (freiwillig)"
++           select#kz-b-jahre =""
 +   div#kz-erk-unten.btns.pp-erk-unten
 +     button#kz-erk-ok.btn.primary data-t="bp.erk.ok"
 +       "Werte stimmen"
@@ -14533,19 +14571,23 @@
 -             q.pp-hk-q lang="de"
 -               "Kinderzuschlag monatlich insgesamt 594,00 Euro"
 +           input#kz-b-kiz data-hilfe="1" data-aus-brief="1" ="594"
-@@ 214 -3 +1
+@@ 217 -4 +2
+-           select#kz-b-jahre =""
 -   div#kz-erk-unten.btns.pp-erk-unten
 -     button#kz-erk-ok.btn.primary data-t="bp.erk.ok"
 -       "Werte stimmen"
++           select#kz-b-jahre ="beide"
 +   div#kz-erk-unten.btns.pp-erk-unten [versteckt]
-@@ 220 -2 +73
+@@ 224 -2 +75
 -     p.pp-erk-warte data-t="bp.erk.warte"
 -       "Bitte zuerst die erkannten Werte prüfen."
 +     p
 +       span.big
 +         "Keine Abweichung zu deinen Lasten gefunden"
 +     p.small
-+       "Nach SoLo: Bedarf der Eltern 1.722,00 €, anzurechnendes Einkommen der Eltern 1.522,00 €, Kinderzuschlag 594,00 € (höchstens 297,00 € je Kind)."
++       "Nach SoLo: Bedarf der Eltern 1.722,00 €, anzurechnendes Einkommen der Eltern 1.522,00 €, Kinderzuschlag 594,00 € (höchstens 297,00 € je Kind, ab Januar 2027 304,00 €)."
++     p.note
++       "Der Höchstbetrag je Kind ist bis Dezember 2026 297,00 €. Für Monate ab Januar 2027 müssen es 304,00 € sein; nach dieser Rechnung sind das bis zu 608,00 € im Monat. Bei älteren Bescheiden kommt dafür ein Änderungsbescheid. Kommt keiner, frag nach."
 +     p.small
 +       "Alles passt: Bedarf der Eltern, Wohnkosten (Miete mit Heizung), Einkommen der Eltern, Kinderzuschlag im Monat (alle Kinder)."
 +     details [zu]
@@ -14614,7 +14656,7 @@
 +                   "passt"
 +     p.muted.small
 +       "Die Familienkasse rechnet mit dem Durchschnitt der sechs Monate vor Beginn des Bewilligungszeitraums (§ 6a Abs. 8 BKGG). Er steht im Bescheid und beginnt meist mit dem Monat, in dem du den Antrag gestellt hast (§ 6a Abs. 7 BKGG). Bitte diese Beträge eintragen. Nicht geprüft: Vermögen, Mehrbedarfe außer Alleinerziehenden, Selbständige, Wohngeld als Einkommen, Bildung und Teilhabe."
-@@ 244 -6 +1
+@@ 248 -6 +1
 -         input#kz-kgnr.pp-erkannt data-hilfe="1" data-aus-brief="1" ="123FK456789"
 -         p#kz-kgnr-hk.pp-hk.small
 -           span
@@ -14623,14 +14665,14 @@
 -             "Kindergeldnummer: 123FK456789"
 +         input#kz-kgnr data-hilfe="1" data-aus-brief="1" ="123FK456789"
 === profi/Kinderzuschlag 3: Widerspruch zur Gegenprobe
-@@ 297 -1 +2
+@@ 303 -1 +2
 -     p#kz-frist.small role="status"
 +     p#kz-frist.frist.small role="status"
 +       "SoLo hat keinen Grund gefunden. Der Widerspruch hat darum noch keine Begründung. Widerspruch bis 11.01.2027."
-@@ 300 -1 +1
+@@ 306 -1 +1
 -     textarea#kz-wid-text readonly [versteckt]
 +     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über den Kinderzuschlag vom 05.12.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 302 -2 +11
+@@ 308 -2 +11
 -       button#kz-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#kz-wid-copy.btn
@@ -14684,10 +14726,13 @@
 @@ 183 -1 +1
 -           input#kz-b-kiz data-hilfe="1" data-aus-brief="1" ="594"
 +           input#kz-b-kiz data-hilfe="1" data-aus-brief="1" ="200"
-@@ 195 -1 +1
+@@ 192 -1 +1
+-           select#kz-b-jahre ="beide"
++           select#kz-b-jahre =""
+@@ 199 -1 +1
 -         "Keine Abweichung zu deinen Lasten gefunden"
 +         "Vermutlich 394,00 € Kinderzuschlag im Monat zu wenig"
-@@ 198 -2 +54
+@@ 204 -2 +54
 -     p.small
 -       "Alles passt: Bedarf der Eltern, Wohnkosten (Miete mit Heizung), Einkommen der Eltern, Kinderzuschlag im Monat (alle Kinder)."
 +     div.abw.opt
@@ -14744,46 +14789,46 @@
 +         "Im Bescheid: 200,00 € · Nach SoLo: 594,00 €"
 +       p.muted.small
 +         "§ 6a Abs. 2, 3, 6 BKGG"
-@@ 224 -1 +1
+@@ 230 -1 +1
 -                 "1.722,00 €"
 +                 "1.651,00 €"
-@@ 226 -2 +2
+@@ 232 -2 +2
 -                 span.passt.pill
 -                   "passt"
 +                 span.pill.zuWenig
 +                   "zu deinen Lasten"
-@@ 236 -1 +1
+@@ 242 -1 +1
 -                 "1.000,00 €"
 +                 "900,00 €"
-@@ 238 -2 +2
+@@ 244 -2 +2
 -                 span.passt.pill
 -                   "passt"
 +                 span.pill.pruefen
 +                   "bitte prüfen"
-@@ 248 -1 +1
+@@ 254 -1 +1
 -                 "1.522,00 €"
 +                 "1.700,00 €"
-@@ 250 -2 +2
+@@ 256 -2 +2
 -                 span.passt.pill
 -                   "passt"
 +                 span.pill.zuWenig
 +                   "zu deinen Lasten"
-@@ 260 -1 +1
+@@ 266 -1 +1
 -                 "594,00 €"
 +                 "200,00 €"
-@@ 262 -2 +2
+@@ 268 -2 +2
 -                 span.passt.pill
 -                   "passt"
 +                 span.pill.zuWenig
 +                   "zu deinen Lasten"
-@@ 297 -2 +1
+@@ 303 -2 +1
 -     p#kz-frist.frist.small role="status"
 -       "SoLo hat keinen Grund gefunden. Der Widerspruch hat darum noch keine Begründung. Widerspruch bis 11.01.2027."
 +     p#kz-frist.small role="status"
-@@ 301 -1 +1
+@@ 307 -1 +1
 -     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über den Kinderzuschlag vom 05.12.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#kz-wid-text readonly [versteckt]
-@@ 303 -11 +2
+@@ 309 -11 +2
 -       button#kz-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -14798,14 +14843,14 @@
 +       button#kz-wid-copy.btn [versteckt]
 +     div.schreiben-aus [versteckt]
 === profi/Kinderzuschlag 5.0: Widerspruch Wohnkosten zu niedrig, Einkommen zu hoch
-@@ 349 -1 +2
+@@ 355 -1 +2
 -     p#kz-frist.small role="status"
 +     p#kz-frist.frist.small role="status"
 +       "Widerspruch bis 11.01.2027."
-@@ 352 -1 +1
+@@ 358 -1 +1
 -     textarea#kz-wid-text readonly [versteckt]
 +     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über den Kinderzuschlag vom 05.12.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Bedarf der Eltern (§ 6a Abs. 5 BKGG): Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.651,00 €.\n\n2. Wohnkosten (Miete mit Heizung) (§ 6a Abs. 5 BKGG): Im Bescheid sind Wohnkosten von 900,00 € berücksichtigt. Die tatsächlichen Wohnkosten (Miete mit Heizung) betragen 1.000,00 €. Davon hängt der Wohnkostenanteil im Bedarf der Eltern ab (§ 6a Abs. 5 BKGG).\n\n3. Einkommen der Eltern (§ 6a Abs. 6 BKGG, § 11b SGB II): Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 354 -2 +19
+@@ 360 -2 +19
 -       button#kz-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#kz-wid-copy.btn
@@ -14828,7 +14873,7 @@
 +       p.note.schreiben-hinweis data-t="bp.abgeben.amt"
 +         "So geht es weiter: ausdrucken, unterschreiben und vor Ablauf der Frist abgeben, persönlich mit Eingangsstempel auf deiner Kopie oder per Post, am besten als Einwurf-Einschreiben. Eine einfache E-Mail reicht in der Regel nicht."
 === profi/Kinderzuschlag 7: kz-b-wohn + 1
-@@ 1 -192 +14
+@@ 1 -196 +16
 - section#p-kiz.pp-teil data-offen="1"
 -   div.card
 -     h2 tabindex="-1" data-t="bp.kz.h"
@@ -15017,6 +15062,10 @@
 -               "Wo steht das?"
 -             p
 -               "Auf der ersten Seite: der Kinderzuschlag im Monat für alle Kinder zusammen."
+-         div
+-           label data-t="bp.kz.mon"
+-             "Für welche Monate gilt der Bescheid? (freiwillig)"
+-           select#kz-b-jahre =""
 -   div#kz-erk-unten.btns.pp-erk-unten [versteckt]
 -   div#kz-erg.card aria-live="polite"
 -     h2
@@ -15028,19 +15077,23 @@
 +     span.big
 +       "Vermutlich 394,00 € Kinderzuschlag im Monat zu wenig"
 +   p.small
-+     "Nach SoLo: Bedarf der Eltern 1.722,00 €, anzurechnendes Einkommen der Eltern 1.522,00 €, Kinderzuschlag 594,00 € (höchstens 297,00 € je Kind)."
++     "Nach SoLo: Bedarf der Eltern 1.722,00 €, anzurechnendes Einkommen der Eltern 1.522,00 €, Kinderzuschlag 594,00 € (höchstens 297,00 € je Kind, ab Januar 2027 304,00 €)."
++   p.note
++     "Der Höchstbetrag je Kind ist bis Dezember 2026 297,00 €. Für Monate ab Januar 2027 müssen es 304,00 € sein; nach dieser Rechnung sind das bis zu 608,00 € im Monat. Bei älteren Bescheiden kommt dafür ein Änderungsbescheid. Kommt keiner, frag nach."
 +   div.abw.opt
 +     div.abw-kopf
 +       strong
 +         "Bedarf der Eltern"
 +       span.pill.zuWenig
 +         "zu deinen Lasten"
-@@ 194 -2 +1
+@@ 198 -2 +1
 -       span.big
 -         "Vermutlich 394,00 € Kinderzuschlag im Monat zu wenig"
 +       "Im Bescheid: 1.651,00 € · Nach SoLo: 1.722,00 €"
-@@ 197 -119 +1
--       "Nach SoLo: Bedarf der Eltern 1.722,00 €, anzurechnendes Einkommen der Eltern 1.522,00 €, Kinderzuschlag 594,00 € (höchstens 297,00 € je Kind)."
+@@ 201 -121 +1
+-       "Nach SoLo: Bedarf der Eltern 1.722,00 €, anzurechnendes Einkommen der Eltern 1.522,00 €, Kinderzuschlag 594,00 € (höchstens 297,00 € je Kind, ab Januar 2027 304,00 €)."
+-     p.note
+-       "Der Höchstbetrag je Kind ist bis Dezember 2026 297,00 €. Für Monate ab Januar 2027 müssen es 304,00 € sein; nach dieser Rechnung sind das bis zu 608,00 € im Monat. Bei älteren Bescheiden kommt dafür ein Änderungsbescheid. Kommt keiner, frag nach."
 -     div.abw.opt
 -       div.abw-kopf
 -         strong
@@ -15160,7 +15213,7 @@
 -                 span.pill.zuWenig
 -                   "zu deinen Lasten"
 +       "Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.651,00 €."
-@@ 317 -41 +3
+@@ 323 -41 +3
 -       "Die Familienkasse rechnet mit dem Durchschnitt der sechs Monate vor Beginn des Bewilligungszeitraums (§ 6a Abs. 8 BKGG). Er steht im Bescheid und beginnt meist mit dem Monat, in dem du den Antrag gestellt hast (§ 6a Abs. 7 BKGG). Bitte diese Beträge eintragen. Nicht geprüft: Vermögen, Mehrbedarfe außer Alleinerziehenden, Selbständige, Wohngeld als Einkommen, Bildung und Teilhabe."
 -   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
 -     "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
@@ -15205,7 +15258,7 @@
 +       "§ 6a Abs. 5 BKGG"
 +   div.abw.opt
 +     div.abw-kopf
-@@ 359 -0 +11
+@@ 365 -0 +11
 +         "Wohnkosten (Miete mit Heizung)"
 +       span.pill.pruefen
 +         "bitte prüfen"
@@ -15217,7 +15270,7 @@
 +       "§ 6a Abs. 5 BKGG"
 +     div.note.pp-fragen
 +       strong
-@@ 365 -12 +88
+@@ 371 -12 +88
 -     div.schreiben-aus
 -       div.btns
 -         button.btn.primary data-t="f.print" data-aus="drucken"
@@ -15319,64 +15372,64 @@
 +   p.muted.small
 +     "Die Familienkasse rechnet mit dem Durchschnitt der sechs Monate vor Beginn des Bewilligungszeitraums (§ 6a Abs. 8 BKGG). Er steht im Bescheid und beginnt meist mit dem Monat, in dem du den Antrag gestellt hast (§ 6a Abs. 7 BKGG). Bitte diese Beträge eintragen. Nicht geprüft: Vermögen, Mehrbedarfe außer Alleinerziehenden, Selbständige, Wohngeld als Einkommen, Bildung und Teilhabe."
 === profi/Kinderzuschlag 7: kz-b-bedarf + 1
-@@ 16 -1 +1
+@@ 18 -1 +1
 -       "Im Bescheid: 1.651,00 € · Nach SoLo: 1.722,00 €"
 +       "Im Bescheid: 1.652,00 € · Nach SoLo: 1.722,00 €"
-@@ 18 -1 +1
+@@ 20 -1 +1
 -       "Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.651,00 €."
 +       "Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.652,00 €."
-@@ 28 -1 +1
+@@ 30 -1 +1
 -       "Im Bescheid: 901,00 € · Deine Angabe: 1.000,00 €"
 +       "Im Bescheid: 900,00 € · Deine Angabe: 1.000,00 €"
-@@ 30 -1 +1
+@@ 32 -1 +1
 -       "Im Bescheid sind Wohnkosten von 901,00 € berücksichtigt. Die tatsächlichen Wohnkosten (Miete mit Heizung) betragen 1.000,00 €. Davon hängt der Wohnkostenanteil im Bedarf der Eltern ab (§ 6a Abs. 5 BKGG)."
 +       "Im Bescheid sind Wohnkosten von 900,00 € berücksichtigt. Die tatsächlichen Wohnkosten (Miete mit Heizung) betragen 1.000,00 €. Davon hängt der Wohnkostenanteil im Bedarf der Eltern ab (§ 6a Abs. 5 BKGG)."
-@@ 87 -1 +1
+@@ 89 -1 +1
 -               "1.651,00 €"
 +               "1.652,00 €"
-@@ 99 -1 +1
+@@ 101 -1 +1
 -               "901,00 €"
 +               "900,00 €"
 === profi/Kinderzuschlag 7: kz-b-eink + 1
-@@ 16 -1 +1
+@@ 18 -1 +1
 -       "Im Bescheid: 1.652,00 € · Nach SoLo: 1.722,00 €"
 +       "Im Bescheid: 1.651,00 € · Nach SoLo: 1.722,00 €"
-@@ 18 -1 +1
+@@ 20 -1 +1
 -       "Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.652,00 €."
 +       "Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.651,00 €."
-@@ 48 -1 +1
+@@ 50 -1 +1
 -       "Im Bescheid: 1.700,00 € · Nach SoLo: 1.522,00 €"
 +       "Im Bescheid: 1.701,00 € · Nach SoLo: 1.522,00 €"
-@@ 50 -1 +1
+@@ 52 -1 +1
 -       "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €."
 +       "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.701,00 €."
-@@ 87 -1 +1
+@@ 89 -1 +1
 -               "1.652,00 €"
 +               "1.651,00 €"
-@@ 111 -1 +1
+@@ 113 -1 +1
 -               "1.700,00 €"
 +               "1.701,00 €"
 === profi/Kinderzuschlag 7: kz-b-kiz + 1
 @@ 6 -1 +1
 -       "Vermutlich 394,00 € Kinderzuschlag im Monat zu wenig"
 +       "Vermutlich 393,00 € Kinderzuschlag im Monat zu wenig"
-@@ 48 -1 +1
+@@ 50 -1 +1
 -       "Im Bescheid: 1.701,00 € · Nach SoLo: 1.522,00 €"
 +       "Im Bescheid: 1.700,00 € · Nach SoLo: 1.522,00 €"
-@@ 50 -1 +1
+@@ 52 -1 +1
 -       "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.701,00 €."
 +       "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €."
-@@ 60 -1 +1
+@@ 62 -1 +1
 -       "Im Bescheid: 200,00 € · Nach SoLo: 594,00 €"
 +       "Im Bescheid: 201,00 € · Nach SoLo: 594,00 €"
-@@ 111 -1 +1
+@@ 113 -1 +1
 -               "1.701,00 €"
 +               "1.700,00 €"
-@@ 123 -1 +1
+@@ 125 -1 +1
 -               "200,00 €"
 +               "201,00 €"
 === profi/Kinderzuschlag 8: Frist vorbei
-@@ 1 -14 +217
+@@ 1 -16 +221
 - div#kz-erg.card aria-live="polite"
 -   h2
 -     "Ergebnis"
@@ -15384,7 +15437,9 @@
 -     span.big
 -       "Vermutlich 393,00 € Kinderzuschlag im Monat zu wenig"
 -   p.small
--     "Nach SoLo: Bedarf der Eltern 1.722,00 €, anzurechnendes Einkommen der Eltern 1.522,00 €, Kinderzuschlag 594,00 € (höchstens 297,00 € je Kind)."
+-     "Nach SoLo: Bedarf der Eltern 1.722,00 €, anzurechnendes Einkommen der Eltern 1.522,00 €, Kinderzuschlag 594,00 € (höchstens 297,00 € je Kind, ab Januar 2027 304,00 €)."
+-   p.note
+-     "Der Höchstbetrag je Kind ist bis Dezember 2026 297,00 €. Für Monate ab Januar 2027 müssen es 304,00 € sein; nach dieser Rechnung sind das bis zu 608,00 € im Monat. Bei älteren Bescheiden kommt dafür ein Änderungsbescheid. Kommt keiner, frag nach."
 -   div.abw.opt
 -     div.abw-kopf
 -       strong
@@ -15604,17 +15659,23 @@
 +               "Wo steht das?"
 +             p
 +               "Auf der ersten Seite: der Kinderzuschlag im Monat für alle Kinder zusammen."
++         div
++           label data-t="bp.kz.mon"
++             "Für welche Monate gilt der Bescheid? (freiwillig)"
++           select#kz-b-jahre =""
 +   div#kz-erk-unten.btns.pp-erk-unten [versteckt]
 +   div#kz-erg.card aria-live="polite"
 +     h2
 +       "Ergebnis"
-@@ 16 -1 +2
+@@ 18 -1 +2
 -       "Im Bescheid: 1.651,00 € · Nach SoLo: 1.722,00 €"
 +       span.big
 +         "Vermutlich 394,00 € Kinderzuschlag im Monat zu wenig"
-@@ 18 -1 +119
+@@ 20 -1 +121
 -       "Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.651,00 €."
-+       "Nach SoLo: Bedarf der Eltern 1.722,00 €, anzurechnendes Einkommen der Eltern 1.522,00 €, Kinderzuschlag 594,00 € (höchstens 297,00 € je Kind)."
++       "Nach SoLo: Bedarf der Eltern 1.722,00 €, anzurechnendes Einkommen der Eltern 1.522,00 €, Kinderzuschlag 594,00 € (höchstens 297,00 € je Kind, ab Januar 2027 304,00 €)."
++     p.note
++       "Der Höchstbetrag je Kind ist bis Dezember 2026 297,00 €. Für Monate ab Januar 2027 müssen es 304,00 € sein; nach dieser Rechnung sind das bis zu 608,00 € im Monat. Bei älteren Bescheiden kommt dafür ein Änderungsbescheid. Kommt keiner, frag nach."
 +     div.abw.opt
 +       div.abw-kopf
 +         strong
@@ -15733,7 +15794,7 @@
 +               td
 +                 span.pill.zuWenig
 +                   "zu deinen Lasten"
-@@ 20 -109 +42
+@@ 22 -109 +42
 -       "§ 6a Abs. 5 BKGG"
 -   div.abw.opt
 -     div.abw-kopf
@@ -15886,14 +15947,14 @@
 +     p.muted.rb-satz.rb-schreiben.small data-t="rb.satz"
 +       "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 === profi/Kinderzuschlag 9: Überprüfungsantrag
-@@ 374 -1 +2
+@@ 380 -1 +2
 -     p#kz-frist.small role="status"
 +     p#kz-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald."
-@@ 377 -1 +1
+@@ 383 -1 +1
 -     textarea#kz-wid-text readonly [versteckt]
 +     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Bescheid über den Kinderzuschlag vom 05.10.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Bedarf der Eltern (§ 6a Abs. 5 BKGG): Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.651,00 €.\n\n2. Wohnkosten (Miete mit Heizung) (§ 6a Abs. 5 BKGG): Im Bescheid sind Wohnkosten von 900,00 € berücksichtigt. Die tatsächlichen Wohnkosten (Miete mit Heizung) betragen 1.000,00 €. Davon hängt der Wohnkostenanteil im Bedarf der Eltern ab (§ 6a Abs. 5 BKGG).\n\n3. Einkommen der Eltern (§ 6a Abs. 6 BKGG, § 11b SGB II): Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €.\n\nIch beantrage, den Bescheid zurückzunehmen, soweit er rechtswidrig ist, und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 379 -2 +19
+@@ 385 -2 +19
 -       button#kz-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#kz-wid-copy.btn
@@ -15961,18 +16022,18 @@
 +             p#friMerkenT4.muted.small
 +               "Die Frist kommt in „Mein Ordner“."
 +             p.msg role="status"
-@@ 372 -2 +2
+@@ 378 -2 +2
 -       button#kz-wid-mach.btn
 -         "Trotzdem Widerspruch schreiben"
 +       button#kz-wid-mach.btn.primary
 +         "Widerspruch erstellen"
-@@ 375 -1 +1
+@@ 381 -1 +1
 -       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald."
 +       "Widerspruch bis 04.01.2027."
-@@ 378 -1 +1
+@@ 384 -1 +1
 -     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Bescheid über den Kinderzuschlag vom 05.10.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Bedarf der Eltern (§ 6a Abs. 5 BKGG): Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.651,00 €.\n\n2. Wohnkosten (Miete mit Heizung) (§ 6a Abs. 5 BKGG): Im Bescheid sind Wohnkosten von 900,00 € berücksichtigt. Die tatsächlichen Wohnkosten (Miete mit Heizung) betragen 1.000,00 €. Davon hängt der Wohnkostenanteil im Bedarf der Eltern ab (§ 6a Abs. 5 BKGG).\n\n3. Einkommen der Eltern (§ 6a Abs. 6 BKGG, § 11b SGB II): Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €.\n\nIch beantrage, den Bescheid zurückzunehmen, soweit er rechtswidrig ist, und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über den Kinderzuschlag vom 05.10.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Bedarf der Eltern (§ 6a Abs. 5 BKGG): Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.651,00 €.\n\n2. Wohnkosten (Miete mit Heizung) (§ 6a Abs. 5 BKGG): Im Bescheid sind Wohnkosten von 900,00 € berücksichtigt. Die tatsächlichen Wohnkosten (Miete mit Heizung) betragen 1.000,00 €. Davon hängt der Wohnkostenanteil im Bedarf der Eltern ab (§ 6a Abs. 5 BKGG).\n\n3. Einkommen der Eltern (§ 6a Abs. 6 BKGG, § 11b SGB II): Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 390 -9 +1
+@@ 396 -9 +1
 -     div.schreiben-aus
 -       div.btns
 -         button.btn.primary data-t="f.print" data-aus="drucken"
@@ -18455,7 +18516,7 @@
 +         "Unbekannter Absender oder fremdes Konto? Dann kann es Betrug sein. Frag nach, bevor du zahlst."
 +     p
 +       "Stimmt die Forderung nicht, schreib das dem Inkassobüro. Bei Fragen hilft eine Schuldnerberatung."
-@@ 208 -50 +19
+@@ 208 -50 +22
 -       "Widerspruch vorbereiten"
 -     div.grid2
 -       div
@@ -18507,21 +18568,24 @@
 -     p.muted.rb-satz.rb-schreiben.small data-t="rb.satz"
 -       "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 +       "Kostenlose Hilfe"
-+     ul
-+       li
-+         strong
-+           "Schuldnerberatung"
-+         "von Stadt, Landkreis oder Wohlfahrtsverband: bei Schulden, Inkasso, Mahnbescheid, Pfändung."
-+       li
-+         strong
-+           "Sozialberatung"
-+         "eines Wohlfahrtsverbands: bei Briefen von Ämtern."
-+       li
-+         strong
-+           "Migrationsberatung"
-+         ": wenn du wenig Deutsch sprichst."
-+     p.muted.small
-+       "Die Beratung bei diesen Stellen ist meist kostenlos. Frag bei der Terminvereinbarung nach."
++     details [zu]
++       summary
++         "Mehr dazu"
++       ul
++         li
++           strong
++             "Schuldnerberatung"
++           "von Stadt, Landkreis oder Wohlfahrtsverband: bei Schulden, Inkasso, Mahnbescheid, Pfändung."
++         li
++           strong
++             "Sozialberatung"
++           "eines Wohlfahrtsverbands: bei Briefen von Ämtern."
++         li
++           strong
++             "Migrationsberatung"
++           ": wenn du wenig Deutsch sprichst."
++       p.muted.small
++         "Die Beratung bei diesen Stellen ist meist kostenlos. Frag bei der Terminvereinbarung nach."
 +     div.btns.umfang-aus
 +       button#an-pfaendung.btn.ghost
 +         "Pfändung: Was muss mir bleiben? (Rechner)"
@@ -18951,7 +19015,7 @@
 +   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
 +     "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 +   div#ga-ber.pp-ber [versteckt]
-@@ 120 -34 +15
+@@ 120 -37 +15
 -     h2
 -       "Brief vom Inkassobüro"
 -     p
@@ -18968,21 +19032,24 @@
 -   div.card
 -     h2
 -       "Kostenlose Hilfe"
--     ul
--       li
--         strong
--           "Schuldnerberatung"
--         "von Stadt, Landkreis oder Wohlfahrtsverband: bei Schulden, Inkasso, Mahnbescheid, Pfändung."
--       li
--         strong
--           "Sozialberatung"
--         "eines Wohlfahrtsverbands: bei Briefen von Ämtern."
--       li
--         strong
--           "Migrationsberatung"
--         ": wenn du wenig Deutsch sprichst."
--     p.muted.small
--       "Die Beratung bei diesen Stellen ist meist kostenlos. Frag bei der Terminvereinbarung nach."
+-     details [zu]
+-       summary
+-         "Mehr dazu"
+-       ul
+-         li
+-           strong
+-             "Schuldnerberatung"
+-           "von Stadt, Landkreis oder Wohlfahrtsverband: bei Schulden, Inkasso, Mahnbescheid, Pfändung."
+-         li
+-           strong
+-             "Sozialberatung"
+-           "eines Wohlfahrtsverbands: bei Briefen von Ämtern."
+-         li
+-           strong
+-             "Migrationsberatung"
+-           ": wenn du wenig Deutsch sprichst."
+-       p.muted.small
+-         "Die Beratung bei diesen Stellen ist meist kostenlos. Frag bei der Terminvereinbarung nach."
 -     div.btns.umfang-aus
 -       button#an-pfaendung.btn.ghost
 -         "Pfändung: Was muss mir bleiben? (Rechner)"
@@ -22491,7 +22558,7 @@
 +           "Stimmt die Forderung, zahle sie in dieser Frist oder frage eine Schuldnerberatung."
 +       p.muted.small
 +         "Quelle: Zivilprozessordnung § 692 Abs. 1 Nr. 2 bis 5, § 694, § 700 Abs. 1 mit § 339 Abs. 1, § 180 (gesetze-im-internet.de, abgerufen am 20.11.2026)."
-@@ 237 -50 +33
+@@ 237 -50 +36
 -       "Widerspruch vorbereiten"
 -     div.grid2
 -       div
@@ -22557,21 +22624,24 @@
 +   div.card
 +     h2
 +       "Kostenlose Hilfe"
-+     ul
-+       li
-+         strong
-+           "Schuldnerberatung"
-+         "von Stadt, Landkreis oder Wohlfahrtsverband: bei Schulden, Inkasso, Mahnbescheid, Pfändung."
-+       li
-+         strong
-+           "Sozialberatung"
-+         "eines Wohlfahrtsverbands: bei Briefen von Ämtern."
-+       li
-+         strong
-+           "Migrationsberatung"
-+         ": wenn du wenig Deutsch sprichst."
-+     p.muted.small
-+       "Die Beratung bei diesen Stellen ist meist kostenlos. Frag bei der Terminvereinbarung nach."
++     details [zu]
++       summary
++         "Mehr dazu"
++       ul
++         li
++           strong
++             "Schuldnerberatung"
++           "von Stadt, Landkreis oder Wohlfahrtsverband: bei Schulden, Inkasso, Mahnbescheid, Pfändung."
++         li
++           strong
++             "Sozialberatung"
++           "eines Wohlfahrtsverbands: bei Briefen von Ämtern."
++         li
++           strong
++             "Migrationsberatung"
++           ": wenn du wenig Deutsch sprichst."
++       p.muted.small
++         "Die Beratung bei diesen Stellen ist meist kostenlos. Frag bei der Terminvereinbarung nach."
 +     div.btns.umfang-aus
 +       button#an-pfaendung.btn.ghost
 +         "Pfändung: Was muss mir bleiben? (Rechner)"
@@ -23001,7 +23071,7 @@
 +   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
 +     "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 +   div#ga-ber.pp-ber [versteckt]
-@@ 120 -34 +15
+@@ 120 -37 +15
 -     h2
 -       "Brief vom Inkassobüro"
 -     p
@@ -23018,21 +23088,24 @@
 -   div.card
 -     h2
 -       "Kostenlose Hilfe"
--     ul
--       li
--         strong
--           "Schuldnerberatung"
--         "von Stadt, Landkreis oder Wohlfahrtsverband: bei Schulden, Inkasso, Mahnbescheid, Pfändung."
--       li
--         strong
--           "Sozialberatung"
--         "eines Wohlfahrtsverbands: bei Briefen von Ämtern."
--       li
--         strong
--           "Migrationsberatung"
--         ": wenn du wenig Deutsch sprichst."
--     p.muted.small
--       "Die Beratung bei diesen Stellen ist meist kostenlos. Frag bei der Terminvereinbarung nach."
+-     details [zu]
+-       summary
+-         "Mehr dazu"
+-       ul
+-         li
+-           strong
+-             "Schuldnerberatung"
+-           "von Stadt, Landkreis oder Wohlfahrtsverband: bei Schulden, Inkasso, Mahnbescheid, Pfändung."
+-         li
+-           strong
+-             "Sozialberatung"
+-           "eines Wohlfahrtsverbands: bei Briefen von Ämtern."
+-         li
+-           strong
+-             "Migrationsberatung"
+-           ": wenn du wenig Deutsch sprichst."
+-       p.muted.small
+-         "Die Beratung bei diesen Stellen ist meist kostenlos. Frag bei der Terminvereinbarung nach."
 -     div.btns.umfang-aus
 -       button#an-pfaendung.btn.ghost
 -         "Pfändung: Was muss mir bleiben? (Rechner)"
@@ -23736,7 +23809,7 @@
 +     p.muted.rb-satz.rb-schreiben.small data-t="rb.satz"
 +       "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 === elterngeld vor unbekannt basis, Bescheid 0 € ⟦eg⟧
-@@ 1 -0 +14
+@@ 1 -0 +12
 + div#bs-erg.card aria-live="polite"
 +   h2
 +     "Ergebnis"
@@ -23747,8 +23820,6 @@
 +   div.btns
 +     a#bs-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
 +       "Beratungsstelle finden"
-+   p.muted.small
-+     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +   p.muted.small
 +     "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 === elterngeld vor unbekannt basis, Bescheid 120 € ⟦eg⟧
@@ -23780,6 +23851,9 @@
 @@ 9 -0 +2
 +     button#bs-ber-mach.btn.primary
 +       "Liste für die Beratung"
+@@ 12 -0 +2
++     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++   p.muted.small
 === elterngeld vor 0 basis, Bescheid 0 € ⟦eg⟧
 @@ 4 -2 +0
 -   p.note
@@ -23828,6 +23902,9 @@
 @@ 23 -2 +0
 -     button#bs-ber-mach.btn.primary
 -       "Liste für die Beratung"
+@@ 28 -2 +0
+-     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
+-   p.muted.small
 === elterngeld vor 0 basis, Bescheid 400 € ⟦eg⟧
 @@ 5 -1 +21
 -     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
@@ -23855,6 +23932,9 @@
 @@ 7 -0 +2
 +     button#bs-ber-mach.btn.primary
 +       "Liste für die Beratung"
+@@ 10 -0 +2
++     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++   p.muted.small
 === elterngeld vor 1200 basis, Bescheid 0 € ⟦eg⟧
 @@ 5 -21 +1
 -     strong
@@ -23882,6 +23962,9 @@
 @@ 27 -2 +0
 -     button#bs-ber-mach.btn.primary
 -       "Liste für die Beratung"
+@@ 32 -2 +0
+-     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
+-   p.muted.small
 === elterngeld vor 1200 basis, Bescheid 120 € ⟦eg⟧
 @@ 5 -1 +21
 -     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
@@ -23909,6 +23992,9 @@
 @@ 7 -0 +2
 +     button#bs-ber-mach.btn.primary
 +       "Liste für die Beratung"
+@@ 10 -0 +2
++     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++   p.muted.small
 === elterngeld vor 1200 basis, Bescheid 270 € ⟦eg⟧
 @@ 12 -1 +1
 -       "Im Bescheid: 120,00 €"
@@ -23963,6 +24049,9 @@
 @@ 23 -2 +0
 -     button#bs-ber-mach.btn.primary
 -       "Liste für die Beratung"
+@@ 28 -2 +0
+-     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
+-   p.muted.small
 === elterngeld vor 1200 plus, Bescheid 270 € ⟦eg⟧
 @@ 5 -1 +21
 -     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
@@ -23990,6 +24079,9 @@
 @@ 7 -0 +2
 +     button#bs-ber-mach.btn.primary
 +       "Liste für die Beratung"
+@@ 10 -0 +2
++     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++   p.muted.small
 === elterngeld vor 1200 plus, Bescheid 400 € ⟦eg⟧
 @@ 12 -1 +1
 -       "Im Bescheid: 270,00 €"
@@ -24035,6 +24127,9 @@
 @@ 23 -2 +0
 -     button#bs-ber-mach.btn.primary
 -       "Liste für die Beratung"
+@@ 28 -2 +0
+-     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
+-   p.muted.small
 === elterngeld vor unbekannt plus, Bescheid 270 € ⟦eg⟧
 @@ 5 -1 +21
 -     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
@@ -24062,6 +24157,9 @@
 @@ 7 -0 +2
 +     button#bs-ber-mach.btn.primary
 +       "Liste für die Beratung"
+@@ 10 -0 +2
++     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++   p.muted.small
 === elterngeld vor unbekannt plus, Bescheid 400 € ⟦eg⟧
 @@ 12 -1 +1
 -       "Im Bescheid: 270,00 €"

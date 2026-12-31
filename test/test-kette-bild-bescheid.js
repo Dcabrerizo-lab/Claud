@@ -59,6 +59,8 @@ async function lauf(ref, lic, rolle, t) {
   ref.schritt(`${tag} 1: Gegenprobe eingelesen`, sb());
   check(`[kette-bild-bescheid] ${tag}: vor „Werte stimmen“ kein Ergebnis`, /erkannten Werte prüfen/.test(erg()), erg().slice(0, 200));
   A.bestaetige(p); await warte(10);
+  // Kinderzuschlag: Der Brief gilt für Dezember 2026 bis Mai 2027. Das liest SoLo nicht, die Person wählt es (Test [kiz-monate])
+  if (p === 'kz') { check(`[kette-bild-bescheid] ${tag}: ohne Auswahl der Monate „noch nicht sicher“`, /noch nicht sicher|Noch nicht sicher/.test(erg()), erg().slice(0, 300)); const m = $('kz-b-jahre'); m.value = 'beide'; m.dispatchEvent(new A.w.Event('input', { bubbles: true })); m.dispatchEvent(new A.w.Event('change', { bubbles: true })); }
   // Alleinerziehende ohne Angabe zum Unterhalt: Frage nach Unterhaltsvorschuss mit 0 beantwortet (offen: test-runde9.js [r9-uvg])
   if (p === 'bs') for (const tr of $('bs-personen').children) { const i = tr.querySelectorAll('input')[3]; if (tr.dataset.rolle === 'kind' && i.value === '') { i.value = '0'; i.dispatchEvent(new A.w.Event('input', { bubbles: true })); } }
   ref.schritt(`${tag} 2: Gegenprobe bestätigt`, sb());
@@ -299,10 +301,14 @@ async function plausibel(ref) {
     check('[kette-bild-bescheid-plaus] Grundsicherung im Alter: 50 € daneben → Summenfelder markiert (kein Sofortzuschlag)', ['ga-b-eink', 'ga-b-kdu', 'ga-b-regel', 'ga-b-zahl'].every((x) => ist.includes(x)), ist);
   }
   // Nebenkosten: Zeitraum über 12 Monate oder Ende vor Beginn → beide Tage markiert
-  for (const [von, bis, soll] of [['2025-01-01', '2025-12-31', false], ['2025-01-01', '2026-03-01', true], ['2025-06-01', '2025-01-01', true]]) {
+  for (const [von, bis, soll] of [['2025-01-01', '2025-12-31', false], ['2025-01-01', '2026-03-01', true], ['2025-06-01', '2025-01-01', true], ['2025-01-01', '2026-01-02', false], ['2025-01-01', '2026-01-03', true], ['2025-01-01', '2025-01-02', false], ['2025-01-01', '2025-01-01', true]]) {
     A.w.PruefpaketLeeren(); A.w.PruefpaketLesen.fuelle('vm', { felder: { 'nk-von': von, 'nk-bis': bis, 'nk-voraus': 1200 }, herkunft: {} }, null, { foto: true }); await warte(5);
     const ist = markiert('p-nk');
     check(`[kette-bild-bescheid-plaus] Nebenkosten ${von} bis ${bis}: ${soll ? 'beide Tage markiert' : 'nichts markiert'}`, soll ? ist.includes('nk-von') && ist.includes('nk-bis') : !ist.includes('nk-von') && !ist.includes('nk-bis'), ist);
+  }
+  for (const id of ['nk-von', 'nk-bis']) { // nur ein Tag gelesen: genau der wird markiert, das leere Feld nicht
+    A.w.PruefpaketLeeren(); A.w.PruefpaketLesen.fuelle('vm', { felder: { [id]: '2025-01-01', 'nk-voraus': 1200 }, herkunft: {} }, null, { foto: true }); await warte(5); const ist = markiert('p-nk'), andere = id === 'nk-von' ? 'nk-bis' : 'nk-von';
+    check('[kette-bild-bescheid-plaus] Nebenkosten: nur ' + id + ' gelesen', ist.includes(id) && !ist.includes(andere), ist);
   }
   check('[kette-bild-bescheid-plaus] keine Skriptfehler', !A.errors.length, A.errors);
   A.w.close();

@@ -88,7 +88,7 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
   if (o2.wege && (o2.wege.lage === 'aVor' || o2.wege.lage === 'bUeblich')) {
     const vor = o2.wege.lage === 'aVor' ? o2.wege.a : o2.wege.b, anders = o2.wege.lage === 'aVor' ? o2.wege.b : o2.wege.a;
     check('Karten des voraussichtlichen Wegs oben, nicht im Rahmen', vor.every((id) => $('c-' + id) && !$('c-' + id).closest('#wege')));
-    check('Anderer Weg in der Karte „Entweder – oder“ nach den Karten', anders.every((id) => !!d.querySelector('#wege #c-' + id)) && /^Entweder – oder: /.test($('h-wege').textContent), $('h-wege').textContent);
+    check('Anderer Weg: Zeile mit „oder …“, Kasten „Entweder – oder“ vor den Listen', anders.every((id) => !!d.querySelector('#c-' + id + ' .weg-oder-z')) && vor.every((id) => !d.querySelector('#c-' + id + ' .weg-oder-z')) && !!($('wege').compareDocumentPosition(d.querySelector('.erg-liste')) & w.Node.DOCUMENT_POSITION_FOLLOWING) && /^Entweder – oder: /.test($('h-wege').textContent), $('h-wege').textContent);
     check('Nächster Schritt nennt den Antrag', /^Als Erstes: /.test($('naechst').querySelector('p').textContent) && woerter($('naechst').textContent) <= 60, $('naechst').textContent);
     check('Kopfsatz nennt jetzt den Betrag des voraussichtlichen Wegs', /\d[\s\u202f]*€/.test(kopfSatz(d)), kopfSatz(d));
   } else check('Fall hat einen voraussichtlichen Weg', false, JSON.stringify(o2.wege));
@@ -133,6 +133,16 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
     check(name + 'danach eingeschätzt: ' + soll, uvg().hl !== 'angabeFehlt' && (soll === 'nein' ? uvg().level === 'nein' : uvg().level !== 'nein'), uvg().level + ' ' + uvg().hl);
     check('[unterhalt-bis] ' + name + 'nach der Antwort wieder feste Beträge („bis“ nur, wo die Regel selbst nur eine Obergrenze kennt)', zeilen().length > 0 && zeilen().some((x) => !/bis ca\./.test(x)) && zeilen().filter((x) => /bis ca\./.test(x)).length === w.__solo.eval().results.filter((r) => ['wohngeld', 'kiz', 'ggeld'].indexOf(r.id) >= 0 && r.tx.some((x) => x[0] === 'schaetz.bis') && d.querySelector('#c-' + r.id + ' .head2') && /€/.test(d.querySelector('#c-' + r.id + ' .head2').textContent)).length, JSON.stringify(zeilen()));
     check(name + 'keine Skriptfehler', errors.length === 0, errors.join(' | '));
+  }
+
+  { // [erg-kasten] „Am meisten bringt dir“ nie kleiner als eine Zeile darunter, auch wenn der Vergleich der zwei Wege offen ist (Prüfer 28.12.2026: Kindergeld 1.295 € oben, Kinderzuschlag bis 1.490 € darunter)
+    const euro = (x) => Math.max(0, ...(x.match(/\d[\d.]*(?=\s*€)/g) || []).map((y) => Number(y.replace(/\./g, '')))); let hoeher = 0;
+    for (const brutto of [1000, 1250, 1500]) for (const miete of [600, 1500, 2500]) for (const u of ['', 300]) {
+      ({ w, d, errors } = app({ 'lotse.ack': '1', 'lotse.checkWeg': 'alles', 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { kids: 5, kidsU6: 1, ek1Brutto: brutto, ek1Netto: Math.round(brutto * 0.75), miete, vermoegen: 0, unterhalt: u }), e: true }) })); await warte(20);
+      const satz = kopfSatz(d), max = Math.max(...[...d.querySelectorAll('.erg-h + .erg-liste .h2-b, #gr-vielleicht .h2-b')].map((x) => euro(x.textContent))); if (max > 5 * 259) hoeher++;
+      check('[erg-kasten] 5 Kinder, ' + [brutto, miete, u].join('/') + ': kein kleinerer Betrag als „am meisten“', !/Am meisten/.test(satz) || /mindestens/.test(satz) || euro(satz) >= max, satz + ' / ' + max);
+    }
+    check('[erg-kasten] Vorbedingung: Kinderzuschlag über dem Kindergeld kam vor', hoeher > 0, hoeher);
   }
 
   { // [unterhalt-bis] Kinderzuschlag ohne Betrag: keine Summe „bis …“, kein „Am meisten bringt dir“ mit einer kleineren Leistung; „Lohnt sich mehr Arbeit?“ nennt die offene Angabe
@@ -226,12 +236,12 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
       ({ w, d, errors } = fall4(name, st)); await warte(40);
       const n = d.getElementById('naechst'), h = n && n.querySelector('h3'), knoepfe = n ? n.querySelectorAll('button') : [], T = '[erg-kasten] ' + name + ': ', alles = d.getElementById('v-leistungen').textContent;
       check(T + 'Satz steht genau einmal, als Überschrift des Kastens', !!h && /^Am meisten bringt dir: /.test(h.textContent) && alles.split('Am meisten bringt dir').length === 2 && d.getElementById('resSatz').hidden && !d.getElementById('resSatz').textContent, h && h.textContent);
-      check(T + 'Kasten ist das Erste über den Karten, Hinweise darunter', d.getElementById('cards').firstElementChild === n && (!d.getElementById('together') || n.nextElementSibling === d.getElementById('together')));
-      check(T + 'genau ein Hauptknopf', knoepfe.length === 1 && knoepfe[0].textContent === L[name === 'fehlt' ? 'erg.angeben' : 'akt.antrag'], [...knoepfe].map((x) => x.textContent).join('|'));
+      check(T + 'Kasten ist das Erste über den Karten, Hinweise darunter', d.getElementById('cards').firstElementChild === n && (!d.getElementById('together') || n.nextElementSibling === d.getElementById('achtung') && d.getElementById('achtung').contains(d.getElementById('together'))));
+      const klein = knoepfe[1]; check(T + 'genau ein Hauptknopf: „Formulare jetzt ansehen“, darunter ein kleiner Weg als Link (Ablauf David 28.12.2026)', knoepfe.length === 2 && knoepfe[0].className === 'btn' && knoepfe[0].textContent === L['ant.formulare'] && klein.className === 'linkbtn' && klein.textContent === L[name === 'fehlt' ? 'erg.angeben' : 'akt.antrag'] && n.querySelectorAll('.btn').length === 1, [...knoepfe].map((x) => x.textContent).join('|'));
       check(T + 'höchstens 60 Wörter', woerter(n.textContent) <= 60, woerter(n.textContent));
       const we = w.__solo.eval().wege, b = we && (we.lage === 'aVor' ? we.aBetrag : we.lage === 'bUeblich' ? we.bBetrag : null);
       if (b) check(T + 'Betrag ist der des voraussichtlichen Wegs aus der Rechnung', euro(h.textContent).map(Number).every((x) => x === b.lo.eur || x === b.hi.eur) && euro(h.textContent).length > 0, h.textContent + ' ' + JSON.stringify(b));
-      if (name !== 'fehlt') { const id = knoepfe[0].getAttribute('data-antrag'); check(T + 'Knopf gehört zur genannten Leistung', id === '' ? / oder /.test(n.querySelector('p').textContent) : n.querySelector('p').textContent.includes(d.querySelector('#c-' + id + ' h3').textContent.replace(/\u00ad/g, '')), id); knoepfe[0].click(); await warte(20); check(T + 'Knopf öffnet die Antragsmappe', !d.getElementById('mappe').hidden && (id === '' || !!d.querySelector('#pick [data-pick="' + id + '"]:checked, #pick input:checked')), id); }
+      if (name !== 'fehlt') { const id = klein.getAttribute('data-antrag'); check(T + 'Knopf gehört zur genannten Leistung', id === '' ? / oder /.test(n.querySelector('p').textContent) : n.querySelector('p').textContent.includes(d.querySelector('#c-' + id + ' h3').textContent.replace(/\u00ad/g, '')), id); klein.click(); await warte(20); check(T + 'Knopf öffnet die Antragsmappe', !d.getElementById('mappe').hidden && (id === '' || !!d.querySelector('#pick [data-pick="' + id + '"]:checked, #pick input:checked')), id); }
       else { check(T + 'unten bleibt „Antrag vorbereiten“ erreichbar', !!d.getElementById('mappeMake')); }
       check(T + 'keine Skriptfehler', errors.length === 0, errors.join(' | '));
     }

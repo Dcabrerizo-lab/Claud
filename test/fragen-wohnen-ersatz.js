@@ -53,7 +53,7 @@ function texte(T, kontexte) {
     Object.keys(q.felder || {}).forEach((f) => frage(id + '.' + f, q.felder[f], Object.assign({ eintrag: {} }, k)));
   };
   kontexte.forEach((k) => Object.keys(T.fragen).forEach((id) => frage(id, T.fragen[id], k)));
-  Object.keys(T.hand).forEach((h) => { if (typeof T.hand[h] !== 'function') pruef('von Hand ' + h, T.hand[h], 200); }); Object.keys(T.gruende).forEach((g) => pruef('Grund ' + g, T.gruende[g], 140)); [T.name, T.kurz].concat(Object.values(T.seiten).map((s) => s.titel)).forEach((t) => pruef('Kopf', t, 140));
+  Object.keys(T.hand).forEach((h) => { if (typeof T.hand[h] !== 'function') pruef('von Hand ' + h, T.hand[h], 200); }); Object.keys(T.gruende).forEach((g) => pruef('Grund ' + g, typeof T.gruende[g] === 'function' ? T.gruende[g]({ x: {} }) : T.gruende[g], 140)); [T.name, T.kurz].concat(Object.values(T.seiten).map((s) => s.titel)).forEach((t) => pruef('Kopf', t, 140));
   return [...fehler];
 }
 // „Meine Angaben“ leert eine Antwort probeweise mit setz(k, []) bzw. setz(k, ''): Danach muss sie offen sein, nie „nein“ oder „keine“

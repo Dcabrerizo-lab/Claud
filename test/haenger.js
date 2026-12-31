@@ -3,6 +3,8 @@
 // und beendet sich still mit Rückgabe 0. Deshalb: Endet ein Test von selbst (ohne process.exit) und hat bis dahin kein Ergebnis gemeldet
 // („bestanden“, „OK“ …), ist er rot. Ein Ende mit process.exit(…) oder gesetztem process.exitCode bleibt unverändert.
 'use strict';
+// Tests der Bescheid-Prüfung in der einfachen Oberfläche: Prüfung nur im Test freischalten (test/pruefung-frei.js)
+{ const F = require('./pruefung-frei.js'); if (F.LISTE.test(require('path').basename(process.argv[1] || ''))) F.an(); }
 const ERGEBNIS = /bestanden|(\d+)\/\1 .*\bok\b|alles ok|\bOK\b|grün|in Ordnung|keine Fehler|0 Fehler|\bstimmen\b|passen zu|rechnen gleich|: alle /;
 let letzte = ''; // letzte nicht leere Zeile der Ausgabe: nur dort steht das Ergebnis (Zwischenzeilen „… ok“ zählen nicht)
 for (const strom of [process.stdout, process.stderr]) {

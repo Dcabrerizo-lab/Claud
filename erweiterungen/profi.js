@@ -160,24 +160,28 @@ const Profi = (function () {
     box.append(el('h3', { 'data-t': 'pl.h' }, tx('pl.h')), el('p', { class: 'small muted', 'data-t': 'pl.t' }, tx('pl.t')), st,
       el('label', { for: 'plDatei', 'data-t': 'pl.datei' }, tx('pl.datei')), datei,
       el('label', { for: 'plCode', 'data-t': 'pl.code' }, tx('pl.code')), code, btns);
-    let meldung = null; // letzte Rückmeldung nach dem Einlesen (Fehlertext), bis sich etwas ändert
+    // Letzte Rückmeldung nach dem Einlesen, bis sich etwas ändert. Als Funktion gemerkt, nicht als fertiger Text: Nach einem Sprachwechsel
+    // stand sonst die deutsche Meldung weiter da (Fund Zufallsreise 27.12.2026, Startwert 55455; Fehlerart „deutscher Rest nach Sprachwechsel“)
+    let meldung = null;
     const zeige = () => {
       const r = status();
       // Fehlermeldung nach dem Einlesen; gilt eine gespeicherte Lizenz weiter, das dazusagen (Prüfkette Profi 13.12.2026)
-      st.textContent = meldung ? meldung + (r.gueltig ? ' ' + statusText(r) : '') : statusText(r);
+      st.textContent = meldung ? meldung() + (r.gueltig ? ' ' + statusText(r) : '') : statusText(r);
       if (r.gueltig && !beratungAn()) st.textContent += ' ' + tx('pl.beratungAus');
       // Entfernen auch für eine gespeicherte, inzwischen ungültige Lizenz (abgelaufen, anderer Schlüssel): stand.grund ≠ 'keine' gibt es nur
       // aus dem Speicher, eine beim Einlesen abgelehnte Lizenz ändert den Stand nicht (Prüfkette Profi 13.12.2026)
       weg.hidden = !r.gueltig && r.grund === 'keine';
     };
-    const lies = async (text) => { meldung = null; const r = await einlesen(text, true); if (!r.gueltig) meldung = statusText(r); else code.value = ''; zeige(); };
-    ein.addEventListener('click', () => lies(code.value));
+    const lies = async (text) => { meldung = null; const r = await einlesen(text, true); if (!r.gueltig) meldung = () => statusText(r); else code.value = ''; zeige(); };
+    ein.addEventListener('click', () => { if (!code.value.trim()) code.focus(); lies(code.value); }); // leeres Feld: hineinspringen, sonst tat der Knopf sichtbar nichts (Test [klick-ziele])
     datei.addEventListener('change', async () => { const f = datei.files && datei.files[0]; if (f) await lies(await f.text()); datei.value = ''; });
-    weg.addEventListener('click', () => { entfernen(); meldung = tx('pl.entfernt'); zeige(); });
+    weg.addEventListener('click', () => { entfernen(); meldung = () => tx('pl.entfernt'); zeige(); });
     beiAenderung(() => { if (!meldung) zeige(); });
     // Sprache gewechselt oder Seite geöffnet: Status neu (Texte mit data-t übersetzt die App selbst)
     const seite = box.closest('.unterseite');
     if (seite && typeof MutationObserver === 'function') new MutationObserver(() => { if (!seite.hidden) { meldung = null; zeige(); } }).observe(seite, { attributes: true, attributeFilter: ['hidden'] });
+    // Sprache gewechselt, während die Seite offen bleibt: Meldung in der neuen Sprache (src/app.js setzt lang am Dokument)
+    if (typeof MutationObserver === 'function') new MutationObserver(zeige).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     zeige();
   }
 

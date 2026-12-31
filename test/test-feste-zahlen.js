@@ -5,7 +5,7 @@
 // test-sprachen-zahlen.js (gleiche Zahlen wie im Deutschen).
 const fs = require('fs');
 const path = require('path');
-const R = require('./rules-de.js').RULES;
+const Regeln = require('./rules-de.js'), R = Regeln.RULES, U27 = Regeln.uvgSatz(2027);
 const ROOT = path.join(__dirname, '..');
 const r2 = (x) => Math.round(x * 100) / 100;
 
@@ -15,6 +15,8 @@ walk(R);
 // Aus der Rechnung abgeleitete Beträge (werden mit den Werten neu berechnet, veralten also nicht)
 const B = R.beh.blind;
 const ABGELEITET = {
+  'Kinderzuschlag: Höchstbetrag je Kind ab 2027 (kizMax)': Regeln.kizMax(2027),
+  'Unterhaltsvorschuss 2027 bis 5 Jahre': U27.bis5, 'Unterhaltsvorschuss 2027, 6 bis 11': U27.bis11, 'Unterhaltsvorschuss 2027, 12 bis 17': U27.bis17,
   'Grundrente: höchstens 50 % des Regelsatzes': r2(R.grundrente.max * R.regelbedarf.alleinstehend),
   'Wohngeld: Freibetrag Alleinerziehende im Jahr': r2(R.wohngeld.freibetragAlleinerzMonat * 12),
   'Blindengeld Bayern nach Abzug des Pflegegeldes (Beispiel Pflegegrad 2)': r2(B.blind - B.kuerzBlind),

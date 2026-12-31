@@ -81,21 +81,24 @@ var AntragFertig = (function () {
   // Schon mit einem kurzen Brief beantragt? Die Antwort gilt je Leistung und Person, höchstens drei Monate und nur für die Kinder von damals; sonst wird neu gefragt.
   // vorab[Antrag][Kennung der Person] = { gedruckt, ab, am, gefragt, kinder: [Kennungen bei der Antwort], drucke } → { frage, ab, am, kinder: [{ id, name }] im Brief }
   // drucke: [{ am, kinder }] je Druck des kurzen Briefs; nur daraus stammen die Namen im Satz „Meinen Antrag … halte ich aufrecht“ (Prüfung a13ca147, E2a)
+  // Beides hängt am Menschen, nicht nur an der Karte (p.mensch, src/akte.js menschNeu): Steht jemand anderes darauf, gilt der Brief von vorher nicht
+  function karte(p) { return p.id + (p.mensch ? '#' + p.mensch : ''); }
+  function vorabVon(a, antrag, p) { var v = ((a.vorab || {})[antrag] || {})[p.id]; return v && typeof v === 'object' && (v.mensch || 0) === (p.mensch || 0) ? v : null; }
   function vorab(antrag, a, i, tag) {
-    var p = (a.personen || [])[i || 0] || {}, v = ((a.vorab || {})[antrag] || {})[p.id], L = leistung(antrag, a, i); if (!v || typeof v !== 'object' || !L || L.nurBrief) return { frage: false, kinder: [], ab: '', am: '' };
-    var am = v.ab === 'ja' ? K().datumLage(v.am, 'vor', tag) || '' : '', seit = am ? am.split('.').reverse().join('-') : v.gefragt || v.gedruckt || '', kinder = fuerKinder(L, a).map(function (k) { return k.id; }), da = v.kinder || [];
+    var p = (a.personen || [])[i || 0] || {}, v = vorabVon(a, antrag, p), L = leistung(antrag, a, i); if (!v || !L || L.nurBrief) return { frage: false, kinder: [], ab: '', am: '' };
+    var am = v.ab === 'ja' ? K().datumLage(v.am, 'vor', tag) || '' : '', seit = am ? am.split('.').reverse().join('-') : v.gefragt || v.gedruckt || '', kinder = fuerKinder(L, a).map(karte), da = v.kinder || [];
     var gilt = !!seit && monate3(seit) >= tag && kinder.every(function (k) { return da.indexOf(k) >= 0; }); return { frage: true, kinder: v.ab === 'ja' && gilt ? imBrief(v, a, am, kinder) : [], ab: gilt ? v.ab || '' : '', am: gilt ? am : '', alt: v.ab === 'ja' && !!am && monate3(am.split('.').reverse().join('-')) < tag };
   }
   // Kinder, die im abgeschickten Brief standen. Nur, wenn es eindeutig ist: Brief nicht von SoLo, mehrere Drucke mit verschiedenen Kindern oder für ein Kind wird nicht mehr beantragt → keine Namen
   function imBrief(v, a, am, heute) {
     var iso = am ? am.split('.').reverse().join('-') : '', l = (Array.isArray(v.drucke) ? v.drucke : []).filter(function (d) { return !iso || d.am <= iso; }); if (!l.length || l.some(function (d) { return (d.kinder || []).join() !== (l[0].kinder || []).join(); })) return []; var ids = l[0].kinder || []; if (ids.some(function (id) { return heute.indexOf(id) < 0; })) return [];
-    var n = ids.map(function (id) { return { id: id, name: ganz(a.personen.filter(function (p) { return p.id === id; })[0]) }; }); return n.every(function (x) { return x.name; }) ? n : [];
+    var n = ids.map(function (id) { return { id: id, name: ganz(a.personen.filter(function (p) { return karte(p) === id; })[0]) }; }); return n.every(function (x) { return x.name; }) ? n : [];
   }
   function monate3(iso) { var d = iso.split('-').map(Number), m = d[1] + 3, j = d[0] + (m > 12 ? 1 : 0); m = m > 12 ? m - 12 : m; return j + '-' + ('0' + m).slice(-2) + '-' + ('0' + d[2]).slice(-2); }
   function vorabSetzen(antrag, a, i, werte, tag) {
     var p = a.personen[i || 0], alle = a.vorab = a.vorab || {}, v = alle[antrag] = alle[antrag] || {}, L = leistung(antrag, a, i) || {}, war = vorab(antrag, a, i, tag); if (!p.id) K().kennungen(a);
-    var ids = fuerKinder(L, a).map(function (k) { return k.id; }), dr = ((v[p.id] || {}).drucke || []).slice(); if (werte.gedruckt && !dr.some(function (d) { return d.am === tag && (d.kinder || []).join() === ids.join(); })) dr.push({ am: tag, kinder: ids });
-    v[p.id] = Object.assign({}, v[p.id], war.ab ? {} : { ab: undefined, am: undefined }, werte, { gefragt: tag, kinder: ids, drucke: dr.slice(-12) }); return a;
+    var bisher = vorabVon(a, antrag, p) || {}, ids = fuerKinder(L, a).map(karte), dr = (bisher.drucke || []).slice(); if (werte.gedruckt && !dr.some(function (d) { return d.am === tag && (d.kinder || []).join() === ids.join(); })) dr.push({ am: tag, kinder: ids });
+    v[p.id] = Object.assign({}, bisher, p.mensch ? { mensch: p.mensch } : {}, war.ab ? {} : { ab: undefined, am: undefined }, werte, { gefragt: tag, kinder: ids, drucke: dr.slice(-12) }); return a;
   }
   function art(antrag, a, i) { return antrag === 'bafoeg' ? ((((a.personen || [])[i || 0] || {}).baf || {}).will || 'bafoeg') : antrag; }
   // Stufe eines Antrags. o: { antrag, a, land, zeilen, offen (Zahl der offenen Pflichtangaben), person }
@@ -231,6 +234,11 @@ var AntragFertig = (function () {
     });
     function hoehe(z) { return Math.max(umbruch(nf, z[0], 10, BR * 0.43).length, umbruch(ff, z[1], 10, BR * 0.52).length) * 14 + 6; }
   }
-  return { LEISTUNG: LEISTUNG, TEXT: TEXT, NACH: NACH, GEHEIM: GEHEIM, LISTE: LISTE, OHNE_LISTE: OHNE_LISTE, FRAGEN_SATZ: FRAGEN_SATZ, SCHLUSS: SCHLUSS, stufe: stufe, bauen: bauen, pdf: pdf, geheim: geheim, unterlage: unterlage, vorab: vorab, vorabSetzen: vorabSetzen, STICHWORT: STICHWORT, stichwort: stichwort };
+  // Was in diesem Antrag „wird nachgereicht“ heißt → [Text]. Einzige Quelle für Bildschirm, Beiblatt und Zählung: dieselben Zeilen, die auch gedruckt werden (Laientest 29.12.2026, Test [laien-formulare])
+  function offen(d) {
+    var l = []; if (!d.nurBrief) (d.gruppen || []).forEach(function (g) { g.zeilen.forEach(function (z) { if (z[1] === NACH) l.push(g.titel + ': ' + z[0]); }); });
+    if (((d.brief || {}).absaetze || []).some(function (t) { return t.indexOf('Geburtsdatum: ' + NACH) === 0; }) && !l.some(function (t) { return /: Geburtsdatum$/.test(t); })) l.unshift('Geburtsdatum'); return l;
+  }
+  return { LEISTUNG: LEISTUNG, TEXT: TEXT, NACH: NACH, offen: offen, GEHEIM: GEHEIM, LISTE: LISTE, OHNE_LISTE: OHNE_LISTE, FRAGEN_SATZ: FRAGEN_SATZ, SCHLUSS: SCHLUSS, stufe: stufe, bauen: bauen, pdf: pdf, geheim: geheim, unterlage: unterlage, vorab: vorab, vorabSetzen: vorabSetzen, STICHWORT: STICHWORT, stichwort: stichwort };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = AntragFertig;
