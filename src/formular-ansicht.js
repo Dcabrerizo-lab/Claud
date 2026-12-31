@@ -96,7 +96,7 @@ var FormularAnsicht = (function () {
   function aendern(a, l, gehe) {
     a.blaetter.forEach(function (b) {
       var hier = l.filter(function (e) { return e.stellen.some(function (w) { return w.seite === b.nr; }); }); if (!hier.length) return;
-      hier.forEach(function (e) { e.stellen.filter(function (w) { return w.seite === b.nr; }).forEach(function (w) { var s = el('span', 'fa-da'); s.setAttribute('aria-hidden', 'true'); s.title = 'Ändern: ' + e.text; s.setAttribute('data-fa-da', e.key); s.addEventListener('click', function () { gehe(e, b.nr); }); s.style.left = w.x * 100 + '%'; s.style.top = w.y * 100 + '%'; s.style.width = w.b * 100 + '%'; s.style.height = w.h * 100 + '%'; b.rahmen.insertBefore(s, b.rahmen.querySelector('.fa-stelle')); }); });
+      hier.forEach(function (e) { e.stellen.filter(function (w) { return w.seite === b.nr; }).forEach(function (w) { var s = el('span', 'fa-da' + (w.b > 0.07 ? '' : ' fa-klein')); s.setAttribute('aria-hidden', 'true'); s.title = 'Ändern: ' + e.text; s.setAttribute('data-fa-da', e.key); s.addEventListener('click', function () { gehe(e, b.nr); }); s.style.left = w.x * 100 + '%'; s.style.top = w.y * 100 + '%'; s.style.width = w.b * 100 + '%'; s.style.height = w.h * 100 + '%'; b.rahmen.insertBefore(s, b.rahmen.querySelector('.fa-stelle')); }); });
       var d = el('details', 'fs-mehr fa-aendern'), u = el('ul', 'fa-punkte'); d.appendChild(el('summary', '', 'Eingetragenes ändern')); hier.forEach(function (e) { var z = el('li'), g = el('button', 'fa-wechsel', e.text); g.type = 'button'; g.setAttribute('data-fa-wechsel', e.key); g.addEventListener('click', function () { gehe(e, b.nr); }); z.appendChild(g); u.appendChild(z); }); d.appendChild(u); b.liste.appendChild(d);
     });
   }

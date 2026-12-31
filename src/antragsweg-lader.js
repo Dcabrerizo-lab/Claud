@@ -73,7 +73,7 @@ var AntragswegApp = (function () {
     // Jeden Antrag auch ohne Check öffnen. Landespflegegeld (Bayern) steht überall: Es zählt die Meldung am 31. Dezember des Jahres, nicht die heutige Anschrift (Art. 2 Abs. 1 Satz 2 BayLPflGG). Der Antrag fragt danach, sobald die Person und von Januar bis März das Jahr feststehen (src/lpg-antrag.js FRAGEN); bei „Nein“ gibt es kein Formular (28.12.2026)
     alle: function () { return KANN.slice(); },
     oeffnen: function (id) { var n = ++nr, v = ctx ? ctx.vorgang() : ''; laden(function (a) { if (a && ctx && n === nr && v === ctx.vorgang()) a.oeffnen(id); }); },
-    formulare: function (ids) { var n = ++nr, v = ctx ? ctx.vorgang() : ''; laden(function (a) { if (a && ctx && n === nr && v === ctx.vorgang()) a.formulare(ids); }); }, // „Formulare jetzt ansehen“ (src/formulare-seite.js)
+    formulare: function (ids, fragen) { var n = ++nr, v = ctx ? ctx.vorgang() : ''; laden(function (a) { if (a && ctx && n === nr && v === ctx.vorgang()) a.formulare(ids, fragen); }); }, // „Formulare jetzt ansehen“ (src/formulare-seite.js)
     text: function () { return ctx ? ctx.t('ant.ausfuellen') : ''; }, // Beschriftung des Einstiegsknopfs
     // Passen erzeugte Formulare nicht mehr zu den Angaben? Geprüft wird im Modul, hier nur das gespeicherte Ergebnis gelesen
     veraltet: function (id) { var v = null, a = null; if (ctx && ctx.vorgang()) ctx.laden('lotse.akte', function (x) { v = x; }); try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } return !!(((a || {}).erzeugt || {})[{ hlu: 'gsa', bab: 'bafoeg' }[id] || id] || {}).alt; },

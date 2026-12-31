@@ -238,7 +238,7 @@ var Antraege = (function () {
     var fo = F();
     // Vorher schon Widerspruch eingelegt: Widerspruchsbescheid (Klage) oder neuer Bescheid? Frist neutral merken, die Bescheid-Prüfung fragt nach ([r9-wsb])
     var nachWid = e.s === 'bescheid' && (e.hatWid || !!e.wid) && (!e.wid || !basis || e.wid <= basis);
-    if (e.s === 'bescheid' && !frei()) art.appendChild(el('p', 'ant-beratung', t(x.e.s === 'wid' ? 'ant.beratung.laeuft' : 'ant.beratung')));
+    if (e.s === 'bescheid' && !frei()) art.appendChild(el('p', 'ant-beratung', t(x.e.s === 'wid' && !(x.e.wid && x.e.bescheid > x.e.wid) /* der gespeicherte Bescheid ist neuer als der Widerspruch: eigene Fristen */ ? 'ant.beratung.laeuft' : 'ant.beratung')));
     else if (e.s === 'bescheid' && basis && fo && fo.widerspruch) {
       var post = LAND_VWVFG.indexOf(id) >= 0 ? 3 : undefined;
       var r = fo.widerspruch(basis, null, null, post);
@@ -337,7 +337,9 @@ var Antraege = (function () {
       if (wahl !== 'vor' && v && v > heute()) { m.textContent = t('ant.datum.zukunft'); inp.focus(); return; }
       if (gezeigt !== x.e.s && wahl === gezeigt && v === (x.e.bescheid || '')) { offenForm = null; neu(); return; } // nichts geändert: Der Stand „Widerspruch“ der Beratungsstelle bleibt gespeichert
       var e = ausFormular(x.e, wahl, v);
-      if (gezeigt !== x.e.s && wahl === gezeigt) { e = ausFormular(x.e, 'bescheid', v); e.s = x.e.s; } // nur das Datum geändert: laufenden Stand der Beratungsstelle behalten (Prüfer 29.12.2026)
+      // Nur das Datum berichtigt: laufenden Stand der Beratungsstelle behalten (Prüfer 29.12.2026). Ein späterer Bescheid ist aber ein neuer (z. B. über den Widerspruch): Dann gelten wieder Fristen, das darf „Das läuft schon“ nicht verdecken (Prüfer 30.12.2026)
+      var neuerBescheid = !!v && (x.e.wid ? v > x.e.wid : !!x.e.bescheid && v > x.e.bescheid);
+      if (gezeigt !== x.e.s && wahl === gezeigt && !neuerBescheid) { e = ausFormular(x.e, 'bescheid', v); e.s = x.e.s; }
       if (A()) e = AenderungApp.beimSpeichern(x.id, x.e, e); // Angaben von heute merken
       if (!setzen(x.id, e)) { m.textContent = t('fri.fehler'); return; }
       offenForm = null; neu();

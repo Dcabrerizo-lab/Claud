@@ -10317,6 +10317,101 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "an-laien-3012",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Erste Wohnkosten ohne Rückfrage und nie „false“ im Feld, Ankreuzliste bleibt beim Antippen vollständig, wartende Änderung im Klartext übernehmen oder verwerfen, weitere Anlagen beim Hauptantrag genannt [laien-3012]",
+   "herkunft": "Laientest an der fertigen Datei 30.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-laien-3012.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "an-aenderung-wartet",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Geänderte Antwort ohne „Weiter“: vor dem Erstellen und vor dem kurzen Brief fragt SoLo, auch nach dem Neuöffnen; nach einem Umzug nie die alte Anschrift oder das alte Amt im Brief [aenderung-wartet]",
+   "herkunft": "Laientest und Opus-Prüfung 30.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-wartet-app.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "an-angaben-aendern",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Jobcenter-Antrag, „← Angaben ändern“: jedes Thema steht zur Wahl, öffnet seine Seite und führt ohne Umweg zurück; Geändertes ist gespeichert [aendern-auswahl]",
+   "herkunft": "Laientest an der fertigen Datei 31.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-angaben-aendern.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "an-auto-name",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Name berichtigt: Der Eigentümer beim Auto (Text) zieht mit, Anlage VM nennt nie den alten Namen; Gegenproben andere Person, Gleichnamige, fremder Eigentümer [auto-name]",
+   "herkunft": "Laientest an der fertigen Datei 31.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-auto-name.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "an-besitz-wechsel",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Andere Person auf derselben Karte: jede Art Besitz (Konto, Sparbuch …) der vorigen ist weg, auch nach erneutem „Ja“; Eigentum der anderen bleibt, Zurücknehmen holt alles zurück [besitz-wechsel]",
+   "herkunft": "Laientest an der fertigen Datei 31.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-besitz-wechsel.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "rr-formulare-einstieg",
    "bereich": "Rechnen/Recht",
    "pruefung": "Kasten oben im Ergebnis: ein Hauptknopf „Formulare jetzt ansehen“; „Als Erstes: …“ entfällt nur, wenn es die Überschrift wiederholt, nie wenn es eine andere Leistung nennt [formulare-einstieg]",

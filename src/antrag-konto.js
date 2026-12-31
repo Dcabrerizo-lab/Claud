@@ -13,7 +13,7 @@ var AntragKonto = (function () {
   // o: { akte, privat (oder null), brauch: { konto, steuer: [Personen-Nummern], geschlecht: [Personen-Nummern], kgnr: [Personen-Nummern] }, speichern(privat oder null), fertig(privat oder null) }
   function zeigen(box, o) {
     var p = o.privat ? JSON.parse(JSON.stringify(o.privat)) : {}; p.personen = p.personen || {}; A().menschMerken(o.akte); A().privatPassend(o.akte, p, true);
-    var ich = o.akte.personen[0], merken = function () { o.speichern(JSON.parse(JSON.stringify(p))); }, nochmal = function () { zeigen(box, Object.assign({}, o, { privat: p })); };
+    var gesagt = {}, ich = o.akte.personen[0], merken = function () { o.speichern(JSON.parse(JSON.stringify(p))); }, nochmal = function () { zeigen(box, Object.assign({}, o, { privat: p })); };
     box.textContent = ''; box.className = 'aw af'; var h = el('h2', '', 'Konto und Nummern'); h.tabIndex = -1; box.appendChild(h);
     box.appendChild(el('p', 'aw-klein', 'SoLo merkt sie sich verschlüsselt auf diesem Gerät. So musst du sie beim nächsten Antrag nicht neu eingeben. Was du nicht zur Hand hast, lässt du leer.'));
     var feld = function (karte, z, id, text, pruef, falsch, wem) {
@@ -47,7 +47,11 @@ var AntragKonto = (function () {
       box.appendChild(k);
     });
     box.appendChild(knopf('aw-link', 'Konto und Nummern löschen', function () { if (this.textContent !== 'Wirklich löschen?') { this.textContent = 'Wirklich löschen?'; return; } o.speichern(null); o.fertig(null); }));
-    var u = el('div', 'aw-unten'); u.appendChild(knopf('aw-weiter', 'Fertig', function () { o.fertig(JSON.parse(JSON.stringify(p))); })); box.appendChild(u);
+    var u = el('div', 'aw-unten'); u.appendChild(knopf('aw-weiter', 'Fertig', function () {
+      // Falsche Nummer: erst am Feld sagen, der zweite Tipp geht weiter (Laientest 30.12.2026: Die Seite ging ohne Hinweis zu, Test [konto-falsch])
+      [].slice.call(box.querySelectorAll('input[data-ak]')).forEach(function (n) { n.dispatchEvent(new window.Event('change')); }); var f = [].slice.call(box.querySelectorAll('.fehlt input')).filter(function (n) { return gesagt[n.id] !== n.value; })[0]; if (f) { gesagt[f.id] = f.value; f.focus(); return; } // jede falsche Nummer einmal
+      o.fertig(JSON.parse(JSON.stringify(p)));
+    })); box.appendChild(u);
     try { h.focus({ preventScroll: true }); window.scrollTo(0, 0); } catch (e) { /* alte WebView */ }
   }
   return { zeigen: zeigen };

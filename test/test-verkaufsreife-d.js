@@ -25,9 +25,11 @@ class FakeFile { constructor(parts, name, o) { this.parts = parts; this.name = n
 const HTML = {};
 const html = (variante, umfang) => { const k = variante + (umfang || ''); if (!HTML[k]) HTML[k] = render({ variante, umfang }).html; return HTML[k]; };
 
+// Feste Uhr: Die Briefe sind vom November 2026. Ab 31.12.2026 waren ihre Fristen vorbei und der Test rot
+const UHR = new Date('2026-12-10T10:00:00').getTime(), ZEIT = '<script>(function(){var D=window.Date;class N extends D{constructor(){if(arguments.length)super(...arguments);else super(' + UHR + ');}static now(){return ' + UHR + ';}}window.Date=N;})()</script>';
 function app(h, opt) {
   const o = opt || {}, errors = [], mem = Object.assign({ 'lotse.ack': '1' }, o.store || {});
-  const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + h + '</body></html>', {
+  const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + ZEIT + h + '</body></html>', {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://solo.test/#start',
     beforeParse(w) {
       w.__SOLO_TEST__ = true; w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {}; w.confirm = () => true; w.print = function () {};

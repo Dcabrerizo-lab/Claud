@@ -192,7 +192,7 @@ for (const e of fs.readdirSync(ROOT)) {
 const ABLAUF_TESTS = /^test-(kette-.*|weitergabe-.*|zufallsreisen|grundregeln|fristen-dom|fristen|fristen-sprachneutral|vorgaenge|vorgaenge-app|vorgang-wechsel-dom|vorgang-speichern|weitergabe|fri-wort-alt|klient-dom|gespraech-dom|profi-dom|ansicht-ratsuchende|ansicht-rs-leck|statistik-dom)\.js$/;
 // Nachtests je Datei (kurze zuerst): „Datei“ oder „Datei Argument“ (Teil eines langen Tests); eigenes, längeres Zeitlimit
 // src/antragsweg-app.js verbindet Antrag und App: Das sehen nur Tests in der gebauten App, die meisten im echten Browser (vorher prüfte es hier keiner: 2 von 13 im Lauf 52188906327)
-const NACHTESTS = { 'src/antragsweg-app.js': ['test-antraege-einbau.js', 'test-gericht-schalter.js', 'test-formular-stand.js', 'test-akte-check-app.js', 'test-ort-geheim.js', 'test-antrag-wahl-browser.js', 'test-antrag-vorab-browser.js', 'test-belege-browser.js', 'test-antragsweg-app-browser.js', 'test-ort-geheim-browser.js', 'test-antraege-einbau-browser.js'],
+const NACHTESTS = { 'src/antragsweg-app.js': ['test-antraege-einbau.js', 'test-gericht-schalter.js', 'test-formular-stand.js', 'test-akte-check-app.js', 'test-aenderung-wartet-app.js', 'test-ort-geheim.js', 'test-antrag-wahl-browser.js', 'test-antrag-vorab-browser.js', 'test-belege-browser.js', 'test-antragsweg-app-browser.js', 'test-ort-geheim-browser.js', 'test-antraege-einbau-browser.js'],
   'erweiterungen/vorschau.js': ['test-reife-pflege-1213.js', 'test-miet-frage.js', 'test-fehlerarten-bescheid.js', 'test-pflege-r8.js', 'test-runde9-bescheid.js 1', 'test-runde9-bescheid.js 2', 'test-runde9.js'] };
 const NACH_ZEIT = Math.max(ZEIT, 1200 * 1000);
 // Satz „Anträge“: schnelle Modultests je Datei, der eigene Test der Datei zuerst; langsame ans Ende
