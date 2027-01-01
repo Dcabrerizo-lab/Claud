@@ -65,7 +65,7 @@ jobs:
 
       - name: Bibliotheken aus dem Zwischenspeicher
         id: cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ios/vendor
           key: ios-vendor-${{ hashFiles('ios/scripts/build-libs.sh') }}-${{ steps.llama.outputs.sha }}
